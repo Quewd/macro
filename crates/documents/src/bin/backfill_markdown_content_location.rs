@@ -89,7 +89,7 @@ impl Args {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    quewd_entrypoint::MacroEntrypoint::default().init();
+    quewd_entrypoint::QuewdEntrypoint::default().init();
 
     let args = Args::parse();
     let options = args.options()?;

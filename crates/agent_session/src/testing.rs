@@ -22,7 +22,7 @@ use crate::domain::ports::{
 use agent_client_protocol::schema::v1::SessionId;
 use agent_runtime_protocol::domain::schema::v0::ToServerMessage;
 use bots::domain::models::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
@@ -91,7 +91,7 @@ pub struct InMemoryAgentSessionRepo {
     /// Session -> who prompted its turn, mirroring the `turn_*` columns.
     turn_prompters: Arc<Mutex<HashMap<AgentSessionId, TurnPrompter>>>,
     /// People who prompted each session directly, in the order they did.
-    followers: Arc<Mutex<HashMap<AgentSessionId, Vec<MacroUserIdStr<'static>>>>>,
+    followers: Arc<Mutex<HashMap<AgentSessionId, Vec<QuewdUserIdStr<'static>>>>>,
     /// Sessions an agent conversation sends its messages to, mirroring the
     /// current rows of `agent_conversation_sessions`.
     conversation_sessions: Arc<Mutex<std::collections::HashSet<AgentSessionId>>>,
@@ -206,7 +206,7 @@ impl InMemoryAgentSessionRepo {
 
     /// Who prompted `session` directly, in the order they first did.
     #[must_use]
-    pub fn followers(&self, session: AgentSessionId) -> Vec<MacroUserIdStr<'static>> {
+    pub fn followers(&self, session: AgentSessionId) -> Vec<QuewdUserIdStr<'static>> {
         self.followers
             .lock()
             .expect("followers poisoned")
@@ -367,7 +367,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
 
     async fn preview(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         ids: &[AgentSessionId],
     ) -> Result<Vec<SessionPreviewCandidate>> {
         // No `entity_access` rows to consult here: the owner is the one grant
@@ -503,7 +503,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
 
     async fn recent_for_owner(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         limit: NonZeroUsize,
     ) -> Result<Vec<AgentSession>> {
         let mut found: Vec<AgentSession> = self
@@ -598,7 +598,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
         Ok(())
     }
 
-    async fn add_follower(&self, id: AgentSessionId, user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn add_follower(&self, id: AgentSessionId, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.get(id).await?;
         let mut followers = self.followers.lock().expect("followers poisoned");
         let session = followers.entry(id).or_default();
@@ -786,7 +786,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
         Ok(())
     }
 
-    async fn user_sandbox_size(&self, user_id: &MacroUserIdStr<'static>) -> Result<SandboxSize> {
+    async fn user_sandbox_size(&self, user_id: &QuewdUserIdStr<'static>) -> Result<SandboxSize> {
         Ok(self
             .user_sizes
             .lock()
@@ -798,7 +798,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
 
     async fn set_user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         size: SandboxSize,
     ) -> Result<()> {
         self.user_sizes
@@ -810,7 +810,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
 
     async fn user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<CodingPreferences> {
         Ok(self
             .user_coding_preferences
@@ -823,7 +823,7 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
 
     async fn set_user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         preferences: CodingPreferences,
     ) -> Result<()> {
         self.user_coding_preferences
@@ -1135,9 +1135,9 @@ impl AgentSessionLogRepo for InMemoryAgentSessionRepo {
     async fn participants(
         &self,
         agent_session_id: AgentSessionId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>> {
         let logs = self.logs.lock().unwrap();
-        let mut users: Vec<MacroUserIdStr<'static>> = Vec::new();
+        let mut users: Vec<QuewdUserIdStr<'static>> = Vec::new();
         for user in logs
             .get(&agent_session_id)
             .into_iter()
@@ -1336,7 +1336,7 @@ pub fn test_agent_session(id: AgentSessionId) -> AgentSession {
         name: DEFAULT_AGENT_SESSION_NAME.to_owned(),
         archived: None,
         owner_id: model_owner::Owner::User(
-            quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
+            quewd_user_id::user_id::QuewdUserIdStr::try_from_email("owner@example.com")
                 .expect("valid macro user id"),
         ),
         thread_id: None,
@@ -1519,7 +1519,7 @@ impl crate::domain::pull_request::SessionPullRequestRepo for InMemoryAgentSessio
     async fn record_pull_request(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         url: &str,
         claim: Option<SessionClaim>,
     ) -> Result<bool> {

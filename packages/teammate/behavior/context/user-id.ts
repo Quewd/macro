@@ -11,15 +11,15 @@ export const botIdPrefix = 'bot|';
  * prefix and something after it. `|` is legal in an email, so
  * `macro|bot|ada@example.com` is a user.
  */
-export const MacroUserId = z
+export const QuewdUserId = z
   .string()
   .regex(/^macro\|\S+$/, `must start with "${userIdPrefix}" and name a user`)
-  .brand<'MacroUserId'>();
-export type MacroUserId = z.infer<typeof MacroUserId>;
+  .brand<'QuewdUserId'>();
+export type QuewdUserId = z.infer<typeof QuewdUserId>;
 
 /** `text` as a Quewd user id, or a throw naming `field`, e.g. `userId: must start with "macro|" and name a user`. */
-export const parseUserId = (text: string, field: string): MacroUserId => {
-  const parsed = MacroUserId.safeParse(text);
+export const parseUserId = (text: string, field: string): QuewdUserId => {
+  const parsed = QuewdUserId.safeParse(text);
   if (!parsed.success)
     throw new Error(
       `${field}: must start with "${userIdPrefix}" and name a user`
@@ -31,7 +31,7 @@ export const parseUserId = (text: string, field: string): MacroUserId => {
 export const isBotId = (id: string): boolean => id.startsWith(botIdPrefix);
 
 /** The id Quewd gives the user signed in as `email`, or a throw naming `field`. */
-export const userIdOf = (email: string, field: string): MacroUserId =>
+export const userIdOf = (email: string, field: string): QuewdUserId =>
   parseUserId(`${userIdPrefix}${email}`, field);
 
 /** The email a Quewd user id is of; any other id as it is. */

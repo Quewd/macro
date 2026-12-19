@@ -10,7 +10,7 @@ alwaysApply: false
 # Web libraries
 
 Reach for these before writing a helper or adding a dependency. `packages/sdk` throws
-`MacroApiError`, and `services/` Bun and Worker code throws and validates with zod.
+`QuewdApiError`, and `services/` Bun and Worker code throws and validates with zod.
 Details: [reference](../../../apps/web/docs/reactivity-and-data-reference.md#libraries).
 
 - **FE-35** Branch with `match(x).with(...).exhaustive()`, never a `switch` on a

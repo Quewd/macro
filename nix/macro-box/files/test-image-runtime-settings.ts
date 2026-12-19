@@ -6,7 +6,7 @@
  * (`behavior/context/index.ts` `base`): `agent.json` through
  * `parseSettings`, `config/models.json` through `roles`.
  *
- * usage: bun test-image-runtime-settings.ts <runtime's @macro-inc/teammate> <starter template>
+ * usage: bun test-image-runtime-settings.ts <runtime's @quewd/teammate> <starter template>
  */
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

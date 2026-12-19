@@ -7,7 +7,7 @@
 mod test;
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 
 use crate::domain::models::ImportSource;
@@ -19,7 +19,7 @@ pub struct FlaggedImports<F>(pub F);
 
 #[async_trait::async_trait]
 impl<F: FeatureFlags + 'static> ImportRollout for FlaggedImports<F> {
-    async fn enabled_for(&self, user: &MacroUserIdStr<'static>, source: ImportSource) -> bool {
+    async fn enabled_for(&self, user: &QuewdUserIdStr<'static>, source: ImportSource) -> bool {
         // Only a flagged source reads flags, so only it gets a span.
         let Some(flag) = source.rollout_flag() else {
             return true;

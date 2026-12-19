@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::models::VoiceVocabulary;
@@ -28,7 +28,7 @@ impl VoiceVocabularyRepo for PgVoiceVocabularyRepo {
     #[tracing::instrument(err, skip_all)]
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Option<VoiceVocabulary>>, Self::Err> {
         let row = sqlx::query!(
             r#"
@@ -56,7 +56,7 @@ impl VoiceVocabularyRepo for PgVoiceVocabularyRepo {
     #[tracing::instrument(err, skip_all)]
     async fn set(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         vocabulary: &VoiceVocabulary,
     ) -> Result<bool, Self::Err> {
         let result = sqlx::query!(

@@ -1,13 +1,13 @@
 //! Outbound adapter for recording the mentions embedded in document content.
 
 use lexical_client::LexicalClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::sync::Arc;
 
 use crate::domain::ports::mentions::DocumentMentionTrackingPort;
 
-/// Mention tracker backed by lexical-service and MacroDB.
+/// Mention tracker backed by lexical-service and QuewdDB.
 #[derive(Clone)]
 pub struct LexicalCommsMentionTracker {
     db: PgPool,
@@ -26,7 +26,7 @@ impl DocumentMentionTrackingPort for LexicalCommsMentionTracker {
     async fn track_document_mentions(
         &self,
         document_id: &str,
-        user_id: Option<&MacroUserIdStr<'static>>,
+        user_id: Option<&QuewdUserIdStr<'static>>,
         markdown: &str,
     ) -> anyhow::Result<()> {
         if markdown.trim().is_empty() {

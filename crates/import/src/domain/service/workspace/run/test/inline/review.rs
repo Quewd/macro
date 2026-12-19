@@ -5,7 +5,7 @@ impl NotionConnections for RowLinkedConnected {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             external_rows: 3,
@@ -14,7 +14,7 @@ impl NotionConnections for RowLinkedConnected {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unreviewed_row_body_sources_keep_named_links_and_one_counted_loss(pool: PgPool) {
     let owner = user("row-reference-loss");
     let tracker = TaskTracker::new();
@@ -63,7 +63,7 @@ async fn unreviewed_row_body_sources_keep_named_links_and_one_counted_loss(pool:
         && loss.contains("not reviewed")));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_database_stops_before_rows_when_its_reserved_folder_gains_a_grant(
     pool: PgPool,
 ) {
@@ -111,7 +111,7 @@ impl NotionConnections for TransientConnected {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             transient_query: Some(self.0.clone()),
@@ -120,7 +120,7 @@ impl NotionConnections for TransientConnected {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn transient_reservation_then_retry_restores_database_cards(pool: PgPool) {
     for notion_error in [true, false] {
         let owner = user(if notion_error {
@@ -194,7 +194,7 @@ impl NotionConnections for LongLinkedConnected {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         let title: String = (0..1800)
             .map(|n| char::from_u32(0x4e00 + (n * 1949) % 20992).unwrap())
@@ -207,7 +207,7 @@ impl NotionConnections for LongLinkedConnected {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_long_link_titles_do_not_prevent_durable_body_and_loss_markers(pool: PgPool) {
     let owner = user("long-inline-title");
     let tracker = TaskTracker::new();
@@ -247,7 +247,7 @@ async fn audit_long_link_titles_do_not_prevent_durable_body_and_loss_markers(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_external_dependencies_need_explicit_review_scoped_consent(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     for other_review_marker in [false, true] {
@@ -324,7 +324,7 @@ async fn audit_external_dependencies_need_explicit_review_scoped_consent(pool: P
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_reservations_run_four_sources_at_once_with_a_fixed_bound(pool: PgPool) {
     use crate::domain::service::notion_workspace::write::WriteItem;
     let owner = user("parallel-reservations");
@@ -387,7 +387,7 @@ async fn audit_reservations_run_four_sources_at_once_with_a_fixed_bound(pool: Pg
     assert_eq!(result.unwrap(), 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_ticking_an_offered_external_dependency_imports_its_cards(pool: PgPool) {
     let owner = user("dependency-opt-in");
     let tracker = TaskTracker::new();
@@ -443,7 +443,7 @@ async fn audit_ticking_an_offered_external_dependency_imports_its_cards(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_adopted_dependency_cannot_use_another_reviews_inclusion_marker(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use crate::domain::service::notion_workspace::write::WriteItem;

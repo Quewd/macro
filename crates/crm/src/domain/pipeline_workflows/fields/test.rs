@@ -2,8 +2,8 @@ use super::*;
 use quewd_user_id::cowlike::CowLike;
 use models_properties::{EntityType, shared::entity_reference::EntityReference};
 
-fn viewer() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|me@example.com")
+fn viewer() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|me@example.com")
         .unwrap()
         .into_owned()
 }

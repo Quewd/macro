@@ -4,7 +4,7 @@
  * the green bar. Each mirrors the heartbeat capability's function of its
  * name; there is no remote, so nothing is pushed and no PR is opened.
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import {
   type CommitMessage,
   type CommitOutcome,

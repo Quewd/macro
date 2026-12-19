@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 
 use anyhow::Context;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use memory::config::Config;
 #[path = "memory/context.rs"]
 mod context;
@@ -17,9 +17,9 @@ const EVENT_BROKER_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 #[tracing::instrument(err)]
 async fn main() -> anyhow::Result<()> {
     let config = Config::from_env().context("failed to load memory configuration")?;
-    quewd_entrypoint::MacroEntrypoint::new(config.environment).init();
+    quewd_entrypoint::QuewdEntrypoint::new(config.environment).init();
 
-    let user = MacroUserIdStr::try_from(config.user_id.clone())
+    let user = QuewdUserIdStr::try_from(config.user_id.clone())
         .context("USER_ID must be a valid Quewd user id")?;
 
     let pool = PgPoolOptions::new()

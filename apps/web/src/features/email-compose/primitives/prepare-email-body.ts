@@ -325,7 +325,7 @@ export function registerToggleAppendedThread(editor: LexicalEditor) {
   );
 }
 
-async function _appendItemsAsMacroMentions(
+async function _appendItemsAsQuewdMentions(
   editor: LexicalEditor | undefined,
   items: DocumentMentionInfo[]
 ) {
@@ -577,7 +577,7 @@ export function hasDraftContent(
   );
 }
 
-export function prepareMacroBody(bodyMacro: string): string {
+export function prepareQuewdBody(bodyMacro: string): string {
   // Remove appended-quote blocks from the markdown string
   // We want these in the HTML, but not in body_macro
   // TODO (seamus + peter) Add logic for binding a markdown signal that skips certain transforms

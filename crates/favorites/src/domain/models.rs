@@ -1,7 +1,7 @@
 //! Domain models for favorites.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use serde::{Deserialize, Serialize};
 
@@ -91,7 +91,7 @@ pub struct SetFavoriteResult {
 #[derive(Clone, Debug)]
 pub struct FavoritesMutationActor {
     /// Stable Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Organization id attached to the authenticated request, when present.
     pub organization_id: Option<i64>,
 }

@@ -1,7 +1,7 @@
 import { v7 as uuidv7 } from 'uuid';
 import type { PasswordAgentCreateSecret } from '../../../generated/storage/types.gen';
 import { type IterationOptions, iterate, paginate, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Channel } from '../channels/channel';
 import type { Team } from '../teams/team';
 import type { User } from '../users/user';
@@ -25,7 +25,7 @@ import {
  * @mcp-exclude Agent vault values must reach only the agent's secrets capability, never model context.
  */
 export class PasswordNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** The team's vault as this agent sees it during one wake. */
   forAgent(team: Team, attribution: AgentWake): AgentVault;
@@ -53,7 +53,7 @@ export type AgentRunVault = AgentVault<AgentRun>;
  */
 export class AgentVault<Attribution extends AgentAttribution = AgentWake> {
   constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     /** The team that owns the vault. */
     readonly team: Team,
     private readonly attribution: Attribution,

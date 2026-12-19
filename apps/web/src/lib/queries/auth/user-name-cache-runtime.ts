@@ -1,6 +1,6 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { authServiceClient } from '@service-auth/client';
-import { resetMacroApiToken } from '@service-auth/fetch';
+import { resetQuewdApiToken } from '@service-auth/fetch';
 import type { QueryClient } from '@tanstack/solid-query';
 import { untrack } from 'solid-js';
 import { queryClient } from '../client';
@@ -69,7 +69,7 @@ export function userNameCache(): UserNameCache {
       client: queryClient,
       account: currentQueryAccount,
       fetch: fetchNames,
-      onScopeChange: resetMacroApiToken,
+      onScopeChange: resetQuewdApiToken,
     });
     runtimes.set(queryClient, cache);
     return cache;

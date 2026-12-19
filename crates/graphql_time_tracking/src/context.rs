@@ -11,7 +11,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use futures::{StreamExt, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use time_tracking::domain::{
     models::{
         LoggedTime, NewTimeEntry, StartTimer, StartedTimer, StopTimer, StoppedTimer, TaskTimeTotal,
@@ -60,66 +60,66 @@ pub(crate) trait TimeTrackingApi: Send + Sync {
     /// check for every task; a task the viewer cannot see answers not found.
     fn entry_pages(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         requests: Vec<EntryPageRequest>,
     ) -> ApiFuture<'_, Vec<Result<TimeEntryPage, TimeTrackingFailure>>>;
     fn log(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         entry: NewTimeEntry,
     ) -> ApiFuture<'_, LoggedTime>;
     fn update(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         entry_id: Uuid,
         changes: TimeEntryChanges,
     ) -> ApiFuture<'_, LoggedTime>;
-    fn delete(&self, user: MacroUserIdStr<'static>, entry_id: Uuid)
+    fn delete(&self, user: QuewdUserIdStr<'static>, entry_id: Uuid)
     -> ApiFuture<'_, TaskTimeTotal>;
-    fn timer(&self, user: MacroUserIdStr<'static>) -> ApiFuture<'_, TimerState>;
+    fn timer(&self, user: QuewdUserIdStr<'static>) -> ApiFuture<'_, TimerState>;
     fn start(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         start: StartTimer,
     ) -> ApiFuture<'_, StartedTimer>;
-    fn stop(&self, user: MacroUserIdStr<'static>, stop: StopTimer) -> ApiFuture<'_, StoppedTimer>;
-    fn discard(&self, user: MacroUserIdStr<'static>, timer_id: Uuid) -> ApiFuture<'_, ()>;
+    fn stop(&self, user: QuewdUserIdStr<'static>, stop: StopTimer) -> ApiFuture<'_, StoppedTimer>;
+    fn discard(&self, user: QuewdUserIdStr<'static>, timer_id: Uuid) -> ApiFuture<'_, ()>;
     /// The viewer's sessions on a task they can see.
     fn task_sessions(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         page: PlannedSessionPageRequest,
     ) -> ApiFuture<'_, PlannedSessionPage>;
     fn sessions_between(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         range: SessionRange,
     ) -> ApiFuture<'_, PlannedSessions>;
     fn logged_between(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         days: DayRange,
     ) -> ApiFuture<'_, LoggedEntries>;
     fn plan(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         session: NewPlannedSession,
     ) -> ApiFuture<'_, PlannedSession>;
     fn move_session(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         session_id: Uuid,
         starts_at: DateTime<Utc>,
         ends_at: DateTime<Utc>,
     ) -> ApiFuture<'_, PlannedSession>;
-    fn remove_session(&self, user: MacroUserIdStr<'static>, session_id: Uuid) -> ApiFuture<'_, ()>;
+    fn remove_session(&self, user: QuewdUserIdStr<'static>, session_id: Uuid) -> ApiFuture<'_, ()>;
     fn log_session(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         session_id: Uuid,
         log: LogPlannedSession,
     ) -> ApiFuture<'_, LoggedTime>;
@@ -136,7 +136,7 @@ pub trait TimeTrackingAuthorizer: Send + Sync + 'static {
     /// Verify the authenticated viewer's required capability on a task document.
     fn authorize<T: RequiredPermission>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
     ) -> impl Future<Output = Result<EntityAccessReceipt<T>, AccessError>> + Send;
 
@@ -144,7 +144,7 @@ pub trait TimeTrackingAuthorizer: Send + Sync + 'static {
     /// the rest are left out. One check per task unless overridden.
     fn authorize_views(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_ids: &[String],
     ) -> impl Future<
         Output = Result<HashMap<String, EntityAccessReceipt<ViewAccessLevel>>, AccessError>,
@@ -173,7 +173,7 @@ pub trait TimeTrackingAuthorizer: Send + Sync + 'static {
 impl<A: EntityAccessService> TimeTrackingAuthorizer for A {
     async fn authorize<T: RequiredPermission>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
     ) -> Result<EntityAccessReceipt<T>, AccessError> {
         self.generate_entity_access_receipt::<T>(user, None, task_id, EntityType::Document)
@@ -182,7 +182,7 @@ impl<A: EntityAccessService> TimeTrackingAuthorizer for A {
 
     async fn authorize_views(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_ids: &[String],
     ) -> Result<HashMap<String, EntityAccessReceipt<ViewAccessLevel>>, AccessError> {
         self.generate_document_view_access_receipts(user, task_ids)
@@ -211,7 +211,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 {
     fn entry_pages(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         requests: Vec<EntryPageRequest>,
     ) -> ApiFuture<'_, Vec<Result<TimeEntryPage, TimeTrackingFailure>>> {
         Box::pin(async move {
@@ -238,7 +238,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn log(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         entry: NewTimeEntry,
     ) -> ApiFuture<'_, LoggedTime> {
@@ -253,7 +253,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn update(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         entry_id: Uuid,
         changes: TimeEntryChanges,
     ) -> ApiFuture<'_, LoggedTime> {
@@ -262,19 +262,19 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn delete(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         entry_id: Uuid,
     ) -> ApiFuture<'_, TaskTimeTotal> {
         Box::pin(async move { Ok(self.service.delete_entry(&user, entry_id).await?) })
     }
 
-    fn timer(&self, user: MacroUserIdStr<'static>) -> ApiFuture<'_, TimerState> {
+    fn timer(&self, user: QuewdUserIdStr<'static>) -> ApiFuture<'_, TimerState> {
         Box::pin(async move { Ok(self.service.timer(&user).await?) })
     }
 
     fn start(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         start: StartTimer,
     ) -> ApiFuture<'_, StartedTimer> {
@@ -287,17 +287,17 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
         })
     }
 
-    fn stop(&self, user: MacroUserIdStr<'static>, stop: StopTimer) -> ApiFuture<'_, StoppedTimer> {
+    fn stop(&self, user: QuewdUserIdStr<'static>, stop: StopTimer) -> ApiFuture<'_, StoppedTimer> {
         Box::pin(async move { Ok(self.service.stop_timer(&user, stop).await?) })
     }
 
-    fn discard(&self, user: MacroUserIdStr<'static>, timer_id: Uuid) -> ApiFuture<'_, ()> {
+    fn discard(&self, user: QuewdUserIdStr<'static>, timer_id: Uuid) -> ApiFuture<'_, ()> {
         Box::pin(async move { Ok(self.service.discard_timer(&user, timer_id).await?) })
     }
 
     fn task_sessions(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         page: PlannedSessionPageRequest,
     ) -> ApiFuture<'_, PlannedSessionPage> {
@@ -312,7 +312,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn sessions_between(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         range: SessionRange,
     ) -> ApiFuture<'_, PlannedSessions> {
         Box::pin(async move { Ok(self.service.sessions_between(&user, range).await?) })
@@ -320,7 +320,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn logged_between(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         days: DayRange,
     ) -> ApiFuture<'_, LoggedEntries> {
         Box::pin(async move { Ok(self.service.logged_between(&user, days).await?) })
@@ -328,7 +328,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn plan(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         task_id: String,
         session: NewPlannedSession,
     ) -> ApiFuture<'_, PlannedSession> {
@@ -343,7 +343,7 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
 
     fn move_session(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         session_id: Uuid,
         starts_at: DateTime<Utc>,
         ends_at: DateTime<Utc>,
@@ -356,13 +356,13 @@ impl<S: TimeTrackingService + PlannedSessionService, A: TimeTrackingAuthorizer> 
         })
     }
 
-    fn remove_session(&self, user: MacroUserIdStr<'static>, session_id: Uuid) -> ApiFuture<'_, ()> {
+    fn remove_session(&self, user: QuewdUserIdStr<'static>, session_id: Uuid) -> ApiFuture<'_, ()> {
         Box::pin(async move { Ok(self.service.remove_session(&user, session_id).await?) })
     }
 
     fn log_session(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         session_id: Uuid,
         log: LogPlannedSession,
     ) -> ApiFuture<'_, LoggedTime> {

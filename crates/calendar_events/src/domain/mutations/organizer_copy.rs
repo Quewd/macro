@@ -16,7 +16,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// Apply what the provider keeps on each copy (reminders, availability)

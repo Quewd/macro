@@ -25,7 +25,7 @@ fn ready() -> SetupNotice {
             0x0000_0000_0000_7000_8000_0000_0000_0c0c,
         ))),
         computer_name: "Build box".to_owned(),
-        buyer: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+        buyer: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
         agent: None,
         outcome: SetupOutcome::Ready,
     }
@@ -98,15 +98,15 @@ impl TeamAgentRepository for Agents {
         Err(Unused)
     }
 
-    async fn delete_account(&self, _: &MacroUserIdStr<'_>) -> Result<(), Unused> {
+    async fn delete_account(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Unused> {
         Err(Unused)
     }
 
-    async fn remove_seat(&self, _: &MacroUserIdStr<'_>) -> Result<(), Unused> {
+    async fn remove_seat(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Unused> {
         Err(Unused)
     }
 
-    async fn get(&self, user_id: &MacroUserIdStr<'_>) -> Result<Option<TeamAgentRecord>, Unused> {
+    async fn get(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Option<TeamAgentRecord>, Unused> {
         Ok(self
             .0
             .iter()
@@ -120,27 +120,27 @@ impl TeamAgentRepository for Agents {
 
     async fn update_profile(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
         _: &crate::domain::models::TeamAgentProfileChange,
     ) -> Result<bool, Unused> {
         Err(Unused)
     }
 
-    async fn mark_online(&self, _: &MacroUserIdStr<'_>) -> Result<(), Unused> {
+    async fn mark_online(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Unused> {
         Err(Unused)
     }
 
     async fn set_browser_country(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: ProxyCountry,
     ) -> Result<(), Unused> {
         Err(Unused)
     }
     async fn set_browser_network_key(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<crate::domain::browser_network::key::BrowserNetworkKeyHash>,
     ) -> Result<(), Unused> {
         Err(Unused)
@@ -149,9 +149,9 @@ impl TeamAgentRepository for Agents {
 
 fn ada(created_by: Option<&str>) -> TeamAgentRecord {
     TeamAgentRecord {
-        user_id: MacroUserIdStr::try_from("macro|ada@agents.macro.invalid".to_owned()).unwrap(),
+        user_id: QuewdUserIdStr::try_from("macro|ada@agents.macro.invalid".to_owned()).unwrap(),
         team_id: Uuid::from_u128(2),
-        created_by: created_by.map(|inviter| MacroUserIdStr::try_from(inviter.to_owned()).unwrap()),
+        created_by: created_by.map(|inviter| QuewdUserIdStr::try_from(inviter.to_owned()).unwrap()),
         persona_seed: PersonaSeed {
             creator_id: None,
             name: "Ada".to_owned(),
@@ -169,7 +169,7 @@ fn ada(created_by: Option<&str>) -> TeamAgentRecord {
 
 fn agent_ready() -> SetupNotice {
     SetupNotice {
-        agent: Some(MacroUserIdStr::try_from("macro|ada@agents.macro.invalid".to_owned()).unwrap()),
+        agent: Some(QuewdUserIdStr::try_from("macro|ada@agents.macro.invalid".to_owned()).unwrap()),
         ..ready()
     }
 }
@@ -196,7 +196,7 @@ fn ada_is_up() -> AgentReady {
             name: "Build box".to_owned(),
             harness_id: ready().harness_id,
         },
-        inviter: MacroUserIdStr::try_from("macro|inviter@example.com".to_owned()).unwrap(),
+        inviter: QuewdUserIdStr::try_from("macro|inviter@example.com".to_owned()).unwrap(),
         agent: agent_ready().agent.unwrap(),
         agent_name: "Ada".to_owned(),
     }

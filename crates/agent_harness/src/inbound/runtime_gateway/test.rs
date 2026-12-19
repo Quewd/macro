@@ -9,10 +9,10 @@
 use super::*;
 use quewd_authorization::{
     HARNESS_TOKEN_HEADER, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use tokio_tungstenite::tungstenite;
 
@@ -25,7 +25,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         Ok(quewd_authorization::ValidatedCredential {
             origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
@@ -50,12 +50,12 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
         &self,
         harness_token: &str,
         _acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<HarnessAuthentication, Report<QuewdAuthorizationError>> {
         if harness_token != HARNESS_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         let macro_user_id =
-            MacroUserIdStr::try_from_email("owner@example.com").expect("a valid email");
+            QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid email");
         let user_id = macro_user_id.as_ref().to_owned();
         Ok(HarnessAuthentication {
             harness_id: HarnessId::TEST_A,
@@ -63,7 +63,7 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
             owner: HarnessAuthorizationOwner::User {
                 user_id: user_id.clone(),
             },
-            acting_user: MacroUserAuthentication {
+            acting_user: QuewdUserAuthentication {
                 origin: quewd_authorization::CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
@@ -88,7 +88,7 @@ async fn serve() -> (Arc<RuntimeRegistry<GatewaySender>>, String) {
 
 async fn serve_with(dials: DialBudget) -> (Arc<RuntimeRegistry<GatewaySender>>, String) {
     let runtimes = RuntimeRegistry::new();
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-internal-key".to_string(),
@@ -103,7 +103,7 @@ async fn serve_with(dials: DialBudget) -> (Arc<RuntimeRegistry<GatewaySender>>, 
         runtime_gateway_router(
             RuntimeGatewayState::new(
                 Arc::clone(&runtimes),
-                MacroAuthorizationState::new(Arc::new(authorization)),
+                QuewdAuthorizationState::new(Arc::new(authorization)),
             )
             .with_dial_budget(dials),
         ),

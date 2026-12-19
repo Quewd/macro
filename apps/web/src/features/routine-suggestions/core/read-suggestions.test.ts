@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NO_SUGGESTIONS, suggestionsOrNone } from './read-suggestions';
 
 const telemetry = vi.hoisted(() => ({ info: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({ Telemetry: telemetry }));
+vi.mock('@quewd/observability', () => ({ Telemetry: telemetry }));
 
 describe('suggestionsOrNone', () => {
   beforeEach(() => telemetry.info.mockClear());

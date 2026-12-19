@@ -10,7 +10,7 @@ describe('pricing comparison', () => {
     expect(summarizeComparison(DEFAULT_COMPARISON_TOOLS, 5)).toEqual({
       monthlySeatCents: 18756,
       toolsCents: 1125360,
-      macroCents: 240000,
+      quewdCents: 240000,
       differenceCents: 885360,
     });
   });
@@ -19,7 +19,7 @@ describe('pricing comparison', () => {
     expect(summarizeComparison(['notion', 'calendly', 'otter'], 3)).toEqual({
       monthlySeatCents: 4999,
       toolsCents: 179964,
-      macroCents: 144000,
+      quewdCents: 144000,
       differenceCents: 35964,
     });
   });

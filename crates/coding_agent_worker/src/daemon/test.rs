@@ -550,7 +550,7 @@ async fn stream_reconnect_exports_classes_and_backoff_without_error_details() {
         token: "mhns_synthetic-stream-token".to_owned(),
         pairing_id: None,
     };
-    let api = crate::config::MacroApi {
+    let api = crate::config::QuewdApi {
         storage_url: server.uri(),
         ..Default::default()
     };

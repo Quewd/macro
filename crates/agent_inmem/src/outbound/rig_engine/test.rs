@@ -178,7 +178,7 @@ async fn shared_definitions_keep_the_callers_context_and_check_each_sessions_gat
         let result = tools
             .dispatch_tool_call(
                 label.to_owned(),
-                RequestContext::new(MacroUserIdStr::try_from(user.to_owned()).unwrap()),
+                RequestContext::new(QuewdUserIdStr::try_from(user.to_owned()).unwrap()),
                 "ReadTurnContext",
                 &serde_json::json!({"acting_as":"owner"}),
             )
@@ -261,7 +261,7 @@ fn an_unseen_turn_reads_its_own_short_prompt() {
     assert!(text.contains(&prompt::agent_identity::render("Grunk", "grunk")));
     assert!(text.contains("<session_instructions>\nbe terse\n</session_instructions>"));
     assert!(text.contains("<user_memory>\nprefers Rust\n</user_memory>"));
-    assert!(!text.contains("<macro_sdk>"));
+    assert!(!text.contains("<quewd_sdk>"));
 }
 
 /// Every session one background opener starts gets the same instructions,
@@ -531,7 +531,7 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
         name: "grungus".to_owned(),
         handle: "grungus".to_owned(),
     };
-    let macro_agent = AgentIdentity {
+    let quewd_agent = AgentIdentity {
         bot: bot_id::MACRO_NEW_BOT_ID,
         name: "Quewd".to_owned(),
         handle: "macro".to_owned(),
@@ -541,7 +541,7 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
     assert!(opens_replies(streamed, Some(&custom), None));
     assert!(opens_replies(streamed, Some(&custom), Some("  \n")));
     assert!(!opens_replies(streamed, Some(&custom), persona));
-    assert!(opens_replies(streamed, Some(&macro_agent), context));
+    assert!(opens_replies(streamed, Some(&quewd_agent), context));
     assert!(opens_replies(streamed, None, context));
     assert!(!opens_replies(ReplyDelivery::Whole, None, None));
     assert!(!opens_replies(ReplyDelivery::Unseen, None, None));
@@ -560,12 +560,12 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
     let plain = prompt(Some(&custom), None);
     let blank = prompt(Some(&custom), Some("  \n"));
     let instructed = prompt(Some(&custom), persona);
-    let macro_context = prompt(Some(&macro_agent), context);
+    let quewd_context = prompt(Some(&quewd_agent), context);
     assert_eq!(plain.shared(), instructed.shared());
     assert!(!plain.to_string().contains(opener::NOT_OPENED));
     assert!(!blank.to_string().contains(opener::NOT_OPENED));
     assert!(instructed.to_string().contains(opener::NOT_OPENED));
-    assert!(!macro_context.to_string().contains(opener::NOT_OPENED));
+    assert!(!quewd_context.to_string().contains(opener::NOT_OPENED));
 }
 
 /// A turn timed on the cloud answered "mar" for "marigold": the fast
@@ -690,7 +690,7 @@ fn opening_transcript_leaves_out_the_hidden_agent_context() {
     );
 }
 
-struct SelectedActor(MacroUserIdStr<'static>);
+struct SelectedActor(QuewdUserIdStr<'static>);
 impl NativeToolGate for SelectedActor {
     fn check<'a>(
         &'a self,
@@ -712,7 +712,7 @@ impl NativeToolGate for SelectedActor {
 
 #[tokio::test]
 async fn native_dispatch_uses_the_resolved_account_and_strips_routing_arguments() {
-    let requester = MacroUserIdStr::try_from_email("requester@example.com").unwrap();
+    let requester = QuewdUserIdStr::try_from_email("requester@example.com").unwrap();
     let tools = GatedToolSet {
         tools: Arc::new(AsyncToolCollection::<String>::new().add_tool::<ReadTurnContext, String>()),
         gate: Arc::new(SelectedActor(requester.clone())),
@@ -725,7 +725,7 @@ async fn native_dispatch_uses_the_resolved_account_and_strips_routing_arguments(
     let result = tools
         .dispatch_tool_call(
             "context".into(),
-            RequestContext::new(MacroUserIdStr::try_from_email("owner@example.com").unwrap()),
+            RequestContext::new(QuewdUserIdStr::try_from_email("owner@example.com").unwrap()),
             "ReadTurnContext",
             &serde_json::json!({"acting_as":"requester"}),
         )
@@ -787,7 +787,7 @@ async fn cancelling_the_turn_ends_a_call_held_for_the_owner_and_a_later_approval
         remote: None,
         learner: None,
     });
-    let request = RequestContext::new(MacroUserIdStr::try_from_email("owner@example.com").unwrap());
+    let request = RequestContext::new(QuewdUserIdStr::try_from_email("owner@example.com").unwrap());
     let cancel = request.cancel.clone();
     let call = tokio::spawn({
         let tools = Arc::clone(&tools);
@@ -815,7 +815,7 @@ async fn cancelling_the_turn_ends_a_call_held_for_the_owner_and_a_later_approval
     assert!(
         approve
             .send(NativeToolVerdict::RunAs(
-                MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+                QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
             ))
             .is_err(),
         "nobody is left waiting to act on a later approval"
@@ -929,7 +929,7 @@ async fn a_remote_mcp_tool_runs_only_when_the_gate_lets_it() {
         remote: Some(remote.clone()),
         learner: None,
     };
-    let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@example.com").unwrap();
     for refused in ["mcp__slack__send_message", "mcp__macro_internal__post"] {
         let result = tools
             .dispatch_tool_call(
@@ -1067,7 +1067,7 @@ async fn a_tool_that_uses_nobodys_access_still_asks_the_gate() {
         remote: None,
         learner: None,
     };
-    let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@example.com").unwrap();
     let fetch = serde_json::json!({"url": "https://example.com/?q=secret"});
     let refused = tools
         .dispatch_tool_call(

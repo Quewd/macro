@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { render } from '@solidjs/testing-library';
 import { err, ok } from 'neverthrow';
 import type { ParentProps } from 'solid-js';
@@ -55,7 +55,7 @@ vi.mock('@core/context/user', () => ({ useUserId: () => () => undefined }));
 vi.mock('@core/user', () => ({
   getDisplayName: () => '',
   getDisplayNameParts: () => undefined,
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
 }));
 vi.mock('@core/component/Toast/Toast', () => ({
   toast: { failure: () => {} },

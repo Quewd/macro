@@ -1,7 +1,7 @@
 //! Focus value objects.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use strum::{Display, EnumString};
 use uuid::Uuid;
@@ -279,10 +279,10 @@ pub struct FocusInbox {
     /// Inbox that holds the thread.
     pub link_id: Uuid,
     /// Owner of that inbox.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The users other than the owner the inbox is linked to, whose Focus tab
     /// shows it too.
-    pub delegates: Vec<MacroUserIdStr<'static>>,
+    pub delegates: Vec<QuewdUserIdStr<'static>>,
     /// The inbox's address, lowercased.
     pub owner_email: String,
     /// Whether the thread is in the signal inbox.
@@ -310,7 +310,7 @@ pub struct FocusThread {
     /// Inbox that holds the thread.
     pub link_id: Uuid,
     /// Owner of that inbox.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The inbox's address.
     pub owner_email: String,
     /// Whether the thread is in the signal inbox.
@@ -349,9 +349,9 @@ pub struct FocusInboxOwner {
     /// The inbox.
     pub link_id: Uuid,
     /// Its owner.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The users other than the owner the inbox is linked to.
-    pub delegates: Vec<MacroUserIdStr<'static>>,
+    pub delegates: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// An inbox thread whose stored classification may be out of date.

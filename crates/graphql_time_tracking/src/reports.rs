@@ -9,7 +9,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use graphql_soup::{GraphqlSoupDocument, SoupEntityEdges};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use time_tracking::domain::{
     report::{
         TimeBreakdown, TimeGroup, TimeGroupKey, TimeGrouping, TimePeriod, TimeScope, TimeSummary,
@@ -126,7 +126,7 @@ type ReportFuture<'a, T> =
 pub(crate) trait TimeReportApi: Send + Sync {
     fn summary(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         request: SummaryRequest,
     ) -> ReportFuture<'_, TimeSummary>;
 }
@@ -142,7 +142,7 @@ pub trait TimeReportAuthorizer: Send + Sync + 'static {
     /// Verify the viewer may view the project.
     fn authorize_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         project_id: Uuid,
     ) -> impl Future<Output = Result<EntityAccessReceipt<ViewAccessLevel>, AccessError>> + Send;
 }
@@ -150,7 +150,7 @@ pub trait TimeReportAuthorizer: Send + Sync + 'static {
 impl<A: EntityAccessService> TimeReportAuthorizer for A {
     async fn authorize_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         project_id: Uuid,
     ) -> Result<EntityAccessReceipt<ViewAccessLevel>, AccessError> {
         self.generate_entity_access_receipt::<ViewAccessLevel>(
@@ -181,7 +181,7 @@ struct TimeReportApiAdapter<R, A> {
 impl<R: TimeReportService, A: TimeReportAuthorizer> TimeReportApi for TimeReportApiAdapter<R, A> {
     fn summary(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         request: SummaryRequest,
     ) -> ReportFuture<'_, TimeSummary> {
         Box::pin(async move {
@@ -218,7 +218,7 @@ fn report_error(failure: TimeTrackingFailure) -> async_graphql::Error {
 #[tracing::instrument(skip_all, err(Debug))]
 pub async fn resolve_time_summary<E: SoupEntityEdges>(
     ctx: &Context<'_>,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     input: TimeSummaryInput,
 ) -> async_graphql::Result<GraphqlTimeSummary<E>> {
     let request = input.parse()?;

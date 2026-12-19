@@ -5,7 +5,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::json;
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -16,7 +16,7 @@ use super::{
     previews::{MEMBER, OUTSIDER, OWNER, app, send},
 };
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
 async fn an_old_id_previews_and_reads_the_contact_it_was_merged_into(pool: PgPool) {
     let visible = Uuid::from_u128(1001);
     let hidden = Uuid::from_u128(1003);
@@ -80,7 +80,7 @@ async fn an_old_id_previews_and_reads_the_contact_it_was_merged_into(pool: PgPoo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
 async fn an_edit_through_an_old_id_changes_the_contact_it_was_merged_into(pool: PgPool) {
     let survivor = Uuid::from_u128(1001);
     let foreign = Uuid::from_u128(2001);

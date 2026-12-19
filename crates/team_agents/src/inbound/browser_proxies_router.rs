@@ -22,7 +22,7 @@ use axum::{
 };
 use chrono::NaiveDate;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
@@ -42,7 +42,7 @@ pub struct BrowserProxiesRouterState<S, Auth> {
     /// The pool.
     pub service: Arc<S>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Auth> Clone for BrowserProxiesRouterState<S, Auth> {
@@ -54,7 +54,7 @@ impl<S, Auth> Clone for BrowserProxiesRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<BrowserProxiesRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<BrowserProxiesRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &BrowserProxiesRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -64,7 +64,7 @@ impl<S, Auth> FromRef<BrowserProxiesRouterState<S, Auth>> for MacroAuthorization
 pub fn browser_proxies_router<S, Auth>(state: BrowserProxiesRouterState<S, Auth>) -> Router
 where
     S: BrowserProxyService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route("/internal/browser-proxies/import", post(import::<S, Auth>))
@@ -198,9 +198,9 @@ impl IntoResponse for ProxiesHttpError {
     skip_all,
     fields(lines = request.lines.len(), country = %request.country, scheme = %request.scheme, read),
 )]
-async fn import<S: BrowserProxyService, Auth: MacroAuthorizationService>(
+async fn import<S: BrowserProxyService, Auth: QuewdAuthorizationService>(
     State(state): State<BrowserProxiesRouterState<S, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Json(request): Json<ImportRequest>,
 ) -> Result<Json<ImportView>, ProxiesHttpError> {
     let (country, scheme) = (request.country, request.scheme);
@@ -225,9 +225,9 @@ async fn import<S: BrowserProxyService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(name = "team_agents.browser_proxies.status_request", skip_all)]
-async fn status<S: BrowserProxyService, Auth: MacroAuthorizationService>(
+async fn status<S: BrowserProxyService, Auth: QuewdAuthorizationService>(
     State(state): State<BrowserProxiesRouterState<S, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
 ) -> Result<Json<StatusView>, ProxiesHttpError> {
     let counts = state
         .service
@@ -238,9 +238,9 @@ async fn status<S: BrowserProxyService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(name = "team_agents.browser_proxies.drain_request", skip_all)]
-async fn drain<S: BrowserProxyService, Auth: MacroAuthorizationService>(
+async fn drain<S: BrowserProxyService, Auth: QuewdAuthorizationService>(
     State(state): State<BrowserProxiesRouterState<S, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
 ) -> Result<Json<DrainView>, ProxiesHttpError> {
     let assigned = state
         .service

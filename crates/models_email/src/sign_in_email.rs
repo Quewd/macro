@@ -31,7 +31,7 @@ pub const HIDDEN_SIGN_IN_EMAIL: &str =
 /// Whether an email came from one of Quewd's sign-in senders. Takes a bare
 /// address or a `Name <address>` mailbox.
 #[must_use]
-pub fn is_macro_sign_in_sender(sender: &str) -> bool {
+pub fn is_quewd_sign_in_sender(sender: &str) -> bool {
     let configured = MailFromAddress::new();
     is_sign_in_sender(sender, configured.as_ref().and_then(|from| from.value()))
 }
@@ -51,7 +51,7 @@ fn is_sign_in_sender(sender: &str, configured: Option<&str>) -> bool {
 /// Whether a raw RFC 5322 message is one of Quewd's sign-in emails, by its
 /// `From` address. A message whose headers don't parse is not.
 #[must_use]
-pub fn is_macro_sign_in_eml(raw: &[u8]) -> bool {
+pub fn is_quewd_sign_in_eml(raw: &[u8]) -> bool {
     use mailparse::MailHeaderMap as _;
     let Ok((headers, _)) = mailparse::parse_headers(raw) else {
         return false;
@@ -61,7 +61,7 @@ pub fn is_macro_sign_in_eml(raw: &[u8]) -> bool {
         .into_iter()
         .filter_map(|from| mailparse::addrparse_header(from).ok())
         .flat_map(|addresses| addresses.extract_single_info())
-        .any(|sender| is_macro_sign_in_sender(&sender.addr))
+        .any(|sender| is_quewd_sign_in_sender(&sender.addr))
 }
 
 /// Keys whose strings carry an email's subject or text in the email, search
@@ -101,7 +101,7 @@ pub fn hide_sign_in_emails(value: &mut Value) {
 }
 
 fn is_sign_in_object(object: &serde_json::Map<String, Value>) -> bool {
-    senders(object).any(is_macro_sign_in_sender)
+    senders(object).any(is_quewd_sign_in_sender)
 }
 
 /// The sender addresses an email object names, in each response's shape.

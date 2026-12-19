@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { UserNamespace } from './namespace';
 
 type MembersRequest = {
@@ -47,7 +47,7 @@ function makeClient(pages: string[][]) {
         };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { client, calls };
 }
 

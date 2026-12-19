@@ -134,7 +134,7 @@ class ConfigurationTests(unittest.TestCase):
         self.assertGreaterEqual(len(targets), 2, "Both debug and release must declare the minimum")
         self.assertEqual(set(targets), {"15.0"})
 
-    def test_fork_sources_use_macro_inc_and_consistent_tauri_revision(self):
+    def test_fork_sources_use_quewd_inc_and_consistent_tauri_revision(self):
         manifest = tomllib.loads((TAURI / "Cargo.toml").read_text())
         tauri = manifest["workspace"]["dependencies"]["tauri"]
         self.assertEqual(tauri["git"], "https://github.com/Quewd/tauri")

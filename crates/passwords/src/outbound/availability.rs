@@ -49,7 +49,7 @@ fn agent_vault(flags: &FlagSnapshot) -> bool {
 #[async_trait]
 impl<F: FeatureFlags> AgentAvailability for PasswordAvailability<F> {
     #[tracing::instrument(skip_all, name = "passwords.agent.admission.flags")]
-    async fn agent_vault_enabled(&self, user: &quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn agent_vault_enabled(&self, user: &quewd_user_id::user_id::QuewdUserIdStr<'_>) -> bool {
         // Only `user`'s snapshot: on agent routes the agent's responsible
         // human. Off, missing or failed evaluation is disabled.
         self.flags
@@ -67,7 +67,7 @@ pub struct LocalPasswordsFlags;
 impl FeatureFlags for LocalPasswordsFlags {
     async fn load(
         &self,
-        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<FlagSnapshot, rootcause::Report> {
         Ok(FlagSnapshot::new([
             (PASSWORDS_FLAG.into(), FlagValue::Boolean(true)),

@@ -1,12 +1,12 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use sqlx::Postgres;
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed", "attention_teams")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn hydrates_only_teams_the_viewer_belongs_to(
     pool: sqlx::Pool<Postgres>,
@@ -22,7 +22,7 @@ async fn hydrates_only_teams_the_viewer_belongs_to(
     let request = |user: &'static str| -> anyhow::Result<_> {
         Ok(AdvancedSortParams {
             entities: &entities,
-            user_id: MacroUserIdStr::parse_from_str(user)?,
+            user_id: QuewdUserIdStr::parse_from_str(user)?,
         })
     };
 

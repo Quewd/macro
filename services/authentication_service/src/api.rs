@@ -3,8 +3,8 @@ use anyhow::Context;
 use axum::Router;
 use axum::http::HeaderName;
 use native_app_service::inbound::RouterState;
-use quewd_auth::constant::MACRO_REFRESH_TOKEN_HEADER;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_auth::constant::QUEWD_REFRESH_TOKEN_HEADER;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use std::net::SocketAddr;
 use std::time::Duration;
 use tower_http::compression::CompressionLayer;
@@ -59,7 +59,7 @@ const GATEWAY_PATH_PREFIX: &str = "/auth";
 
 pub(crate) async fn setup_and_serve(state: ApiContext, port: usize) -> anyhow::Result<()> {
     let cors = quewd_cors::cors_layer_with_headers(vec![
-        HeaderName::from_static(MACRO_REFRESH_TOKEN_HEADER),
+        HeaderName::from_static(QUEWD_REFRESH_TOKEN_HEADER),
         // Click ids on the passwordless POST. A header that is not listed here
         // fails the cross-origin preflight and the sign-in never starts.
         HeaderName::from_static("x-quewd-fbp"),
@@ -76,7 +76,7 @@ pub(crate) async fn setup_and_serve(state: ApiContext, port: usize) -> anyhow::R
             correlation,
             agent_correlation::inbound::propagate,
         ))
-        .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+        .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
         // The health router is attached here so we don't attach the logging middleware to it
         .merge(health::router())
         .layer(cors)

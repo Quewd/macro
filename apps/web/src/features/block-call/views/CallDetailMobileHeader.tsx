@@ -75,7 +75,7 @@ export function CallDetailMobileHeader(props: {
               tools={[
                 {
                   get label() {
-                    return t('channelComposer.askMacro');
+                    return t('channelComposer.askQuewd');
                   },
                   icon: ChatWithAgentIcon,
                   action: () =>

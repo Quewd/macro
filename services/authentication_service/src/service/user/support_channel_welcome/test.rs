@@ -9,7 +9,7 @@ struct RecordingGateway {
 
 struct PostedWelcomeMessage {
     actor: Sender,
-    on_behalf_of: MacroUserIdStr<'static>,
+    on_behalf_of: QuewdUserIdStr<'static>,
     channel_id: Uuid,
     request: PostMessage,
 }
@@ -18,7 +18,7 @@ impl SupportChannelMessageGateway for RecordingGateway {
     async fn post_message(
         &self,
         actor: Sender,
-        on_behalf_of: MacroUserIdStr<'static>,
+        on_behalf_of: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> Result<(), Report> {
@@ -32,8 +32,8 @@ impl SupportChannelMessageGateway for RecordingGateway {
     }
 }
 
-fn user_id(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user_id(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 const NEW_USER_MENTION: &str = "<m-user-mention>{\"userId\":\"macro|new.user@example.com\",\"email\":\"new.user@example.com\"}</m-user-mention>";

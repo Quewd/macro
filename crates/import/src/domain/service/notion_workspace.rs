@@ -21,7 +21,7 @@ use import_notion::domain::model::{
     SearchHit, SearchObject,
 };
 use import_notion::domain::ports::{NotionApi, NotionConnections, NotionError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 use uuid::Uuid;
 
@@ -77,7 +77,7 @@ impl NotionConnections for NoNotionConnections {
 
     async fn for_user(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Self::Api>, NotionError> {
         Ok(None)
     }
@@ -191,7 +191,7 @@ where
 {
     async fn prepare_notion_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         scope: ImportScope,
         sharing: Option<NotionSharing>,
         wait: Duration,
@@ -255,7 +255,7 @@ where
 
     async fn notion_import_report(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<NotionImportReport> {
         self.reap_stale_runs(user).await;
         // A run whose process stopped is picked up here, and rows a stopped
@@ -275,7 +275,7 @@ where
     )]
     async fn attach_notion_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review_id: Uuid,
         session_id: AgentSessionId,
     ) -> Result<u64> {
@@ -289,14 +289,14 @@ where
 
     async fn start_notion_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review_id: Uuid,
         choices: NotionWriteChoices,
     ) -> Result<NotionImportReport> {
         self.start_write(user, review_id, choices).await
     }
 
-    async fn cancel_notion_import(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn cancel_notion_import(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         let cancelled = self.cancel_write(user).await?;
         self.notify(user).await;
         if let Some(cancelled) = &cancelled {
@@ -318,7 +318,7 @@ where
     /// failed read must not say it did not start.
     pub(super) async fn report_after_start(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> NotionImportReport {
         match self.notion_import_report(user).await {
             Ok(report) => report,
@@ -336,7 +336,7 @@ where
     /// or `failed` for a retried write) when the write could not get going,
     /// so the same review can approve it again and a failed write never
     /// reads as a fresh plan.
-    pub(super) async fn reopen_plan(&self, user: &MacroUserIdStr<'static>, from: RunStatus) {
+    pub(super) async fn reopen_plan(&self, user: &QuewdUserIdStr<'static>, from: RunStatus) {
         if let Err(error) = self
             .repo
             .transition_run(
@@ -356,7 +356,7 @@ where
     /// survives this process; fails the run when that is not possible.
     pub(super) async fn hold_new_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         status: RunStatus,
         job: &NotionJob,
     ) -> Result<RunLease> {
@@ -382,7 +382,7 @@ where
     /// Plan and record the outcome on the run.
     pub(super) fn plan_workspace<'a>(
         &'a self,
-        user: &'a MacroUserIdStr<'static>,
+        user: &'a QuewdUserIdStr<'static>,
         lease: RunLease,
         scope: ImportScope,
         sharing: NotionSharing,
@@ -454,7 +454,7 @@ where
 
     pub(super) async fn try_plan_workspace(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         scope: ImportScope,
         sharing: NotionSharing,
         control: &JobControl,
@@ -539,7 +539,7 @@ where
     )]
     pub(super) async fn stage_verdicts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         tree: &plan::PlanTree,
         items: &[triage::TriageItem],
         batches: impl futures::Stream<Item = HashMap<String, triage::Verdict>>,
@@ -601,7 +601,7 @@ where
     )]
     pub(super) async fn write_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         lease: RunLease,
         set: WriteSet,
     ) {
@@ -703,7 +703,7 @@ where
     /// returns how many failed.
     pub(super) async fn try_write_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         set: &WriteSet,
         control: &JobControl,
     ) -> Result<usize> {
@@ -917,7 +917,7 @@ where
     /// still exists, otherwise a new one.
     pub(in crate::domain::service) async fn root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Uuid> {
         if let Some(folder) = self.repo.root_folder(user).await?
             && self.creator.folder_exists(user, folder).await?
@@ -937,7 +937,7 @@ where
     async fn people(
         &self,
         api: &databases::CachedNotion<N::Api>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> PeopleMap {
         let notion_users = match all_users(api).await {
             Ok(users) => users,
@@ -970,7 +970,7 @@ where
     }
 
     /// Whether the user cancelled the import.
-    pub(super) async fn cancelled(&self, user: &MacroUserIdStr<'static>) -> bool {
+    pub(super) async fn cancelled(&self, user: &QuewdUserIdStr<'static>) -> bool {
         match self.repo.list_runs(user).await {
             Ok(runs) => runs.iter().any(|run| {
                 run.source == self.workspace_source && run.status == RunStatus::Dismissed

@@ -20,7 +20,7 @@ describe('agentSetupMarkdown', () => {
     const markdown = `${page.token}\n\n${page.rest}`;
 
     expect(page.token).toContain('```text\ntoken\n```');
-    expect(markdown).toContain('npm install @macro-inc/sdk');
+    expect(markdown).toContain('npm install @quewd/sdk');
     expect(markdown).not.toContain('macrod');
     expect(
       markdownParts(markdown).flatMap((part) =>

@@ -8,7 +8,7 @@ use agent_git::domain::template::PersonaSeed as RepoSeed;
 use agent_git::domain::voice::VoiceConfig;
 use quewd_service_urls::AgentGitServiceUrl;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{AgentRepo, PersonaSeed, RepoToken, TeamAgentError, VoiceModel};
@@ -37,7 +37,7 @@ impl AgentGitRepos {
         }
     }
 
-    fn clone_url(&self, agent: &MacroUserIdStr<'_>) -> Result<String, TeamAgentError> {
+    fn clone_url(&self, agent: &QuewdUserIdStr<'_>) -> Result<String, TeamAgentError> {
         clone_url(&(self.clone_base_url)()?, agent)
     }
 }
@@ -56,7 +56,7 @@ fn repo_seed(seed: &PersonaSeed) -> RepoSeed {
 /// can reach, without credentials, query or fragment.
 fn clone_url(
     base: &AgentGitServiceUrl,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
 ) -> Result<String, TeamAgentError> {
     let mut url = base.parse_url().map_err(TeamAgentError::internal)?;
     let host = url
@@ -94,7 +94,7 @@ impl AgentRepos for AgentGitRepos {
     #[tracing::instrument(name = "team_agents.repo.create", skip_all, err)]
     async fn create(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         seed: &PersonaSeed,
     ) -> Result<AgentRepo, TeamAgentError> {
@@ -118,7 +118,7 @@ impl AgentRepos for AgentGitRepos {
     #[tracing::instrument(name = "team_agents.repo.seed", skip_all)]
     async fn seed(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         seed: &PersonaSeed,
     ) -> Result<(), TeamAgentError> {
@@ -142,7 +142,7 @@ impl AgentRepos for AgentGitRepos {
     }
 
     #[tracing::instrument(name = "team_agents.repo.delete", skip_all, err)]
-    async fn delete(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn delete(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.client.delete_repo(agent).await.map_err(|error| {
             TeamAgentError::RepoUnavailable(rootcause::Report::new(error).into_dynamic())
         })
@@ -151,7 +151,7 @@ impl AgentRepos for AgentGitRepos {
     #[tracing::instrument(name = "team_agents.repo.voice", skip_all, err)]
     async fn voice(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> Result<Option<VoiceModel>, TeamAgentError> {
         let voice = self.client.voice(agent, team_id).await.map_err(|error| {
@@ -163,7 +163,7 @@ impl AgentRepos for AgentGitRepos {
     #[tracing::instrument(name = "team_agents.repo.set_voice", skip_all, err)]
     async fn set_voice(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         voice: &VoiceModel,
     ) -> Result<(), TeamAgentError> {
@@ -184,7 +184,7 @@ impl AgentRepos for AgentGitRepos {
     #[tracing::instrument(name = "team_agents.repo.set_profile", skip_all, fields(repo_exists = tracing::field::Empty), err)]
     async fn set_profile(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         name: Option<&str>,
         job_description: Option<&str>,

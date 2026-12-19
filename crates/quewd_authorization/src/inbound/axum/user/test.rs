@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     AccountHolderOrInternal, BotOnly, CredentialAttribution, CredentialOrigin, InternalAuthConfig,
-    JwtValidator, MacroAuthorizationExtractor, MacroAuthorizationServiceImpl, NoBotAuthorizer,
+    JwtValidator, QuewdAuthorizationExtractor, QuewdAuthorizationServiceImpl, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, UserOnly, ValidatedCredential, ValidatedIdentity,
 };
 use crate::{is_agent_run, is_program_run};
@@ -15,18 +15,18 @@ impl JwtValidator for Validator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.validate(jwt).map(|identity| ValidatedCredential {
             identity,
             origin: if jwt == "user" {
                 CredentialOrigin::Session
             } else {
-                CredentialOrigin::MacroApiJwt
+                CredentialOrigin::QuewdApiJwt
             },
         })
     }
 
-    fn validate(&self, jwt: &str) -> Result<ValidatedIdentity, Report<MacroAuthorizationError>> {
+    fn validate(&self, jwt: &str) -> Result<ValidatedIdentity, Report<QuewdAuthorizationError>> {
         match jwt {
             "execution" | "api" | "user" | "routine" => Ok(ValidatedIdentity {
                 agent_id: (jwt == "execution").then_some(bot_id::MACRO_NEW_BOT_ID),
@@ -37,17 +37,17 @@ impl JwtValidator for Validator {
                 organization_id: Some(42),
                 permissions: None,
             }),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 }
 
-type AuthorizationService = MacroAuthorizationServiceImpl<Validator>;
+type AuthorizationService = QuewdAuthorizationServiceImpl<Validator>;
 
 const ROUTINE_ID: uuid::Uuid = uuid::Uuid::from_u128(0x7001);
 
-fn state() -> MacroAuthorizationState<AuthorizationService> {
-    MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+fn state() -> QuewdAuthorizationState<AuthorizationService> {
+    QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         Validator,
         InternalAuthConfig {
             api_key: "internal-key".into(),
@@ -73,7 +73,7 @@ async fn reads_as(token: &str, check: fn(CredentialAttribution, &HeaderMap) -> b
     for (verdict, request) in verdicts.iter_mut().zip(requests) {
         let (mut parts, _) = request.body(()).unwrap().into_parts();
         let caller =
-            MacroAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
+            QuewdAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
                 &mut parts, &state,
             )
             .await
@@ -110,7 +110,7 @@ async fn a_routine_owner_token_keeps_its_confirm_and_account_holder_routes() {
         .body(())
         .unwrap()
         .into_parts();
-    let caller = MacroAuthorizationExtractor::<AuthorizationService, AccountHolderOrInternal>::from_request_parts(
+    let caller = QuewdAuthorizationExtractor::<AuthorizationService, AccountHolderOrInternal>::from_request_parts(
         &mut parts,
         &state(),
     )
@@ -129,7 +129,7 @@ async fn the_signed_routine_survives_extraction() {
         .body(())
         .unwrap()
         .into_parts();
-    let caller = MacroAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
+    let caller = QuewdAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
         &mut parts,
         &state(),
     )
@@ -145,7 +145,7 @@ async fn the_signed_routine_survives_extraction() {
 
 #[tokio::test]
 async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_authority() {
-    let state = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let state = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         Validator,
         InternalAuthConfig {
             api_key: "internal-key".into(),
@@ -164,8 +164,8 @@ async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_auth
             .body(())
             .unwrap()
             .into_parts();
-        let caller = MacroAuthorizationExtractor::<
-            MacroAuthorizationServiceImpl<Validator>,
+        let caller = QuewdAuthorizationExtractor::<
+            QuewdAuthorizationServiceImpl<Validator>,
             UserOnly,
         >::from_request_parts(&mut parts, &state)
         .await
@@ -176,7 +176,7 @@ async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_auth
             if token == "user" {
                 CredentialOrigin::Session
             } else {
-                CredentialOrigin::MacroApiJwt
+                CredentialOrigin::QuewdApiJwt
             }
         );
         assert_eq!(
@@ -185,7 +185,7 @@ async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_auth
         );
         assert_eq!(caller.authorization.user_context.organization_id, Some(42));
         assert!(
-            MacroAuthorizationExtractor::<AuthorizationService, BotOnly>::from_request_parts(
+            QuewdAuthorizationExtractor::<AuthorizationService, BotOnly>::from_request_parts(
                 &mut parts, &state
             )
             .await
@@ -201,7 +201,7 @@ async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_auth
         .body(())
         .unwrap()
         .into_parts();
-    let caller = MacroAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
+    let caller = QuewdAuthorizationExtractor::<AuthorizationService, UserOnly>::from_request_parts(
         &mut parts, &state,
     )
     .await

@@ -10,7 +10,7 @@ use entity_access::domain::models::{
     AccessLevel, Entity, EntityAccessAuth, EntityAccessReceipt, EntityPermission, EntityType,
     RequiredPermission,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use models_databases::views::{
@@ -62,8 +62,8 @@ type Service = FormsServiceImpl<
     FakeImageFiles,
 >;
 
-fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 fn viewer(id: &'static str) -> Viewer {

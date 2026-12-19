@@ -2,8 +2,8 @@
 
 use std::{future::Future, pin::Pin, time::Duration};
 
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, Response, StatusCode, Url, header::HeaderValue};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
@@ -97,7 +97,7 @@ impl CodingAgentsClient {
         &self,
         operation: Operation,
         command: &impl Serialize,
-        acting_user: Option<&MacroUserIdStr<'static>>,
+        acting_user: Option<&QuewdUserIdStr<'static>>,
     ) -> Result<T, CodingAgentError> {
         let url = self
             .base_url
@@ -107,7 +107,7 @@ impl CodingAgentsClient {
         quewd_tower_layers::inject_trace_headers(&mut headers);
         let builder = if operation == Operation::Updates {
             self.client.get(url).header(
-                INTERNAL_MACRO_USER_ID_HEADER,
+                INTERNAL_QUEWD_USER_ID_HEADER,
                 acting_user
                     .ok_or(CodingAgentError::InvalidCommand)?
                     .as_ref(),
@@ -168,7 +168,7 @@ impl CodingAgentsClient {
 
 #[derive(Serialize)]
 struct ListRequest {
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 }
 
 #[derive(Deserialize)]
@@ -194,7 +194,7 @@ async fn bounded_body(mut response: Response) -> Result<Vec<u8>, CodingAgentErro
 impl CodingAgentService for CodingAgentsClient {
     fn list_updates(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<AgentUpdates, CodingAgentError>> + Send + '_>> {
         Box::pin(async move { self.command(Operation::Updates, &(), Some(&user_id)).await })
     }
@@ -208,7 +208,7 @@ impl CodingAgentService for CodingAgentsClient {
 
     fn list(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<Vec<CodingAgent>, CodingAgentError>> + Send + '_>> {
         Box::pin(async move {
             let response: ListResponse = self

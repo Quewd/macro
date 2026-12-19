@@ -211,7 +211,7 @@ struct RecordedTokens(std::sync::Mutex<Vec<(CodeIdentity, Uuid)>>);
 impl RoutineCredentials for RecordedTokens {
     async fn mint(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         acts_as: CodeIdentity,
         routine_id: Uuid,
         _: bool,
@@ -237,7 +237,7 @@ async fn a_step_waits_for_a_free_slot_before_its_credential_and_gives_up_after_f
         )
         .with_slots(1),
     );
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
     let step = routine_program::CodeStep {
         id: None,
         title: "Label invoices".into(),
@@ -312,15 +312,15 @@ struct SignedTokens;
 impl RoutineCredentials for SignedTokens {
     async fn mint(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         acts_as: CodeIdentity,
         routine_id: Uuid,
         dry_run: bool,
         _: Option<ai_usage::RoutineUsage>,
     ) -> anyhow::Result<String> {
         let (agent_id, scope) = routine_claims(acts_as, dry_run);
-        quewd_auth::quewd_api_token::encode_macro_api_token(
-            quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
+        quewd_auth::quewd_api_token::encode_quewd_api_token(
+            quewd_auth::quewd_api_token::EncodeQuewdApiTokenArgs {
                 fusionauth_id: "fixture".into(),
                 macro_user_id: "macro|owner@example.com".into(),
                 organization_id: None,
@@ -381,7 +381,7 @@ async fn a_dry_run_token_is_refused_every_write() {
         None,
         Arc::new(NoTimeZones),
     );
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
     let step = routine_program::CodeStep {
         id: None,
         title: "Label invoices".into(),
@@ -426,7 +426,7 @@ async fn a_dry_run_token_is_refused_every_write() {
             axum::routing::post(|| async { axum::http::StatusCode::OK }),
         )
         .layer(axum::middleware::from_fn_with_state(
-            quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_macro_token(
+            quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_quewd_token(
                 "fixture", PUBLIC,
             ),
             agent_correlation::inbound::enforce_signed_scope,
@@ -476,7 +476,7 @@ struct NoTimeZones;
 
 #[async_trait::async_trait]
 impl OwnerTimeZones for NoTimeZones {
-    async fn time_zone(&self, _: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn time_zone(&self, _: &QuewdUserIdStr<'static>) -> Option<String> {
         None
     }
 }
@@ -501,7 +501,7 @@ mod real_deno {
     impl RoutineCredentials for FixedToken {
         async fn mint(
             &self,
-            _: &MacroUserIdStr<'static>,
+            _: &QuewdUserIdStr<'static>,
             _: CodeIdentity,
             _: Uuid,
             _: bool,
@@ -609,8 +609,8 @@ export async function main({ macro, trigger, steps, run }: StepContext) {
         program.code_steps()[0].clone()
     }
 
-    fn owner() -> MacroUserIdStr<'static> {
-        MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
+    fn owner() -> QuewdUserIdStr<'static> {
+        QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
     }
 
     fn program(steps: serde_json::Value) -> RoutineProgram {
@@ -1328,7 +1328,7 @@ fn an_area_reads_its_index_guidance_and_declarations_without_imports() {
     assert!(reference.starts_with("## tasks\n"));
     let files: Vec<&str> = reference
         .lines()
-        .filter_map(|line| line.strip_prefix("// @macro-inc/sdk/"))
+        .filter_map(|line| line.strip_prefix("// @quewd/sdk/"))
         .collect();
     assert_eq!(
         files,
@@ -1370,9 +1370,9 @@ fn areas_are_found_by_directory_once_each_and_unknown_ones_skipped() {
     // `agentSessions` lives in `agent-sessions`, `foreignEntities` in
     // `foreign`.
     let sessions = area_reference(&["agentSessions".to_owned()]);
-    assert!(sessions.contains("// @macro-inc/sdk/src/entities/agent-sessions/namespace.d.ts\n"));
+    assert!(sessions.contains("// @quewd/sdk/src/entities/agent-sessions/namespace.d.ts\n"));
     let foreign = area_reference(&["foreignEntities".to_owned()]);
-    assert!(foreign.contains("// @macro-inc/sdk/src/entities/foreign/namespace.d.ts\n"));
+    assert!(foreign.contains("// @quewd/sdk/src/entities/foreign/namespace.d.ts\n"));
 
     let twice = area_reference(&[
         "tasks".to_owned(),

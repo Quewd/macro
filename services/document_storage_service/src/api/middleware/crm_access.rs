@@ -13,7 +13,7 @@ use axum::{
 use axum_extra::extract::Cached;
 use crm::domain::{model::CrmError, service::CrmService};
 use lru::LruCache;
-use quewd_authorization::{AnyPrincipal, MacroAuthorization, OptionalMacroAuthorizationExtractor};
+use quewd_authorization::{AnyPrincipal, QuewdAuthorization, OptionalQuewdAuthorizationExtractor};
 use tokio::{sync::Mutex, time::Instant};
 
 pub(crate) const HEADER: &str = "x-quewd-crm-access";
@@ -121,7 +121,7 @@ pub(crate) async fn handler(
     let (mut parts, body) = request.into_parts();
     let auth = parts
         .extract_with_state::<
-            Cached<OptionalMacroAuthorizationExtractor<AuthorizationService, AnyPrincipal>>,
+            Cached<OptionalQuewdAuthorizationExtractor<AuthorizationService, AnyPrincipal>>,
             _,
         >(&state)
         .await;
@@ -133,7 +133,7 @@ pub(crate) async fn handler(
         let user = auth
             .authorization
             .as_ref()
-            .and_then(MacroAuthorization::acting_user)?;
+            .and_then(QuewdAuthorization::acting_user)?;
         Some(
             cache
                 .get(user.macro_user_id.as_ref(), async {

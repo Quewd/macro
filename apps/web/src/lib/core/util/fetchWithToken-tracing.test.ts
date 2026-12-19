@@ -1,5 +1,5 @@
-import { type Span, Telemetry } from '@macro-inc/observability';
-import { StackContextManager } from '@macro-inc/observability/web';
+import { type Span, Telemetry } from '@quewd/observability';
+import { StackContextManager } from '@quewd/observability/web';
 import { context, propagation, trace } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import {

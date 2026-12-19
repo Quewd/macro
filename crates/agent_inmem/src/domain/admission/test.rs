@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::TestAdmission;
 use agent_api_keys::domain::NoAgentKeys;
 use ai_billing::domain::DenyReason;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 const MODEL: &str = "anthropic/claude-opus-5-5";
 
@@ -18,7 +18,7 @@ fn funding(result: Result<(), AiAdmissionError>) -> (SessionFunding, Arc<TestAdm
 
 #[tokio::test]
 async fn turns_use_the_trusted_owner_and_agent_session_feature() {
-    let owner = Owner::User(MacroUserIdStr::try_from_email("owner@quewd.com").unwrap());
+    let owner = Owner::User(QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap());
     for result in [
         Ok(()),
         Err(AiAdmissionError::Denied(DenyReason::AllowanceExhausted)),
@@ -74,7 +74,7 @@ async fn unsupported_owners_are_not_substituted_with_system_identity() {
 
 #[tokio::test]
 async fn turns_admit_as_the_feature_the_session_was_opened_with() {
-    let owner = Owner::User(MacroUserIdStr::try_from_email("owner@quewd.com").unwrap());
+    let owner = Owner::User(QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap());
     let (funding, admission) = funding(Ok(()));
     let feature = session_feature(SessionBilling::NonBillable);
     assert!(

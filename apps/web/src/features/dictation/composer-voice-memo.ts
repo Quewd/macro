@@ -1,5 +1,5 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
 import { VOICE_MEMO_FORMATS } from './core/recording';
 import { createVoiceMemo } from './primitives/create-voice-memo';

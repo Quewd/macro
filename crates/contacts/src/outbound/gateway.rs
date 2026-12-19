@@ -3,7 +3,7 @@ mod test;
 
 use crate::domain::models::invalidation::ContactsInvalidation;
 use crate::domain::ports::ContactsNotifier;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 
@@ -12,7 +12,7 @@ use serde::Serialize;
 #[derive(Serialize)]
 struct InvalidationBody<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
-    changed: Option<&'a [MacroUserIdStr<'static>]>,
+    changed: Option<&'a [QuewdUserIdStr<'static>]>,
 }
 
 /// Notifier that sends invalidation messages through the connection gateway.

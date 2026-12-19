@@ -1,13 +1,13 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 mod people_named;
 mod people_search;
 mod plans;
 
-fn mid(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_owned()).unwrap()
+fn mid(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_owned()).unwrap()
 }
 
 fn lookup(ids: &[&str]) -> ContactLookup {
@@ -58,7 +58,7 @@ where
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn the_directory_is_every_list_inbox_teammate_and_self_once(pool: PgPool) {
@@ -76,7 +76,7 @@ async fn the_directory_is_every_list_inbox_teammate_and_self_once(pool: PgPool) 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn directory_pages_continue_without_repeats_or_gaps(pool: PgPool) {
@@ -96,7 +96,7 @@ async fn directory_pages_continue_without_repeats_or_gaps(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn a_directory_holds_only_its_owners_rows(pool: PgPool) {
@@ -123,7 +123,7 @@ async fn a_directory_holds_only_its_owners_rows(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn lookup_keeps_only_directory_members_in_request_order(pool: PgPool) {
@@ -160,7 +160,7 @@ async fn lookup_keeps_only_directory_members_in_request_order(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn an_empty_lookup_reads_nothing(pool: PgPool) {
@@ -181,7 +181,7 @@ async fn an_empty_lookup_reads_nothing(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn lists_name_each_of_the_viewers_lists_once(pool: PgPool) {
@@ -235,7 +235,7 @@ async fn lists_name_each_of_the_viewers_lists_once(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn the_audience_is_everyone_who_has_the_subject(pool: PgPool) {
@@ -265,7 +265,7 @@ async fn the_audience_is_everyone_who_has_the_subject(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn a_legacy_mixed_case_team_member_reads_their_team(pool: PgPool) {
@@ -307,7 +307,7 @@ async fn a_legacy_mixed_case_team_member_reads_their_team(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn inbox_contacts_are_the_owners_inbox_rows_once_each(pool: PgPool) {
@@ -335,7 +335,7 @@ async fn inbox_contacts_are_the_owners_inbox_rows_once_each(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn list_members_are_each_lists_own_members_paged_without_repeats(pool: PgPool) {
@@ -383,7 +383,7 @@ async fn list_members_are_each_lists_own_members_paged_without_repeats(pool: PgP
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn list_members_hold_only_the_owners_rows(pool: PgPool) {

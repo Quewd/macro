@@ -7,7 +7,7 @@ import {
 import { normalizedCacheResultMetadata } from '@graphql-cache/exchange/normalized-cache-exchange';
 import { optimisticMutationDispositionOf } from '@graphql-cache/exchange/optimistic';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { Client, OperationResult } from '@urql/core';
 import { revalidateNotificationReaders } from '../../queries/notification/revalidation';
 import {

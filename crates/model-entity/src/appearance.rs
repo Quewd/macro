@@ -136,7 +136,7 @@ impl EntityAppearance {
 }
 
 /// The names `AppearanceIcon::Macro` may take: Quewd's icon catalog, in order.
-pub fn macro_icon_names() -> &'static [&'static str] {
+pub fn quewd_icon_names() -> &'static [&'static str] {
     icons::ICON_NAMES
 }
 

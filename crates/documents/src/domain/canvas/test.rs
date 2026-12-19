@@ -75,7 +75,7 @@ async fn invalid_render_crop_never_starts_storage_or_worker_access() {
             .is_err()
     );
 }
-fn user() -> MacroUserIdStr<'static> {
+fn user() -> QuewdUserIdStr<'static> {
     "macro|canvas@example.com".to_owned().try_into().unwrap()
 }
 fn receipt<T: RequiredPermission>(access_level: AccessLevel) -> EntityAccessReceipt<T> {
@@ -93,7 +93,7 @@ struct Admission(Result<(), AiAdmissionError>);
 impl AiAdmissionService for Admission {
     fn admit<'a>(
         &'a self,
-        caller: &'a MacroUserIdStr<'_>,
+        caller: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         Box::pin(async move {
@@ -535,7 +535,7 @@ struct Images(Mutex<Vec<(String, String, Vec<u8>)>>);
 impl CanvasImageStore for Images {
     async fn save_png(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         name: &str,
         png: Vec<u8>,
     ) -> anyhow::Result<StoredCanvasImage> {

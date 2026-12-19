@@ -16,7 +16,7 @@ use frecency::domain::{
 };
 use item_filters::ast::email::EmailLiteral;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use models_pagination::{CollectBy, PaginateOn, PaginatedCursor, Query, SimpleSortMethod};
 use std::collections::{HashMap, HashSet};
@@ -48,7 +48,7 @@ fn page_limit(requested: Option<u32>) -> u32 {
 async fn get_frecency_scores<U: FrecencyQueryService>(
     service: &U,
     include_frecency: bool,
-    user_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+    user_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ids: &[model_entity::Entity<'_>],
 ) -> Result<HashMap<AggregateId<'static>, FrecencyData>, frecency::domain::models::FrecencyQueryErr>
 {
@@ -186,7 +186,7 @@ where
     #[tracing::instrument(err, skip(self, viewer, receipts), fields(thread_count = receipts.len()))]
     pub(crate) async fn get_email_thread_previews_by_receipts_impl(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         receipts: Vec<EntityAccessReceipt<ViewAccessLevel>>,
     ) -> Result<Vec<EnrichedEmailThreadPreview>, EmailErr> {
         let thread_ids = email_thread_ids_from_receipts(receipts)?;
@@ -211,7 +211,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id), fields(%thread_id))]
     pub(crate) async fn get_owned_email_thread_preview_impl(
         &self,
-        macro_id: MacroUserIdStr<'static>,
+        macro_id: QuewdUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<Option<EnrichedEmailThreadPreview>, EmailErr> {
         let Some(link) = self
@@ -242,7 +242,7 @@ where
     )]
     async fn thread_previews_by_id(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         threads: Vec<(Uuid, Uuid)>,
     ) -> Result<Vec<EnrichedEmailThreadPreview>, EmailErr> {
         if threads.is_empty() {
@@ -304,14 +304,14 @@ where
         Ok(previews)
     }
 
-    pub(crate) async fn get_link_by_auth_id_and_macro_id_impl(
+    pub(crate) async fn get_link_by_auth_id_and_quewd_id_impl(
         &self,
         auth_id: &str,
-        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::models::Link>, EmailErr> {
         Ok(self
             .email_repo
-            .link_by_fusionauth_and_macro_id(auth_id, macro_id, UserProvider::Gmail)
+            .link_by_fusionauth_and_quewd_id(auth_id, macro_id, UserProvider::Gmail)
             .await
             .map_err(anyhow::Error::from)?)
     }
@@ -392,7 +392,7 @@ where
 /// it, as the CRM list renders teammates' threads, and the exact id filter
 /// keeps the widened inbox scope from admitting any other thread.
 fn authorized_threads_request(
-    viewer: MacroUserIdStr<'static>,
+    viewer: QuewdUserIdStr<'static>,
     view: PreviewViewStandardLabel,
     thread_ids: Vec<Uuid>,
     link_ids: Vec<Uuid>,

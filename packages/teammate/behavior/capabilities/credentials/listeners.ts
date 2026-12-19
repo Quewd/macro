@@ -8,7 +8,7 @@
  * agent's memory, so they start again after a restart.
  */
 
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { Trace } from '../../agent/trace.ts';
 import type { Disk } from '../../context/disk.ts';

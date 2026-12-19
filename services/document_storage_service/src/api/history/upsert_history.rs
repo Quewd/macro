@@ -4,7 +4,7 @@ use axum::extract::State;
 use axum::{extract::Path, http::StatusCode, response::IntoResponse};
 use entity_access::domain::models::EntityPermission;
 use entity_access::inbound::axum_extractors::HistoryAccessExtractor;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::{
     GenericErrorResponse, GenericResponse, GenericSuccessResponse, SuccessResponse,
 };
@@ -40,7 +40,7 @@ pub async fn upsert_history_handler(
         AuthorizationService,
     >,
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(Params { item_type, item_id }): Path<Params>,
 ) -> impl IntoResponse {
     let access_level = match history_access.entity_access_receipt.entity_permission() {

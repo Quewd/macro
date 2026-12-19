@@ -3,10 +3,10 @@ use quewd_user_id::cowlike::CowLike;
 
 #[test]
 fn received_mail_is_keyed_by_the_agent_and_keeps_its_outbox_id() {
-    let recipient = MacroUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
+    let recipient = QuewdUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
         .unwrap()
         .into_owned();
-    let event = AgentMailMacroEvent::received(
+    let event = AgentMailQuewdEvent::received(
         Uuid::from_u128(7),
         MailReceivedMetadata {
             recipient_user_id: recipient,
@@ -36,10 +36,10 @@ fn received_mail_is_keyed_by_the_agent_and_keeps_its_outbox_id() {
 
 #[test]
 fn changed_mail_is_keyed_by_the_agent_and_names_only_message_ids() {
-    let recipient = MacroUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
+    let recipient = QuewdUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
         .unwrap()
         .into_owned();
-    let event = AgentMailMacroEvent::changed(MailChangedMetadata {
+    let event = AgentMailQuewdEvent::changed(MailChangedMetadata {
         recipient_user_id: recipient,
         message_ids: vec!["queued-k1".to_owned(), "msg-2".to_owned()],
     });

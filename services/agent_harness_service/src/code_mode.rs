@@ -3,12 +3,12 @@ use agent_code_mode::domain::{
     CodeModeError, ExecutionCredentials, ExecutionIdentity, IssuedRun, UserExecutionCredentials,
 };
 use agent_correlation::domain::{CorrelationRepository, SessionScope};
-use agent_egress::outbound::quewd_mcp::{MacroApiTokenSigner, SignedCorrelation};
+use agent_egress::outbound::quewd_mcp::{QuewdApiTokenSigner, SignedCorrelation};
 use agent_inmem::domain::tool_gate::{NativeToolGate, NativeToolVerdict};
 use async_trait::async_trait;
 use code_execution::domain::{Egress, RunEnvironment, SdkEndpoints};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{collections::BTreeMap, sync::Arc};
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
@@ -50,7 +50,7 @@ impl<Flags> EgressRollout<Flags> {
 
 impl<Flags: FeatureFlags> EgressRollout<Flags> {
     /// The egress for runs acting as `user`.
-    pub async fn egress(&self, user: &MacroUserIdStr<'_>) -> Egress {
+    pub async fn egress(&self, user: &QuewdUserIdStr<'_>) -> Egress {
         let Some(flags) = &self.flags else {
             return Egress::Direct;
         };
@@ -100,7 +100,7 @@ impl<Flags: FeatureFlags> EgressRollout<Flags> {
 
 pub struct RunCredentials {
     pub egress: EgressRollout,
-    pub signer: MacroApiTokenSigner,
+    pub signer: QuewdApiTokenSigner,
     pub correlations: agent_correlation::outbound::PgCorrelationRepository,
     pub gate: Arc<dyn NativeToolGate>,
     pub endpoints: SdkEndpoints,
@@ -287,7 +287,7 @@ impl ExecutionCredentials for RunCredentials {
 /// no owner gate.
 pub struct UserRunCredentials {
     pub egress: EgressRollout,
-    pub signer: MacroApiTokenSigner,
+    pub signer: QuewdApiTokenSigner,
     pub correlations: agent_correlation::outbound::PgCorrelationRepository,
     pub endpoints: SdkEndpoints,
     pub scopes: Arc<dyn SessionScopes>,
@@ -297,7 +297,7 @@ pub struct UserRunCredentials {
 impl UserExecutionCredentials for UserRunCredentials {
     async fn issue(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: &ai_toolset::ToolCaller,
         session: Option<uuid::Uuid>,
     ) -> Result<RunEnvironment, CodeModeError> {
@@ -447,7 +447,7 @@ async fn approve_run(
     identity: &ExecutionIdentity,
     source: &str,
     cancel: &CancellationToken,
-) -> Result<quewd_user_id::user_id::MacroUserIdStr<'static>, CodeModeError> {
+) -> Result<quewd_user_id::user_id::QuewdUserIdStr<'static>, CodeModeError> {
     let args = serde_json::json!({"source": source, "acting_as": identity.acting_as, "turn_id": identity.turn});
     let verdict = tokio::select! {
         biased;

@@ -25,14 +25,14 @@ maybe_env_vars! {
 }
 
 /// The email focus worker's configuration.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// The environment we are in.
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
     /// The connection URL for the Quewd database.
-    pub macro_db_url: QuewdDbUrl,
+    pub quewd_db_url: QuewdDbUrl,
     /// Kafka bootstrap servers; the worker reads `macro.email`.
     pub kafka_brokers: KafkaBrokers,
     /// Authenticates the worker's pushes to the connection gateway.

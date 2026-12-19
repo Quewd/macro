@@ -5,7 +5,7 @@
 //! that on. A draft that already exists is never replaced or edited.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::future::Future;
 use tracing::field::Empty;
@@ -229,14 +229,14 @@ pub trait ReplyWriter: Send + Sync + 'static {
     /// Write the reply `owner` would send.
     fn write(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &ReplyRequest,
     ) -> impl Future<Output = Result<WrittenReply, ReplyWriteError>> + Send;
 }
 
 /// A reply draft to save for a person, recorded as Quewd's.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MacroReplyDraft {
+pub struct QuewdReplyDraft {
     /// The inbox it is saved in.
     pub link_id: Uuid,
     /// The message it answers.
@@ -287,16 +287,16 @@ pub trait ReplyDraftSaver: Send + Sync + 'static {
     /// Save `draft` in `owner`'s inbox.
     fn save_reply_draft(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        draft: MacroReplyDraft,
+        owner: &QuewdUserIdStr<'static>,
+        draft: QuewdReplyDraft,
     ) -> impl Future<Output = Result<SavedReplyDraft, SaveReplyDraftError>> + Send;
 }
 
 impl<T: ReplyDraftSaver> ReplyDraftSaver for std::sync::Arc<T> {
     fn save_reply_draft(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        draft: MacroReplyDraft,
+        owner: &QuewdUserIdStr<'static>,
+        draft: QuewdReplyDraft,
     ) -> impl Future<Output = Result<SavedReplyDraft, SaveReplyDraftError>> + Send {
         T::save_reply_draft(self, owner, draft)
     }
@@ -304,7 +304,7 @@ impl<T: ReplyDraftSaver> ReplyDraftSaver for std::sync::Arc<T> {
 
 /// What the repository records with a reply draft Quewd wrote.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MacroDraftOrigin {
+pub struct QuewdDraftOrigin {
     /// The message it answers.
     pub replying_to_id: Uuid,
     /// The person it was written for.
@@ -317,7 +317,7 @@ pub struct MacroDraftOrigin {
 
 /// What a create-only reply draft insert did.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MacroDraftInsert {
+pub enum QuewdDraftInsert {
     /// The draft and its origin were stored.
     Inserted(crate::domain::models::SettledDraftIds),
     /// The message already had an unsent reply draft; nothing was written.
@@ -334,19 +334,19 @@ pub trait DraftReplyStore: Send + Sync + 'static {
     /// The person's settings; defaults when they never saved any.
     fn settings(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<DraftReplySettings, Report>> + Send;
     /// Replace the person's settings.
     fn save_settings(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         settings: &DraftReplySettings,
     ) -> impl Future<Output = Result<(), Report>> + Send;
     /// The thread with its newest [`CONTEXT_MESSAGES`] messages, when it is
     /// in one of the person's own inboxes: not shared with them, not delegated.
     fn owned_thread(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> impl Future<Output = Result<Option<ReplyThread>, Report>> + Send;
     /// Claim the replied-to message for one write, before the model runs,
@@ -358,7 +358,7 @@ pub trait DraftReplyStore: Send + Sync + 'static {
     /// counts it.
     fn claim_write(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         claim: WriteClaim,
     ) -> impl Future<Output = Result<ClaimedWrite, Report>> + Send;
     /// End a claimed write, whether or not it saved a draft.
@@ -366,7 +366,7 @@ pub trait DraftReplyStore: Send + Sync + 'static {
     /// The reply drafts Quewd wrote in one of the person's threads.
     fn origins(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> impl Future<Output = Result<Vec<DraftReplyOrigin>, Report>> + Send;
 }
@@ -399,7 +399,7 @@ pub enum ClaimedWrite {
 /// Whether Draft reply is on for a person (`enable-email-draft-reply`).
 pub trait DraftReplyRollout: Send + Sync + 'static {
     /// Whether it is on; an unreadable flag is off.
-    fn enabled(&self, user: &MacroUserIdStr<'_>) -> impl Future<Output = bool> + Send;
+    fn enabled(&self, user: &QuewdUserIdStr<'_>) -> impl Future<Output = bool> + Send;
 }
 
 /// What a draft request did.
@@ -519,7 +519,7 @@ where
     )]
     pub async fn draft(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         thread_id: Uuid,
         trigger: DraftReplyTrigger,
         now: DateTime<Utc>,
@@ -587,7 +587,7 @@ where
     /// claim on that message.
     async fn write_and_save(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         thread: &ReplyThread,
         replying_to_id: Uuid,
         trigger: DraftReplyTrigger,
@@ -611,7 +611,7 @@ where
         span.record("gen_ai.request.model", written.model.as_str());
 
         let (to, cc) = reply_recipients(thread);
-        let draft = MacroReplyDraft {
+        let draft = QuewdReplyDraft {
             link_id: thread.link_id,
             replying_to_id,
             subject: reply_subject(thread.subject.as_deref()),
@@ -645,7 +645,7 @@ where
     /// The person's settings.
     pub async fn settings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<DraftReplySettings, DraftReplyError> {
         self.require_rollout(user).await?;
         self.store
@@ -657,7 +657,7 @@ where
     /// Replace the person's settings.
     pub async fn save_settings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         settings: DraftReplySettings,
     ) -> Result<DraftReplySettings, DraftReplyError> {
         self.require_rollout(user).await?;
@@ -671,7 +671,7 @@ where
     /// The reply drafts Quewd wrote in one of the person's threads.
     pub async fn origins(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<Vec<DraftReplyOrigin>, DraftReplyError> {
         self.require_rollout(user).await?;
@@ -681,7 +681,7 @@ where
             .map_err(DraftReplyError::Internal)
     }
 
-    async fn require_rollout(&self, user: &MacroUserIdStr<'static>) -> Result<(), DraftReplyError> {
+    async fn require_rollout(&self, user: &QuewdUserIdStr<'static>) -> Result<(), DraftReplyError> {
         if self.rollout.enabled(user).await {
             Ok(())
         } else {

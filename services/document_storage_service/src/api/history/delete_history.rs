@@ -1,7 +1,7 @@
 use crate::api::context::{ApiContext, AuthorizationService};
 use axum::extract::State;
 use axum::{extract::Path, http::StatusCode, response::IntoResponse};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::{
     GenericErrorResponse, GenericResponse, GenericSuccessResponse, SuccessResponse,
 };
@@ -29,7 +29,7 @@ pub struct Params {
 #[tracing::instrument(skip(ctx, user), fields(user_id=?user.authorization.user.macro_user_id))]
 pub async fn delete_history_handler(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(Params { item_type, item_id }): Path<Params>,
 ) -> impl IntoResponse {
     if let Err(e) = quewd_db_client::history::delete_user_history(

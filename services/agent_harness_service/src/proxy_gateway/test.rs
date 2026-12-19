@@ -39,7 +39,7 @@ mod handler {
     use ai_billing::DisabledAiAdmissionService;
     use axum::{Router, body::Body, http::Request};
     use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
     use tower::ServiceExt;
     use uuid::Uuid;
 
@@ -60,9 +60,9 @@ mod handler {
         fn authenticate<'a>(&'a self, key: &'a str) -> BrainLookup<'a> {
             Box::pin(async move {
                 Ok((key == "mak_agent").then(|| BrainCaller {
-                    user_id: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                    user_id: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
                     team_id: TEAM,
-                    payer: MacroUserIdStr::parse_from_str(CREATOR)
+                    payer: QuewdUserIdStr::parse_from_str(CREATOR)
                         .unwrap()
                         .into_owned(),
                 }))
@@ -71,12 +71,12 @@ mod handler {
     }
 
     fn app() -> Router {
-        let creator = MacroUserIdStr::parse_from_str(CREATOR)
+        let creator = QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned();
         let mut creators = agent_credentials::FakeAgentCreators::default();
         creators.set(
-            MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
             creator.clone(),
         );
         let mut flags = FakeFeatureFlags::default();

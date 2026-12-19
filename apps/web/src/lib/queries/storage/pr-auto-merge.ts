@@ -1,7 +1,7 @@
 import { prMergeOptionsQueryKey } from '@app/features/block-pr/data/keys';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
-import type { Telemetry } from '@macro-inc/observability';
+import type { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   isCurrentQueryAccount,

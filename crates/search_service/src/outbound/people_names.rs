@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use contacts::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit};
 use contacts::domain::ports::PeopleNamingService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use crate::domain::operator_names::SearchPeopleNames;
@@ -21,7 +21,7 @@ pub struct ContactsPeopleNames<R>(pub Arc<R>);
 impl<R: PeopleNamingService> SearchPeopleNames for ContactsPeopleNames<R> {
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<String>, Report> {

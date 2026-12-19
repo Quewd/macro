@@ -3,13 +3,13 @@ use std::sync::{Arc, Mutex};
 use axum::extract::FromRef;
 use quewd_authorization::{
     BotActingUserClaims, BotAuthentication, BotScope, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
-    MacroUserAuthentication,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
+    QuewdUserAuthentication,
 };
 use quewd_user_id::{
     cowlike::CowLike,
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -87,14 +87,14 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<EntityAccessReceipt<T>, AccessError> {
         let access_level = self.access_level.ok_or(AccessError::Unauthorized)?;
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr(user_id.clone().into_owned()),
+            QuewdUserIdStr(user_id.clone().into_owned()),
             Entity {
                 entity_id: entity_id.into(),
                 entity_type,
@@ -141,7 +141,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -159,7 +159,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -178,7 +178,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -192,7 +192,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -203,7 +203,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -223,7 +223,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         panic!("unexpected get_user_team call")
     }
@@ -232,19 +232,19 @@ impl EntityAccessService for FakeEntityAccessService {
 #[derive(Clone, Debug, Default)]
 pub(super) struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(user_context(USER_ID)),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -255,11 +255,11 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         token: &str,
         bot_scope: BotScope,
         _claims: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         match token {
             VALID_BOT_TOKEN => Ok(valid_bot_authentication(bot_scope)),
             MALFORMED_SYSTEM_BOT_TOKEN => Ok(malformed_system_bot_authentication(bot_scope)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
@@ -267,9 +267,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.as_deref().map(user_context))
@@ -289,12 +289,12 @@ pub(super) fn user_scoped_bot_authentication() -> BotAuthentication {
         token_id: Uuid::from_u128(2),
         bot_scope: BotScope::User,
         team_id: None,
-        acting_user: Some(MacroUserAuthentication {
+        acting_user: Some(QuewdUserAuthentication {
             origin: quewd_authorization::CredentialOrigin::Bot,
             agent_id: None,
             agent_via: None,
             routine_id: None,
-            macro_user_id: MacroUserIdStr::try_from(BOT_ACTING_USER_ID.to_string())
+            macro_user_id: QuewdUserIdStr::try_from(BOT_ACTING_USER_ID.to_string())
                 .expect("valid bot acting user id"),
             user_context: user_context_with_organization(
                 BOT_ACTING_USER_ID,
@@ -340,14 +340,14 @@ fn user_context_with_organization(user_id: &str, organization_id: Option<i32>) -
 #[derive(Clone)]
 pub(super) struct TestState {
     pub(super) entity_access: Arc<FakeEntityAccessService>,
-    authorization: MacroAuthorizationState<FakeAuthorizationService>,
+    authorization: QuewdAuthorizationState<FakeAuthorizationService>,
 }
 
 impl TestState {
     pub(super) fn new(access_level: Option<AccessLevel>) -> Self {
         Self {
             entity_access: Arc::new(FakeEntityAccessService::new(access_level)),
-            authorization: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+            authorization: QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
         }
     }
 }
@@ -358,7 +358,7 @@ impl FromRef<TestState> for Arc<FakeEntityAccessService> {
     }
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<FakeAuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<FakeAuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization.clone()
     }

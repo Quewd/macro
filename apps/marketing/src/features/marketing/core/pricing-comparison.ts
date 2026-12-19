@@ -1,5 +1,5 @@
 import {
-  macroAnnualCost,
+  quewdAnnualCost,
   SAVINGS_TOOLS,
   type SavingsPlan,
   type SavingsToolId,
@@ -170,11 +170,11 @@ export function summarizeComparison(
     0
   );
   const toolsCents = monthlySeatCents * seats * 12;
-  const macroCents = macroAnnualCost(seats);
+  const quewdCents = quewdAnnualCost(seats);
   return {
     monthlySeatCents,
     toolsCents,
-    macroCents,
-    differenceCents: toolsCents - macroCents,
+    quewdCents,
+    differenceCents: toolsCents - quewdCents,
   };
 }

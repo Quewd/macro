@@ -3,7 +3,7 @@ import { enableProjectTemplates } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { entityPropertyFromApi } from '@property/api/converters';
 import { toPropertyDefinitionDomain } from '@property/utils/transforms';
 import { queryReadyGate } from '@queries/gate';

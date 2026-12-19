@@ -9,14 +9,14 @@ use axum::{
     routing::post,
 };
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use std::sync::Arc;
 
 /// Authorization and the independent producer service.
 pub struct NotificationRouterState<Auth> {
     /// Internal credential verifier.
-    pub authorization: MacroAuthorizationState<Auth>,
+    pub authorization: QuewdAuthorizationState<Auth>,
     /// Owning-domain use case.
     pub service: Arc<NotificationService>,
 }
@@ -28,21 +28,21 @@ impl<Auth> Clone for NotificationRouterState<Auth> {
         }
     }
 }
-impl<Auth> FromRef<NotificationRouterState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<NotificationRouterState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &NotificationRouterState<Auth>) -> Self {
         state.authorization.clone()
     }
 }
 /// Mount the trusted producer endpoint independently of public session control.
-pub fn notification_router<Auth: MacroAuthorizationService>(
+pub fn notification_router<Auth: QuewdAuthorizationService>(
     state: NotificationRouterState<Auth>,
 ) -> Router {
     Router::new()
         .route("/internal/notifications", post(produce::<Auth>))
         .with_state(state)
 }
-async fn produce<Auth: MacroAuthorizationService>(
-    _: MacroAuthorizationExtractor<Auth, InternalOnly>,
+async fn produce<Auth: QuewdAuthorizationService>(
+    _: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<NotificationRouterState<Auth>>,
     Json(input): Json<ProduceNotification>,
 ) -> Result<StatusCode, AgentSessionApiError> {

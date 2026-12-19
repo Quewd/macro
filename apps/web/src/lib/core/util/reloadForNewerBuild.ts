@@ -3,7 +3,7 @@ import type { ReloadReason } from '@app/observability/generated/native-diagnosti
 import { reloadApp } from '@app/observability/reload';
 import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import { invoke } from '@tauri-apps/api/core';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import { deviceLooksOffline } from './connectivity';
@@ -71,7 +71,7 @@ const browserPage: ReloadPage = {
     toast.custom(
       {
         title: 'A new version of Quewd is ready',
-        icon: MacroLogo,
+        icon: QuewdLogo,
         color: 'var(--color-accent)',
         dismissLabel: t('common.maybeLater'),
         actions: [{ label: 'Reload', variant: 'accent', onClick: reload }],

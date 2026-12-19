@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   parseMacroAppUrl,
   parsePastedGithubPrUrl,
-  resolvePastedMacroAppUrl,
+  resolvePastedQuewdAppUrl,
 } from './textPastePlugin';
 
 // Keep the parser tests independent of application boot and editor UI wiring.
@@ -66,7 +66,7 @@ describe('route-aware paste resolver', () => {
 
   it('uses the app resolver for routed links', () => {
     const url = `https://dev.quewd.com/app/drive/md/${sessionId}`;
-    expect(resolvePastedMacroAppUrl(url, resolveAppLink)).toEqual({
+    expect(resolvePastedQuewdAppUrl(url, resolveAppLink)).toEqual({
       id: sessionId,
       block: 'md',
       params: {},
@@ -77,7 +77,7 @@ describe('route-aware paste resolver', () => {
   it('preserves legacy query parameters without consulting the app resolver', () => {
     resolveAppLink.mockClear();
     expect(
-      resolvePastedMacroAppUrl(
+      resolvePastedQuewdAppUrl(
         `https://dev.quewd.com/app/md/${sessionId}?comment_id=target`,
         resolveAppLink
       )
@@ -99,7 +99,7 @@ describe('route-aware paste resolver', () => {
     (route, block) => {
       resolveAppLink.mockClear();
       expect(
-        resolvePastedMacroAppUrl(
+        resolvePastedQuewdAppUrl(
           `https://dev.quewd.com/app/${route}/${sessionId}`,
           resolveAppLink
         )
@@ -115,7 +115,7 @@ describe('route-aware paste resolver', () => {
       block: 'pdf' as const,
       params: {},
     }));
-    expect(resolvePastedMacroAppUrl(url, resolveLayout)).toEqual({
+    expect(resolvePastedQuewdAppUrl(url, resolveLayout)).toEqual({
       id: sessionId,
       block: 'pdf',
       params: {},
@@ -125,7 +125,7 @@ describe('route-aware paste resolver', () => {
 
   it('leaves unknown links unconverted without an app resolver', () => {
     expect(
-      resolvePastedMacroAppUrl(
+      resolvePastedQuewdAppUrl(
         `https://dev.quewd.com/app/drive/md/${sessionId}`
       )
     ).toBeUndefined();

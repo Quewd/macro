@@ -317,11 +317,11 @@ pub fn spawn_starvation_detector(interval: Duration) {
 
 /// A wrapper over a [ServiceBuilder] which handles both request id and tracing.
 /// See [CustomOnResponse] and [RequestIdBuilder] for more info.
-pub struct MacroRequestIdAndTracingLayer {
+pub struct QuewdRequestIdAndTracingLayer {
     inner: ServiceBuilderAlias,
 }
 
-impl MacroRequestIdAndTracingLayer {
+impl QuewdRequestIdAndTracingLayer {
     /// contruct a new instance of self with the input warning threshold
     ///
     /// Also spawns a background [starvation detector](spawn_starvation_detector) that
@@ -341,7 +341,7 @@ impl MacroRequestIdAndTracingLayer {
             )
             .propagate_x_request_id();
 
-        MacroRequestIdAndTracingLayer { inner: svc_builder }
+        QuewdRequestIdAndTracingLayer { inner: svc_builder }
     }
 
     /// return the inner [ServiceBuilder] so that you can call the .layer method

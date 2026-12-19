@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use bytes::Bytes;
 use chrono::Utc;
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -21,7 +21,7 @@ struct Rollout(bool);
 impl feature_flags::FeatureFlags for Rollout {
     async fn load(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<feature_flags::FlagSnapshot, rootcause::Report> {
         Ok(feature_flags::FlagSnapshot::new([(
             agent_credentials::AGENT_TEAMMATES_FLAG.to_owned(),
@@ -34,8 +34,8 @@ impl feature_flags::FeatureFlags for Rollout {
 fn invited_by_admin() -> agent_credentials::FakeAgentCreators {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::try_from(AGENT.to_owned()).unwrap(),
-        MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap(),
+        QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap(),
+        QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap(),
     );
     creators
 }
@@ -82,7 +82,7 @@ impl RepoRepository for FakeRepos {
 
     async fn lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<FakeLock, std::io::Error> {
         let agent_user_id = agent_user_id.as_ref().to_owned();
         let lock = self
@@ -104,7 +104,7 @@ impl RepoRepository for FakeRepos {
 
     async fn try_lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<FakeLock>, std::io::Error> {
         let agent_user_id = agent_user_id.as_ref().to_owned();
         let lock = self
@@ -128,7 +128,7 @@ impl RepoRepository for FakeRepos {
 
     async fn find_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AgentRepo>, std::io::Error> {
         Ok(self
             .rows
@@ -140,7 +140,7 @@ impl RepoRepository for FakeRepos {
 
     async fn upsert_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> Result<bool, std::io::Error> {
@@ -160,7 +160,7 @@ impl RepoRepository for FakeRepos {
         rows.insert(
             agent_user_id.as_ref().to_owned(),
             AgentRepo {
-                agent_user_id: MacroUserIdStr::try_from(agent_user_id.as_ref().to_owned()).unwrap(),
+                agent_user_id: QuewdUserIdStr::try_from(agent_user_id.as_ref().to_owned()).unwrap(),
                 team_id,
                 token_hash: token_hash.clone(),
                 size_bytes: None,
@@ -173,7 +173,7 @@ impl RepoRepository for FakeRepos {
 
     async fn insert_repo_if_missing(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> Result<(), std::io::Error> {
@@ -182,7 +182,7 @@ impl RepoRepository for FakeRepos {
             .unwrap()
             .entry(agent_user_id.as_ref().to_owned())
             .or_insert_with(|| AgentRepo {
-                agent_user_id: MacroUserIdStr::try_from(agent_user_id.as_ref().to_owned()).unwrap(),
+                agent_user_id: QuewdUserIdStr::try_from(agent_user_id.as_ref().to_owned()).unwrap(),
                 team_id,
                 token_hash: token_hash.clone(),
                 size_bytes: None,
@@ -194,7 +194,7 @@ impl RepoRepository for FakeRepos {
 
     async fn record_push(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         size_bytes: u64,
     ) -> Result<(), std::io::Error> {
         self.pushes
@@ -204,25 +204,25 @@ impl RepoRepository for FakeRepos {
         Ok(())
     }
 
-    async fn delete_repo(&self, agent_user_id: &MacroUserIdStr<'_>) -> Result<(), std::io::Error> {
+    async fn delete_repo(&self, agent_user_id: &QuewdUserIdStr<'_>) -> Result<(), std::io::Error> {
         self.rows.lock().unwrap().remove(agent_user_id.as_ref());
         Ok(())
     }
 
     async fn insert_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
-        minted_by: &MacroUserIdStr<'_>,
+        minted_by: &QuewdUserIdStr<'_>,
         expires_at: chrono::DateTime<Utc>,
     ) -> Result<(), std::io::Error> {
         self.clone_tokens.lock().unwrap().insert(
             token_hash.as_str().to_owned(),
             (
                 StoredCloneToken {
-                    agent_user_id: MacroUserIdStr::try_from(agent_user_id.as_ref().to_owned())
+                    agent_user_id: QuewdUserIdStr::try_from(agent_user_id.as_ref().to_owned())
                         .unwrap(),
-                    minted_by: MacroUserIdStr::try_from(minted_by.as_ref().to_owned()).unwrap(),
+                    minted_by: QuewdUserIdStr::try_from(minted_by.as_ref().to_owned()).unwrap(),
                     expires_at,
                     spent_at: None,
                 },
@@ -246,7 +246,7 @@ impl RepoRepository for FakeRepos {
 
     async fn spend_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
     ) -> Result<bool, std::io::Error> {
         let mut tokens = self.clone_tokens.lock().unwrap();
@@ -262,7 +262,7 @@ impl RepoRepository for FakeRepos {
 
     async fn indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<(String, String)>, std::io::Error> {
         Ok(self
             .jobs
@@ -276,7 +276,7 @@ impl RepoRepository for FakeRepos {
 
     async fn replace_indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         jobs: &[crate::domain::jobs::IndexedJob],
         removed: &[String],
     ) -> Result<(), std::io::Error> {
@@ -310,7 +310,7 @@ impl RepoStore for FakeStore {
     type Err = Infallible;
     async fn create_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         _files: &[RenderedFile],
     ) -> Result<bool, Infallible> {
         Ok(self
@@ -320,21 +320,21 @@ impl RepoStore for FakeStore {
             .insert(agent_user_id.as_ref().to_owned()))
     }
 
-    async fn delete_repo(&self, agent_user_id: &MacroUserIdStr<'_>) -> Result<(), Infallible> {
+    async fn delete_repo(&self, agent_user_id: &QuewdUserIdStr<'_>) -> Result<(), Infallible> {
         self.repos.lock().unwrap().remove(agent_user_id.as_ref());
         Ok(())
     }
 
     async fn repo_size_bytes(
         &self,
-        _agent_user_id: &MacroUserIdStr<'_>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<u64, Infallible> {
         Ok(self.size_bytes)
     }
 
     async fn job_files(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::jobs::JobListing>, Infallible> {
         if !self.repos.lock().unwrap().contains(agent_user_id.as_ref()) {
             return Ok(None);
@@ -365,7 +365,7 @@ impl RepoStore for FakeStore {
 
     async fn read_blob(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> Result<Vec<u8>, Infallible> {
         Ok(self
@@ -382,7 +382,7 @@ impl RepoStore for FakeStore {
 
     async fn read_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
     ) -> Result<Option<Vec<u8>>, Infallible> {
         Ok(self
@@ -395,7 +395,7 @@ impl RepoStore for FakeStore {
 
     async fn commit_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
         contents: &[u8],
         message: &str,
@@ -419,7 +419,7 @@ impl TeamAdmins for FakeAdmins {
     async fn is_team_admin(
         &self,
         team_id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<bool, Infallible> {
         Ok(self
             .admins
@@ -437,7 +437,7 @@ impl PushRateLimiter for FakeLimiter {
 
     async fn try_acquire_push(
         &self,
-        _agent_user_id: &MacroUserIdStr<'_>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<bool, Infallible> {
         let mut remaining = self.remaining.lock().unwrap();
         if *remaining == 0 {
@@ -543,7 +543,7 @@ async fn the_agent_token_pushes_and_an_admin_session_only_reads() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
 
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
@@ -572,7 +572,7 @@ async fn the_agent_token_pushes_and_an_admin_session_only_reads() {
 
     service
         .serve_git(
-            GitCredential::User(MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
+            GitCredential::User(QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
             &agent,
             request(GitEndpoint::InfoRefs(GitService::UploadPack), b""),
         )
@@ -581,7 +581,7 @@ async fn the_agent_token_pushes_and_an_admin_session_only_reads() {
 
     let admin_push = service
         .serve_git(
-            GitCredential::User(MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
+            GitCredential::User(QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
             &agent,
             request(GitEndpoint::InfoRefs(GitService::ReceivePack), b""),
         )
@@ -593,7 +593,7 @@ async fn the_agent_token_pushes_and_an_admin_session_only_reads() {
 
     let member_read = service
         .serve_git(
-            GitCredential::User(MacroUserIdStr::try_from(MEMBER.to_owned()).unwrap()),
+            GitCredential::User(QuewdUserIdStr::try_from(MEMBER.to_owned()).unwrap()),
             &agent,
             request(GitEndpoint::InfoRefs(GitService::UploadPack), b""),
         )
@@ -602,7 +602,7 @@ async fn the_agent_token_pushes_and_an_admin_session_only_reads() {
     assert!(matches!(member_read, Err(AgentGitError::InvalidToken)));
     let member_push = service
         .serve_git(
-            GitCredential::User(MacroUserIdStr::try_from(MEMBER.to_owned()).unwrap()),
+            GitCredential::User(QuewdUserIdStr::try_from(MEMBER.to_owned()).unwrap()),
             &agent,
             request(GitEndpoint::InfoRefs(GitService::ReceivePack), b""),
         )
@@ -638,7 +638,7 @@ async fn creating_again_replaces_the_token_and_another_team_is_refused() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
 
     let first = service
         .create_repo(agent.clone(), TEAM, &seed())
@@ -702,7 +702,7 @@ async fn pushes_stop_at_the_size_cap_and_the_rate_limit() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -762,7 +762,7 @@ async fn a_full_repo_refuses_the_push_advertisement() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -806,7 +806,7 @@ async fn deleting_removes_the_repo_and_the_row() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -819,7 +819,7 @@ async fn deleting_removes_the_repo_and_the_row() {
     assert!(store.repos.lock().unwrap().is_empty());
     let missing = service
         .serve_git(
-            GitCredential::User(MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
+            GitCredential::User(QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
             &agent,
             request(GitEndpoint::InfoRefs(GitService::UploadPack), b""),
         )
@@ -848,7 +848,7 @@ async fn voices_are_read_and_committed_only_for_the_repos_team() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let other_team = Uuid::from_u128(2);
     let voice = VoiceConfig {
         model: crate::domain::voice::VoiceModel::parse("aura-2-thalia-en").unwrap(),
@@ -917,7 +917,7 @@ async fn an_admins_rename_and_job_change_keep_what_else_the_files_hold() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let rename = ProfileChange {
         name: Some("Ada Lovelace".to_owned()),
         job_description: None,
@@ -1003,7 +1003,7 @@ async fn a_job_for_an_agent_invited_by_name_only_writes_a_readable_persona() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1053,15 +1053,15 @@ fn seed() -> PersonaSeed {
         personality: "Warm and direct.".to_owned(),
         voice: None,
         creator_id: Some(
-            MacroUserIdStr::parse_from_str("macro|admin@example.com")
+            QuewdUserIdStr::parse_from_str("macro|admin@example.com")
                 .expect("creator id")
                 .into_owned(),
         ),
     }
 }
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|sam@agents.example.com")
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|sam@agents.example.com")
         .expect("agent id")
         .into_owned()
 }
@@ -1150,7 +1150,7 @@ async fn creating_a_repo_without_a_creator_is_refused() {
 
     let created = service
         .create_repo(
-            MacroUserIdStr::try_from(AGENT.to_owned()).unwrap(),
+            QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap(),
             TEAM,
             &persona,
         )
@@ -1179,7 +1179,7 @@ async fn recovery_preserves_live_tokens_and_recreates_missing_resources() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let original = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1252,7 +1252,7 @@ impl RepoStore for PausedStore {
     type Err = Infallible;
     async fn create_repo(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         files: &[RenderedFile],
     ) -> Result<bool, Self::Err> {
         self.creating.notify_one();
@@ -1260,17 +1260,17 @@ impl RepoStore for PausedStore {
         self.store.create_repo(agent, files).await
     }
 
-    async fn delete_repo(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn delete_repo(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         self.store.delete_repo(agent).await
     }
 
-    async fn repo_size_bytes(&self, agent: &MacroUserIdStr<'_>) -> Result<u64, Self::Err> {
+    async fn repo_size_bytes(&self, agent: &QuewdUserIdStr<'_>) -> Result<u64, Self::Err> {
         self.store.repo_size_bytes(agent).await
     }
 
     async fn read_file(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         path: &str,
     ) -> Result<Option<Vec<u8>>, Self::Err> {
         self.store.read_file(agent, path).await
@@ -1278,14 +1278,14 @@ impl RepoStore for PausedStore {
 
     async fn job_files(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::jobs::JobListing>, Self::Err> {
         self.store.job_files(agent).await
     }
 
     async fn read_blob(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> Result<Vec<u8>, Self::Err> {
         self.store.read_blob(agent, blob_sha).await
@@ -1293,7 +1293,7 @@ impl RepoStore for PausedStore {
 
     async fn commit_file(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         path: &str,
         contents: &[u8],
         message: &str,
@@ -1330,7 +1330,7 @@ async fn deletion_waits_for_recovery_and_removes_its_published_storage() {
         },
         WORKSPACE_TEMPLATE,
     ));
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let recovery_service = service.clone();
     let recovery_agent = agent.clone();
     let recovery = tokio::spawn(async move {
@@ -1370,7 +1370,7 @@ async fn a_push_holds_the_repo_lock_until_its_response_ends_and_management_takes
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1431,7 +1431,7 @@ async fn a_second_push_while_one_holds_the_repo_is_busy_and_a_rate_limited_one_n
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1475,7 +1475,7 @@ async fn with_the_rollout_off_for_its_creator_the_agents_repo_is_closed_to_every
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1483,7 +1483,7 @@ async fn with_the_rollout_off_for_its_creator_the_agents_repo_is_closed_to_every
 
     let credentials = [
         GitCredential::RepoToken(created.token.clone()),
-        GitCredential::User(MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
+        GitCredential::User(QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap()),
     ];
     for credential in credentials {
         for endpoint in [
@@ -1525,7 +1525,7 @@ async fn git_requests_past_the_replicas_or_the_repos_process_slots_are_refused_u
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1553,8 +1553,8 @@ async fn the_replicas_process_slots_are_shared_by_every_repo() {
     const OTHER_AGENT: &str = "macro|other-agent@example.com";
     let mut creators = invited_by_admin();
     creators.set(
-        MacroUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap(),
-        MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap(),
+        QuewdUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap(),
+        QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap(),
     );
     let service = AgentGitServiceImpl::new(
         AgentGitAdapters {
@@ -1578,8 +1578,8 @@ async fn the_replicas_process_slots_are_shared_by_every_repo() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
-    let other = MacroUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let other = QuewdUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap();
     let agent_token = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1639,7 +1639,7 @@ async fn a_fetch_request_body_past_its_cap_fails() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1684,7 +1684,7 @@ async fn a_new_repo_whose_row_cannot_be_written_leaves_no_directory() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
 
     assert!(matches!(
         service.create_repo(agent, TEAM, &seed()).await,
@@ -1718,7 +1718,7 @@ async fn a_failed_row_write_keeps_a_directory_that_was_already_there() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
 
     assert!(service.create_repo(agent, TEAM, &seed()).await.is_err());
     assert_eq!(
@@ -1758,7 +1758,7 @@ async fn the_job_index_follows_the_job_files_on_main_reading_only_what_changed()
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     // No repo yet: nothing to index.
     assert_eq!(
         service.index_jobs(&agent).await.unwrap(),
@@ -1841,7 +1841,7 @@ async fn a_push_says_when_git_is_done_and_a_fetch_does_not() {
         },
         WORKSPACE_TEMPLATE,
     );
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let created = service
         .create_repo(agent.clone(), TEAM, &seed())
         .await
@@ -1919,12 +1919,12 @@ async fn clone_service(rollout: bool) -> (CloneService, FakeRepos, EchoBackend) 
 }
 
 /// [`AGENT`], whom [`ADMIN`] invited.
-fn the_agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(AGENT.to_owned()).unwrap()
+fn the_agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap()
 }
 
-fn admin() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(ADMIN.to_owned()).unwrap()
+fn admin() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(ADMIN.to_owned()).unwrap()
 }
 
 fn clone_credential(token: &CloneToken) -> GitCredential {
@@ -1948,12 +1948,12 @@ async fn only_the_teams_admins_mint_a_clone_token_and_only_with_the_rollout_on()
     assert_eq!(stored.agent_user_id.as_ref(), AGENT);
     assert!(stored.spent_at.is_none());
 
-    let member = MacroUserIdStr::try_from(MEMBER.to_owned()).unwrap();
+    let member = QuewdUserIdStr::try_from(MEMBER.to_owned()).unwrap();
     assert!(matches!(
         service.mint_clone_token(&member, &the_agent()).await,
         Err(AgentGitError::NotFound)
     ));
-    let missing = MacroUserIdStr::try_from("macro|nobody@example.com".to_owned()).unwrap();
+    let missing = QuewdUserIdStr::try_from("macro|nobody@example.com".to_owned()).unwrap();
     assert!(matches!(
         service.mint_clone_token(&admin(), &missing).await,
         Err(AgentGitError::NotFound)
@@ -2048,7 +2048,7 @@ async fn a_clone_token_reads_once_over_protocol_v0_and_never_pushes() {
 #[tokio::test]
 async fn a_clone_token_opens_only_its_own_repo_and_only_until_it_expires() {
     let (service, repos, _) = clone_service(true).await;
-    let other = MacroUserIdStr::try_from("macro|other-agent@example.com".to_owned()).unwrap();
+    let other = QuewdUserIdStr::try_from("macro|other-agent@example.com".to_owned()).unwrap();
     service
         .create_repo(other.clone(), TEAM, &seed())
         .await

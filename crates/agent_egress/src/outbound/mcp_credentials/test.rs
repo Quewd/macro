@@ -15,8 +15,8 @@ use std::sync::Mutex;
 
 const WIKI: &str = "https://wiki.example.com/mcp";
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
 }
 
 fn app(slug: &str) -> McpDestination {
@@ -135,7 +135,7 @@ async fn a_listed_app_only_a_connection_reaches_resolves_as_not_connected() {
     let fake = connectors()
         .with_overlay("stripe", "https://mcp.stripe.com")
         .with_connect_app("granola", false)
-        .with_macro_connect_enabled(&owner());
+        .with_quewd_connect_enabled(&owner());
     for slug in ["stripe", "granola"] {
         let resolution = resolve(&fake, &apps(&[slug]), &app(slug))
             .await
@@ -230,7 +230,7 @@ async fn a_custom_server_the_owner_cannot_use_is_unknown() {
     }
 }
 
-/// Quewd's own server is layered on by `WithMacroMcp`; reaching here for it
+/// Quewd's own server is layered on by `WithQuewdMcp`; reaching here for it
 /// is a wiring mistake, not a permission question.
 #[tokio::test]
 async fn macros_own_server_is_not_resolved_here() {
@@ -280,7 +280,7 @@ struct NoGit;
 impl GithubTokens for NoGit {
     async fn resolve(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         repo: &RepoSlug,
     ) -> Result<UpstreamCall, EgressError> {
         Err(EgressError::RepoUnavailable(repo.clone()))
@@ -463,7 +463,7 @@ async fn an_unconnected_pipedream_app_lists_upstream_and_calls_flow_once_connect
 async fn an_app_only_a_connection_reaches_answers_with_a_connect_prompt() {
     let fake = connectors()
         .with_connect_app("granola", false)
-        .with_macro_connect_enabled(&owner());
+        .with_quewd_connect_enabled(&owner());
     let (proxy, forwarded, services) = proxy_over(Selection::All, &fake);
 
     let initialize = send(

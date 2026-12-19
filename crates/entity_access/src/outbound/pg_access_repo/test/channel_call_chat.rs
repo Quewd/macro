@@ -4,7 +4,7 @@ use crate::domain::{
 };
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../call/fixtures", scripts("call_repo"))
 )]
 async fn channel_call_chat_uses_current_channel_grants_without_direct_participant_grants(
@@ -13,8 +13,8 @@ async fn channel_call_chat_uses_current_channel_grants_without_direct_participan
     let repo = PgAccessRepository::new(pool.clone());
     let service = EntityAccessServiceImpl::new(repo);
     let channel_id = uuid::uuid!("00000000-0000-0000-0000-000000000c01");
-    let member = user_id("macro|user-b@test.com");
-    let viewer = user_id("macro|user-d@test.com");
+    let member = user_id("macro|user-b@test.example.com");
+    let viewer = user_id("macro|user-d@test.example.com");
 
     for call_id in [
         "00000000-0000-0000-0000-0000000ca110",
@@ -101,7 +101,7 @@ async fn channel_call_chat_uses_current_channel_grants_without_direct_participan
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../call/fixtures", scripts("call_repo"))
 )]
 async fn current_channel_users_are_the_members_who_have_not_left(

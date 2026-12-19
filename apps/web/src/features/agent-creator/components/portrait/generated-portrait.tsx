@@ -2,7 +2,7 @@
 import {
   type AgentPortrait,
   portraitFaceMarkup,
-} from '@macro-inc/agent-portrait';
+} from '@quewd/agent-portrait';
 import { createUniqueId } from 'solid-js';
 
 /**

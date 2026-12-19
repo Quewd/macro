@@ -14,7 +14,7 @@ use models_properties::service::{
     property_value::PropertyValue,
 };
 use properties::EntityPropertyInfo;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use system_properties::SystemPropertyKey;
@@ -500,7 +500,7 @@ fn principal(id: &str) -> ContextPerson {
     }
 }
 
-fn user_person(user: &MacroUserIdStr<'_>) -> ContextPerson {
+fn user_person(user: &QuewdUserIdStr<'_>) -> ContextPerson {
     ContextPerson {
         id: user.as_ref().to_owned(),
         name: user.email_str().to_owned(),

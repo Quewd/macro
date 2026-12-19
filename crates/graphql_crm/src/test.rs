@@ -7,7 +7,7 @@ use crm::domain::pipelines::{
 };
 use databases::domain::models::{Column, ColumnDetail, ColumnId, DatabaseId, RowId, TableId};
 use entity_access::domain::models::AccessLevel;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::position::key_between;
 use models_properties::{
     DataType,
@@ -35,7 +35,7 @@ struct FakePipelines {
 impl CrmPipelineApi for FakePipelines {
     fn entries<'a>(
         &'a self,
-        _viewer: &'a MacroUserIdStr<'static>,
+        _viewer: &'a QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &'a [Uuid],
     ) -> std::pin::Pin<
@@ -61,7 +61,7 @@ impl CrmPipelineApi for FakePipelines {
 
     fn projects_referenced<'a>(
         &'a self,
-        _viewer: &'a MacroUserIdStr<'static>,
+        _viewer: &'a QuewdUserIdStr<'static>,
         _projects: &'a [String],
     ) -> std::pin::Pin<
         Box<
@@ -169,7 +169,7 @@ async fn one_read_per_record_type_answers_every_record_without_its_own_column() 
         },
         calls: Mutex::default(),
     });
-    let viewer = MacroUserIdStr::parse_from_str("macro|viewer@quewd.com")
+    let viewer = QuewdUserIdStr::parse_from_str("macro|viewer@quewd.com")
         .unwrap()
         .into_owned();
     let schema = Schema::build(Query, EmptyMutation, EmptySubscription).finish();

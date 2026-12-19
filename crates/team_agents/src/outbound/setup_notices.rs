@@ -14,7 +14,7 @@ use std::sync::Arc;
 use hosted_runtimes::domain::ids::ComputerId;
 use hosted_runtimes::domain::lifecycle::SetupOutcome;
 use hosted_runtimes::domain::ports::{SetupNotice, SetupNotices};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::{ComputerSetupAgent, ComputerSetupMetadata, ComputerSetupOutcome};
 use notification::domain::models::SendNotificationRequestBuilder;
@@ -53,7 +53,7 @@ struct Delivery {
     team_id: Uuid,
     computer_id: ComputerId,
     metadata: ComputerSetupMetadata,
-    recipient: MacroUserIdStr<'static>,
+    recipient: QuewdUserIdStr<'static>,
     notification_id: Uuid,
 }
 
@@ -66,8 +66,8 @@ impl<Ingress: NotificationIngress, Agents: TeamAgentRepository>
     /// inviter's account is gone.
     async fn agent_audience(
         &self,
-        agent_user_id: &MacroUserIdStr<'static>,
-    ) -> Result<Option<(MacroUserIdStr<'static>, ComputerSetupAgent, bool)>, SetupNoticeError> {
+        agent_user_id: &QuewdUserIdStr<'static>,
+    ) -> Result<Option<(QuewdUserIdStr<'static>, ComputerSetupAgent, bool)>, SetupNoticeError> {
         let record = self
             .agents
             .get(agent_user_id)

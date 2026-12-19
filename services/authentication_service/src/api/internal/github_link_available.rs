@@ -1,6 +1,6 @@
 use axum::{Json, extract::State};
 use github::domain::ports::GithubLinkService;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
@@ -19,7 +19,7 @@ pub struct GithubLinkAvailable {
 #[tracing::instrument(skip_all)]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
 ) -> Json<GithubLinkAvailable> {
     let available = ctx.github_link_service.link_configured()
         && ctx

@@ -12,7 +12,7 @@ import {
 } from '@core/util/uploadFile';
 
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type BinaryDocumentError,
   fetchBinaryDocumentData,

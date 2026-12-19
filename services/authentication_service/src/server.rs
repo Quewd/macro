@@ -56,17 +56,17 @@ use notification::{
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use quewd_service_urls::{
     AppServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, EmailServiceUrl,
     GoogleOauthAuthorizationUrl, StaticFilePublicUrl, StaticFileServiceUrl,
 };
 use rate_limit::domain::service::RateLimitServiceImpl;
 use roles_and_permissions::{
-    domain::service::UserRolesAndPermissionsServiceImpl, outbound::pgpool::MacroDB,
+    domain::service::UserRolesAndPermissionsServiceImpl, outbound::pgpool::QuewdDB,
 };
 use secretsmanager_client::SecretManager;
 use sqlx::postgres::PgPoolOptions;
@@ -105,7 +105,7 @@ use crate::{
     api::{
         self,
         context::{
-            ApiContext, AuthorizationService, MacroApiTokenContext, QuewdApiTokenExpirySeconds,
+            ApiContext, AuthorizationService, QuewdApiTokenContext, QuewdApiTokenExpirySeconds,
             QuewdApiTokenIssuer, QuewdApiTokenPrivateSecretKey, StripeWebhookSecretKey,
         },
     },
@@ -198,7 +198,7 @@ async fn run_server() -> anyhow::Result<()> {
     );
 
     // Quewd API token
-    let macro_api_token_private_key = secretsmanager_client
+    let quewd_api_token_private_key = secretsmanager_client
         .get_maybe_secret_value(config.environment, QuewdApiTokenPrivateSecretKey::new()?)
         .await?;
 
@@ -348,7 +348,7 @@ async fn run_server() -> anyhow::Result<()> {
     tracing::trace!("initialized email service client");
 
     let macro_cache_client =
-        quewd_cache_client::MacroCache::new(config.redis_uri.to_string().as_str());
+        quewd_cache_client::QuewdCache::new(config.redis_uri.to_string().as_str());
 
     tracing::trace!("initialized redis client");
 
@@ -363,8 +363,8 @@ async fn run_server() -> anyhow::Result<()> {
     let jwt_args =
         JwtValidationArgs::new_with_secret_manager(config.environment, &secretsmanager_client)
             .await?;
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(jwt_args.clone()),
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(jwt_args.clone()),
         InternalAuthConfig {
             api_key: internal_api_key.to_string(),
             default_user_id: None,
@@ -458,10 +458,10 @@ async fn run_server() -> anyhow::Result<()> {
     };
     tracing::trace!("initialized loops client");
 
-    let user_roles_and_permissions_macro_db = MacroDB::new(db.clone());
+    let user_roles_and_permissions_quewd_db = QuewdDB::new(db.clone());
 
     let user_roles_and_permissions_service =
-        UserRolesAndPermissionsServiceImpl::new(user_roles_and_permissions_macro_db);
+        UserRolesAndPermissionsServiceImpl::new(user_roles_and_permissions_quewd_db);
 
     let stripe_prices = api::StripePrices {
         premium: config.stripe_price_id.to_string(),
@@ -517,7 +517,7 @@ async fn run_server() -> anyhow::Result<()> {
     let contacts_enqueuer = ContactsIngressEnqueuer::new(contacts_ingress.clone());
     let team_analytics = AnalyticsClientTeamAnalytics::new(analytics_client.clone());
     let event_broker_tracker = TaskTracker::new();
-    let macro_event_broker = MacroEventBrokerService::new(
+    let macro_event_broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),
@@ -539,7 +539,7 @@ async fn run_server() -> anyhow::Result<()> {
         NotificationChannelSender::new(notification_ingress_service.clone()),
         ContactsChannelDispatcher::new(contacts_ingress.clone()),
     )
-    .with_macro_event_broker(macro_event_broker.clone());
+    .with_quewd_event_broker(macro_event_broker.clone());
     let channel_event_dispatcher = SpawnedChannelEventDispatcher::new(channel_side_effects);
     let channel_service = ChannelServiceImpl::with_dependencies(
         PgChannelsRepo::new(db.clone()),
@@ -642,7 +642,7 @@ async fn run_server() -> anyhow::Result<()> {
     let gtm_invite_service = GtmInviteServiceImpl {
         repo: PgGtmInviteRepo::new(db.clone()),
         config: gtm_invite_config,
-        staff: MacroDB::new(db.clone()),
+        staff: QuewdDB::new(db.clone()),
     };
     // Staff see PayPal plan names, not ids, for the plans billing knows.
     let paypal_plan_names = config
@@ -656,7 +656,7 @@ async fn run_server() -> anyhow::Result<()> {
     let system_status_service = Arc::new(SystemStatusServiceImpl::new(
         PgSystemStatusRepo::new(db.clone()),
         ConnectionGatewayStatusBroadcaster::new(connection_gateway_client.clone()),
-        MacroDB::new(db.clone()),
+        QuewdDB::new(db.clone()),
     ));
 
     let codex_connection = if let Some(key_id) = config.codex_oauth_kms_key_id() {
@@ -1211,9 +1211,9 @@ async fn run_server() -> anyhow::Result<()> {
             account_link_state_key,
             jwt_args,
             authorization_state,
-            token_context: MacroApiTokenContext {
+            token_context: QuewdApiTokenContext {
                 issuer: QuewdApiTokenIssuer::new()?,
-                macro_api_token_private_key,
+                quewd_api_token_private_key,
                 expiry_seconds: QuewdApiTokenExpirySeconds::new()?
                     .as_ref()
                     .parse()

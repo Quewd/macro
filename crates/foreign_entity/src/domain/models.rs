@@ -1,7 +1,7 @@
 //! Domain models for foreign entity records.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -109,7 +109,7 @@ pub enum ForeignEntityLookupCaller {
     /// An internally authenticated service with no acting user.
     Internal,
     /// An authenticated Quewd user. Every candidate record is access checked.
-    User(MacroUserIdStr<'static>),
+    User(QuewdUserIdStr<'static>),
 }
 
 /// Errors that can occur during foreign entity operations.

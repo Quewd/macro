@@ -3,8 +3,8 @@
  * `solveCaptcha` hands it to a solver, then tells you what the page did.
  */
 import { readFile } from 'node:fs/promises';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { TraceSpan } from '../../agent/trace.ts';
 import { fill } from '../../prompt/fill.ts';
 import { type LaterContext, tellRunningTask } from '../later/index.ts';

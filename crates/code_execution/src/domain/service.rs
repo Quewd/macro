@@ -556,7 +556,7 @@ fn missing_name_hint(message: &str, shape: ContextShape) -> Option<String> {
         RootExport::Value => "import",
     };
     Some(format!(
-        "  {name} comes from the SDK: {import} {{ {name} }} from '@macro-inc/sdk';"
+        "  {name} comes from the SDK: {import} {{ {name} }} from '@quewd/sdk';"
     ))
 }
 

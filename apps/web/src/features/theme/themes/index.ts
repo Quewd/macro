@@ -3,21 +3,21 @@ import { floraTheme } from './flora';
 import { lapisTheme } from './lapis';
 import { moonTheme } from './moon';
 import { paperTheme } from './paper';
-import { macroDarkTheme } from './quewd-dark';
-import { macroGruvboxTheme } from './quewd-gruvbox';
-import { macroLightTheme } from './quewd-light';
+import { quewdDarkTheme } from './quewd-dark';
+import { quewdGruvboxTheme } from './quewd-gruvbox';
+import { quewdLightTheme } from './quewd-light';
 import { rainTheme } from './rain';
 import { voidTheme } from './void';
 
 // Ordered for the theme picker: dark themes first (led by Quewd Dark), then
 // light themes (led by Quewd Light).
 export const DEFAULT_THEMES = [
-  macroDarkTheme,
-  macroGruvboxTheme,
+  quewdDarkTheme,
+  quewdGruvboxTheme,
   voidTheme,
   moonTheme,
   rainTheme,
-  macroLightTheme,
+  quewdLightTheme,
   lapisTheme,
   floraTheme,
   paperTheme,

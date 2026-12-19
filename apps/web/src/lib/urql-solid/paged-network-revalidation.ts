@@ -2,7 +2,7 @@ import {
   type NetworkRevalidation,
   registerNetworkRevalidation,
 } from '@graphql-cache/exchange/network-revalidation-exchange';
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import type { Client } from '@urql/core';
 import { type Accessor, createMemo, onCleanup } from 'solid-js';
 import { lastSendOrder } from './send-order';

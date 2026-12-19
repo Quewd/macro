@@ -70,7 +70,7 @@ async function register(): Promise<void> {
   console.log(`
 Webhook registered.
 
-MACRO_WEBHOOK_ID=${webhook.id}
+QUEWD_WEBHOOK_ID=${webhook.id}
 MACRO_WEBHOOK_SECRET="${secret}"
 
 Start the event printer and validation receiver:

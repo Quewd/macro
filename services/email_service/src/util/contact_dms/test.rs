@@ -7,15 +7,15 @@ fn emails(values: &[&str]) -> Vec<String> {
 #[test]
 fn keeps_only_addresses_on_the_owners_work_domain() {
     let contacts = emails(&[
-        "alice@acme.com",
+        "alice@acme.example.com",
         "bob@other.com",
         "owner@acme.com",
-        "carol@acme.com",
+        "carol@acme.example.com",
     ]);
 
     assert_eq!(
         colleague_emails("Owner@Acme.com", &contacts),
-        emails(&["alice@acme.com", "carol@acme.com"])
+        emails(&["alice@acme.example.com", "carol@acme.example.com"])
     );
 }
 

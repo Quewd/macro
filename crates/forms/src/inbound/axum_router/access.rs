@@ -12,8 +12,8 @@ use entity_access::domain::models::{EntityAccessReceipt, RequiredPermission};
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::{ExtractorError, FormAccessLevelExtractor};
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationRejection,
-    MacroAuthorizationService, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorizationExtractor, QuewdAuthorizationRejection,
+    QuewdAuthorizationService, QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
     UserOrInternal,
 };
 
@@ -46,8 +46,8 @@ where
     Permission: RequiredPermission,
     Arc<AccessService>: FromRef<State>,
     AccessService: EntityAccessService,
-    MacroAuthorizationState<Authorization>: FromRef<State>,
-    Authorization: MacroAuthorizationService,
+    QuewdAuthorizationState<Authorization>: FromRef<State>,
+    Authorization: QuewdAuthorizationService,
     State: Send + Sync + 'static,
 {
     type Rejection = FormsApiError;
@@ -63,7 +63,7 @@ where
                 _marker: PhantomData,
             }),
             Err(rejection) => {
-                let signed_in = OptionalMacroAuthorizationExtractor::<Authorization, AnyPrincipal>::from_request_parts(
+                let signed_in = OptionalQuewdAuthorizationExtractor::<Authorization, AnyPrincipal>::from_request_parts(
                     parts, state,
                 )
                 .await
@@ -108,24 +108,24 @@ fn status_refusal(status: StatusCode) -> AccessRefusal {
 /// A signed-in caller, or Quewd's own machinery acting for one.
 pub struct SignedIn<Authorization> {
     /// The authorization the request carries.
-    pub user: MacroAuthorizationExtractor<Authorization, UserOrInternal>,
+    pub user: QuewdAuthorizationExtractor<Authorization, UserOrInternal>,
 }
 
 impl<State, Authorization> FromRequestParts<State> for SignedIn<Authorization>
 where
-    MacroAuthorizationState<Authorization>: FromRef<State>,
-    Authorization: MacroAuthorizationService,
+    QuewdAuthorizationState<Authorization>: FromRef<State>,
+    Authorization: QuewdAuthorizationService,
     State: Send + Sync + 'static,
 {
     type Rejection = FormsApiError;
 
     async fn from_request_parts(parts: &mut Parts, state: &State) -> Result<Self, Self::Rejection> {
-        MacroAuthorizationExtractor::<Authorization, UserOrInternal>::from_request_parts(
+        QuewdAuthorizationExtractor::<Authorization, UserOrInternal>::from_request_parts(
             parts, state,
         )
         .await
         .map(|user| Self { user })
-        .map_err(|MacroAuthorizationRejection { status, .. }| {
+        .map_err(|QuewdAuthorizationRejection { status, .. }| {
             FormsApiError::Access(status_refusal(status))
         })
     }

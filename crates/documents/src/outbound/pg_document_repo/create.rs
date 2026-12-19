@@ -1,7 +1,7 @@
 use document_sub_type::DocumentSubType;
 use entity_registry::BotFacts;
 use entity_registry_db_utils::{NewEntityRecord, OwnedEntityRegistrar, RegisteredEntityType};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::{DocumentMetadata, FileType, VersionIDWithTimeStamps};
 use model_owner::Owner;
 use models_permissions::share_permission::SharePermissionV2;
@@ -213,7 +213,7 @@ pub async fn set_share_permission(
 pub async fn insert_history(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     document_id: &uuid::Uuid,
-    history_user: Option<&MacroUserIdStr<'_>>,
+    history_user: Option<&QuewdUserIdStr<'_>>,
     created_at: &chrono::DateTime<chrono::Utc>,
 ) -> Result<(), sqlx::Error> {
     if let Some(user_id) = history_user {

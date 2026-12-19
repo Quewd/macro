@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -13,8 +13,8 @@ const REVIEW: &str = "00000000-0000-0000-0000-0000000000a2";
 const HIDDEN: &str = "00000000-0000-0000-0000-0000000000a3";
 const TRASHED: &str = "00000000-0000-0000-0000-0000000000c1";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn day(date: u32) -> NaiveDate {
@@ -49,7 +49,7 @@ fn sorted(mut sums: Vec<SummarySum>) -> Vec<SummarySum> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn team_members_are_the_callers_team_and_the_caller(pool: PgPool) -> anyhow::Result<()> {
@@ -66,7 +66,7 @@ async fn team_members_are_the_callers_team_and_the_caller(pool: PgPool) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn people_tasks_are_the_tasks_they_logged_on_in_the_period(
@@ -97,7 +97,7 @@ async fn people_tasks_are_the_tasks_they_logged_on_in_the_period(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn live_tasks_leave_out_the_trash(pool: PgPool) -> anyhow::Result<()> {
@@ -124,7 +124,7 @@ async fn live_tasks_leave_out_the_trash(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn summary_sums_everyone_on_the_tasks_by_person_then_task(
@@ -217,7 +217,7 @@ async fn summary_sums_everyone_on_the_tasks_by_person_then_task(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn summary_of_people_counts_only_their_entries_by_day(pool: PgPool) -> anyhow::Result<()> {
@@ -259,7 +259,7 @@ async fn summary_of_people_counts_only_their_entries_by_day(pool: PgPool) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn export_lists_entries_oldest_first(pool: PgPool) -> anyhow::Result<()> {
@@ -301,7 +301,7 @@ async fn export_lists_entries_oldest_first(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn tasks_without_time_in_the_period_sum_to_zero(pool: PgPool) -> anyhow::Result<()> {
@@ -333,7 +333,7 @@ async fn tasks_without_time_in_the_period_sum_to_zero(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn every_read_runs_under_a_statement_timeout_and_its_own_plan(
     pool: PgPool,
 ) -> anyhow::Result<()> {

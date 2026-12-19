@@ -1,4 +1,4 @@
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { getGraphqlSoupCacheHost } from '@service-storage/graphql-soup';
 import { type Accessor, createMemo } from 'solid-js';
 import { useQueryAccount } from '../auth/use-query-account';
@@ -57,7 +57,7 @@ export function usePinnedContactUsers(
   const input = createMemo(() => {
     const values: string[] = [];
     for (const id of selected()) {
-      if (!tryMacroId(id)) continue;
+      if (!tryQuewdId(id)) continue;
       values.push(id);
       if (values.length > MAX_CONTACT_LOOKUP) break;
     }

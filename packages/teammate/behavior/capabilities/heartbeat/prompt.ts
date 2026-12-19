@@ -1,4 +1,4 @@
-import { instant, isoText, lengthText } from '@macro-inc/muppet/utilities/time';
+import { instant, isoText, lengthText } from '@quewd/muppet/utilities/time';
 import { fill } from '../../prompt/fill.ts';
 import lateText from './late.md' with { type: 'text' };
 import lateDmText from './late-dm.md' with { type: 'text' };

@@ -1,5 +1,5 @@
 use super::*;
-use crate::outbound::native::models::MacroUserIdStr;
+use crate::outbound::native::models::QuewdUserIdStr;
 use quewd_user_id::cowlike::CowLike;
 use std::sync::Mutex;
 
@@ -42,7 +42,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn load(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<Option<McpServerRecord>, Self::Err> {
         unimplemented!()
@@ -50,7 +50,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn delete(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unimplemented!()
@@ -58,7 +58,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn clear_credentials(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unimplemented!()
@@ -66,7 +66,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn list(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<McpServerRecord>, Self::Err> {
         unimplemented!()
     }
@@ -74,7 +74,7 @@ impl McpServerStore for FakeServerStore {
 
 fn record() -> McpServerRecord {
     McpServerRecord {
-        user_id: MacroUserIdStr::parse_from_str("macro|test@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|test@example.com")
             .unwrap()
             .into_owned(),
         url: "https://mcp.linear.app/mcp".to_string(),

@@ -1,6 +1,6 @@
 import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
-import { MACRO_PERSONA_ID, type RosterAgent } from './roster';
+import { QUEWD_PERSONA_ID, type RosterAgent } from './roster';
 
 /** The agents Quewd Desktop runs on a paired computer, as people name them. */
 export const LOCAL_AGENT_KINDS = [
@@ -20,7 +20,7 @@ const LOCAL_HARNESS = 'macrod';
 
 /** Quewd's own persona and bots are never a local agent kind. */
 const QUEWD_IDS: ReadonlySet<string> = new Set([
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   MACRO_AGENT_BOT_ID,
   MACRO_CODER_BOT_ID,
 ]);

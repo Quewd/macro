@@ -17,8 +17,8 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, EntityType, MemberParticipantRole},
     ports::EntityAccessService,
 };
-use graphql_common::{parse_id, parse_macro_user_id, require_authenticated_user};
-use quewd_user_id::user_id::MacroUserIdStr;
+use graphql_common::{parse_id, parse_quewd_user_id, require_authenticated_user};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// Domain-facing capability required by the channel activity mutation.
@@ -49,7 +49,7 @@ pub trait ChannelActivityAuthorizer: Send + Sync + 'static {
     /// Mint a member receipt for the authenticated user and channel.
     fn authorize_channel_member(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> impl Future<Output = Result<EntityAccessReceipt<MemberParticipantRole>, AccessError>> + Send;
 }
@@ -60,7 +60,7 @@ where
 {
     async fn authorize_channel_member(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> Result<EntityAccessReceipt<MemberParticipantRole>, AccessError> {
         self.generate_entity_access_receipt::<MemberParticipantRole>(
@@ -212,14 +212,14 @@ pub trait ChannelUserReads: Send + Sync + 'static {
     /// it, without creating one: `None` when they have none `user_id` is in.
     fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>, ChannelMessagesErr>> + Send;
 
     /// When `user_id` last viewed `channel_id`, member or not.
     fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> impl Future<Output = Result<Option<DateTime<Utc>>, ChannelMessagesErr>> + Send;
 }
@@ -230,15 +230,15 @@ where
 {
     fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>, ChannelMessagesErr>> + Send {
         ChannelService::find_direct_message(self, user_id, recipient_id)
     }
 
     fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> impl Future<Output = Result<Option<DateTime<Utc>>, ChannelMessagesErr>> + Send {
         ChannelService::channel_viewed_at(self, user_id, channel_id)
@@ -253,14 +253,14 @@ trait ChannelQueryReads: Send + Sync {
     /// See [`ChannelUserReads::find_direct_message`].
     fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> ReadFuture<'_, Option<Uuid>>;
 
     /// See [`ChannelUserReads::channel_viewed_at`].
     fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> ReadFuture<'_, Option<DateTime<Utc>>>;
 }
@@ -271,15 +271,15 @@ struct ServiceReads<S>(Arc<S>);
 impl<S: ChannelUserReads> ChannelQueryReads for ServiceReads<S> {
     fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> ReadFuture<'_, Option<Uuid>> {
         Box::pin(self.0.find_direct_message(user_id, recipient_id))
     }
 
     fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> ReadFuture<'_, Option<DateTime<Utc>>> {
         Box::pin(self.0.channel_viewed_at(user_id, channel_id))
@@ -306,12 +306,12 @@ impl ChannelQueryContext {
 /// The authenticated user's channel fields, flattened into the viewer.
 pub struct GraphqlChannelUserQuery {
     /// The authenticated user.
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 }
 
 impl GraphqlChannelUserQuery {
     /// Fields for the authenticated `user_id`.
-    pub fn new(user_id: MacroUserIdStr<'static>) -> Self {
+    pub fn new(user_id: QuewdUserIdStr<'static>) -> Self {
         Self { user_id }
     }
 }
@@ -328,7 +328,7 @@ impl GraphqlChannelUserQuery {
         ctx: &Context<'_>,
         user_id: ID,
     ) -> async_graphql::Result<Option<ID>> {
-        let recipient_id = parse_macro_user_id(user_id.to_string(), "userId")?;
+        let recipient_id = parse_quewd_user_id(user_id.to_string(), "userId")?;
         let context = ctx.data::<ChannelQueryContext>()?;
         let channel_id = context
             .reads

@@ -40,7 +40,7 @@ pub fn router(service: PreviewService) -> Router {
         .fallback(any(handle))
         .with_state(service)
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_secs(2))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_secs(2))
                 .into_inner(),
         )
 }

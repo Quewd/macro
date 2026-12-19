@@ -9,7 +9,7 @@ env_vars! {
     pub struct StaticStorageBucket;
 }
 
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// self explanatory
@@ -24,7 +24,7 @@ pub struct Config {
     pub static_storage_bucket: StaticStorageBucket,
     /// Internal API key
     pub internal_api_key: InternalApiKey,
-    /// MacroDB, read only for the user API key lookup: the files stay in
+    /// QuewdDB, read only for the user API key lookup: the files stay in
     /// DynamoDB and S3.
     pub database_url: DatabaseUrl,
 }

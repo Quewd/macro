@@ -1,7 +1,7 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reauthorization_is_edge_triggered_and_commits_with_its_notification(db: sqlx::PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     let mailbox = MailboxAccess {
@@ -37,7 +37,7 @@ async fn reauthorization_is_edge_triggered_and_commits_with_its_notification(db:
     assert_eq!(sqlx::query_scalar!("SELECT count(*) FROM email_projection_outbox WHERE link_id = $1 AND payload->>'kind' = 'reauthorization_required' ",link).fetch_one(&db).await.unwrap(),Some(2));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn old_credential_failures_cannot_revoke_a_reconnected_mailbox(db: sqlx::PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     sqlx::query!(
@@ -68,7 +68,7 @@ async fn old_credential_failures_cannot_revoke_a_reconnected_mailbox(db: sqlx::P
     assert_eq!(sqlx::query_scalar!("SELECT count(*) FROM email_projection_outbox WHERE link_id = $1 AND payload->>'kind' = 'reauthorization_required' ",link).fetch_one(&db).await.unwrap(),Some(0));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn health_behind_a_share_locked_link_fails_fast_as_a_transient_token_error(db: sqlx::PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
 
@@ -107,7 +107,7 @@ async fn health_behind_a_share_locked_link_fails_fast_as_a_transient_token_error
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn health_already_stored_is_reported_without_waiting_on_the_link(db: sqlx::PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     let mailbox = MailboxAccess {

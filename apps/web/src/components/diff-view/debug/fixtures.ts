@@ -61,10 +61,10 @@ index 0000000..3333333
 +  return lastEventAt > (session.lastReadAt ?? 0);
 +}
 +
-diff --git a/crates/macro_agent_sessions/src/service.rs b/crates/macro_agent_sessions/src/service.rs
+diff --git a/crates/quewd_agent_sessions/src/service.rs b/crates/quewd_agent_sessions/src/service.rs
 index 4444444..5555555 100644
---- a/crates/macro_agent_sessions/src/service.rs
-+++ b/crates/macro_agent_sessions/src/service.rs
+--- a/crates/quewd_agent_sessions/src/service.rs
++++ b/crates/quewd_agent_sessions/src/service.rs
 @@ -85,8 +85,14 @@ impl SessionService {
      #[instrument(skip(self), fields(session_id = %id))]
      pub async fn archive(&self, id: AgentSessionId) -> Result<(), ArchiveError> {
@@ -81,10 +81,10 @@ index 4444444..5555555 100644
      }
  
      #[instrument(skip(self), fields(owner = %owner))]
-diff --git a/crates/macro_agent_sessions/src/legacy_unread.rs b/crates/macro_agent_sessions/src/legacy_unread.rs
+diff --git a/crates/quewd_agent_sessions/src/legacy_unread.rs b/crates/quewd_agent_sessions/src/legacy_unread.rs
 deleted file mode 100644
 index 6666666..0000000
---- a/crates/macro_agent_sessions/src/legacy_unread.rs
+--- a/crates/quewd_agent_sessions/src/legacy_unread.rs
 +++ /dev/null
 @@ -1,3 +0,0 @@
 -pub fn unread(last_event_at: i64, last_read_at: i64) -> bool {
@@ -122,7 +122,7 @@ export const SAMPLE_FILES: DiffFile[] = [
     patchOmitted: false,
   },
   {
-    path: 'crates/macro_agent_sessions/src/service.rs',
+    path: 'crates/quewd_agent_sessions/src/service.rs',
     kind: 'modified',
     additions: 8,
     deletions: 2,
@@ -130,7 +130,7 @@ export const SAMPLE_FILES: DiffFile[] = [
     patchOmitted: false,
   },
   {
-    path: 'crates/macro_agent_sessions/src/legacy_unread.rs',
+    path: 'crates/quewd_agent_sessions/src/legacy_unread.rs',
     kind: 'deleted',
     additions: 0,
     deletions: 3,
@@ -168,8 +168,8 @@ const GENERATED_DIRECTORIES = [
   'apps/web/src/features/inbox/components',
   'apps/web/src/features/inbox/queries',
   'apps/web/src/lib/core/util',
-  'crates/macro_inbox/src',
-  'crates/macro_inbox/src/outbound',
+  'crates/quewd_inbox/src',
+  'crates/quewd_inbox/src/outbound',
   'packages/email-renderer/src',
 ];
 

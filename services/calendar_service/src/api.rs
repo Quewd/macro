@@ -7,7 +7,7 @@ use calendar_events::inbound::replacement_router::{
     CalendarReplacementRouterState, calendar_replacement_router,
 };
 use context::ApiContext;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use std::time::Duration;
 use tower::ServiceBuilder;
 use tower_http::compression::CompressionLayer;
@@ -57,7 +57,7 @@ pub async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
 fn traced(api: Router) -> Router {
     api.layer(
         ServiceBuilder::new()
-            .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+            .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
             .layer(quewd_cors::cors_layer())
             .layer(CompressionLayer::new().gzip(true)),
     )

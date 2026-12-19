@@ -4,7 +4,7 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import type { UserCardAction } from '@core/component/userCardActions';
 import { enableAgentTeammates } from '@core/constant/featureFlags';
-import { isAgentAccount, isDeactivatedAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, isDeactivatedAccount, tryQuewdId } from '@core/user';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
 import { useHarnessesQuery } from '@queries/harnesses/harnesses';
 import type { Accessor } from 'solid-js';
@@ -28,7 +28,7 @@ export function useAgentScreenHarnessId(
     if (flag().loading || !flag().enabled) return undefined;
     const id = userId();
     if (!id || !harnesses.isSuccess) return undefined;
-    const account = tryMacroId(id);
+    const account = tryQuewdId(id);
     return watchableHarnessId(
       harnesses.data,
       id,

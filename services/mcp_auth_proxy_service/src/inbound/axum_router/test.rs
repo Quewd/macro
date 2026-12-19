@@ -221,7 +221,7 @@ async fn authorize_for_an_unlisted_host_shows_the_consent_screen() {
         page.csp
     );
     let set_cookie = page.set_cookie.expect("authorize sets the binding cookie");
-    assert!(set_cookie.starts_with("__Host-macro_mcp_oauth="));
+    assert!(set_cookie.starts_with("__Host-quewd_mcp_oauth="));
     for attribute in ["Secure", "HttpOnly", "SameSite=Lax", "Path=/"] {
         assert!(
             set_cookie.contains(attribute),
@@ -373,7 +373,7 @@ async fn a_forged_consent_submission_is_refused() {
     let cookie = cookie_pair(&page.set_cookie.expect("authorize sets the binding cookie"));
     let token = consent_token(&page.body);
     let other_browser = format!(
-        "__Host-macro_mcp_oauth={}",
+        "__Host-quewd_mcp_oauth={}",
         BrowserBinding::generate().as_str()
     );
 
@@ -477,7 +477,7 @@ async fn a_sign_in_started_in_another_browser_issues_no_code() {
     assert_eq!(approved.status, StatusCode::SEE_OTHER);
     let session_id = harness.inflight.only_pending_session_id();
     let victim_cookie = format!(
-        "__Host-macro_mcp_oauth={}",
+        "__Host-quewd_mcp_oauth={}",
         BrowserBinding::generate().as_str()
     );
 
@@ -781,7 +781,7 @@ async fn email_sign_in_sends_a_single_sign_on_address_to_its_provider() {
 async fn email_sign_in_refuses_a_browser_that_did_not_start_it() {
     let flow = EmailSignIn::start(LOOPBACK_REDIRECT_URI).await;
     let other = BrowserBinding::generate();
-    let other_cookie = format!("__Host-macro_mcp_oauth={}", other.as_str());
+    let other_cookie = format!("__Host-quewd_mcp_oauth={}", other.as_str());
 
     let page = send(
         &flow.harness,
@@ -1310,7 +1310,7 @@ async fn token_endpoint_names_missing_parameters_as_invalid_request() {
 /// ChatGPT's flow: it names the ChatGPT MCP server as the resource at both
 /// endpoints and receives a Quewd API token labelled with its name.
 #[tokio::test]
-async fn a_chatgpt_resource_flow_receives_a_macro_api_token() {
+async fn a_chatgpt_resource_flow_receives_a_quewd_api_token() {
     let harness = Harness::new();
     let client_id = register_client(&harness, TRUSTED_REDIRECT_URI).await;
     let resource = urlencoding::encode(CHATGPT_RESOURCE).into_owned();
@@ -1640,7 +1640,7 @@ impl quewd_authorization::UserApiKeyAuthorizationRepo for KeyOwners {
             return Ok(None);
         }
         Ok(Some(quewd_authorization::ResolvedApiKeyUser {
-            macro_user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
+            macro_user_id: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(
                 "macro|agent@example.com",
             )
             .unwrap(),
@@ -1649,7 +1649,7 @@ impl quewd_authorization::UserApiKeyAuthorizationRepo for KeyOwners {
             account_manager: (key == "fixture-manager-key").then(|| {
                 quewd_authorization::AccountManagerCredential {
                     grant_id: uuid::Uuid::nil(),
-                    manager_user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
+                    manager_user_id: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(
                         "macro|manager@example.com",
                     )
                     .unwrap(),
@@ -1680,7 +1680,7 @@ async fn user_key_authenticates_its_owner_rejects_managed_keys_and_honors_revoca
             get(|request: axum::extract::Request| async move {
                 request
                     .extensions()
-                    .get::<quewd_user_id::user_id::MacroUserIdStr<'static>>()
+                    .get::<quewd_user_id::user_id::QuewdUserIdStr<'static>>()
                     .unwrap()
                     .to_string()
             }),
@@ -1760,7 +1760,7 @@ async fn jwt_bearer_still_authenticates_its_user_with_api_key_support_enabled() 
             get(|request: axum::extract::Request| async move {
                 request
                     .extensions()
-                    .get::<quewd_user_id::user_id::MacroUserIdStr<'static>>()
+                    .get::<quewd_user_id::user_id::QuewdUserIdStr<'static>>()
                     .unwrap()
                     .to_string()
             }),

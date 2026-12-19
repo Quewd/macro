@@ -16,7 +16,7 @@ where
 }
 
 use anyhow::Context;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::{LinkShare, TeamLinkShareDefault};
 use sqlx::{Executor, PgPool, Postgres};
@@ -226,7 +226,7 @@ pub async fn ensure_thread_share_permission(pool: &PgPool, thread_id: &str) -> a
     .await
     .with_context(|| format!("failed to fetch macro_id for thread ID {thread_id}"))?
     .context("thread not found")?;
-    let owner_id = MacroUserIdStr::parse_from_str(&owner_id)
+    let owner_id = QuewdUserIdStr::parse_from_str(&owner_id)
         .context("invalid thread owner macro user id")?
         .into_owned();
 

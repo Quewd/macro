@@ -1,4 +1,4 @@
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import type { Result } from 'neverthrow';
 import { createContext, type JSX, useContext } from 'solid-js';
 import type { TicketFailure } from '../core/screen-status';

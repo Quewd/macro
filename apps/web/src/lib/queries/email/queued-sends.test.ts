@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   warn: vi.fn(),
   info: vi.fn(),
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   NOOP_SPAN: {},
   Telemetry: {
     error: vi.fn(),

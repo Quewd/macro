@@ -399,7 +399,7 @@ fn answered(access: EmailThreadsAccess) -> anyhow::Result<BTreeMap<Uuid, AccessL
     Ok(access.levels.into_iter().collect())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batch_matches_one_at_a_time_for_every_viewer(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await;
     for viewer in VIEWERS {
@@ -413,7 +413,7 @@ async fn batch_matches_one_at_a_time_for_every_viewer(pool: PgPool) -> anyhow::R
 
 /// With no source ids the single-thread check reads public links only; so
 /// does the batch.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batch_without_source_ids_reads_public_links_only(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await;
     let no_sources = SourceIds(vec![]);
@@ -434,7 +434,7 @@ async fn batch_without_source_ids_reads_public_links_only(pool: PgPool) -> anyho
 
 /// Pins what a member and an admin get from each source, so the comparison
 /// above is never between two empty answers.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batch_reaches_every_source(pool: PgPool) -> anyhow::Result<()> {
     let f = seed(&pool).await;
 
@@ -469,7 +469,7 @@ async fn batch_reaches_every_source(pool: PgPool) -> anyhow::Result<()> {
 
 /// The service's batched receipts are the receipts it hands out one thread
 /// at a time, through the real adapter.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batched_receipts_match_single_receipts(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await;
     let service = EntityAccessServiceImpl::new(PgAccessRepository::new(pool));
@@ -543,7 +543,7 @@ fn ids_split_into_even_chunks() {
 /// Splitting the CRM statement keeps every answer, for each chunk count and
 /// every prefix of the requested ids: one id, chunks exactly full, a full
 /// chunk plus one, and every length between.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn chunked_batch_matches_one_at_a_time_at_every_boundary(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await;
     for viewer in VIEWERS {
@@ -574,7 +574,7 @@ async fn chunked_batch_matches_one_at_a_time_at_every_boundary(pool: PgPool) -> 
 /// A list longer than one check keeps every answer, with the owned thread
 /// in one check and the others spread over the rest, and repeated ids
 /// answered once.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_list_split_into_checks_matches_one_at_a_time(pool: PgPool) -> anyhow::Result<()> {
     let (_, _, ids, expected, _) = mixed_list(&pool).await?;
     let viewer = user(REQUESTER);
@@ -694,7 +694,7 @@ async fn assert_failed_crm_chunk(
 
 /// One CRM chunk failing keeps the owned thread and every other chunk's
 /// answers, and refuses only that chunk's threads.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_crm_chunk_refuses_only_its_threads(pool: PgPool) -> anyhow::Result<()> {
     // `raise_exception`: a failure a retry cannot fix.
     assert_failed_crm_chunk(pool, "P0001", CheckFailure::Internal).await
@@ -702,7 +702,7 @@ async fn a_failed_crm_chunk_refuses_only_its_threads(pool: PgPool) -> anyhow::Re
 
 /// A CRM chunk that fails transiently refuses its threads as unavailable, so
 /// callers that retry an outage still can.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_transiently_failed_crm_chunk_stays_retryable(pool: PgPool) -> anyhow::Result<()> {
     // `serialization_failure`, which the adapter classifies as transient.
     assert_failed_crm_chunk(pool, "40001", CheckFailure::Unavailable).await
@@ -710,7 +710,7 @@ async fn a_transiently_failed_crm_chunk_stays_retryable(pool: PgPool) -> anyhow:
 
 /// A failed share statement keeps the owned thread and refuses every other
 /// thread, CRM answers included: the share statement covers all of them.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_share_statement_refuses_only_the_threads_it_covered(
     pool: PgPool,
 ) -> anyhow::Result<()> {

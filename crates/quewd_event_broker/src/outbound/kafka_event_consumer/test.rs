@@ -5,7 +5,7 @@ use crate::{EventBrokerError, MessageParts};
 
 struct TestEvents;
 
-impl MacroEventCollection for TestEvents {
+impl QuewdEventCollection for TestEvents {
     fn agent_correlation_id(&self) -> Option<uuid::Uuid> {
         None
     }

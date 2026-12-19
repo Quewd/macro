@@ -5,7 +5,7 @@ use calendar_events::{
     outbound::{google::GoogleCalendarClient, pg::PgCalendarRepository},
 };
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 
 use crate::calendar_backfill::CalendarEventBroker;
@@ -15,7 +15,7 @@ use crate::config::Config;
 use calendar_events::outbound::gateway_refresh::GatewayCalendarRefresh;
 
 /// JWT-validating authorization service used by the mutation routes.
-pub type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 /// Calendar grant/watch service backing the push webhook.
 pub type CalendarGrantService = CalendarService<PgCalendarRepository>;
 /// Team-sharing policy service with viewer refresh notifications.
@@ -26,12 +26,12 @@ pub type CalendarTeamSvc = calendar_events::domain::team::CalendarTeamServiceImp
 /// Booking policy backed by calendar services and the team directory.
 pub type SchedulingService = calendar_scheduling::domain::service::Service<
     calendar_scheduling::outbound::postgres::PostgresRepository,
-    calendar_scheduling::outbound::quewd_services::MacroCalendars<
+    calendar_scheduling::outbound::quewd_services::QuewdCalendars<
         CalendarGrantService,
         CalendarMutationSvc,
         calendar_scheduling::outbound::meeting_links::HttpMeetingLinks,
     >,
-    calendar_scheduling::outbound::quewd_services::MacroDirectory<
+    calendar_scheduling::outbound::quewd_services::QuewdDirectory<
         teams::outbound::team_repo::TeamRepositoryImpl,
     >,
 >;
@@ -55,7 +55,7 @@ pub struct ApiContext {
     /// Resolved service configuration.
     pub config: Arc<Config>,
     /// Authorization state for authenticated mutation routes.
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     /// Calendar grant/watch service backing the push webhook.
     pub calendar_service: Arc<CalendarGrantService>,
     /// User-initiated calendar mutation service.

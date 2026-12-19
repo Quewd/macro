@@ -20,7 +20,7 @@ import { providerIdentity } from '../external-chat/providers/identity';
 import { externalChatApi } from '../external-chat/queries/production-api';
 import { createOpenSections } from '../whatsapp-linked/primitives/open-sections';
 import { WhatsAppLinked } from '../whatsapp-linked/whatsapp-linked';
-import { InMacroChats, UnreadCount } from './components/in-quewd-section';
+import { InQuewdChats, UnreadCount } from './components/in-quewd-section';
 
 const PROVIDERS = Object.values(ExternalChatProvider);
 
@@ -41,12 +41,12 @@ export function ExternalView() {
   useExternalChatListsSync();
   const userId = useUserId();
   const chats = useExternalChatsQuery(externalChatApi, () => userId() ?? '');
-  const inMacro = () => (queryReadyGate(chats) ? chats.data : undefined);
+  const inQuewd = () => (queryReadyGate(chats) ? chats.data : undefined);
   const providerChats = (provider: ExternalChatProvider) =>
-    inMacro()?.filter((chat) => chat.provider === provider);
+    inQuewd()?.filter((chat) => chat.provider === provider);
   traceLoad('external_chat.list.load', () => {
     if (chats.isError) return { outcome: 'error' };
-    const list = inMacro();
+    const list = inQuewd();
     if (!list) return;
     return {
       outcome: 'success',
@@ -80,8 +80,8 @@ export function ExternalView() {
     'macro:whatsapp:sidebar-sections:v2',
     userId
   );
-  const inMacroChats = (provider: ExternalChatProvider) => (
-    <InMacroChats
+  const inQuewdChats = (provider: ExternalChatProvider) => (
+    <InQuewdChats
       label={providerIdentity(provider).label}
       chats={providerChats(provider)}
       isPending={chats.isPending}
@@ -128,7 +128,7 @@ export function ExternalView() {
             >
               In Quewd
             </h2>
-            <For each={PROVIDERS}>{(provider) => inMacroChats(provider)}</For>
+            <For each={PROVIDERS}>{(provider) => inQuewdChats(provider)}</For>
           </section>
         </Show>
         <WhatsAppLinked resumePairingId={handedOffPairing} />
@@ -188,7 +188,7 @@ export function ExternalView() {
                             </Show>
                           </ViewSidebar.TreeItem>
                           <ViewSidebar.Branch open={open()}>
-                            {inMacroChats(provider)}
+                            {inQuewdChats(provider)}
                           </ViewSidebar.Branch>
                         </ViewSidebar.Nav>
                       </ViewSidebar.Section>

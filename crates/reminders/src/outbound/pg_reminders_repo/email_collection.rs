@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{PgRemindersRepo, RemindersRepoErr};
@@ -11,7 +11,7 @@ use crate::domain::{
 impl PgRemindersRepo {
     pub(super) async fn read_email_candidates(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         thread_ids: Option<&[Uuid]>,
         cursor: Option<EmailReminderCursor>,
         as_of: DateTime<Utc>,

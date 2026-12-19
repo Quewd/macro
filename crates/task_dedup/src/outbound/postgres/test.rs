@@ -4,7 +4,7 @@ use embedding::embedding_provider::openai::DIMS;
 use embedding::{
     Content, Embeddable, EmbeddingModel, LabeledEmbedding, RerankModel, Reranked, SearchResults,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -14,7 +14,7 @@ use crate::domain::ports::TaskDedupNotifier;
 use crate::domain::service::TaskDedupService;
 use crate::outbound::judge::LocalDuplicateJudge;
 
-const OWNER: &str = "macro|user@user.com";
+const OWNER: &str = "macro|user@user.example.com";
 const TEAM_ID: Uuid = uuid::uuid!("a0000000-0000-0000-0000-000000000001");
 const TASK_ONE: &str = "d1000000-0000-0000-0000-000000000001";
 const TASK_TWO: &str = "d1000000-0000-0000-0000-000000000002";
@@ -262,7 +262,7 @@ fn detection_task(document_id: &str) -> NewTask {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -335,7 +335,7 @@ async fn upsert_embeddings_inserts_and_updates(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -377,7 +377,7 @@ async fn cross_field_match_query_title_to_stored_body(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -404,7 +404,7 @@ async fn lists_active_duplicates_for_either_side_of_pair(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -425,7 +425,7 @@ async fn dismissed_matches_are_hidden(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -453,7 +453,7 @@ async fn deleted_duplicate_tasks_are_hidden(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -475,7 +475,7 @@ async fn closed_duplicate_tasks_are_hidden(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -493,7 +493,7 @@ async fn open_duplicate_tasks_stay_visible(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -529,7 +529,7 @@ async fn similarity_search_excludes_closed_tasks(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -554,7 +554,7 @@ async fn detection_skips_closed_tasks(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -576,7 +576,7 @@ async fn detection_inserts_match_for_similar_existing_task(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")
@@ -606,7 +606,7 @@ async fn detection_closes_existing_duplicate_component(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../documents/fixtures",
         scripts("documents_test_data")

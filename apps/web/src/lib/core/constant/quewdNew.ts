@@ -10,13 +10,13 @@ export const MACRO_NEW_BOT_ID = '00000000-0000-0000-0000-00000000a2a2';
  * Canonical principal id for the agent-session Quewd bot, matching the
  * `bot|<uuid>` form used for bot senders and participants everywhere else.
  */
-export const MACRO_NEW_PRINCIPAL_ID = `bot|${MACRO_NEW_BOT_ID}`;
+export const QUEWD_NEW_PRINCIPAL_ID = `bot|${MACRO_NEW_BOT_ID}`;
 
 /**
  * Whether an id refers to the agent-session Quewd bot. Accepts both the bare
  * UUID and the `bot|<uuid>` participant/sender form.
  */
-export function isMacroNewId(id: string | undefined): boolean {
+export function isQuewdNewId(id: string | undefined): boolean {
   if (!id) return false;
   const bare = id.startsWith('bot|') ? id.slice('bot|'.length) : id;
   return bare === MACRO_NEW_BOT_ID;

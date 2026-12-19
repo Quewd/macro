@@ -5,8 +5,8 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use super::*;
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|ada-1@agents.macro.invalid")
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|ada-1@agents.macro.invalid")
         .unwrap()
         .into_owned()
 }

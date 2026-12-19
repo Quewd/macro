@@ -140,7 +140,7 @@ fn update_body_matches_the_router_request() {
 /// An occurrence-scoped update must arrive at the router still scoped — a
 /// body the router reads as scope-less would widen the write to the series.
 #[test]
-fn update_body_asks_the_router_for_a_macro_call() {
+fn update_body_asks_the_router_for_a_quewd_call() {
     let patch = CalendarEventPatch {
         title: Some("Renamed".to_string()),
         ..CalendarEventPatch::default()
@@ -309,7 +309,7 @@ fn unrecognized_failures_are_classified_by_status() {
 }
 
 #[test]
-fn create_body_asks_for_a_macro_call_only_when_requested() {
+fn create_body_asks_for_a_quewd_call_only_when_requested() {
     let request: CreateCalendarEventRequest =
         serde_json::from_value(create_body(None, None, &sample_draft(), true)).unwrap();
     assert!(request.macro_call);
@@ -319,29 +319,29 @@ fn create_body_asks_for_a_macro_call_only_when_requested() {
 }
 
 #[test]
-fn macro_call_failures_round_trip_to_the_meeting_link_error() {
-    let api_error = CalendarMutationApiError::from(MacroCallEventError::MeetingLink(
+fn quewd_call_failures_round_trip_to_the_meeting_link_error() {
+    let api_error = CalendarMutationApiError::from(QuewdCallEventError::MeetingLink(
         MeetingLinkError::Failed("down".to_string()),
     ));
     let body = serde_json::to_string(&api_error).unwrap();
-    let parsed = macro_call_error_from_response(StatusCode::SERVICE_UNAVAILABLE, Some(body));
+    let parsed = quewd_call_error_from_response(StatusCode::SERVICE_UNAVAILABLE, Some(body));
     assert!(matches!(
         parsed,
-        MacroCallEventError::MeetingLink(MeetingLinkError::Failed(_))
+        QuewdCallEventError::MeetingLink(MeetingLinkError::Failed(_))
     ));
 
     let api_error = CalendarMutationApiError::from(CalendarMutationError::NoWritableCalendar);
     let body = serde_json::to_string(&api_error).unwrap();
-    let parsed = macro_call_error_from_response(StatusCode::CONFLICT, Some(body));
+    let parsed = quewd_call_error_from_response(StatusCode::CONFLICT, Some(body));
     assert!(matches!(
         parsed,
-        MacroCallEventError::Calendar(CalendarMutationError::NoWritableCalendar)
+        QuewdCallEventError::Calendar(CalendarMutationError::NoWritableCalendar)
     ));
 
-    let parsed = macro_call_error_from_response(StatusCode::SERVICE_UNAVAILABLE, None);
+    let parsed = quewd_call_error_from_response(StatusCode::SERVICE_UNAVAILABLE, None);
     assert!(matches!(
         parsed,
-        MacroCallEventError::Calendar(CalendarMutationError::Retryable(_))
+        QuewdCallEventError::Calendar(CalendarMutationError::Retryable(_))
     ));
 }
 

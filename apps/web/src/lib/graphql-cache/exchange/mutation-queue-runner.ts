@@ -43,7 +43,7 @@
 
 import { anyAbortSignal } from '@core/util/abort-signal';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   type Client,
   CombinedError,

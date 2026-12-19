@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const TEAM_ALPHA: Uuid = Uuid::from_u128(0x000000000000000000000000000ea001);
@@ -45,7 +45,7 @@ async fn users(pool: &PgPool, id: Uuid, entity_type: EntityType) -> Vec<String> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn visible_records_reach_the_whole_team(pool: PgPool) -> anyhow::Result<()> {
@@ -53,7 +53,7 @@ async fn visible_records_reach_the_whole_team(pool: PgPool) -> anyhow::Result<()
     let contact = insert_contact(&pool, company, false).await?;
     let team = vec![
         "macro|admin@team.com".to_owned(),
-        "macro|member@team.com".to_owned(),
+        "macro|member@team.example.com".to_owned(),
         "macro|owner@team.com".to_owned(),
     ];
     assert_eq!(users(&pool, company, EntityType::CrmCompany).await, team);
@@ -62,7 +62,7 @@ async fn visible_records_reach_the_whole_team(pool: PgPool) -> anyhow::Result<()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn hidden_records_exclude_plain_members(pool: PgPool) -> anyhow::Result<()> {

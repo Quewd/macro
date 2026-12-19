@@ -1,5 +1,5 @@
 use super::*;
-use crate::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use crate::quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token};
 
 const FUSIONAUTH_SECRET: &str = "fusionauth-secret";
 const ISSUED_AT: u64 = 1_700_000_000;
@@ -12,14 +12,14 @@ fn args() -> JwtValidationArgs {
         issuer: Issuer::new_testing("auth.macro.test"),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing(FUSIONAUTH_SECRET)),
         macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("macro-api.test"),
-        macro_api_token_public_key: LocalOrRemoteSecret::Local(
+        quewd_api_token_public_key: LocalOrRemoteSecret::Local(
             QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     }
 }
 
 /// An expired access token FusionAuth issued for this application without the Quewd claims.
-fn claims_without_macro_claims() -> serde_json::Value {
+fn claims_without_quewd_claims() -> serde_json::Value {
     serde_json::json!({
         "aud": "macro-app", "exp": ISSUED_AT + 3600, "iat": ISSUED_AT, "iss": "auth.macro.test",
         "sub": "fusion-user", "tid": "tenant", "email": "user@example.com",
@@ -28,13 +28,13 @@ fn claims_without_macro_claims() -> serde_json::Value {
 }
 
 fn with(claim: &str, value: serde_json::Value) -> serde_json::Value {
-    let mut claims = claims_without_macro_claims();
+    let mut claims = claims_without_quewd_claims();
     claims[claim] = value;
     claims
 }
 
 fn without(claim: &str) -> serde_json::Value {
-    let mut claims = claims_without_macro_claims();
+    let mut claims = claims_without_quewd_claims();
     claims.as_object_mut().unwrap().remove(claim);
     claims
 }
@@ -51,11 +51,11 @@ fn sign(algorithm: Algorithm, secret: &str, claims: &serde_json::Value) -> Strin
 }
 
 #[test]
-fn token_without_macro_claims_is_recognized_as_issued_for_this_application() {
+fn token_without_quewd_claims_is_recognized_as_issued_for_this_application() {
     let expired = sign(
         Algorithm::HS256,
         FUSIONAUTH_SECRET,
-        &claims_without_macro_claims(),
+        &claims_without_quewd_claims(),
     );
     let unexpired = sign(
         Algorithm::HS256,
@@ -65,8 +65,8 @@ fn token_without_macro_claims_is_recognized_as_issued_for_this_application() {
 
     for token in [&expired, &unexpired] {
         assert!(matches!(
-            validate_macro_access_token(token, &args()),
-            Err(MacroAuthError::JwtValidationFailed { .. })
+            validate_quewd_access_token(token, &args()),
+            Err(QuewdAuthError::JwtValidationFailed { .. })
         ));
         assert_eq!(
             validate_fusionauth_access_token_allow_expired(token, &args()).unwrap(),
@@ -80,7 +80,7 @@ fn tokens_not_issued_by_fusionauth_for_this_application_are_rejected() {
     let valid = sign(
         Algorithm::HS256,
         FUSIONAUTH_SECRET,
-        &claims_without_macro_claims(),
+        &claims_without_quewd_claims(),
     );
     assert!(validate_fusionauth_access_token_allow_expired(&valid, &args()).is_ok());
     let [header, payload, signature]: [&str; 3] =
@@ -91,7 +91,7 @@ fn tokens_not_issued_by_fusionauth_for_this_application_are_rejected() {
         &with("sub", "other-fusion-user".into()),
     );
     let other_payload = other_user.split('.').nth(1).unwrap();
-    let macro_api_token = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let macro_api_token = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         agent_correlation_id: None,
         agent_session_id: None,
         fusionauth_id: "fusion-user".into(),
@@ -115,7 +115,7 @@ fn tokens_not_issued_by_fusionauth_for_this_application_are_rejected() {
             sign(
                 Algorithm::HS256,
                 "other-secret",
-                &claims_without_macro_claims(),
+                &claims_without_quewd_claims(),
             ),
         ),
         (
@@ -123,7 +123,7 @@ fn tokens_not_issued_by_fusionauth_for_this_application_are_rejected() {
             sign(
                 Algorithm::HS512,
                 FUSIONAUTH_SECRET,
-                &claims_without_macro_claims(),
+                &claims_without_quewd_claims(),
             ),
         ),
         ("unsigned", format!("{NONE_ALGORITHM_HEADER}.{payload}.")),
@@ -161,7 +161,7 @@ fn an_expired_token_names_its_fusionauth_user_only_when_fusionauth_issued_it() {
     let hs256 = |claims: serde_json::Value| sign(Algorithm::HS256, FUSIONAUTH_SECRET, &claims);
     assert_eq!(
         fusionauth_user_of_access_token_allow_expired(
-            &hs256(claims_without_macro_claims()),
+            &hs256(claims_without_quewd_claims()),
             &args()
         )
         .unwrap(),
@@ -174,7 +174,7 @@ fn an_expired_token_names_its_fusionauth_user_only_when_fusionauth_issued_it() {
             sign(
                 Algorithm::HS256,
                 "other-secret",
-                &claims_without_macro_claims(),
+                &claims_without_quewd_claims(),
             ),
         ),
         ("another audience", hs256(with("aud", "other-app".into()))),

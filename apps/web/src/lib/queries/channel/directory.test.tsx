@@ -12,7 +12,7 @@ import type {
   CacheHost,
 } from '@graphql-cache/host/types';
 import { INITIAL_CACHE_REVISION } from '@graphql-cache/protocol';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import type { ChannelMembershipPatch } from '@service-storage/channel-membership';
 import {
   type ChannelDirectoryEntityQuery,

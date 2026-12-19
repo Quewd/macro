@@ -11,23 +11,23 @@ use std::time::Duration;
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    EventBrokerError, KafkaConsumerAdapter, MacroEventCollection, MacroEventConsumerService,
+    EventBrokerError, KafkaConsumerAdapter, QuewdEventCollection, QuewdEventConsumerService,
 };
 use rdkafka::message::Message as _;
 use rootcause::prelude::{Report, ResultExt as _};
 
 use crate::domain::{
-    models::{SoupMacroEvent, SoupRealtimeMessage},
+    models::{SoupQuewdEvent, SoupRealtimeMessage},
     ports::SoupRealtimeConsumer,
 };
 
 /// Maximum time to wait for Soup topic metadata during partition assignment.
 const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 
-type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
-type SoupEventConsumer = MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
+type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
+type SoupEventConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, IndependentKafkaConsumer>;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: SoupMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: SoupQuewdEvent);
 
 /// Independent consumer of recipient-targeted Soup messages.
 ///
@@ -50,7 +50,7 @@ impl SoupTopicConsumer {
                 .context("failed to assign realtime Soup topic partitions")?;
 
         tracing::info!(
-            topics = ?DeclaredMacroEvent::topics(),
+            topics = ?DeclaredQuewdEvent::topics(),
             "independent realtime Soup consumer listening"
         );
 
@@ -97,7 +97,7 @@ impl SoupTopicConsumer {
             };
 
             return match event {
-                DeclaredMacroEvent::SoupMacroEvent(event) => Ok(event.into_message()),
+                DeclaredQuewdEvent::SoupQuewdEvent(event) => Ok(event.into_message()),
             };
         }
     }

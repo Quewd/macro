@@ -105,7 +105,7 @@ pkgs.testers.runNixOSTest {
       with subtest("the desktop tools use a native app the agent opened"):
           # Started with only what the agent gives its children once its
           # runtime passes the desktop's bus and accessibility settings on
-          # (@macro-inc/teammate's behavior/context/children.ts `baseline`,
+          # (@quewd/teammate's behavior/context/children.ts `baseline`,
           # #12604); without them an app draws on the screen but has no tree.
           child = (
               f"nsenter -t {display_pid} -m -- setpriv --reuid=macro --regid=macro-agent --clear-groups {bwrap}"

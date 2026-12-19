@@ -2,7 +2,7 @@ import { createUrqlInfiniteQuery, createUrqlQuery } from '@app/lib/urql-solid';
 import { whileReading } from '@app/lib/urql-solid/paged-network-revalidation';
 import { TRACE_PARENT_CONTEXT_KEY } from '@app/lib/urql-solid/trace-parent-exchange';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import type { OperationResult } from '@urql/core';
 import {
   type Accessor,

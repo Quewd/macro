@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { failedContentReason } from '@core/util/preview-pending';
 import { sleep } from '@core/util/sleep';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { queryReadyGate } from '@queries/gate';
 import { waitForDocumentPresignedUrlReady } from '@queries/storage/document-location';
 import { useWordDownloadUnavailableQuery } from '@queries/storage/word-download';

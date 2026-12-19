@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_whose_company_failed_waits_for_it_instead_of_losing_it(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-orphan", team).await;
@@ -55,7 +55,7 @@ async fn a_contact_whose_company_failed_waits_for_it_instead_of_losing_it(pool: 
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn contacts_of_a_left_out_company_are_counted(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-excluded", team).await;
@@ -120,7 +120,7 @@ async fn contacts_of_a_left_out_company_are_counted(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_matched_to_one_with_a_company_keeps_it_and_is_not_counted(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-kept-company", team).await;

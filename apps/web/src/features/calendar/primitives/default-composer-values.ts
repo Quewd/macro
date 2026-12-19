@@ -5,12 +5,12 @@ import { defaultEditorInitialValues } from '../components/composer/event-form-mo
 /** New-menu drafts start at the next half hour and last thirty minutes. */
 export function defaultComposerValues(
   reference: Date,
-  macroCallsEnabled: boolean
+  quewdCallsEnabled: boolean
 ) {
   const minutesToBoundary = reference.getMinutes() < 30 ? 30 : 60;
   const start = addMinutes(startOfHour(reference), minutesToBoundary);
   return {
-    ...defaultEditorInitialValues(reference, macroCallsEnabled),
+    ...defaultEditorInitialValues(reference, quewdCallsEnabled),
     ...dateTimeRangeValue({ allDay: false, start, end: addMinutes(start, 30) }),
   };
 }

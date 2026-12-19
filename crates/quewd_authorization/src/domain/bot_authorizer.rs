@@ -3,14 +3,14 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 
 use super::{
     models::{
         BotActingUserClaims, BotAuthentication, BotAuthorizationOwner, BotScope,
-        BotTokenAuthorization, CredentialOrigin, MacroAuthorizationError, MacroUserAuthentication,
+        BotTokenAuthorization, CredentialOrigin, QuewdAuthorizationError, QuewdUserAuthentication,
         ResolvedBotActingUser,
     },
     ports::{BotAuthorizationRepo, BotAuthorizer},
@@ -37,23 +37,23 @@ where
         &self,
         token: &BotTokenAuthorization,
         claims: &BotActingUserClaims,
-    ) -> Result<ResolvedBotActingUser, Report<MacroAuthorizationError>> {
+    ) -> Result<ResolvedBotActingUser, Report<QuewdAuthorizationError>> {
         if claims.user_id.is_none() && claims.fusion_user_id.is_none() {
             return Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             ));
         }
 
-        let claimed_macro_user_id = claims
+        let claimed_quewd_user_id = claims
             .user_id
             .as_deref()
-            .map(MacroUserIdStr::parse_from_str)
+            .map(QuewdUserIdStr::parse_from_str)
             .transpose()
-            .map_err(|_| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
+            .map_err(|_| Report::new(QuewdAuthorizationError::ActingUserNotAuthorized))?;
 
         if token.owner == BotAuthorizationOwner::System {
             return Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             ));
         }
 
@@ -62,9 +62,9 @@ where
             .find_acting_user(claims)
             .await
             .map_err(|error| repository_error(error, "find acting user"))?
-            .ok_or_else(|| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
+            .ok_or_else(|| Report::new(QuewdAuthorizationError::ActingUserNotAuthorized))?;
 
-        let macro_user_id_matches = claimed_macro_user_id
+        let quewd_user_id_matches = claimed_quewd_user_id
             .as_ref()
             .is_none_or(|claimed| claimed.as_ref() == acting_user.macro_user_id.as_ref());
         let fusion_user_id_matches = claims
@@ -75,9 +75,9 @@ where
             .organization_id
             .is_none_or(|claimed| Some(claimed) == acting_user.organization_id);
 
-        if !macro_user_id_matches || !fusion_user_id_matches || !organization_id_matches {
+        if !quewd_user_id_matches || !fusion_user_id_matches || !organization_id_matches {
             return Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             ));
         }
 
@@ -95,7 +95,7 @@ where
 
         if !authorized {
             return Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             ));
         }
 
@@ -112,13 +112,13 @@ where
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         let token = self
             .repo
             .find_valid_bot_token(bot_token)
             .await
             .map_err(|error| repository_error(error, "find valid bot token"))?
-            .ok_or_else(|| Report::new(MacroAuthorizationError::InvalidCredentials))?;
+            .ok_or_else(|| Report::new(QuewdAuthorizationError::InvalidCredentials))?;
 
         self.repo
             .mark_token_used(token.token_id)
@@ -130,7 +130,7 @@ where
             BotAuthorizationOwner::User { .. } | BotAuthorizationOwner::System => None,
         };
         if bot_scope == BotScope::Team && team_id.is_none() {
-            return Err(Report::new(MacroAuthorizationError::BotScopeNotAuthorized));
+            return Err(Report::new(QuewdAuthorizationError::BotScopeNotAuthorized));
         }
 
         let acting_user = match acting_user {
@@ -150,9 +150,9 @@ where
     }
 }
 
-fn user_authentication(acting_user: ResolvedBotActingUser) -> MacroUserAuthentication {
+fn user_authentication(acting_user: ResolvedBotActingUser) -> QuewdUserAuthentication {
     let user_id = acting_user.macro_user_id.as_ref().to_owned();
-    MacroUserAuthentication {
+    QuewdUserAuthentication {
         origin: CredentialOrigin::Bot,
         agent_id: None,
         agent_via: None,
@@ -170,7 +170,7 @@ fn user_authentication(acting_user: ResolvedBotActingUser) -> MacroUserAuthentic
 fn repository_error(
     error: impl std::fmt::Debug,
     operation: &'static str,
-) -> Report<MacroAuthorizationError> {
+) -> Report<QuewdAuthorizationError> {
     tracing::error!(error=?error, operation, "bot authorization repository failed");
-    Report::new(MacroAuthorizationError::Unavailable)
+    Report::new(QuewdAuthorizationError::Unavailable)
 }

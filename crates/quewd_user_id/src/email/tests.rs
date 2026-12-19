@@ -84,7 +84,7 @@ fn domain_part_works() {
 #[test]
 fn test_normalize_email_and_lowercase() {
     let emails = [
-        ("test@test.com", "test@test.com"),
+        ("test@test.example.com", "test@test.example.com"),
         ("test321+test@test.com", "test321@test.com"),
         ("TEST321+test@test.com", "test321@test.com"),
         ("TEST321+TEST@test.com", "test321@test.com"),
@@ -94,7 +94,7 @@ fn test_normalize_email_and_lowercase() {
         ("test@test.test", "test@test.test"),
         ("test@test.test.test", "test@test.test.test"),
         ("test-123test.TESt@test.com", "test-123test.test@test.com"),
-        ("test@test.com", "test@test.com"),
+        ("test@test.example.com", "test@test.example.com"),
         ("test321+test@test.com", "test321@test.com"),
         ("test321312.test@test.com", "test321312.test@test.com"),
         ("test321312.test+abc@test.com", "test321312.test@test.com"),
@@ -116,7 +116,7 @@ fn test_normalize_email_and_lowercase() {
 #[test]
 fn normalize_only() {
     let emails = [
-        ("test@test.com", "test@test.com"),
+        ("test@test.example.com", "test@test.example.com"),
         ("test321+test@test.com", "test321@test.com"),
         ("TEST321+test@test.com", "TEST321@test.com"),
         ("TEST321+TEST@test.com", "TEST321@test.com"),
@@ -126,7 +126,7 @@ fn normalize_only() {
         ("test@test.test", "test@test.test"),
         ("test@test.test.test", "test@test.test.test"),
         ("test-123test.TESt@test.com", "test-123test.TESt@test.com"),
-        ("test@test.com", "test@test.com"),
+        ("test@test.example.com", "test@test.example.com"),
         ("test321+test@test.com", "test321@test.com"),
         ("test321312.test@test.com", "test321312.test@test.com"),
         ("test321312.test+abc@test.com", "test321312.test@test.com"),
@@ -144,7 +144,7 @@ fn normalize_only() {
 #[test]
 fn test_is_valid_email() {
     let emails = [
-        ("test@test.com", true),
+        ("test@test.example.com", true),
         ("test321+test@test.com", true),
         ("test321312.test@test.com", true),
         ("test@test.test", true),

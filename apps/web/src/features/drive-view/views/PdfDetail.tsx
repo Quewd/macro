@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import {
   PdfDocument,
   PdfDocumentContent,
@@ -35,7 +35,7 @@ import { openLoginModal } from '@core/component/TopBar/LoginButton';
 import { fireAndForget } from '@core/util/fireAndForget';
 import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import Printer from '@icon/system/regular/printer.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { invalidateDocumentLoadBundle } from '@queries/storage/documentLoad/documentLoadBundle';
 import { useSearchParams } from '@solidjs/router';
 import type { JSX } from 'solid-js';
@@ -168,7 +168,7 @@ export function PdfDetailDocument(props: {
     >
       <SidePanel.HeaderActions>
         <HeaderActionGroup label="Actions">
-          <AskMacroButton
+          <AskQuewdButton
             grouped
             entity={{
               type: 'document',

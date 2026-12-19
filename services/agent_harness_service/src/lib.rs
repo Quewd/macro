@@ -77,7 +77,7 @@ use agent_egress::domain::service::EgressServiceImpl;
 use agent_egress::outbound::forwarder::ReqwestForwarder;
 use agent_egress::outbound::github_tokens::GithubAppTokens;
 use agent_egress::outbound::mcp_credentials::ConnectorsMcpCredentials;
-use agent_egress::outbound::quewd_mcp::{MacroApiTokenSigner, WithMacroMcp};
+use agent_egress::outbound::quewd_mcp::{QuewdApiTokenSigner, WithQuewdMcp};
 use agent_egress::outbound::session_authority::StoredTokenSessionAuthority;
 use agent_egress::outbound::tool_approvals::{PgToolApprovalSignals, PgToolApprovalStore};
 use agent_fold::domain::service::FoldedMessageService;
@@ -138,7 +138,7 @@ use agent_session::outbound::connection_gateway_realtime::ConnectionGatewayAgent
 use agent_session::outbound::name_generator::HaikuAgentSessionNameGenerator;
 use agent_session::outbound::postgres::PgAgentSessionRepo;
 use agent_session_realtime::outbound::redis_stream::publisher::RedisLogStreamRealtime;
-use agent_trigger::domain::broker_events::AgentSessionMacroEvent;
+use agent_trigger::domain::broker_events::AgentSessionQuewdEvent;
 use anyhow::Context as _;
 use bot_id::BotId;
 use bots::outbound::pg_bots_repo::PgBotsRepo;
@@ -182,14 +182,14 @@ use model_providers::{
 use permission_policy::PgPermissionPolicySource;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer, PgHarnessAuthorizationRepo,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer, PgHarnessAuthorizationRepo,
     PgHarnessAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_entrypoint::shutdown_signal;
 use quewd_event_broker::{
-    KafkaConsumerAdapter, KafkaEventPublisher, MacroEvent as _, MacroEventBrokerService,
-    MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, KafkaEventPublisher, QuewdEvent as _, QuewdEventBrokerService,
+    QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use quewd_service_urls::{
     AgentHarnessEgressUrl, ConnectionGatewayUrl, LexicalServiceUrl, McpServiceUrl,
@@ -233,10 +233,10 @@ impl GroupName for AgentHarnessConsumerGroup {
     const GROUP_NAME: &'static str = "agent-harness-service";
 }
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: AgentSessionMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: AgentSessionQuewdEvent);
 
-type HarnessKafkaAdapter = KafkaConsumerAdapter<AgentHarnessConsumerGroup, DeclaredMacroEvent>;
-type HarnessConsumer = MacroEventConsumerService<DeclaredMacroEvent, HarnessKafkaAdapter>;
+type HarnessKafkaAdapter = KafkaConsumerAdapter<AgentHarnessConsumerGroup, DeclaredQuewdEvent>;
+type HarnessConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, HarnessKafkaAdapter>;
 
 fn commit_message(consumer: &HarnessConsumer, message: &BorrowedMessage<'_>) -> anyhow::Result<()> {
     consumer
@@ -269,7 +269,7 @@ fn typesafe_jev(api_key: &str) -> anyhow::Result<jev::outbound::SystemOneJev> {
     })
 }
 
-fn macro_mcp_endpoint(base_url: &McpServiceUrl) -> Result<url::Url, url::ParseError> {
+fn quewd_mcp_endpoint(base_url: &McpServiceUrl) -> Result<url::Url, url::ParseError> {
     // Append rather than Url::join("/mcp"), which would discard the gateway prefix.
     url::Url::parse(&format!("{}/mcp", base_url.trim_end_matches('/')))
 }
@@ -371,7 +371,7 @@ pub async fn run() -> anyhow::Result<()> {
     // One broker for channel side effects and session lifecycle facts alike;
     // every session service instance publishes lifecycle through the same
     // adapter, so a rename from any of them lands on the topic.
-    let broker = MacroEventBrokerService::new(
+    let broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         quewd_event_broker::GlobalSpawner,
@@ -597,14 +597,14 @@ pub async fn run() -> anyhow::Result<()> {
     // `macro` credential is signed inline with the same key
     // authentication_service holds; what this process hands out is always
     // single-user and minutes from expiry.
-    let mcp_credentials = WithMacroMcp::new(
+    let mcp_credentials = WithQuewdMcp::new(
         ConnectorsMcpCredentials::new(Arc::clone(&connectors_service)),
-        MacroApiTokenSigner::new(
+        QuewdApiTokenSigner::new(
             pool.clone(),
             config.macro_api_token_issuer.as_ref(),
             config.macro_api_token_private_secret_key.as_ref(),
         ),
-        macro_mcp_endpoint(&McpServiceUrl::new()?).context("MCP service endpoint is not a URL")?,
+        quewd_mcp_endpoint(&McpServiceUrl::new()?).context("MCP service endpoint is not a URL")?,
         // The one gate on cleartext: a local stack's mcp-service is dialed
         // across the compose bridge, where TLS would be theater. Everywhere
         // else, an http URL refuses to boot.
@@ -801,7 +801,7 @@ pub async fn run() -> anyhow::Result<()> {
             routine_code::SdkRoutineCode::new(
                 Arc::new(routines.clone()),
                 Arc::clone(checker),
-                MacroApiTokenSigner::new(
+                QuewdApiTokenSigner::new(
                     pool.clone(),
                     config.macro_api_token_issuer.as_ref(),
                     config.macro_api_token_private_secret_key.as_ref(),
@@ -869,7 +869,7 @@ pub async fn run() -> anyhow::Result<()> {
                     correlations: agent_correlation::outbound::PgCorrelationRepository(
                         pool.clone(),
                     ),
-                    signer: MacroApiTokenSigner::new(
+                    signer: QuewdApiTokenSigner::new(
                         pool.clone(),
                         config.macro_api_token_issuer.as_ref(),
                         config.macro_api_token_private_secret_key.as_ref(),
@@ -990,7 +990,7 @@ pub async fn run() -> anyhow::Result<()> {
             Arc::new(code_mode::RunCredentials {
                 egress: code_egress.clone(),
                 correlations: agent_correlation::outbound::PgCorrelationRepository(pool.clone()),
-                signer: MacroApiTokenSigner::new(
+                signer: QuewdApiTokenSigner::new(
                     pool.clone(),
                     config.macro_api_token_issuer.as_ref(),
                     config.macro_api_token_private_secret_key.as_ref(),
@@ -1182,7 +1182,7 @@ pub async fn run() -> anyhow::Result<()> {
     // Cold attaches (fresh spawns and post-restart resumes) rebuild
     // their model context from the same log every frame lands in.
     let frames = Arc::new(LogFrameSource::new(session_repo.clone()));
-    let permissions_repo = roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone());
+    let permissions_repo = roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone());
     let inmem_model_access: Arc<dyn agent_inmem::domain::model_access::InMemModelAccess> = Arc::new(
         agent_inmem::domain::model_access::PermissionModelAccess::new(
             roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
@@ -1446,7 +1446,7 @@ pub async fn run() -> anyhow::Result<()> {
         NotificationChannelSender::new(Arc::clone(&notifications)),
         ContactsChannelDispatcher::new(contacts_ingress),
     )
-    .with_macro_event_broker(broker.clone());
+    .with_quewd_event_broker(broker.clone());
     let lexical = LexicalClient::new(
         config.internal_api_key.clone(),
         LexicalServiceUrl::new()?.to_string(),
@@ -1595,7 +1595,7 @@ pub async fn run() -> anyhow::Result<()> {
                     .with_allowlist(config.computer_rollout_allowlist()?),
                 hosted_runtimes::outbound::pg::PgComputerAgents::new(pool.clone()),
             ),
-            computers::screen::access::MacroPeople::new(pool.clone()),
+            computers::screen::access::QuewdPeople::new(pool.clone()),
         ));
     // Agents' status lines for the screen sockets, changes heard from
     // every replica.
@@ -1987,7 +1987,7 @@ pub async fn run() -> anyhow::Result<()> {
             PgChannelsRepo::new(pool.clone()),
             bots::domain::service::BotServiceImpl::new(
                 PgBotsRepo::new(pool.clone()),
-                quewd_event_broker::NoopMacroEventBroker,
+                quewd_event_broker::NoopQuewdEventBroker,
                 computers::harness_service(&pool),
             ),
             PgBotsRepo::new(pool.clone()),
@@ -2049,7 +2049,7 @@ pub async fn run() -> anyhow::Result<()> {
         .with_merged_chats(past_chats)
         // Sandboxed coders admit staff only: the admin role, never a domain.
         .with_staff(Arc::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ))
         .with_worker_idle_timeout(config.agent_session_idle_timeout()?)
         // Kill switch for retrying idle releases that kept their session.
@@ -2300,8 +2300,8 @@ pub async fn run() -> anyhow::Result<()> {
     // The complete session API is served from this process because it owns the
     // live sessions. Spawned rather than awaited: the Kafka loop below owns the
     // main task, and both run until shutdown.
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(
             JwtValidationArgs::new_with_secret_manager(config.environment, &secrets).await?,
         ),
         InternalAuthConfig {
@@ -2329,7 +2329,7 @@ pub async fn run() -> anyhow::Result<()> {
                     model_probe_timeout,
                 ),
             ),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let model_service = Arc::new(AgentModelsServiceImpl::new(
@@ -2346,7 +2346,7 @@ pub async fn run() -> anyhow::Result<()> {
     ));
     let model_state = AgentModelsRouterState::new(
         model_service,
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let read_state = AgentSessionRouterState::new(
         AgentSessionServiceImpl::new(
@@ -2369,17 +2369,17 @@ pub async fn run() -> anyhow::Result<()> {
             agent_session::domain::audience::EntityAccessSessionView::new((*entity_access).clone()),
         )),
         entity_access.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let changes_state = AgentChangesRouterState::new(
         changes,
         entity_access.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let control_state = AgentSessionControlState::new(
         harness.clone(),
         entity_access.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let bots_directory = Arc::new(PgBotDirectory::new(
         PgBotsRepo::new(pool.clone()),
@@ -2396,7 +2396,7 @@ pub async fn run() -> anyhow::Result<()> {
             ),
         ),
         harness.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         non_user_owners,
     );
     let routine_sessions = routine_sessions::router(
@@ -2409,7 +2409,7 @@ pub async fn run() -> anyhow::Result<()> {
             PgHarnessRepo::new(pool.clone()),
         ),
         routine_sessions::RoutineConnectedApps::new(Arc::clone(&connectors_service)),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let coding_agents = coding_agents::router(
         coding_agents::AvailableCodingAgents::new(
@@ -2435,12 +2435,12 @@ pub async fn run() -> anyhow::Result<()> {
             routine_sessions::RoutineConnectedApps::new(Arc::clone(&connectors_service)),
         ),
         session_repo.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let computer_claude = computers::claude::router(
         harnessd.clone(),
         Arc::new(computers::harness_service(&pool)),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         feature_flags
             .clone()
             .map(hosted_runtimes::domain::rollout::ComputerRollout::new)
@@ -2458,23 +2458,23 @@ pub async fn run() -> anyhow::Result<()> {
             agent_credentials::rollout::PgAgentCreators::new(pool.clone()),
         )),
         access: entity_access.clone(),
-        authorization: MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        authorization: QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     });
     let browser_network = browser_proxies::router(
         browser_proxies,
         entity_access.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let runtime_operations = runtime_operations::router(
         &config,
         &pool,
         computer_operator.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     )
     .await;
     let gateway_state = RuntimeGatewayState::new(
         Arc::clone(&runtimes),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     // Served to the app by `POST /agent-mode-choice` for the composer's Auto mode.
     let mode_classifier = match (
@@ -2511,14 +2511,14 @@ pub async fn run() -> anyhow::Result<()> {
                     admission.clone(),
                 ),
             ),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     // Served to the app by `GET /agent-repositories`; see `open_repositories`.
     let repositories_state = AgentRepositoriesRouterState::new(
         reachable_repositories,
         repository_branches,
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     );
     let http_runtime_commands_readiness = runtime_commands_readiness.clone();
     let http_port = config.port;
@@ -2534,28 +2534,28 @@ pub async fn run() -> anyhow::Result<()> {
                     ),
                 ),
                 entity_access.clone(),
-                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
             ),
         );
     let session_task_links = agent_session::inbound::axum_router::task::agent_session_task_router(
         AgentSessionRouterState::new(
             session_tasks,
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let updates = agent_session::inbound::axum_router::updates::agent_session_updates_router(
         AgentSessionRouterState::new(
             session_repo.clone(),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let auto_archive = agent_session::inbound::axum_router::auto_archive::agent_auto_archive_router(
         AgentSessionRouterState::new(
             auto_archive_settings,
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let session_merge =
@@ -2563,21 +2563,21 @@ pub async fn run() -> anyhow::Result<()> {
             AgentSessionRouterState::new(
                 session_merging,
                 entity_access.clone(),
-                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
             ),
         );
     let q_thread = agent_session::inbound::axum_router::q_thread::agent_q_thread_router(
         AgentSessionRouterState::new(
             agent_session::domain::q_thread::QThreadService::new(session_repo.clone()),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let iq_character = agent_session::inbound::axum_router::iq_character::agent_iq_character_router(
         AgentSessionRouterState::new(
             agent_session::domain::iq_character::IqCharacterService::new(session_repo.clone()),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let code_executions = agent_code_mode::inbound::axum_router::code_execution_router(
@@ -2587,26 +2587,26 @@ pub async fn run() -> anyhow::Result<()> {
             connected_apps,
             ui_commands,
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let teammates = agent_code_mode::inbound::teammate_router::teammate_apps_router(
         agent_code_mode::inbound::teammate_router::TeammateAppsRouterState::new(
             teammate_apps,
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let sharing = agent_session::inbound::axum_router::sharing::agent_session_sharing_router(
         AgentSessionRouterState::new(
             agent_session::domain::sharing::SessionSharingService::new(session_repo.clone()),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let conversations = agent_harness::inbound::conversations::agent_conversation_router(
         agent_harness::inbound::conversations::AgentConversationRouterState::new(
             conversations_service,
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let conversations = conversations.merge(
@@ -2617,14 +2617,14 @@ pub async fn run() -> anyhow::Result<()> {
                         terminal_session_mirror::outbound::PgMirrorRepo::new(pool.clone()),
                     ),
                 ),
-                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
             ),
         ),
     );
     let tool_approval_answers = tool_approvals_router(ToolApprovalsRouterState::new(
         tool_approvals,
         entity_access.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     ));
     let notification_service = Arc::new(agent_session::domain::notifications::NotificationService(
         Arc::new(agent_session::outbound::notifications::PgNotificationStore(
@@ -2645,12 +2645,12 @@ pub async fn run() -> anyhow::Result<()> {
                 ),
             ),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         ),
     );
     let notification_ingress = agent_session::inbound::notifications::notification_router(
         agent_session::inbound::notifications::NotificationRouterState {
-            authorization: MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            authorization: QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
             service: notification_service,
         },
     );
@@ -2662,7 +2662,7 @@ pub async fn run() -> anyhow::Result<()> {
         agent_session::inbound::axum_router::activity::AgentActivityState::new(
             activity::outbound::pg_activity_repo::PgActivityRepo::new(pool.clone()),
             entity_access.clone(),
-            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
             ai_tools::build_properties_service(pool.clone(), entity_access.clone()),
         ),
     );
@@ -2674,7 +2674,7 @@ pub async fn run() -> anyhow::Result<()> {
             pushes_per_minute: config.pushes_per_minute,
         },
         pool.clone(),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         agent_git_tasks.clone(),
         feature_flags.clone(),
     )
@@ -2702,7 +2702,7 @@ pub async fn run() -> anyhow::Result<()> {
                 }),
             },
             shutdown: service_shutdown.clone(),
-            authorization_state: MacroAuthorizationState::new(Arc::new(
+            authorization_state: QuewdAuthorizationState::new(Arc::new(
                 authorization_service.clone(),
             )),
         })
@@ -2712,7 +2712,7 @@ pub async fn run() -> anyhow::Result<()> {
         config.macrod_telemetry_signing_key_id.as_deref(),
         config.environment,
         PgHarnessRepo::new(pool.clone()),
-        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
     )
     .context("invalid macrod telemetry assertion configuration")?;
     let http_shutdown = service_shutdown.clone();
@@ -2737,31 +2737,31 @@ pub async fn run() -> anyhow::Result<()> {
                 (Some(operator), Some(agent_waker)) => computer_claude
                     .merge(teammates::work_log_reads_router(teammates::WorkLogReads {
                         work_log: Arc::clone(&teammate_work_log),
-                        authorization_state: MacroAuthorizationState::new(Arc::new(
+                        authorization_state: QuewdAuthorizationState::new(Arc::new(
                             authorization_service.clone(),
                         )),
                     }))
                     .merge(computers::moves::router(
                         Arc::clone(operator),
-                        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                     ))
                     .merge(computers::agent_redelivery::router(
                         Arc::clone(operator),
-                        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                     ))
                     .merge(computers::agent_wake::router(
                         Arc::clone(agent_waker),
-                        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                     ))
                     .merge(computers::next_wake::router(
                         Arc::clone(operator),
-                        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                     ))
                     .merge(screen_router.unwrap_or_default()),
                 _ => computer_claude.merge(teammates::work_log_reads_router(
                     teammates::WorkLogReads {
                         work_log: Arc::clone(&teammate_work_log),
-                        authorization_state: MacroAuthorizationState::new(Arc::new(
+                        authorization_state: QuewdAuthorizationState::new(Arc::new(
                             authorization_service.clone(),
                         )),
                     },
@@ -2791,14 +2791,14 @@ pub async fn run() -> anyhow::Result<()> {
                 universal_input::inbound::axum_router::axum_router(
                     universal_input::inbound::axum_router::UniversalInputRouterState::new(
                         input_service,
-                        MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                        QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                     ),
                 )
                 .merge(
                     universal_input::inbound::axum_router::thread_due_date_router(
                         universal_input::inbound::axum_router::ThreadDueDateRouterState::new(
                             thread_due_dates,
-                            MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                            QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                         ),
                     ),
                 ),
@@ -2806,7 +2806,7 @@ pub async fn run() -> anyhow::Result<()> {
             .with_email_reply(email_reply_writer::inbound::reply_writer_router(
                 email_reply_writer::inbound::ReplyWriterRouterState::new(
                     reply_writer,
-                    MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+                    QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
                 ),
             ))
             .with_scheduling(scheduling_router)
@@ -3109,14 +3109,14 @@ pub async fn run() -> anyhow::Result<()> {
     let consumer =
         KafkaEventConsumer::<AgentHarnessConsumerGroup>::from_env(config.kafka_brokers.as_ref())?;
     let consumer = KafkaConsumerAdapter::<AgentHarnessConsumerGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()
+        .subscribe::<DeclaredQuewdEvent>()
         .map_err(|error| {
             anyhow::anyhow!("failed to subscribe to agent session events: {error:?}")
         })?;
     let consumer = HarnessConsumer::new(consumer);
 
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = AgentHarnessConsumerGroup::GROUP_NAME,
         %bot_id,
         environment = %config.environment,
@@ -3171,7 +3171,7 @@ pub async fn run() -> anyhow::Result<()> {
                 let processing = async {
                     let kafka_message = message.inner();
                     let event = match message.decode_payload() {
-                        Ok(DeclaredMacroEvent::AgentSessionMacroEvent(event)) => event,
+                        Ok(DeclaredQuewdEvent::AgentSessionQuewdEvent(event)) => event,
                         Err(error) => {
                             record_span_error(&tracing::Span::current(), &error);
                             tracing::error!(

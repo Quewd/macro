@@ -13,7 +13,7 @@ use crate::domain::ports::FiringRepo;
 #[cfg(test)]
 mod test;
 
-/// [`FiringRepo`] over MacroDB.
+/// [`FiringRepo`] over QuewdDB.
 #[derive(Debug, Clone)]
 pub struct PgFiringRepo {
     pool: PgPool,

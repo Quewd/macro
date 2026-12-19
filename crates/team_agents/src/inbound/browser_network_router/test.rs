@@ -4,9 +4,9 @@ use axum::extract::FromRequestParts as _;
 use axum::http::Request;
 use axum::response::IntoResponse as _;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use quewd_authorization::MacroAuthorizationState;
+use quewd_authorization::QuewdAuthorizationState;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -18,7 +18,7 @@ struct OneComputer(BrowserNetworkKey);
 
 fn ada() -> ComputerCaller {
     ComputerCaller {
-        agent: MacroUserIdStr::parse_from_str("macro|ada@agents.example.com")
+        agent: QuewdUserIdStr::parse_from_str("macro|ada@agents.example.com")
             .unwrap()
             .into_owned(),
         team: Uuid::from_u128(7),
@@ -60,7 +60,7 @@ impl BrowserProxyService for OneComputer {
     }
     async fn exit_of(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::browser_network::ProxyUpstream>, TeamAgentError> {
         unreachable!("not a route")
     }
@@ -68,7 +68,7 @@ impl BrowserProxyService for OneComputer {
     async fn events(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<EventCursor>,
         _: u16,
     ) -> Result<BrowserNetworkEvents, TeamAgentError> {
@@ -83,7 +83,7 @@ async fn extract(
     let state = BrowserNetworkRouterState {
         service: Arc::new(OneComputer(key.clone())),
         entity_access_service: Arc::new(()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(())),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(())),
     };
     let mut request = Request::builder().uri("/me/browser_network");
     for (name, value) in headers {

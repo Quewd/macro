@@ -19,7 +19,7 @@ async fn view_router_with_log(log: Vec<crate::domain::model::AgentSessionLog>) -
         purpose: crate::domain::model::SessionPurpose::Standalone,
         repo_branch: None,
         id: AgentSessionId::TEST_A,
-        owner_id: Owner::User(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+        owner_id: Owner::User(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
         bot_id: BotId::TEST_A,
         thread_id: None,
         originating_message_id: None,
@@ -34,7 +34,7 @@ async fn view_router_with_log(log: Vec<crate::domain::model::AgentSessionLog>) -
     })
     .await
     .unwrap();
-    let auth = MacroAuthorizationServiceImpl::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-internal-key".into(),
@@ -54,7 +54,7 @@ async fn view_router_with_log(log: Vec<crate::domain::model::AgentSessionLog>) -
             ReplicaId::mint(),
         ),
         Arc::new(entity_access::domain::ports::NoOpEntityAccessService),
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     ))
 }
 #[tokio::test]

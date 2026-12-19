@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::{Value, json};
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -178,7 +178,7 @@ fn team_changed(team_ooo_changed: bool) -> Value {
     json!({ "event": "team_sharing_changed", "team_ooo_changed": team_ooo_changed })
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_inbox_refresh_reaches_its_owner_and_each_delegate_in_one_request(pool: PgPool) {
     for user in [OWNER, DELEGATE, MAILBOX, OTHER_DELEGATE] {
         insert_user(&pool, user).await;
@@ -206,7 +206,7 @@ async fn an_inbox_refresh_reaches_its_owner_and_each_delegate_in_one_request(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owner_still_hears_when_delegates_cannot_be_resolved(pool: PgPool) {
     let link = Uuid::now_v7();
     let (server, client) = gateway().await;
@@ -227,7 +227,7 @@ async fn the_owner_still_hears_when_delegates_cannot_be_resolved(pool: PgPool) {
     assert_eq!(attribute(&span, "outcome"), "partial");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_request_shows_on_the_span(pool: PgPool) {
     let (server, client) = gateway().await;
     refuse(&server, "^/message/batch_send_unique$").await;
@@ -242,7 +242,7 @@ async fn a_refused_request_shows_on_the_span(pool: PgPool) {
     assert_eq!(attribute(&span, "outcome"), "failed");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_clean_refresh_shows_on_the_span(pool: PgPool) {
     let (server, client) = gateway().await;
     let (refresh, _) = adapter(client, pool);
@@ -261,7 +261,7 @@ async fn a_clean_refresh_shows_on_the_span(pool: PgPool) {
 
 /// The calendar write authority also refreshes the team views showing the
 /// inbox, in the same request, but not those of a viewer who shares nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_team_refresh_one_request_reaches_viewers_and_their_teammates(pool: PgPool) {
     for user in [OWNER, DELEGATE, TEAMMATE, QUIET] {
         insert_user(&pool, user).await;
@@ -293,7 +293,7 @@ async fn with_team_refresh_one_request_reaches_viewers_and_their_teammates(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_team_refresh_teammates_hear_nothing(pool: PgPool) {
     for user in [OWNER, TEAMMATE] {
         insert_user(&pool, user).await;
@@ -315,7 +315,7 @@ async fn without_team_refresh_teammates_hear_nothing(pool: PgPool) {
 /// Teammates see nothing of a sharer whose setting is `none`, so that
 /// sharer's changes refresh no teammate; anyone else's reach every teammate,
 /// including the default for a member who never chose.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_sharer_who_shares_nothing_refreshes_no_teammate(pool: PgPool) {
     for user in [OWNER, TEAMMATE, QUIET] {
         insert_user(&pool, user).await;
@@ -346,7 +346,7 @@ async fn a_sharer_who_shares_nothing_refreshes_no_teammate(pool: PgPool) {
 /// Turning sharing off is itself the change teammates must see, so a sharing
 /// change reaches every teammate and the sharer whatever the new setting, in
 /// one request.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_sharing_change_reaches_every_teammate_whatever_the_new_setting(pool: PgPool) {
     for user in [OWNER, QUIET] {
         insert_user(&pool, user).await;
@@ -367,7 +367,7 @@ async fn a_sharing_change_reaches_every_teammate_whatever_the_new_setting(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_answer_names_the_event_and_never_the_inbox(pool: PgPool) {
     let event_id = Uuid::now_v7();
     let (server, client) = gateway().await;
@@ -385,7 +385,7 @@ async fn an_answer_names_the_event_and_never_the_inbox(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_answer_refresh_shows_on_the_span(pool: PgPool) {
     let event_id = Uuid::now_v7();
     let (server, client) = gateway().await;
@@ -401,7 +401,7 @@ async fn a_failed_answer_refresh_shows_on_the_span(pool: PgPool) {
     assert_eq!(attribute(&span, "outcome"), "failed");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_build_without_the_gateway_sends_nothing(pool: PgPool) {
     let (server, client) = gateway().await;
     let (refresh, tasks) = adapter(client, pool);

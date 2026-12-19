@@ -23,7 +23,7 @@ use import::{
     },
     outbound::pg_import_repo::PgImportRepo,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Query, SimpleSortMethod};
 use std::{
     collections::HashSet,
@@ -49,7 +49,7 @@ struct ReservedCreator {
 impl EntityCreator for ReservedCreator {
     async fn can_view(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: import::domain::models::ImportSource,
         _: &str,
     ) -> anyhow::Result<bool> {
@@ -57,7 +57,7 @@ impl EntityCreator for ReservedCreator {
     }
     async fn create_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &str,
         _: &ImportedTaskProperties,
@@ -66,7 +66,7 @@ impl EntityCreator for ReservedCreator {
     }
     async fn create_notion_document(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &str,
         _: &NotionLinks,
@@ -76,7 +76,7 @@ impl EntityCreator for ReservedCreator {
     }
     async fn create_channel(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         target: &ImportTargetReservation,
         _: &[String],
@@ -100,8 +100,8 @@ impl EntityCreator for ReservedCreator {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|left-user@test.com".to_string()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|left-user@test.example.com".to_string()).unwrap()
 }
 
 fn key() -> ImportTargetKey {
@@ -155,7 +155,7 @@ async fn channel_count(repo: &PgChannelsRepo) -> usize {
 }
 
 async fn archive(repo: &PgImportRepo, channels: &PgChannelsRepo) -> Uuid {
-    let admin = MacroUserIdStr::try_from("macro|team-owner-a@test.com".to_string()).unwrap();
+    let admin = QuewdUserIdStr::try_from("macro|team-owner-a@test.example.com".to_string()).unwrap();
     let target = repo
         .reserve_target(&admin, &key(), ImportTargetKind::Team, None)
         .await

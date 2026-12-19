@@ -1,10 +1,10 @@
 import { isCodexBotId } from '@core/constant/codexAgent';
 import { isCursorBotId } from '@core/constant/cursorAgent';
-import { isMacroAgentId } from '@core/constant/quewdAgent';
-import { isMacroCoderId } from '@core/constant/quewdCoder';
-import { isMacroNewId } from '@core/constant/quewdNew';
-import { isMacroSystemId } from '@core/constant/quewdSystem';
-import MacroLogo from '@icon/quewd-logo.svg';
+import { isQuewdAgentId } from '@core/constant/quewdAgent';
+import { isQuewdCoderId } from '@core/constant/quewdCoder';
+import { isQuewdNewId } from '@core/constant/quewdNew';
+import { isQuewdSystemId } from '@core/constant/quewdSystem';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import CodexIcon from '@icon/wide-codex-ide.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
@@ -17,7 +17,7 @@ export type FirstPartyBotMark = {
   tone: 'accent' | 'ink';
 };
 
-const MACRO_MARK: FirstPartyBotMark = { Icon: MacroLogo, tone: 'accent' };
+const QUEWD_MARK: FirstPartyBotMark = { Icon: QuewdLogo, tone: 'accent' };
 const CURSOR_MARK: FirstPartyBotMark = { Icon: CursorIcon, tone: 'ink' };
 const CODEX_MARK: FirstPartyBotMark = { Icon: CodexIcon, tone: 'ink' };
 const CLAUDE_MARK: FirstPartyBotMark = { Icon: ClaudeIcon, tone: 'ink' };
@@ -41,12 +41,12 @@ export function firstPartyBotMark(
 ): FirstPartyBotMark | undefined {
   if (!id) return undefined;
   if (
-    isMacroAgentId(id) ||
-    isMacroNewId(id) ||
-    isMacroCoderId(id) ||
-    isMacroSystemId(id)
+    isQuewdAgentId(id) ||
+    isQuewdNewId(id) ||
+    isQuewdCoderId(id) ||
+    isQuewdSystemId(id)
   ) {
-    return MACRO_MARK;
+    return QUEWD_MARK;
   }
   if (isCursorBotId(id)) return CURSOR_MARK;
   if (isCodexBotId(id)) return CODEX_MARK;

@@ -8,7 +8,7 @@ use aws_sdk_sesv2::types::{
 };
 use hmac::Hmac;
 use quewd_user_id::email::ReadEmailParts;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sha2::Sha256;
 use std::fmt::Write;
@@ -223,7 +223,7 @@ fn tag_value(notification_type: &str) -> String {
 impl<E: EmailServiceOps + Send + Sync + 'static> EmailSender for EmailAdapter<E> {
     async fn send_email(
         &self,
-        recipient: MacroUserIdStr<'_>,
+        recipient: QuewdUserIdStr<'_>,
         notification_type: &str,
         content: &EmailContent,
     ) -> Result<(), Report> {
@@ -276,7 +276,7 @@ impl<S> SignedUnsubscribeLinks<S> {
 impl<S: EmailSender> EmailSender for SignedUnsubscribeLinks<S> {
     async fn send_email(
         &self,
-        recipient: MacroUserIdStr<'_>,
+        recipient: QuewdUserIdStr<'_>,
         notification_type: &str,
         content: &EmailContent,
     ) -> Result<(), Report> {

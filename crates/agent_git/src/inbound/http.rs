@@ -17,10 +17,10 @@ use axum::{
 use futures::TryStreamExt;
 use futures::future::BoxFuture;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOnly,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 use tracing::Instrument as _;
 
@@ -45,13 +45,13 @@ const LFS_MEDIA_TYPE: &str = "application/vnd.git-lfs+json";
 pub trait AfterPush: Send + Sync + 'static {
     /// Run for the pushed repo. Failures are the implementation's to record;
     /// the next push heals what this one missed.
-    fn pushed(&self, agent_user_id: MacroUserIdStr<'static>) -> BoxFuture<'static, ()>;
+    fn pushed(&self, agent_user_id: QuewdUserIdStr<'static>) -> BoxFuture<'static, ()>;
 }
 
 /// Router state.
 pub struct AgentGitRouterState<Service, Auth> {
     service: Arc<Service>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
     public_base_url: String,
     after_push: Arc<dyn AfterPush>,
 }
@@ -73,7 +73,7 @@ impl<Service, Auth> AgentGitRouterState<Service, Auth> {
     /// is done with each accepted push, after the job index.
     pub fn new(
         service: Arc<Service>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
         public_base_url: String,
         after_push: Arc<dyn AfterPush>,
     ) -> Self {
@@ -86,7 +86,7 @@ impl<Service, Auth> AgentGitRouterState<Service, Auth> {
     }
 }
 
-impl<Service, Auth> FromRef<AgentGitRouterState<Service, Auth>> for MacroAuthorizationState<Auth> {
+impl<Service, Auth> FromRef<AgentGitRouterState<Service, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AgentGitRouterState<Service, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -110,7 +110,7 @@ pub fn agent_git_router<Service, Auth, Outer>(
 ) -> Router<Outer>
 where
     Service: AgentGitService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Outer: Send + Sync + 'static,
 {
     Router::new()
@@ -150,7 +150,7 @@ pub fn clone_token_router<Service, Auth, Outer>(
 ) -> Router<Outer>
 where
     Service: AgentGitService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Outer: Send + Sync + 'static,
 {
     Router::new()
@@ -222,12 +222,12 @@ fn bad_request(message: &str) -> Response {
 }
 
 /// `<agent_user_id>.git` → the agent's user id.
-fn parse_repository(repository: &str) -> Result<MacroUserIdStr<'static>, AgentGitError> {
+fn parse_repository(repository: &str) -> Result<QuewdUserIdStr<'static>, AgentGitError> {
     let agent_user_id = repository
         .strip_suffix(REPO_SUFFIX)
         .ok_or(AgentGitError::NotFound)?;
 
-    MacroUserIdStr::try_from(agent_user_id.to_owned()).map_err(|_| AgentGitError::NotFound)
+    QuewdUserIdStr::try_from(agent_user_id.to_owned()).map_err(|_| AgentGitError::NotFound)
 }
 
 fn header_string(
@@ -347,7 +347,7 @@ struct InfoRefsQuery {
 }
 
 #[tracing::instrument(skip_all, fields(repo_id = %agent_credentials::telemetry_id(repository.trim_end_matches(REPO_SUFFIX)), git.rejected_reason, git.credential, otel.status_code))]
-async fn info_refs<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn info_refs<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
     Path(repository): Path<String>,
     Query(query): Query<InfoRefsQuery>,
@@ -374,7 +374,7 @@ async fn info_refs<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(repo_id = %agent_credentials::telemetry_id(repository.trim_end_matches(REPO_SUFFIX)), git.rejected_reason, git.credential, otel.status_code))]
-async fn upload_pack<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn upload_pack<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
     Path(repository): Path<String>,
     caller: GitCredentialExtractor<Auth>,
@@ -394,7 +394,7 @@ async fn upload_pack<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(repo_id = %agent_credentials::telemetry_id(repository.trim_end_matches(REPO_SUFFIX)), git.rejected_reason, git.credential, otel.status_code))]
-async fn receive_pack<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn receive_pack<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
     Path(repository): Path<String>,
     caller: GitCredentialExtractor<Auth>,
@@ -423,9 +423,9 @@ async fn lfs_unsupported() -> Response {
 }
 
 #[tracing::instrument(skip_all, err)]
-async fn create_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn create_repo<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Json(request): Json<CreateRepoRequest>,
 ) -> Result<Json<CreatedRepoResponse>, AgentGitHttpError> {
     let created = state
@@ -450,7 +450,7 @@ async fn create_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
 /// user name; the password is the token.
 fn clone_url_with_token(
     public_base_url: &str,
-    agent_user_id: &MacroUserIdStr<'_>,
+    agent_user_id: &QuewdUserIdStr<'_>,
     token: &crate::domain::models::CloneToken,
 ) -> String {
     let (scheme, rest) = public_base_url
@@ -464,9 +464,9 @@ fn clone_url_with_token(
 }
 
 #[tracing::instrument(skip_all, err)]
-async fn create_clone_token<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn create_clone_token<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<CreateCloneTokenRequest>,
 ) -> Result<Json<CloneTokenResponse>, AgentGitHttpError> {
     let minted = state
@@ -487,9 +487,9 @@ async fn create_clone_token<Service: AgentGitService, Auth: MacroAuthorizationSe
 }
 
 #[tracing::instrument(skip_all, err)]
-async fn ensure_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn ensure_repo<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Json(request): Json<EnsureRepoRequest>,
 ) -> Result<Json<CreatedRepoResponse>, AgentGitHttpError> {
     let token = request.token;
@@ -515,12 +515,12 @@ async fn ensure_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
-async fn delete_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn delete_repo<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(agent_user_id): Path<String>,
 ) -> Result<StatusCode, AgentGitHttpError> {
-    let Ok(agent_user_id) = MacroUserIdStr::try_from(agent_user_id) else {
+    let Ok(agent_user_id) = QuewdUserIdStr::try_from(agent_user_id) else {
         return Err(AgentGitHttpError(AgentGitError::NotFound));
     };
 
@@ -530,13 +530,13 @@ async fn delete_repo<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
-async fn read_voice<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn read_voice<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(agent_user_id): Path<String>,
     Query(query): Query<VoiceQuery>,
 ) -> Result<Json<VoiceConfig>, AgentGitHttpError> {
-    let Ok(agent_user_id) = MacroUserIdStr::try_from(agent_user_id) else {
+    let Ok(agent_user_id) = QuewdUserIdStr::try_from(agent_user_id) else {
         return Err(AgentGitHttpError(AgentGitError::NotFound));
     };
 
@@ -546,13 +546,13 @@ async fn read_voice<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
-async fn set_voice<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn set_voice<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(agent_user_id): Path<String>,
     Json(request): Json<SetVoiceRequest>,
 ) -> Result<StatusCode, AgentGitHttpError> {
-    let Ok(agent_user_id) = MacroUserIdStr::try_from(agent_user_id) else {
+    let Ok(agent_user_id) = QuewdUserIdStr::try_from(agent_user_id) else {
         return Err(AgentGitHttpError(AgentGitError::NotFound));
     };
 
@@ -565,13 +565,13 @@ async fn set_voice<Service: AgentGitService, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
-async fn set_profile<Service: AgentGitService, Auth: MacroAuthorizationService>(
+async fn set_profile<Service: AgentGitService, Auth: QuewdAuthorizationService>(
     State(state): State<AgentGitRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(agent_user_id): Path<String>,
     Json(request): Json<SetProfileRequest>,
 ) -> Result<StatusCode, AgentGitHttpError> {
-    let Ok(agent_user_id) = MacroUserIdStr::try_from(agent_user_id) else {
+    let Ok(agent_user_id) = QuewdUserIdStr::try_from(agent_user_id) else {
         return Err(AgentGitHttpError(AgentGitError::NotFound));
     };
 

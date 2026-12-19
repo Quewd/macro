@@ -11,7 +11,7 @@ import { MobileTaskTemplateControls } from '@app/features/task-templates/views/m
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import {
   enableTaskStartDate,
   enableTaskTemplates,
@@ -124,7 +124,7 @@ function createSplitTaskComposerHost(): TaskComposerHost {
         contents: taskTemplateContents(updated.configuration, definitions),
       };
     },
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     isPopover: () => splitPanel.handle.isPopover(),
     fillSheet: () => splitPanel.fillDrawer?.(),
     setDisplayName: (name) => splitPanel.handle.setDisplayName(name),

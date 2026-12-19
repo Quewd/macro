@@ -19,7 +19,7 @@ use bot_id::BotId;
 use harness_id::HarnessId;
 use hosted_runtimes::domain::operator::DispatchWake;
 use hosted_runtimes::domain::service::ComputerError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 
 use super::Operator;
@@ -138,7 +138,7 @@ impl<Inner: RuntimeConnections, Waker: DispatchWaker> RuntimeConnections
     fn access_facts(
         &self,
         bot: BotId,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = anyhow::Result<Option<RuntimeAccessFacts>>> + Send {
         self.inner.access_facts(bot, actor)
     }

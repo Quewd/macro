@@ -1,6 +1,6 @@
 import { staticFileIdEndpoint } from '@core/constant/servers';
 import { uploadFile } from '@core/util/upload';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { portraitImageFile } from '../components/portrait/portrait-image';
 import type { AgentFace } from '../core/character';
 

@@ -95,7 +95,7 @@ async fn a_repeated_create_after_a_stop_does_not_boot_again() {
 }
 
 #[tokio::test]
-async fn killed_during_macro_restore_the_new_agent_adopts_the_vm_and_finishes_it() {
+async fn killed_during_quewd_restore_the_new_agent_adopts_the_vm_and_finishes_it() {
     let store = FakeStore::default();
     let machines = FakeMachines::default();
     let mut running = record(PowerState::Running, Some(PROCESS));

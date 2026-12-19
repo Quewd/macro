@@ -7,8 +7,8 @@ use axum::{
     http::{StatusCode, request::Parts},
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationRejection,
-    MacroAuthorizationService, MacroAuthorizationState,
+    AnyPrincipal, QuewdAuthorizationExtractor, QuewdAuthorizationRejection,
+    QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use model_owner::CreationPrincipal;
 
@@ -26,22 +26,22 @@ pub struct CreationPrincipalExtractor<Auth> {
 
 impl<S, Auth> FromRequestParts<S> for CreationPrincipalExtractor<Auth>
 where
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     NonUserOwners: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
-    type Rejection = MacroAuthorizationRejection;
+    type Rejection = QuewdAuthorizationRejection;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let caller =
-            MacroAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(parts, state)
+            QuewdAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(parts, state)
                 .await?;
         let principal =
             resolve_creation_principal(&caller.authorization, NonUserOwners::from_ref(state))
                 .map_err(|error| {
                     tracing::info!(%error, "caller cannot create entities");
-                    MacroAuthorizationRejection {
+                    QuewdAuthorizationRejection {
                         status: StatusCode::FORBIDDEN,
                         message: "forbidden".into(),
                     }

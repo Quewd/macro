@@ -20,7 +20,7 @@ const STATEMENT_TIMEOUT: &str = "57014";
 /// Flags every thread on one of the user's links that has a PDF, image or
 /// document attachment, one statement per link, and stops at a link of more
 /// than `MAILBOX_MAX_THREADS` threads. Returns the number of threads updated.
-pub async fn process_macro_id(pool: &sqlx::PgPool, macro_id: &str) -> anyhow::Result<u64> {
+pub async fn process_quewd_id(pool: &sqlx::PgPool, macro_id: &str) -> anyhow::Result<u64> {
     let link_ids: Vec<Uuid> =
         sqlx::query_scalar!("SELECT id FROM email_links WHERE macro_id = $1", macro_id)
             .fetch_all(pool)

@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isResponseFreeNetworkError } from '@core/util/request-error';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type Cleanup, createMachine, type MachineDef } from '@quewd/machine';
 import type { CallTokenResponse } from '@service-call/client';
 import type { DisconnectReason } from 'livekit-client';

@@ -1,6 +1,6 @@
 import { captureQueryAuthorization } from '@app/lib/urql-solid/authorization';
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useQuery } from '@tanstack/solid-query';
 import type { StageRequirement } from '../core/stage-requirements';
 import type { CrmRecordDependencies } from './dependencies';

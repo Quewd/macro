@@ -7,7 +7,7 @@ use async_graphql::{
     dataloader::{DataLoader, Loader},
 };
 use crm::domain::pipelines::{PipelineEntry, PipelineRecordType, PipelineRowReference};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 use uuid::Uuid;
 
@@ -43,7 +43,7 @@ impl CrmRecord {
 /// record a request asks about.
 pub struct PipelineEntriesLoader {
     context: CrmGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 }
 
 impl Loader<CrmRecord> for PipelineEntriesLoader {
@@ -92,7 +92,7 @@ impl Loader<CrmRecord> for PipelineEntriesLoader {
 /// retaining data across mutations or subscription events.
 pub fn pipeline_entries_loader(
     context: CrmGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 ) -> DataLoader<PipelineEntriesLoader> {
     DataLoader::new(PipelineEntriesLoader { context, user }, |batch| {
         tokio::spawn(batch.in_current_span())
@@ -125,7 +125,7 @@ pub async fn load_pipeline_entries(
 /// for every project a request asks about.
 pub struct ProjectPipelineRowsLoader {
     context: CrmGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 }
 
 impl Loader<Uuid> for ProjectPipelineRowsLoader {
@@ -169,7 +169,7 @@ impl Loader<Uuid> for ProjectPipelineRowsLoader {
 /// across mutations or subscription events.
 pub fn project_pipeline_rows_loader(
     context: CrmGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 ) -> DataLoader<ProjectPipelineRowsLoader> {
     DataLoader::new(ProjectPipelineRowsLoader { context, user }, |batch| {
         tokio::spawn(batch.in_current_span())

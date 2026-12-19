@@ -1,5 +1,5 @@
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { StaticAudio } from './audio';
 
 /** How {@link AudioNamespace.upload} names and types its file. */
@@ -15,7 +15,7 @@ export interface UploadAudioOptions {
  * memo.
  */
 export class AudioNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Store an audio file, to attach to a channel message with
@@ -53,7 +53,7 @@ export class AudioNamespace {
       body: data,
     });
     if (!response.ok)
-      throw new MacroError(`audio upload failed with ${response.status}`);
+      throw new QuewdError(`audio upload failed with ${response.status}`);
     return StaticAudio.byId(this.client, id);
   }
 }

@@ -2,7 +2,7 @@ import { normalizedCacheExchange } from '@graphql-cache/exchange/normalized-cach
 import { UNKNOWN_CACHE_GENERATION } from '@graphql-cache/generation-mirror';
 import { createNoopCacheHost } from '@graphql-cache/host/noop-host';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   createClient,
   type Exchange,

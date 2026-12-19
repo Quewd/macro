@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, future::Future, pin::Pin};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use entity_access::domain::models::{
     EditAccessLevel, Entity, EntityAccessAuth, EntityAccessReceipt, EntityType, ViewAccessLevel,
@@ -26,7 +26,7 @@ pub trait InitiativeResources: std::fmt::Debug + Send + Sync + 'static {
     /// Callers validate at most 32 distinct property IDs before this lookup.
     fn initial_property_values(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: InitiativeId,
         property_ids: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -37,7 +37,7 @@ pub trait InitiativeResources: std::fmt::Debug + Send + Sync + 'static {
     /// properties service. All or nothing: if any value is rejected, none remain.
     fn set_initial_properties(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: InitiativeId,
         values: Vec<InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()>;
@@ -47,7 +47,7 @@ pub trait InitiativeResources: std::fmt::Debug + Send + Sync + 'static {
     /// Users who can see the initiative now, the audience its realtime updates
     /// reach. Read before and after a change that can narrow access, to name
     /// the users it left out.
-    fn audience(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<MacroUserIdStr<'static>>>;
+    fn audience(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<QuewdUserIdStr<'static>>>;
     /// Tasks whose Project property names the initiative, in id order. Callers authorize each
     /// task before showing it.
     fn project_tasks(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<String>>;

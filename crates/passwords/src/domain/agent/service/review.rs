@@ -10,7 +10,7 @@ use crate::domain::{
     },
     models::{Actor, Grant, GranteeKind, ItemId, ItemPage, ItemQuery, Record, TeamId, VaultChange},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// Review page parameters, parsed after admission.
@@ -29,13 +29,13 @@ pub enum ReviewQuery {
         /// Page size.
         limit: u8,
         /// Last agent of the previous page.
-        after: Option<MacroUserIdStr<'static>>,
+        after: Option<QuewdUserIdStr<'static>>,
     },
     /// One agent's pending requests and current access on every item the
     /// reviewer may manage, by item id.
     Agent {
         /// The agent account.
-        agent: MacroUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         /// Page size.
         limit: u8,
         /// Last item of the previous page.
@@ -61,7 +61,7 @@ impl ReviewQuery {
         let item = match (item, agent) {
             (Some(_), Some(_)) => return Err(AgentError::Invalid),
             (None, Some(agent)) => {
-                let agent = MacroUserIdStr::parse_from_str(&agent)
+                let agent = QuewdUserIdStr::parse_from_str(&agent)
                     .map(quewd_user_id::cowlike::CowLike::into_owned)
                     .map_err(|_| AgentError::Invalid)?;
                 let after = cursor
@@ -88,7 +88,7 @@ impl ReviewQuery {
             .map_err(|_| AgentError::Invalid)?;
         let after = cursor
             .map(|cursor| {
-                MacroUserIdStr::parse_from_str(&cursor)
+                QuewdUserIdStr::parse_from_str(&cursor)
                     .map(quewd_user_id::cowlike::CowLike::into_owned)
             })
             .transpose()
@@ -120,7 +120,7 @@ impl AgentVaultService {
         &self,
         actor: &Actor,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), AgentError> {
         self.reviewer(actor, team).await?;
         match self.directory.resolve(agent).await? {
@@ -142,7 +142,7 @@ impl AgentVaultService {
         &self,
         actor: &Actor,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         query: ItemQuery,
     ) -> Result<ItemPage, AgentError> {
         self.grant_target(actor, team, agent).await?;
@@ -245,7 +245,7 @@ impl AgentVaultService {
         actor: &Actor,
         team: TeamId,
         admin: bool,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         limit: u8,
         after: Option<ItemId>,
     ) -> Result<AgentAccessRequestPage, AgentError> {
@@ -280,10 +280,10 @@ impl AgentVaultService {
         team: TeamId,
         item: ItemId,
         limit: u8,
-        after: Option<MacroUserIdStr<'static>>,
+        after: Option<QuewdUserIdStr<'static>>,
     ) -> Result<AgentAccessRequestPage, AgentError> {
         let record = self.managed(actor, team, item).await?;
-        let mut agents: Vec<(MacroUserIdStr<'static>, Option<AgentAccessRow>)> = self
+        let mut agents: Vec<(QuewdUserIdStr<'static>, Option<AgentAccessRow>)> = self
             .agents
             .item_access(team, item, after.as_ref(), limit.saturating_add(1))
             .await?
@@ -400,7 +400,7 @@ impl AgentVaultService {
         actor: &Actor,
         team: TeamId,
         item: ItemId,
-        agent: Result<MacroUserIdStr<'static>, AgentError>,
+        agent: Result<QuewdUserIdStr<'static>, AgentError>,
         body: Result<RevokeBody, AgentError>,
     ) -> Result<AgentItemAccess, AgentError> {
         self.reviewer(actor, team).await?;
@@ -458,7 +458,7 @@ impl AgentVaultService {
     /// Replace this agent's Agent grant; `None` removes it.
     pub(super) fn set_agent_grant(
         record: &mut Record,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         permission: Option<crate::domain::models::Permission>,
     ) {
         record.grants.retain(|grant| {

@@ -7,7 +7,7 @@ use crate::domain::{
 use email_api_client::domain::models::{EmailApiError, ProviderId, SendRequest};
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
 use futures::future::BoxFuture;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{address::ContactInfo, message::MessageToSend};
 use sha2::{Digest, Sha256};
 use std::future::Future;
@@ -78,7 +78,7 @@ impl<R: DraftContentRepository, B: DraftContentBytes, A: EntityAccessService>
 {
     async fn authorize(&self, actor: &str, link: Uuid, thread: Uuid) -> Result<(), MailboxError> {
         let actor =
-            MacroUserIdStr::try_from(actor.to_owned()).map_err(|_| EmailApiError::Forbidden)?;
+            QuewdUserIdStr::try_from(actor.to_owned()).map_err(|_| EmailApiError::Forbidden)?;
         let links = self
             .repository
             .user_accessible_inboxes(actor.clone())

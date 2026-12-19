@@ -871,11 +871,11 @@ export default {
     personal: '个人',
   },
   bookingPage: {
-    backToMacro: '返回 Quewd',
+    backToQuewd: '返回 Quewd',
     brandLabel: 'Quewd 预约',
     brandProduct: '预约',
     language: '语言',
-    schedulingByMacro: '由 Quewd 提供预约服务',
+    schedulingByQuewd: '由 Quewd 提供预约服务',
     pageLoading: '正在加载预约页面…',
     pageUnavailable: '此预约页面不可用。',
     pageUnreachable: '无法加载此预约页面。',
@@ -1462,7 +1462,7 @@ export default {
     outOfOfficeDeclinesNone:
       '你的日历会在此时间段将你显示为外出；时间冲突的邀请保持不变。',
     guestEditsRestricted: '只有组织者可以更改此日程。',
-    macroCallNeedsDuration: '添加 Quewd 通话前，请先为此日程设置时长。',
+    quewdCallNeedsDuration: '添加 Quewd 通话前，请先为此日程设置时长。',
     callDetailsNotUpdated: '日程已保存，但无法更新通话详情',
     callLinkNotAdded: '日程已保存，但无法添加通话链接。请再次保存以重试。',
     updateEventFailed: '更新日程失败',
@@ -1606,7 +1606,7 @@ export default {
     detailsOutOfOffice: '外出',
     detailsSnapshot:
       '这是共享日程的副本，归你所有。组织者更改日程后，副本不会更新。',
-    joinMacroCall: '加入 Quewd 通话',
+    joinQuewdCall: '加入 Quewd 通话',
     joinGoogleMeet: '加入 Google Meet',
     joinMicrosoftTeams: '加入 Microsoft Teams',
     joinMeeting: '加入会议',

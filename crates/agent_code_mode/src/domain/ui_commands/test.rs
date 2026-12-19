@@ -22,14 +22,14 @@ const ROUTES: &str = r#"{"branches": [
 const TURN: u128 = 1;
 const DOC: &str = "/drive/md/0190f5a4-0000-7000-8000-000000000001";
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned()
 }
 
-fn other_person() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|other@example.com")
+fn other_person() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|other@example.com")
         .unwrap()
         .into_owned()
 }
@@ -112,7 +112,7 @@ impl UiCommandBudgets for Budgets {
 /// Records every frame and answers with a fixed number of connections.
 struct Gateway {
     connections: u64,
-    sent: Mutex<Vec<(MacroUserIdStr<'static>, UiCommandFrame)>>,
+    sent: Mutex<Vec<(QuewdUserIdStr<'static>, UiCommandFrame)>>,
 }
 
 impl Gateway {
@@ -123,7 +123,7 @@ impl Gateway {
         })
     }
 
-    fn frames(&self) -> Vec<(MacroUserIdStr<'static>, UiCommandFrame)> {
+    fn frames(&self) -> Vec<(QuewdUserIdStr<'static>, UiCommandFrame)> {
         self.sent.lock().unwrap().clone()
     }
 }
@@ -132,7 +132,7 @@ impl Gateway {
 impl UiCommandDelivery for Gateway {
     async fn send(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         frame: &UiCommandFrame,
     ) -> Result<u64, CodeModeError> {
         self.sent
@@ -211,7 +211,7 @@ fn harness_sharing(
 impl Harness {
     async fn open_as(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         path: &str,
     ) -> Result<UiCommandOutcome, CodeModeError> {
         let access = EntityAccessReceipt::<EditAccessLevel>::dangerously_assert_authenticated_user(

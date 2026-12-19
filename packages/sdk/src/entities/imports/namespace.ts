@@ -5,8 +5,8 @@ import type {
   ImportStatus,
   TrackImportOutcome,
 } from '../../../generated/cognition/types.gen';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { Channel } from '../channels/channel';
 import { Task } from '../tasks/task';
 import { ImportEntry, type ImportedItem } from './entry';
@@ -70,7 +70,7 @@ export interface NotionPageImport {
  * recreating it.
  */
 export class ImportNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * The caller's ledger entries, newest first: their staged candidates,
@@ -133,28 +133,28 @@ export class ImportNamespace {
         fits: item instanceof Channel,
       }))
       .with('hubspot', () => {
-        throw new MacroError(
+        throw new QuewdError(
           'A hubspot import is recorded only by the reviewed HubSpot import',
         );
       })
       .with('attio', () => {
-        throw new MacroError(
+        throw new QuewdError(
           'An attio import is recorded only by the reviewed Attio import',
         );
       })
       .with('clickup', () => {
-        throw new MacroError(
+        throw new QuewdError(
           'A clickup import is recorded only by the reviewed ClickUp import',
         );
       })
       .with('google_drive', () => {
-        throw new MacroError(
+        throw new QuewdError(
           'A google_drive import is recorded only by the reviewed Google Drive import',
         );
       })
       .exhaustive();
     if (!expected.fits)
-      throw new MacroError(
+      throw new QuewdError(
         `A ${candidate.source} import is recorded as a ${expected.kind}`,
       );
     return this.trackAs(candidate, 'imported', item);

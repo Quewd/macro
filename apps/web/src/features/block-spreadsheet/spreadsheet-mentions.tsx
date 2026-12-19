@@ -1,8 +1,8 @@
 import { CellMentionEditor } from '@app/components/cell-text-editor/CellMentionEditor';
 import type { CellTextEditorProps } from '@app/components/cell-text-editor/types';
 import {
-  type MacroMentionLinkResolver,
-  useMacroMentionLinkResolver,
+  type QuewdMentionLinkResolver,
+  useQuewdMentionLinkResolver,
 } from '@components/app/split-layout/split-router/mention-links';
 import { DocumentMention } from '@core/component/LexicalMarkdown/component/decorator/DocumentMention';
 import { UserMention } from '@core/component/LexicalMarkdown/component/decorator/UserMention';
@@ -28,7 +28,7 @@ import { DateMentionMenu } from './views/DateMentionMenu';
 
 export function linkMentions(
   value: string,
-  resolveAppLink?: MacroMentionLinkResolver
+  resolveAppLink?: QuewdMentionLinkResolver
 ): string {
   if (value.startsWith('=')) return value;
   return cellTextParts(value)
@@ -89,7 +89,7 @@ function CellDateChip(props: CellDateMention) {
   );
 }
 function CellMentions(props: { value: string }) {
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
   return (
     <For each={cellTextParts(linkMentions(props.value, resolveAppLink))}>
       {(part) => {
@@ -124,7 +124,7 @@ function CellMentions(props: { value: string }) {
   );
 }
 function SpreadsheetMentionEditor(props: CellTextEditorProps) {
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
   return (
     <CellMentionEditor
       {...props}

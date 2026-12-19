@@ -27,7 +27,7 @@ use messages::domain::{
 use models_properties::EntityType as PropertyEntityType;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use properties::domain::events::PropertyTopicEvent;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -1251,7 +1251,7 @@ fn require_human(actor: Option<&Actor<'static>>, delegated: bool) -> Result<(), 
 
 fn document_actor(
     actor: Option<&Actor<'static>>,
-    fallback: Option<&MacroUserIdStr<'static>>,
+    fallback: Option<&QuewdUserIdStr<'static>>,
     delegated: bool,
 ) -> Result<(), EventRejection> {
     if actor.is_some() || delegated {
@@ -1270,7 +1270,7 @@ impl IncomingEvent {
     /// delegated to (`mail_inbox`). Entity access is checked separately at admission
     /// and dispatch. These audience restrictions never turn an event into an
     /// access grant.
-    pub fn is_for_owner(&self, owner: &MacroUserIdStr<'static>) -> bool {
+    pub fn is_for_owner(&self, owner: &QuewdUserIdStr<'static>) -> bool {
         match &self.payload {
             EventPayload::Message(MessageFact::Mentioned(data)) => {
                 data.mentioned.entity_type == "user" && data.mentioned.entity_id == owner.as_ref()
@@ -1288,7 +1288,7 @@ impl IncomingEvent {
 
     /// The owner and id of the inbox a received or labeled email is in.
     /// Whoever the owner delegated that inbox to gets it too, as their own mail.
-    pub fn mail_inbox(&self) -> Option<(&MacroUserIdStr<'static>, Uuid)> {
+    pub fn mail_inbox(&self) -> Option<(&QuewdUserIdStr<'static>, Uuid)> {
         match &self.payload {
             EventPayload::Email(EmailTopicEvent::MessageReceived(data)) => {
                 Some((&data.owner, data.link_id))

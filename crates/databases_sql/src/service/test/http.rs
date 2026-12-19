@@ -6,8 +6,8 @@ use axum::{
     http::{Request, StatusCode},
 };
 use quewd_authorization::{
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -19,14 +19,14 @@ impl JwtValidator for Token {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, rootcause::Report<MacroAuthorizationError>>
+    ) -> Result<quewd_authorization::ValidatedCredential, rootcause::Report<QuewdAuthorizationError>>
     {
         let user_id = match jwt {
             "owner" => OWNER,
             "viewer" => VIEWER,
             _ => {
                 return Err(rootcause::Report::new(
-                    MacroAuthorizationError::InvalidCredentials,
+                    QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
         };
@@ -46,7 +46,7 @@ impl JwtValidator for Token {
 }
 
 fn app(world: &Shared) -> Router {
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         Token,
         InternalAuthConfig {
             api_key: "test-internal-key".into(),

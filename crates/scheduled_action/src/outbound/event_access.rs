@@ -8,7 +8,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use github::domain::ports::GithubInstallationClaims;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use crate::domain::{
@@ -48,7 +48,7 @@ impl<S: EntityAccessService, G: GithubInstallationClaims> CurrentOwnerAccess
 {
     async fn authorize(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         event: &EventReference,
     ) -> Result<Option<EventAccessCapability>, Report> {
         let entity_id = match event.source() {

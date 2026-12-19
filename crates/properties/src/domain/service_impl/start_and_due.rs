@@ -1,7 +1,7 @@
 //! An entity's Start Date never lands after its Due Date.
 
 use chrono_tz::Tz;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use models_properties::EntityType;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use models_properties::service::property_value::PropertyValue;
@@ -19,7 +19,7 @@ where
     R: PropertiesRepo,
     P: PermissionService,
     N: NotificationService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<R::Err> + From<P::Err> + From<N::Err>,
 {
     /// The value to store for `property_definition_id`, after keeping the

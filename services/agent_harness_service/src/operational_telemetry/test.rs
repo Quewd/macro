@@ -9,10 +9,10 @@ use harnesses::domain::{
 };
 use quewd_authorization::{
     CredentialOrigin, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
-    InternalAuthConfig, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
+    InternalAuthConfig, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopQuewdAuthJwtValidator,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tower::ServiceExt as _;
 
 const HOSTED: HarnessId = HarnessId::new_from_uuid(uuid::Uuid::from_u128(1));
@@ -29,7 +29,7 @@ impl HarnessAuthorizer for FixtureAuthorizer {
         &self,
         token: &str,
         _acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, rootcause::Report<MacroAuthorizationError>> {
+    ) -> Result<HarnessAuthentication, rootcause::Report<QuewdAuthorizationError>> {
         let harness_id = match token {
             "mhns_local_hosted" => HOSTED,
             "mhns_local_paired" | "mhns_e2e" => PAIRED,
@@ -37,7 +37,7 @@ impl HarnessAuthorizer for FixtureAuthorizer {
             "mhns_local_deleted" => HarnessId::new_from_uuid(uuid::Uuid::from_u128(3)),
             _ => {
                 return Err(rootcause::Report::new(
-                    MacroAuthorizationError::InvalidCredentials,
+                    QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
         };
@@ -47,12 +47,12 @@ impl HarnessAuthorizer for FixtureAuthorizer {
             owner: HarnessAuthorizationOwner::User {
                 user_id: "macro|fixture@example.com".to_owned(),
             },
-            acting_user: MacroUserAuthentication {
+            acting_user: QuewdUserAuthentication {
                 origin: CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
-                macro_user_id: MacroUserIdStr::try_from_email("fixture@example.com").unwrap(),
+                macro_user_id: QuewdUserIdStr::try_from_email("fixture@example.com").unwrap(),
                 user_context: Default::default(),
             },
         })
@@ -96,8 +96,8 @@ fn fixture_router(pem: Option<&str>) -> Router {
             Ok(Some(fixture_harness(id)))
         })
     });
-    let auth = MacroAuthorizationServiceImpl::new(
-        NoopMacroAuthJwtValidator,
+    let auth = QuewdAuthorizationServiceImpl::new(
+        NoopQuewdAuthJwtValidator,
         InternalAuthConfig {
             api_key: "local-only".to_owned(),
             default_user_id: None,
@@ -112,7 +112,7 @@ fn fixture_router(pem: Option<&str>) -> Router {
         Some(KEY_ID),
         Environment::Local,
         harnesses,
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     )
     .unwrap()
 }
@@ -345,8 +345,8 @@ async fn serve_local_replay_issuer() {
         Some("localhost" | "127.0.0.1" | "[::1]")
     ));
     let pool = sqlx::PgPool::connect(&database).await.unwrap();
-    let auth = MacroAuthorizationServiceImpl::new(
-        NoopMacroAuthJwtValidator,
+    let auth = QuewdAuthorizationServiceImpl::new(
+        NoopQuewdAuthJwtValidator,
         InternalAuthConfig {
             api_key: "local-only".to_owned(),
             default_user_id: None,
@@ -364,7 +364,7 @@ async fn serve_local_replay_issuer() {
         Some(KEY_ID),
         Environment::Local,
         PgHarnessRepo::new(pool),
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     )
     .unwrap();
 

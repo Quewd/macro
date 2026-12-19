@@ -1,13 +1,13 @@
 # Your own capabilities
 
 Each is `<name>/index.ts`, exporting `capability`: a `module(...)` (from
-`@macro-inc/muppet/core/capability`) of functions whose first parameter is
-the agent's `Context` (from `@macro-inc/teammate/behavior/index.ts`). They
+`@quewd/muppet/core/capability`) of functions whose first parameter is
+the agent's `Context` (from `@quewd/teammate/behavior/index.ts`). They
 join the catalog beside the teammate package's at the next start.
 
 ```ts
-import { module } from '@macro-inc/muppet/core/capability';
-import type { Context } from '@macro-inc/teammate/behavior/index.ts';
+import { module } from '@quewd/muppet/core/capability';
+import type { Context } from '@quewd/teammate/behavior/index.ts';
 
 /** Greets someone, as the agent. */
 export const hello = async (context: Context, { name }: { readonly name: string }) =>

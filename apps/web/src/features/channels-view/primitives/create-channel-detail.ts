@@ -1,6 +1,6 @@
 import { isAccessRequestError } from '@core/util/request-error';
 import type { ChannelEntity } from '@entity/types/entity';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type Accessor, createEffect, createMemo, on } from 'solid-js';
 import type {
   ChannelDestination,

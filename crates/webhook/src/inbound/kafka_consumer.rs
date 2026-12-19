@@ -1,7 +1,7 @@
 //! Kafka consumer that feeds broker events into webhook ingestion.
 //!
-//! Subscribes to [`DocumentMacroEvent`], [`ChannelMacroEvent`], and
-//! [`WebhookMacroEvent`] topics and hands every decoded event envelope to a
+//! Subscribes to [`DocumentQuewdEvent`], [`ChannelQuewdEvent`], and
+//! [`WebhookQuewdEvent`] topics and hands every decoded event envelope to a
 //! [`WebhookEventIngestionService`].
 //!
 //! Delivery is at-least-once: an event's offset is committed only after the
@@ -22,11 +22,11 @@
 mod test;
 
 use crate::domain::ingestion::{WebhookEventIngestionError, WebhookEventIngestionService};
-use crate::topics::DeclaredMacroEvent;
+use crate::topics::DeclaredQuewdEvent;
 use anyhow::Context as _;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message};
@@ -46,8 +46,8 @@ impl GroupName for WebhookEventIngestionConsumerGroup {
 }
 
 type WebhookKafkaAdapter =
-    KafkaConsumerAdapter<WebhookEventIngestionConsumerGroup, DeclaredMacroEvent>;
-type WebhookKafkaConsumer = MacroEventConsumerService<DeclaredMacroEvent, WebhookKafkaAdapter>;
+    KafkaConsumerAdapter<WebhookEventIngestionConsumerGroup, DeclaredQuewdEvent>;
+type WebhookKafkaConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, WebhookKafkaAdapter>;
 
 /// Maximum in-process ingestion attempts per event before the consumer bails
 /// out and lets a restart redeliver from the last committed offset.
@@ -90,7 +90,7 @@ fn commit_logged(consumer: &WebhookKafkaConsumer, message: &BorrowedMessage<'_>)
 /// the caller must exit without committing so the event is redelivered.
 async fn ingest_with_retry<S: WebhookEventIngestionService>(
     service: &S,
-    event: &DeclaredMacroEvent,
+    event: &DeclaredQuewdEvent,
     partition: i32,
     offset: i64,
 ) -> anyhow::Result<()> {
@@ -102,40 +102,40 @@ async fn ingest_with_retry<S: WebhookEventIngestionService>(
             async move {
                 tracing::trace!(partition, offset, attempt, "ingesting broker event");
                 let result = match event {
-                    DeclaredMacroEvent::DocumentMacroEvent(event) => {
+                    DeclaredQuewdEvent::DocumentQuewdEvent(event) => {
                         service.ingest_document_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::ChannelMacroEvent(event) => {
+                    DeclaredQuewdEvent::ChannelQuewdEvent(event) => {
                         service.ingest_channel_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::CallNotificationMacroEvent(event) => {
+                    DeclaredQuewdEvent::CallNotificationQuewdEvent(event) => {
                         service
                             .ingest_call_notification_event(event.event().clone())
                             .await
                     }
-                    DeclaredMacroEvent::MessageMacroEvent(event) => {
+                    DeclaredQuewdEvent::MessageQuewdEvent(event) => {
                         service.ingest_message_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::WebhookMacroEvent(event) => {
+                    DeclaredQuewdEvent::WebhookQuewdEvent(event) => {
                         service.ingest_webhook_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::AgentSessionMacroEvent(event) => {
+                    DeclaredQuewdEvent::AgentSessionQuewdEvent(event) => {
                         service
                             .ingest_agent_trigger_event(event.event().clone())
                             .await
                     }
-                    DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+                    DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
                         service
                             .ingest_agent_session_lifecycle_event(event.event().clone())
                             .await
                     }
-                    DeclaredMacroEvent::UserMacroEvent(event) => {
+                    DeclaredQuewdEvent::UserQuewdEvent(event) => {
                         service.ingest_user_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::PasswordMacroEvent(event) => {
+                    DeclaredQuewdEvent::PasswordQuewdEvent(event) => {
                         service.ingest_password_event(event.event().clone()).await
                     }
-                    DeclaredMacroEvent::AgentMailMacroEvent(event) => {
+                    DeclaredQuewdEvent::AgentMailQuewdEvent(event) => {
                         service.ingest_agent_mail_event(event.event().clone()).await
                     }
                 };
@@ -188,7 +188,7 @@ async fn ingest_with_retry<S: WebhookEventIngestionService>(
 /// Run the webhook event consumer until `shutdown` resolves.
 ///
 /// Connects to `brokers` and subscribes to the topics declared by
-/// [`DocumentMacroEvent`], [`ChannelMacroEvent`], and [`WebhookMacroEvent`]
+/// [`DocumentQuewdEvent`], [`ChannelQuewdEvent`], and [`WebhookQuewdEvent`]
 /// under the `webhook-event-ingestion` consumer group. Every decoded event is fed to
 /// `service`, committing each offset only
 /// after ingestion succeeds (see `ingest_with_retry` for the retry policy).
@@ -207,13 +207,13 @@ where
 {
     let consumer = KafkaEventConsumer::<WebhookEventIngestionConsumerGroup>::from_env(brokers)?;
     let consumer = KafkaConsumerAdapter::<WebhookEventIngestionConsumerGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()
+        .subscribe::<DeclaredQuewdEvent>()
         .map_err(|error| {
             anyhow::anyhow!("failed to subscribe to webhook event topics: {error:?}")
         })?;
     let consumer = WebhookKafkaConsumer::new(consumer);
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = WebhookEventIngestionConsumerGroup::GROUP_NAME,
         "webhook event consumer listening"
     );

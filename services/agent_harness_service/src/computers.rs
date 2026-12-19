@@ -115,7 +115,7 @@ pub type Operator = ComputerOperator<
     team_agents::outbound::setup_notices::IngressSetupNotices<SetupNotifications, PgTeamAgentsRepo>,
 >;
 
-/// The release rollout pass over MacroDB and the teammate runtime bucket,
+/// The release rollout pass over QuewdDB and the teammate runtime bucket,
 /// which holds both the release catalog and the bundles it presigns.
 pub type Rollout = ReleaseRollout<
     PgReleaseChannels,
@@ -1018,7 +1018,7 @@ impl harnessd::HarnessdTransport for FleetTransport {
 impl next_wake::NextWakes for Operator {
     fn set_agent_next_wake(
         &self,
-        agent: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        agent: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         at: Option<chrono::DateTime<chrono::Utc>>,
     ) -> impl Future<Output = Result<bool, hosted_runtimes::domain::service::ComputerError>> + Send
     {

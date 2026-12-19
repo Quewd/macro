@@ -49,7 +49,7 @@ use agent_runtime_protocol::domain::schema::v0::{
 use dashmap::DashMap;
 use dashmap::mapref::entry::Entry;
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, OwnerAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use tokio::sync::{Mutex, mpsc, oneshot, watch};
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
@@ -170,7 +170,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     fn present_tool(
         &self,
         id: AgentSessionId,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         presentation: super::model::SessionToolPresentation,
     ) -> impl Future<Output = Result<()>> + Send {
         async move {
@@ -183,7 +183,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     fn tool_presentation_persisted(
         &self,
         id: AgentSessionId,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         presentation: super::model::SessionToolPresentation,
     ) -> impl Future<Output = Result<bool>> + Send {
         async move {
@@ -279,7 +279,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     fn add_follower(
         &self,
         id: AgentSessionId,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Read the persisted identity of the current turn during recovery.
@@ -295,7 +295,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     /// [`AgentSessionError::TooManyPreviewIds`].
     fn preview_sessions(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         ids: Vec<AgentSessionId>,
     ) -> impl Future<Output = Result<Vec<AgentSessionPreview>>> + Send;
 
@@ -317,7 +317,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     /// Used by account cleanup, not access-based discovery.
     fn sessions_for_user_cleanup(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<AgentSession>>> + Send;
 
     /// Delete an agent session by id.
@@ -380,7 +380,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     fn send_action(
         &self,
         id: AgentSessionId,
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
         action: AgentAction,
         action_id: AgentActionId,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -430,7 +430,7 @@ pub trait AgentSessionService: Send + Sync + 'static {
     fn session_participants(
         &self,
         id: AgentSessionId,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>>> + Send;
 
     /// The user-message id the next prompt appended to this session will fold
     /// to. With the prompt's `action`, a resend of an action whose earlier
@@ -509,26 +509,26 @@ pub trait AgentSessionService: Send + Sync + 'static {
     /// A missing preference is [`SandboxSize::Default`].
     fn user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<SandboxSize>> + Send;
 
     /// Upsert the user's default sandbox size for the next `@coder` mention.
     fn set_user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         size: SandboxSize,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// The user's coding preferences; every preference is off until set.
     fn user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<CodingPreferences>> + Send;
 
     /// Upsert the user's coding preferences, replacing every field.
     fn set_user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         preferences: CodingPreferences,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -791,7 +791,7 @@ impl<R, Folds, Rt, Namer> AgentSessionServiceImpl<R, Folds, Rt, Namer> {
     async fn deliver_action(
         &self,
         id: AgentSessionId,
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
         action: AgentAction,
         action_id: AgentActionId,
     ) -> Result<()> {
@@ -932,7 +932,7 @@ where
     async fn present_tool(
         &self,
         id: AgentSessionId,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         presentation: super::model::SessionToolPresentation,
     ) -> Result<()> {
         self.present_to_actor(id, actor, presentation).await
@@ -941,7 +941,7 @@ where
     async fn tool_presentation_persisted(
         &self,
         id: AgentSessionId,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         presentation: super::model::SessionToolPresentation,
     ) -> Result<bool> {
         let session = self.repo.get(id).await?;
@@ -1069,7 +1069,7 @@ where
         self.repo.set_turn_prompter(id, prompter).await
     }
 
-    async fn add_follower(&self, id: AgentSessionId, user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn add_follower(&self, id: AgentSessionId, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.repo.add_follower(id, user).await
     }
 
@@ -1079,7 +1079,7 @@ where
 
     async fn preview_sessions(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         ids: Vec<AgentSessionId>,
     ) -> Result<Vec<AgentSessionPreview>> {
         let ids: Vec<AgentSessionId> = ids
@@ -1144,7 +1144,7 @@ where
 
     async fn sessions_for_user_cleanup(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<AgentSession>> {
         self.repo
             .recent_for_owner(owner, USER_CLEANUP_BATCH_SIZE)
@@ -1379,7 +1379,7 @@ where
     async fn send_action(
         &self,
         id: AgentSessionId,
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
         action: AgentAction,
         action_id: AgentActionId,
     ) -> Result<()> {
@@ -1460,7 +1460,7 @@ where
     async fn session_participants(
         &self,
         id: AgentSessionId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>> {
         self.repo.participants(id).await
     }
 
@@ -1534,13 +1534,13 @@ where
         self.repo.set_sandbox_size(id, size).await
     }
 
-    async fn user_sandbox_size(&self, user_id: &MacroUserIdStr<'static>) -> Result<SandboxSize> {
+    async fn user_sandbox_size(&self, user_id: &QuewdUserIdStr<'static>) -> Result<SandboxSize> {
         self.repo.user_sandbox_size(user_id).await
     }
 
     async fn set_user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         size: SandboxSize,
     ) -> Result<()> {
         self.repo.set_user_sandbox_size(user_id, size).await
@@ -1548,14 +1548,14 @@ where
 
     async fn user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<CodingPreferences> {
         self.repo.user_coding_preferences(user_id).await
     }
 
     async fn set_user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         preferences: CodingPreferences,
     ) -> Result<()> {
         self.repo
@@ -2395,7 +2395,7 @@ where
 
     async fn preview(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         ids: &[AgentSessionId],
     ) -> Result<Vec<SessionPreviewCandidate>> {
         self.repo.preview(viewer, ids).await
@@ -2417,7 +2417,7 @@ where
         self.repo.set_turn_prompter(id, prompter).await
     }
 
-    async fn add_follower(&self, id: AgentSessionId, user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn add_follower(&self, id: AgentSessionId, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.repo.add_follower(id, user).await
     }
 
@@ -2441,7 +2441,7 @@ where
 
     async fn recent_for_owner(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         limit: std::num::NonZeroUsize,
     ) -> Result<Vec<super::model::AgentSession>> {
         self.repo.recent_for_owner(owner, limit).await
@@ -2521,13 +2521,13 @@ where
         self.repo.set_sandbox_size(id, size).await
     }
 
-    async fn user_sandbox_size(&self, user_id: &MacroUserIdStr<'static>) -> Result<SandboxSize> {
+    async fn user_sandbox_size(&self, user_id: &QuewdUserIdStr<'static>) -> Result<SandboxSize> {
         self.repo.user_sandbox_size(user_id).await
     }
 
     async fn set_user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         size: SandboxSize,
     ) -> Result<()> {
         self.repo.set_user_sandbox_size(user_id, size).await
@@ -2535,14 +2535,14 @@ where
 
     async fn user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<CodingPreferences> {
         self.repo.user_coding_preferences(user_id).await
     }
 
     async fn set_user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         preferences: CodingPreferences,
     ) -> Result<()> {
         self.repo

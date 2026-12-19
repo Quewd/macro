@@ -7,9 +7,9 @@ use url::Url;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(transparent)]
 #[non_exhaustive]
-pub struct MacroScheme(pub Url);
+pub struct QuewdScheme(pub Url);
 
-impl MacroScheme {
+impl QuewdScheme {
     pub fn new(url: Url) -> Result<Self, SchemeError> {
         let ("quewd" | "macro") = url.scheme() else {
             return Err(SchemeError::InvalidScheme {
@@ -51,17 +51,17 @@ impl MacroScheme {
         }
         .parse::<Url>()?;
         inner.set_fragment(fragment);
-        Ok(MacroScheme(inner))
+        Ok(QuewdScheme(inner))
     }
 }
 
-impl AsRef<str> for MacroScheme {
+impl AsRef<str> for QuewdScheme {
     fn as_ref(&self) -> &str {
         self.0.as_str()
     }
 }
 
-impl Deref for MacroScheme {
+impl Deref for QuewdScheme {
     type Target = Url;
 
     fn deref(&self) -> &Self::Target {

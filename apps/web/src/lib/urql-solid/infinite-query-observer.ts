@@ -1,5 +1,5 @@
 import { anyAbortSignal, untilAborted } from '@core/util/abort-signal';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type AnyVariables,
   type Client,

@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use connectors::McpConnectionsService;
 use import_drive::domain::{DriveError, ExportFormat, Inventory, Item, ItemKind};
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_file_type::FileType;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
@@ -144,7 +144,7 @@ where
     /// Refuse before a run starts when Drive imports are not wired here or
     /// the user has not connected Google Drive, so neither leaves a failed
     /// import.
-    pub(super) async fn check_drive_ready(&self, user: &MacroUserIdStr<'static>) -> Result<()> {
+    pub(super) async fn check_drive_ready(&self, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.check_rolled_out(user).await?;
         let drive = self.drive.as_ref().ok_or(NOT_AVAILABLE)?;
         if !drive.reader.connected(user).await? {

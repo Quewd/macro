@@ -6,7 +6,7 @@ use std::{collections::HashMap, sync::Arc};
 
 use async_graphql::{Context, Enum, ID, Object, SimpleObject};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use passwords::domain::{
     agent::{
         AccessStatus, AgentAccessRequestState, AgentItemAccess, RequestStatus, UseBasis,
@@ -168,7 +168,7 @@ impl GrantTargets {
         services: &PasswordsGraphqlContext,
         actor: &Actor,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Option<bool> {
         let cell = {
             let Ok(mut known) = self.0.lock() else {
@@ -309,7 +309,7 @@ impl GraphqlPasswordItem {
         if !self.item.view.can_manage {
             return Ok(Some(false));
         }
-        let Ok(agent) = MacroUserIdStr::parse_from_str(agent_id.as_str()) else {
+        let Ok(agent) = QuewdUserIdStr::parse_from_str(agent_id.as_str()) else {
             return Ok(Some(false));
         };
         Ok(self
@@ -598,7 +598,7 @@ impl GraphqlPasswordVault {
                 .await
                 .map_err(vault_error)?,
             Some(agent) => {
-                let agent = MacroUserIdStr::parse_from_str(agent.as_str())
+                let agent = QuewdUserIdStr::parse_from_str(agent.as_str())
                     .map_err(|_| crate::bad_input("grantableToAgent is not an account id"))?;
                 match services
                     .agents

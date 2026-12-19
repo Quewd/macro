@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const CHANNEL: Uuid = Uuid::from_u128(0x11111111_1111_1111_1111_111111111111);
 const OTHER_CHANNEL: Uuid = Uuid::from_u128(0x33333333_3333_3333_3333_333333333333);
@@ -10,7 +10,7 @@ async fn seed(pool: &Pool<Postgres>) -> Result<Vec<Uuid>> {
     sqlx::query!(
         r#"
         INSERT INTO comms_messages (id, parent_entity_type, parent_entity_id, sender_id, content, created_at, deleted_at)
-        SELECT id, 'channel', channel_id::text, 'macro|user1@test.com', 'history',
+        SELECT id, 'channel', channel_id::text, 'macro|user1@test.example.com', 'history',
                '2020-01-01T00:00:00.123456Z'::timestamptz, deleted_at
         FROM UNNEST($1::uuid[], $2::uuid[], $3::timestamptz[]) AS rows(id, channel_id, deleted_at)
         "#,
@@ -24,7 +24,7 @@ async fn seed(pool: &Pool<Postgres>) -> Result<Vec<Uuid>> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels"))
 )]
 async fn backfill_includes_replies_but_not_document_messages(pool: Pool<Postgres>) -> Result<()> {
@@ -34,8 +34,8 @@ async fn backfill_includes_replies_but_not_document_messages(pool: Pool<Postgres
     sqlx::query!(
         r#"
         INSERT INTO comms_messages (id, parent_entity_type, parent_entity_id, thread_id, sender_id, content, created_at)
-        VALUES ($1, 'channel', $2, $3, 'macro|user1@test.com', 'reply', '2020-01-02T00:00:00Z'),
-               ($4, 'document', 'doc-backfill-test', NULL, 'macro|user1@test.com', 'document', '2020-01-02T00:00:00Z')
+        VALUES ($1, 'channel', $2, $3, 'macro|user1@test.example.com', 'reply', '2020-01-02T00:00:00Z'),
+               ($4, 'document', 'doc-backfill-test', NULL, 'macro|user1@test.example.com', 'document', '2020-01-02T00:00:00Z')
         "#,
         reply,
         CHANNEL.to_string(),
@@ -61,7 +61,7 @@ fn ids(rows: &[ChannelMessageBackfillRow]) -> Vec<Uuid> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels"))
 )]
 async fn backfill_scope_and_deletion_filters(pool: Pool<Postgres>) -> Result<()> {
@@ -100,7 +100,7 @@ async fn backfill_scope_and_deletion_filters(pool: Pool<Postgres>) -> Result<()>
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels"))
 )]
 async fn backfill_keyset_preserves_timestamp_ties_after_deletion(

@@ -9,7 +9,7 @@ use github_pull_requests::domain::ports::GithubPullRequestService;
 use lru::LruCache;
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use sha2::{Digest, Sha256};
 
@@ -137,7 +137,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService>
 
     async fn find_user_link(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
     ) -> Result<Option<GithubLink>, GithubError> {
         self.repo
             .get_github_link_by_user_id(macro_user_id)
@@ -147,7 +147,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService>
 
     async fn validated_access_token(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
     ) -> Result<GithubAccessToken, GithubError> {
         let link = self
             .find_user_link(macro_user_id)
@@ -313,7 +313,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self), err)]
     async fn get_user_link_status(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
     ) -> Result<GithubLinkStatus, GithubError> {
         let Some(link) = self.find_user_link(macro_user_id).await? else {
             return Ok(GithubLinkStatus::NotLinked);
@@ -332,7 +332,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip_all)]
     async fn get_user_access_token(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
     ) -> Result<GithubAccessToken, GithubError> {
         self.validated_access_token(macro_user_id).await
     }
@@ -340,7 +340,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self, pull_requests), err)]
     async fn enrich_pull_requests(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         pull_requests: Vec<GithubPullRequestRef>,
     ) -> Result<Vec<EnrichedGithubPullRequest>, GithubError> {
         if pull_requests.is_empty() {
@@ -392,7 +392,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(name = "github.merge_options", skip_all, fields(number = request.number), err)]
     async fn get_pull_request_merge_options(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: GithubPullRequestNumber,
     ) -> Result<GithubPullRequestMergeOptions, GithubError> {
         let token = self.validated_access_token(macro_user_id).await?;
@@ -412,7 +412,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(name = "github.merge_when_ready", skip_all, fields(number = request.number, method = ?request.merge_method, operation = tracing::field::Empty, outcome = tracing::field::Empty), err)]
     async fn set_pull_request_auto_merge(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: SetGithubPullRequestAutoMergeRequest,
     ) -> Result<GithubPullRequestMergeOptions, GithubError> {
         let span = tracing::Span::current();
@@ -557,7 +557,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(name = "github.merge", skip_all, fields(number = request.number, method = ?request.merge_method, outcome = tracing::field::Empty), err)]
     async fn merge_pull_request(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: MergeGithubPullRequestRequest,
     ) -> Result<MergeGithubPullRequestResponse, GithubError> {
         let access_token = self.validated_access_token(macro_user_id).await?;
@@ -645,7 +645,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(name = "github.merge_status", skip_all, fields(number = request.number), err)]
     async fn read_pull_request_merge_status(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: ReadGithubPullRequestMergeStatus,
     ) -> Result<MergeGithubPullRequestResponse, GithubError> {
         let token = self.validated_access_token(macro_user_id).await?;
@@ -677,7 +677,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self), err)]
     async fn set_pull_request_draft(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: SetGithubPullRequestDraftRequest,
     ) -> Result<SetGithubPullRequestDraftResponse, GithubError> {
         let access_token = self.validated_access_token(macro_user_id).await?;
@@ -714,7 +714,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self), err)]
     async fn set_pull_request_state(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         request: SetGithubPullRequestStateRequest,
     ) -> Result<SetGithubPullRequestStateResponse, GithubError> {
         let access_token = self.validated_access_token(macro_user_id).await?;
@@ -751,7 +751,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self), err)]
     async fn get_pull_request_mergeability(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
         pull_requests: Vec<GithubPullRequestNumber>,
     ) -> Result<Vec<GithubPullRequestMergeabilityEntry>, GithubError> {
         if pull_requests.len() > GithubPullRequestMergeabilityRequest::MAX {
@@ -772,7 +772,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self), err)]
     async fn delete_user_link(
         &self,
-        macro_user_id: &MacroUserId<Lowercase<'static>>,
+        macro_user_id: &QuewdUserId<Lowercase<'static>>,
     ) -> Result<(), GithubError> {
         let mut user_guard = self
             .repo
@@ -833,7 +833,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
     #[tracing::instrument(skip(self, user_id, code, redirect_uri), err)]
     async fn link_user(
         &self,
-        user_id: &MacroUserId<Lowercase<'static>>,
+        user_id: &QuewdUserId<Lowercase<'static>>,
         fusionauth_user_id: &uuid::Uuid,
         in_progess_link_id: &uuid::Uuid,
         redirect_uri: &str,
@@ -974,7 +974,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
         // create github link
         let link = GithubLink {
             id: quewd_uuid::generate_uuid_v7(),
-            macro_id: MacroUserIdStr(user_id.clone()),
+            macro_id: QuewdUserIdStr(user_id.clone()),
             fusionauth_user_id: row_fusionauth_user_id,
             github_username: user_info.login.clone(),
             github_user_id: gh_id,

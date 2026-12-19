@@ -73,7 +73,7 @@ impl InFlightTurnStore for PgInFlightTurnStore {
 mod test {
     use super::*;
     use agent_session::domain::model::{AgentSessionId, StoredQueuedAction};
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use uuid::Uuid;
 
     fn record(session: AgentSessionId) -> InFlightRecord {
@@ -109,7 +109,7 @@ mod test {
         }
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_record_is_stalled_only_when_silent_and_taken_by_exactly_one_replica(
         pool: sqlx::PgPool,
     ) {
@@ -141,7 +141,7 @@ mod test {
         assert!(store.get(record.action_id).await.unwrap().is_none());
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_draining_manager_that_still_heartbeats_keeps_its_turn(pool: sqlx::PgPool) {
         let store = PgInFlightTurnStore::new(pool.clone());
         let session = AgentSessionId::new();

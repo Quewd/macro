@@ -1,15 +1,15 @@
 import type { ExecutionRecord } from '../../../generated/agent-harness/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import type { AgentSession } from './agent-session';
 import { type CreateReviewOptions, SessionReview } from './review';
 import { presentView, type SessionView } from './view';
 
 /** A saved code execution belonging to one agent session. */
-export class CodeExecution extends MacroEntity<ExecutionRecord> {
+export class CodeExecution extends QuewdEntity<ExecutionRecord> {
   private constructor(
-    client: MacroClient,
+    client: QuewdClient,
     id: string,
     private readonly parent: AgentSession,
   ) {
@@ -18,7 +18,7 @@ export class CodeExecution extends MacroEntity<ExecutionRecord> {
 
   /** Construct a lazy execution handle within its owning session. */
   static byId(
-    client: MacroClient,
+    client: QuewdClient,
     session: AgentSession,
     id: string,
   ): CodeExecution {

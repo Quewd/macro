@@ -84,7 +84,7 @@ use favorites::{
     inbound::axum_router::FavoritesRouterState,
     outbound::pg_favorites_repo::PgFavoritesRepo,
 };
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use user_api_key::{
     domain::service::UserApiKeyServiceImpl, inbound::axum_router::UserApiKeyRouterState,
     outbound::pg_user_api_keys_repo::PgUserApiKeysRepo,
@@ -132,7 +132,7 @@ use initiative::{
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use quewd_env_var::env_var;
 use quewd_sha_count_client::Redis;
@@ -176,7 +176,7 @@ use tokio_util::task::TaskTracker;
 use webhook::{
     domain::service::WebhookServiceImpl,
     domain::stream::WebhookEventStreamServiceImpl,
-    inbound::axum_router::WebhookRouterState as MacroWebhookRouterState,
+    inbound::axum_router::WebhookRouterState as QuewdWebhookRouterState,
     inbound::stream_router::WebhookStreamRouterState,
     outbound::{
         http_validator::ReqwestWebhookValidationClient,
@@ -185,7 +185,7 @@ use webhook::{
 };
 
 /// Event broker shared by DSS services.
-pub(crate) type DssEventBroker = MacroEventBrokerService<KafkaEventPublisher, TaskTracker>;
+pub(crate) type DssEventBroker = QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>;
 
 /// The notification service behind the GraphQL mutations that change a
 /// notification's state. Unlike [`ai_tools::ToolNotificationService`], it
@@ -402,7 +402,7 @@ impl TaskPropertiesPort for TaskPropertiesAdapter {
     async fn update_task_status(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        credited_user: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        credited_user: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
         source: Option<&PropertyChangeSource>,
         status: &str,
     ) -> anyhow::Result<()> {
@@ -502,7 +502,7 @@ pub(crate) type DssDocumentPurger = DocumentPurger<
 >;
 
 /// Type alias for the authorization service.
-pub(crate) type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub(crate) type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
 pub(crate) type AccessRequestsState =
     access_requests::inbound::axum_router::AccessRequestsRouterState<
@@ -850,7 +850,7 @@ pub(crate) struct SlackAdminAuthorizer(
 impl slack_integration::domain::ports::ImportProgressAccess for SlackAdminAuthorizer {
     async fn participating_targets(
         &self,
-        viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        viewer: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         targets: &[uuid::Uuid],
     ) -> slack_integration::domain::ports::PortResult<Vec<uuid::Uuid>> {
         use entity_access::domain::ports::AccessRepository as _;
@@ -868,7 +868,7 @@ impl slack_integration::domain::ports::ImportAuthorizer for SlackAdminAuthorizer
     async fn require_admin(
         &self,
         team: slack_integration::domain::models::TeamId,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> slack_integration::domain::ports::PortResult<()> {
         use entity_access::domain::{
             models::{AdminTeamRole, EntityType},
@@ -889,7 +889,7 @@ impl slack_integration::domain::ports::ImportAuthorizer for SlackAdminAuthorizer
     async fn require_target(
         &self,
         _: slack_integration::domain::models::TeamId,
-        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _: &slack_integration::domain::models::ConversationMetadata,
         _: uuid::Uuid,
     ) -> slack_integration::domain::ports::PortResult<()> {
@@ -1027,7 +1027,7 @@ pub(crate) type DssWebhookRateLimiter =
 
 /// Type alias for the product webhook router state.
 pub(crate) type DssWebhookState =
-    MacroWebhookRouterState<DssWebhookService, DssWebhookRateLimiter, AuthorizationService>;
+    QuewdWebhookRouterState<DssWebhookService, DssWebhookRateLimiter, AuthorizationService>;
 
 /// Type alias for the service backing the webhook-event SSE endpoint.
 pub(crate) type DssSseStreamService = WebhookEventStreamServiceImpl<
@@ -1171,7 +1171,7 @@ pub(crate) struct ApiContext {
     pub system_properties_service: Arc<SystemPropertiesService>,
     pub properties_service: Arc<PropertiesService>,
     pub opensearch_client: Arc<OpensearchClient>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     pub jwt_validation_args: JwtValidationArgs,
     pub config: Arc<Config>,
     pub dss_auth_key: DocumentStorageServiceAuthKey,

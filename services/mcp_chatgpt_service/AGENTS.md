@@ -18,7 +18,7 @@ is the MCP broker (`services/mcp_auth_proxy_service`).
   without it); rotating it voids every token ChatGPT holds.
 - `RESOURCE_URL` and `AUTHORIZATION_SERVER_URL` mirror
   `McpChatgptServiceUrl` and `McpPublicUrl` in `crates/quewd_service_urls`;
-  change them together. `MACRO_HOSTS` (JSON) only points a local run at a
+  change them together. `QUEWD_HOSTS` (JSON) only points a local run at a
   named stack.
 - `TOOL_GROUPING` switches between entity tools and one tool per operation;
   both lists are snapshotted in `packages/sdk-mcp`.

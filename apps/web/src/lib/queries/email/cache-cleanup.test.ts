@@ -14,7 +14,7 @@ vi.mock('@service-email/client', () => ({
     updateThreadLabel: mocks.updateThreadLabel,
   },
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: mocks.error },
 }));
 vi.mock('@service-storage/graphql-soup', () => ({

@@ -4,7 +4,7 @@
 
 use super::fixture;
 use crate::domain::mailbox::projection::MailboxProjectionRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -39,7 +39,7 @@ fn message(is_import: bool) -> serde_json::Value {
     })
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn new_mail_is_projected_ahead_of_an_imports_queued_messages(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let first_import = queue(&db, link, message(true), 120.0).await;

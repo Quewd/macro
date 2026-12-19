@@ -6,9 +6,9 @@ import {
   Show,
   Suspense,
 } from 'solid-js';
-import { isMacroHarness } from '../../agents-view/core/agent-kind';
+import { isQuewdHarness } from '../../agents-view/core/agent-kind';
 import {
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   type RosterAgent,
 } from '../../agents-view/core/roster';
 import { AgentModelPicker } from '../../agents-view/views/agent-model-picker';
@@ -74,7 +74,7 @@ export function RoutineExecutionPickerView(props: Props): JSX.Element {
   const selected = (): RosterAgent | undefined => {
     const target = props.target;
     if (target.kind === 'model') {
-      return props.roster.find((agent) => agent.id === MACRO_PERSONA_ID);
+      return props.roster.find((agent) => agent.id === QUEWD_PERSONA_ID);
     }
     return props.roster.find((agent) => agent.botId === target.agentId);
   };
@@ -83,7 +83,7 @@ export function RoutineExecutionPickerView(props: Props): JSX.Element {
   const model = (): string | undefined => {
     const target = props.target;
     const saved = target.kind === 'model' ? target.model : target.modelOverride;
-    return saved && isMacroHarness(selected()?.harness)
+    return saved && isQuewdHarness(selected()?.harness)
       ? currentModelId(saved)
       : saved;
   };
@@ -109,7 +109,7 @@ export function RoutineExecutionPickerView(props: Props): JSX.Element {
   };
 
   function select(agent: RosterAgent, override?: string): void {
-    if (agent.id === MACRO_PERSONA_ID) {
+    if (agent.id === QUEWD_PERSONA_ID) {
       if (override) props.onChange({ kind: 'model', model: override });
       return;
     }

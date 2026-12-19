@@ -3,7 +3,7 @@ use ::activity::Actor;
 use ::activity::EntityType;
 use bot_id::BotId;
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use quewd_event_broker::Event;
@@ -15,8 +15,8 @@ use crate::domain::broker_events::{
 use crate::domain::models::ChannelType;
 use messages::domain::events::MessagePostedMetadata;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn envelope(event: ChannelTopicEvent) -> Event<ChannelTopicEvent> {

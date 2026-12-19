@@ -107,7 +107,7 @@ fn at(month: u32) -> DateTime<Utc> {
     format!("2025-{month:02}-01T00:00:00Z").parse().unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_deleted_at_the_provider_is_no_interaction(pool: PgPool) -> anyhow::Result<()> {
     let (_repo, team, link) = setup(&pool).await?;
     consent_to_mailbox(&pool, team, link).await?;
@@ -137,7 +137,7 @@ async fn mail_deleted_at_the_provider_is_no_interaction(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_based_scan_applies_every_privacy_rule_like_thread_allowed(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -270,7 +270,7 @@ async fn set_based_scan_applies_every_privacy_rule_like_thread_allowed(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_based_domain_matching_agrees_with_domain_blocked_on_edge_cases(
     pool: PgPool,
 ) -> anyhow::Result<()> {

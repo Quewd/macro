@@ -120,7 +120,7 @@ function archiveEntries(
     throw invalid();
   // Imports drop macros with a warning; Quewd's own exports must never
   // contain them.
-  if (!allowMacros && [...names].some(isMacroPart))
+  if (!allowMacros && [...names].some(isQuewdPart))
     throw new Error('Workbooks written by Quewd must not contain macros.');
   return { entries, centralStart };
 }
@@ -193,7 +193,7 @@ export function openXlsxArchive(bytes: Uint8Array): XlsxArchive {
 }
 
 /** VBA projects, their signatures, and Excel 4.0 macro sheets. */
-function isMacroPart(name: string) {
+function isQuewdPart(name: string) {
   return (
     /(^|\/)vbaProject(Signature(Agile|V3)?)?\.bin$/i.test(name) ||
     /^xl\/macrosheets\//i.test(name)

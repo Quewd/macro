@@ -12,17 +12,17 @@ import type { hydrateCredentialChangedEvent } from './hydrate/credential';
 import type { hydrateDocumentEvent } from './hydrate/document';
 import type { hydrateMessageEvent } from './hydrate/message';
 import type { hydrateUserEvent } from './hydrate/user';
-import type { MacroEvents } from './receiver';
+import type { QuewdEvents } from './receiver';
 
 /** A webhook delivery body, exactly as Quewd serializes it. */
-export type MacroEvent = WebhookEvent;
+export type QuewdEvent = WebhookEvent;
 
 /** Every entity event name Quewd can deliver. */
-export type EventName = MacroEvent['event_type'];
+export type EventName = QuewdEvent['event_type'];
 
 /** The raw `metadata` payload delivered with a given event. */
 export type EventPayload<E extends EventName> = Extract<
-  MacroEvent,
+  QuewdEvent,
   { event_type: E }
 >['metadata'];
 
@@ -48,7 +48,7 @@ export type EventTrace = {
   /**
    * A W3C trace context in the trace of the request that published the
    * event, so a handler's work can continue it. Sent on
-   * {@link MacroEvents.listen} streams only to agent teammates; other
+   * {@link QuewdEvents.listen} streams only to agent teammates; other
    * listeners, persisted webhook deliveries and older servers leave it out.
    * Unvalidated: check its shape before trusting it.
    */

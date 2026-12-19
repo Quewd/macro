@@ -5,8 +5,8 @@
 //! draft; this only asks, off the classification path.
 
 use feature_flags::{FeatureFlags, outbound::posthog_local::PostHogLocalFeatureFlags};
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, Url, header::HeaderValue};
 use rootcause::Report;
 use std::{sync::Arc, time::Duration};
@@ -42,7 +42,7 @@ pub enum AheadRollout {
 }
 
 impl AheadRollout {
-    async fn allows(&self, owner: &MacroUserIdStr<'_>) -> bool {
+    async fn allows(&self, owner: &QuewdUserIdStr<'_>) -> bool {
         match self {
             Self::Everyone => true,
             Self::Flagged(flags) => flags
@@ -121,7 +121,7 @@ impl AheadDrafts {
 
     /// Ask for a draft for `owner`'s thread in the background, in the
     /// current trace, unless too many already wait.
-    pub fn request(&self, owner: MacroUserIdStr<'static>, thread_id: Uuid) {
+    pub fn request(&self, owner: QuewdUserIdStr<'static>, thread_id: Uuid) {
         let Ok(place) = Arc::clone(&self.inner.pending).try_acquire_owned() else {
             tracing::warn!(%thread_id, "too many drafts ahead of time waiting; dropped one");
             return;
@@ -157,7 +157,7 @@ impl AheadDrafts {
 }
 
 impl Inner {
-    async fn send(&self, owner: &MacroUserIdStr<'static>, thread_id: Uuid) -> String {
+    async fn send(&self, owner: &QuewdUserIdStr<'static>, thread_id: Uuid) -> String {
         let Ok(url) = self
             .base
             .join(&format!("internal/threads/{thread_id}/draft-reply"))
@@ -171,7 +171,7 @@ impl Inner {
             .post(url)
             .headers(headers)
             .header(INTERNAL_API_KEY_HEADER, self.key.clone())
-            .header(INTERNAL_MACRO_USER_ID_HEADER, owner.as_ref())
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, owner.as_ref())
             .send()
             .await;
         match response {

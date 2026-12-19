@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -51,8 +51,8 @@ async fn insert_user_and_key(pool: &PgPool, user_id: &str, email: &str, key: &st
     macro_user_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn finds_owner_from_user_id_and_macro_user_id(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn finds_owner_from_user_id_and_quewd_user_id(pool: PgPool) {
     let fusion_user_id = insert_user_and_key(&pool, USER_ID, USER_EMAIL, API_KEY).await;
     let repo = PgUserApiKeyAuthorizationRepo::new(pool);
 
@@ -67,7 +67,7 @@ async fn finds_owner_from_user_id_and_macro_user_id(pool: PgPool) {
     assert_eq!(owner.organization_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unknown_key_returns_none(pool: PgPool) {
     insert_user_and_key(&pool, USER_ID, USER_EMAIL, API_KEY).await;
     let repo = PgUserApiKeyAuthorizationRepo::new(pool);
@@ -75,7 +75,7 @@ async fn unknown_key_returns_none(pool: PgPool) {
     assert!(repo.find_key_owner("mak_unknown").await.unwrap().is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_manager_credential_resolves_to_the_managed_account_until_revoked(pool: PgPool) {
     const MANAGER_KEY: &str = "mak_manager_secret";
     const MANAGER_ID: &str = "macro|manager-credential@example.com";

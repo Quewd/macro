@@ -55,7 +55,7 @@ async fn assert_viewed_parity(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_team_read"))
 )]
 async fn viewed_updated_without_history_keeps_complete_pages(
@@ -71,7 +71,7 @@ async fn viewed_updated_without_history_keeps_complete_pages(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_team_read"))
 )]
 async fn viewed_updated_old_views_ties_and_foreign_history_keep_pages(
@@ -123,7 +123,7 @@ async fn viewed_updated_old_views_ties_and_foreign_history_keep_pages(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_team_read"))
 )]
 async fn viewed_updated_copy_priority_and_selected_privacy_keep_pages(

@@ -1,4 +1,4 @@
-import { Quewd, gateRequests, limitSearches, observeRequests, sendVerbHeaders } from "@macro-inc/sdk";
+import { Quewd, gateRequests, limitSearches, observeRequests, sendVerbHeaders } from "@quewd/sdk";
 
 // Trusted bootstrap: credentials arrive once on stdin, then user code is imported
 // dynamically so module reads are checked against the scratch-only read grant.

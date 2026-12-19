@@ -1,10 +1,10 @@
-use quewd_event_topics::{MacroDocumentsTopic, MacroExampleTopic, Topic};
+use quewd_event_topics::{QuewdDocumentsTopic, QuewdExampleTopic, Topic};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
 
 use super::*;
-use crate::{MacroEventCollection, MessageParts};
+use crate::{QuewdEventCollection, MessageParts};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExampleCreatedMetadata {
@@ -20,18 +20,18 @@ pub enum ExampleTopicEvent {
 }
 
 impl TopicEvent for ExampleTopicEvent {
-    type Topic = MacroExampleTopic;
+    type Topic = QuewdExampleTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ExampleMacroEvent {
+pub struct ExampleQuewdEvent {
     key: String,
     event: Event<ExampleTopicEvent>,
 }
 
-impl ExampleMacroEvent {
+impl ExampleQuewdEvent {
     fn with_event(key: impl Into<String>, event: Event<ExampleTopicEvent>) -> Self {
         Self {
             key: key.into(),
@@ -40,7 +40,7 @@ impl ExampleMacroEvent {
     }
 }
 
-impl MacroEvent for ExampleMacroEvent {
+impl QuewdEvent for ExampleQuewdEvent {
     type EventPayload = ExampleTopicEvent;
 
     fn key(&self) -> &str {
@@ -57,14 +57,14 @@ impl MacroEvent for ExampleMacroEvent {
 }
 
 enum ExampleConsumerEvent {
-    Example(ExampleMacroEvent),
+    Example(ExampleQuewdEvent),
 }
 
 impl ExampleConsumerEvent {
     fn decode(topic: &str, key: &str, payload: &[u8]) -> Result<Self, EventBrokerError> {
         match topic {
-            topic if topic == MacroExampleTopic::TOPIC_STR => {
-                Ok(Self::Example(ExampleMacroEvent::decode(key, payload)?))
+            topic if topic == QuewdExampleTopic::TOPIC_STR => {
+                Ok(Self::Example(ExampleQuewdEvent::decode(key, payload)?))
             }
             unknown => Err(EventBrokerError::UnknownTopic(unknown.to_string())),
         }
@@ -100,11 +100,11 @@ fn event_serializes_to_tagged_wire_shape() {
 }
 
 #[test]
-fn macro_event_decodes_from_payload() {
+fn quewd_event_decodes_from_payload() {
     let event = example_event();
     let payload = serde_json::to_vec(&event).unwrap();
 
-    let decoded = ExampleMacroEvent::decode("msg-123", &payload).unwrap();
+    let decoded = ExampleQuewdEvent::decode("msg-123", &payload).unwrap();
 
     assert_eq!(decoded.key(), "msg-123");
     assert_eq!(decoded.event(), &event);
@@ -115,7 +115,7 @@ fn consumer_specific_enum_decodes_by_topic() {
     let event = example_event();
     let payload = serde_json::to_vec(&event).unwrap();
 
-    let decoded = ExampleConsumerEvent::decode(MacroExampleTopic::TOPIC_STR, "msg-123", &payload)
+    let decoded = ExampleConsumerEvent::decode(QuewdExampleTopic::TOPIC_STR, "msg-123", &payload)
         .expect("topic should decode");
 
     let ExampleConsumerEvent::Example(decoded) = decoded;
@@ -126,17 +126,17 @@ fn consumer_specific_enum_decodes_by_topic() {
 pub struct DocumentsTopicEvent;
 
 impl TopicEvent for DocumentsTopicEvent {
-    type Topic = MacroDocumentsTopic;
+    type Topic = QuewdDocumentsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-pub struct DocumentsMacroEvent {
+pub struct DocumentsQuewdEvent {
     key: String,
     event: Event<DocumentsTopicEvent>,
 }
 
-impl MacroEvent for DocumentsMacroEvent {
+impl QuewdEvent for DocumentsQuewdEvent {
     type EventPayload = DocumentsTopicEvent;
 
     fn key(&self) -> &str {
@@ -152,9 +152,9 @@ impl MacroEvent for DocumentsMacroEvent {
     }
 }
 
-crate::declare_topics!(TestMacroEvents: ExampleMacroEvent, DocumentsMacroEvent,);
+crate::declare_topics!(TestQuewdEvents: ExampleQuewdEvent, DocumentsQuewdEvent,);
 
-type DeclaredMacroEvent = TestMacroEvents;
+type DeclaredQuewdEvent = TestQuewdEvents;
 
 struct TestMessage {
     topic: &'static str,
@@ -179,8 +179,8 @@ impl MessageParts for TestMessage {
 #[test]
 fn exposes_each_declared_topic_in_order() {
     assert_eq!(
-        DeclaredMacroEvent::topics(),
-        [MacroExampleTopic::TOPIC_STR, MacroDocumentsTopic::TOPIC_STR,]
+        DeclaredQuewdEvent::topics(),
+        [QuewdExampleTopic::TOPIC_STR, QuewdDocumentsTopic::TOPIC_STR,]
     );
 }
 
@@ -190,8 +190,8 @@ fn decodes_each_declared_topic_into_its_enum_variant() {
     let mut event = example_event();
     event.agent_correlation_id = Some(correlation_id);
     let example_payload = serde_json::to_vec(&event).unwrap();
-    let example_message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
-        topic: MacroExampleTopic::TOPIC_STR,
+    let example_message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
+        topic: QuewdExampleTopic::TOPIC_STR,
         key: Some("example-key"),
         payload: Some(example_payload),
     });
@@ -199,15 +199,15 @@ fn decodes_each_declared_topic_into_its_enum_variant() {
     let decoded = example_message.decode_payload().unwrap();
     assert_eq!(decoded.agent_correlation_id(), Some(correlation_id));
     match decoded {
-        DeclaredMacroEvent::ExampleMacroEvent(event) => {
+        DeclaredQuewdEvent::ExampleQuewdEvent(event) => {
             assert_eq!(event.key(), "example-key");
         }
-        DeclaredMacroEvent::DocumentsMacroEvent(_) => panic!("decoded the wrong event type"),
+        DeclaredQuewdEvent::DocumentsQuewdEvent(_) => panic!("decoded the wrong event type"),
     }
 
     let documents_payload = serde_json::to_vec(&Event::new(DocumentsTopicEvent)).unwrap();
-    let documents_message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
-        topic: MacroDocumentsTopic::TOPIC_STR,
+    let documents_message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
+        topic: QuewdDocumentsTopic::TOPIC_STR,
         key: Some("documents-key"),
         payload: Some(documents_payload),
     });
@@ -215,16 +215,16 @@ fn decodes_each_declared_topic_into_its_enum_variant() {
     let decoded = documents_message.decode_payload().unwrap();
     assert_eq!(decoded.agent_correlation_id(), None);
     match decoded {
-        DeclaredMacroEvent::DocumentsMacroEvent(event) => {
+        DeclaredQuewdEvent::DocumentsQuewdEvent(event) => {
             assert_eq!(event.key(), "documents-key");
         }
-        DeclaredMacroEvent::ExampleMacroEvent(_) => panic!("decoded the wrong event type"),
+        DeclaredQuewdEvent::ExampleQuewdEvent(_) => panic!("decoded the wrong event type"),
     }
 }
 
 #[test]
-fn rejects_topics_not_declared_by_the_macro() {
-    let message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
+fn rejects_topics_not_declared_by_the_quewd() {
+    let message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
         topic: "macro.unknown",
         key: None,
         payload: None,
@@ -238,8 +238,8 @@ fn rejects_topics_not_declared_by_the_macro() {
 
 #[test]
 fn rejects_a_missing_message_key() {
-    let message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
-        topic: MacroExampleTopic::TOPIC_STR,
+    let message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
+        topic: QuewdExampleTopic::TOPIC_STR,
         key: None,
         payload: Some(serde_json::to_vec(&example_event()).unwrap()),
     });
@@ -252,8 +252,8 @@ fn rejects_a_missing_message_key() {
 
 #[test]
 fn rejects_a_missing_message_payload() {
-    let message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
-        topic: MacroExampleTopic::TOPIC_STR,
+    let message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
+        topic: QuewdExampleTopic::TOPIC_STR,
         key: Some("example-key"),
         payload: None,
     });
@@ -274,8 +274,8 @@ fn rejects_an_unsupported_schema_version() {
             count: 7,
         }),
     );
-    let message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
-        topic: MacroExampleTopic::TOPIC_STR,
+    let message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
+        topic: QuewdExampleTopic::TOPIC_STR,
         key: Some("example-key"),
         payload: Some(serde_json::to_vec(&event).unwrap()),
     });
@@ -286,7 +286,7 @@ fn rejects_an_unsupported_schema_version() {
             topic,
             expected: 1,
             actual: 2,
-        }) if topic == MacroExampleTopic::TOPIC_STR
+        }) if topic == QuewdExampleTopic::TOPIC_STR
     ));
 }
 
@@ -353,7 +353,7 @@ async fn event_built_for_a_routine_run_carries_its_routine() {
             },
         })
     );
-    let decoded = ExampleMacroEvent::decode("msg-123", &serde_json::to_vec(&event).unwrap())
+    let decoded = ExampleQuewdEvent::decode("msg-123", &serde_json::to_vec(&event).unwrap())
         .expect("routine event decodes");
     assert_eq!(decoded.event().routine_id, Some(routine_id));
 }
@@ -368,7 +368,7 @@ fn event_without_routine_id_decodes() {
     });
 
     let decoded =
-        ExampleMacroEvent::decode("msg-123", &serde_json::to_vec(&payload).unwrap()).unwrap();
+        ExampleQuewdEvent::decode("msg-123", &serde_json::to_vec(&payload).unwrap()).unwrap();
 
     assert_eq!(decoded.event(), &example_event());
     assert_eq!(decoded.event().routine_id, None);

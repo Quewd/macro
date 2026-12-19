@@ -5,14 +5,14 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 use super::*;
 
-async fn server() -> (MockServer, MacroApi, UnifiedSearch) {
+async fn server() -> (MockServer, QuewdApi, UnifiedSearch) {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/dss/search"))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({"results": []})))
         .mount(&server)
         .await;
-    let api = MacroApi::new(&server.uri(), "mak_key").expect("a valid key");
+    let api = QuewdApi::new(&server.uri(), "mak_key").expect("a valid key");
     let search = UnifiedSearch::new(api.clone());
     (server, api, search)
 }

@@ -2,17 +2,17 @@ use super::*;
 use crate::domain::ports::Result;
 use async_trait::async_trait;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::mpsc;
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
         .unwrap()
         .into_owned()
 }
 
 /// Sends each user it is told connected Granola.
-struct Connected(mpsc::UnboundedSender<MacroUserIdStr<'static>>);
+struct Connected(mpsc::UnboundedSender<QuewdUserIdStr<'static>>);
 
 #[async_trait]
 impl SyncService for Connected {
@@ -29,7 +29,7 @@ impl SyncService for Connected {
     async fn reconcile(&self) -> Result<()> {
         Ok(())
     }
-    async fn connected(&self, user: MacroUserIdStr<'static>) -> Result<()> {
+    async fn connected(&self, user: QuewdUserIdStr<'static>) -> Result<()> {
         let _ = self.0.send(user);
         Ok(())
     }

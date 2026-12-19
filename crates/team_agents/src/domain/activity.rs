@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use futures::StreamExt as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use tokio::time::Instant;
 use uuid::Uuid;
@@ -144,7 +144,7 @@ pub struct Activity {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActivityChange {
     /// The agent.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Its new line.
     pub activity: Activity,
     /// W3C context of the span that relayed it, so whatever shows the line
@@ -209,7 +209,7 @@ pub struct Reported {
 pub struct DmActivity {
     /// The agent (its user id, the team agent's id).
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub team_agent_id: MacroUserIdStr<'static>,
+    pub team_agent_id: QuewdUserIdStr<'static>,
     /// The direct message.
     pub channel_id: Uuid,
     /// The new line.
@@ -220,7 +220,7 @@ pub struct DmActivity {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DmPush {
     /// The direct message's viewers, the agent left out.
-    pub users: Vec<MacroUserIdStr<'static>>,
+    pub users: Vec<QuewdUserIdStr<'static>>,
     /// What they get.
     pub activity: DmActivity,
 }
@@ -253,7 +253,7 @@ pub trait ActivityStore: Send + Sync + 'static {
     /// changed.
     fn write(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         line: &ActivityLine,
         kind: ActivityKind,
         listening_until: Option<DateTime<Utc>>,
@@ -262,7 +262,7 @@ pub trait ActivityStore: Send + Sync + 'static {
     /// The agent's last line, if it ever wrote one.
     fn read(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Activity>, Self::Err>> + Send;
 }
 
@@ -284,14 +284,14 @@ pub trait DirectMessageViewers: Send + Sync + 'static {
     /// [`DIRECT_MESSAGES_KEPT_FOR`].
     fn direct_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<Uuid>, Self::Err>> + Send;
 
     /// The users who have the direct message open now.
     fn viewers(
         &self,
         channel: Uuid,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 }
 
 /// Who watches the agent, and how to reach them.
@@ -301,7 +301,7 @@ pub trait ActivityAudience: DirectMessageViewers {
     fn screen_watched(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
     /// Push the changed line to every direct message's viewers, in one
@@ -314,9 +314,9 @@ pub struct ActivityReports<Store, Audience> {
     store: Store,
     audience: Audience,
     /// Per agent: who watched at the last report that looked, and when.
-    watching: Mutex<HashMap<MacroUserIdStr<'static>, (Instant, Watching)>>,
+    watching: Mutex<HashMap<QuewdUserIdStr<'static>, (Instant, Watching)>>,
     /// Per agent: its 1:1 direct messages, and when they were read.
-    direct_messages: Mutex<HashMap<MacroUserIdStr<'static>, (Instant, Vec<Uuid>)>>,
+    direct_messages: Mutex<HashMap<QuewdUserIdStr<'static>, (Instant, Vec<Uuid>)>>,
 }
 
 impl<Store: ActivityStore, Audience: ActivityAudience> ActivityReports<Store, Audience> {
@@ -336,7 +336,7 @@ impl<Store: ActivityStore, Audience: ActivityAudience> ActivityReports<Store, Au
     /// answers what that one found, so a chatty agent costs one write.
     pub async fn report(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         team_id: Uuid,
         report: ActivityReport,
     ) -> Result<Reported, ActivityError> {
@@ -431,7 +431,7 @@ impl<Store: ActivityStore, Audience: ActivityAudience> ActivityReports<Store, Au
     /// memberships, the reports come every few seconds.
     async fn direct_messages(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<Uuid>, ActivityError> {
         if let Some(channels) = recent(&self.direct_messages, agent, DIRECT_MESSAGES_KEPT_FOR) {
             return Ok(channels);
@@ -458,8 +458,8 @@ impl<Store: ActivityStore, Audience: ActivityAudience> ActivityReports<Store, Au
 pub(crate) async fn viewed_direct_messages<Audience: DirectMessageViewers>(
     audience: &Audience,
     channels: &[Uuid],
-    agent: &MacroUserIdStr<'_>,
-) -> Vec<(Uuid, Option<Vec<MacroUserIdStr<'static>>>)> {
+    agent: &QuewdUserIdStr<'_>,
+) -> Vec<(Uuid, Option<Vec<QuewdUserIdStr<'static>>>)> {
     let lookups: Vec<_> = channels
         .iter()
         .map(|channel| viewers_besides(audience, *channel, agent))
@@ -473,8 +473,8 @@ pub(crate) async fn viewed_direct_messages<Audience: DirectMessageViewers>(
 async fn viewers_besides<Audience: DirectMessageViewers>(
     audience: &Audience,
     channel: Uuid,
-    agent: &MacroUserIdStr<'_>,
-) -> (Uuid, Option<Vec<MacroUserIdStr<'static>>>) {
+    agent: &QuewdUserIdStr<'_>,
+) -> (Uuid, Option<Vec<QuewdUserIdStr<'static>>>) {
     let viewers = match audience.viewers(channel).await {
         Ok(viewers) => Some(
             viewers
@@ -492,8 +492,8 @@ async fn viewers_besides<Audience: DirectMessageViewers>(
 
 /// The agent's entry in `kept` if it is younger than `fresh_for`.
 fn recent<Value: Clone>(
-    kept: &Mutex<HashMap<MacroUserIdStr<'static>, (Instant, Value)>>,
-    agent: &MacroUserIdStr<'static>,
+    kept: &Mutex<HashMap<QuewdUserIdStr<'static>, (Instant, Value)>>,
+    agent: &QuewdUserIdStr<'static>,
     fresh_for: Duration,
 ) -> Option<Value> {
     let kept = kept.lock().ok()?;
@@ -504,8 +504,8 @@ fn recent<Value: Clone>(
 /// Keep `value` for the agent, dropping every entry older than `fresh_for`
 /// so agents that stopped reporting don't pile up.
 fn remember<Value>(
-    kept: &Mutex<HashMap<MacroUserIdStr<'static>, (Instant, Value)>>,
-    agent: &MacroUserIdStr<'static>,
+    kept: &Mutex<HashMap<QuewdUserIdStr<'static>, (Instant, Value)>>,
+    agent: &QuewdUserIdStr<'static>,
     value: Value,
     fresh_for: Duration,
 ) {
@@ -531,7 +531,7 @@ impl<Store: ActivityStore, Changes: ActivityChanges> ActivityFeed<Store, Changes
     /// The agent's last line.
     pub async fn current(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Activity>, ActivityError> {
         self.store.read(agent).await.map_err(internal)
     }

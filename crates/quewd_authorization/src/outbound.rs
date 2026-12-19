@@ -18,10 +18,10 @@ pub mod pg_user_api_key_authorization;
 
 /// JWT validator backed by the shared `macro_auth` implementation.
 #[cfg(feature = "outbound")]
-pub use macro_auth::MacroAuthJwtValidator;
+pub use macro_auth::QuewdAuthJwtValidator;
 /// JWT validator for services that only support internal authorization.
 #[cfg(feature = "outbound")]
-pub use noop::NoopMacroAuthJwtValidator;
+pub use noop::NoopQuewdAuthJwtValidator;
 /// PostgreSQL bot authorization repository and concrete authorizer.
 #[cfg(feature = "postgres")]
 pub use pg_bot_authorization::{PgBotAuthorizationRepo, PgBotAuthorizer};

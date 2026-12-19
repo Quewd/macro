@@ -1,5 +1,5 @@
 import { appendFileSync, mkdirSync, readFileSync, watch, writeFileSync } from 'node:fs';
-import { hostedMaintenance, maintenance } from './node_modules/@macro-inc/muppet/core/maintenance.ts';
+import { hostedMaintenance, maintenance } from './node_modules/@quewd/muppet/core/maintenance.ts';
 import { reportRuntimeReady } from '/fixture/runtime-maintenance.ts';
 const root = '/home/macro/.fixture';
 const selection = process.env.MACRO_AGENT_RUNTIME_ID ?? 'image';

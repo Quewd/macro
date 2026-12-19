@@ -2221,7 +2221,7 @@ impl CallSummarizer for KeepingSummarizer {
     async fn generate_custom_speakers(
         &self,
         _: Vec<crate::domain::models::EnrichedCallTranscript>,
-        _: Vec<MacroUserIdStr<'static>>,
+        _: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<crate::domain::models::CallTranscriptCustomSpeakerResult>, Self::Err> {
         Ok(Vec::new())
     }

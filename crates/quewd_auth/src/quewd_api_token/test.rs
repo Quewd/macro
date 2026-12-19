@@ -1,6 +1,6 @@
 use super::*;
 
-fn claims(extra: serde_json::Value) -> MacroApiToken {
+fn claims(extra: serde_json::Value) -> QuewdApiToken {
     let mut claims = serde_json::json!({
         "exp": 1,
         "iss": "macro",

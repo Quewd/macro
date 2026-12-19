@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { CanvasDocument } from '@block-canvas/component/CanvasDocument';
 import { useDecksOffered } from '@block-canvas/component/use-decks-offered';
@@ -89,7 +89,7 @@ export function CanvasDetailDocument(props: {
     >
       <SidePanel.HeaderActions>
         <HeaderActionGroup label="Actions">
-          <AskMacroButton
+          <AskQuewdButton
             grouped
             entity={{
               type: 'document',

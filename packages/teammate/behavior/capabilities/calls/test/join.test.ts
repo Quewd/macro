@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { Room } from '@livekit/rtc-node';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { state as makeState } from '../../../context/state.ts';
 import { created, type Digest } from '../../jobs/digest.ts';
 import { ringMs } from '../arbiter.ts';

@@ -8,8 +8,8 @@ use std::sync::{Arc, Mutex};
 type Sent = Arc<Mutex<Vec<(String, Vec<String>)>>>;
 type Cursors = Arc<Mutex<Vec<Option<String>>>>;
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid user id")
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid user id")
 }
 
 fn entry(value: &str) -> ContactIdEntry {
@@ -28,15 +28,15 @@ struct PagedRepo {
 impl ContactsPageRepository for PagedRepo {
     async fn lookup_contact_ids(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         unreachable!("fan-out only pages")
     }
 
     async fn contact_id_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -52,7 +52,7 @@ impl ContactsPageRepository for PagedRepo {
 impl ContactListReader for PagedRepo {
     async fn list_directory_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -61,15 +61,15 @@ impl ContactListReader for PagedRepo {
 
     async fn lookup_listed_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         unreachable!("fan-out only pages")
     }
 
     async fn contact_lists(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _lookup: &ContactLookup,
     ) -> Result<Vec<ListedContact>, Report> {
         unreachable!("fan-out reads no lists")
@@ -77,7 +77,7 @@ impl ContactListReader for PagedRepo {
 
     async fn audience_page(
         &self,
-        _subject: MacroUserIdStr<'_>,
+        _subject: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -91,7 +91,7 @@ impl ContactListReader for PagedRepo {
 
     async fn search_listed_people(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _needle: &str,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -100,7 +100,7 @@ impl ContactListReader for PagedRepo {
 
     async fn name_listed_people(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _query: &crate::domain::models::people::NamedPeopleQuery,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -109,14 +109,14 @@ impl ContactListReader for PagedRepo {
 
     async fn inbox_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _viewer: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         unreachable!("fan-out reads the audience")
     }
 
     async fn list_members(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _list: crate::domain::models::list::ContactList,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
@@ -134,8 +134,8 @@ struct RecordingNotifier {
 impl UserPictureNotifier for RecordingNotifier {
     async fn notify_picture_changed(
         &self,
-        user_id: &MacroUserIdStr<'_>,
-        recipients: &[MacroUserIdStr<'static>],
+        user_id: &QuewdUserIdStr<'_>,
+        recipients: &[QuewdUserIdStr<'static>],
     ) -> Result<(), Report> {
         if self.fail {
             return Err(report!("gateway down"));

@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { markChannelsAsRead } from '@notifications/notification-helpers';
 import { openSnoozeNotifications } from '@notifications/SnoozeNotificationsDialog';
 import { queryAccountSession } from '@queries/auth/account-scope';

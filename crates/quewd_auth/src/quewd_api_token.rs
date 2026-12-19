@@ -8,7 +8,7 @@ mod test;
 
 /// A Quewd-signed API token with optional agent attribution for SDK messages.
 #[derive(serde::Serialize, serde::Deserialize, Eq, PartialEq, Debug, Clone)]
-pub struct MacroApiToken {
+pub struct QuewdApiToken {
     /// The expiration time of the token
     pub exp: usize,
     /// The issuer of the token
@@ -57,7 +57,7 @@ pub struct MacroApiToken {
     pub agent_scope: Option<String>,
 }
 
-impl MacroApiToken {
+impl QuewdApiToken {
     /// The routine run the token acts for, when it signs one whole.
     pub fn routine_run(&self) -> Option<RoutineRun> {
         Some(RoutineRun {
@@ -83,7 +83,7 @@ pub struct RoutineRun {
     pub step: Option<u16>,
 }
 
-pub struct EncodeMacroApiTokenArgs {
+pub struct EncodeQuewdApiTokenArgs {
     /// The fusionauth id
     pub fusionauth_id: String,
     /// The quewd user id
@@ -116,7 +116,7 @@ pub struct EncodeMacroApiTokenArgs {
 }
 
 #[tracing::instrument(skip(args))]
-pub fn encode_macro_api_token(args: EncodeMacroApiTokenArgs) -> anyhow::Result<String> {
+pub fn encode_quewd_api_token(args: EncodeQuewdApiTokenArgs) -> anyhow::Result<String> {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
@@ -125,7 +125,7 @@ pub fn encode_macro_api_token(args: EncodeMacroApiTokenArgs) -> anyhow::Result<S
     let run = args
         .routine_run
         .filter(|run| args.routine_id == Some(run.routine_id));
-    let claims = MacroApiToken {
+    let claims = QuewdApiToken {
         exp: now + args.expiry_seconds,
         agent_id: args.agent_id,
         agent_via: args.agent_via,

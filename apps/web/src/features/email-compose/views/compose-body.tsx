@@ -1,11 +1,11 @@
 import { EmailAttachmentPill } from '@app/features/email-message/components/attachment-pill';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { FileDropOverlay } from '@core/component/FileDropOverlay';
 import { MarkdownTextarea } from '@core/component/LexicalMarkdown/component/core/MarkdownTextarea';
 import { keyboardShortcutsPlugin } from '@core/component/LexicalMarkdown/plugins/keyboard-shortcuts';
 import { isInlineMediaFileName } from '@core/component/LexicalMarkdown/utils/fileUploadUtils';
 import { fileFolderDrop } from '@core/directive/fileFolderDrop';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { cn, Scroll } from '@ui';
 import type { LexicalEditor } from 'lexical';
 import {
@@ -20,7 +20,7 @@ import {
   Switch,
 } from 'solid-js';
 import { createAttachmentViewer } from '../components/attachment-viewer';
-import { MacroSignatureButton } from '../components/quewd-signature-button';
+import { QuewdSignatureButton } from '../components/quewd-signature-button';
 import { useCompose } from '../context/compose-context';
 import type { DraftFormAttachment } from '../primitives/email-form-state';
 import { EMAIL_FORMAT_SHORTCUTS } from '../primitives/format-shortcuts';
@@ -36,7 +36,7 @@ export function ComposeBody(props: {
 }) {
   const ctx = useCompose();
   const attachmentViewer = createAttachmentViewer();
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
 
   const [editor, setEditor] = createSignal<LexicalEditor>();
   const [isDragging, setIsDragging] = createSignal<boolean>();
@@ -159,7 +159,7 @@ export function ComposeBody(props: {
               placeholder="Use `@` to reference files"
               watermark={
                 !ctx.hasPaidAccess() ? (
-                  <MacroSignatureButton
+                  <QuewdSignatureButton
                     visible={!ctx.viewerLoading?.()}
                     onUpgrade={ctx.onUpgrade}
                   />

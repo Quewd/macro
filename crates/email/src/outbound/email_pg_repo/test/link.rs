@@ -2,15 +2,15 @@ use super::*;
 use crate::domain::{models::EmailBackfillStatus, ports::EmailUserRepo};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
-async fn test_link_by_fusionauth_and_macro_id_found(pool: Pool<Postgres>) -> anyhow::Result<()> {
+async fn test_link_by_fusionauth_and_quewd_id_found(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool);
 
-    let macro_id = MacroUserIdStr::parse_from_str("macro|user1@test.com")?;
+    let macro_id = QuewdUserIdStr::parse_from_str("macro|user1@test.example.com")?;
     let link = repo
-        .link_by_fusionauth_and_macro_id("fa-user-1", macro_id, UserProvider::Gmail)
+        .link_by_fusionauth_and_quewd_id("fa-user-1", macro_id, UserProvider::Gmail)
         .await?;
 
     assert!(link.is_some(), "Link should exist");
@@ -27,17 +27,17 @@ async fn test_link_by_fusionauth_and_macro_id_found(pool: Pool<Postgres>) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
-async fn test_link_by_fusionauth_and_macro_id_wrong_fusionauth(
+async fn test_link_by_fusionauth_and_quewd_id_wrong_fusionauth(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool);
 
-    let macro_id = MacroUserIdStr::parse_from_str("macro|user1@test.com")?;
+    let macro_id = QuewdUserIdStr::parse_from_str("macro|user1@test.example.com")?;
     let link = repo
-        .link_by_fusionauth_and_macro_id("nonexistent-fa-user", macro_id, UserProvider::Gmail)
+        .link_by_fusionauth_and_quewd_id("nonexistent-fa-user", macro_id, UserProvider::Gmail)
         .await?;
 
     assert!(
@@ -49,17 +49,17 @@ async fn test_link_by_fusionauth_and_macro_id_wrong_fusionauth(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
-async fn test_link_by_fusionauth_and_macro_id_wrong_macro_id(
+async fn test_link_by_fusionauth_and_quewd_id_wrong_quewd_id(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool);
 
-    let macro_id = MacroUserIdStr::parse_from_str("macro|other@test.com")?;
+    let macro_id = QuewdUserIdStr::parse_from_str("macro|other@test.example.com")?;
     let link = repo
-        .link_by_fusionauth_and_macro_id("fa-user-1", macro_id, UserProvider::Gmail)
+        .link_by_fusionauth_and_quewd_id("fa-user-1", macro_id, UserProvider::Gmail)
         .await?;
 
     assert!(link.is_none(), "Wrong macro_id should return None");
@@ -67,8 +67,8 @@ async fn test_link_by_fusionauth_and_macro_id_wrong_macro_id(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn test_inboxes_for_macro_id_includes_own_and_delegated(
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn test_inboxes_for_quewd_id_includes_own_and_delegated(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // macro_user_links FK-references "User" (which FK-references macro_user), so
@@ -76,8 +76,8 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO "macro_user" (id, username, email, stripe_customer_id) VALUES
-            ('c1000000-0000-0000-0000-000000000001', 'alice', 'alice@test.com', 'stripe_alice'),
-            ('c2000000-0000-0000-0000-000000000002', 'shared', 'shared@test.com', 'stripe_shared')
+            ('c1000000-0000-0000-0000-000000000001', 'alice', 'alice@test.example.com', 'stripe_alice'),
+            ('c2000000-0000-0000-0000-000000000002', 'shared', 'shared@test.example.com', 'stripe_shared')
         "#,
     )
     .execute(&pool)
@@ -86,8 +86,8 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO "User" (id, email, name, macro_user_id) VALUES
-            ('macro|alice@test.com', 'alice@test.com', 'Alice', 'c1000000-0000-0000-0000-000000000001'),
-            ('macro|shared@test.com', 'shared@test.com', 'Shared Inbox', 'c2000000-0000-0000-0000-000000000002')
+            ('macro|alice@test.example.com', 'alice@test.example.com', 'Alice', 'c1000000-0000-0000-0000-000000000001'),
+            ('macro|shared@test.example.com', 'shared@test.example.com', 'Shared Inbox', 'c2000000-0000-0000-0000-000000000002')
         "#,
     )
     .execute(&pool)
@@ -96,11 +96,11 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider, is_sync_active, created_at, updated_at) VALUES
-            ('a1000000-0000-0000-0000-000000000001'::uuid, 'macro|alice@test.com', 'fa-alice', 'alice@test.com', 'GMAIL', true, NOW() - INTERVAL '2 hours', NOW()),
-            ('a2000000-0000-0000-0000-000000000002'::uuid, 'macro|alice@test.com', 'fa-alice', 'alice.work@test.com', 'GMAIL', true, NOW() - INTERVAL '1 hour', NOW()),
-            ('5e000000-0000-0000-0000-000000000003'::uuid, 'macro|shared@test.com', 'fa-shared', 'shared@test.com', 'GMAIL', true, NOW(), NOW()),
-            ('5f000000-0000-0000-0000-000000000005'::uuid, 'macro|shared@test.com', 'fa-shared', 'shared.other@test.com', 'GMAIL', true, NOW(), NOW()),
-            ('b0000000-0000-0000-0000-000000000004'::uuid, 'macro|bob@test.com', 'fa-bob', 'bob@test.com', 'GMAIL', true, NOW(), NOW())
+            ('a1000000-0000-0000-0000-000000000001'::uuid, 'macro|alice@test.example.com', 'fa-alice', 'alice@test.example.com', 'GMAIL', true, NOW() - INTERVAL '2 hours', NOW()),
+            ('a2000000-0000-0000-0000-000000000002'::uuid, 'macro|alice@test.example.com', 'fa-alice', 'alice.work@test.example.com', 'GMAIL', true, NOW() - INTERVAL '1 hour', NOW()),
+            ('5e000000-0000-0000-0000-000000000003'::uuid, 'macro|shared@test.example.com', 'fa-shared', 'shared@test.example.com', 'GMAIL', true, NOW(), NOW()),
+            ('5f000000-0000-0000-0000-000000000005'::uuid, 'macro|shared@test.example.com', 'fa-shared', 'shared.other@test.example.com', 'GMAIL', true, NOW(), NOW()),
+            ('b0000000-0000-0000-0000-000000000004'::uuid, 'macro|bob@test.example.com', 'fa-bob', 'bob@test.example.com', 'GMAIL', true, NOW(), NOW())
         "#,
     )
     .execute(&pool)
@@ -111,15 +111,15 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO macro_user_links (primary_macro_id, child_macro_id, link_id) VALUES
-            ('macro|alice@test.com', 'macro|shared@test.com', '5e000000-0000-0000-0000-000000000003'::uuid)
+            ('macro|alice@test.example.com', 'macro|shared@test.example.com', '5e000000-0000-0000-0000-000000000003'::uuid)
         "#,
     )
     .execute(&pool)
     .await?;
 
     let repo = EmailPgRepo::new(pool);
-    let macro_id = MacroUserIdStr::parse_from_str("macro|alice@test.com")?;
-    let links = repo.inboxes_for_macro_id(macro_id.clone()).await?;
+    let macro_id = QuewdUserIdStr::parse_from_str("macro|alice@test.example.com")?;
+    let links = repo.inboxes_for_quewd_id(macro_id.clone()).await?;
 
     let emails: std::collections::HashSet<&str> =
         links.iter().map(|l| l.email_address.0.as_ref()).collect();
@@ -129,18 +129,18 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
         3,
         "alice's two own inboxes plus the one delegated inbox"
     );
-    assert!(emails.contains("alice@test.com"));
-    assert!(emails.contains("alice.work@test.com"));
+    assert!(emails.contains("alice@test.example.com"));
+    assert!(emails.contains("alice.work@test.example.com"));
     assert!(
-        emails.contains("shared@test.com"),
+        emails.contains("shared@test.example.com"),
         "delegated inbox must be included"
     );
     assert!(
-        !emails.contains("shared.other@test.com"),
+        !emails.contains("shared.other@test.example.com"),
         "child's inbox outside the link-scoped grant must be excluded"
     );
     assert!(
-        !emails.contains("bob@test.com"),
+        !emails.contains("bob@test.example.com"),
         "unrelated inbox must be excluded"
     );
 
@@ -178,7 +178,7 @@ async fn test_inboxes_for_macro_id_includes_own_and_delegated(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
 async fn user_inbox_details_maps_enriched_owned_inbox(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -224,13 +224,13 @@ async fn user_inbox_details_maps_enriched_owned_inbox(pool: Pool<Postgres>) -> a
     .await?;
 
     let details = EmailPgRepo::new(pool)
-        .user_inbox_details(MacroUserIdStr::parse_from_str("macro|user1@test.com")?)
+        .user_inbox_details(QuewdUserIdStr::parse_from_str("macro|user1@test.example.com")?)
         .await?;
 
     assert_eq!(details.len(), 1);
     let inbox = &details[0];
     assert_eq!(inbox.id, link_id);
-    assert_eq!(inbox.email_address.0.as_ref(), "user1@test.com");
+    assert_eq!(inbox.email_address.0.as_ref(), "user1@test.example.com");
     assert_eq!(inbox.provider, UserProvider::Gmail);
     assert!(inbox.is_sync_active);
     assert!(inbox.needs_reauth);
@@ -252,7 +252,7 @@ async fn user_inbox_details_maps_enriched_owned_inbox(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
 async fn user_inbox_details_reports_the_calendar_grant(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -270,7 +270,7 @@ async fn user_inbox_details_reports_the_calendar_grant(pool: Pool<Postgres>) -> 
     .await?;
 
     let details = EmailPgRepo::new(pool)
-        .user_inbox_details(MacroUserIdStr::parse_from_str("macro|user1@test.com")?)
+        .user_inbox_details(QuewdUserIdStr::parse_from_str("macro|user1@test.example.com")?)
         .await?;
 
     let inbox = &details[0];
@@ -281,27 +281,27 @@ async fn user_inbox_details_reports_the_calendar_grant(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
 async fn test_link_by_fusionauth_email_provider_found(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool);
 
     let link = repo
-        .link_by_fusionauth_email_provider("fa-user-1", "user1@test.com", UserProvider::Gmail)
+        .link_by_fusionauth_email_provider("fa-user-1", "user1@test.example.com", UserProvider::Gmail)
         .await?;
 
     assert!(link.is_some(), "Link should exist for the fixture row");
     let link = link.unwrap();
     assert_eq!(link.fusionauth_user_id, "fa-user-1");
-    assert_eq!(link.email_address.0.as_ref(), "user1@test.com");
+    assert_eq!(link.email_address.0.as_ref(), "user1@test.example.com");
     assert_eq!(link.provider, UserProvider::Gmail);
 
     Ok(())
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
 async fn test_link_by_fusionauth_email_provider_wrong_email(
@@ -319,7 +319,7 @@ async fn test_link_by_fusionauth_email_provider_wrong_email(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_message"))
 )]
 async fn test_link_by_fusionauth_email_provider_wrong_fusionauth(
@@ -330,7 +330,7 @@ async fn test_link_by_fusionauth_email_provider_wrong_fusionauth(
     let link = repo
         .link_by_fusionauth_email_provider(
             "nonexistent-fa-user",
-            "user1@test.com",
+            "user1@test.example.com",
             UserProvider::Gmail,
         )
         .await?;
@@ -343,7 +343,7 @@ async fn test_link_by_fusionauth_email_provider_wrong_fusionauth(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_owned_link_for_thread_resolves_own_and_delegated(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -351,9 +351,9 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES
-            ('d1000000-0000-0000-0000-000000000001'::uuid, 'child', 'child@test.com', 'stripe_child'),
-            ('d2000000-0000-0000-0000-000000000002'::uuid, 'primary', 'primary@test.com', 'stripe_primary'),
-            ('d3000000-0000-0000-0000-000000000003'::uuid, 'stranger', 'stranger@test.com', 'stripe_stranger')
+            ('d1000000-0000-0000-0000-000000000001'::uuid, 'child', 'child@test.example.com', 'stripe_child'),
+            ('d2000000-0000-0000-0000-000000000002'::uuid, 'primary', 'primary@test.example.com', 'stripe_primary'),
+            ('d3000000-0000-0000-0000-000000000003'::uuid, 'stranger', 'stranger@test.example.com', 'stripe_stranger')
         "#,
     )
     .execute(&pool)
@@ -362,9 +362,9 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO "User" (id, email, macro_user_id) VALUES
-            ('macro|child@test.com', 'child@test.com', 'd1000000-0000-0000-0000-000000000001'::uuid),
-            ('macro|primary@test.com', 'primary@test.com', 'd2000000-0000-0000-0000-000000000002'::uuid),
-            ('macro|stranger@test.com', 'stranger@test.com', 'd3000000-0000-0000-0000-000000000003'::uuid)
+            ('macro|child@test.example.com', 'child@test.example.com', 'd1000000-0000-0000-0000-000000000001'::uuid),
+            ('macro|primary@test.example.com', 'primary@test.example.com', 'd2000000-0000-0000-0000-000000000002'::uuid),
+            ('macro|stranger@test.example.com', 'stranger@test.example.com', 'd3000000-0000-0000-0000-000000000003'::uuid)
         "#,
     )
     .execute(&pool)
@@ -373,7 +373,7 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     sqlx::query(
         r#"
         INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider, is_sync_active, created_at, updated_at) VALUES
-            ('c0000000-0000-0000-0000-000000000001'::uuid, 'macro|child@test.com', 'fa-child', 'child@test.com', 'GMAIL', true, NOW(), NOW())
+            ('c0000000-0000-0000-0000-000000000001'::uuid, 'macro|child@test.example.com', 'fa-child', 'child@test.example.com', 'GMAIL', true, NOW(), NOW())
         "#,
     )
     .execute(&pool)
@@ -388,7 +388,7 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
 
     sqlx::query(
         r#"INSERT INTO macro_user_links (primary_macro_id, child_macro_id, link_id)
-           VALUES ('macro|primary@test.com', 'macro|child@test.com', 'c0000000-0000-0000-0000-000000000001'::uuid)"#,
+           VALUES ('macro|primary@test.example.com', 'macro|child@test.example.com', 'c0000000-0000-0000-0000-000000000001'::uuid)"#,
     )
     .execute(&pool)
     .await?;
@@ -401,7 +401,7 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     let delegated = repo
         .owned_link_for_thread(
             thread_id,
-            MacroUserIdStr::parse_from_str("macro|primary@test.com")?,
+            QuewdUserIdStr::parse_from_str("macro|primary@test.example.com")?,
         )
         .await?;
     assert_eq!(delegated.map(|l| l.id), Some(link_id));
@@ -410,7 +410,7 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     let owned = repo
         .owned_link_for_thread(
             thread_id,
-            MacroUserIdStr::parse_from_str("macro|child@test.com")?,
+            QuewdUserIdStr::parse_from_str("macro|child@test.example.com")?,
         )
         .await?;
     assert_eq!(owned.map(|l| l.id), Some(link_id));
@@ -419,7 +419,7 @@ async fn test_owned_link_for_thread_resolves_own_and_delegated(
     let none = repo
         .owned_link_for_thread(
             thread_id,
-            MacroUserIdStr::parse_from_str("macro|stranger@test.com")?,
+            QuewdUserIdStr::parse_from_str("macro|stranger@test.example.com")?,
         )
         .await?;
     assert!(none.is_none());

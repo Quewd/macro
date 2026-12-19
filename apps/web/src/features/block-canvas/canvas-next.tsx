@@ -1,8 +1,8 @@
 import { usePending } from '@app/observability/flow';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
-import { resolvePastedMacroAppUrl } from '@core/component/LexicalMarkdown/plugins/text-paste/textPastePlugin';
+import { resolvePastedQuewdAppUrl } from '@core/component/LexicalMarkdown/plugins/text-paste/textPastePlugin';
 import { toast } from '@core/component/Toast/Toast';
 import {
   fileTypeToBlockName,
@@ -317,7 +317,7 @@ function EditableCanvasNext(props: {
   const assets = createAssetState(state, canvasAssetSource);
   const insert = createCanvasInsertState(editor.getCamera);
   const { openWithSplit } = useSplitLayout();
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
   let viewport: HTMLElement | undefined;
   const center = () =>
     screenToWorld(editor.getCamera(), {
@@ -328,7 +328,7 @@ function EditableCanvasNext(props: {
     editor,
     state.setNotice,
     (text, html) => {
-      const link = resolvePastedMacroAppUrl(text, resolveAppLink);
+      const link = resolvePastedQuewdAppUrl(text, resolveAppLink);
       if (link?.id && link.block) {
         assets.document(
           { id: link.id, name: 'Document', fileType: link.block },

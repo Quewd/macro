@@ -7,9 +7,9 @@
  * no work. Settling jobs a restart cut off is the job store's, in a handler
  * of its own on the same event.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Started } from '@quewd/muppet/utilities/boot';
 import { match } from 'ts-pattern';
 import type { Base } from '../../context/index.ts';
 

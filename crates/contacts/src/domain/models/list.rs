@@ -1,7 +1,7 @@
 //! The lists a contact belongs to in a user's directory, and where inbox lists
 //! come from.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -61,7 +61,7 @@ impl From<InboxProvider> for ContactList {
 #[serde(deny_unknown_fields)]
 pub struct InboxSource {
     /// The inbox owner when the contacts were read: the directory they join.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The inbox's `email_links` id.
     pub link_id: Uuid,
     /// The inbox's provider.

@@ -1,5 +1,5 @@
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { WhatsAppAccount } from './account';
 import { WhatsAppChat } from './chat';
 
@@ -12,7 +12,7 @@ import { WhatsAppChat } from './chat';
  */
 export class WhatsAppNamespace {
   /** Bind existing-account operations to this authenticated client. */
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Current owner's account, or undefined when no account has been connected.

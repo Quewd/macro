@@ -8,7 +8,7 @@ const BINDINGS = {
   RESOURCE_URL: 'https://mcp-chatgpt.test/mcp',
   AUTHORIZATION_SERVER_URL: 'https://auth.test',
   TOOL_GROUPING: 'entity',
-  MACRO_HOSTS: JSON.stringify({
+  QUEWD_HOSTS: JSON.stringify({
     storage: 'https://storage.test',
     auth: 'https://auth-service.test',
   }),
@@ -190,7 +190,7 @@ describe('createHandler', () => {
     type Seen = { url: string; body: unknown };
 
     /** A Quewd that answers as `viewer` and records each request. */
-    function stubMacro(viewer: string, respond: (url: string) => unknown) {
+    function stubQuewd(viewer: string, respond: (url: string) => unknown) {
       const seen: Seen[] = [];
       vi.stubGlobal(
         'fetch',
@@ -231,7 +231,7 @@ describe('createHandler', () => {
     const PERMISSION = { op: 'Document.permission', document: 'doc-1' };
 
     test('results carry tokens, never user ids or emails', async () => {
-      stubMacro('macro|viewer@example.com', () => ({
+      stubQuewd('macro|viewer@example.com', () => ({
         permission: 'view',
         owner_id: 'macro|someone@example.com',
         shared_with: ['macro|other@example.com', 'someone@example.com'],
@@ -255,7 +255,7 @@ describe('createHandler', () => {
     });
 
     test('a token passed back reaches Quewd as the id it replaced', async () => {
-      const seen = stubMacro('macro|viewer@example.com', () => ({
+      const seen = stubQuewd('macro|viewer@example.com', () => ({
         owner_id: 'macro|someone@example.com',
       }));
       const handle = createHandler(parseConfig(BINDINGS));
@@ -278,14 +278,14 @@ describe('createHandler', () => {
     });
 
     test("a token doesn't open for another user", async () => {
-      stubMacro('macro|viewer@example.com', () => ({
+      stubQuewd('macro|viewer@example.com', () => ({
         owner_id: 'macro|someone@example.com',
       }));
       const handle = createHandler(parseConfig(BINDINGS));
       const { owner_id } = (await call(handle, 'documents_read', PERMISSION))
         .structuredContent.result;
 
-      stubMacro('macro|stranger@example.com', () => ({}));
+      stubQuewd('macro|stranger@example.com', () => ({}));
       const looked = await call(
         handle,
         'people_read',
@@ -306,7 +306,7 @@ describe('createHandler', () => {
     });
 
     test('a forged token is refused before Quewd is called', async () => {
-      const seen = stubMacro('macro|viewer@example.com', () => ({}));
+      const seen = stubQuewd('macro|viewer@example.com', () => ({}));
       const handle = createHandler(parseConfig(BINDINGS));
 
       const result = await call(handle, 'documents_read', {
@@ -321,7 +321,7 @@ describe('createHandler', () => {
     });
 
     test('people_read exchanges tokens for name and email', async () => {
-      stubMacro('macro|viewer@example.com', () => ({
+      stubQuewd('macro|viewer@example.com', () => ({
         owner_id: 'macro|someone@example.com',
         cc: 'outside@example.org',
       }));

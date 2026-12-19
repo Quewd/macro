@@ -8,12 +8,12 @@ fn line(value: Value) -> String {
 }
 
 #[test]
-fn session_new_answer_opens_the_session_with_its_macro_id() {
+fn session_new_answer_opens_the_session_with_its_quewd_id() {
     let mut tap = WireTap::default();
     let macro_id = "0195d2dd-5de9-71f2-9d59-5d9734f1adb7";
     let request = line(json!({
         "jsonrpc": "2.0", "id": 7, "method": "session/new",
-        "params": {"cwd": "/repo", "mcpServers": [], "_meta": {MACRO_AGENT_SESSION_META_KEY: macro_id}}
+        "params": {"cwd": "/repo", "mcpServers": [], "_meta": {QUEWD_AGENT_SESSION_META_KEY: macro_id}}
     }));
     assert!(tap.observe(&request, Stdin).is_empty());
 

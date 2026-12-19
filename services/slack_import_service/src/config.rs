@@ -7,10 +7,10 @@ use slack_integration::{domain::models::ImportError, inbound::worker::WorkerConf
 mod test;
 
 /// Settings supplied by the deployment, never by an import archive.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
-    /// MacroDB connection URL.
+    /// QuewdDB connection URL.
     pub database_url: DatabaseUrl,
     /// Immutable temporary archive object bucket.
     pub upload_staging_bucket: String,

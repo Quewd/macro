@@ -9,8 +9,8 @@ use ai_usage::{
 use axum::{body::Body, http::Request};
 use capsolver_emulator::{CapsolverEmulator, Outcome, RecognitionScript, RecognitionType};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -40,9 +40,9 @@ impl BrainAuthenticator for TwoAgents {
                 _ => return Ok(None),
             };
             Ok(Some(BrainCaller {
-                user_id: MacroUserIdStr::parse_from_str(agent).unwrap().into_owned(),
+                user_id: QuewdUserIdStr::parse_from_str(agent).unwrap().into_owned(),
                 team_id: TEAM,
-                payer: MacroUserIdStr::parse_from_str(CREATOR)
+                payer: QuewdUserIdStr::parse_from_str(CREATOR)
                     .unwrap()
                     .into_owned(),
             }))
@@ -52,13 +52,13 @@ impl BrainAuthenticator for TwoAgents {
 
 /// Agent teammates on or off for [`CREATOR`], who invited both agents.
 fn rollout(on: bool) -> BrainRollout {
-    let creator = MacroUserIdStr::parse_from_str(CREATOR)
+    let creator = QuewdUserIdStr::parse_from_str(CREATOR)
         .unwrap()
         .into_owned();
     let mut creators = agent_credentials::FakeAgentCreators::default();
     for agent in [AGENT, OTHER_AGENT] {
         creators.set(
-            MacroUserIdStr::parse_from_str(agent).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str(agent).unwrap().into_owned(),
             creator.clone(),
         );
     }
@@ -289,7 +289,7 @@ async fn answer(app: &Router, request: Request<Body>) -> (StatusCode, Value) {
     (status, serde_json::from_slice(&body).unwrap())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_recaptcha_v2_is_solved_from_its_page_without_query_and_billed_once(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -357,7 +357,7 @@ async fn a_recaptcha_v2_is_solved_from_its_page_without_query_and_billed_once(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn enterprise_and_turnstile_challenges_send_their_own_task_shapes(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -463,7 +463,7 @@ async fn enterprise_and_turnstile_challenges_send_their_own_task_shapes(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn every_unsolved_outcome_is_reported_and_none_is_billed(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -514,7 +514,7 @@ async fn every_unsolved_outcome_is_reported_and_none_is_billed(pool: PgPool) {
     assert!(usage.events().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_task_still_processing_at_the_deadline_times_out_unbilled(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -548,7 +548,7 @@ async fn a_task_still_processing_at_the_deadline_times_out_unbilled(pool: PgPool
     assert!(usage.events().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_repeated_solve_id_on_another_replica_replays_without_a_second_task(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -588,7 +588,7 @@ async fn a_repeated_solve_id_on_another_replica_replays_without_a_second_task(po
     assert!(replica_usage.events().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_hourly_and_daily_caps_refuse_further_solves(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -702,7 +702,7 @@ impl CaptchaSolver for GatedSolver {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_second_solve_while_one_runs_is_refused_and_not_remembered(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let entered = Arc::new(tokio::sync::Notify::new());
@@ -753,7 +753,7 @@ async fn a_second_solve_while_one_runs_is_refused_and_not_remembered(pool: PgPoo
     assert_eq!(usage.events().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_answers_its_budget_and_one_is_live_per_agent(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -782,7 +782,7 @@ async fn a_run_answers_its_budget_and_one_is_live_per_agent(pool: PgPool) {
     assert_eq!(unknown, StatusCode::UNAUTHORIZED);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_solve_needs_a_live_run_of_its_own(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -814,7 +814,7 @@ async fn a_solve_needs_a_live_run_of_its_own(pool: PgPool) {
     assert!(emulator.created_tasks().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_allows_two_solves(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -861,7 +861,7 @@ async fn a_run_allows_two_solves(pool: PgPool) {
     assert_eq!(emulator.created_tasks().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_blocked_key_stops_sending_tasks_for_a_while(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -892,7 +892,7 @@ async fn a_blocked_key_stops_sending_tasks_for_a_while(pool: PgPool) {
     assert_eq!(emulator.created_tasks().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn refused_callers_and_bad_challenges_never_reach_the_vendor(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1013,7 +1013,7 @@ impl<Subscriber: tracing::Subscriber> tracing_subscriber::Layer<Subscriber> for 
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn telemetry_records_the_host_and_outcome_but_never_the_token_site_key_or_path(pool: PgPool) {
     let _callsites = GATEWAY_CALLSITES.write().await;
     insert_agents(&pool).await;
@@ -1074,7 +1074,7 @@ async fn telemetry_records_the_host_and_outcome_but_never_the_token_site_key_or_
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn every_vendor_call_gets_a_span_with_its_status_but_never_a_secret(pool: PgPool) {
     let _callsites = GATEWAY_CALLSITES.write().await;
     insert_agents(&pool).await;
@@ -1142,7 +1142,7 @@ async fn every_vendor_call_gets_a_span_with_its_status_but_never_a_secret(pool: 
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_vendor_call_records_its_error_code_and_status(pool: PgPool) {
     let _callsites = GATEWAY_CALLSITES.write().await;
     insert_agents(&pool).await;
@@ -1186,7 +1186,7 @@ async fn a_refused_vendor_call_records_its_error_code_and_status(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_solves_back_to_back_each_get_a_run(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1245,7 +1245,7 @@ async fn ended_run(pool: &PgPool, run: &str) -> (bool, Option<String>, Option<St
     (row.ended, row.observed_outcome, row.observed_evidence)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn ending_a_run_keeps_what_the_agent_saw_the_page_do(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1309,7 +1309,7 @@ async fn ending_a_run_keeps_what_the_agent_saw_the_page_do(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_that_sends_no_outcome_still_ends_its_run(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1327,7 +1327,7 @@ async fn an_agent_that_sends_no_outcome_still_ends_its_run(pool: PgPool) {
     assert_eq!(ended_run(&pool, &second).await, (true, None, None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn another_agents_end_changes_nothing(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1349,7 +1349,7 @@ async fn another_agents_end_changes_nothing(pool: PgPool) {
     assert_eq!(ended_run(&pool, &run).await, (false, None, None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_outcome_the_harness_cannot_read_still_ends_the_run_as_unknown(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1401,7 +1401,7 @@ async fn an_outcome_the_harness_cannot_read_still_ends_the_run_as_unknown(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn telemetry_records_the_observed_outcome_on_end_run(pool: PgPool) {
     let _callsites = GATEWAY_CALLSITES.write().await;
     insert_agents(&pool).await;
@@ -1436,7 +1436,7 @@ async fn telemetry_records_the_observed_outcome_on_end_run(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_the_charge_off_a_solve_is_observed_but_not_charged(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1526,7 +1526,7 @@ fn scripted(outcome: Outcome, solution: Option<Value>) -> RecognitionScript {
     RecognitionScript { outcome, solution }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn each_kind_is_recognized_from_its_page_without_query_and_billed(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1615,7 +1615,7 @@ async fn each_kind_is_recognized_from_its_page_without_query_and_billed(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_single_tile_answer_and_a_polled_rotation_are_read(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1653,7 +1653,7 @@ async fn a_single_tile_answer_and_a_polled_rotation_are_read(pool: PgPool) {
     assert_eq!(emulator.polls(&rotate_task), Some(3));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unread_images_and_vendor_errors_are_reported_and_only_answers_are_billed(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1731,7 +1731,7 @@ async fn unread_images_and_vendor_errors_are_reported_and_only_answers_are_bille
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_allows_six_recognitions_beside_its_solves(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1785,7 +1785,7 @@ async fn a_run_allows_six_recognitions_beside_its_solves(pool: PgPool) {
     assert_eq!(emulator.created_tasks().len(), 7);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_repeated_recognize_id_on_another_replica_replays_its_answer(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1829,7 +1829,7 @@ async fn a_repeated_recognize_id_on_another_replica_replays_its_answer(pool: PgP
     assert_eq!(used, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_recognition_needs_a_live_run_of_its_own(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1863,7 +1863,7 @@ async fn a_recognition_needs_a_live_run_of_its_own(pool: PgPool) {
     assert!(emulator.created_tasks().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_recognize_takes_a_body_of_megabytes(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1902,7 +1902,7 @@ async fn only_recognize_takes_a_body_of_megabytes(pool: PgPool) {
     assert_eq!(emulator.created_tasks().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bad_recognitions_never_reach_the_vendor(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -1943,7 +1943,7 @@ async fn bad_recognitions_never_reach_the_vendor(pool: PgPool) {
     assert!(emulator.created_tasks().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_second_recognition_while_one_runs_is_refused_and_not_remembered(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let entered = Arc::new(tokio::sync::Notify::new());
@@ -1989,7 +1989,7 @@ async fn a_second_recognition_while_one_runs_is_refused_and_not_remembered(pool:
     assert_eq!(usage.events().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn telemetry_records_a_recognitions_kind_and_size_but_never_its_image_or_question(
     pool: PgPool,
 ) {
@@ -2069,7 +2069,7 @@ fn exits(leasing: bool) -> Arc<dyn solves::AgentExits> {
     }))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_leasing_agent_solves_enterprise_through_its_own_exit(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -2207,7 +2207,7 @@ async fn one_enterprise_solve(
     (status, outcome, emulator.created_tasks().into_iter().next())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_browsing_directly_solves_enterprise_proxyless(pool: PgPool) {
     let _callsites = agents(&pool).await;
 
@@ -2226,7 +2226,7 @@ async fn an_agent_browsing_directly_solves_enterprise_proxyless(pool: PgPool) {
     assert!(!task.proxy_password_sent);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_a_pool_every_agent_solves_proxyless(pool: PgPool) {
     let _callsites = agents(&pool).await;
 
@@ -2240,7 +2240,7 @@ async fn without_a_pool_every_agent_solves_proxyless(pool: PgPool) {
     assert!(!task.proxy_password_sent);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unreadable_browser_network_is_a_503_and_no_task(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let unreadable: Arc<dyn solves::AgentExits> =
@@ -2253,7 +2253,7 @@ async fn an_unreadable_browser_network_is_a_503_and_no_task(pool: PgPool) {
     assert!(task.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_user_agent_past_its_bound_is_refused(pool: PgPool) {
     let _callsites = agents(&pool).await;
     let emulator = CapsolverEmulator::start().await.unwrap();
@@ -2278,7 +2278,7 @@ async fn a_user_agent_past_its_bound_is_refused(pool: PgPool) {
     assert!(emulator.created_tasks().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn spans_say_how_an_enterprise_solve_went_out_but_never_the_pool(pool: PgPool) {
     let _callsites = GATEWAY_CALLSITES.write().await;
     insert_agents(&pool).await;

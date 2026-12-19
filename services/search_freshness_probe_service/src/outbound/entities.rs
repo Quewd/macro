@@ -18,7 +18,7 @@ use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::quewd_api::{ApiError, Call, MacroApi, NO_BODY};
+use super::quewd_api::{ApiError, Call, QuewdApi, NO_BODY};
 use crate::domain::model::{EntityId, EntityType, MARKER, Token};
 use crate::domain::ports::{Body, CreatedWrites, Title, TitleOrBody};
 
@@ -97,7 +97,7 @@ struct RenameDocument {
 /// shared with no one. One that cannot be made private is deleted, and kept
 /// in `unshared` if that fails too, for [`purge_unshared`] to retry.
 pub(super) async fn create_markdown(
-    api: &MacroApi,
+    api: &QuewdApi,
     title: &Token,
     markdown: Option<&str>,
     unshared: &mut Vec<EntityId>,
@@ -143,7 +143,7 @@ pub(super) async fn create_markdown(
 /// Deletes the documents in `unshared`, keeping the ones that fail again.
 /// They still carry the team's default link share, so every create and
 /// shutdown tries them first.
-pub(super) async fn purge_unshared(api: &MacroApi, unshared: &mut Vec<EntityId>) {
+pub(super) async fn purge_unshared(api: &QuewdApi, unshared: &mut Vec<EntityId>) {
     let mut kept = Vec::new();
     for id in std::mem::take(unshared) {
         if let Err(error) = purge_document(api, id).await {
@@ -155,7 +155,7 @@ pub(super) async fn purge_unshared(api: &MacroApi, unshared: &mut Vec<EntityId>)
 }
 
 /// Deletes a document for good. A trashed document stays in the index.
-pub(super) async fn purge_document(api: &MacroApi, id: EntityId) -> Result<(), ApiError> {
+pub(super) async fn purge_document(api: &QuewdApi, id: EntityId) -> Result<(), ApiError> {
     api.send_done(
         Call::new(
             Method::DELETE,
@@ -172,14 +172,14 @@ pub(super) async fn purge_document(api: &MacroApi, id: EntityId) -> Result<(), A
 /// SDK's `setContent`, which reaches search only after the sync service saves
 /// the new snapshot.
 pub struct Documents {
-    api: MacroApi,
+    api: QuewdApi,
     /// Documents it could neither make private nor delete.
     unshared: Vec<EntityId>,
 }
 
 impl Documents {
     /// Documents written through `api`.
-    pub fn new(api: MacroApi) -> Self {
+    pub fn new(api: QuewdApi) -> Self {
         Self {
             api,
             unshared: Vec::new(),
@@ -270,13 +270,13 @@ struct Created {
 /// Messages in a private channel only the probe user is in, made on the
 /// first post and deleted at shutdown.
 pub struct Messages {
-    api: MacroApi,
+    api: QuewdApi,
     channel: Option<Uuid>,
 }
 
 impl Messages {
     /// Messages written through `api`.
-    pub fn new(api: MacroApi) -> Self {
+    pub fn new(api: QuewdApi) -> Self {
         Self { api, channel: None }
     }
 
@@ -407,14 +407,14 @@ struct CreatedProject {
 
 /// Projects.
 pub struct Projects {
-    api: MacroApi,
+    api: QuewdApi,
     /// Projects it could neither make private nor delete.
     unshared: Vec<EntityId>,
 }
 
 impl Projects {
     /// Projects written through `api`.
-    pub fn new(api: MacroApi) -> Self {
+    pub fn new(api: QuewdApi) -> Self {
         Self {
             api,
             unshared: Vec::new(),

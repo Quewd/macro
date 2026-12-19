@@ -6,8 +6,8 @@ use crate::domain::models::{
 use crate::domain::pricing::AiPricing;
 use chrono::{TimeZone, Utc};
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{email}")).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{email}")).unwrap()
 }
 
 fn policy(active: bool, limit: i64, ended: bool) -> SettlementPolicy {

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { Quewd } from '../src/macro';
-import { MacroApiError, MacroForbiddenError } from '../src/utils';
+import { QuewdApiError, QuewdForbiddenError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 
@@ -92,7 +92,7 @@ describe('EntityAccess.request', () => {
   });
 });
 
-describe('MacroForbiddenError', () => {
+describe('QuewdForbiddenError', () => {
   test('a refused write throws the forbidden error', async () => {
     globalThis.fetch = (async (_input) =>
       Response.json(
@@ -109,9 +109,9 @@ describe('MacroForbiddenError', () => {
       .rename('Renamed')
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(MacroForbiddenError);
-    expect(error).toBeInstanceOf(MacroApiError);
-    expect((error as MacroForbiddenError).status).toBe(403);
+    expect(error).toBeInstanceOf(QuewdForbiddenError);
+    expect(error).toBeInstanceOf(QuewdApiError);
+    expect((error as QuewdForbiddenError).status).toBe(403);
     expect((error as Error).message).toBe('Quewd API error 403: Access denied');
   });
 
@@ -128,8 +128,8 @@ describe('MacroForbiddenError', () => {
       .rename('Renamed')
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(MacroApiError);
-    expect(error).not.toBeInstanceOf(MacroForbiddenError);
+    expect(error).toBeInstanceOf(QuewdApiError);
+    expect(error).not.toBeInstanceOf(QuewdForbiddenError);
   });
 });
 

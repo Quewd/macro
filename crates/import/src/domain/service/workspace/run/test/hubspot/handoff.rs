@@ -4,7 +4,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_adopted_mid_write_hands_everything_to_its_adopter(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-handoff", team).await;

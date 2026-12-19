@@ -42,7 +42,7 @@ fn the_harness_answer_maps_to_the_domain_outcome() {
 
 #[tokio::test]
 async fn draft_reply_is_on_locally_and_off_without_posthog_elsewhere() {
-    let user = MacroUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
     let unreachable = || {
         crate::outlook_flags::posthog_client(
             Environment::Local,

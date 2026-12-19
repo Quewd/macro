@@ -1,4 +1,4 @@
-import type { EventContext } from '@macro-inc/muppet/core/agent';
+import type { EventContext } from '@quewd/muppet/core/agent';
 import { stuckEvent, stuckLimits } from '../capabilities/heartbeat/stuck.ts';
 import {
   diagnosisEvent,

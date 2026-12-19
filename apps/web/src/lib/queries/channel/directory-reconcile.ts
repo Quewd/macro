@@ -4,7 +4,7 @@ import { normalizedCacheResultMetadata } from '@graphql-cache/exchange/normalize
 import { isCacheNavigationCancellation } from '@graphql-cache/host/navigation-error';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   ChannelDirectoryReconcileEntityDocument,
   type GraphqlChannelExpr,

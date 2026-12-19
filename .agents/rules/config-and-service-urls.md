@@ -11,7 +11,7 @@ Reference lists: [service URLs](../../docs/development/service-urls.md).
 
 ## Rust services
 
-- **CS-14** Read config only through `macro_config::MacroConfig` and the
+- **CS-14** Read config only through `macro_config::QuewdConfig` and the
   `macro_env_var` macros (`env_vars!` required, `maybe_env_vars!` optional);
   clippy bans `std::env::var`. Set up AWS and tracing with `macro_aws_config`
   and `macro_entrypoint`.
@@ -21,7 +21,7 @@ Reference lists: [service URLs](../../docs/development/service-urls.md).
 - **CS-18** Every new value goes into Doppler: the service's `dev` and `prd`
   configs (CI's `doppler_config` check) and `local/lcl_personal`, plus a
   `BootStubEnv` placeholder in `xtask_local` so `--no-doppler` boots.
-- In ECS, `MacroConfig` reads only `APP_SECRETS_JSON` (the Doppler config). A
+- In ECS, `QuewdConfig` reads only `APP_SECRETS_JSON` (the Doppler config). A
   Pulumi container `environment:` entry is invisible to it: write infra-made
   values into Doppler (see `infra/stacks/agent-harness-service`).
 

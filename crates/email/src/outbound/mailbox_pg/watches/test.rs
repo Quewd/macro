@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::EmailApiError;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sha2::{Digest, Sha256};
 
 async fn setup(db: &PgPool) -> (PgMailboxSync, Uuid, WatchLease, Uuid) {
@@ -30,7 +30,7 @@ fn notification(state: &str, subscription: &str, hint: WatchHint) -> WatchNotifi
         message: None,
     }
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_matching_verifier_can_bind_an_unknown_create_and_wake_the_mailbox(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     sqlx::query!(
@@ -89,7 +89,7 @@ async fn only_a_matching_verifier_can_bind_an_unknown_create_and_wake_the_mailbo
         "sub"
     );
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn notification_during_a_delta_page_is_not_erased_by_its_checkpoint(db: PgPool) {
     let (repo, _, _, id) = setup(&db).await;
     let stream = repo
@@ -112,7 +112,7 @@ async fn notification_during_a_delta_page_is_not_erased_by_its_checkpoint(db: Pg
         "the authenticated wakeup must survive the page commit"
     );
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lifecycle_event_during_renewal_survives_worker_release(db: PgPool) {
     let (repo, _, lease, id) = setup(&db).await;
     MailboxWatchNotifications::new(repo.clone())
@@ -125,7 +125,7 @@ async fn lifecycle_event_during_renewal_survives_worker_release(db: PgPool) {
     repo.release_watch(&lease, 43200, 0).await.unwrap();
     assert!(repo.claim_watch(Uuid::new_v4()).await.unwrap().is_some());
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_rejects_old_notification_and_worker_but_keeps_attempt_for_remote_cleanup(
     db: PgPool,
 ) {
@@ -219,7 +219,7 @@ impl MailboxWatchGateway for Gateway {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn subscription_upkeep_records_what_it_did_and_failed_renewals_back_off_until_one_works(
     db: PgPool,
 ) {
@@ -291,7 +291,7 @@ async fn subscription_upkeep_records_what_it_did_and_failed_renewals_back_off_un
     assert!(failed.contains_key("otel.status_description"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lifecycle_events_are_logged_with_the_mailbox_and_counted_on_the_span(db: PgPool) {
     let telemetry = crate::telemetry_capture::Telemetry::default();
     let _guard = telemetry.install();
@@ -330,7 +330,7 @@ async fn lifecycle_events_are_logged_with_the_mailbox_and_counted_on_the_span(db
     assert_eq!(reauthorize["lifecycle_event"], "reauthorizationRequired");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_change_notification_makes_a_folders_live_pass_due(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     sqlx::query!(
@@ -356,7 +356,7 @@ async fn a_change_notification_makes_a_folders_live_pass_due(db: PgPool) {
     assert!(pass.notification.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn subscription_writes_behind_a_share_locked_link_fail_fast(db: PgPool) {
     let (repo, link, lease, id) = setup(&db).await;
     sqlx::query!(
@@ -424,7 +424,7 @@ async fn subscription_writes_behind_a_share_locked_link_fail_fast(db: PgPool) {
         "a notification that failed must not wake the mailbox"
     );
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notification_keeps_a_due_folder_ahead_of_folders_due_after_it(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     sqlx::query!(
@@ -504,7 +504,7 @@ async fn queued(db: &PgPool, link: Uuid, message: &str) -> bool {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn changes_to_one_notified_message_merge_into_one_live_row(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     finish_import(&db, link).await;
@@ -539,7 +539,7 @@ async fn changes_to_one_notified_message_merge_into_one_live_row(db: PgPool) {
     assert!(!rows[0].is_import && rows[0].from_notification && rows[0].notified);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_still_importing_queues_no_notified_message(db: PgPool) {
     // The fixture's folder has not finished its import round.
     let (repo, link, _, id) = setup(&db).await;
@@ -560,7 +560,7 @@ async fn a_mailbox_still_importing_queues_no_notified_message(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_with_its_live_reads_ahead_queues_no_more_while_another_mailbox_does(db: PgPool) {
     let (repo, busy, _, busy_attempt) = setup(&db).await;
     finish_import(&db, busy).await;
@@ -628,7 +628,7 @@ async fn a_mailbox_with_its_live_reads_ahead_queues_no_more_while_another_mailbo
     assert!(queued(&db, quiet, "new-mail").await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_page_listing_a_notified_message_reads_it_as_its_own(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     finish_import(&db, link).await;

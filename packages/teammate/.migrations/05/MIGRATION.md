@@ -16,7 +16,7 @@ reversible: true
 
 `capabilities/README.md` takes the starter's current text, but only when
 yours is exactly the text the starter seeded since it became a thin
-repository over `@macro-inc/teammate`. What changed:
+repository over `@quewd/teammate`. What changed:
 
 - The example capability is a pure function `(needs, args) => result`,
   with `needs` a `Pick` of only the context it uses, and a typed result.

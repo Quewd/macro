@@ -6,8 +6,8 @@
  * scrubbed out and other secrets masked. Nothing here returns, logs or spans
  * a value: a span gets ids, the host and outcomes.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import type { SecretSelector, VaultRefusalCode } from '@macro-inc/sdk';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import type { SecretSelector, VaultRefusalCode } from '@quewd/sdk';
 import { match } from 'ts-pattern';
 import type { Trace } from '../../agent/trace.ts';
 import { errorClass } from '../../context/log.ts';

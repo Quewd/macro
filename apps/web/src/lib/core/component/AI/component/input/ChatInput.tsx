@@ -319,7 +319,7 @@ export function ChatInput(props: ChatInputComponentProps) {
     <UiSendButton
       appearance="composer"
       tooltip={{
-        content: t('entityActions.askMacro'),
+        content: t('entityActions.askQuewd'),
         placement: 'top',
         shortcut: 'enter',
       }}

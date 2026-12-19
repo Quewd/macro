@@ -1,12 +1,12 @@
 import Stripe from 'stripe';
-import type { Env as MacroEnv } from '../../../../packages/sdk/src/config';
+import type { Env as QuewdEnv } from '../../../../packages/sdk/src/config';
 import { createChannelBroadcaster } from './channel';
 import { formatNotification, notificationFromEvent } from './notification';
 
 type WorkerEnv = {
   MACRO_BOT_TOKEN: string;
   MACRO_ENV: string;
-  MACRO_STORAGE_URL?: string;
+  QUEWD_STORAGE_URL?: string;
   STRIPE_API_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
 };
@@ -18,7 +18,7 @@ const REQUIRED_BINDINGS: readonly (keyof WorkerEnv)[] = [
   'STRIPE_WEBHOOK_SECRET',
 ];
 
-const MACRO_ENVIRONMENTS: readonly MacroEnv[] = ['dev', 'prod', 'local'];
+const MACRO_ENVIRONMENTS: readonly QuewdEnv[] = ['dev', 'prod', 'local'];
 
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
@@ -26,7 +26,7 @@ function missingBindings(env: WorkerEnv): string[] {
   return REQUIRED_BINDINGS.filter((key) => !env[key]);
 }
 
-function parseMacroEnv(value: string): MacroEnv | undefined {
+function parseQuewdEnv(value: string): QuewdEnv | undefined {
   return MACRO_ENVIRONMENTS.find((environment) => environment === value);
 }
 
@@ -48,7 +48,7 @@ export default {
       );
     }
 
-    const macroEnv = parseMacroEnv(env.MACRO_ENV);
+    const macroEnv = parseQuewdEnv(env.MACRO_ENV);
     if (!macroEnv) {
       return Response.json(
         {
@@ -95,7 +95,7 @@ export default {
       await createChannelBroadcaster({
         botToken: env.MACRO_BOT_TOKEN,
         env: macroEnv,
-        storageUrl: env.MACRO_STORAGE_URL,
+        storageUrl: env.QUEWD_STORAGE_URL,
       })(formatNotification(notification));
     } catch (error) {
       console.error('Failed to post Stripe notification to Quewd', error);

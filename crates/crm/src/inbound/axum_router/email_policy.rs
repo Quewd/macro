@@ -21,8 +21,8 @@ use entity_access::{
     inbound::axum_extractors::user_team_receipt,
 };
 use quewd_authorization::{
-    MacroAuthorization, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState, MacroUserAuthentication, UserOnly,
+    QuewdAuthorization, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, QuewdUserAuthentication, UserOnly,
 };
 use std::{marker::PhantomData, sync::Arc};
 use uuid::Uuid;
@@ -39,13 +39,13 @@ impl<S, Eas, Auth> FromRequestParts<S> for OwnEmailPolicyAccess<Eas, Auth>
 where
     S: Send + Sync + 'static,
     Arc<Eas>: FromRef<S>,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     type Rejection = Response;
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let authentication: MacroAuthorizationExtractor<Auth, UserOnly> = parts
+        let authentication: QuewdAuthorizationExtractor<Auth, UserOnly> = parts
             .extract_with_state(state)
             .await
             .map_err(IntoResponse::into_response)?;
@@ -67,7 +67,7 @@ where
 
 /// Who a user's request acts as in the sharing history: the member in their
 /// own session, an agent, or anything else (API keys, routines) as the API.
-fn user_actor(user: &MacroUserAuthentication) -> EmailPolicyActor {
+fn user_actor(user: &QuewdUserAuthentication) -> EmailPolicyActor {
     let kind = if user.agent_id.is_some() {
         EmailPolicyActorKind::Agent
     } else if user.is_human_session() && user.routine_id.is_none() {
@@ -85,12 +85,12 @@ fn user_actor(user: &MacroUserAuthentication) -> EmailPolicyActor {
 
 /// [`user_actor`] for any principal: one that is not a directly
 /// authenticated user, such as a service acting for one, acts as the API.
-pub(super) fn principal_actor(authorization: &MacroAuthorization) -> EmailPolicyActor {
+pub(super) fn principal_actor(authorization: &QuewdAuthorization) -> EmailPolicyActor {
     match authorization {
-        MacroAuthorization::User(user) => user_actor(user),
-        MacroAuthorization::Bot(_)
-        | MacroAuthorization::Harness(_)
-        | MacroAuthorization::Internal(_) => EmailPolicyActor {
+        QuewdAuthorization::User(user) => user_actor(user),
+        QuewdAuthorization::Bot(_)
+        | QuewdAuthorization::Harness(_)
+        | QuewdAuthorization::Internal(_) => EmailPolicyActor {
             kind: EmailPolicyActorKind::Api,
             agent_id: None,
             session_id: agent_correlation::context::current_session(),
@@ -112,7 +112,7 @@ pub async fn get_handler<
     C: CrmService + EmailPolicyService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -126,7 +126,7 @@ pub async fn update_handler<
     C: CrmService + EmailPolicyService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -148,7 +148,7 @@ pub async fn validate_handler<
     C: CrmService + EmailPolicyService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -168,7 +168,7 @@ pub async fn history_handler<
     C: CrmService + EmailPolicyService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -187,7 +187,7 @@ where
     C: CrmService + EmailPolicyService + EmailPreviewService,
     St: Send + Sync + 'static,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -226,7 +226,7 @@ pub async fn start_preview_handler<
     C: CrmService + EmailPreviewService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -245,7 +245,7 @@ pub async fn preview_handler<
     C: CrmService + EmailPreviewService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -260,7 +260,7 @@ pub async fn cancel_preview_handler<
     C: CrmService + EmailPreviewService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
@@ -279,7 +279,7 @@ pub async fn revision_handler<
     C: CrmService + EmailPolicyService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: OwnEmailPolicyAccess<Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,

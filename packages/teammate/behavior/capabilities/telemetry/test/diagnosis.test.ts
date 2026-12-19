@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { Agent, WakeContext, Woke } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { channel } from '@macro-inc/muppet/core/event';
-import { parallel } from '@macro-inc/muppet/runtimes/parallel';
+import type { Agent, WakeContext, Woke } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { channel } from '@quewd/muppet/core/event';
+import { parallel } from '@quewd/muppet/runtimes/parallel';
 import {
   type SpanRecord,
   spanRing,
-} from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/telemetry';
 import { passthrough, type Trace } from '../../../agent/trace.ts';
 import { wakeSpan } from '../../../agent/wake.ts';
 import { wakes as wakeRegistry } from '../../../agent/wakes.ts';

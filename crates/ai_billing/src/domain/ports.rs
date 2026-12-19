@@ -16,7 +16,7 @@ use ai_usage::domain::financial::{
 };
 use ai_usage::domain::ports::FinancialFuture;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 /// Durable V1 funding transactions. All mutations serialize on the existing payer
@@ -26,7 +26,7 @@ pub trait FundingRepo: Send + Sync + 'static {
     /// Resolve the recorded seat policy at occurrence time, never today's role/catalog.
     fn period(
         &self,
-        seat: MacroUserIdStr<'static>,
+        seat: QuewdUserIdStr<'static>,
         at: DateTime<Utc>,
     ) -> FinancialFuture<'_, Option<FundingPeriod>>;
     /// Insert immutable verified facts. Reject overlapping or contradictory bindings.
@@ -46,7 +46,7 @@ pub trait FundingRepo: Send + Sync + 'static {
     /// Discover unresolved and ready-but-unallocated work, including old periods.
     fn pending(&self, query: PendingInvocations) -> FinancialFuture<'_, Vec<InvocationId>>;
     /// Process a bounded prefix at the allocation watermark; unresolved work retains holds.
-    fn reconcile(&self, payer: MacroUserIdStr<'static>) -> FinancialFuture<'_, ()>;
+    fn reconcile(&self, payer: QuewdUserIdStr<'static>) -> FinancialFuture<'_, ()>;
 }
 
 /// Resolves who a user is billed as.
@@ -54,7 +54,7 @@ pub trait EntitlementSource: Send + Sync + 'static {
     /// The user's plan, payer, and billed seats.
     fn entitlement(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Entitlement>> + Send;
 
     /// The user's plan tier without loading their team's full billing roster.
@@ -62,7 +62,7 @@ pub trait EntitlementSource: Send + Sync + 'static {
     /// reading every teammate's row when only the caller's tier is needed.
     fn user_plan(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<UserPlan>> + Send {
         async move {
             let entitlement = self.entitlement(user).await?;
@@ -76,7 +76,7 @@ pub trait EntitlementSource: Send + Sync + 'static {
     /// The Stripe customer id on file for a user, if any.
     fn stripe_customer_id(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<String>>> + Send;
 
     /// The payer for `team_id`, if the team exists.
@@ -85,7 +85,7 @@ pub trait EntitlementSource: Send + Sync + 'static {
     fn team_payer(
         &self,
         team_id: Uuid,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>>> + Send;
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>>> + Send;
 }
 
 /// Reads recorded, metered AI usage at provider cost.
@@ -100,7 +100,7 @@ pub trait UsageReader: Send + Sync + 'static {
     /// returns no rows. Upgrade history does not delete or reclassify recorded costs.
     fn usage_cost_cents_by_user(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         period: BillingPeriod,
     ) -> impl Future<Output = Result<Vec<SeatUsage>>> + Send;
 }
@@ -115,7 +115,7 @@ pub trait DailyUsageCostReader: Send + Sync + 'static {
     /// [`UsageReader`] charges.
     fn daily_usage_cost_cents(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         period: BillingPeriod,
     ) -> impl Future<Output = Result<Vec<DailyUsageCost>>> + Send;
 }
@@ -173,7 +173,7 @@ pub enum InvoiceVoid {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolvedReload {
     /// Who the credits belong to.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// Amount collected (or not), customer cents.
     pub amount_cents: i64,
     /// Whether Auto-Reload or a one-time purchase charged it.
@@ -212,7 +212,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// A mixed-policy payer must retain only its legacy seats on this path.
     fn legacy_seats(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: BillingPeriod,
         seats: Vec<SeatAllowance>,
     ) -> impl Future<Output = Result<Vec<SeatAllowance>>> + Send;
@@ -221,14 +221,14 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// metering. Replays preserve the original facts and subsequent usage.
     fn record_plan_change(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         record: super::plan_change::RecordedPlanChange,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// The payer's settings (defaults when no row exists).
     fn settings(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<BillingSettings>> + Send;
 
     /// Card charges counted against the UTC calendar-month credit limit:
@@ -236,14 +236,14 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// failed invoices that may still collect. Checkout purchases are excluded.
     fn credit_reload_committed_cents(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         month: BillingPeriod,
     ) -> impl Future<Output = Result<i64>> + Send;
 
     /// Set overage on/off and the cap. Clears any suspension.
     fn update_overage(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         limit_cents: i64,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -253,7 +253,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// replace it. This does not rewrite allowance or financial period history.
     fn set_period(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -261,31 +261,31 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// Pause overage after a failed collection.
     fn suspend_overage(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Lift a suspension (a later charge collected).
     fn clear_overage_suspension(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Extra free allowance the user has earned, in cost cents, before the cap.
     fn free_allowance_bonus_cents(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<i64>> + Send;
 
     /// Current prepaid balance, customer cents.
     fn credit_balance_cents(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<i64>> + Send;
 
     /// What has been booked against a period.
     fn period_ledger(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> impl Future<Output = Result<PeriodLedger>> + Send;
 
@@ -293,7 +293,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// the open period, if any.
     fn period_allowance(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> impl Future<Output = Result<Option<PeriodAllowance>>> + Send;
 
@@ -306,7 +306,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// period start.
     fn frozen_period_starts(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
         before: DateTime<Utc>,
     ) -> impl Future<Output = Result<Vec<DateTime<Utc>>>> + Send;
@@ -318,7 +318,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// writing the arrays. An unchanged roster does not touch `updated_at`.
     fn store_open_allowance(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
         seats: &[SeatAllowance],
         observed: SeatGeneration,
@@ -331,16 +331,16 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// moves forward, including when no allowance row exists.
     fn release_open_seat(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
-        member: &MacroUserIdStr<'_>,
+        member: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Book a credit purchase. Returns `false` when `stripe_reference` was
     /// already booked (webhook retry).
     fn record_credit_purchase(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_reference: &str,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -372,7 +372,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     ///   usage has since been covered another way stays failed.
     fn apply_settlement(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         policy: SettlementPolicy,
@@ -394,14 +394,14 @@ pub trait BillingRepo: Send + Sync + 'static {
         &self,
         stripe_invoice_id: &str,
         status: OverageChargeStatus,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>>> + Send;
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>>> + Send;
 
     /// The status of the payer's most recently reserved charge, if any. The
     /// newest outcome is what decides whether overage stays suspended; older
     /// invoices' webhooks may arrive out of order.
     fn latest_charge_status(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<OverageChargeStatus>>> + Send;
 
     /// Set the stored reload opt-in and optionally its thresholds. The service
@@ -410,7 +410,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// reload suspension.
     fn update_auto_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         overage_limit_cents: i64,
         thresholds: Option<&AutoReloadThresholds>,
@@ -432,7 +432,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// reload blocks a new one until Stripe resolves it.
     fn reserve_credit_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         now: DateTime<Utc>,
@@ -447,8 +447,8 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// new one; one still pending with Stripe blocks the purchase.
     fn reserve_credit_purchase(
         &self,
-        payer: &MacroUserIdStr<'_>,
-        purchased_by: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
+        purchased_by: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         monthly_limit_cents: Option<i64>,
         now: DateTime<Utc>,
@@ -458,7 +458,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// still open (status `failed`), oldest first.
     fn declined_credit_purchases(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<PendingReload>>> + Send;
 
     /// Mark a purchase whose invoice was voided: `failed` with no invoice, so
@@ -478,7 +478,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// reported it).
     fn record_credit_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_invoice_id: &str,
         kind: CreditReloadKind,
@@ -504,7 +504,7 @@ pub trait BillingRepo: Send + Sync + 'static {
     /// stays as it was.
     fn suspend_auto_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<()>> + Send;
 }
 
@@ -514,7 +514,7 @@ pub struct CreditCheckoutRequest {
     /// The payer's Stripe customer.
     pub customer_id: String,
     /// The payer, stamped on the session so the webhook can book it.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// Pack size, customer cents.
     pub amount_cents: i64,
     /// Where Stripe returns the user after paying.
@@ -545,7 +545,7 @@ pub struct CreditReloadRequest {
     /// The payer's Stripe customer.
     pub customer_id: String,
     /// The payer, stamped on the invoice so the webhook can book the credits.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// The reserved reload; doubles as the idempotency key, so opening the
     /// same reload twice yields the same invoice.
     pub reload_id: Uuid,
@@ -647,14 +647,14 @@ pub trait SettlementCandidates: Send + Sync + 'static {
         &self,
         since: DateTime<Utc>,
         now: DateTime<Utc>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>>> + Send;
 }
 
 /// Asks whoever owns Stripe to settle a payer. Fire-and-forget: services that
 /// only read billing state (the gate in DCS) use this instead of settling.
 pub trait SettlementTrigger: Send + Sync + 'static {
     /// Request settlement for `payer`.
-    fn request_settlement(&self, payer: MacroUserIdStr<'static>);
+    fn request_settlement(&self, payer: QuewdUserIdStr<'static>);
 }
 
 /// A [`SettlementTrigger`] that does nothing, for services that settle
@@ -663,7 +663,7 @@ pub trait SettlementTrigger: Send + Sync + 'static {
 pub struct NoOpSettlementTrigger;
 
 impl SettlementTrigger for NoOpSettlementTrigger {
-    fn request_settlement(&self, _payer: MacroUserIdStr<'static>) {}
+    fn request_settlement(&self, _payer: QuewdUserIdStr<'static>) {}
 }
 
 /// Existing billing use cases offered to inbound adapters and other services.
@@ -678,7 +678,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// recorded costs, prepaid credits and existing charges remain intact.
     fn change_plan(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         change: super::plan_change::PlanChange,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -693,20 +693,20 @@ pub trait BillingService: Send + Sync + 'static {
     /// ledger write on every completion; the gate deliberately does not.
     fn check_allowance(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<AllowanceDecision>> + Send;
 
     /// What [`Self::check_allowance`] decides on, read the same way: for a
     /// host that must notice when a refused user can spend again.
     fn allowance_position(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<AllowancePosition>> + Send;
 
     /// The user's current-period position.
     fn snapshot(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<UsageSnapshot>> + Send;
 
     /// Book each seat's usage beyond its own allowance for the payer of `user`
@@ -717,13 +717,13 @@ pub trait BillingService: Send + Sync + 'static {
     /// action. Only the current period may trigger an automatic credit
     /// reload. A closed period is settled against the per-seat allowances
     /// frozen while it was open, not the live plan or seat list.
-    fn settle(&self, user: &MacroUserIdStr<'_>) -> impl Future<Output = Result<()>> + Send;
+    fn settle(&self, user: &QuewdUserIdStr<'_>) -> impl Future<Output = Result<()>> + Send;
 
     /// Retired direct usage opt-in. Enabling is rejected; disabling remains
     /// supported for older clients. Payer only.
     fn update_overage(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         enabled: bool,
         limit_cents: i64,
     ) -> impl Future<Output = Result<UsageSnapshot>> + Send;
@@ -735,7 +735,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// minimum reloads immediately. Disabling keeps the stored thresholds.
     fn update_auto_reload(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         enabled: bool,
         thresholds: AutoReloadThresholds,
     ) -> impl Future<Output = Result<UsageSnapshot>> + Send;
@@ -743,7 +743,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// Start a credit-pack purchase. Payer only. Returns the Checkout URL.
     fn create_credit_checkout(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         success_url: String,
         cancel_url: String,
@@ -755,7 +755,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// the plan's default. Credits are booked and usage settled once paid.
     fn purchase_credits(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         amount_cents: i64,
     ) -> impl Future<Output = Result<CreditPurchase>> + Send;
 
@@ -763,7 +763,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// `stripe_reference`.
     fn apply_credit_purchase(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_reference: &str,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -772,7 +772,7 @@ pub trait BillingService: Send + Sync + 'static {
     /// facts feed the gated renewal use case; bare anchors remain legacy-only.
     fn sync_period(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
         verified: Option<super::period::SubscriptionPeriod>,

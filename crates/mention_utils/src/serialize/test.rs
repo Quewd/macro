@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::parse::{ParsedDocumentMention, ParsedLink, ParsedUserMention, XmlTaggedParsed};
@@ -105,7 +105,7 @@ fn channel_navigation_matches_lexical_field_names_and_defaults() {
 
 #[test]
 fn serializes_user_mention() {
-    let user_id = MacroUserIdStr::try_from_email("new.user@example.com").unwrap();
+    let user_id = QuewdUserIdStr::try_from_email("new.user@example.com").unwrap();
 
     assert_eq!(
         user_mention(&user_id).unwrap(),
@@ -116,7 +116,7 @@ fn serializes_user_mention() {
 #[test]
 fn serializes_bot_mention() {
     assert_eq!(
-        bot_mention(bot_id::MACRO_AI_BOT_ID, bot_id::MACRO_AI_NAME).unwrap(),
+        bot_mention(bot_id::MACRO_AI_BOT_ID, bot_id::QUEWD_AI_NAME).unwrap(),
         "<m-user-mention>{\"userId\":\"bot|00000000-0000-0000-0000-00000000a1a1\",\"email\":\"Quewd\"}</m-user-mention>"
     );
 }

@@ -1,12 +1,12 @@
 //! Its own test binary: the origin is read from the process environment.
 
 use invite_email::{
-    CallInvite, ChannelInviteMetadata, ColleagueJoinedMacro, InviteToMacro, InviteToTeamMetadata,
+    CallInvite, ChannelInviteMetadata, ColleagueJoinedQuewd, InviteToQuewd, InviteToTeamMetadata,
     InviteePlan, ReferralCode,
 };
 use notification::domain::models::NotificationExtEmail;
 use quewd_user_id::email::EmailStr;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 #[test]
@@ -28,7 +28,7 @@ fn an_invite_opens_the_configured_app_on_a_single_host_deployment() {
             team_name: "Acme".to_string(),
             team_id: Uuid::nil(),
             team_invite_id: Uuid::nil(),
-            invited_by: MacroUserIdStr::try_from_email("sender@example.com").unwrap(),
+            invited_by: QuewdUserIdStr::try_from_email("sender@example.com").unwrap(),
             role: None,
             sender_profile_picture_url: None,
             invitee_plan: InviteePlan::Free,
@@ -43,10 +43,10 @@ fn an_invite_opens_the_configured_app_on_a_single_host_deployment() {
         assert_names_no_other_host(&body);
     }
 
-    let sender = || MacroUserIdStr::try_from_email("sender@example.com").unwrap();
+    let sender = || QuewdUserIdStr::try_from_email("sender@example.com").unwrap();
     let recipient = || EmailStr::try_from("new@example.com".to_owned()).unwrap();
     let emails = [
-        InviteToMacro {
+        InviteToQuewd {
             recipient_email: recipient(),
             referral_code: ReferralCode("code".to_owned()),
             sender_profile_picture_url: None,
@@ -71,7 +71,7 @@ fn an_invite_opens_the_configured_app_on_a_single_host_deployment() {
             recipient_email: "new@example.com".to_owned(),
         }
         .format_email(),
-        ColleagueJoinedMacro {
+        ColleagueJoinedQuewd {
             team_name: "Acme".to_owned(),
             joined_by: sender(),
             joined_name: None,

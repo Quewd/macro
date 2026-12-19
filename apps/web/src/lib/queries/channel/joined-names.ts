@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { getGraphqlSoupClient } from '@service-storage/graphql-soup';
 import { type QueryClient, queryOptions } from '@tanstack/solid-query';
 import { ResultAsync } from 'neverthrow';

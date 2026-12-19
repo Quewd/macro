@@ -13,10 +13,10 @@ use contacts::inbound::worker::{ContactsWorker, OutboxWorker};
 use contacts::outbound::gateway::ConnectionGatewayNotifier;
 use contacts::outbound::repository::DbContactsRepository;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_service_urls::ConnectionGatewayUrl;
 use rate_limit::{RateLimitServiceImpl, RedisRateLimitAdapter};
 use sqlx::postgres::PgPoolOptions;
@@ -69,7 +69,7 @@ async fn create_sqs_worker(config: &Config) -> SQSWorker {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let config = Config::from_env().context("expected to be able to generate config")?;
 
@@ -138,8 +138,8 @@ async fn main() -> anyhow::Result<()> {
         &secretsmanager_client,
     )
     .await?;
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(jwt_args.clone()),
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(jwt_args.clone()),
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
@@ -147,7 +147,7 @@ async fn main() -> anyhow::Result<()> {
         quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     );
-    let authorization_state = MacroAuthorizationState::new(Arc::new(authorization_service));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(authorization_service));
 
     let redis_client = redis::Client::open(config.redis_uri.to_string().as_str())
         .context("failed to create redis client")?;

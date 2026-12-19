@@ -63,7 +63,7 @@ fn request(mcp_tools: Option<RemoteMcpToolSet>) -> TurnRequest {
         purpose: TurnPurpose::Conversation,
         session_id: AgentSessionId::new(),
         awaiting: Arc::new(AwaitingUser::default()),
-        owner: Owner::User(MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap()),
+        owner: Owner::User(QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap()),
         model: "unused".into(),
         reasoning_effort: Default::default(),
         speed: Default::default(),
@@ -74,7 +74,7 @@ fn request(mcp_tools: Option<RemoteMcpToolSet>) -> TurnRequest {
         cancel: CancellationToken::new(),
         user_input: None,
         reviewer: None,
-        funding: crate::testing::macro_funding(),
+        funding: crate::testing::quewd_funding(),
     }
 }
 
@@ -155,7 +155,7 @@ async fn unseen_turns_get_only_code_mode() {
     let refused = AiToolSet::<()>::dispatch_tool_call(
         &set,
         (),
-        RequestContext::new(MacroUserIdStr::try_from_email("owner@example.com").unwrap()),
+        RequestContext::new(QuewdUserIdStr::try_from_email("owner@example.com").unwrap()),
         "mcp__macro_internal__PresentReview",
         &serde_json::json!({}),
     )

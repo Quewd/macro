@@ -104,7 +104,7 @@ DELETE FROM macro_user WHERE id IN ({macro_user_ids}) OR email IN ({emails});"#,
 }
 
 fn seed_users_sql(users: &[LocalE2eUser]) -> String {
-    let macro_user_values = values_sql(users.iter().map(|user| {
+    let quewd_user_values = values_sql(users.iter().map(|user| {
         vec![
             sql_string(&user.macro_user_id),
             sql_string(&user.username),
@@ -160,7 +160,7 @@ ON CONFLICT DO NOTHING;"#
 
     format!(
         r#"INSERT INTO macro_user (id, username, email, stripe_customer_id, has_trialed) VALUES
-  {macro_user_values}
+  {quewd_user_values}
 ON CONFLICT (id) DO UPDATE SET
   username = EXCLUDED.username,
   email = EXCLUDED.email,
@@ -329,7 +329,7 @@ impl ScenarioArgs {
         }
 
         println!("--force: running migrations");
-        quewd_db_migrator::MACRO_DB_MIGRATIONS
+        quewd_db_migrator::QUEWD_DB_MIGRATIONS
             .run(&pool)
             .await
             .context("running migrations")?;

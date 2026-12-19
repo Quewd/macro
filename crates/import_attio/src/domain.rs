@@ -1,7 +1,7 @@
 //! An Attio workspace's CRM records, read once for a reviewed import.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -354,18 +354,18 @@ pub trait AttioConnections: Send + Sync + 'static {
     /// Whether the user has an Attio connection to read through. Calls
     /// nothing on Attio. A connection the read could not check against an
     /// account switch is `UnverifiableConnection`.
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, AttioError>;
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, AttioError>;
     /// Read every company, person and deal, with members and deal stages,
     /// reporting counts as pages arrive, with the check to run before staging.
     async fn read(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Read, AttioError>;
     /// [`Self::read`]'s inventory alone, for a caller that stages nothing.
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Inventory, AttioError> {
         Ok(self.read(user, progress).await?.inventory)

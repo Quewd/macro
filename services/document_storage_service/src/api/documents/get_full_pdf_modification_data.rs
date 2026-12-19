@@ -8,7 +8,7 @@ use axum::{
     http::StatusCode,
     response::IntoResponse,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::document::build_pdf_modification_data::{
     get_complete_pdf_modification_data, get_pdf_modification_data_for_document,
 };
@@ -42,7 +42,7 @@ pub struct Params {
 #[tracing::instrument(skip(ctx, user, document_context), fields(user_id=?user.authorization.user.macro_user_id, file_type=?document_context.file_type))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     document_context: Extension<DocumentBasic>,
     Path(Params { document_id }): Path<Params>,
 ) -> impl IntoResponse {

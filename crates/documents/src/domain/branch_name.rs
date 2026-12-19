@@ -142,7 +142,7 @@ fn truncate_branch_at_limit(branch: String) -> String {
 /// Build the full task branch name.
 ///
 /// Format:
-/// `{github_username_or_email_prefix}/{lowercase_team_slug_or_macro}-{team_task_id_or_short_uuid}-{document-name-slug}`.
+/// `{github_username_or_email_prefix}/{lowercase_team_slug_or_quewd}-{team_task_id_or_short_uuid}-{document-name-slug}`.
 ///
 /// The branch is capped at [`MAX_BRANCH_LENGTH`] characters. If the document
 /// slug must be truncated to fit, it is cut at the last hyphen boundary so

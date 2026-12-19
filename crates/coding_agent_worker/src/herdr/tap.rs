@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use agent_client_protocol::LineDirection;
-use agent_session::domain::model::{AgentSessionId, MACRO_AGENT_SESSION_META_KEY};
+use agent_session::domain::model::{AgentSessionId, QUEWD_AGENT_SESSION_META_KEY};
 use serde_json::Value;
 
 use super::wire::PermissionChoice;
@@ -230,7 +230,7 @@ fn session_id(params: Option<&Value>) -> Option<String> {
 fn macro_session(params: Option<&Value>) -> Option<AgentSessionId> {
     let raw = params?
         .get("_meta")?
-        .get(MACRO_AGENT_SESSION_META_KEY)?
+        .get(QUEWD_AGENT_SESSION_META_KEY)?
         .as_str()?;
     uuid::Uuid::parse_str(raw)
         .ok()

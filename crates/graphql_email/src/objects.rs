@@ -567,7 +567,7 @@ mod tests {
 
     use async_graphql::{EmptyMutation, EmptySubscription, Schema};
     use chrono::Utc;
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use uuid::Uuid;
 
     use super::*;
@@ -604,7 +604,7 @@ mod tests {
     impl SoupEmailThreadMetadataEdgeReader for ContentReader {
         async fn get_email_thread_metadata(
             &self,
-            _user_id: &MacroUserIdStr<'static>,
+            _user_id: &QuewdUserIdStr<'static>,
             thread_ids: Vec<Uuid>,
         ) -> HashMap<Uuid, EmailThreadMetadataLoad> {
             thread_ids
@@ -630,7 +630,7 @@ mod tests {
     impl SoupEmailThreadMailProjectionEdgeReader for ContentReader {
         async fn get_email_thread_mail_projections(
             &self,
-            _user_id: &MacroUserIdStr<'static>,
+            _user_id: &QuewdUserIdStr<'static>,
             thread_ids: Vec<Uuid>,
         ) -> HashMap<Uuid, EmailThreadMailProjectionLoad> {
             thread_ids
@@ -648,7 +648,7 @@ mod tests {
     impl SoupEmailContentEdgeReader for ContentReader {
         async fn get_email_content(
             &self,
-            _user_id: &MacroUserIdStr<'static>,
+            _user_id: &QuewdUserIdStr<'static>,
             keys: Vec<EmailContentKey>,
         ) -> HashMap<EmailContentKey, EmailContentLoad> {
             keys.into_iter()
@@ -695,7 +695,7 @@ mod tests {
 
     #[tokio::test]
     async fn executes_paginated_messages_with_request_scoped_loader() {
-        let user_id = MacroUserIdStr::try_from_email("reader@example.com").unwrap();
+        let user_id = QuewdUserIdStr::try_from_email("reader@example.com").unwrap();
         let schema = Schema::build(ContentQuery, EmptyMutation, EmptySubscription)
             .data(email_content_loader(
                 user_id,
@@ -717,7 +717,7 @@ mod tests {
 
     #[tokio::test]
     async fn executes_content_field_with_request_scoped_loader() {
-        let user_id = MacroUserIdStr::try_from_email("reader@example.com").unwrap();
+        let user_id = QuewdUserIdStr::try_from_email("reader@example.com").unwrap();
         let schema = Schema::build(ContentQuery, EmptyMutation, EmptySubscription)
             .data(email_content_loader(
                 user_id,

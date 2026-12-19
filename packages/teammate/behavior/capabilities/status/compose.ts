@@ -4,7 +4,7 @@
  * idle line, and when to ask a model at all. Pure: the publisher brings
  * the facts and does the IO.
  */
-import type { Status as ScheduleStatus } from '@macro-inc/muppet/utilities/schedules';
+import type { Status as ScheduleStatus } from '@quewd/muppet/utilities/schedules';
 import { fill } from '../../prompt/fill.ts';
 import { maskSecrets } from '../../redaction/index.ts';
 import { conversationsSource } from '../chat/entry.ts';

@@ -1,4 +1,4 @@
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import type { RequestPolicy } from '@urql/core';
 import { match } from 'ts-pattern';
 import { deepEqual } from '../../../core/util/compareUtils';

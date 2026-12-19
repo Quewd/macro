@@ -1,13 +1,13 @@
 use std::sync::Arc;
 
 use anyhow::Context;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sha_cleanup_worker::{config::Config, process::process, service};
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
 async fn main() -> Result<(), anyhow::Error> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let config = Config::from_env().context("all necessary env vars should be available")?;
 

@@ -5,14 +5,14 @@
 
 use std::{collections::HashMap, future::Future, time::Duration};
 
-use quewd_event_broker::{MacroEventCollection as _, MessageParts};
+use quewd_event_broker::{QuewdEventCollection as _, MessageParts};
 use opentelemetry::trace::TraceContextExt as _;
 use sqs_client::search::{SearchQueueMessage, replay::ReplayBrokerEvent};
 use tracing::{Instrument as _, field};
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
 
 use super::{
-    DeclaredMacroEvent, Delivery, EventOutcome, KafkaProcessingContext, OutcomeRecord,
+    DeclaredQuewdEvent, Delivery, EventOutcome, KafkaProcessingContext, OutcomeRecord,
     ReceivedEvent,
     attempts::{Attempted, Attempts, Exhausted, Failure},
     event_type, process_event, processing_span, record_event_identity, record_outcome,
@@ -143,8 +143,8 @@ pub(super) async fn conclude_kafka_attempts<Q: ReplayQueue>(
 /// Decode a replay's original record as the consumer decoded it.
 pub(super) fn decode(
     replay: &ReplayBrokerEvent,
-) -> Result<DeclaredMacroEvent, quewd_event_broker::EventBrokerError> {
-    DeclaredMacroEvent::decode(&ReplayRecord(replay))
+) -> Result<DeclaredQuewdEvent, quewd_event_broker::EventBrokerError> {
+    DeclaredQuewdEvent::decode(&ReplayRecord(replay))
 }
 
 /// The original record a replay carries.

@@ -1,7 +1,7 @@
 //! Bot domain models.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -584,7 +584,7 @@ pub struct BotChannel {
 #[derive(Debug, Clone)]
 pub enum BotChannelListCaller {
     /// A directly authenticated Quewd user.
-    User(MacroUserIdStr<'static>),
+    User(QuewdUserIdStr<'static>),
     /// An authenticated bot.
     Bot(BotId),
     /// An authenticated internal service, with or without an acting user.

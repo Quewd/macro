@@ -12,7 +12,7 @@ where
     Eam: EntityAccessManagementService,
     Idx: ProjectSearchIndexer,
     Unf: FiledItemsUnfiler,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
     #[tracing::instrument(skip(self), err)]
     async fn project_is_live(&self, id: Uuid) -> anyhow::Result<bool> {

@@ -2,7 +2,7 @@
 use crate::domain::ports::{BackfillRollout, Result};
 use async_trait::async_trait;
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// PostHog flag that opts a user into history backfill.
 pub const BACKFILL_FLAG: &str = "enable-granola-backfill";
@@ -13,7 +13,7 @@ pub struct FlaggedBackfill<Flags>(pub Option<Flags>);
 
 #[async_trait]
 impl<Flags: FeatureFlags> BackfillRollout for FlaggedBackfill<Flags> {
-    async fn enabled(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn enabled(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         let Some(flags) = &self.0 else {
             return Ok(false);
         };

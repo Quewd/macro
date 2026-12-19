@@ -10,7 +10,7 @@ use crate::domain::{
     InvoiceVoid, OverageChargeRequest, PaymentGateway, Result, SubscriptionScope,
 };
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -225,7 +225,7 @@ struct OneOffInvoice<'a> {
     line_description: &'a str,
 }
 
-fn credit_reload_metadata(reload_id: Uuid, payer: &MacroUserIdStr<'_>) -> HashMap<String, String> {
+fn credit_reload_metadata(reload_id: Uuid, payer: &QuewdUserIdStr<'_>) -> HashMap<String, String> {
     HashMap::from([
         (
             PURPOSE_METADATA_KEY.to_string(),

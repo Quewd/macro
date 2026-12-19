@@ -4,7 +4,7 @@ use crate::domain::{
 };
 use async_trait::async_trait;
 use connectors::{ApiConnectionsService, ConnectorId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -25,11 +25,11 @@ pub(crate) fn granola() -> Result<ConnectorId> {
 
 #[async_trait]
 impl<S: ApiConnectionsService> Accounts for ConnectedAccounts<S> {
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         Ok(self.0.connection(user, &granola()?).await?.is_some())
     }
 
-    async fn holders(&self) -> Result<Vec<MacroUserIdStr<'static>>> {
+    async fn holders(&self) -> Result<Vec<QuewdUserIdStr<'static>>> {
         Ok(self
             .0
             .holders(&granola()?)

@@ -1,10 +1,10 @@
 import { match } from 'ts-pattern';
 import { AgentMailMessage } from '../../entities/agent-mailbox/message';
-import type { MacroClient } from '../../utils/client';
-import type { MacroEvent } from '../types';
+import type { QuewdClient } from '../../utils/client';
+import type { QuewdEvent } from '../types';
 
 export type AgentMailEvent = Extract<
-  MacroEvent,
+  QuewdEvent,
   { event_type: `mail.${string}` }
 >;
 
@@ -13,7 +13,7 @@ export type AgentMailEvent = Extract<
  * only; the message's content is untrusted mail, read through the handle.
  */
 export function hydrateAgentMailEvent(
-  client: MacroClient,
+  client: QuewdClient,
   event: AgentMailEvent,
 ) {
   return match(event)

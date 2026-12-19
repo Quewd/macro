@@ -1,7 +1,7 @@
 //! An operator's redelivery of a running agent teammate's environment; see
 //! [`crate::domain::agent_redelivery`].
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument as _;
 
 use super::*;
@@ -47,7 +47,7 @@ where
 
     async fn redeliver_agent_of(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<AgentRedelivery, AgentRedeliveryError> {
         let computer_id = self
             .repo

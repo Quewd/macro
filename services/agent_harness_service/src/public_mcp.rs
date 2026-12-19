@@ -165,7 +165,7 @@ pub async fn router(
         axum::routing::get(move || async move { openai_domain_verification_token }),
     )
     .layer(
-        quewd_tower_layers::MacroRequestIdAndTracingLayer::new(std::time::Duration::from_millis(
+        quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(std::time::Duration::from_millis(
             200,
         ))
         .into_inner(),
@@ -236,8 +236,8 @@ async fn build_auth_proxy(
     let redis_client = redis::Client::open(config.redis_uri.as_ref().to_owned())
         .context("failed to initialize redis client for MCP auth proxy")?;
     let legacy_clients = Arc::new(RedisClientRegistry::new(redis_client.clone()));
-    let macro_api_tokens = quewd_api_tokens::SignedMacroApiTokens {
-        signer: agent_egress::outbound::quewd_mcp::MacroApiTokenSigner::new(
+    let macro_api_tokens = quewd_api_tokens::SignedQuewdApiTokens {
+        signer: agent_egress::outbound::quewd_mcp::QuewdApiTokenSigner::new(
             db.clone(),
             config.macro_api_token_issuer.as_ref(),
             config.macro_api_token_private_secret_key.as_ref(),

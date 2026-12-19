@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -73,7 +73,7 @@ async fn email_link(pool: &PgPool) -> Uuid {
 }
 
 /// What a deleted message said is gone: nothing may cite it or quote it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_message_is_no_part_of_its_channel(pool: PgPool) {
     let channel = channel(&pool).await;
     let message = channel_message(&pool, channel).await;
@@ -89,7 +89,7 @@ async fn a_deleted_message_is_no_part_of_its_channel(pool: PgPool) {
 }
 
 /// A suggestion names a part only together with the item it belongs to.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_part_counts_only_with_its_own_item(pool: PgPool) {
     let (channel, other_channel) = (channel(&pool).await, Uuid::now_v7());
     let message = channel_message(&pool, channel).await;
@@ -138,7 +138,7 @@ async fn a_part_counts_only_with_its_own_item(pool: PgPool) {
 }
 
 /// One the mailbox no longer holds is kept, marked, and left out of its thread.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_gone_from_the_mailbox_is_no_part_of_its_thread(pool: PgPool) {
     let link = email_link(&pool).await;
     let thread = email_thread(&pool, link).await;

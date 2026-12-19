@@ -2,7 +2,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rate_limit::domain::models::{RateLimitOk, RateLimitResult};
 use rate_limit::{RateBudgetPort, RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitPort};
 use rootcause::Report;
@@ -63,8 +63,8 @@ impl RateLimitPort for CountingBudget {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 #[tokio::test]

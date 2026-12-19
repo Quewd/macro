@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use serde_json::Value;
@@ -135,20 +135,20 @@ pub trait AppPollStore: Send + Sync + 'static {
     /// Every (owner, app) an enabled routine watches.
     fn watched(
         &self,
-    ) -> impl Future<Output = Result<Vec<(MacroUserIdStr<'static>, String)>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<(QuewdUserIdStr<'static>, String)>, Report>> + Send;
 
     /// Take `owner`'s `app` for this round; `false` when another replica
     /// has it, so two never look at once and admit one change twice.
     fn claim(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// What the last look saw, or `None` before the first.
     fn seen(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<Option<SeenItems>, Report>> + Send;
 
@@ -158,7 +158,7 @@ pub trait AppPollStore: Send + Sync + 'static {
     /// change again after a failure adds no second run.
     fn event_id(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         item_id: &str,
         kind: &str,
@@ -172,7 +172,7 @@ pub trait AppPollStore: Send + Sync + 'static {
     /// Remember a look's items.
     fn record(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         items: &[PolledItem],
     ) -> impl Future<Output = Result<(), Report>> + Send;
@@ -184,7 +184,7 @@ pub trait AppLister: Send + Sync + 'static {
     /// connection to the app, or it has no tool that lists.
     fn list(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<Option<Value>, Report>> + Send;
 }
@@ -241,7 +241,7 @@ impl<S: AppPollStore, L: AppLister, I: EventIngestion> AppPoller<S, L, I> {
         Ok(round)
     }
 
-    async fn poll(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<usize, Report> {
+    async fn poll(&self, owner: &QuewdUserIdStr<'static>, app: &str) -> Result<usize, Report> {
         if !self.store.claim(owner, app).await? {
             return Ok(0);
         }

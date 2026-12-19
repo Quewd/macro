@@ -16,7 +16,7 @@ const voiceDescription =
   'The voice you speak with on calls: a `model` from `listVoices` (let someone hear a few first with `sendVoiceSamples`). Kept in config/voice.json, which Quewd commits for you; your next call speaks with it.';
 
 /** Quewd's side of a voice change: the voices it lists, and an update that commits `config/voice.json` to the remote's main (`/remote` on the disk). */
-const macroProfile = (disk: MemoryDisk) => {
+const quewdProfile = (disk: MemoryDisk) => {
   const changes: OwnProfileChange[] = [];
   return {
     changes,
@@ -75,7 +75,7 @@ const settingsOn = (disk: MemoryDisk) => ({
     join,
     trace: passthrough,
   }),
-  profile: macroProfile(disk).profile,
+  profile: quewdProfile(disk).profile,
   trace: passthrough,
   locked: lockOf(commit),
 });
@@ -333,7 +333,7 @@ test('voice is a setting: set through Quewd as setVoice sets it, confirmed, and 
   const disk = memoryDisk({
     [remoteVoice]: '{ "model": "aura-2-thalia-en" }\n',
   });
-  const macro = macroProfile(disk);
+  const macro = quewdProfile(disk);
   const asked: string[] = [];
   const context = {
     ...settingsOn(disk),
@@ -367,7 +367,7 @@ test('voice is a setting: set through Quewd as setVoice sets it, confirmed, and 
 
 test('a voice that is not listed, or not a model, is refused before Quewd is asked', async () => {
   const disk = memoryDisk();
-  const macro = macroProfile(disk);
+  const macro = quewdProfile(disk);
   const context = { ...settingsOn(disk), profile: macro.profile };
 
   await expect(

@@ -11,7 +11,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use axum::{Json, Router};
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 
 use crate::domain::{AdminCommand, AdminError, AdminOutcome, ControlPlane, RuntimeArea};
@@ -35,7 +35,7 @@ pub struct AdminRouterState<Runtime, Auth> {
     /// Every area's handler.
     pub control_plane: Arc<ControlPlane<Runtime>>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Runtime, Auth> Clone for AdminRouterState<Runtime, Auth> {
@@ -47,14 +47,14 @@ impl<Runtime, Auth> Clone for AdminRouterState<Runtime, Auth> {
     }
 }
 
-impl<Runtime, Auth> FromRef<AdminRouterState<Runtime, Auth>> for MacroAuthorizationState<Auth> {
+impl<Runtime, Auth> FromRef<AdminRouterState<Runtime, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AdminRouterState<Runtime, Auth>) -> Self {
         state.authorization_state.clone()
     }
 }
 
 /// `POST /internal/admin`.
-pub fn router<Runtime: RuntimeArea, Auth: MacroAuthorizationService>(
+pub fn router<Runtime: RuntimeArea, Auth: QuewdAuthorizationService>(
     state: AdminRouterState<Runtime, Auth>,
 ) -> Router {
     Router::new()
@@ -79,9 +79,9 @@ pub fn router<Runtime: RuntimeArea, Auth: MacroAuthorizationService>(
         (status = 503, body = AdminError),
     )
 )]
-async fn run<Runtime: RuntimeArea, Auth: MacroAuthorizationService>(
+async fn run<Runtime: RuntimeArea, Auth: QuewdAuthorizationService>(
     State(state): State<AdminRouterState<Runtime, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     command: Result<Json<AdminCommand>, JsonRejection>,
 ) -> Result<Json<AdminOutcome>, AdminErrorResponse> {
     let Json(command) = command.map_err(|rejection| {

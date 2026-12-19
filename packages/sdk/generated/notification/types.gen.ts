@@ -1294,7 +1294,7 @@ export type ListSectionNotificationSettingsResponse = {
     sections: Array<SectionNotificationSettingsResponse>;
 };
 
-export type MacroUserIdStr = string;
+export type QuewdUserIdStr = string;
 
 /**
  * Notification sent when a user is mentioned in a document comment.
@@ -1824,7 +1824,7 @@ export type RealtimeNotifTaggedContentValue = Entity & {
         content: unknown;
         tag: NotificationTypeName;
     };
-    sender_id?: null | MacroUserIdStr;
+    sender_id?: null | QuewdUserIdStr;
     /**
      * Whether the notification has been sent.
      */

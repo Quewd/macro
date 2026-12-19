@@ -10,7 +10,7 @@ use email_formatting::EmailDigestNotification;
 use hmac::{Hmac, Mac};
 use quewd_env::Environment;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::ChannelMessageSendMetadata;
 use notification::domain::models::email_notification_digest::ports::MessageId;
@@ -101,7 +101,7 @@ async fn main() -> Result<(), Report> {
     let user_email = inquire::Text::new("Recipient email?")
         .with_default("sandbox-user@test.com")
         .prompt()?;
-    let user_id = MacroUserIdStr::try_from_email(&user_email)?;
+    let user_id = QuewdUserIdStr::try_from_email(&user_email)?;
 
     let queue = MpscQueue::new();
 
@@ -292,7 +292,7 @@ fn prompt_push_result(req: PushPromptRequest) {
 
 /// Create a notification via the ingress service. The background egress task delivers it.
 async fn run_notification_cycle<I: NotificationIngress>(
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     ingress: &I,
 ) -> Result<(), Report> {
     println!("\n--- Ingress: Creating notification ---\n");
@@ -302,7 +302,7 @@ async fn run_notification_cycle<I: NotificationIngress>(
             .with_entity_string(uuid::Uuid::now_v7().to_string()),
         secondary_notification_entity: None,
         notification: ChannelMessageSendMetadata {
-            sender: Some(MacroUserIdStr::try_from_email("fake-user@example.com").unwrap()),
+            sender: Some(QuewdUserIdStr::try_from_email("fake-user@example.com").unwrap()),
             sender_display_name: None,
             message_content: "This is a message".to_string(),
             message_id: uuid::Uuid::now_v7().to_string(),
@@ -402,9 +402,9 @@ async fn poll_email_digests(egress: &impl NotificationEgress) -> Result<(), Repo
 
 /// Build sandbox device endpoints based on the config wizard.
 fn build_device_endpoints(
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     config: &SandboxConfig,
-) -> HashMap<MacroUserIdStr<'static>, Vec<DeviceEndpoint>> {
+) -> HashMap<QuewdUserIdStr<'static>, Vec<DeviceEndpoint>> {
     let endpoints: Vec<DeviceEndpoint> = match &config.sns_mode {
         SnsMode::Mock => (1..=config.num_endpoints)
             .map(|i| {

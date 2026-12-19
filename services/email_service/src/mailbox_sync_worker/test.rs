@@ -5,7 +5,7 @@ use email_api_client::domain::models::{
     MailFolder, MailFolderCatalog, MailboxChangePage, MailboxMessage, ProviderId, RoundStart,
     StreamPosition, StreamToken,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};
 use tokio::sync::Notify;
@@ -90,7 +90,7 @@ async fn mailbox(db: &PgPool, folder: &str, synced: bool, due: &str) -> Uuid {
     link
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn new_mail_in_a_synced_folder_waits_behind_one_queued_import_message_not_a_cycle(
     db: PgPool,
 ) {

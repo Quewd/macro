@@ -5,13 +5,13 @@ use axum::{
     middleware::Next,
     response::Response,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::onboarding_status::get_onboarding_status;
 use sqlx::PgPool;
 
 pub async fn handler(
     State(db): State<PgPool>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     req: Request,
     next: Next,
 ) -> Result<Response, (StatusCode, String)> {

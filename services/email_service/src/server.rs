@@ -7,7 +7,7 @@ use anyhow::Context;
 use document_storage_service_client::DocumentStorageServiceClient;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_env::Environment;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };
@@ -50,7 +50,7 @@ async fn run_server() -> anyhow::Result<()> {
     let db = PgPoolOptions::new()
         .min_connections(min_connections)
         .max_connections(max_connections)
-        .connect(&config.macro_db_url)
+        .connect(&config.quewd_db_url)
         .await
         .context("could not connect to db")?;
 
@@ -113,7 +113,7 @@ async fn run_server() -> anyhow::Result<()> {
         JwtValidationArgs::new_with_secret_manager(config.environment, &secretsmanager_client)
             .await?;
     let event_broker_tracker = TaskTracker::new();
-    let macro_event_broker = MacroEventBrokerService::new(
+    let macro_event_broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),

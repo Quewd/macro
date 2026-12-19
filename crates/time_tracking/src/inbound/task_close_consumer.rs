@@ -13,11 +13,11 @@ use std::time::Duration;
 use chrono::{DateTime, Utc};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
-use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
+use properties::domain::events::{PropertyQuewdEvent, PropertyTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rootcause::Report;
 use system_properties::{StatusOption, SystemPropertyKey};
@@ -36,9 +36,9 @@ impl GroupName for PlannedSessionsGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: PropertyQuewdEvent);
 
-type PlannedSessionsKafkaAdapter = KafkaConsumerAdapter<PlannedSessionsGroup, DeclaredMacroEvent>;
+type PlannedSessionsKafkaAdapter = KafkaConsumerAdapter<PlannedSessionsGroup, DeclaredQuewdEvent>;
 
 const MAX_ATTEMPTS: u32 = 5;
 // Four delays (1+2+4+8 seconds) before the fifth and last attempt.
@@ -117,11 +117,11 @@ pub async fn run_task_close_consumer<S: PlannedSessionService>(
 ) -> Result<(), Report> {
     let consumer = KafkaEventConsumer::<PlannedSessionsGroup>::from_env(brokers)?;
     let consumer = KafkaConsumerAdapter::<PlannedSessionsGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()?;
-    let consumer: MacroEventConsumerService<DeclaredMacroEvent, PlannedSessionsKafkaAdapter> =
-        MacroEventConsumerService::new(consumer);
+        .subscribe::<DeclaredQuewdEvent>()?;
+    let consumer: QuewdEventConsumerService<DeclaredQuewdEvent, PlannedSessionsKafkaAdapter> =
+        QuewdEventConsumerService::new(consumer);
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = PlannedSessionsGroup::GROUP_NAME,
         "planned session release consumer listening"
     );
@@ -137,7 +137,7 @@ pub async fn run_task_close_consumer<S: PlannedSessionService>(
         let span = kafka_util::consumer_span(message.inner(), PlannedSessionsGroup::GROUP_NAME);
         let handled = async {
             let closed = match message.decode_payload() {
-                Ok(DeclaredMacroEvent::PropertyMacroEvent(event)) => {
+                Ok(DeclaredQuewdEvent::PropertyQuewdEvent(event)) => {
                     let envelope = event.event();
                     tracing::Span::current()
                         .record("macro.event.id", tracing::field::display(envelope.event_id));

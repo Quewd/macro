@@ -9,7 +9,7 @@ import { useIsAuthenticated } from '@core/context/user';
 import { catchToResult } from '@core/util/result';
 import type { ChannelEntity } from '@entity';
 import { isMentionsOnlyItem } from '@entity/utils/notification';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryAccountSession } from '@queries/auth/account-scope';
 import {
   channelIdWindow,

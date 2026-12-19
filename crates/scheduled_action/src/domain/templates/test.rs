@@ -4,7 +4,7 @@ use crate::domain::service::test::{
 };
 use entity_access::domain::models::EntityType;
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -66,7 +66,7 @@ fn templates(actions: &Arc<TestService>) -> Templates {
     )
 }
 
-fn owner_receipt(user: MacroUserIdStr<'static>, id: Uuid) -> EntityAccessReceipt<OwnerAccessLevel> {
+fn owner_receipt(user: QuewdUserIdStr<'static>, id: Uuid) -> EntityAccessReceipt<OwnerAccessLevel> {
     EntityAccessReceipt::dangerously_assert_authenticated_user(
         user,
         &id.to_string(),
@@ -74,8 +74,8 @@ fn owner_receipt(user: MacroUserIdStr<'static>, id: Uuid) -> EntityAccessReceipt
     )
 }
 
-fn other_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|activator@quewd.com".to_owned()).unwrap()
+fn other_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|activator@quewd.com".to_owned()).unwrap()
 }
 
 async fn create_routine(actions: &TestService) -> Uuid {
@@ -485,7 +485,7 @@ const PUBLISHER_INBOX: &str = "01900000-0000-7000-8000-0000000000b1";
 impl crate::domain::ports::OwnerInboxes for PublisherInbox {
     async fn among(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         inboxes: &[Uuid],
     ) -> std::result::Result<Vec<Uuid>, crate::domain::ports::OwnerInboxesError> {
         let publisher_inbox: Uuid = PUBLISHER_INBOX.parse().unwrap();

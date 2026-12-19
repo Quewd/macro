@@ -6,7 +6,7 @@ import {
 } from '@core/util/preview-pending';
 import { catchToResult, type ResultError, throwOnErr } from '@core/util/result';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { storageServiceClient } from '@service-storage/client';
 import type { GetDocumentResponseData } from '@service-storage/generated/schemas';
 import { fetchBinary } from '@service-storage/util/fetchBinary';

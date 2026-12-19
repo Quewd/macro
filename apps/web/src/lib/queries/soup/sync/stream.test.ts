@@ -22,7 +22,7 @@ type RecordedSpan = {
 };
 const spans = vi.hoisted((): RecordedSpan[] => []);
 const telemetry = vi.hoisted(() => ({ broken: false, warn: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     warn: telemetry.warn,
     error: () => {},

@@ -1,10 +1,10 @@
 use super::*;
-use crate::scheme::MacroScheme;
+use crate::scheme::QuewdScheme;
 
 /// Mirrors the app's real config: the allowlist holds only the SPA's own
 /// origins, and the macro hosts are app-link hosts.
-fn test_plugin() -> MacroNavigationPlugin {
-    MacroNavigationPlugin::new(&[
+fn test_plugin() -> QuewdNavigationPlugin {
+    QuewdNavigationPlugin::new(&[
         "tauri://localhost",
         "http://tauri.localhost",
         "http://localhost:3000",
@@ -14,7 +14,7 @@ fn test_plugin() -> MacroNavigationPlugin {
 }
 
 #[test]
-fn get_destination_app_link_for_macro_app_path() {
+fn get_destination_app_link_for_quewd_app_path() {
     let plugin = test_plugin();
     let url = Url::parse("https://quewd.com/app/component/doc123").unwrap();
     match plugin.get_destination(&url) {
@@ -50,7 +50,7 @@ fn get_destination_app_link_strips_www() {
 }
 
 #[test]
-fn get_destination_external_for_non_app_path_on_macro_host() {
+fn get_destination_external_for_non_app_path_on_quewd_host() {
     let plugin = test_plugin();
     for url in ["https://quewd.com/pricing", "https://dev.quewd.com/pricing"] {
         assert!(
@@ -96,7 +96,7 @@ fn get_destination_internal_for_spa_origins() {
 /// in the webview — the app-link check runs before the allowlist.
 #[test]
 fn get_destination_app_link_wins_over_allowlist() {
-    let plugin = MacroNavigationPlugin::new(&["https://quewd.com"])
+    let plugin = QuewdNavigationPlugin::new(&["https://quewd.com"])
         .unwrap()
         .with_app_link_hosts(&["quewd.com"]);
     let app_url = Url::parse("https://quewd.com/app/component/doc123").unwrap();
@@ -113,7 +113,7 @@ fn get_destination_app_link_wins_over_allowlist() {
 
 #[test]
 fn get_destination_no_app_link_hosts_keeps_old_behavior() {
-    let plugin = MacroNavigationPlugin::new(&["https://quewd.com"]).unwrap();
+    let plugin = QuewdNavigationPlugin::new(&["https://quewd.com"]).unwrap();
     let url = Url::parse("https://quewd.com/app/component/doc123").unwrap();
     assert!(matches!(
         plugin.get_destination(&url),
@@ -147,7 +147,7 @@ fn popup_and_main_frame_share_external_url_policy() {
 }
 
 #[test]
-fn popup_app_links_include_same_origin_and_macro_scheme() {
+fn popup_app_links_include_same_origin_and_quewd_scheme() {
     let plugin = test_plugin();
     for input in [
         "https://quewd.com/app/mail?view=all",
@@ -383,27 +383,27 @@ fn only_the_webviews_own_origins_load_in_the_webview() {
 }
 
 #[test]
-fn quewd_scheme_parses_the_same_as_macro_scheme() {
+fn quewd_scheme_parses_the_same_as_quewd_scheme() {
     for rest in [
         ":///mail?view=all",
         "://app/settings",
         ":///component/doc123#token",
     ] {
-        let quewd = MacroScheme::new(Url::parse(&format!("quewd{rest}")).unwrap()).unwrap();
-        let macro_ = MacroScheme::new(Url::parse(&format!("macro{rest}")).unwrap()).unwrap();
+        let quewd = QuewdScheme::new(Url::parse(&format!("quewd{rest}")).unwrap()).unwrap();
+        let macro_ = QuewdScheme::new(Url::parse(&format!("macro{rest}")).unwrap()).unwrap();
         assert_eq!(quewd.scheme(), "quewd");
         assert_eq!(quewd.host_str(), macro_.host_str(), "{rest}");
         assert_eq!(quewd.path(), macro_.path(), "{rest}");
         assert_eq!(quewd.query(), macro_.query(), "{rest}");
         assert_eq!(quewd.fragment(), macro_.fragment(), "{rest}");
     }
-    assert!(MacroScheme::new(Url::parse("https://quewd.com/app").unwrap()).is_err());
+    assert!(QuewdScheme::new(Url::parse("https://quewd.com/app").unwrap()).is_err());
 }
 
 #[test]
 fn from_url_reads_a_quewd_universal_link() {
     let url = Url::parse("https://quewd.com/app/component/doc123?foo=bar").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.scheme(), "quewd");
     assert_eq!(result.path(), "/component/doc123");
     assert_eq!(result.query(), Some("foo=bar"));
@@ -412,7 +412,7 @@ fn from_url_reads_a_quewd_universal_link() {
 #[test]
 fn from_url_extracts_correct_path_from_universal_link() {
     let url = Url::parse("https://quewd.com/app/component/doc123").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/component/doc123");
     assert_eq!(result.query(), None);
 }
@@ -420,7 +420,7 @@ fn from_url_extracts_correct_path_from_universal_link() {
 #[test]
 fn from_url_extracts_path_and_query_from_universal_link() {
     let url = Url::parse("https://quewd.com/app/component/doc123?foo=bar").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/component/doc123");
     assert_eq!(result.query(), Some("foo=bar"));
 }
@@ -428,7 +428,7 @@ fn from_url_extracts_path_and_query_from_universal_link() {
 #[test]
 fn from_url_keeps_the_fragment_of_a_universal_link() {
     let url = Url::parse("https://quewd.com/app/booking/id?foo=bar#token").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/booking/id");
     assert_eq!(result.query(), Some("foo=bar"));
     assert_eq!(result.fragment(), Some("token"));
@@ -437,12 +437,12 @@ fn from_url_keeps_the_fragment_of_a_universal_link() {
 #[test]
 fn from_url_reads_the_route_from_a_webview_fragment() {
     let url = Url::parse("tauri://localhost/#/app/booking/id#token").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/booking/id");
     assert_eq!(result.fragment(), Some("token"));
 
     let url = Url::parse("tauri://localhost/#/mail?view=all").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/mail");
     assert_eq!(result.query(), Some("view=all"));
     assert_eq!(result.fragment(), None);
@@ -451,14 +451,14 @@ fn from_url_reads_the_route_from_a_webview_fragment() {
 #[test]
 fn from_url_strips_bare_app_path() {
     let url = Url::parse("https://quewd.com/app").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/");
 }
 
 #[test]
 fn from_url_handles_nested_path() {
     let url = Url::parse("https://quewd.com/app/component/nested/path/here").unwrap();
-    let result = MacroScheme::from_url(&url).unwrap();
+    let result = QuewdScheme::from_url(&url).unwrap();
     assert_eq!(result.path(), "/component/nested/path/here");
 }
 

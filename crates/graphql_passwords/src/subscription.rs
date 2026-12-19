@@ -6,7 +6,7 @@ use async_graphql::{Context, ID, Subscription, Union};
 use broadcast::BroadcastSubscription;
 use futures::Stream;
 use graphql_common::GraphqlCacheDeletion;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use password_events::vault::PasswordVaultTopicEvent;
 use password_realtime::domain::{VaultHint, VaultHints};
 use passwords::domain::{
@@ -84,7 +84,7 @@ pub(crate) trait VaultReads: Send + Sync + 'static {
         actor: &Actor,
         team: TeamId,
         item: ItemId,
-        after: Option<MacroUserIdStr<'static>>,
+        after: Option<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<AgentAccessRequestPage, AgentError>> + Send;
 }
 
@@ -108,7 +108,7 @@ impl VaultReads for PasswordsGraphqlContext {
         actor: &Actor,
         team: TeamId,
         item: ItemId,
-        after: Option<MacroUserIdStr<'static>>,
+        after: Option<QuewdUserIdStr<'static>>,
     ) -> Result<AgentAccessRequestPage, AgentError> {
         self.agents
             .pending_requests(
@@ -309,7 +309,7 @@ async fn request_update<Reads: VaultReads>(
             return Ok(GraphqlPasswordVaultUpdate::AgentAccessRequest(found));
         }
         match page.next_cursor {
-            Some(cursor) => match MacroUserIdStr::parse_from_str(&cursor) {
+            Some(cursor) => match QuewdUserIdStr::parse_from_str(&cursor) {
                 Ok(cursor) => after = Some(quewd_user_id::cowlike::CowLike::into_owned(cursor)),
                 Err(_) => return Ok(gone()),
             },

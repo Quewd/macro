@@ -917,11 +917,11 @@ export default {
     personal: 'Personligt',
   },
   bookingPage: {
-    backToMacro: 'Tillbaka till Quewd',
+    backToQuewd: 'Tillbaka till Quewd',
     brandLabel: 'Quewd Schemaläggning',
     brandProduct: 'Schemaläggning',
     language: 'Språk',
-    schedulingByMacro: 'Schemaläggning från Quewd',
+    schedulingByQuewd: 'Schemaläggning från Quewd',
     pageLoading: 'Läser in bokningssidan…',
     pageUnavailable: 'Den här bokningssidan är inte tillgänglig.',
     pageUnreachable: 'Det gick inte att läsa in den här bokningssidan.',
@@ -1568,7 +1568,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Din kalender visar dig som frånvarande under den här tiden; krockande inbjudningar lämnas orörda.',
     guestEditsRestricted: 'Bara organisatören kan ändra den här händelsen.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Ge den här händelsen en varaktighet innan du lägger till ett Quewd-samtal.',
     callDetailsNotUpdated:
       'Händelsen har sparats, men samtalsuppgifterna kunde inte uppdateras',
@@ -1752,7 +1752,7 @@ export default {
     detailsOutOfOffice: 'Frånvarande',
     detailsSnapshot:
       'Din kopia av en delad händelse. Den uppdateras inte när organisatören ändrar den.',
-    joinMacroCall: 'Anslut till Quewd-samtal',
+    joinQuewdCall: 'Anslut till Quewd-samtal',
     joinGoogleMeet: 'Anslut till Google Meet',
     joinMicrosoftTeams: 'Anslut till Microsoft Teams',
     joinMeeting: 'Anslut till möte',

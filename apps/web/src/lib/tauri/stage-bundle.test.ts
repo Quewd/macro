@@ -8,7 +8,7 @@ const native = vi.hoisted(() => ({
   invoke: vi.fn(async (_command: string) => {}),
   attrs: {} as Record<string, unknown>,
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     error: vi.fn(),
     span: async (

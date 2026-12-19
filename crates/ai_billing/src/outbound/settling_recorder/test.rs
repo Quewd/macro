@@ -9,7 +9,7 @@ use ai_usage::{
     UsageContext,
 };
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use tokio::sync::Notify;
 
@@ -55,35 +55,35 @@ struct FakeBilling {
 impl BillingService for FakeBilling {
     async fn change_plan(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: crate::domain::plan_change::PlanChange,
     ) -> Result<()> {
         panic!("this use case must not change plans")
     }
 
-    async fn snapshot(&self, _user: &MacroUserIdStr<'_>) -> Result<UsageSnapshot> {
+    async fn snapshot(&self, _user: &QuewdUserIdStr<'_>) -> Result<UsageSnapshot> {
         self.snapshots.fetch_add(1, Ordering::SeqCst);
         Ok(self.snapshot.clone())
     }
 
-    async fn check_allowance(&self, _user: &MacroUserIdStr<'_>) -> Result<AllowanceDecision> {
+    async fn check_allowance(&self, _user: &QuewdUserIdStr<'_>) -> Result<AllowanceDecision> {
         unreachable!()
     }
 
     async fn allowance_position(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<crate::domain::AllowancePosition> {
         unreachable!()
     }
 
-    async fn settle(&self, _user: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn settle(&self, _user: &QuewdUserIdStr<'_>) -> Result<()> {
         unreachable!("the recorder must use the settlement trigger")
     }
 
     async fn update_overage(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _enabled: bool,
         _limit_cents: i64,
     ) -> Result<UsageSnapshot> {
@@ -92,7 +92,7 @@ impl BillingService for FakeBilling {
 
     async fn update_auto_reload(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _enabled: bool,
         _thresholds: AutoReloadThresholds,
     ) -> Result<UsageSnapshot> {
@@ -101,7 +101,7 @@ impl BillingService for FakeBilling {
 
     async fn purchase_credits(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _amount_cents: i64,
     ) -> Result<crate::domain::CreditPurchase> {
         unreachable!()
@@ -109,7 +109,7 @@ impl BillingService for FakeBilling {
 
     async fn create_credit_checkout(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _amount_cents: i64,
         _success_url: String,
         _cancel_url: String,
@@ -119,7 +119,7 @@ impl BillingService for FakeBilling {
 
     async fn apply_credit_purchase(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         _amount_cents: i64,
         _stripe_reference: &str,
     ) -> Result<()> {
@@ -128,7 +128,7 @@ impl BillingService for FakeBilling {
 
     async fn sync_period(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         _start: DateTime<Utc>,
         _end: DateTime<Utc>,
         _verified: Option<crate::domain::period::SubscriptionPeriod>,
@@ -154,14 +154,14 @@ impl BillingService for FakeBilling {
 struct FakeTrigger(Arc<AtomicUsize>);
 
 impl SettlementTrigger for FakeTrigger {
-    fn request_settlement(&self, _payer: MacroUserIdStr<'static>) {
+    fn request_settlement(&self, _payer: QuewdUserIdStr<'static>) {
         self.0.fetch_add(1, Ordering::SeqCst);
     }
 }
 
 async fn record(
     settlement: AiUsageBilling,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     tier: PlanTier,
     unlimited: bool,
     chargeable_cents: i64,
@@ -181,7 +181,7 @@ async fn record(
 
 async fn record_with_policy(
     settlement: AiUsageBilling,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     tier: PlanTier,
     unlimited: bool,
     chargeable_cents: i64,
@@ -239,8 +239,8 @@ async fn record_with_policy(
     )
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|payer@example.com".to_string()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|payer@example.com".to_string()).unwrap()
 }
 
 #[tokio::test]

@@ -3,7 +3,7 @@ import { ChatNamespace } from '../src/entities/chats/namespace';
 import { DocumentNamespace } from '../src/entities/documents/namespace';
 import { ProjectNamespace } from '../src/entities/projects/namespace';
 import { TaskNamespace } from '../src/entities/tasks/namespace';
-import type { MacroClient } from '../src/utils/client';
+import type { QuewdClient } from '../src/utils/client';
 
 /** A client whose search returns `results` and that records detail requests. */
 function searchClient(results: unknown[]) {
@@ -22,7 +22,7 @@ function searchClient(results: unknown[]) {
       getProjectHandler: detail('getProjectHandler'),
     },
     cognition: { getChat: detail('getChat') },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { client, detailRequests };
 }
 

@@ -7,7 +7,7 @@ import {
   StaleCacheAuthorityError,
 } from '@graphql-cache/authority';
 import { startupAuthorityHint } from '@graphql-cache/generation-mirror';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createSignal } from 'solid-js';
 
 export type CrmAccessState = 'pending' | 'allowed' | 'denied' | 'error';

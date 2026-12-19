@@ -15,7 +15,7 @@ use jev::domain::{
     batch_decisions::{BATCH_DEADLINE, decide_batch},
     decisions::DecisionError,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::Serialize;
 use tower_http::limit::RequestBodyLimitLayer;
 use utoipa::ToSchema;
@@ -110,7 +110,7 @@ fn invalid_body(error: &JsonRejection) -> DecisionErrorBody {
 #[tracing::instrument(skip_all, err)]
 pub async fn decide(
     State(state): State<ApiContext>,
-    user: MacroAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
     request: Result<Json<DecisionRequest>, JsonRejection>,
 ) -> Result<Json<DecisionResponse>, DecisionErrorBody> {
     let Json(request) = request.map_err(|error| invalid_body(&error))?;
@@ -144,7 +144,7 @@ pub async fn decide(
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn decide_in_batches(
     State(state): State<ApiContext>,
-    user: MacroAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
     request: Result<Json<BatchDecisionRequest>, JsonRejection>,
 ) -> Result<Json<BatchDecisionResponse>, DecisionErrorBody> {
     let Json(request) = request.map_err(|error| invalid_body(&error))?;

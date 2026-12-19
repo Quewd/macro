@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use thiserror::Error;
@@ -63,7 +63,7 @@ impl TryFrom<ApiKeyUserRow> for ResolvedApiKeyUser {
     type Error = PgUserApiKeyAuthorizationRepoError;
 
     fn try_from(row: ApiKeyUserRow) -> Result<Self, Self::Error> {
-        let macro_user_id = MacroUserIdStr::try_from(row.id)
+        let macro_user_id = QuewdUserIdStr::try_from(row.id)
             .map_err(|_| PgUserApiKeyAuthorizationRepoError::InvalidUserIdentity)?;
         let fusion_user_id = row
             .fusion_user_id
@@ -72,7 +72,7 @@ impl TryFrom<ApiKeyUserRow> for ResolvedApiKeyUser {
         let account_manager = match (row.account_manager_grant_id, row.manager_user_id) {
             (Some(grant_id), Some(manager_user_id)) => Some(AccountManagerCredential {
                 grant_id,
-                manager_user_id: MacroUserIdStr::try_from(manager_user_id)
+                manager_user_id: QuewdUserIdStr::try_from(manager_user_id)
                     .map_err(|_| PgUserApiKeyAuthorizationRepoError::InvalidUserIdentity)?,
             }),
             _ => None,

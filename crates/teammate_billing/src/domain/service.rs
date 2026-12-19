@@ -1,7 +1,7 @@
 //! The teammate wake service: stamping wakes and finishing them.
 
 use agent_wake::WakeId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::{Level, field::Empty};
 
 use super::{
@@ -47,7 +47,7 @@ impl<L: WakeLedger, C: Clock> TeammateWakes<L, C> {
     )]
     pub async fn finish(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
     ) -> Result<FinishOutcome, BillingError> {
         let outcome = self
@@ -62,7 +62,7 @@ impl<L: WakeLedger, C: Clock> TeammateWakes<L, C> {
     /// The teammate's wake with that id, if it has one.
     pub async fn wake(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
     ) -> Result<Option<Wake>, BillingError> {
         self.ledger

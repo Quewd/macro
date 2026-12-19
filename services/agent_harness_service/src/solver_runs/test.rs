@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -32,11 +32,11 @@ pub(crate) async fn insert_agent(pool: &PgPool, agent: &str) -> anyhow::Result<(
     Ok(())
 }
 
-fn agent(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn agent(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
-async fn started(runs: &PgSolverRuns, who: &MacroUserIdStr<'static>) -> SolverRunId {
+async fn started(runs: &PgSolverRuns, who: &QuewdUserIdStr<'static>) -> SolverRunId {
     match runs.start(who).await.unwrap() {
         RunStart::Started { run_id, .. } => run_id,
         refused => panic!("{refused:?}"),
@@ -60,7 +60,7 @@ const CAPS: SolveCaps = SolveCaps {
     abandoned_after: Duration::from_secs(180),
 };
 
-fn claim(solve_id: u128, run: SolverRunId, who: &MacroUserIdStr<'static>) -> SolveClaim {
+fn claim(solve_id: u128, run: SolverRunId, who: &QuewdUserIdStr<'static>) -> SolveClaim {
     SolveClaim {
         solve_id: Uuid::from_u128(solve_id),
         run,
@@ -70,7 +70,7 @@ fn claim(solve_id: u128, run: SolverRunId, who: &MacroUserIdStr<'static>) -> Sol
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_lives_six_minutes_and_one_is_live_at_a_time(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     insert_agent(&pool, OTHER_AGENT).await?;
@@ -97,7 +97,7 @@ async fn a_run_lives_six_minutes_and_one_is_live_at_a_time(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_hourly_and_daily_run_caps_count_rows(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     let who = agent(AGENT);
@@ -148,7 +148,7 @@ async fn the_hourly_and_daily_run_caps_count_rows(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn model_calls_need_a_live_run_of_the_caller(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     insert_agent(&pool, OTHER_AGENT).await?;
@@ -173,7 +173,7 @@ async fn model_calls_need_a_live_run_of_the_caller(pool: PgPool) -> anyhow::Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_per_run_call_cap_and_the_in_flight_cap_hold(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     let who = agent(AGENT);
@@ -214,7 +214,7 @@ async fn the_per_run_call_cap_and_the_in_flight_cap_hold(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_solve_is_claimed_once_and_replays_once_finished(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     insert_agent(&pool, OTHER_AGENT).await?;
@@ -260,7 +260,7 @@ async fn a_solve_is_claimed_once_and_replays_once_finished(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn solve_caps_count_rows_and_refusals_give_the_run_its_solve_back(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -306,7 +306,7 @@ async fn solve_caps_count_rows_and_refusals_give_the_run_its_solve_back(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_solve_its_process_left_unfinished_stops_counting(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     let who = agent(AGENT);
@@ -327,7 +327,7 @@ async fn a_solve_its_process_left_unfinished_stops_counting(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_ended_run_frees_the_agent_for_the_next_one(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     insert_agent(&pool, OTHER_AGENT).await?;
@@ -357,7 +357,7 @@ async fn an_ended_run_frees_the_agent_for_the_next_one(pool: PgPool) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_runs_last_solve_ends_it(pool: PgPool) -> anyhow::Result<()> {
     insert_agent(&pool, AGENT).await?;
     let who = agent(AGENT);

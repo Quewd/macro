@@ -26,8 +26,8 @@ use entity_registry_db_utils::OwnedEntityRegistrar;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
 use quewd_event_broker::{
-    KafkaConsumerAdapter, KafkaEventPublisher, MacroEventBrokerService, MacroEventCollection,
-    MacroEventConsumerService,
+    KafkaConsumerAdapter, KafkaEventPublisher, QuewdEventBrokerService, QuewdEventCollection,
+    QuewdEventConsumerService,
 };
 use quewd_service_urls::{DocumentStorageServiceUrl, LexicalServiceUrl, StaticFileServiceUrl};
 use messages::domain::api::MessageServiceApi;
@@ -69,11 +69,11 @@ type Trigger = AgentTriggerService<
         PgPeopleDirectory<PgBotsRepo>,
     >,
 >;
-type Publisher = MacroEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
+type Publisher = QuewdEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
 type ChannelTypes = ChannelRepoTypeLookup<PgChannelsRepo>;
 
 type TriggerKafkaAdapter<M> = KafkaConsumerAdapter<AgentTriggerConsumerGroup, M>;
-type TriggerConsumer<M> = MacroEventConsumerService<M, TriggerKafkaAdapter<M>>;
+type TriggerConsumer<M> = QuewdEventConsumerService<M, TriggerKafkaAdapter<M>>;
 
 // Project inheritance adds agents only, which do not receive human notifications.
 struct SilentAssignmentNotifications;
@@ -89,7 +89,7 @@ impl properties::NotificationService for SilentAssignmentNotifications {
     }
 }
 
-fn commit_message<M: MacroEventCollection + 'static>(
+fn commit_message<M: QuewdEventCollection + 'static>(
     consumer: &TriggerConsumer<M>,
     message: &BorrowedMessage<'_>,
 ) -> anyhow::Result<()> {
@@ -230,7 +230,7 @@ async fn run(
             PgChannelsRepo::new(pool.clone()),
             bots::domain::service::BotServiceImpl::new(
                 PgBotsRepo::new(pool.clone()),
-                quewd_event_broker::NoopMacroEventBroker,
+                quewd_event_broker::NoopQuewdEventBroker,
                 crate::computers::harness_service(&pool),
             ),
             PgAgentSessionRepo::new(
@@ -241,7 +241,7 @@ async fn run(
     ))
     .with_admission(admission);
     let channel_types = ChannelRepoTypeLookup::new(PgChannelsRepo::new(pool.clone()));
-    let publisher = MacroEventBrokerService::new(
+    let publisher = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(&kafka_brokers)?,
         quewd_event_broker::GlobalSpawner,
     );

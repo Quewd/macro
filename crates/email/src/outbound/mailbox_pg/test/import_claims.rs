@@ -5,7 +5,7 @@
 use crate::domain::mailbox::claim::MessageClaim;
 use crate::domain::mailbox::{MailboxSyncRepository, MessageLease};
 use crate::outbound::mailbox_pg::PgMailboxSync;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -55,7 +55,7 @@ async fn claim(repo: &PgMailboxSync) -> Option<MessageLease> {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_imports_messages_are_read_after_new_mail_and_before_older_imports(db: PgPool) {
     let older = importing_mailbox(&db, "older@example.com", 7200.0).await;
     let past_window = importing_mailbox(&db, "past-window@example.com", 1200.0).await;
@@ -83,7 +83,7 @@ async fn a_new_imports_messages_are_read_after_new_mail_and_before_older_imports
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_claim_passes_over_a_mailbox_reading_in_both_import_slots(db: PgPool) {
     let first = importing_mailbox(&db, "first@example.com", 7200.0).await;
     let second = importing_mailbox(&db, "second@example.com", 7200.0).await;

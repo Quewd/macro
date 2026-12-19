@@ -25,11 +25,11 @@ pub mod mobile_welcome_email_rate_limit;
 pub mod verify_email_rate_limit;
 
 #[derive(Clone)]
-pub struct MacroCache {
+pub struct QuewdCache {
     inner: redis::Client,
 }
 
-impl MacroCache {
+impl QuewdCache {
     pub fn new(redis_uri: &str) -> Self {
         let inner = redis::Client::open(redis_uri).expect("could not connect to redis client");
         Self { inner }

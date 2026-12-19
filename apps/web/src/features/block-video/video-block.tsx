@@ -10,7 +10,7 @@ import { DocumentBlockContainer } from '@core/component/DocumentBlockContainer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useCanComment, useIsDocumentOwner } from '@core/signal/permissions';
 import { Show } from 'solid-js';
-import { MacroVideoReview } from './quewd-video-review';
+import { QuewdVideoReview } from './quewd-video-review';
 import { blockData } from './signal/blockData';
 import { MobileVideoHeader } from './views/mobile/video-header';
 import { VideoHeader } from './views/video-header';
@@ -33,7 +33,7 @@ export default function BlockVideo() {
               </Show>
             </div>
             <div class="relative min-h-0 w-full grow overflow-hidden">
-              <MacroVideoReview
+              <QuewdVideoReview
                 documentId={documentId}
                 versionId={blockData()?.documentMetadata.documentVersionId}
                 videoUrl={blockData()?.videoUrl}

@@ -5,7 +5,7 @@ use super::{
     ports::EmailUserRepo,
 };
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use std::future::Future;
 use uuid::Uuid;
@@ -182,7 +182,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
 {
     async fn inbox(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         link: Uuid,
     ) -> Result<UserProvider, AttachmentError> {
         let links = self
@@ -199,7 +199,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
 
     pub async fn upload(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         link: Uuid,
         draft: Uuid,
         upload: DraftAttachmentUpload,
@@ -244,7 +244,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
 
     pub async fn complete_upload(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         link: Uuid,
         draft: Uuid,
         id: Uuid,
@@ -270,7 +270,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
 
     pub async fn forward(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         link: Uuid,
         draft: Uuid,
         id: Uuid,
@@ -317,7 +317,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
 
     pub async fn remove(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         link: Uuid,
         draft: Uuid,
         attachment_id: Uuid,

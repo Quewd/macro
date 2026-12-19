@@ -14,8 +14,8 @@ use bots::domain::ports::BotService;
 use codex_connection::domain::ConnectionService;
 use harness_id::{HarnessId, HarnessSlug};
 use harnesses::domain::ports::HarnessRepo;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 #[cfg(test)]
@@ -51,7 +51,7 @@ impl<Bots: BotService, Harnesses: HarnessRepo> CodingAgentDirectory
 {
     async fn candidates(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Vec<CodingAgentCandidate>, CodingAgentError> {
         let (agents, cursor) = tokio::try_join!(
             async {
@@ -180,7 +180,7 @@ impl RuntimeConnections {
         match harness {
             HarnessSlug::Cursor => self.cursor,
             HarnessSlug::CodexCloud => self.codex,
-            HarnessSlug::InMemory | HarnessSlug::MacroInMemory => true,
+            HarnessSlug::InMemory | HarnessSlug::QuewdInMemory => true,
             HarnessSlug::Macrod => harness_id
                 .and_then(|id| self.harnesses.get(&id))
                 .copied()
@@ -196,13 +196,13 @@ pub fn router<Directory, Sessions, Updates, Auth>(
     directory: Directory,
     sessions: Sessions,
     updates: Updates,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 ) -> Router
 where
     Directory: CodingAgentDirectory,
     Sessions: RoutineSessions,
     Updates: CodingAgentUpdatesRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     coding_agents_router(CodingAgentsState::new(
         Arc::new(CodingAgentServiceImpl::new(directory, sessions, updates)),

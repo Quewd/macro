@@ -46,7 +46,7 @@ async fn committed_changes_publish_their_ids_and_failures_publish_nothing() {
         changes: changes.clone(),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -174,7 +174,7 @@ async fn pages_walk_the_vault_by_name_and_refuse_a_cursor_from_another_search() 
         changes: Arc::new(crate::domain::ports::NoVaultChanges),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -275,7 +275,7 @@ async fn a_change_that_commits_publishes_even_when_a_later_step_fails() {
         changes: changes.clone(),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -310,12 +310,12 @@ async fn a_page_holds_only_visible_items_before_its_limit() {
         changes: Arc::new(crate::domain::ports::NoVaultChanges),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
     let member = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|member@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|member@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -399,7 +399,7 @@ async fn folders_an_import_ensured_are_announced_when_a_later_folder_fails() {
         changes: changes.clone(),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -449,7 +449,7 @@ async fn a_move_under_a_pending_write_wins_like_any_later_metadata_edit() {
         changes: Arc::new(crate::domain::ports::NoVaultChanges),
     };
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };

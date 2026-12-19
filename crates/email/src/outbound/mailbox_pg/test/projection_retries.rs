@@ -2,13 +2,13 @@
 //! is given up, and what is left of it.
 
 use super::fixture;
-use crate::domain::events::EmailMacroEvent;
+use crate::domain::events::EmailQuewdEvent;
 use crate::domain::mailbox::projection::*;
 use crate::domain::mailbox::{MailboxError, MailboxKey};
 use crate::telemetry_capture::Telemetry;
 use email_api_client::domain::models::{EmailApiError, RateLimitOrigin};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -32,13 +32,13 @@ impl FailingRefresh {
 }
 
 impl MailboxProjectionEffects for FailingRefresh {
-    async fn publish(&self, _: EmailMacroEvent) -> Result<(), MailboxError> {
+    async fn publish(&self, _: EmailQuewdEvent) -> Result<(), MailboxError> {
         Ok(())
     }
     async fn refresh(
         &self,
         _: Uuid,
-        _: &HashSet<MacroUserIdStr<'static>>,
+        _: &HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         self.refreshes.fetch_add(1, Ordering::SeqCst);
         Err((self.error)())
@@ -121,7 +121,7 @@ fn outcomes(telemetry: &Telemetry) -> Vec<(String, String)> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_projection_that_keeps_failing_is_deleted_at_the_bound_and_logged_once(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -156,7 +156,7 @@ async fn a_projection_that_keeps_failing_is_deleted_at_the_bound_and_logged_once
     assert_eq!(fields["defer_reason"], "effect");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_projection_the_database_refuses_is_given_up_after_three_tries(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let id = queue(&db, link, 2).await;
@@ -170,7 +170,7 @@ async fn a_projection_the_database_refuses_is_given_up_after_three_tries(db: PgP
     assert_eq!(attempts(&db, id).await, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn throttling_never_moves_a_projection_toward_abandonment(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let id = queue(&db, link, 60).await;
@@ -202,7 +202,7 @@ async fn expire_lease(db: &PgPool, id: Uuid) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_projection_whose_claims_keep_ending_unfinished_is_abandoned_unprojected(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -240,7 +240,7 @@ async fn a_projection_whose_claims_keep_ending_unfinished_is_abandoned_unproject
     assert_eq!(fields["attempts"], "6");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_worker_that_lost_its_lease_cannot_abandon_the_entry_a_second_time(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -274,7 +274,7 @@ async fn a_worker_that_lost_its_lease_cannot_abandon_the_entry_a_second_time(db:
     assert_eq!(telemetry.events("mailbox projection abandoned").len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_recorded_outcome_starts_the_count_of_unfinished_claims_over(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let id = queue(&db, link, 0).await;
@@ -311,7 +311,7 @@ async fn a_recorded_outcome_starts_the_count_of_unfinished_claims_over(db: PgPoo
     assert_eq!(next.unfinished_claims, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_retry_recorded_after_the_lease_ran_out_still_counts_as_unfinished(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let id = queue(&db, link, 0).await;

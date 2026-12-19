@@ -8,7 +8,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// Apply a validated patch to the copy `target` addresses.

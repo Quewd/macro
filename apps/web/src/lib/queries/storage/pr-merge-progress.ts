@@ -1,4 +1,4 @@
-import type { Telemetry } from '@macro-inc/observability';
+import type { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,

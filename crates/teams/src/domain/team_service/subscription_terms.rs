@@ -2,7 +2,7 @@
 //! subscription and reads its terms.
 
 use channels::domain::ports::ChannelService;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use notification::domain::service::NotificationIngress;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 
@@ -32,7 +32,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker,
+    EB: QuewdEventBroker,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -63,7 +63,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker + Clone,
+    EB: QuewdEventBroker + Clone,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {

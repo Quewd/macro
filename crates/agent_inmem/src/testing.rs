@@ -3,7 +3,7 @@
 use agent::{AgentError, StreamPart};
 use ai_billing::domain::{AdmissionFuture, AiAdmissionError, AiAdmissionService};
 use ai_usage::AiFeature;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 use tokio::sync::mpsc;
 
@@ -33,8 +33,8 @@ pub(crate) fn admitting_funding() -> agent_api_keys::domain::SessionFunding {
 }
 
 /// What tests' turns run on: Quewd usage, admitted by disabled admission.
-pub(crate) fn macro_funding() -> agent_api_keys::domain::TurnFunding {
-    let owner = MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id");
+pub(crate) fn quewd_funding() -> agent_api_keys::domain::TurnFunding {
+    let owner = QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id");
     futures::executor::block_on(admitting_funding().fund_turn(
         None,
         &owner,
@@ -47,7 +47,7 @@ pub(crate) fn macro_funding() -> agent_api_keys::domain::TurnFunding {
 impl AiAdmissionService for TestAdmission {
     fn admit<'a>(
         &'a self,
-        user: &'a MacroUserIdStr<'_>,
+        user: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         self.calls.lock().unwrap().push((user.to_string(), feature));
@@ -69,7 +69,7 @@ struct UnavailableBilling;
 impl ai_billing::domain::BillingService for UnavailableBilling {
     async fn change_plan(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: ai_billing::domain::plan_change::PlanChange,
     ) -> ai_billing::domain::Result<()> {
         panic!("this use case must not change plans")
@@ -77,32 +77,32 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn check_allowance(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<ai_billing::domain::AllowanceDecision> {
         panic!("disabled policy must not contact unavailable billing")
     }
 
     async fn allowance_position(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<ai_billing::domain::AllowancePosition> {
         panic!("disabled policy must not contact unavailable billing")
     }
 
     async fn snapshot(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<ai_billing::domain::UsageSnapshot> {
         panic!("admission must not fetch snapshots")
     }
 
-    async fn settle(&self, _: &MacroUserIdStr<'_>) -> ai_billing::domain::Result<()> {
+    async fn settle(&self, _: &QuewdUserIdStr<'_>) -> ai_billing::domain::Result<()> {
         panic!("admission must not settle")
     }
 
     async fn update_overage(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: bool,
         _: i64,
     ) -> ai_billing::domain::Result<ai_billing::domain::UsageSnapshot> {
@@ -111,7 +111,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn update_auto_reload(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: bool,
         _: ai_billing::domain::AutoReloadThresholds,
     ) -> ai_billing::domain::Result<ai_billing::domain::UsageSnapshot> {
@@ -120,7 +120,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn purchase_credits(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
     ) -> ai_billing::domain::Result<ai_billing::domain::CreditPurchase> {
         panic!("admission must not purchase credits")
@@ -128,7 +128,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn create_credit_checkout(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
         _: String,
         _: String,
@@ -138,7 +138,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn apply_credit_purchase(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
         _: &str,
     ) -> ai_billing::domain::Result<()> {
@@ -147,7 +147,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
 
     async fn sync_period(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: sqlx::types::chrono::DateTime<sqlx::types::chrono::Utc>,
         _: sqlx::types::chrono::DateTime<sqlx::types::chrono::Utc>,
         _: Option<ai_billing::domain::period::SubscriptionPeriod>,

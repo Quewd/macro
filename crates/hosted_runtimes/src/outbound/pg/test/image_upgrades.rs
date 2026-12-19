@@ -32,7 +32,7 @@ fn request(computers: Vec<ComputerId>, bytes: u64) -> NewImageUpgrade {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_upgrade_is_leased_by_one_replica_holds_its_computers_and_hears_macrod(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -150,7 +150,7 @@ async fn an_upgrade_is_leased_by_one_replica_holds_its_computers_and_hears_macro
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_upgrade_of_an_unknown_computer_is_refused(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -163,7 +163,7 @@ async fn an_upgrade_of_an_unknown_computer_is_refused(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn runtime_update_and_image_replacement_hold_the_computer_exclusively(pool: PgPool) {
     use crate::domain::runtime_update::{RuntimeBundle, RuntimeUpdateOutcome, RuntimeUpdates};
 

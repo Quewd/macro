@@ -116,7 +116,7 @@ impl Daemon {
         let turns = ActiveTurns::default();
         let adopted = adopt(inherited, &turns);
         let (handoffs, handoff) = Handoffs::channel();
-        let computer = crate::computer::is_macro_computer().then(|| {
+        let computer = crate::computer::is_quewd_computer().then(|| {
             std::sync::Arc::new(crate::computer::Computer::new(
                 &config.macro_api,
                 &config.workspace.path,

@@ -9,9 +9,9 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroAgentMailTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdAgentMailTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -39,7 +39,7 @@ pub struct MailReceivedMetadata {
     /// Agent account the mailbox belongs to; routing only, removed before
     /// delivery, so it is not part of the published schema.
     #[cfg_attr(feature = "schema", schema(ignore))]
-    pub recipient_user_id: MacroUserIdStr<'static>,
+    pub recipient_user_id: QuewdUserIdStr<'static>,
     /// The message, as the agent's mailbox names it (`readMyEmail`).
     pub message_id: String,
     /// When the mailbox received it.
@@ -57,13 +57,13 @@ pub struct MailReceivedMetadata {
 #[serde(rename_all = "camelCase")]
 pub struct MailChangedMetadata {
     /// Agent account the mailbox belongs to; routing only.
-    pub recipient_user_id: MacroUserIdStr<'static>,
+    pub recipient_user_id: QuewdUserIdStr<'static>,
     /// Each message whose mailbox index entry was created, changed or
     /// removed, as the mailbox names it.
     pub message_ids: Vec<String>,
 }
 
-/// Events that can be published to [`MacroAgentMailTopic`]. Its published
+/// Events that can be published to [`QuewdAgentMailTopic`]. Its published
 /// webhook schema is [`AgentMailWebhookEvent`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
@@ -82,7 +82,7 @@ pub enum AgentMailTopicEvent {
 impl AgentMailTopicEvent {
     /// The agent whose mailbox the event is about.
     #[must_use]
-    pub fn recipient_user_id(&self) -> &MacroUserIdStr<'static> {
+    pub fn recipient_user_id(&self) -> &QuewdUserIdStr<'static> {
         match self {
             Self::Received(metadata) => &metadata.recipient_user_id,
             Self::Changed(metadata) => &metadata.recipient_user_id,
@@ -103,7 +103,7 @@ impl AgentMailTopicEvent {
 // The agent-facing events of the topic, as webhooks and the stream deliver
 // them: `mail.changed` is left out. The schema keeps the published name and
 // text, so the SDK and its specs are unchanged.
-/// Events that can be published to [`MacroAgentMailTopic`].
+/// Events that can be published to [`QuewdAgentMailTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
@@ -116,18 +116,18 @@ pub enum AgentMailWebhookEvent {
 }
 
 impl TopicEvent for AgentMailTopicEvent {
-    type Topic = MacroAgentMailTopic;
+    type Topic = QuewdAgentMailTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroAgentMailTopic`], keyed by the addressed agent.
-pub struct AgentMailMacroEvent {
+/// Publishable event for [`QuewdAgentMailTopic`], keyed by the addressed agent.
+pub struct AgentMailQuewdEvent {
     key: String,
     event: Event<AgentMailTopicEvent>,
 }
 
-impl AgentMailMacroEvent {
+impl AgentMailQuewdEvent {
     /// A received-mail event with an explicit envelope id, so a redelivered
     /// outbox entry keeps its identity.
     pub fn received(event_id: Uuid, metadata: MailReceivedMetadata) -> Self {
@@ -152,7 +152,7 @@ impl AgentMailMacroEvent {
     }
 }
 
-impl MacroEvent for AgentMailMacroEvent {
+impl QuewdEvent for AgentMailQuewdEvent {
     type EventPayload = AgentMailTopicEvent;
 
     fn key(&self) -> &str {

@@ -45,5 +45,5 @@ lives in each mounted crate; DSS only composes. Document content lives in
 
 ## Checks
 
-- `cargo test -p document_storage_service` (`SQLX_OFFLINE` unset; MacroDB and
+- `cargo test -p document_storage_service` (`SQLX_OFFLINE` unset; QuewdDB and
   Redis via `just run_dbs`, DynamoDB via `just ensure::ensure_dynamodb` here).

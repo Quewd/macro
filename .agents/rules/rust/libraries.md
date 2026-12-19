@@ -51,7 +51,7 @@ house crates (`macro_auth`, `macro_cors`, `sqs_worker`, ...) over generic ones.
   `once_cell`, or a regex compiled per call.
 - **CS-65** Domain-service tests use hand-written fakes of the port; `mockall`
   only for narrow interaction assertions. DB tests use `#[sqlx::test(migrator =
-  "MACRO_DB_MIGRATIONS")]`, HTTP doubles `wiremock`, transcripts `insta`.
+  "QUEWD_DB_MIGRATIONS")]`, HTTP doubles `wiremock`, transcripts `insta`.
 - **CS-66** Never wait by polling (`yield_now` or `sleep` loops): signal with a
   channel, `Notify`, `watch`, or `Barrier`; tests use `start_paused = true`.
 - **CS-67** Dependencies come from root `[workspace.dependencies]` as

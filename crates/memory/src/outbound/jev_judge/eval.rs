@@ -298,7 +298,7 @@ fn fixtures() -> Vec<(String, MemoryKind, Expect, String)> {
 #[ignore = "calls TypeSafe's Jev or Cloudflare's Clef Flash; needs their credentials"]
 async fn judge_evaluation() {
     let judge = JevMemoryJudge::new(Direct(provider()));
-    let user = MacroUserIdStr::parse_from_str("macro|eval@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|eval@example.com").unwrap();
     let mut wrong = Vec::new();
     for (name, kind, expect, content) in fixtures() {
         let (name, kind) = (name.as_str(), &kind);

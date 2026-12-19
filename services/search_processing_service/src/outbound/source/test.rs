@@ -103,7 +103,7 @@ async fn scoped_backfill_publishes_only_primary_channel_history_and_can_replay(p
             &pool,
             CreateMessageOptions {
                 channel_id,
-                sender_id: "macro|user1@test.com".into(),
+                sender_id: "macro|user1@test.example.com".into(),
                 content: "history".into(),
                 thread_id: None,
             },

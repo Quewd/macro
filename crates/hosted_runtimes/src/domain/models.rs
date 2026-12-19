@@ -1,6 +1,6 @@
 //! Computers, hosts, purchases and what the team sees.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use bot_id::BotId;
 use harness_id::HarnessId;
@@ -78,7 +78,7 @@ pub struct Computer {
     /// Last guest creation begun by the fleet; retries keep the same generation.
     pub enrollment_generation: crate::domain::enrollment::EnrollmentGeneration,
     /// Quewd user who purchased the computer.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// Time the computer was reserved.
     pub created_at: DateTime<Utc>,
     /// When macrod first connected; setup is over from then on.
@@ -256,11 +256,11 @@ pub struct NewReservation {
     /// Versioned catalog entry saved at purchase.
     pub catalog_entry: CatalogEntryId,
     /// Quewd user who purchased the computer.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// The purchase's trace context, carried to the computer.
     pub provision_traceparent: Option<String>,
     /// The agent teammate the computer is bought for, if any.
-    pub agent: Option<MacroUserIdStr<'static>>,
+    pub agent: Option<QuewdUserIdStr<'static>>,
 }
 
 /// Capacity held on a host for a purchase until it becomes a computer: the
@@ -283,7 +283,7 @@ pub struct Reservation {
     /// Versioned catalog entry saved at purchase.
     pub catalog_entry: CatalogEntryId,
     /// Quewd user who purchased the computer.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// The purchase's trace context, carried to the computer.
     pub provision_traceparent: Option<String>,
     /// When the confirm worker reports it as stuck if it still hasn't
@@ -291,7 +291,7 @@ pub struct Reservation {
     /// deleted.
     pub expires_at: DateTime<Utc>,
     /// The agent teammate the computer is bought for, if any.
-    pub agent: Option<MacroUserIdStr<'static>>,
+    pub agent: Option<QuewdUserIdStr<'static>>,
     /// When the purchase began.
     pub created_at: DateTime<Utc>,
 }
@@ -370,7 +370,7 @@ pub struct PurchaseRequest {
     /// Team that owns the computer.
     pub team_id: Uuid,
     /// The admin or owner buying it.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// Display name; defaults to "Quewd computer".
     pub name: Option<String>,
 }

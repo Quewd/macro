@@ -1,5 +1,5 @@
 import { getUploadFileSize } from '@core/mobile/nativeStagedUpload';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   $createDocumentMentionNode,
   $isClassedBlockNode,

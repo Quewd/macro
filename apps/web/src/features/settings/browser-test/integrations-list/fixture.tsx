@@ -4,8 +4,8 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { Badge } from '@ui';
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import {
   IntegrationListRow,
@@ -21,7 +21,7 @@ const params = new URLSearchParams(window.location.search);
 const dark = params.has('dark');
 const width = params.get('width');
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

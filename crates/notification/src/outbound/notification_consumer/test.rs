@@ -2,13 +2,13 @@ use std::borrow::Cow;
 
 use chrono::Utc;
 use quewd_event_broker::{
-    EventBrokerError, MacroEventCollection as _, MessageParts, MessageWrapper,
+    EventBrokerError, QuewdEventCollection as _, MessageParts, MessageWrapper,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
-use super::DeclaredMacroEvent;
+use super::DeclaredQuewdEvent;
 use crate::domain::models::websocket_notification_event::{
     NotificationTopicEvent, WebSocketNotificationMetadata,
 };
@@ -34,12 +34,12 @@ impl MessageParts for TestMessage {
 
 #[test]
 fn assigns_only_the_typed_notifications_topic() {
-    assert_eq!(DeclaredMacroEvent::topics(), ["macro.notifications"]);
+    assert_eq!(DeclaredQuewdEvent::topics(), ["macro.notifications"]);
 }
 
 #[test]
 fn declared_topic_decoder_rejects_unsupported_schema_versions() {
-    let message = MessageWrapper::<_, DeclaredMacroEvent>::new(TestMessage {
+    let message = MessageWrapper::<_, DeclaredQuewdEvent>::new(TestMessage {
         payload: serde_json::to_vec(&serde_json::json!({
             "event_id": "00000000-0000-0000-0000-000000000001",
             "schema_version": 2,
@@ -63,7 +63,7 @@ fn declared_topic_decoder_rejects_unsupported_schema_versions() {
 
 fn row() -> UserNotificationRow<serde_json::Value> {
     UserNotificationRow {
-        owner_id: MacroUserIdStr::try_from("macro|recipient@example.com".to_string())
+        owner_id: QuewdUserIdStr::try_from("macro|recipient@example.com".to_string())
             .expect("valid user ID"),
         notification_id: Uuid::nil(),
         notification_event_type: "test".to_string(),

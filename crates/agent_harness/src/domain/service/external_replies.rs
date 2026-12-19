@@ -107,7 +107,7 @@ where
         &self,
         session_id: AgentSessionId,
         origin: AnnounceOrigin,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
     ) -> Result<()> {
         let Some(store) = &self.external_replies else {
             return Ok(());

@@ -20,7 +20,7 @@ use agent_runtime_protocol::domain::action::{AgentAction, AgentActionId};
 use agent_runtime_protocol::domain::schema::v0::{
     AcpMessage, SystemEvent, ToRuntimeMessage, ToServerMessage,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
 use tracing::Instrument as _;
@@ -56,7 +56,7 @@ const TOOL_LISTING_TIMEOUT: Duration = Duration::from_secs(60);
 
 /// A caller's request to deliver one action, and the wire back to them.
 pub(crate) struct SessionCommand {
-    pub(crate) user_id: Option<MacroUserIdStr<'static>>,
+    pub(crate) user_id: Option<QuewdUserIdStr<'static>>,
     pub(crate) action: AgentAction,
     pub(crate) action_id: AgentActionId,
     pub(crate) completed: oneshot::Sender<Result<()>>,
@@ -726,7 +726,7 @@ where
     )]
     async fn deliver(
         &mut self,
-        from: Option<MacroUserIdStr<'static>>,
+        from: Option<QuewdUserIdStr<'static>>,
         message: ToRuntimeMessage,
     ) -> Result<()> {
         if let Some(method) = acp_method(&message) {
@@ -763,7 +763,7 @@ where
 
     async fn log(
         &mut self,
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
         content: Message,
     ) -> Result<()> {
         let appended = self

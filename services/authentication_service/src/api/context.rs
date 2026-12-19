@@ -48,17 +48,17 @@ use notification::{
 };
 use quewd_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
-use quewd_cache_client::MacroCache;
+use quewd_cache_client::QuewdCache;
 use quewd_env::Environment;
 use quewd_env_var::env_var;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use rate_limit::domain::service::RateLimitServiceImpl;
 use referral::{domain::service::ReferralServiceImpl, outbound::pg_referral_repo::PgReferralRepo};
 use remote_env_var::LocalOrRemoteSecret;
 use roles_and_permissions::{
-    domain::service::UserRolesAndPermissionsServiceImpl, outbound::pgpool::MacroDB,
+    domain::service::UserRolesAndPermissionsServiceImpl, outbound::pgpool::QuewdDB,
 };
 use sqlx::PgPool;
 use staff_admin::{
@@ -88,7 +88,7 @@ use cursor_api_key::cipher::CursorApiKeyCipher;
 
 pub(crate) type NotificationIngressType = SqsNotificationIngress<SqsQueue>;
 pub(crate) type AuthenticationEventBroker =
-    MacroEventBrokerService<KafkaEventPublisher, TaskTracker>;
+    QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>;
 
 pub(crate) type ChannelServiceType = ChannelServiceImpl<
     PgChannelsRepo,
@@ -108,7 +108,7 @@ pub(crate) type ChannelServiceType = ChannelServiceImpl<
 /// resolved through roles + teams and collected through Stripe.
 pub(crate) type AiBillingServiceType = ai_billing::domain::BillingServiceImpl<
     ai_billing::outbound::RolesTeamsEntitlementSource<
-        UserRolesAndPermissionsServiceImpl<MacroDB>,
+        UserRolesAndPermissionsServiceImpl<QuewdDB>,
         teams::outbound::team_repo::TeamRepositoryImpl,
     >,
     ai_billing::outbound::PgUsageReader,
@@ -124,7 +124,7 @@ pub(crate) type StripePlanGatewayType = crate::outbound::subscription_plan::Stri
 pub(crate) type SubscriptionStatusServiceType =
     crate::service::subscription_status::SubscriptionStatusService<
         ai_billing::outbound::RolesTeamsEntitlementSource<
-            UserRolesAndPermissionsServiceImpl<MacroDB>,
+            UserRolesAndPermissionsServiceImpl<QuewdDB>,
             teams::outbound::team_repo::TeamRepositoryImpl,
         >,
         StripePlanGatewayType,
@@ -151,7 +151,7 @@ pub(crate) type TeamsServiceType = teams::domain::team_service::TeamServiceImpl<
     teams::outbound::team_repo::TeamRepositoryImpl,
     teams::outbound::customer_repo::CustomerRepositoryImpl,
     ChannelServiceType,
-    UserRolesAndPermissionsServiceImpl<MacroDB>,
+    UserRolesAndPermissionsServiceImpl<QuewdDB>,
     NotificationIngressType,
     teams::outbound::crm_enqueuer::SqsCrmEnqueuer,
     teams::outbound::team_crm_settings_repo::TeamCrmSettingsRepositoryImpl,
@@ -169,7 +169,7 @@ pub(crate) type RateLimiter = RateLimitServiceImpl<RedisRateLimitAdapter<redis::
 
 pub(crate) type InviteRewardsType = crate::outbound::invite_rewards::BillingInviteRewards<
     ai_billing::outbound::RolesTeamsEntitlementSource<
-        UserRolesAndPermissionsServiceImpl<MacroDB>,
+        UserRolesAndPermissionsServiceImpl<QuewdDB>,
         teams::outbound::team_repo::TeamRepositoryImpl,
     >,
     ai_billing::outbound::PgCreditGrantRepo,
@@ -179,7 +179,7 @@ pub(crate) type InviteRewardsType = crate::outbound::invite_rewards::BillingInvi
 pub(crate) type ReferralServiceType =
     ReferralServiceImpl<PgReferralRepo, InviteRewardsType, Arc<SqsNotificationIngress<SqsQueue>>>;
 
-use roles_and_permissions::outbound::pgpool::MacroDB as StaffDb;
+use roles_and_permissions::outbound::pgpool::QuewdDB as StaffDb;
 
 pub(crate) type GtmInviteServiceType = GtmInviteServiceImpl<PgGtmInviteRepo, StaffDb>;
 
@@ -211,7 +211,7 @@ pub(crate) type ComputerServiceType = hosted_runtimes::domain::service::Computer
 
 /// The authentication service's Stripe inbox consumers.
 pub(crate) type StripeConsumersType = crate::outbound::stripe_consumers::StripeConsumers<
-    UserRolesAndPermissionsServiceImpl<MacroDB>,
+    UserRolesAndPermissionsServiceImpl<QuewdDB>,
     TeamsServiceType,
     AiBillingServiceType,
     GtmInviteServiceType,
@@ -277,14 +277,14 @@ pub(crate) type FavoritesServiceType = favorites::domain::service::FavoritesServ
     favorites::outbound::pg_favorites_repo::PgFavoritesRepo,
 >;
 
-pub(crate) type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub(crate) type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
 pub(crate) type AgentApiKeysType = agent_api_keys::domain::AgentKeyService<
     agent_api_keys::outbound::PgAgentKeyRepo,
     agent_api_keys::outbound::KmsAgentKeyCipher<cursor_api_key::cipher::AwsKmsCiphertexts>,
     agent_api_keys::outbound::EntitlementKeyPlans<
         ai_billing::outbound::RolesTeamsEntitlementSource<
-            UserRolesAndPermissionsServiceImpl<MacroDB>,
+            UserRolesAndPermissionsServiceImpl<QuewdDB>,
             teams::outbound::team_repo::TeamRepositoryImpl,
         >,
     >,
@@ -323,7 +323,7 @@ pub(crate) struct ApiContext {
     pub bots: Arc<BotsServiceType>,
     /// Owner-bound Codex OAuth lifecycle and cloud target settings.
     pub codex_connection: Option<Arc<dyn codex_connection::domain::ConnectionService>>,
-    pub macro_cache_client: Arc<MacroCache>,
+    pub macro_cache_client: Arc<QuewdCache>,
     pub stripe_client: Arc<stripe::Client>,
     pub subscription_status: Arc<SubscriptionStatusServiceType>,
     pub subscription_plan:
@@ -354,11 +354,11 @@ pub(crate) struct ApiContext {
     pub environment: Environment,
     pub signup_policy: Arc<SignupPolicy>,
     pub jwt_args: JwtValidationArgs,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
-    pub token_context: MacroApiTokenContext,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
+    pub token_context: QuewdApiTokenContext,
     pub internal_api_key: InternalApiKey,
     pub stripe_webhook_secret: LocalOrRemoteSecret<StripeWebhookSecretKey>,
-    pub user_roles_and_permissions_service: Arc<UserRolesAndPermissionsServiceImpl<MacroDB>>, // Note: since FromRef doesn't support generics we have to specify the concrete types here
+    pub user_roles_and_permissions_service: Arc<UserRolesAndPermissionsServiceImpl<QuewdDB>>, // Note: since FromRef doesn't support generics we have to specify the concrete types here
     pub teams_service: Arc<TeamsServiceType>,
     pub domain_notice_service: Arc<DomainNoticeServiceType>,
     pub channel_service: Arc<ChannelServiceType>,
@@ -412,17 +412,17 @@ pub(crate) struct ApiContext {
     pub account_link_state_key: AccountLinkStateKey,
 }
 
-/// PayPal billing over its HTTP API, MacroDB, and the roles and teams domains.
+/// PayPal billing over its HTTP API, QuewdDB, and the roles and teams domains.
 pub(crate) type PayPalBillingType = crate::service::paypal_billing::PayPalBilling<
     crate::outbound::paypal_api::HttpPayPalApi,
     crate::outbound::paypal_store::PgPayPalStore,
     crate::outbound::paypal_store::PgSubscriberAccess<
-        UserRolesAndPermissionsServiceImpl<MacroDB>,
+        UserRolesAndPermissionsServiceImpl<QuewdDB>,
         TeamsServiceType,
     >,
 >;
 
-/// Marketplace orders paid through PayPal Orders, over MacroDB.
+/// Marketplace orders paid through PayPal Orders, over QuewdDB.
 pub(crate) type MarketplaceOrdersType = crate::service::marketplace_orders::MarketplaceOrders<
     crate::outbound::paypal_api::HttpPayPalApi,
     crate::outbound::marketplace_order_store::PgOrderStore,
@@ -465,11 +465,11 @@ env_var! {
 }
 
 #[derive(Clone)]
-pub struct MacroApiTokenContext {
+pub struct QuewdApiTokenContext {
     /// The issuer of the macro-api-token
     pub issuer: QuewdApiTokenIssuer,
     /// The macro api token private key used to sign macro-api tokens
-    pub macro_api_token_private_key: LocalOrRemoteSecret<QuewdApiTokenPrivateSecretKey>,
+    pub quewd_api_token_private_key: LocalOrRemoteSecret<QuewdApiTokenPrivateSecretKey>,
     /// The token expiry duration in seconds
     pub expiry_seconds: usize,
 }

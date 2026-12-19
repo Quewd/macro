@@ -2,7 +2,7 @@ import { fetchToken } from '@core/auth/session-refresh';
 import { ENABLE_BEARER_TOKEN_AUTH } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type DraftLifecycleChange,
   publishDraftLifecycleChange,

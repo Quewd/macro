@@ -23,7 +23,7 @@ use entity_access::domain::models::{
     RequiredPermission, TeamRole,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::model::{CrmError, CrmPermissionRole};
@@ -88,7 +88,7 @@ impl<T: RequiredPermission> CrmCompanyReceipt<T> {
     /// Resolve aliases and mint the caller's company receipt against the owning team.
     pub async fn for_user(
         service: &impl EntityAccessService,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         company_id: &str,
     ) -> Result<Self, AccessError> {
         let company_id = service
@@ -280,7 +280,7 @@ impl<T: RequiredPermission> CrmTeamReceipt<T> {
     /// Mint a CRM team receipt using the authenticated user's current team membership.
     pub async fn for_user(
         service: &impl EntityAccessService,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Self, AccessError> {
         let team = service
             .get_user_team(&user_id)
@@ -301,7 +301,7 @@ impl<T: RequiredPermission> CrmTeamReceipt<T> {
     }
 
     /// Mint from a verified team-scoped access receipt (e.g. one
-    /// produced by `MacroUserTeamExtractorV2`). Public because the receipt
+    /// produced by `QuewdUserTeamExtractorV2`). Public because the receipt
     /// is itself the capability and `team_id` is derived from its entity
     /// id, so nothing can be forged. Errors if the receipt is not for a
     /// `Team` or the id is malformed.

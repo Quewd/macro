@@ -53,7 +53,7 @@ impl ChannelSideEffectContext for FakeContext {
 
     async fn get_existing_user_ids(
         &self,
-        user_ids: Vec<MacroUserIdStr<'static>>,
+        user_ids: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<HashSet<String>, Self::Err> {
         if self.fail_existing_user_lookup {
             anyhow::bail!("existing-user lookup failed");
@@ -81,7 +81,7 @@ impl ChannelSideEffectContext for FakeContext {
 
     async fn get_sender_profile_picture_url(
         &self,
-        _sender_id: MacroUserIdStr<'static>,
+        _sender_id: QuewdUserIdStr<'static>,
     ) -> Option<String> {
         Some("https://example.com/avatar.png".to_string())
     }
@@ -129,7 +129,7 @@ impl ChannelNotificationSender for FakeNotifications {
 
 #[derive(Clone, Default)]
 struct FakeContacts {
-    users: Arc<Mutex<Vec<HashSet<MacroUserIdStr<'static>>>>>,
+    users: Arc<Mutex<Vec<HashSet<QuewdUserIdStr<'static>>>>>,
     interactions: Arc<Mutex<Vec<Interactions>>>,
 }
 
@@ -138,7 +138,7 @@ impl ChannelContactsDispatcher for FakeContacts {
 
     async fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         self.users.lock().unwrap().push(users);
         Ok(())
@@ -146,8 +146,8 @@ impl ChannelContactsDispatcher for FakeContacts {
 
     async fn record_interactions(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        peers: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         self.interactions
             .lock()
@@ -157,11 +157,11 @@ impl ChannelContactsDispatcher for FakeContacts {
     }
 }
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
-fn users(emails: &[&str]) -> Vec<MacroUserIdStr<'static>> {
+fn users(emails: &[&str]) -> Vec<QuewdUserIdStr<'static>> {
     emails.iter().map(|email| user(email)).collect()
 }
 
@@ -177,10 +177,10 @@ async fn picture_changes_refresh_all_participant_sessions_without_notifications(
         contacts.clone(),
     );
     let channel_id = Uuid::new_v4();
-    let recipients = users(&["owner@test.com", "member@test.com"]);
+    let recipients = users(&["owner@test.example.com", "member@test.example.com"]);
     service
         .handle(ChannelEvent::PictureChanged {
-            actor: user("owner@test.com"),
+            actor: user("owner@test.example.com"),
             channel_id,
             recipients: recipients.clone(),
         })
@@ -280,7 +280,7 @@ async fn self_reactions_do_not_notify() {
 }
 
 #[tokio::test]
-async fn macro_ai_bot_profile_is_builtin_without_context_lookup() {
+async fn quewd_ai_bot_profile_is_builtin_without_context_lookup() {
     let lookup_count = Arc::new(Mutex::new(0));
     let service = ChannelSideEffectService::new(
         FakeContext {
@@ -312,7 +312,7 @@ async fn macro_ai_bot_profile_is_builtin_without_context_lookup() {
         .await
         .expect("Quewd AI should have a built-in profile");
 
-    assert_eq!(profile.name, bot_id::MACRO_AI_NAME);
+    assert_eq!(profile.name, bot_id::QUEWD_AI_NAME);
     assert_eq!(profile.avatar_url, None);
     assert_eq!(*lookup_count.lock().unwrap(), 0);
 }
@@ -355,7 +355,7 @@ async fn mcp_client_post_is_named_after_the_client() {
 }
 
 #[tokio::test]
-async fn non_macro_bot_profile_uses_context_lookup() {
+async fn non_quewd_bot_profile_uses_context_lookup() {
     let lookup_count = Arc::new(Mutex::new(0));
     let service = ChannelSideEffectService::new(
         FakeContext {
@@ -1278,7 +1278,7 @@ fn mention(entity_type: &str, entity_id: &str) -> SimpleMention {
 }
 
 #[test]
-fn macro_ai_user_mention_is_not_a_user_recipient() {
+fn quewd_ai_user_mention_is_not_a_user_recipient() {
     assert!(is_bot_user_mention(&mention(
         "user",
         bot_id::MACRO_AI_BOT_ID.into_storage_id().as_ref()
@@ -1310,8 +1310,8 @@ struct PublishedEvent {
     envelope: serde_json::Value,
 }
 
-impl MacroEventBroker for TestEventBroker {
-    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
+impl QuewdEventBroker for TestEventBroker {
+    fn send_event<E: quewd_event_broker::QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<
@@ -1342,7 +1342,7 @@ fn broker_service(
         FakeNotifications::default(),
         FakeContacts::default(),
     )
-    .with_macro_event_broker(broker)
+    .with_quewd_event_broker(broker)
 }
 
 #[tokio::test]
@@ -1441,7 +1441,7 @@ async fn silent_message_posted_notifies_no_mention_but_still_publishes_it() {
         notifications.clone(),
         FakeContacts::default(),
     )
-    .with_macro_event_broker(broker.clone());
+    .with_quewd_event_broker(broker.clone());
     let mut event = bot_message_posted_event(
         Uuid::new_v4(),
         Uuid::new_v4(),
@@ -1469,7 +1469,7 @@ async fn silent_message_posted_notifies_no_mention_but_still_publishes_it() {
 
 #[test]
 fn broker_events_map_participant_joined_to_participant_added() {
-    use quewd_event_broker::MacroEvent as _;
+    use quewd_event_broker::QuewdEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::ParticipantJoined {
         channel_id,
@@ -1490,7 +1490,7 @@ fn broker_events_map_participant_joined_to_participant_added() {
 
 #[test]
 fn broker_events_carry_the_requesters_name_on_a_request_to_join() {
-    use quewd_event_broker::MacroEvent as _;
+    use quewd_event_broker::QuewdEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::AccessRequested {
         request: ChannelAccessRequest {
@@ -1523,7 +1523,7 @@ fn broker_events_carry_the_requesters_name_on_a_request_to_join() {
 
 #[test]
 fn broker_events_map_channel_updated() {
-    use quewd_event_broker::MacroEvent as _;
+    use quewd_event_broker::QuewdEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::ChannelUpdated {
         channel_id,
@@ -1569,7 +1569,7 @@ fn broker_events_skip_entity_mention_events() {
 
 #[test]
 fn mention_broker_events_map_message_posted_mentions() {
-    use quewd_event_broker::MacroEvent as _;
+    use quewd_event_broker::QuewdEvent as _;
     let channel_id = Uuid::new_v4();
     let message_id = Uuid::new_v4();
     let now = Utc::now();
@@ -1622,7 +1622,7 @@ fn mention_broker_events_map_message_posted_mentions() {
 
 #[test]
 fn mention_broker_events_map_entity_mention_created_and_deleted() {
-    use quewd_event_broker::MacroEvent as _;
+    use quewd_event_broker::QuewdEvent as _;
     let mention = entity_mention("bot", "bot-1");
 
     let created = mention_broker_events_for_event(&ChannelEvent::EntityMentionCreated {
@@ -1646,7 +1646,7 @@ fn mention_broker_events_map_entity_mention_created_and_deleted() {
 #[test]
 fn mention_broker_events_skip_unrelated_events() {
     let events = mention_broker_events_for_event(&ChannelEvent::PictureChanged {
-        actor: user("owner@test.com"),
+        actor: user("owner@test.example.com"),
         channel_id: Uuid::new_v4(),
         recipients: Vec::new(),
     });
@@ -1888,8 +1888,8 @@ async fn first_dm_email_fallback_preserves_message_deduplication_key() {
 fn first_user_message_event(
     channel_type: ChannelType,
     named: bool,
-    sender: &MacroUserIdStr<'static>,
-    recipients: &[&MacroUserIdStr<'static>],
+    sender: &QuewdUserIdStr<'static>,
+    recipients: &[&QuewdUserIdStr<'static>],
 ) -> ChannelEvent {
     let participants: Vec<&str> = std::iter::once(sender.as_ref())
         .chain(recipients.iter().map(|recipient| recipient.as_ref()))

@@ -1,7 +1,7 @@
 use super::*;
 use entity_access::domain::ports::AccessRepository;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn member_crm_revocation_keeps_individual_pipeline_grants(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -186,8 +186,8 @@ async fn deny_crm_access(pool: &PgPool, team: Uuid, member: &str) {
 fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
     use crm::inbound::pipelines::{PipelineRouterState, router};
     use quewd_authorization::{
-        InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-        MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+        InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+        QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
     #[derive(Clone)]
     struct Token;
@@ -197,14 +197,14 @@ fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
             jwt: &str,
         ) -> Result<
             quewd_authorization::ValidatedCredential,
-            rootcause::Report<MacroAuthorizationError>,
+            rootcause::Report<QuewdAuthorizationError>,
         > {
             let user_id = match jwt {
                 "owner" => OWNER,
                 "member" => MEMBER,
                 _ => {
                     return Err(rootcause::Report::new(
-                        MacroAuthorizationError::InvalidCredentials,
+                        QuewdAuthorizationError::InvalidCredentials,
                     ));
                 }
             };
@@ -227,8 +227,8 @@ fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
         router(PipelineRouterState {
             service,
             access,
-            authorization: MacroAuthorizationState::new(Arc::new(
-                MacroAuthorizationServiceImpl::new(
+            authorization: QuewdAuthorizationState::new(Arc::new(
+                QuewdAuthorizationServiceImpl::new(
                     Token,
                     InternalAuthConfig {
                         api_key: "test-only".into(),
@@ -275,7 +275,7 @@ async fn previews(
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_without_crm_access_sees_which_records_a_shared_pipeline_tracks(pool: PgPool) {
     use axum::http::StatusCode;
     let (s, _, a, team, _) = fixture(&pool).await;
@@ -403,7 +403,7 @@ async fn a_member_without_crm_access_sees_which_records_a_shared_pipeline_tracks
     assert_eq!(body["records"][0]["name"], "Tracked Co");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_without_crm_access_cannot_add_records_to_a_pipeline_they_edit(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let contact = Uuid::now_v7();

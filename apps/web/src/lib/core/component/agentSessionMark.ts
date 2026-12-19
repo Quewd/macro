@@ -4,7 +4,7 @@ import {
 } from '@core/component/firstPartyBotMark';
 import { isCodexBotId } from '@core/constant/codexAgent';
 import { isCursorBotId } from '@core/constant/cursorAgent';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import CodexIcon from '@icon/wide-codex-ide.svg';
@@ -23,7 +23,7 @@ const CLAUDE: AgentSessionMark = {
 };
 const CODEX: AgentSessionMark = { Icon: CodexIcon, class: 'text-ink' };
 const CURSOR: AgentSessionMark = { Icon: CursorIcon, class: 'text-ink' };
-const MACRO: AgentSessionMark = { Icon: MacroLogo, class: 'text-accent' };
+const MACRO: AgentSessionMark = { Icon: QuewdLogo, class: 'text-accent' };
 /** Harnesses Quewd ships no logo for (OpenCode, OpenClaw, Hermes, ...). */
 const GENERIC: AgentSessionMark = { Icon: SparkleIcon, class: 'text-chat' };
 

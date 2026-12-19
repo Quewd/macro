@@ -17,7 +17,7 @@ use crate::domain::{
     },
 };
 use chrono::{Duration, TimeZone, Utc};
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopQuewdEventBroker;
 use std::sync::{Arc, Mutex};
 
 /// Stored Google calendars keyed by provider calendar id.
@@ -882,7 +882,7 @@ async fn backfill_refresh_reports_source_and_calendar_ooo_changes() {
             },
             ChangedCalendarProvider { with_event },
             FakeLifecycle::claimed(),
-            NoopMacroEventBroker,
+            NoopQuewdEventBroker,
             None,
         );
         let mut report = GoogleBackfillRunReport::default();
@@ -1090,7 +1090,7 @@ async fn push_unsupported_watch_is_recorded_and_the_account_completes() {
         repository,
         provider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         Some(GoogleWatchConfig {
             address: "https://gateway.example.com/calendar/notifications".to_string(),
             token: "token".to_string(),
@@ -1139,7 +1139,7 @@ async fn one_failed_calendar_is_isolated_and_the_account_completes() {
         repository,
         PartialFailureGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1297,7 +1297,7 @@ async fn the_inbox_rate_limit_defers_the_round_until_every_calendar_syncs() {
         repository,
         provider.clone(),
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
     let key = CalendarBackfillJobKey {
@@ -1387,7 +1387,7 @@ async fn a_deferred_round_records_the_calendars_that_failed_before_it() {
         repository,
         provider.clone(),
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1429,7 +1429,7 @@ async fn a_refused_calendar_list_defers_the_round() {
         repository,
         provider.clone(),
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1472,7 +1472,7 @@ async fn every_calendar_failing_fails_the_run_for_retry() {
         repository,
         TotalFailureGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1515,7 +1515,7 @@ async fn a_reauth_signal_on_one_calendar_fails_the_run_immediately() {
         repository,
         ReauthOnColleagueCalendarProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1566,7 +1566,7 @@ async fn a_wholesale_failure_prefers_a_retryable_error() {
         repository,
         MixedTotalFailureGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1607,7 +1607,7 @@ async fn google_coordinator_owns_claim_and_completion_lifecycle() {
         FakeRepo::default(),
         FakeGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -1637,8 +1637,8 @@ struct RecordingEventBroker {
     published: Arc<Mutex<Vec<(String, serde_json::Value)>>>,
 }
 
-impl quewd_event_broker::MacroEventBroker for RecordingEventBroker {
-    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
+impl quewd_event_broker::QuewdEventBroker for RecordingEventBroker {
+    fn send_event<E: quewd_event_broker::QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<
@@ -1726,7 +1726,7 @@ async fn retiring_a_regular_meeting_leaves_team_ooo_rows_alone() {
             },
             CancellingCalendarProvider,
             FakeLifecycle::claimed(),
-            NoopMacroEventBroker,
+            NoopQuewdEventBroker,
             None,
         );
         let mut report = GoogleBackfillRunReport::default();
@@ -1755,7 +1755,7 @@ async fn retiring_a_regular_meeting_leaves_team_ooo_rows_alone() {
 /// stored. Every viewer of the inbox and every teammate was told when the
 /// write landed, so an echo that changes nothing tells no one again.
 #[tokio::test]
-async fn a_sync_that_reads_back_what_macro_stored_reports_no_change() {
+async fn a_sync_that_reads_back_what_quewd_stored_reports_no_change() {
     for unchanged_upserts in [false, true] {
         let coordinator = GoogleCalendarBackfillCoordinator::new(
             FakeRepo {
@@ -1764,7 +1764,7 @@ async fn a_sync_that_reads_back_what_macro_stored_reports_no_change() {
             },
             ChangedCalendarProvider { with_event: true },
             FakeLifecycle::claimed(),
-            NoopMacroEventBroker,
+            NoopQuewdEventBroker,
             None,
         );
         let mut report = GoogleBackfillRunReport::default();
@@ -1919,7 +1919,7 @@ async fn freshly_synced_system_calendars_are_skipped() {
         repo,
         SystemCalendarProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -2001,7 +2001,7 @@ async fn a_fresh_system_calendar_keeps_a_failing_calendar_isolated() {
         repository,
         FailingPrimaryBesideSystemCalendarProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -2073,7 +2073,7 @@ async fn google_coordinator_surfaces_lease_loss_while_work_is_running() {
         FakeRepo::default(),
         HangingGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -2103,7 +2103,7 @@ async fn google_coordinator_keeps_calendar_permission_health_separate_from_gmail
         FakeRepo::default(),
         ReauthGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
 
@@ -2328,7 +2328,7 @@ async fn invalid_normalized_calendar_never_commits_coverage_or_its_token() {
         repository,
         InvalidNormalizedGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
     let key = CalendarBackfillJobKey {
@@ -2375,7 +2375,7 @@ async fn failure_to_persist_calendar_quarantine_fails_the_account_run() {
         },
         PartialFailureGoogleProvider,
         lifecycle.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         None,
     );
     let mut report = GoogleBackfillRunReport::default();

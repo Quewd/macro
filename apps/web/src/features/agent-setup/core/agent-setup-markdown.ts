@@ -1,4 +1,4 @@
-const QUICK_START = `npm install @macro-inc/sdk
+const QUICK_START = `npm install @quewd/sdk
 export MACRO_API_KEY="<your token>"`;
 
 const PROFILE_SNIPPET = `const quewd = new Quewd({});

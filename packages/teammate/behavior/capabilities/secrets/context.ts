@@ -2,8 +2,8 @@
  * The secrets area's context: the vault client, the clipboard and the poll
  * schedule, built once. The only file of the area that touches the world.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
 import { waitForDisplay } from '../../context/desktop-ready.ts';
 import type { Base } from '../../context/index.ts';
 import { workLogPorts } from '../work-log/context.ts';

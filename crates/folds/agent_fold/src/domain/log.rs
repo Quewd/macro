@@ -10,7 +10,7 @@
 
 use agent_runtime_protocol::domain::schema::v0::{ToRuntimeMessage, ToServerMessage};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
@@ -20,12 +20,12 @@ mod test;
 
 /// The `_meta` key on `session/new`, `session/load` and `session/resume`
 /// whose string value is the [`AgentSessionId`] the ACP session serves.
-pub const MACRO_AGENT_SESSION_META_KEY: &str = "quewd.com/agentSessionId";
+pub const QUEWD_AGENT_SESSION_META_KEY: &str = "quewd.com/agentSessionId";
 
 /// The `_meta` key on `session/new`, `session/load` and `session/resume`
 /// whose string value is how the session answers permission requests
 /// (`autoAccept` or `prompt`), so a runtime can tell its agent.
-pub const MACRO_PERMISSION_POLICY_META_KEY: &str = "quewd.com/permissionPolicy";
+pub const QUEWD_PERMISSION_POLICY_META_KEY: &str = "quewd.com/permissionPolicy";
 
 /// Requests that hand the runtime its MCP servers and their credentials.
 const SESSION_OPENING_METHODS: [&str; 3] = ["session/new", "session/load", "session/resume"];
@@ -35,8 +35,8 @@ const SESSION_OPENING_PARAMS: [&str; 3] = ["sessionId", "cwd", "additionalDirect
 
 /// What a stored session-opening request keeps of its `_meta`.
 const SESSION_OPENING_META_KEYS: [&str; 2] = [
-    MACRO_AGENT_SESSION_META_KEY,
-    MACRO_PERMISSION_POLICY_META_KEY,
+    QUEWD_AGENT_SESSION_META_KEY,
+    QUEWD_PERMISSION_POLICY_META_KEY,
 ];
 
 /// Methods the server sends a runtime whose params hold no credential, so
@@ -219,7 +219,7 @@ pub struct AgentSessionLog {
     /// The session the entry belongs to.
     pub agent_session_id: AgentSessionId,
     /// if this is ACP sent by a user this will be Some
-    pub user_id: Option<MacroUserIdStr<'static>>,
+    pub user_id: Option<QuewdUserIdStr<'static>>,
     /// The logged frame.
     pub content: Message,
     /// When the log stored the entry. `None` for a frame not stored yet: one

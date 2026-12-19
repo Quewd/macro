@@ -277,7 +277,7 @@ impl Fixture {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_icloud_link_shows_its_calendars_and_events_at_their_real_times(pool: PgPool) {
     let f = fixture(pool).await;
     f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
@@ -315,7 +315,7 @@ async fn an_icloud_link_shows_its_calendars_and_events_at_their_real_times(pool:
     assert_eq!(f.account_status().await, "ready");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn changes_arrive_by_token_and_an_expired_token_lists_everything_again(pool: PgPool) {
     let f = fixture(pool).await;
     let dentist = f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
@@ -344,7 +344,7 @@ async fn changes_arrive_by_token_and_an_expired_token_lists_everything_again(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_password_asks_for_reconnection_and_a_disconnect_removes_the_calendars(
     pool: PgPool,
 ) {
@@ -388,7 +388,7 @@ async fn a_refused_password_asks_for_reconnection_and_a_disconnect_removes_the_c
     assert_eq!(f.account_status().await, "disabled");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lease_from_an_old_password_cannot_write(pool: PgPool) {
     let f = fixture(pool).await;
     f.settle().await;
@@ -410,7 +410,7 @@ async fn a_lease_from_an_old_password_cannot_write(pool: PgPool) {
     assert!(f.repo.checkpoint_icloud_calendar(&lease, listed).await.is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_large_calendar_imports_over_several_claims_and_keeps_every_event(pool: PgPool) {
     let f = fixture(pool).await;
     let count = BATCHES_PER_CLAIM * IMPORT_BATCH + 7;
@@ -422,7 +422,7 @@ async fn a_large_calendar_imports_over_several_claims_and_keeps_every_event(pool
     assert_eq!(f.events().await.len(), count, "a yielded first import resumes and retires nothing");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_empty_calendar_listing_keeps_the_calendars(pool: PgPool) {
     let f = fixture(pool).await;
     f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
@@ -433,7 +433,7 @@ async fn an_empty_calendar_listing_keeps_the_calendars(pool: PgPool) {
     assert_eq!(f.events().await.len(), 1, "an empty listing is a fault, not a deletion");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_listing_in_pages_keeps_every_event_through_a_full_relist(pool: PgPool) {
     let f = fixture(pool).await;
     f.caldav.0.lock().unwrap().page_size = Some(2);
@@ -451,7 +451,7 @@ async fn a_listing_in_pages_keeps_every_event_through_a_full_relist(pool: PgPool
     assert_eq!(f.events().await.len(), 5, "a paged full listing retires nothing it lists");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_event_icloud_keeps_leaving_out_is_passed_over_and_kept(pool: PgPool) {
     let f = fixture(pool).await;
     let stuck = f.caldav.put(HOME, "stuck", zoned_event("stuck@example.com", "Stuck", 9));
@@ -478,7 +478,7 @@ async fn an_event_icloud_keeps_leaving_out_is_passed_over_and_kept(pool: PgPool)
     assert_eq!(open, 0, "the round finished and its token advanced");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_event_quewd_can_no_longer_read_keeps_its_stored_copy(pool: PgPool) {
     let f = fixture(pool).await;
     f.caldav.put(HOME, "dentist", zoned_event("dentist@example.com", "Dentist", 9));
@@ -490,7 +490,7 @@ async fn an_event_quewd_can_no_longer_read_keeps_its_stored_copy(pool: PgPool) {
     assert_eq!(f.events().await.len(), 1, "an unreadable change never deletes the event");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_icloud_lists_without_describing_is_kept(pool: PgPool) {
     let f = fixture(pool).await;
     f.caldav.put(WORK, "review", zoned_event("review@example.com", "Review", 9));
@@ -505,7 +505,7 @@ async fn a_calendar_icloud_lists_without_describing_is_kept(pool: PgPool) {
     assert_eq!(f.events().await.len(), 1, "the undescribed calendar keeps its events");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn passing_faults_then_one_refusal_do_not_ask_for_a_reconnect(pool: PgPool) {
     let f = fixture(pool).await;
     f.settle().await;
@@ -529,7 +529,7 @@ async fn passing_faults_then_one_refusal_do_not_ask_for_a_reconnect(pool: PgPool
     assert_eq!(f.account_status().await, "ready", "two refusals after an answer are not three in a row");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_calendar_fences_its_lease(pool: PgPool) {
     let f = fixture(pool).await;
     f.settle().await;
@@ -546,7 +546,7 @@ async fn a_deleted_calendar_fences_its_lease(pool: PgPool) {
     assert!(f.repo.renew_icloud_calendar(&lease).await.is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_account_is_never_leased_twice(pool: PgPool) {
     let f = fixture(pool).await;
     f.settle().await;

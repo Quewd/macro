@@ -8,7 +8,7 @@ mod test;
 
 use chrono::{DateTime, DurationRound, NaiveDate, NaiveTime, TimeDelta, Utc};
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -46,7 +46,7 @@ fn to_minute(instant: DateTime<Utc>) -> Result<DateTime<Utc>, TimeTrackingError>
 }
 
 /// Only the person who planned a session may see, move, remove or log it.
-pub fn may_change_session(session: &PlannedSession, caller: &MacroUserIdStr<'_>) -> bool {
+pub fn may_change_session(session: &PlannedSession, caller: &QuewdUserIdStr<'_>) -> bool {
     session.user_id.as_ref() == caller.as_ref()
 }
 
@@ -61,7 +61,7 @@ pub struct PlannedSession {
     pub task_id: String,
     /// The person who planned it, the only one who sees it.
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// When the work is planned to start, to the minute.
     pub starts_at: DateTime<Utc>,
     /// When it is planned to end, after the start, at most 24 hours later.
@@ -160,7 +160,7 @@ pub struct NewSessionRow {
     /// The task document.
     pub task_id: String,
     /// Who planned it.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// When it starts and ends.
     pub span: SessionSpan,
 }

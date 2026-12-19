@@ -7,7 +7,7 @@ use std::sync::Arc;
 use async_graphql::{Context, Enum, ID, Object, SimpleObject};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use team_agents::domain::oversight::{
     InjectionRisk, TeamAgentMail, TeamAgentMailCursor, TeamAgentMailDirection, TeamAgentMailEntry,
     TeamAgentMailSendState, TeamAgentMailbox, TeamAgentMailboxFailure, TeamAgentMailboxSetup,
@@ -174,8 +174,8 @@ impl From<TeamAgentMailboxSetup> for GraphqlTeamAgentMailboxSetup {
 /// The viewer and the agent every lazy read is made for.
 #[derive(Clone)]
 pub(crate) struct Reader {
-    pub(crate) viewer: MacroUserIdStr<'static>,
-    pub(crate) agent: MacroUserIdStr<'static>,
+    pub(crate) viewer: QuewdUserIdStr<'static>,
+    pub(crate) agent: QuewdUserIdStr<'static>,
 }
 
 /// An agent teammate's mailbox, as its team's admins see it.
@@ -437,16 +437,16 @@ impl GraphqlTeamAgentMailMessage {
 pub(crate) const MESSAGE_TYPE: &str = "TeamAgentMailMessage";
 
 /// A message's global id: the agent and its provider id, opaque.
-pub(crate) fn message_key(agent: &MacroUserIdStr<'_>, message_id: &str) -> ID {
+pub(crate) fn message_key(agent: &QuewdUserIdStr<'_>, message_id: &str) -> ID {
     let pair = serde_json::json!([agent.as_ref(), message_id]).to_string();
     ID(URL_SAFE_NO_PAD.encode(pair))
 }
 
 /// The agent and provider id a message's global id names.
-pub(crate) fn parse_message_key(id: &str) -> Option<(MacroUserIdStr<'static>, String)> {
+pub(crate) fn parse_message_key(id: &str) -> Option<(QuewdUserIdStr<'static>, String)> {
     let bytes = URL_SAFE_NO_PAD.decode(id).ok()?;
     let (agent, message_id): (String, String) = serde_json::from_slice(&bytes).ok()?;
-    let agent = MacroUserIdStr::parse_from_str(&agent).ok()?.into_owned();
+    let agent = QuewdUserIdStr::parse_from_str(&agent).ok()?.into_owned();
     Some((agent, message_id))
 }
 

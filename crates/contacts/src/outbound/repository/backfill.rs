@@ -6,7 +6,7 @@ use crate::domain::models::backfill::{
 use crate::domain::models::list::{ContactList, InboxProvider};
 use crate::domain::ports::{LegacyDirectorySource, OrphanedListRows};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, report};
 use std::str::FromStr;
 use uuid::Uuid;
@@ -65,7 +65,7 @@ impl LegacyDirectorySource for DbContactsRepository {
             .filter_map(|row| {
                 Some(ChannelMember {
                     channel_id: row.channel_id,
-                    user: MacroUserIdStr::try_from(row.user_id).ok()?,
+                    user: QuewdUserIdStr::try_from(row.user_id).ok()?,
                     joined_at: row.joined_at,
                     left_at: row.left_at,
                 })
@@ -92,7 +92,7 @@ impl LegacyDirectorySource for DbContactsRepository {
                 users: row
                     .user_ids
                     .into_iter()
-                    .filter_map(|id| MacroUserIdStr::try_from(id).ok())
+                    .filter_map(|id| QuewdUserIdStr::try_from(id).ok())
                     .collect(),
             })
             .collect())

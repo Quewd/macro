@@ -9,7 +9,7 @@ import type {
 import { useImportFlags } from '@app/features/connector-import/primitives/import-flags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { match } from 'ts-pattern';

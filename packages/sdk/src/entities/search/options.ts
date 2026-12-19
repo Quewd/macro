@@ -10,7 +10,7 @@ import type {
   UnifiedSearchResponseItem,
 } from '../../../generated/search/types.gen';
 import { type IterationOptions, iterate, paginate, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 
 type Hit = UnifiedSearchResponseItem;
 
@@ -39,11 +39,11 @@ export function searchTimeZone(timeZone?: string): string | undefined {
 export function entitySearch<T, K extends Hit['type']>(opts: {
   filters?: EntityFilters;
   type: K;
-  make: (client: MacroClient, hit: Extract<Hit, { type: K }>) => T;
+  make: (client: QuewdClient, hit: Extract<Hit, { type: K }>) => T;
   /** Opt in to CRM results (off by default server-side; required for company hits). */
   includeCrm?: boolean;
 }): (
-  client: MacroClient,
+  client: QuewdClient,
   query: string,
   searchOpts?: SearchOpts,
 ) => AsyncGenerator<T> {
@@ -57,7 +57,7 @@ export function entitySearch<T, K extends Hit['type']>(opts: {
     );
 
   function pages(
-    client: MacroClient,
+    client: QuewdClient,
     query: string,
     searchOpts: SearchOpts | undefined,
   ): AsyncGenerator<T> {

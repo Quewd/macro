@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, agent_session_id, user_id AS \"user_id: MacroUserIdStr\",\n                   direction, content, created_at\n            FROM agent_session_log\n            WHERE agent_session_id = $1\n              AND EXISTS (\n                  SELECT 1 FROM agent_session_log AS prompt\n                  WHERE prompt.agent_session_id = $1\n                    AND prompt.direction IN ('to_runtime', 'notification')\n                    AND prompt.content->>'method' = 'session/prompt'\n                    AND prompt.content->>'id' = $2\n              )\n            ORDER BY created_at, id\n            ",
+  "query": "\n            SELECT id, agent_session_id, user_id AS \"user_id: QuewdUserIdStr\",\n                   direction, content, created_at\n            FROM agent_session_log\n            WHERE agent_session_id = $1\n              AND EXISTS (\n                  SELECT 1 FROM agent_session_log AS prompt\n                  WHERE prompt.agent_session_id = $1\n                    AND prompt.direction IN ('to_runtime', 'notification')\n                    AND prompt.content->>'method' = 'session/prompt'\n                    AND prompt.content->>'id' = $2\n              )\n            ORDER BY created_at, id\n            ",
   "describe": {
     "columns": [
       {
@@ -15,7 +15,7 @@
       },
       {
         "ordinal": 2,
-        "name": "user_id: MacroUserIdStr",
+        "name": "user_id: QuewdUserIdStr",
         "type_info": "Text"
       },
       {
@@ -49,5 +49,5 @@
       false
     ]
   },
-  "hash": "872ab16f255f877bf415def5a47d9c849041dcf4d70762cb8230456500562dea"
+  "hash": "14ead79bb5c06c1b71104e31979c41e1dff305308748b7f9a9cd49e8597a04bb"
 }

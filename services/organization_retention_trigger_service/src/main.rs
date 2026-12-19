@@ -8,7 +8,7 @@ use lambda_runtime::{
     Error, LambdaEvent, run, service_fn,
     tracing::{self},
 };
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env_var::env_vars;
 use sqlx::postgres::PgPoolOptions;
 
@@ -35,7 +35,7 @@ async fn handler(
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     tracing::info!("initiating lambda");
 

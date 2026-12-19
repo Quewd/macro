@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use hmac::{Hmac, Mac};
 use mcp_toolset::CallToolResultExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rmcp::model::CallToolResult;
 use rootcause::Report;
@@ -280,7 +280,7 @@ pub trait AppToolAccess: Send + Sync + 'static {
     /// `owner`'s tools for `app`.
     fn open(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<AppReach<Self::Tools>, Report>> + Send;
 }
@@ -290,7 +290,7 @@ impl<C: McpConnectionsService> AppToolAccess for C {
 
     async fn open(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<AppReach<UserMcpTools>, Report> {
         let Ok(id) = ConnectorId::parse(app) else {
@@ -323,7 +323,7 @@ impl<C: McpConnectionsService> AppToolAccess for C {
 /// listing tool.
 pub async fn list_items<A: AppToolAccess>(
     apps: &A,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     app: &str,
 ) -> Result<Option<Value>, Report> {
     let AppReach::Tools(tools) = apps.open(owner, app).await? else {
@@ -345,7 +345,7 @@ pub struct WebhookEndpoint {
     /// Ours; the last segment of the delivery URL.
     pub id: Uuid,
     /// Whose connection registered it.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The app's slug, such as `stripe`.
     pub app: String,
     /// The signing secret; `None` when the vendor's tool gave none back.
@@ -360,7 +360,7 @@ pub struct PendingDelivery {
     /// The routine event id it was given when it arrived (a UUIDv7).
     pub event_id: Uuid,
     /// The endpoint's owner, the only one whose routines see it.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The app's slug.
     pub app: String,
     /// What happened.
@@ -373,7 +373,7 @@ pub trait AppWebhookStore: Send + Sync + 'static {
     /// registered.
     fn registered(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
@@ -468,7 +468,7 @@ impl<St: AppWebhookStore, C: AppToolAccess> AppWebhooks<St, C> {
     /// push or the owner's connection cannot register one now. The endpoint
     /// is kept before the vendor is asked, so it is asked at most once
     /// unless the call itself fails.
-    pub async fn ensure(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+    pub async fn ensure(&self, owner: &QuewdUserIdStr<'static>, app: &str) -> Result<bool, Report> {
         if app != STRIPE {
             return Ok(false);
         }
@@ -538,7 +538,7 @@ impl<St: AppWebhookStore, C: AppToolAccess> AppWebhooks<St, C> {
     /// stays to be tried next time. How many were removed.
     pub async fn retire(
         &self,
-        watched: &[(MacroUserIdStr<'static>, String)],
+        watched: &[(QuewdUserIdStr<'static>, String)],
     ) -> Result<usize, Report> {
         let mut removed = 0;
         for (endpoint, vendor_id) in self.store.endpoints().await? {
@@ -576,7 +576,7 @@ impl<St: AppWebhookStore, C: AppToolAccess> AppWebhooks<St, C> {
     /// (whose webhook this makes sure of) or one that cannot be read.
     pub async fn poll(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<Value>, Report> {
         if app == STRIPE {

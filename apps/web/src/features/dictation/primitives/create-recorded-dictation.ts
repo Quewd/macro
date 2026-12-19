@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createAutomaticReloadHold } from '@core/util/reloadForNewerBuild';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { createEffect, createSignal, onCleanup } from 'solid-js';
 import type {
   CreateRecorder,

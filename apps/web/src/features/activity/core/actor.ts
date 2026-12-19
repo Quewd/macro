@@ -1,4 +1,4 @@
-import { type MacroId, tryMacroId } from '@core/user/quewdId';
+import { type QuewdId, tryQuewdId } from '@core/user/quewdId';
 
 /**
  * Who performed an activity event, parsed once from the wire `actorId`.
@@ -7,14 +7,14 @@ import { type MacroId, tryMacroId } from '@core/user/quewdId';
  * is preserved raw so the row can still say something honest.
  */
 export type Actor =
-  | { kind: 'user'; id: MacroId }
+  | { kind: 'user'; id: QuewdId }
   | { kind: 'bot'; botId: string }
   | { kind: 'unknown'; raw: string };
 
 const BOT_PREFIX = 'bot|';
 
 export function parseActor(actorId: string): Actor {
-  const user = tryMacroId(actorId);
+  const user = tryQuewdId(actorId);
   if (user) return { kind: 'user', id: user };
   if (actorId.startsWith(BOT_PREFIX)) {
     const botId = actorId.slice(BOT_PREFIX.length);

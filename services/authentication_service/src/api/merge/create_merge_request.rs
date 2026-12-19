@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use utoipa::ToSchema;
 
@@ -43,7 +43,7 @@ static MERGE_REQUEST_TEMPLATE: &str = include_str!("./_merge_request_template.ht
 #[tracing::instrument(skip(ctx, authorization, ip_context,req), fields(client_ip=%ip_context, email=%req.email, fusion_user_id=%authorization.authorization.user.user_context.fusion_user_id), err(Debug))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
     ip_context: ClientIp,
     extract::Json(mut req): extract::Json<CreateAccountMergeRequest>,
 ) -> Result<Response, Response> {
@@ -98,7 +98,7 @@ pub async fn handler(
 
     // get the user's macro_user_id through their email
     let to_merge_macro_user_id =
-        quewd_db_client::user::get::get_user_macro_id_by_email(&ctx.db, &req.email)
+        quewd_db_client::user::get::get_user_quewd_id_by_email(&ctx.db, &req.email)
             .await
             .map_err(|e| {
                 tracing::error!(error=?e, "failed to get user macro id");

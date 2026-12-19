@@ -25,7 +25,7 @@ Change what you do rather than relying on remembering to behave differently.
   of your own, with a doc comment: that comment and its types are how your
   later runs know how to use it. Each is `capabilities/<name>/index.ts`,
   exporting `capability`, a `module(...)` of its functions, whose first
-  parameter is your `Context` (from `@macro-inc/teammate/behavior/index.ts`).
+  parameter is your `Context` (from `@quewd/teammate/behavior/index.ts`).
 - A function of your own is a pure `(needs, args) => result` with a test
   beside it, written with it, using the testing kit; when a script works
   twice, promote it to one. Before writing code, look in your library

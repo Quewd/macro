@@ -2,15 +2,15 @@ use super::{EmailLinkErr, MultiEmailLinkExtractor, resolve_target_link};
 use crate::domain::models::{Link, UserProvider};
 use axum::{body::to_bytes, http::StatusCode, response::IntoResponse};
 use chrono::Utc;
-use quewd_authorization::MacroAuthorizationRejection;
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_authorization::QuewdAuthorizationRejection;
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use std::{borrow::Cow, marker::PhantomData};
 use uuid::Uuid;
 
 fn test_link(id: Uuid, owner: &str, email: &str, is_primary: bool) -> Link {
     Link {
         id,
-        macro_id: MacroUserIdStr::try_from_email(owner).unwrap(),
+        macro_id: QuewdUserIdStr::try_from_email(owner).unwrap(),
         fusionauth_user_id: "fa-user".to_string(),
         email_address: EmailStr::try_from(email.to_string()).unwrap(),
         provider: UserProvider::Gmail,
@@ -21,13 +21,13 @@ fn test_link(id: Uuid, owner: &str, email: &str, is_primary: bool) -> Link {
     }
 }
 
-fn caller() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("user@test.com").unwrap()
+fn caller() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("user@test.example.com").unwrap()
 }
 
 #[tokio::test]
 async fn authorization_error_delegates_response() {
-    let rejection = MacroAuthorizationRejection {
+    let rejection = QuewdAuthorizationRejection {
         status: StatusCode::IM_A_TEAPOT,
         message: Cow::Borrowed("safe authorization error"),
     };
@@ -54,8 +54,8 @@ fn header_selects_owned_link() {
     let id1 = Uuid::from_u128(1);
     let id2 = Uuid::from_u128(2);
     let links = vec![
-        test_link(id1, "user@test.com", "user@test.com", true),
-        test_link(id2, "user@test.com", "other@test.com", false),
+        test_link(id1, "user@test.example.com", "user@test.example.com", true),
+        test_link(id2, "user@test.example.com", "other@test.example.com", false),
     ];
     let resolved = resolve_target_link(links, Some(id2), &caller()).unwrap();
     assert_eq!(resolved.id, id2);
@@ -65,8 +65,8 @@ fn header_selects_owned_link() {
 fn header_for_unowned_link_is_not_found() {
     let links = vec![test_link(
         Uuid::from_u128(1),
-        "user@test.com",
-        "user@test.com",
+        "user@test.example.com",
+        "user@test.example.com",
         true,
     )];
     let result = resolve_target_link(links, Some(Uuid::from_u128(99)), &caller());
@@ -79,11 +79,11 @@ fn no_header_falls_back_to_callers_primary() {
     let links = vec![
         test_link(
             Uuid::from_u128(2),
-            "user@test.com",
+            "user@test.example.com",
             "secondary@test.com",
             false,
         ),
-        test_link(primary, "user@test.com", "user@test.com", true),
+        test_link(primary, "user@test.example.com", "user@test.example.com", true),
     ];
     let resolved = resolve_target_link(links, None, &caller()).unwrap();
     assert_eq!(resolved.id, primary);
@@ -101,7 +101,7 @@ fn delegated_primary_is_not_the_callers_primary() {
             "delegator@test.com",
             true,
         ),
-        test_link(own_primary, "user@test.com", "user@test.com", true),
+        test_link(own_primary, "user@test.example.com", "user@test.example.com", true),
     ];
     let resolved = resolve_target_link(links, None, &caller()).unwrap();
     assert_eq!(resolved.id, own_primary);
@@ -111,7 +111,7 @@ fn delegated_primary_is_not_the_callers_primary() {
 fn no_header_and_no_primary_is_rejected() {
     let links = vec![test_link(
         Uuid::from_u128(2),
-        "user@test.com",
+        "user@test.example.com",
         "secondary@test.com",
         false,
     )];

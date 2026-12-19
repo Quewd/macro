@@ -6,8 +6,8 @@
  * lists what isn't there. The short form is on every wake
  * (`events/handlers/about.ts`).
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { Base } from '../../context/index.ts';
 import { aboutFacts } from './context.ts';
 import { type LibraryPorts, library, type MyCapabilities } from './library.ts';

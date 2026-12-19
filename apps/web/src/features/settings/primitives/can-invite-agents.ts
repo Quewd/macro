@@ -1,6 +1,6 @@
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { enableAgentTeammates } from '@core/constant/featureFlags';
-import { useMacroComputersRollout } from '@queries/computers/computers';
+import { useQuewdComputersRollout } from '@queries/computers/computers';
 
 /**
  * Whether the viewer may invite an agent teammate: `allowed` for team admins
@@ -15,7 +15,7 @@ export type InviteAgentsAccess =
 
 export function useInviteAgentsAccess(isAdminOrOwner: () => boolean) {
   const agentFlag = useFeatureFlag(enableAgentTeammates);
-  const computersFlag = useMacroComputersRollout();
+  const computersFlag = useQuewdComputersRollout();
   return (): InviteAgentsAccess => {
     if (!isAdminOrOwner()) return 'not_admin';
     if (agentFlag().loading || computersFlag().loading) return 'loading';

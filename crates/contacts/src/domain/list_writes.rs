@@ -8,7 +8,7 @@ use crate::domain::models::{list::InboxSource, messages::ContactConnection};
 use crate::domain::ports::{ContactListIngress, ContactsIngress};
 use feature_flags::{ServiceContext, ServiceFeatureFlags};
 use quewd_env::Environment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::collections::HashSet;
 use std::time::Duration;
@@ -111,7 +111,7 @@ impl<I: ContactsIngress, F: ServiceFeatureFlags + 'static> ContactsIngress
 {
     async fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         self.inner.enqueue_contacts(users).await
     }
@@ -129,8 +129,8 @@ impl<I: ContactListIngress, F: ServiceFeatureFlags + 'static> ContactListIngress
 {
     async fn record_interactions(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        peers: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         if !self.writes.enabled().await {
             return Ok(());
@@ -141,7 +141,7 @@ impl<I: ContactListIngress, F: ServiceFeatureFlags + 'static> ContactListIngress
     async fn record_inbox_contacts(
         &self,
         inbox: InboxSource,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         if !self.writes.enabled().await {
             return Ok(());
@@ -151,8 +151,8 @@ impl<I: ContactListIngress, F: ServiceFeatureFlags + 'static> ContactListIngress
 
     async fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         if !self.writes.enabled().await {
             return Ok(());
@@ -160,7 +160,7 @@ impl<I: ContactListIngress, F: ServiceFeatureFlags + 'static> ContactListIngress
         self.inner.directory_changed(users, changed).await
     }
 
-    async fn user_deleted(&self, user: MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn user_deleted(&self, user: QuewdUserIdStr<'static>) -> Result<(), Report> {
         if !self.writes.enabled().await {
             return Ok(());
         }

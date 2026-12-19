@@ -18,7 +18,7 @@ const telemetryError = vi.hoisted(() => vi.fn());
 const spans = vi.hoisted(
   () => [] as { name: string; attrs: Map<string, unknown> }[]
 );
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   NOOP_SPAN: {},
   Telemetry: {
     error: telemetryError,

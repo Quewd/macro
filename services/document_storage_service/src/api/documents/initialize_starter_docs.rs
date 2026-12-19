@@ -14,8 +14,8 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use favorites::domain::ports::{FavoriteView, FavoritesService};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document_storage_service_internal::{
     InitializeStarterDocsResponse, StarterDocHowToGuide,
 };
@@ -97,7 +97,7 @@ const STARTER_DOC_ID_NAMESPACE: uuid::Uuid =
 /// duplicate webhook delivery — computes the same id, so the primary key
 /// dedupes creation instead of a rerun seeding a document twice.
 pub(in crate::api) fn starter_doc_id(
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
     document_name: &str,
 ) -> uuid::Uuid {
     uuid::Uuid::new_v5(
@@ -112,7 +112,7 @@ pub(in crate::api) fn starter_doc_id(
 /// rerun that got this far before failing) is reused, never duplicated.
 async fn resolve_docs_tag(
     state: &ApiContext,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
 ) -> Option<(uuid::Uuid, uuid::Uuid)> {
     let tag_set = state
         .properties_service
@@ -167,7 +167,7 @@ fn internal_error(message: &str) -> Response {
 #[tracing::instrument(skip(state, user_context), fields(user_id=?user_context.authorization.user.macro_user_id))]
 pub async fn handler(
     State(state): State<ApiContext>,
-    user_context: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user_context: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     tracing::info!("initialize starter docs");
 

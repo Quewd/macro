@@ -8,8 +8,8 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import type { BundleUpdateStatus } from '@macro/tauri';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { NativeAppPage, type NativeAppUpdates } from '../../NativeAppPage';
 import { nativeCommands } from './native-shims';
@@ -24,7 +24,7 @@ import { nativeCommands } from './native-shims';
 const params = new URLSearchParams(window.location.search);
 const dark = params.has('dark');
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

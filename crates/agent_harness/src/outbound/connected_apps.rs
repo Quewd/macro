@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use connectors::{ConnectorId, ConnectorKey, ConnectorsError, McpConnectionsService, Status};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::app_connections::ConnectedApps;
 
@@ -37,7 +37,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn connected_app_name(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> Result<Option<String>, ConnectionLookupError> {
         // A string that is not an app slug names no app anyone connected.

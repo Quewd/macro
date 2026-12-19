@@ -7,7 +7,7 @@ import type { LexicalSelectionAwareness } from '@core/component/LexicalMarkdown/
 import { LocationHighlight } from '@core/component/LexicalMarkdown/component/core/Highlights';
 import type { EphemeralLocation } from '@core/component/LexicalMarkdown/plugins/location/locationPlugin';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
 import { BrowserWALStore } from '@quewd/collaboration/collab/wal';

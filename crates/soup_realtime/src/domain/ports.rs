@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use rootcause::Report;
 
@@ -34,7 +34,7 @@ pub trait SoupRealtimeSubscriptionService: Send + Sync + 'static {
     /// Subscribes to entity patches addressed to `user_id`.
     fn subscribe(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> tokio::sync::mpsc::Receiver<Patch<Entity<'static>>>;
 }
 
@@ -44,7 +44,7 @@ where
 {
     fn subscribe(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> tokio::sync::mpsc::Receiver<Patch<Entity<'static>>> {
         self.as_ref().subscribe(user_id)
     }
@@ -57,7 +57,7 @@ pub struct NoOpSoupRealtimeSubscriptionService;
 impl SoupRealtimeSubscriptionService for NoOpSoupRealtimeSubscriptionService {
     fn subscribe(
         &self,
-        _user_id: MacroUserIdStr<'static>,
+        _user_id: QuewdUserIdStr<'static>,
     ) -> tokio::sync::mpsc::Receiver<Patch<Entity<'static>>> {
         let (_sender, receiver) = tokio::sync::mpsc::channel(1);
         receiver
@@ -82,7 +82,7 @@ pub trait UserAccessExpander: Send + Sync + 'static {
     fn current_accessors(
         &self,
         entity: &Entity<'static>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 /// Publishes recipient-targeted Soup patches.

@@ -1,7 +1,7 @@
 import { arrayEquals } from '@core/util/compareUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { EntityData } from '@entity';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { UnifiedSearchResponseItem } from '@service-search/generated/models';
 import type {
   InfiniteData,

@@ -3256,9 +3256,9 @@ impl From<TjActionsChangedFiles> for Step<Use> {
 
 /// `./.github/actions/check-macro-db-migrations`, defined in `workflows/composite/check_macro_db_migrations.rs`: Fail unless every migration in the checked-out commit is applied to the environment's database. Applies nothing.
 #[must_use]
-pub struct LocalCheckMacroDbMigrations(Step<Use>);
+pub struct LocalCheckQuewdDbMigrations(Step<Use>);
 
-impl LocalCheckMacroDbMigrations {
+impl LocalCheckQuewdDbMigrations {
     /// A step named `name` that runs `./.github/actions/check-macro-db-migrations`, with its required input set.
     pub fn new(name: &str, environment: impl ToString) -> Self {
         let step = Step::new(name).uses_local(".github/actions/check-macro-db-migrations");
@@ -3276,8 +3276,8 @@ impl LocalCheckMacroDbMigrations {
     }
 }
 
-impl From<LocalCheckMacroDbMigrations> for Step<Use> {
-    fn from(action: LocalCheckMacroDbMigrations) -> Self {
+impl From<LocalCheckQuewdDbMigrations> for Step<Use> {
+    fn from(action: LocalCheckQuewdDbMigrations) -> Self {
         action.step()
     }
 }

@@ -3,9 +3,9 @@ use std::sync::Arc;
 use channels::outbound::pg_channels_repo::PgChannelsRepo;
 use connection_gateway_client::client::ConnectionGatewayClient;
 use documents::domain::events::{DocumentDeletedMetadata, DocumentUpdatedMetadata};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use models_properties::shared::EntityReference;
 use properties::domain::events::EntityPropertyUpdatedMetadata;
@@ -45,7 +45,7 @@ fn property_updated(
     previous_value: Option<PropertyValue>,
     value: Option<PropertyValue>,
 ) -> TaskEvents {
-    TaskEvents::PropertyMacroEvent(PropertyMacroEvent::entity_property_updated(
+    TaskEvents::PropertyQuewdEvent(PropertyQuewdEvent::entity_property_updated(
         EntityPropertyUpdatedMetadata {
             entity_property_id: Uuid::from_u128(1),
             entity_id: TASK.to_owned(),
@@ -107,12 +107,12 @@ fn any_other_change_to_a_task_names_nobody_and_a_change_to_another_entity_is_ign
 
 #[test]
 fn a_rename_or_a_deleted_task_is_a_change_but_another_deleted_document_is_not() {
-    let renamed = TaskEvents::DocumentMacroEvent(DocumentMacroEvent::updated(
+    let renamed = TaskEvents::DocumentQuewdEvent(DocumentQuewdEvent::updated(
         TASK,
         DocumentUpdatedMetadata {
             appearance_change: None,
             document_id: TASK.to_owned(),
-            owner: Owner::User(MacroUserIdStr::parse_from_str(ADA).unwrap().into_owned()),
+            owner: Owner::User(QuewdUserIdStr::parse_from_str(ADA).unwrap().into_owned()),
             actor_user_id: None,
             actor: None,
             on_behalf_of: None,
@@ -125,7 +125,7 @@ fn a_rename_or_a_deleted_task_is_a_change_but_another_deleted_document_is_not() 
         },
     ));
     let deleted = |sub_type| {
-        TaskEvents::DocumentMacroEvent(DocumentMacroEvent::deleted(
+        TaskEvents::DocumentQuewdEvent(DocumentQuewdEvent::deleted(
             TASK,
             DocumentDeletedMetadata {
                 document_id: TASK.to_owned(),
@@ -237,12 +237,12 @@ async fn agent_with_tasks(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_tasks_teammates_are_its_agent_assignees_and_the_agents_a_change_named(pool: PgPool) {
     agent_with_tasks(&pool).await;
     let teammates = PgTaskTeammates::new(pool.clone());
     let agent = TaskTeammate {
-        agent: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        agent: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
         team_id: TEAM,
     };
 
@@ -273,7 +273,7 @@ async fn a_tasks_teammates_are_its_agent_assignees_and_the_agents_a_change_named
     assert_eq!(taken_off, vec![agent]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_change_to_an_agents_task_reaches_its_dm_viewers_without_content(pool: PgPool) {
     agent_with_tasks(&pool).await;
     let gateway = MockServer::start().await;

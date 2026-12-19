@@ -9,7 +9,7 @@ use entity_access_management::domain::{
     models::EntityAccessManagementError, ports::EntityAccessManagementService,
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use model_entity::EntityType;
 use std::sync::{Arc, Mutex};
 
@@ -52,8 +52,8 @@ impl EntityAccessManagementService for UnusedProjectAccess {
     }
 }
 
-impl MacroEventBroker for RecordingBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -66,7 +66,7 @@ impl MacroEventBroker for RecordingBroker {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_signal_flag", "email_signal_fanout")
@@ -84,9 +84,9 @@ async fn filter_changes_publish_bounded_reindex_batches(
         UnusedProjectAccess,
         0,
     )
-    .with_macro_event_broker(RecordingBroker(events.clone()));
+    .with_quewd_event_broker(RecordingBroker(events.clone()));
     let link_id = Uuid::parse_str(LINK_ID)?;
-    let owner = MacroUserIdStr::try_from_email("sigflag_email@example.com")?;
+    let owner = QuewdUserIdStr::try_from_email("sigflag_email@example.com")?;
     let thread = Uuid::parse_str(THREAD_PLAIN_SIGNAL)?;
     let link = service
         .email_repo
@@ -148,7 +148,7 @@ async fn fetch_signal(pool: &Pool<Postgres>, thread_id: &str) -> anyhow::Result<
 // Upserting a mute filter for a sender flips their threads to noise via the
 // fan-out resync; deleting the filter flips them back.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn filter_upsert_and_delete_resync_signal_flags(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -191,7 +191,7 @@ async fn filter_upsert_and_delete_resync_signal_flags(pool: Pool<Postgres>) -> a
 // Marking a whole domain important promotes its category-labeled (noise)
 // threads to signal.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn domain_filter_upsert_promotes_category_thread(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -217,7 +217,7 @@ async fn domain_filter_upsert_promotes_category_thread(pool: Pool<Postgres>) -> 
 // The email-crate update_thread_metadata port piggybacks the is_signal sync
 // (clears a stale flag), matching the email_db_client behavior.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn update_thread_metadata_syncs_signal_flag(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -236,27 +236,27 @@ async fn update_thread_metadata_syncs_signal_flag(pool: Pool<Postgres>) -> anyho
     Ok(())
 }
 
-const THREAD_MACRO_DIGEST: &str = "00000000-0000-0000-0000-00000000e207";
+const THREAD_QUEWD_DIGEST: &str = "00000000-0000-0000-0000-00000000e207";
 
 // Quewd's own notification emails are never signal: update_thread_metadata
 // clears a stale flag, and neither an address- nor a domain-important
 // override can promote the thread back.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
-async fn macro_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    assert!(fetch_signal(&pool, THREAD_MACRO_DIGEST).await?);
+async fn quewd_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyhow::Result<()> {
+    assert!(fetch_signal(&pool, THREAD_QUEWD_DIGEST).await?);
 
     let mut tx = pool.begin().await?;
     super::super::thread::update_thread_metadata(
         &mut tx,
-        Uuid::parse_str(THREAD_MACRO_DIGEST)?,
+        Uuid::parse_str(THREAD_QUEWD_DIGEST)?,
         Uuid::parse_str(LINK_ID)?,
     )
     .await?;
     tx.commit().await?;
-    assert!(!fetch_signal(&pool, THREAD_MACRO_DIGEST).await?);
+    assert!(!fetch_signal(&pool, THREAD_QUEWD_DIGEST).await?);
 
     let repo = EmailPgRepo::new(pool.clone());
     let link_id = Uuid::parse_str(LINK_ID)?;
@@ -269,7 +269,7 @@ async fn macro_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyh
         },
     )
     .await?;
-    assert!(!fetch_signal(&pool, THREAD_MACRO_DIGEST).await?);
+    assert!(!fetch_signal(&pool, THREAD_QUEWD_DIGEST).await?);
 
     repo.upsert_email_filter(
         link_id,
@@ -280,7 +280,7 @@ async fn macro_notification_sender_is_never_signal(pool: Pool<Postgres>) -> anyh
         },
     )
     .await?;
-    assert!(!fetch_signal(&pool, THREAD_MACRO_DIGEST).await?);
+    assert!(!fetch_signal(&pool, THREAD_QUEWD_DIGEST).await?);
 
     Ok(())
 }
@@ -310,7 +310,7 @@ async fn fetch_inbox_state(
 // the draft inflated: is_signal, inbox_visible, and
 // latest_inbound_message_ts all count drafts.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn delete_draft_message_recomputes_thread_metadata(
@@ -348,7 +348,7 @@ const SENT_THREAD_DRAFT_MSG: &str = "00000000-0000-0000-0000-00000000e508";
 // true via the SENT label, so the inbox_visible / latest_inbound reset is
 // the only thing keeping the thread out of inbox views.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn delete_draft_message_returns_sent_thread_out_of_inbox(
@@ -381,7 +381,7 @@ const THREAD_SAME_DOMAIN: &str = "00000000-0000-0000-0000-00000000e205";
 // domain flips all its threads, and an address-important exception flips
 // only that sender's threads back.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn address_exception_beats_domain_mute_via_filter_mutations(
@@ -420,7 +420,7 @@ async fn address_exception_beats_domain_mute_via_filter_mutations(
 // Deleting a domain mute resyncs the whole domain's threads; a coexisting
 // address-important exception keeps its sender signal throughout.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_signal_flag"))
 )]
 async fn deleting_domain_filter_keeps_address_exception(

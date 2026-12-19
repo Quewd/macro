@@ -3,7 +3,7 @@ use foreign_entity::domain::models::{
     CreateForeignEntity, ForeignEntity, ForeignEntityError, PatchForeignEntity, SourceId,
 };
 use foreign_entity::domain::ports::{ForeignEntityListQuery, ForeignEntityService};
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use quewd_user_id::cowlike::CowLike;
 use model::document::{DocumentMetadata, FileType};
 use std::sync::{Arc, Mutex};
@@ -25,7 +25,7 @@ fn make_test_metadata() -> DocumentMetadata {
         appearance: None,
         document_id: "doc-1".to_string(),
         document_version_id: 1,
-        owner: Owner::from_principal_str("macro|user@user.com").unwrap(),
+        owner: Owner::from_principal_str("macro|user@user.example.com").unwrap(),
         document_name: "test_doc".to_string(),
         file_type: Some("txt".to_string()),
         sha: Some("sha-1".to_string()),
@@ -73,7 +73,7 @@ fn task_document_context(document_id: &str) -> DocumentBasic {
 }
 
 fn authenticated_receipt(document_id: &str) -> EntityAccessReceipt<ViewAccessLevel> {
-    let user_id = quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+    let user_id = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
         .unwrap()
         .into_owned();
 
@@ -89,7 +89,7 @@ fn internal_receipt(document_id: &str) -> EntityAccessReceipt<ViewAccessLevel> {
 }
 
 fn member_team_receipt(team_id: &str, user_id: &str) -> EntityAccessReceipt<MemberTeamRole> {
-    let user_id = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(user_id)
+    let user_id = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(user_id)
         .unwrap()
         .into_owned();
 
@@ -167,7 +167,7 @@ impl TaskPropertiesPort for TestTaskPropertiesPort {
     async fn update_task_status(
         &self,
         _access: &EntityAccessReceipt<EditAccessLevel>,
-        _credited_user: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _credited_user: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
         _source: Option<&models_properties::service::property_change_source::PropertyChangeSource>,
         _status: &str,
     ) -> anyhow::Result<()> {
@@ -209,7 +209,7 @@ impl ConnectionService for TestConnectionService {
 
     async fn send_channel_message<'a>(
         &self,
-        _users: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
+        _users: &[quewd_user_id::user_id::QuewdUserIdStr<'a>],
         _message_type: &str,
         _message: serde_json::Value,
     ) -> Result<(), connection::domain::models::ConnectionError> {
@@ -379,8 +379,8 @@ impl TestEventBroker {
     }
 }
 
-impl MacroEventBroker for TestEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for TestEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -534,7 +534,7 @@ fn make_foreign_entity_with_metadata(
 
 fn expect_authenticated_team_lookup(repo: &mut MockDocumentRepo, team_ids: Vec<uuid::Uuid>) {
     repo.expect_get_team_ids_for_user()
-        .withf(|user_id| user_id == "macro|user@user.com")
+        .withf(|user_id| user_id == "macro|user@user.example.com")
         .return_once(move |_| Box::pin(std::future::ready(Ok(team_ids))));
 }
 
@@ -625,7 +625,7 @@ async fn get_document_by_team_slug_resolves_valid_slug() {
 
     let document_id = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt(&team_id.to_string(), "macro|user@user.com"),
+            member_team_receipt(&team_id.to_string(), "macro|user@user.example.com"),
             "engineering-platform-42",
         )
         .await
@@ -654,7 +654,7 @@ async fn get_document_by_team_slug_rejects_malformed_slugs() {
             .get_document_by_team_slug(
                 member_team_receipt(
                     "00000000-0000-0000-0000-000000000701",
-                    "macro|user@user.com",
+                    "macro|user@user.example.com",
                 ),
                 slug,
             )
@@ -678,7 +678,7 @@ async fn get_document_by_team_slug_rejects_non_positive_and_overflowing_numbers(
             .get_document_by_team_slug(
                 member_team_receipt(
                     "00000000-0000-0000-0000-000000000701",
-                    "macro|user@user.com",
+                    "macro|user@user.example.com",
                 ),
                 slug,
             )
@@ -697,7 +697,7 @@ async fn get_document_by_team_slug_rejects_wrong_receipt_entity_type() {
     repo.expect_get_document_id_by_team_task_number().times(0);
     repo.expect_get_basic_document().times(0);
     let receipt = EntityAccessReceipt::<MemberTeamRole>::dangerously_assert_authenticated_user(
-        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
             .unwrap()
             .into_owned(),
         "00000000-0000-0000-0000-000000000701",
@@ -719,7 +719,7 @@ async fn get_document_by_team_slug_rejects_malformed_team_uuid() {
 
     let result = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt("not-a-team-uuid", "macro|user@user.com"),
+            member_team_receipt("not-a-team-uuid", "macro|user@user.example.com"),
             "engineering-1",
         )
         .await;
@@ -738,7 +738,7 @@ async fn get_document_by_team_slug_maps_missing_lookup_to_not_found() {
 
     let result = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt(&team_id.to_string(), "macro|user@user.com"),
+            member_team_receipt(&team_id.to_string(), "macro|user@user.example.com"),
             "engineering-404",
         )
         .await;
@@ -759,7 +759,7 @@ async fn get_document_by_team_slug_maps_lookup_error_to_internal() {
 
     let result = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt(&team_id.to_string(), "macro|user@user.com"),
+            member_team_receipt(&team_id.to_string(), "macro|user@user.example.com"),
             "engineering-1",
         )
         .await;
@@ -778,7 +778,7 @@ async fn get_document_by_team_slug_maps_document_load_error_to_internal() {
 
     let result = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt(&team_id.to_string(), "macro|user@user.com"),
+            member_team_receipt(&team_id.to_string(), "macro|user@user.example.com"),
             "engineering-1",
         )
         .await;
@@ -820,7 +820,7 @@ async fn get_document_by_team_slug_rejects_non_owner_of_deleted_document() {
 
     let result = make_test_service(repo)
         .get_document_by_team_slug(
-            member_team_receipt(&team_id.to_string(), "macro|user@user.com"),
+            member_team_receipt(&team_id.to_string(), "macro|user@user.example.com"),
             "engineering-1",
         )
         .await;
@@ -882,7 +882,7 @@ async fn bot_lifecycle_event_has_no_actor_user_id() {
 }
 
 #[tokio::test]
-async fn bot_task_branch_uses_macro_fallback() {
+async fn bot_task_branch_uses_quewd_fallback() {
     let document_id = "00000000-0000-0000-0000-000000000124";
     let service = make_test_service(make_mock_repo());
 
@@ -1060,7 +1060,7 @@ async fn test_get_task_github_pull_requests_adds_user_foreign_entity_id() {
             foreign_entity_id,
             "macro/repo/pull/8",
             GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "user",
         )],
     );
@@ -1145,7 +1145,7 @@ async fn test_get_task_github_pull_requests_hydrates_visible_foreign_entity_meta
             foreign_entity_id,
             "macro/repo/pull/14",
             GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "user",
             metadata.clone(),
         )],
@@ -1196,7 +1196,7 @@ async fn test_get_task_github_pull_requests_falls_back_when_foreign_entity_metad
                 malformed_foreign_entity_id,
                 "macro/repo/pull/15",
                 GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-                "macro|user@user.com",
+                "macro|user@user.example.com",
                 "user",
                 serde_json::json!({
                     "githubKey": "macro/repo/pull/15",
@@ -1207,7 +1207,7 @@ async fn test_get_task_github_pull_requests_falls_back_when_foreign_entity_metad
                 mismatched_foreign_entity_id,
                 "macro/repo/pull/16",
                 GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-                "macro|user@user.com",
+                "macro|user@user.example.com",
                 "user",
                 serde_json::json!({
                     "githubKey": "macro/repo/pull/999",
@@ -1324,7 +1324,7 @@ async fn test_get_task_github_pull_requests_ignores_unrelated_foreign_entity_sou
         unrelated_foreign_entity_id,
         "macro/repo/pull/10",
         "linear_issue",
-        "macro|user@user.com",
+        "macro|user@user.example.com",
         "user",
     )]);
     let lookup_requests = foreign_entity_service.lookup_requests();
@@ -1377,7 +1377,7 @@ async fn test_get_task_github_pull_requests_ignores_unrelated_stored_source() {
             unrelated_foreign_entity_id,
             "macro/repo/pull/11",
             GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-            "macro|other@user.com",
+            "macro|other@user.example.com",
             "user",
             serde_json::json!({
                 "githubKey": "macro/repo/pull/11",
@@ -1514,7 +1514,7 @@ async fn test_get_task_github_pull_requests_skips_malformed_keys_before_lookup()
 }
 
 fn owner_receipt(document_id: &str) -> EntityAccessReceipt<OwnerAccessLevel> {
-    let user_id = quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+    let user_id = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
         .unwrap()
         .into_owned();
 
@@ -1787,7 +1787,7 @@ async fn team_edit_rejects_owner_level_and_enable_without_team_before_writes() {
 }
 
 fn edit_receipt(document_id: &str) -> EntityAccessReceipt<EditAccessLevel> {
-    let user_id = quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+    let user_id = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
         .unwrap()
         .into_owned();
 
@@ -1918,7 +1918,7 @@ async fn test_delete_document_publishes_document_deleted_event() {
     assert_eq!(event.payload["metadata"]["sub_type"], "task");
     assert_eq!(
         event.payload["metadata"]["actor_user_id"],
-        "macro|user@user.com"
+        "macro|user@user.example.com"
     );
     assert_eq!(event.payload["metadata"]["project_id"], "project-1");
     assert!(
@@ -2035,7 +2035,7 @@ async fn test_edit_document_publishes_document_updated_event() {
     assert_eq!(event.payload["metadata"]["owner"], "macro|owner@user.com");
     assert_eq!(
         event.payload["metadata"]["actor_user_id"],
-        "macro|user@user.com"
+        "macro|user@user.example.com"
     );
     assert_eq!(event.payload["metadata"]["share_permission_updated"], false);
     assert_eq!(
@@ -2050,7 +2050,7 @@ async fn test_edit_document_publishes_document_updated_event() {
 
 /// Answers successive audience reads in order; once they run out, reads fail.
 #[derive(Default)]
-struct ScriptedAudience(Mutex<std::collections::VecDeque<Vec<MacroUserIdStr<'static>>>>);
+struct ScriptedAudience(Mutex<std::collections::VecDeque<Vec<QuewdUserIdStr<'static>>>>);
 
 impl crate::domain::ports::DocumentAudience for ScriptedAudience {
     fn users<'a>(
@@ -2058,7 +2058,7 @@ impl crate::domain::ports::DocumentAudience for ScriptedAudience {
         _document_id: &'a str,
     ) -> std::pin::Pin<
         Box<
-            dyn std::future::Future<Output = Result<Vec<MacroUserIdStr<'static>>, DocumentError>>
+            dyn std::future::Future<Output = Result<Vec<QuewdUserIdStr<'static>>, DocumentError>>
                 + Send
                 + 'a,
         >,
@@ -2073,15 +2073,15 @@ impl crate::domain::ports::DocumentAudience for ScriptedAudience {
     }
 }
 
-fn audience_user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
+fn audience_user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
         .unwrap()
         .into_owned()
 }
 
 async fn edit_with_audience(
     share_permission: Option<UpdateSharePermissionRequestV2>,
-    audiences: Vec<Vec<MacroUserIdStr<'static>>>,
+    audiences: Vec<Vec<QuewdUserIdStr<'static>>>,
 ) -> (serde_json::Value, usize) {
     let mut repo = make_mock_repo();
     repo.expect_edit_document()
@@ -2158,7 +2158,7 @@ impl crate::domain::ports::DocumentAudience for FolderAudience {
         _document_id: &'a str,
     ) -> std::pin::Pin<
         Box<
-            dyn std::future::Future<Output = Result<Vec<MacroUserIdStr<'static>>, DocumentError>>
+            dyn std::future::Future<Output = Result<Vec<QuewdUserIdStr<'static>>, DocumentError>>
                 + Send
                 + 'a,
         >,
@@ -2333,7 +2333,7 @@ async fn copy_document_best_effort_bumps_inherited_project_and_publishes_event()
         .withf(|id| id == "project-1")
         .returning(|_| {
             Box::pin(std::future::ready(Ok(
-                quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+                quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
                     .unwrap()
                     .into_owned(),
             )))
@@ -2386,7 +2386,7 @@ async fn copy_document_best_effort_bumps_inherited_project_and_publishes_event()
     assert_eq!(event.payload["metadata"]["document_id"], "doc-2");
     assert_eq!(event.payload["metadata"]["source_document_id"], "doc-1");
     assert_eq!(event.payload["metadata"]["document_name"], "copied doc");
-    assert_eq!(event.payload["metadata"]["owner"], "macro|user@user.com");
+    assert_eq!(event.payload["metadata"]["owner"], "macro|user@user.example.com");
 }
 
 #[derive(Clone, Default)]
@@ -2460,12 +2460,12 @@ async fn bot_owned_copy_reads_the_source_owner_key_and_writes_the_bot_key() {
     for (file_type, source_key, destination_key) in [
         (
             "txt",
-            "macro|user@user.com/doc-1/1",
+            "macro|user@user.example.com/doc-1/1",
             "bot|00000000-0000-0000-0000-000000000123/doc-2/3",
         ),
         (
             "docx",
-            "macro|user@user.com/doc-1/converted.pdf",
+            "macro|user@user.example.com/doc-1/converted.pdf",
             "bot|00000000-0000-0000-0000-000000000123/doc-2/converted.pdf",
         ),
     ] {
@@ -2567,7 +2567,7 @@ impl crate::domain::ports::mentions::DocumentMentionTrackingPort for RejectUnexp
     async fn track_document_mentions(
         &self,
         _: &str,
-        _: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
         _: &str,
     ) -> anyhow::Result<()> {
         panic!("failed repository creation must not track mentions");
@@ -2633,8 +2633,8 @@ async fn creator_forwards_explicit_consent_and_stops_after_repository_failure() 
     }
 }
 
-fn test_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user@user.com")
+fn test_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
         .unwrap()
         .into_owned()
 }
@@ -2882,8 +2882,8 @@ async fn create_document_publishes_the_principal_as_owner_and_actor() {
     for (principal, owner, actor, on_behalf_of) in [
         (
             CreationPrincipal::User(test_user()),
-            "macro|user@user.com",
-            "macro|user@user.com",
+            "macro|user@user.example.com",
+            "macro|user@user.example.com",
             None,
         ),
         (
@@ -2891,9 +2891,9 @@ async fn create_document_publishes_the_principal_as_owner_and_actor() {
                 bot: bot_id::MACRO_AI_BOT_ID,
                 user: test_user(),
             },
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "bot|00000000-0000-0000-0000-00000000a1a1",
-            Some("macro|user@user.com"),
+            Some("macro|user@user.example.com"),
         ),
         (
             team_bot,
@@ -2970,7 +2970,7 @@ async fn email_import_is_attributed_to_the_system_bot() {
     assert_eq!(published[0].payload["event_type"], "document.created");
     assert_eq!(
         published[0].payload["metadata"]["owner"],
-        "macro|user@user.com"
+        "macro|user@user.example.com"
     );
     assert_eq!(
         published[0].payload["metadata"]["actor"],
@@ -2999,7 +2999,7 @@ impl TaskPropertiesPort for RecordingTaskPropertiesPort {
     async fn update_task_status(
         &self,
         _access: &EntityAccessReceipt<EditAccessLevel>,
-        _credited_user: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _credited_user: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
         _source: Option<&models_properties::service::property_change_source::PropertyChangeSource>,
         _status: &str,
     ) -> anyhow::Result<()> {
@@ -3041,7 +3041,7 @@ async fn default_task_properties_assign_the_acting_user_and_never_a_team_bot() {
     };
     let assigned_to_user = SetPropertyValue::MultiEntityReference {
         references: vec![EntityReference {
-            entity_id: "macro|user@user.com".to_string(),
+            entity_id: "macro|user@user.example.com".to_string(),
             entity_type: models_properties::EntityType::User,
             specific_message_id: None,
         }],
@@ -3574,7 +3574,7 @@ async fn canvas_copy_failure_compensates_only_its_destinations_and_still_removes
         );
         assert_eq!(
             *deleted.lock().unwrap(),
-            vec!["macro|user@user.com/doc-2/1"]
+            vec!["macro|user@user.example.com/doc-2/1"]
         );
     }
 }
@@ -3969,7 +3969,7 @@ async fn user_display_names_join_the_parts_a_user_set() {
     ] {
         let mut repo = make_mock_repo();
         repo.expect_get_user_name()
-            .withf(|user_id| user_id == "macro|user@user.com")
+            .withf(|user_id| user_id == "macro|user@user.example.com")
             .return_once(move |_| {
                 Box::pin(std::future::ready(Ok((
                     first.map(str::to_owned),
@@ -3977,7 +3977,7 @@ async fn user_display_names_join_the_parts_a_user_set() {
                 ))))
             });
         let name = make_test_service(repo)
-            .internal_get_user_display_name("macro|user@user.com")
+            .internal_get_user_display_name("macro|user@user.example.com")
             .await
             .unwrap();
         assert_eq!(name.as_deref(), expected);
@@ -4018,7 +4018,7 @@ async fn github_pull_request_tasks_are_returned_only_for_visible_pull_requests()
                 uuid::uuid!("00000000-0000-0000-0000-000000000211"),
                 "macro/repo/pull/1",
                 GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE,
-                "macro|user@user.com",
+                "macro|user@user.example.com",
                 "user",
             ),
             make_foreign_entity(
@@ -4033,7 +4033,7 @@ async fn github_pull_request_tasks_are_returned_only_for_visible_pull_requests()
 
     let response = service
         .get_github_pull_request_tasks(
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             vec![
                 "macro/repo/pull/3".to_string(),
                 "macro/repo/pull/1".to_string(),
@@ -4071,7 +4071,7 @@ async fn github_pull_request_tasks_reject_oversized_lookups() {
         .collect();
 
     let result = service
-        .get_github_pull_request_tasks("macro|user@user.com", keys)
+        .get_github_pull_request_tasks("macro|user@user.example.com", keys)
         .await;
 
     assert!(matches!(result, Err(DocumentError::BadRequest(_))));

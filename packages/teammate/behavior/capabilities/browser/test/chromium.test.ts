@@ -6,7 +6,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { link, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Running } from '@macro-inc/muppet/utilities/browser';
+import { chromium, type Running } from '@quewd/muppet/utilities/browser';
 import { type Dialog, chromium as playwright } from 'playwright-core';
 import { passthrough } from '../../../agent/trace.ts';
 import { keyHeader, startRelay } from '../../../context/relay.ts';

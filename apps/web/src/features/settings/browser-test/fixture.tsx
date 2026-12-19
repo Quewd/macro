@@ -11,8 +11,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { ToggleSwitch } from '@ui';
 import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { Appearance } from '../Appearance';
 import { SettingsSearchTarget } from '../components/settings-search-target';
@@ -44,7 +44,7 @@ function Fixture() {
   const applyTheme = (value: boolean) => {
     setDark(value);
     for (const [key, token] of Object.entries(
-      themeCssVars(value ? macroDarkTheme : macroLightTheme)
+      themeCssVars(value ? quewdDarkTheme : quewdLightTheme)
     ))
       document.documentElement.style.setProperty(key, token);
     document.documentElement.style.colorScheme = value ? 'dark' : 'light';

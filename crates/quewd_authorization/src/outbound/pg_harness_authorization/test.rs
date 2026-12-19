@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -76,7 +76,7 @@ async fn insert_user(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn finds_valid_token_owner_and_marks_usage(pool: PgPool) {
     let (harness_id, token_id) = insert_harness_token(&pool, Some(USER_ID), None, false).await;
     let repo = PgHarnessAuthorizationRepo::new(pool.clone());
@@ -133,7 +133,7 @@ async fn set_last_used_ago(pool: &PgPool, token_id: Uuid, seconds: f64) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_use_within_the_last_minute_is_not_rewritten(pool: PgPool) {
     let (_, token_id) = insert_harness_token(&pool, Some(USER_ID), None, false).await;
     set_last_used_ago(&pool, token_id, 10.0).await;
@@ -145,7 +145,7 @@ async fn a_use_within_the_last_minute_is_not_rewritten(pool: PgPool) {
     assert_eq!(last_used_at(&pool, token_id).await, before);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_use_older_than_a_minute_is_refreshed(pool: PgPool) {
     let (_, token_id) = insert_harness_token(&pool, Some(USER_ID), None, false).await;
     set_last_used_ago(&pool, token_id, 120.0).await;
@@ -162,7 +162,7 @@ async fn a_use_older_than_a_minute_is_refreshed(pool: PgPool) {
     assert!(after > before);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_token_row_another_request_is_updating_does_not_block_the_request(pool: PgPool) {
     let (_, token_id) = insert_harness_token(&pool, Some(USER_ID), None, false).await;
     // Another request's update holds the row lock until its transaction ends.
@@ -190,7 +190,7 @@ async fn a_token_row_another_request_is_updating_does_not_block_the_request(pool
     holder.rollback().await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn row_naming_only_a_team_belongs_to_its_registrant(pool: PgPool) {
     insert_user(&pool).await;
     let team_id = Uuid::new_v4();
@@ -218,7 +218,7 @@ async fn row_naming_only_a_team_belongs_to_its_registrant(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rejects_unknown_revoked_and_deleted_harness_tokens(pool: PgPool) {
     let repo = PgHarnessAuthorizationRepo::new(pool.clone());
     assert!(
@@ -252,8 +252,8 @@ async fn rejects_unknown_revoked_and_deleted_harness_tokens(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn resolves_users_by_macro_identifier(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn resolves_users_by_quewd_identifier(pool: PgPool) {
     insert_user(&pool).await;
     let repo = PgHarnessAuthorizationRepo::new(pool);
 
@@ -270,7 +270,7 @@ async fn resolves_users_by_macro_identifier(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn may_use_harness_follows_its_team_grant(pool: PgPool) {
     insert_user(&pool).await;
     let team_id = Uuid::new_v4();

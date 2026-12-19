@@ -7,12 +7,12 @@ import type {
 } from '../../generated/properties/types.gen';
 import type { FavoriteEntityRef } from '../../generated/storage/types.gen';
 import { Lazy, unwrap } from '../utils';
-import type { MacroClient } from '../utils/client';
+import type { QuewdClient } from '../utils/client';
 import type { PropertyDefinition } from './properties/property-definition';
 import type { PropertyOption } from './properties/property-option';
 
 /** How the entity-addressed APIs (favorites) identify an entity's type. */
-export type MacroEntityType = FavoriteEntityRef['entityType'];
+export type QuewdEntityType = FavoriteEntityRef['entityType'];
 
 /** An entity that can be added to and removed from the user's favorites. */
 export interface Favoritable {
@@ -61,11 +61,11 @@ const CACHED_DETAILS = new WeakMap<object, Lazy<unknown>>();
 
 /**
  * Drop the cached detail of handles a write outside them changed (a merge the
- * namespace commits), as {@link MacroEntity.mutate} does for a handle's own
+ * namespace commits), as {@link QuewdEntity.mutate} does for a handle's own
  * writes, so their next reads refetch.
  */
 export function forgetCachedDetail(
-  entities: readonly MacroEntity<unknown>[],
+  entities: readonly QuewdEntity<unknown>[],
 ): void {
   for (const entity of entities) CACHED_DETAILS.get(entity)?.clear();
 }
@@ -76,11 +76,11 @@ export function forgetCachedDetail(
  * mutation. Subclasses implement {@link fetch} and build their surface from
  * {@link field} and {@link mutate}.
  */
-export abstract class MacroEntity<Detail> {
+export abstract class QuewdEntity<Detail> {
   protected readonly detail: Lazy<Detail>;
 
   protected constructor(
-    protected readonly client: MacroClient,
+    protected readonly client: QuewdClient,
     public readonly id: string,
     seed?: Detail,
   ) {
@@ -140,7 +140,7 @@ export abstract class MacroEntity<Detail> {
 
   /** Run a write, unwrap it, and drop the cached detail so reads refetch. */
   protected async mutate<TData>(
-    fn: (client: MacroClient) => Promise<{
+    fn: (client: QuewdClient) => Promise<{
       data?: TData;
       error?: unknown;
       response?: Response;
@@ -154,11 +154,11 @@ export abstract class MacroEntity<Detail> {
 
 /** An entity the favorites API can address, and so can be (un)favorited. */
 export abstract class FavoritableEntity<Detail>
-  extends MacroEntity<Detail>
+  extends QuewdEntity<Detail>
   implements Favoritable
 {
   /** How the entity-addressed APIs (favorites) identify this entity's type. */
-  abstract readonly entityType: MacroEntityType;
+  abstract readonly entityType: QuewdEntityType;
 
   /**
    * Read the caller's effective permission on this entity.
@@ -328,7 +328,7 @@ export abstract class PropertiedEntity<Detail>
  * options. Shared by every {@link Propertied} handle.
  */
 export async function readEntityProperties(
-  client: MacroClient,
+  client: QuewdClient,
   target: PropertyTargetReference,
   opts?: { includeMetadata?: boolean },
 ): Promise<EntityPropertyWithDefinition[]> {
@@ -346,7 +346,7 @@ export async function readEntityProperties(
 
 /** Set one property on an entity, or attach it without a value when `value` is omitted. */
 export async function setEntityProperty(
-  client: MacroClient,
+  client: QuewdClient,
   target: PropertyTargetReference,
   property: PropertyDefinition,
   value?: SetPropertyValue,
@@ -361,7 +361,7 @@ export async function setEntityProperty(
 
 /** Apply multi-select option deltas atomically across one entity's properties. */
 export async function updateEntityPropertyOptions(
-  client: MacroClient,
+  client: QuewdClient,
   target: PropertyTargetReference,
   changes: PropertyOptionDelta[],
 ): Promise<BulkUpdateEntityPropertyOptionsResponse> {
@@ -385,7 +385,7 @@ export async function updateEntityPropertyOptions(
 
 /** Clear one property's value, given the entity's {@link Propertied.properties} entry. */
 export async function deleteEntityProperty(
-  client: MacroClient,
+  client: QuewdClient,
   assignment: EntityPropertyWithDefinition,
 ): Promise<void> {
   unwrap(

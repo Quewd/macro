@@ -64,7 +64,7 @@ fn fixture(version: &str) -> Fixture {
         bucket,
     };
     set_package_version(&fixture, version);
-    set_template_dependencies(&fixture, r#"{"@macro-inc/teammate":"workspace:*"}"#);
+    set_template_dependencies(&fixture, r#"{"@quewd/teammate":"workspace:*"}"#);
     // GitHub's compare API over `STUB_HISTORY`, main's commits oldest
     // first (`main` is the last); without it every commit follows every
     // other.
@@ -176,7 +176,7 @@ fn set_teammate_package(fixture: &Fixture, version: &str, muppet_api: &str) {
     std::fs::write(
         fixture.root.join("packages/teammate/package.json"),
         format!(
-            r#"{{"name":"@macro-inc/teammate","version":"{version}","muppetApi":{muppet_api}}}"#
+            r#"{{"name":"@quewd/teammate","version":"{version}","muppetApi":{muppet_api}}}"#
         ),
     )
     .expect("teammate package");
@@ -535,7 +535,7 @@ fn a_contract_change_without_a_new_major_is_refused() {
     set_package_version(&fixture, "0.3.0");
     set_template_dependencies(
         &fixture,
-        r#"{"@macro-inc/teammate":"workspace:*","zod":"4"}"#,
+        r#"{"@quewd/teammate":"workspace:*","zod":"4"}"#,
     );
     let output = release_run(
         &fixture,
@@ -552,7 +552,7 @@ fn a_contract_change_without_a_new_major_is_refused() {
     assert_eq!(nix_calls(&fixture, "build"), 0);
 
     // So is another muppetApi.
-    set_template_dependencies(&fixture, r#"{"@macro-inc/teammate":"workspace:*"}"#);
+    set_template_dependencies(&fixture, r#"{"@quewd/teammate":"workspace:*"}"#);
     set_teammate_package(&fixture, "0.3.0", "6");
     let output = release_run(&fixture, LATER_SHA, &[("STUB_DRV", LATER_DRV)]);
     assert!(!output.status.success(), "{}", stdout(&output));
@@ -769,7 +769,7 @@ fn an_unreadable_pinned_contract_is_never_taken_as_no_contract() {
     set_package_version(&fixture, "0.3.0");
     set_template_dependencies(
         &fixture,
-        r#"{"@macro-inc/teammate":"workspace:*","zod":"4"}"#,
+        r#"{"@quewd/teammate":"workspace:*","zod":"4"}"#,
     );
     let output = release_run(
         &fixture,

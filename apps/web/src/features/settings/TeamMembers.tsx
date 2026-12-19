@@ -13,7 +13,7 @@ import {
   getDisplayName,
   isAgentAccount,
   macroIdToEmail,
-  tryMacroId,
+  tryQuewdId,
 } from '@core/user';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -126,7 +126,7 @@ function AgentMenu(props: TeamAgentMenuProps) {
 }
 
 function MemberName(props: { memberId: string }) {
-  const displayName = () => getDisplayName(tryMacroId(props.memberId));
+  const displayName = () => getDisplayName(tryQuewdId(props.memberId));
   return <span class="font-medium">{displayName()}</span>;
 }
 
@@ -263,7 +263,7 @@ export function TeamMemberRoster(props: {
             name={memberName(member())}
             email={memberEmail(member())}
             isCurrentUser={member().user_id === props.viewerId}
-            isAgent={isAgentAccount(tryMacroId(member().user_id))}
+            isAgent={isAgentAccount(tryQuewdId(member().user_id))}
             summary={memberSummary(member())}
             menu={
               <Show when={isAdminOrOwner()}>
@@ -401,7 +401,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
   // name lookup per member (not recreated on every keystroke / re-render), and
   // disposes it when the member leaves the list.
   const memberSearchIndex = mapArray(members, (member) => {
-    const macroId = tryMacroId(member.user_id);
+    const macroId = tryQuewdId(member.user_id);
     const displayName = () => getDisplayName(macroId);
     const email = macroId ? macroIdToEmail(macroId) : '';
     // Memoized so the lowercased search string is built once (and only rebuilt

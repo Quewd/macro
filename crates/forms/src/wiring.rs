@@ -7,7 +7,7 @@ use std::sync::Arc;
 use collab_surface::domain::ports::OwnedSurfaceService;
 use databases::domain::ports::{DatabaseMetadataReads, DatabaseRowReads, DatabasesService};
 use entity_access::domain::ports::AccessibleForms;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use sqlx::PgPool;
 use static_file_service_client::StaticFileServiceClient;
 
@@ -49,7 +49,7 @@ where
     Databases: DatabasesService + DatabaseRowReads + DatabaseMetadataReads,
     EntityAccess: AccessibleForms,
     Events: FormEventPublisher,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
     Surfaces: OwnedSurfaceService,
 {
     FormsServiceImpl::new(

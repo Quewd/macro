@@ -20,7 +20,7 @@ struct Rollout(bool);
 
 #[async_trait::async_trait]
 impl crate::domain::ports::ImportRollout for Rollout {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'static>, _source: ImportSource) -> bool {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'static>, _source: ImportSource) -> bool {
         self.0
     }
 }
@@ -31,7 +31,7 @@ const SLUG: &str = "standin-synthetic";
 
 fn attio_service(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     standin: AttioStandin,
     crm: Arc<Crm>,
     tracker: TaskTracker,
@@ -52,7 +52,7 @@ fn attio_service(
 }
 
 /// A review for `owner`'s Attio plan, as the agent presents it.
-async fn present(pool: &PgPool, service: &Service, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn present(pool: &PgPool, service: &Service, owner: &QuewdUserIdStr<'static>) -> Uuid {
     let session = Uuid::now_v7();
     sqlx::query!(
         r#"INSERT INTO agent_session (id, owner_id, bot_id, harness, model, workspace, for_warming) VALUES ($1, $2, '00000000-0000-0000-0000-00000000a2a2', 'macro-inmem', 'test-model', '/workspace', false)"#,
@@ -88,7 +88,7 @@ async fn import(
     pool: &PgPool,
     standin: AttioStandin,
     crm: Arc<Crm>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> NotionImportReport {
     let tracker = TaskTracker::new();
     let service = attio_service(pool, owner, standin, crm, tracker.clone());
@@ -120,7 +120,7 @@ async fn import(
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn imports_the_stand_in_workspace_into_the_crm_and_reruns_add_nothing(pool: PgPool) {
     let team = Uuid::now_v7();
     // The stand-in's first member is standin-owner@example.com.
@@ -248,7 +248,7 @@ async fn imports_the_stand_in_workspace_into_the_crm_and_reruns_add_nothing(pool
     assert_eq!(crm.entries.lock().unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_deals_companies_and_people_still_import(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "standin-owner", team).await;
@@ -269,7 +269,7 @@ async fn without_deals_companies_and_people_still_import(pool: PgPool) {
     assert_eq!(crm.contacts.lock().unwrap().len(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_an_attio_connection_the_user_is_asked_to_connect(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "standin-owner", team).await;
@@ -308,7 +308,7 @@ async fn without_an_attio_connection_the_user_is_asked_to_connect(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_the_rollout_off_a_plan_is_refused_before_reading_attio(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "standin-owner", team).await;
@@ -348,7 +348,7 @@ async fn with_the_rollout_off_a_plan_is_refused_before_reading_attio(pool: PgPoo
 
 /// An Attio run planned while the flag was on, adopted after it went off:
 /// planning refuses before a single Attio request.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_adopted_run_after_the_flag_went_off_makes_no_attio_request(pool: PgPool) {
     use crate::domain::service::workspace::Importer;
 
@@ -399,21 +399,21 @@ async fn an_adopted_run_after_the_flag_went_off_makes_no_attio_request(pool: PgP
 struct SwitchesAfterReading {
     reader: AttioApi<connectors::Connectors>,
     accounts: connectors::fake::FakeAccounts,
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
 }
 
 #[async_trait::async_trait]
 impl import_attio::domain::AttioConnections for SwitchesAfterReading {
     async fn connected(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<bool, import_attio::domain::AttioError> {
         self.reader.connected(user).await
     }
 
     async fn read(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(import_attio::domain::ReadProgress) + Send + Sync),
     ) -> std::result::Result<import_attio::domain::Read, import_attio::domain::AttioError> {
         let read = self.reader.read(user, progress).await?;
@@ -422,7 +422,7 @@ impl import_attio::domain::AttioConnections for SwitchesAfterReading {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_account_switch_after_the_read_never_reaches_review(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "standin-owner", team).await;
@@ -574,12 +574,12 @@ async fn switch_while_reading_a_held_copy(pool: PgPool, held: HeldCopy) {
     assert_eq!(staged, held_only, "{held:?}: nothing new staged");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_account_switch_during_the_team_copy_lookup_stages_nothing(pool: PgPool) {
     switch_while_reading_a_held_copy(pool, HeldCopy::Teammate).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_account_switch_during_the_owners_ledger_lookup_stages_nothing(pool: PgPool) {
     switch_while_reading_a_held_copy(pool, HeldCopy::Owner).await;
 }
@@ -587,7 +587,7 @@ async fn an_account_switch_during_the_owners_ledger_lookup_stages_nothing(pool: 
 /// The rollout flag is a write kill switch: with it off, approving a ready
 /// Attio plan writes nothing, and neither does a write resumed, adopted or
 /// newly scheduled, which all enter the shared CRM writer.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_attio_write_waits_on_its_rollout(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "standin-owner", team).await;

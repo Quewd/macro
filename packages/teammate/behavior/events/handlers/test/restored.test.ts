@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { memoryStore, scheduler } from '@macro-inc/muppet/utilities/schedules';
+import { memoryStore, scheduler } from '@quewd/muppet/utilities/schedules';
 import { fileCreditsTold } from '../../../agent/budget.ts';
 import { filePausedReplies } from '../../../agent/paused.ts';
 import {

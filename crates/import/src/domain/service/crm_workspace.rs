@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 use tracing::Instrument;
@@ -210,7 +210,7 @@ where
 
     /// Refuse before a run starts when the user may not write the team's CRM
     /// or has not connected this source, so neither leaves a failed import.
-    pub(super) async fn check_crm_access(&self, user: &MacroUserIdStr<'static>) -> Result<()> {
+    pub(super) async fn check_crm_access(&self, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.check_rolled_out(user).await?;
         self.crm_writer()?
             .crm_team(user)
@@ -233,7 +233,7 @@ where
     /// through `progress` and converts it into a CRM inventory.
     pub(super) async fn plan_crm<Read>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         control: &JobControl,
         kinds: CrmKinds,
         read: impl FnOnce(tokio::sync::watch::Sender<ScanCounts>) -> Read,
@@ -307,7 +307,7 @@ where
     #[tracing::instrument(name = "import.crm.write", skip_all, fields(source = kinds.source.as_ref(), %review, written, failed), err)]
     pub(super) async fn write_crm(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         control: &JobControl,
         kinds: CrmKinds,
@@ -510,7 +510,7 @@ where
     )]
     async fn write_crm_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         team: Option<Uuid>,
         known: &mut Known,
@@ -537,7 +537,7 @@ where
 
     async fn write_crm_object_traced(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         team: Option<Uuid>,
         known: &mut Known,
@@ -685,7 +685,7 @@ where
     /// survivor, else [`ImportError::CrmRecordUnavailable`] once it is gone.
     async fn recorded_now(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         meta: &CrmMeta,
         id: Uuid,
@@ -715,7 +715,7 @@ where
     /// (its entry is then unavailable, not waiting for an import).
     async fn recorded_pipeline(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         key: &str,
         targets: &mut HashMap<String, Uuid>,
@@ -747,7 +747,7 @@ where
     /// write read the ledger is read again, so it is not reported missing.
     async fn linked_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &str,
         targets: &mut HashMap<String, Uuid>,
     ) -> Result<Option<Uuid>> {
@@ -778,7 +778,7 @@ where
     /// else a new one.
     async fn find_or_create(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         meta: &CrmMeta,
         link: &str,
         request: CrmCreateRequest,

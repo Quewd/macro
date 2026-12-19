@@ -324,7 +324,7 @@ where
     /// gets the workflows, so the warm claim's instructions match still holds.
     pub(super) async fn with_owner_coding_preferences(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         bot_id: BotId,
         kind: AgentKind,
         instructions: Option<String>,

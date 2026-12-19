@@ -236,7 +236,7 @@ mod tests {
         sqlx::query(
             r#"
             INSERT INTO "Document" (id, name, "fileType", owner)
-            VALUES ($1, 'uuid-doc', 'md', 'macro|user@user.com')
+            VALUES ($1, 'uuid-doc', 'md', 'macro|user@user.example.com')
             "#,
         )
         .bind(document_id.to_string())
@@ -254,7 +254,7 @@ mod tests {
                 document_id,
                 entity_registry_db_utils::RegisteredEntityType::Document,
                 model_owner::Owner::User(
-                    quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+                    quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user@user.example.com")
                         .unwrap()
                         .into_owned(),
                 ),

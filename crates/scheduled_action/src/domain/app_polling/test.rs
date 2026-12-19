@@ -15,26 +15,26 @@ struct Store {
 }
 
 impl AppPollStore for Store {
-    async fn watched(&self) -> Result<Vec<(MacroUserIdStr<'static>, String)>, Report> {
+    async fn watched(&self) -> Result<Vec<(QuewdUserIdStr<'static>, String)>, Report> {
         Ok(vec![
             (
-                MacroUserIdStr::parse_from_str(OWNER).unwrap(),
+                QuewdUserIdStr::parse_from_str(OWNER).unwrap(),
                 "linear".to_owned(),
             ),
             (
-                MacroUserIdStr::parse_from_str(OWNER).unwrap(),
+                QuewdUserIdStr::parse_from_str(OWNER).unwrap(),
                 "broken".to_owned(),
             ),
         ])
     }
 
-    async fn claim(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<bool, Report> {
+    async fn claim(&self, _: &QuewdUserIdStr<'static>, _: &str) -> Result<bool, Report> {
         Ok(true)
     }
 
     async fn seen(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<SeenItems>, Report> {
         Ok(self
@@ -47,7 +47,7 @@ impl AppPollStore for Store {
 
     async fn event_id(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         item_id: &str,
         kind: &str,
@@ -67,7 +67,7 @@ impl AppPollStore for Store {
 
     async fn record(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         items: &[PolledItem],
     ) -> Result<(), Report> {
@@ -90,7 +90,7 @@ impl AppPollStore for Store {
 }
 
 impl Store {
-    fn key(owner: &MacroUserIdStr<'static>, app: &str, item_id: &str, kind: &str, version: &str) -> String {
+    fn key(owner: &QuewdUserIdStr<'static>, app: &str, item_id: &str, kind: &str, version: &str) -> String {
         format!("{}|{app}|{item_id}|{kind}|{version}", owner.as_ref())
     }
 }
@@ -100,7 +100,7 @@ struct Lister(Mutex<Value>);
 impl AppLister for Lister {
     async fn list(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<Value>, Report> {
         if app == "broken" {

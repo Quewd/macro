@@ -383,7 +383,7 @@ fn stamp(emulator: &OutlookEmulator, id: &str) {
     emulator.update_message(ADA, id, &change).unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stamped_draft_still_sends(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -395,7 +395,7 @@ async fn a_stamped_draft_still_sends(db: PgPool) {
     assert!(!world.draft().is_draft);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_stamped_between_the_read_and_the_write_still_sends(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -412,7 +412,7 @@ async fn a_draft_stamped_between_the_read_and_the_write_still_sends(db: PgPool) 
     assert_eq!(world.state().await, ("sent".into(), None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_stamped_before_every_read_still_sends(db: PgPool) {
     let mut world = World::new(db).await;
     let emulator = world.emulator.clone();
@@ -436,7 +436,7 @@ async fn a_draft_stamped_before_every_read_still_sends(db: PgPool) {
     assert_eq!(world.state().await, ("sent".into(), None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_stamped_again_after_sync_read_the_first_stamp_still_sends(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -452,7 +452,7 @@ async fn a_draft_stamped_again_after_sync_read_the_first_stamp_still_sends(db: P
     assert_eq!(world.state().await, ("sent".into(), None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_outlook_rewrote_before_sync_read_it_still_sends_when_stamped_again(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -466,7 +466,7 @@ async fn a_draft_outlook_rewrote_before_sync_read_it_still_sends_when_stamped_ag
     assert_eq!(world.state().await, ("sent".into(), None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_synced_before_baselines_gets_one_when_sync_reads_it(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -483,7 +483,7 @@ async fn a_draft_synced_before_baselines_gets_one_when_sync_reads_it(db: PgPool)
     assert_eq!(world.state().await, ("sent".into(), None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edit_sync_read_is_the_new_baseline(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;
@@ -505,7 +505,7 @@ async fn an_edit_sync_read_is_the_new_baseline(db: PgPool) {
     assert_eq!(world.writes(), writes);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edit_in_outlook_is_neither_overwritten_nor_sent(db: PgPool) {
     let mut world = World::new(db).await;
     world.work().await;

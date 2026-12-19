@@ -2118,7 +2118,7 @@
       },
       "post": {
         "tags": ["import"],
-        "summary": "Track an external item in the ledger: stage it as a candidate, or record a\nMacro entity already created from it. Says when the item was already\nimported, so callers do not create a duplicate.",
+        "summary": "Track an external item in the ledger: stage it as a candidate, or record a\nQuewd entity already created from it. Says when the item was already\nimported, so callers do not create a duplicate.",
         "operationId": "track_import_entity",
         "requestBody": {
           "content": {
@@ -4833,7 +4833,7 @@
             "description": "Feature that performed the invocation."
           },
           "user": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "User the invocation was performed for."
           }
         }
@@ -6707,7 +6707,7 @@
         "description": "Defines who can access an item through its share link.",
         "enum": ["PUBLIC", "TEAM"]
       },
-      "MacroUserIdStr": {
+      "QuewdUserIdStr": {
         "type": "string"
       },
       "MemoryEdit": {

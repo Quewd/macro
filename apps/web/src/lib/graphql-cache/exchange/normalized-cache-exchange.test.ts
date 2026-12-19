@@ -1,4 +1,4 @@
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   MoveEntitiesDocument,
   SaveEmailDraftDocument,

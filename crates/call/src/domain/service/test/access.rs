@@ -7,7 +7,7 @@ use entity_access::domain::models::{
 use entity_access::domain::ports::EntityAccessService;
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use uuid::Uuid;
 
@@ -15,13 +15,13 @@ use uuid::Uuid;
 pub(super) struct TeamAccessService {
     pub(super) teams: HashMap<String, Uuid>,
     pub(super) fail_lookup: bool,
-    pub(super) channel_users: Vec<MacroUserIdStr<'static>>,
+    pub(super) channel_users: Vec<QuewdUserIdStr<'static>>,
 }
 
 impl EntityAccessService for TeamAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -45,7 +45,7 @@ impl EntityAccessService for TeamAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -56,7 +56,7 @@ impl EntityAccessService for TeamAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -79,7 +79,7 @@ impl EntityAccessService for TeamAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -91,7 +91,7 @@ impl EntityAccessService for TeamAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -104,7 +104,7 @@ impl EntityAccessService for TeamAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(self.channel_users.clone())
     }
 
@@ -128,7 +128,7 @@ impl EntityAccessService for TeamAccessService {
 
     async fn get_user_team(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         if self.fail_lookup {
             return Err(AccessError::internal("team lookup unavailable"));

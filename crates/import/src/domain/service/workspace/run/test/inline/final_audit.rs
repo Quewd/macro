@@ -5,7 +5,7 @@ use crate::domain::models::WrittenKind;
 use crate::domain::ports::WrittenObjects;
 use std::collections::HashMap;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_unknown_source_error_survives_replanning_and_is_not_an_outage(pool: PgPool) {
     let owner = user("unexpected-source-replan");
     let tracker = TaskTracker::new();
@@ -134,7 +134,7 @@ struct QueryFailures {
     reads: Arc<Mutex<Vec<(NotionId, bool)>>>,
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_reset_is_owned_idempotent_and_preserves_other_markers(pool: PgPool) {
     let owner = user("reset-owned-budget");
     let other = user("reset-denied-budget");
@@ -182,7 +182,7 @@ impl NotionConnections for QueryFailures {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             query_failures: self.failures.clone(),
@@ -192,7 +192,7 @@ impl NotionConnections for QueryFailures {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_one_poison_source_spends_only_with_a_later_healthy_read(pool: PgPool) {
     let owner = user("poison-source-replan");
     let tracker = TaskTracker::new();
@@ -263,7 +263,7 @@ async fn audit_final_one_poison_source_spends_only_with_a_later_healthy_read(poo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_workspace_outages_and_rate_limits_never_spend_source_budgets(pool: PgPool) {
     for (name, failures) in [
         (
@@ -322,7 +322,7 @@ impl NotionConnections for ToggleViews {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             incomplete_views: self.0.load(std::sync::atomic::Ordering::SeqCst),
@@ -331,7 +331,7 @@ impl NotionConnections for ToggleViews {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_success_clears_the_consecutive_reservation_budget(pool: PgPool) {
     let owner = user("consecutive-source-budget");
     let tracker = TaskTracker::new();
@@ -370,7 +370,7 @@ async fn audit_final_success_clears_the_consecutive_reservation_budget(pool: PgP
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_cancelling_during_reservation_stays_cancelled(pool: PgPool) {
     let owner = user("cancel-source-reservation");
     let tracker = TaskTracker::new();
@@ -420,7 +420,7 @@ async fn audit_final_cancelling_during_reservation_stays_cancelled(pool: PgPool)
     assert!(service.creator.documents.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_final_folder_access_is_rechecked_instead_of_writing_permanent_links(pool: PgPool) {
     let owner = user("folder-access-retry");
     let tracker = TaskTracker::new();
@@ -478,7 +478,7 @@ async fn audit_final_folder_access_is_rechecked_instead_of_writing_permanent_lin
     assert!(!service.creator.documents.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_terminal_projects_outage_never_spends_personal_source_budgets(pool: PgPool) {
     for failure in ["create", "exists", "database"] {
         let owner = user(&format!("projects-outage-{failure}"));
@@ -537,7 +537,7 @@ async fn audit_terminal_projects_outage_never_spends_personal_source_budgets(poo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_terminal_no_peer_outage_requires_three_observations_and_twenty_four_hours(
     pool: PgPool,
 ) {

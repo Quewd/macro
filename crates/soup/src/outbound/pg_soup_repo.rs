@@ -13,7 +13,7 @@ use crate::{
     },
 };
 use item_filters::ast::EntityFilterAst;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Identify, SortOn};
 use models_properties::service::property_definition_with_options::PropertyDefinitionWithOptions;
 use models_soup::{SoupProperty, item::SoupItem};
@@ -350,7 +350,7 @@ impl SoupRepo for PgSoupRepo {
 
     fn populate_properties<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         items: Vec<SoupItem<()>>,
     ) -> impl Future<Output = Result<Vec<SoupItem<SoupPropertiesField>>, Self::Err>> + Send {
         populate_properties(&self.pool.0, user_id, items)
@@ -358,7 +358,7 @@ impl SoupRepo for PgSoupRepo {
 
     async fn caller_tag_sets<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, Self::Err> {
         properties::outbound::property_definition_queries::get_caller_tag_definitions_with_options(
             &self.pool.0,
@@ -423,7 +423,7 @@ impl SoupRepo for PgSoupRepo {
 
     async fn attention_unread_entities<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         types: &'a [model_entity::EntityType],
         limit: u16,
     ) -> Result<Vec<model_entity::Entity<'static>>, Self::Err> {
@@ -494,7 +494,7 @@ fn parse_folder_id(project_id: Option<String>) -> Result<Option<uuid::Uuid>, sql
 #[tracing::instrument(err, skip(db, items))]
 pub(crate) async fn populate_properties(
     db: &sqlx::PgPool,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     items: Vec<SoupItem<()>>,
 ) -> Result<Vec<SoupItem<SoupPropertiesField>>, sqlx::Error> {
     let entity_refs = items

@@ -11,8 +11,8 @@ use axum::http::StatusCode;
 use axum::http::request::Parts;
 use axum::response::IntoResponse;
 use quewd_authorization::{
-    ActingUser, MacroAuthorizationExtractor, MacroAuthorizationRejection,
-    MacroAuthorizationService, MacroAuthorizationState,
+    ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationRejection,
+    QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use roles_and_permissions::domain::full_access;
 use roles_and_permissions::domain::model::PermissionId;
@@ -75,7 +75,7 @@ fn is_professional(permissions: &HashSet<PermissionId>) -> bool {
 /// Error returned when [`ChatModelAccess`] cannot be extracted.
 pub enum ChatModelAccessRejection {
     /// The caller's credentials were rejected by the authorization service.
-    Unauthorized(MacroAuthorizationRejection),
+    Unauthorized(QuewdAuthorizationRejection),
     /// The caller's permissions could not be loaded.
     PermissionsLookup,
 }
@@ -95,8 +95,8 @@ impl IntoResponse for ChatModelAccessRejection {
 
 impl<S, Auth, P> FromRequestParts<S> for ChatModelAccess<Auth, P>
 where
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     UserPermissionsState<P>: FromRef<S>,
     P: UserRolesAndPermissionsService,
     S: Send + Sync + 'static,
@@ -105,7 +105,7 @@ where
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let user =
-            MacroAuthorizationExtractor::<Auth, ActingUser>::from_request_parts(parts, state)
+            QuewdAuthorizationExtractor::<Auth, ActingUser>::from_request_parts(parts, state)
                 .await
                 .map_err(ChatModelAccessRejection::Unauthorized)?;
         let user = &user.authorization.user;

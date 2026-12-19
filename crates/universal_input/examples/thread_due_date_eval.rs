@@ -5,7 +5,7 @@
 use ai_billing::DisabledAiAdmissionService;
 use ai_usage::NoOpUsageRecorder;
 use chrono::NaiveDate;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Instant};
@@ -88,7 +88,7 @@ impl Score {
 #[tokio::main]
 async fn main() {
     let suite: Suite = serde_json::from_str(SUITE).expect("the suite is valid JSON");
-    let owner = MacroUserIdStr::try_from_email("eval@example.test").expect("a valid address");
+    let owner = QuewdUserIdStr::try_from_email("eval@example.test").expect("a valid address");
     let service = ThreadDueDateService::new(
         AgentThreadFactExtractor::new(Arc::new(NoOpUsageRecorder)),
         Arc::new(DisabledAiAdmissionService),

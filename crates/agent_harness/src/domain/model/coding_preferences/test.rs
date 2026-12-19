@@ -91,7 +91,7 @@ fn pull_requests_are_registered_with_the_session() {
 }
 
 #[test]
-fn pull_requests_carry_no_macro_links() {
+fn pull_requests_carry_no_quewd_links() {
     assert!(!OPEN_PULL_REQUESTS_INSTRUCTIONS.contains("link the session_url"));
     assert!(OPEN_PULL_REQUESTS_INSTRUCTIONS.contains("Never put Quewd links"));
 }

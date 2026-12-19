@@ -24,7 +24,7 @@ const telemetry = vi.hoisted(() => {
   };
 });
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { span: telemetry.span },
 }));
 

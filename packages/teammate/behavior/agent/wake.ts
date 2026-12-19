@@ -10,7 +10,7 @@ import type {
   EventContext,
   WakeContext,
   Woke,
-} from '@macro-inc/muppet/core/agent';
+} from '@quewd/muppet/core/agent';
 import { z } from 'zod';
 import { maskedJson } from '../redaction/index.ts';
 import {

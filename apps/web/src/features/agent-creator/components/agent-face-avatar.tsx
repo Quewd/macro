@@ -1,4 +1,4 @@
-import { portraitOf } from '@macro-inc/agent-portrait';
+import { portraitOf } from '@quewd/agent-portrait';
 import { Avatar } from '@ui';
 import { Match, Switch } from 'solid-js';
 import type { AgentFace } from '../core/character';

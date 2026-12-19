@@ -72,7 +72,7 @@ async fn deliver(
     let state = DatabaseWebhooksRouterState::new(
         service.clone(),
         Arc::new(()),
-        MacroAuthorizationState::new(Arc::new(())),
+        QuewdAuthorizationState::new(Arc::new(())),
     );
     let response: Response = deliver_handler::<FakeService, (), ()>(
         State(state),
@@ -168,7 +168,7 @@ async fn an_unknown_or_orphaned_webhook_answers_its_status() {
 mod creation_by_programs {
     use super::*;
     use axum::http::{Request, header};
-    use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+    use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
     use model_user::UserContext;
     use rootcause::Report;
     use tower::ServiceExt;
@@ -178,11 +178,11 @@ mod creation_by_programs {
     #[derive(Clone, Default)]
     struct FakeAuthorization;
 
-    impl MacroAuthorizationService for FakeAuthorization {
+    impl QuewdAuthorizationService for FakeAuthorization {
         async fn authorize(
             &self,
             jwt: &str,
-        ) -> Result<UserContext, Report<MacroAuthorizationError>> {
+        ) -> Result<UserContext, Report<QuewdAuthorizationError>> {
             if matches!(jwt, "valid" | "agent" | "routine") {
                 return Ok(UserContext {
                     user_id: "macro|owner@example.com".to_owned(),
@@ -191,23 +191,23 @@ mod creation_by_programs {
                     permissions: None,
                 });
             }
-            Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+            Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
         }
 
         async fn authorize_identity(
             &self,
             jwt: &str,
-        ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
+        ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>>
         {
             let context = self.authorize(jwt).await?;
             let mut credential = quewd_authorization::ValidatedCredential::session(context);
             match jwt {
                 "agent" => {
-                    credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                    credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                     credential.identity.agent_id = Some(bot_id::MACRO_AI_BOT_ID);
                 }
                 "routine" => {
-                    credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                    credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                     credential.identity.routine_id = Some(Uuid::nil());
                 }
                 _ => {}
@@ -219,8 +219,8 @@ mod creation_by_programs {
             &self,
             _: &str,
             _: InternalIdentityClaims,
-        ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-            Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+            Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
         }
     }
 
@@ -229,7 +229,7 @@ mod creation_by_programs {
         Router::new()
             .route("/{id}/webhooks", post(|| async { StatusCode::CREATED }))
             .layer(axum::middleware::from_fn_with_state(
-                MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+                QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
                 refuse_programs::<FakeAuthorization>,
             ))
     }

@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 use crate::domain::models::MailboxAddress;
@@ -14,8 +14,8 @@ const ONE_A_DAY: SendLimits = SendLimits {
     per_day: 1,
 };
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(ADA).unwrap().into_owned()
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(ADA).unwrap().into_owned()
 }
 
 async fn insert_user(pool: &PgPool, id: &str, is_agent: bool) {
@@ -71,7 +71,7 @@ fn provisioned() -> ProvisionedMailbox {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_first_reservation_wins_and_a_create_records_only_on_its_own_row(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -103,7 +103,7 @@ async fn the_first_reservation_wins_and_a_create_records_only_on_its_own_row(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_daily_cap_counts_each_key_once_within_24_hours(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -156,7 +156,7 @@ async fn the_daily_cap_counts_each_key_once_within_24_hours(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_is_deleted_only_as_it_was_read_and_takes_its_sends(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -199,7 +199,7 @@ async fn a_row_is_deleted_only_as_it_was_read_and_takes_its_sends(pool: PgPool) 
     assert_eq!(after, SendReservation::Proceed);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_is_ready_only_once_its_mailbox_is_recorded(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -226,7 +226,7 @@ async fn a_row_is_ready_only_once_its_mailbox_is_recorded(pool: PgPool) {
     assert!(repository.mailbox(&ada()).await.unwrap().unwrap().ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_seated_agent_teammates_have_a_name_in_the_directory(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     insert_user(&pool, "macro|person@example.com", false).await;
@@ -241,12 +241,12 @@ async fn only_seated_agent_teammates_have_a_name_in_the_directory(pool: PgPool) 
 
     let agent = directory.agent_name(&ada()).await.unwrap();
     let person = directory
-        .agent_name(&MacroUserIdStr::parse_from_str("macro|person@example.com").unwrap())
+        .agent_name(&QuewdUserIdStr::parse_from_str("macro|person@example.com").unwrap())
         .await
         .unwrap();
 
     let removed = directory
-        .agent_name(&MacroUserIdStr::parse_from_str("macro|removed@agents.macro.invalid").unwrap())
+        .agent_name(&QuewdUserIdStr::parse_from_str("macro|removed@agents.macro.invalid").unwrap())
         .await
         .unwrap();
 
@@ -305,7 +305,7 @@ fn indexed(message: &str, at: &str) -> crate::domain::models::IndexedMessage {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_delivery_finds_only_a_ready_mailbox_by_its_provider_id(pool: PgPool) {
     use crate::domain::ports::ArrivalOutbox;
     insert_user(&pool, ADA, true).await;
@@ -341,7 +341,7 @@ async fn a_delivery_finds_only_a_ready_mailbox_by_its_provider_id(pool: PgPool) 
     assert_eq!(other, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn received_mail_is_recorded_once_and_only_wakes_are_relayed(pool: PgPool) {
     use crate::domain::models::Disposition;
     use crate::domain::ports::ArrivalOutbox;
@@ -383,7 +383,7 @@ async fn received_mail_is_recorded_once_and_only_wakes_are_relayed(pool: PgPool)
     assert!(held.is_empty(), "a claimed row is held for the lease");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_relayed_row_is_done_and_a_deferred_one_waits(pool: PgPool) {
     use crate::domain::models::Disposition;
     use crate::domain::ports::ArrivalOutbox;
@@ -420,7 +420,7 @@ async fn a_relayed_row_is_done_and_a_deferred_one_waits(pool: PgPool) {
     assert_eq!(attempts, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_released_mailbox_takes_its_mail(pool: PgPool) {
     use crate::domain::models::Disposition;
     use crate::domain::ports::ArrivalOutbox;
@@ -447,7 +447,7 @@ async fn a_released_mailbox_takes_its_mail(pool: PgPool) {
     assert_eq!(left, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_index_lists_newest_first_in_pages_and_opens_one_with_its_body(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -499,7 +499,7 @@ async fn the_index_lists_newest_first_in_pages_and_opens_one_with_its_body(pool:
     assert_eq!(opened, Some(indexed("msg-b", "2026-12-01T10:00:00Z")));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_a_walk_indexed_first_still_wakes_once_and_a_walk_never_undoes_it(pool: PgPool) {
     use crate::domain::models::Disposition;
     use crate::domain::ports::ArrivalOutbox;
@@ -543,7 +543,7 @@ async fn mail_a_walk_indexed_first_still_wakes_once_and_a_walk_never_undoes_it(p
     assert_eq!(claimed, vec![wake]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_catches_up_on_only_the_mail_that_woke_it_from_its_cursor(pool: PgPool) {
     use crate::domain::models::Disposition;
     use crate::domain::ports::ArrivalOutbox;
@@ -588,7 +588,7 @@ async fn an_agent_catches_up_on_only_the_mail_that_woke_it_from_its_cursor(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_send_waits_until_both_the_hourly_and_the_daily_cap_fit(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -713,7 +713,7 @@ fn queue_entry(send_key: u128, send_at: &str) -> QueueEntry {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_queued_send_is_one_row_per_key_and_the_queue_is_capped(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
@@ -772,7 +772,7 @@ async fn a_queued_send_is_one_row_per_key_and_the_queue_is_capped(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_due_send_is_claimed_once_for_its_lease_then_takes_the_providers_id(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool.clone());
@@ -885,7 +885,7 @@ async fn a_due_send_is_claimed_once_for_its_lease_then_takes_the_providers_id(po
     assert_eq!(error.as_deref(), Some("not_found"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_send_being_sent_is_not_cancelled_and_its_expired_claim_is_taken_again(pool: PgPool) {
     insert_user(&pool, ADA, true).await;
     let repository = PgAgentMailboxRepository::new(pool.clone());
@@ -989,7 +989,7 @@ async fn a_send_being_sent_is_not_cancelled_and_its_expired_claim_is_taken_again
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_ready_mailbox_is_walked_by_one_claim_at_a_time_until_it_is_recorded_walked(
     pool: PgPool,
 ) {
@@ -1052,7 +1052,7 @@ async fn a_ready_mailbox_is_walked_by_one_claim_at_a_time_until_it_is_recorded_w
     assert_eq!(after_walk, None, "a walked mailbox is never walked again");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_ready_mailboxes_have_an_address_to_show(pool: PgPool) {
     const BO: &str = "macro|bo-2@agents.macro.invalid";
     const CY: &str = "macro|cy-3@agents.macro.invalid";
@@ -1060,8 +1060,8 @@ async fn only_ready_mailboxes_have_an_address_to_show(pool: PgPool) {
     insert_user(&pool, BO, true).await;
     insert_user(&pool, CY, true).await;
     let repository = PgAgentMailboxRepository::new(pool);
-    let bo = MacroUserIdStr::parse_from_str(BO).unwrap().into_owned();
-    let cy = MacroUserIdStr::parse_from_str(CY).unwrap().into_owned();
+    let bo = QuewdUserIdStr::parse_from_str(BO).unwrap().into_owned();
+    let cy = QuewdUserIdStr::parse_from_str(CY).unwrap().into_owned();
 
     repository
         .reserve(&ada(), Uuid::from_u128(1))

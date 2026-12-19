@@ -37,7 +37,7 @@ async fn listed(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn a_label_lists_the_threads_any_of_whose_messages_carry_it(
@@ -67,7 +67,7 @@ async fn a_label_lists_the_threads_any_of_whose_messages_carry_it(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_shared_threads", "email_label_readers")
@@ -141,7 +141,7 @@ async fn walked(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn the_inbox_walk_lists_only_labeled_threads(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -152,7 +152,7 @@ async fn the_inbox_walk_lists_only_labeled_threads(pool: Pool<Postgres>) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn a_spent_walk_budget_says_where_the_list_goes_on(
@@ -221,7 +221,7 @@ async fn a_spent_walk_budget_says_where_the_list_goes_on(
 /// lists what the general builder lists. Spam and Trash, sorted by their
 /// folder's date, stay on the general builder.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn a_label_on_another_tab_lists_what_the_general_builder_lists(
@@ -301,7 +301,7 @@ async fn a_label_on_another_tab_lists_what_the_general_builder_lists(
 /// The windows shrink to what is left of the budget, so a request never
 /// walks past it.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn a_label_read_walks_no_more_than_its_budget(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -330,7 +330,7 @@ async fn a_label_read_walks_no_more_than_its_budget(pool: Pool<Postgres>) -> any
 /// label is tested: an older inbox's labeled thread waits for the window that
 /// reaches it, rather than being listed twice.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_shared_threads", "email_label_readers")
@@ -397,10 +397,10 @@ async fn an_older_inbox_lists_its_labeled_thread_once(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_dynamic_query"))
 )]
-async fn a_label_follows_changes_made_in_macro_before_the_provider_confirms_them(
+async fn a_label_follows_changes_made_in_quewd_before_the_provider_confirms_them(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let owner = inbox_owner(&pool).await;

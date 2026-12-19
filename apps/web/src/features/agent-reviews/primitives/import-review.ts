@@ -7,7 +7,7 @@ import {
 } from 'solid-js';
 import {
   alreadyInMacro,
-  alreadyInMacroSummary,
+  alreadyInQuewdSummary,
   buildPlanTree,
   canCopySkippedPage,
   crmTotals,
@@ -298,7 +298,7 @@ export function createImportReview(sources: ImportReviewSources) {
     ],
     planningStatus: () =>
       planningStatus(progress(), sources.entries(), draft().source),
-    alreadyInMacroSummary: () => alreadyInMacroSummary(sources.entries()),
+    alreadyInQuewdSummary: () => alreadyInQuewdSummary(sources.entries()),
     alreadyInMacro: () => alreadyInMacro(sources.entries()),
     nodes: () => visiblePlanNodes(nodes(), collapsedIds()),
     hasPlan: () => nodes().length > 0,

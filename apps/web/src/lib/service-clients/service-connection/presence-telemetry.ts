@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type Websocket, WebsocketEvent } from '@quewd/collaboration/websocket';
 import type { TrackEntityMessage } from './generated/schemas/trackEntityMessage';
 

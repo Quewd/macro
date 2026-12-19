@@ -1,5 +1,5 @@
 import type { BackgroundProcessorWrapper } from '@livekit/track-processors';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

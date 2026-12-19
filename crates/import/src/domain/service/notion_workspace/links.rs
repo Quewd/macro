@@ -32,7 +32,7 @@ where
     pub(super) async fn rewrite_notion_links(
         &self,
         api: &impl NotionApi,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Option<Uuid>,
         set: &WriteSet,
         cancel: &write::Cancel,
@@ -148,7 +148,7 @@ where
 
     async fn link_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         audience: Option<Uuid>,
         source: &NotionId,
     ) -> Result<Option<ImportEntity>> {
@@ -175,7 +175,7 @@ where
     async fn resolve_notion_link(
         &self,
         api: &impl NotionApi,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         audience: Option<Uuid>,
         reference: &NotionLinkReference,
         skipped: &HashSet<NotionId>,

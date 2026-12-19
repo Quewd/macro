@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::generate_uuid_v7;
 use serde_json::{Value, json};
 
@@ -32,7 +32,7 @@ fn item(id: &str, updated_at: Option<&str>) -> PolledItem {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn watched_apps_come_from_enabled_personal_routines(pool: PgPool) {
     let store = PgAppPollStore::new(pool.clone());
     routine(&pool, USER, true, json!([{ "events": ["app"], "app": { "app": "linear" } }])).await;
@@ -67,10 +67,10 @@ async fn watched_apps_come_from_enabled_personal_routines(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn looks_are_remembered_per_owner_and_app(pool: PgPool) {
     let store = PgAppPollStore::new(pool);
-    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    let owner = QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned();
     assert_eq!(store.seen(&owner, "linear").await.unwrap(), None);
 
     // An empty first look still counts as a look.
@@ -88,10 +88,10 @@ async fn looks_are_remembered_per_owner_and_app(pool: PgPool) {
     assert_eq!(store.seen(&owner, "notion").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_replica_at_a_time_claims_an_app_and_a_claim_is_not_a_look(pool: PgPool) {
     let store = PgAppPollStore::new(pool.clone());
-    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    let owner = QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned();
     assert!(store.claim(&owner, "linear").await.unwrap());
     // Another replica in the same round is refused.
     assert!(!store.claim(&owner, "linear").await.unwrap());
@@ -113,10 +113,10 @@ async fn one_replica_at_a_time_claims_an_app_and_a_claim_is_not_a_look(pool: PgP
     assert!(store.claim(&owner, "linear").await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_change_keeps_its_event_id_and_old_ids_are_forgotten(pool: PgPool) {
     let store = PgAppPollStore::new(pool.clone());
-    let owner = MacroUserIdStr::parse_from_str(USER).unwrap().into_owned();
+    let owner = QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned();
     let first = store.event_id(&owner, "linear", "a", "updated", "t1").await.unwrap();
     assert_eq!(first.get_version_num(), 7);
     assert_eq!(store.event_id(&owner, "linear", "a", "updated", "t1").await.unwrap(), first);

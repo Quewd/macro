@@ -544,7 +544,7 @@ export type CompletionUsage = {
     /**
      * User the invocation was performed for.
      */
-    user: MacroUserIdStr;
+    user: QuewdUserIdStr;
 };
 
 /**
@@ -1493,7 +1493,7 @@ export type LinearIssueMeta = {
  */
 export type LinkShare = 'PUBLIC' | 'TEAM';
 
-export type MacroUserIdStr = string;
+export type QuewdUserIdStr = string;
 
 /**
  * An edit to one one-based line. A revision is required to prevent replay

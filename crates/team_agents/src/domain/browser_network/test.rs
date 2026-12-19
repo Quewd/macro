@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn the_browser_bypasses_every_macro_host_the_computer_was_given_once_each() {
+fn the_browser_bypasses_every_quewd_host_the_computer_was_given_once_each() {
     let addresses = vec![
         ("MACRO_GATEWAY", "https://api.quewd.com".to_owned()),
         (

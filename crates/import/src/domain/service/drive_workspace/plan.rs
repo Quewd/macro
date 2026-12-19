@@ -14,7 +14,7 @@ where
     #[tracing::instrument(name = "import.drive.plan", skip_all, fields(items, rows), err)]
     pub(in crate::domain::service) async fn plan_drive(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         control: &JobControl,
     ) -> Result<()> {
         self.check_rolled_out(user).await?;

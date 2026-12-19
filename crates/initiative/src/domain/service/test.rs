@@ -10,7 +10,7 @@ use entity_access::domain::models::{
     OwnerAccessLevel, ViewAccessLevel,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mockall::Sequence;
 use models_permissions::share_permission::access_level::AccessLevel as ShareAccessLevel;
 use models_permissions::share_permission::team_share::{TeamShareCreation, TeamShareFacts};
@@ -33,8 +33,8 @@ const OWNER: &str = "macro|owner@quewd.com";
 const MEMBER: &str = "macro|member@quewd.com";
 const OTHER: &str = "macro|other@quewd.com";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id)
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id)
         .expect("valid user id")
         .into_owned()
 }
@@ -53,7 +53,7 @@ fn share_permission() -> SharePermissionV2 {
     SharePermissionV2::new_initiative_share_permission(None)
 }
 
-fn detail(member_ids: Vec<MacroUserIdStr<'static>>) -> InitiativeDetail {
+fn detail(member_ids: Vec<QuewdUserIdStr<'static>>) -> InitiativeDetail {
     InitiativeDetail {
         appearance: None,
         id: initiative_id(),

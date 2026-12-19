@@ -9,12 +9,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { addDays, addMonths, addWeeks } from 'date-fns';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { Header } from '../../components/Header';
 import { CalendarHeaderSkeleton } from '../../views/CalendarMainSkeleton';
 import { HEADER_FIXTURE } from './fixture-state';
 
-for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 document.documentElement.dataset.themeLight = 'true';

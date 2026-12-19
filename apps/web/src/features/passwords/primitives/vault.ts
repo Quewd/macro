@@ -3,7 +3,7 @@ import { makePersistedState } from '@app/lib/persistence';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createAutomaticReloadHold } from '@core/util/reloadForNewerBuild';
 import { catchToResult } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { createSignal, onCleanup } from 'solid-js';
 import { createStore, produce } from 'solid-js/store';
 import { v7 as uuidv7 } from 'uuid';

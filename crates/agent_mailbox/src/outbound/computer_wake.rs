@@ -2,7 +2,7 @@
 //! the agent harness service's wake route.
 
 use computer_wake_client::{ComputerWakeClient, WakeCause, WakeError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::ports::AgentWakes;
 
@@ -27,7 +27,7 @@ impl AgentWakes for ComputerWakes {
     /// Every answer counts as done: an awake computer, one restored, one
     /// waiting for room on its host (the operator wakes it then), and an
     /// account with no computer of its own.
-    async fn wake(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn wake(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         let outcome = self
             .client
             .wake_agent(agent, WakeCause::MailReceived)

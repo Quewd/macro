@@ -2,8 +2,8 @@ use std::collections::HashMap;
 
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model::document::FileType;
 use model::folder::{FileSystemNode, FileSystemNodeWithIds, FolderItem};
 use model::item::Item;
@@ -58,7 +58,7 @@ const CHAT_ID: &str = "30000000-0000-0000-0000-000000000001";
 const DELETED_CHAT_ID: &str = "30000000-0000-0000-0000-000000000002";
 
 fn project_owner() -> Owner {
-    Owner::User(MacroUserIdStr::try_from("macro|owner@test.com").unwrap())
+    Owner::User(QuewdUserIdStr::try_from("macro|owner@test.example.com").unwrap())
 }
 
 #[derive(Debug, Eq, PartialEq)]
@@ -144,7 +144,7 @@ async fn project_share_permission_columns(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn history_listing_differs_from_owner_pending_listing(
@@ -152,7 +152,7 @@ async fn history_listing_differs_from_owner_pending_listing(
 ) -> anyhow::Result<()> {
     let repo = test_repo(pool);
 
-    let viewed = repo.get_projects_for_user("macro|viewer@test.com").await?;
+    let viewed = repo.get_projects_for_user("macro|viewer@test.example.com").await?;
     assert_eq!(
         viewed
             .iter()
@@ -162,7 +162,7 @@ async fn history_listing_differs_from_owner_pending_listing(
     );
 
     let owner_pending = repo
-        .get_pending_root_projects("macro|owner@test.com")
+        .get_pending_root_projects("macro|owner@test.example.com")
         .await?;
     assert_eq!(owner_pending.len(), 1);
     assert_eq!(
@@ -175,7 +175,7 @@ async fn history_listing_differs_from_owner_pending_listing(
     );
 
     let viewer_pending = repo
-        .get_pending_root_projects("macro|viewer@test.com")
+        .get_pending_root_projects("macro|viewer@test.example.com")
         .await?;
     assert_eq!(viewer_pending.len(), 1);
     assert_eq!(
@@ -186,7 +186,7 @@ async fn history_listing_differs_from_owner_pending_listing(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn accessible_listing_uses_entity_access_not_history(
@@ -195,7 +195,7 @@ async fn accessible_listing_uses_entity_access_not_history(
     let repo = test_repo(pool);
 
     let owner = repo
-        .get_accessible_projects_for_user("macro|owner@test.com")
+        .get_accessible_projects_for_user("macro|owner@test.example.com")
         .await?;
     assert_eq!(
         owner
@@ -213,7 +213,7 @@ async fn accessible_listing_uses_entity_access_not_history(
     );
 
     let viewer = repo
-        .get_accessible_projects_for_user("macro|viewer@test.com")
+        .get_accessible_projects_for_user("macro|viewer@test.example.com")
         .await?;
     assert_eq!(
         viewer
@@ -233,7 +233,7 @@ async fn accessible_listing_uses_entity_access_not_history(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn basic_lookup_includes_deleted_but_full_lookup_excludes_it(
@@ -253,7 +253,7 @@ async fn basic_lookup_includes_deleted_but_full_lookup_excludes_it(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn children_are_depth_one_filtered_and_type_ordered(
@@ -285,7 +285,7 @@ async fn children_are_depth_one_filtered_and_type_ordered(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn preview_preserves_found_and_missing_input_entries(
@@ -312,7 +312,7 @@ async fn preview_preserves_found_and_missing_input_entries(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn reads_share_permissions_and_bumps_modified_timestamp(
@@ -321,7 +321,7 @@ async fn reads_share_permissions_and_bumps_modified_timestamp(
     let repo = test_repo(pool);
     let permission = repo.get_project_share_permission(ROOT_ID).await?;
     assert_eq!(permission.id, "share-root");
-    assert_eq!(permission.owner, "macro|owner@test.com");
+    assert_eq!(permission.owner, "macro|owner@test.example.com");
     assert_eq!(permission.link_share, Some(LinkShare::Public));
     assert_eq!(permission.link_share_access_level, Some(AccessLevel::Edit));
     assert_eq!(
@@ -345,7 +345,7 @@ async fn reads_share_permissions_and_bumps_modified_timestamp(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn create_keeps_the_last_edit_time_it_is_given(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -371,7 +371,7 @@ async fn create_keeps_the_last_edit_time_it_is_given(pool: Pool<Postgres>) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn create_is_atomic_and_inserts_all_metadata(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -412,7 +412,7 @@ async fn create_is_atomic_and_inserts_all_metadata(pool: Pool<Postgres>) -> anyh
 
     let entity = fetch_entity_row(&pool, &project.id).await;
     assert_eq!(entity.owner_type, "user");
-    assert_eq!(entity.owner_id, "macro|owner@test.com");
+    assert_eq!(entity.owner_id, "macro|owner@test.example.com");
     assert_eq!(entity.entity_type, "project");
     assert_eq!(entity.deleted_at, None);
 
@@ -476,7 +476,7 @@ async fn ownership_row_counts(pool: &Pool<Postgres>) -> OwnershipRowCounts {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn unsponsored_bot_owner_leaves_no_project_rows(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -512,7 +512,7 @@ async fn unsponsored_bot_owner_leaves_no_project_rows(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn create_defaults_enabled_link_share_to_view(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -544,7 +544,7 @@ async fn create_defaults_enabled_link_share_to_view(pool: Pool<Postgres>) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn edit_supports_parent_flags_and_sharing(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -696,7 +696,7 @@ async fn edit_supports_parent_flags_and_sharing(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn recursive_detection_and_soft_delete_output(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -748,7 +748,7 @@ async fn recursive_detection_and_soft_delete_output(pool: Pool<Postgres>) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn revert_restores_subtree_and_handles_parent_state(
@@ -792,7 +792,7 @@ async fn revert_restores_subtree_and_handles_parent_state(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn purge_returns_outputs_and_removes_access_and_permissions(
@@ -852,7 +852,7 @@ async fn purge_returns_outputs_and_removes_access_and_permissions(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn purge_rolls_back_all_deletions(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -904,7 +904,7 @@ fn nested_upload_args() -> anyhow::Result<UploadFolderRepoArgs> {
     let mut share_permission = SharePermissionV2::new_project_share_permission(None);
     share_permission.link_share = Some(LinkShare::Team);
     Ok(UploadFolderRepoArgs {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@test.com")?.into_owned(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@test.example.com")?.into_owned(),
         share_permission,
         root_folder,
         root_folder_name: "Upload".to_owned(),
@@ -951,7 +951,7 @@ async fn uploader_rows(pool: &Pool<Postgres>) -> UploaderRows {
             (SELECT COUNT(*) FROM entity WHERE owner_id = $1) AS "entities!",
             (SELECT COUNT(*) FROM entity_access WHERE source_id = $1) AS "grants!"
         "#,
-        "macro|owner@test.com",
+        "macro|owner@test.example.com",
     )
     .fetch_one(pool)
     .await
@@ -959,7 +959,7 @@ async fn uploader_rows(pool: &Pool<Postgres>) -> UploaderRows {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn upload_folder_preserves_tree_metadata_and_compensates(
@@ -1020,20 +1020,20 @@ async fn upload_folder_preserves_tree_metadata_and_compensates(
     let uploader_grant = || {
         (
             "user".to_owned(),
-            "macro|owner@test.com".to_owned(),
+            "macro|owner@test.example.com".to_owned(),
             "owner".to_owned(),
         )
     };
     for project_id in &result.project_ids {
         let entity = fetch_entity_row(&pool, project_id).await;
         assert_eq!(entity.owner_type, "user");
-        assert_eq!(entity.owner_id, "macro|owner@test.com");
+        assert_eq!(entity.owner_id, "macro|owner@test.example.com");
         assert_eq!(entity.entity_type, "project");
         assert_eq!(direct_grants(&pool, project_id).await, [uploader_grant()]);
     }
     let document_entity = fetch_entity_row(&pool, &result.documents[0].document_id).await;
     assert_eq!(document_entity.owner_type, "user");
-    assert_eq!(document_entity.owner_id, "macro|owner@test.com");
+    assert_eq!(document_entity.owner_id, "macro|owner@test.example.com");
     assert_eq!(document_entity.entity_type, "document");
     assert_eq!(
         direct_grants(&pool, &result.documents[0].document_id).await,
@@ -1065,7 +1065,7 @@ async fn upload_folder_preserves_tree_metadata_and_compensates(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn upload_folder_rolls_back_the_whole_tree_when_a_registration_fails(
@@ -1104,7 +1104,7 @@ async fn upload_folder_rolls_back_the_whole_tree_when_a_registration_fails(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn mark_uploaded_is_recursive_and_rejects_missing_root(
@@ -1116,7 +1116,7 @@ async fn mark_uploaded_is_recursive_and_rejects_missing_root(
         .await?;
     assert_eq!(uploaded_tree.id, "10000000-0000-0000-0000-000000000006");
     assert_eq!(uploaded_tree.name, "Owner pending");
-    assert_eq!(uploaded_tree.user_id.as_ref(), "macro|owner@test.com");
+    assert_eq!(uploaded_tree.user_id.as_ref(), "macro|owner@test.example.com");
     assert_eq!(uploaded_tree.parent_id, None);
     assert!(uploaded_tree.upload_pending_transitioned);
 
@@ -1151,7 +1151,7 @@ async fn mark_uploaded_is_recursive_and_rejects_missing_root(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn project_tree_lists_live_descendants_parents_first(
@@ -1226,7 +1226,7 @@ async fn parent_of(pool: &Pool<Postgres>, id: &str) -> Option<String> {
 /// scope that may not share would give the viewer the folder: nothing is
 /// written. A folder only its owner can open takes new folders as before.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("projects_test_data"))
 )]
 async fn a_scoped_session_cant_file_a_folder_in_a_shared_one(

@@ -2,7 +2,7 @@
 //!
 //! Each browser tab is a child webview of the main window, labelled
 //! `quewd-browser-<id>`. Its pages are the open web: the navigation plugin
-//! (`navigation_plugin::MacroNavigationPlugin::browser_navigation`) lets it load
+//! (`navigation_plugin::QuewdNavigationPlugin::browser_navigation`) lets it load
 //! http(s) pages and nothing that is the app, and Tauri checks every remote
 //! origin against the ACL, so no page it shows can call the app's commands.
 //!

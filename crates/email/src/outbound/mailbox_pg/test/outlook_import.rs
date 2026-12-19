@@ -16,7 +16,7 @@ use email_api_client::domain::models::{
 };
 use email_api_client::domain::ports::{AlwaysAllowRateLimiter, MailboxTokenSource};
 use email_api_client::domain::service::mailbox::MailboxApiService;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_service_urls::MicrosoftGraphUrl;
 use outlook_emulator::{
     Fault, FaultError, MessageChange, NewMessage, OutlookEmulator, Route, Seed,
@@ -145,7 +145,7 @@ async fn stored(db: &PgPool, link: Uuid, provider_id: &str) -> bool {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_large_folder_imports_newest_first_and_stores_new_mail_during_its_import(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let link = connected(&db).await;
@@ -266,7 +266,7 @@ async fn a_large_folder_imports_newest_first_and_stores_new_mail_during_its_impo
     emulator.shutdown().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_moved_or_deleted_after_the_import_listed_it_settles_on_its_first_read(db: PgPool) {
     let seed = Seed::parse(&format!(
         "mailboxes:\n  - email: {ADA}\n    messages:\n      \
@@ -359,7 +359,7 @@ async fn mail_moved_or_deleted_after_the_import_listed_it_settles_on_its_first_r
     emulator.shutdown().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_of_a_folder_deleted_for_good_is_read_once_when_graph_refuses_it(db: PgPool) {
     let seed = Seed::parse(&format!(
         "mailboxes:\n  - email: {ADA}\n    folders:\n      - name: Projects\n    messages:\n      \

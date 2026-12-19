@@ -13,11 +13,11 @@ use axum::{
 };
 use entity_access::{
     domain::{models::AdminTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 use uuid::Uuid;
@@ -40,7 +40,7 @@ pub struct BrowserNetworkRouterState<S, Eas, Auth> {
     /// The entity access service, for the agent's team.
     pub entity_access_service: Arc<Eas>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Eas, Auth> Clone for BrowserNetworkRouterState<S, Eas, Auth> {
@@ -60,7 +60,7 @@ impl<S, Eas, Auth> FromRef<BrowserNetworkRouterState<S, Eas, Auth>> for Arc<Eas>
 }
 
 impl<S, Eas, Auth> FromRef<BrowserNetworkRouterState<S, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &BrowserNetworkRouterState<S, Eas, Auth>) -> Self {
         state.authorization_state.clone()
@@ -107,7 +107,7 @@ pub fn browser_network_router<S, Eas, Auth, T>(
 where
     S: BrowserProxyService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -157,7 +157,7 @@ pub async fn own_browser_network_handler<S, Eas, Auth>(
 where
     S: BrowserProxyService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let network = state.service.own_network(caller).await?;
     Ok(([(header::CACHE_CONTROL, "no-store")], Json(network)).into_response())
@@ -191,7 +191,7 @@ pub async fn renew_browser_proxy_lease_handler<S, Eas, Auth>(
 where
     S: BrowserProxyService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(state.service.renew(caller, renewal).await?))
 }
@@ -224,7 +224,7 @@ pub async fn report_browser_proxy_failed_handler<S, Eas, Auth>(
 where
     S: BrowserProxyService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state.service.report_failed(caller, failed).await?;
     Ok(StatusCode::ACCEPTED)
@@ -264,7 +264,7 @@ pub struct EventsQuery {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn browser_network_events_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<BrowserNetworkRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Query(query): Query<EventsQuery>,
@@ -272,10 +272,10 @@ pub async fn browser_network_events_handler<S, Eas, Auth>(
 where
     S: BrowserProxyService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     let before = match (query.before_at, query.before_id) {
         (Some(at), Some(id)) => Some(EventCursor { at, id }),

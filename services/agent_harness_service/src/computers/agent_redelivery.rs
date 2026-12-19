@@ -27,14 +27,14 @@ use hosted_runtimes::domain::agent_redelivery::{
 };
 use hosted_runtimes::domain::ids::ComputerId;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 struct RedeliveryState<Redeliveries, Auth> {
     redeliveries: Arc<Redeliveries>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Redeliveries, Auth> Clone for RedeliveryState<Redeliveries, Auth> {
@@ -47,7 +47,7 @@ impl<Redeliveries, Auth> Clone for RedeliveryState<Redeliveries, Auth> {
 }
 
 impl<Redeliveries, Auth> FromRef<RedeliveryState<Redeliveries, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &RedeliveryState<Redeliveries, Auth>) -> Self {
         state.authorization_state.clone()
@@ -55,9 +55,9 @@ impl<Redeliveries, Auth> FromRef<RedeliveryState<Redeliveries, Auth>>
 }
 
 /// The routes over `redeliveries`.
-pub(crate) fn router<Redeliveries: AgentRedeliveries, Auth: MacroAuthorizationService>(
+pub(crate) fn router<Redeliveries: AgentRedeliveries, Auth: QuewdAuthorizationService>(
     redeliveries: Arc<Redeliveries>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router {
     Router::new()
         .route(
@@ -110,9 +110,9 @@ impl std::fmt::Display for RedeliveryHttpError {
 }
 
 #[tracing::instrument(skip_all, fields(%computer_id), err(Debug))]
-async fn redeliver_computer<Redeliveries: AgentRedeliveries, Auth: MacroAuthorizationService>(
+async fn redeliver_computer<Redeliveries: AgentRedeliveries, Auth: QuewdAuthorizationService>(
     State(state): State<RedeliveryState<Redeliveries, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(computer_id): Path<ComputerId>,
 ) -> Result<Json<AgentRedelivery>, RedeliveryHttpError> {
     let redelivered = state
@@ -125,12 +125,12 @@ async fn redeliver_computer<Redeliveries: AgentRedeliveries, Auth: MacroAuthoriz
 
 // The agent's id is an email: never a span field.
 #[tracing::instrument(skip_all, err(Debug))]
-async fn redeliver_agent<Redeliveries: AgentRedeliveries, Auth: MacroAuthorizationService>(
+async fn redeliver_agent<Redeliveries: AgentRedeliveries, Auth: QuewdAuthorizationService>(
     State(state): State<RedeliveryState<Redeliveries, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(user_id): Path<String>,
 ) -> Result<Json<AgentRedelivery>, RedeliveryHttpError> {
-    let agent = MacroUserIdStr::parse_from_str(&user_id)
+    let agent = QuewdUserIdStr::parse_from_str(&user_id)
         .map(|agent| agent.into_owned())
         .map_err(|_| RedeliveryHttpError(AgentRedeliveryError::NotFound))?;
     let redelivered = state

@@ -9,7 +9,7 @@ import { type Accessor, Show } from 'solid-js';
  * does not have to create an agent and mention the channel by hand.
  * `fallbackName` names a channel that has no name of its own.
  */
-export function useChannelAskMacroEntity(
+export function useChannelAskQuewdEntity(
   channelId: Accessor<string>,
   fallbackName?: Accessor<string | undefined>
 ) {
@@ -30,11 +30,11 @@ export function useChannelAskMacroEntity(
  * The desktop channel header's Ask Quewd button: the same button a document
  * header shows before Share, here before Invite.
  */
-export function ChannelAskMacroButton(props: {
+export function ChannelAskQuewdButton(props: {
   channelId: string;
   fallbackName?: string;
 }) {
-  const entity = useChannelAskMacroEntity(
+  const entity = useChannelAskQuewdEntity(
     () => props.channelId,
     () => props.fallbackName
   );
@@ -45,7 +45,7 @@ export function ChannelAskMacroButton(props: {
           <ChatWithAgentButton
             grouped
             entity={seed()}
-            label={t('entityActions.askMacro')}
+            label={t('entityActions.askQuewd')}
           />
         </HeaderActionGroup>
       )}

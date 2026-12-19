@@ -84,8 +84,8 @@ export function useCanvasHeaderTools(state: CanvasDocumentChrome) {
     { op: 'delete' },
   ];
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () =>
       openChatWithAgent({
@@ -105,5 +105,5 @@ export function useCanvasHeaderTools(state: CanvasDocumentChrome) {
     focusTarget: getShareDrawerRecipientInput,
   };
 
-  return { ops, openShare, copyLink, actions: { askMacro, share } };
+  return { ops, openShare, copyLink, actions: { askQuewd, share } };
 }

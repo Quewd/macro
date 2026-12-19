@@ -57,7 +57,7 @@ import { useConnectionsView } from './view-state';
 
 export type IntegrationItemHosts = {
   onOpenEmailSettings: () => void;
-  onOpenMacroMcp: () => void;
+  onOpenQuewdMcp: () => void;
   /** Absent when the Runtimes page is unavailable. */
   onOpenLocalAgents?: () => void;
 };
@@ -577,7 +577,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
           label="Set up"
           variant="neutral"
           ariaLabel="Set up Quewd in AI apps"
-          onClick={hosts.onOpenMacroMcp}
+          onClick={hosts.onOpenQuewdMcp}
         />
       ),
     },

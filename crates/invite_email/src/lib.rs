@@ -1,9 +1,9 @@
 #![deny(missing_docs)]
 //! Domain models for invitation email notifications.
 //!
-//! Contains the [`InviteToMacro`] referral notification, the [`InviteToTeamMetadata`] team
+//! Contains the [`InviteToQuewd`] referral notification, the [`InviteToTeamMetadata`] team
 //! invitation notification and its [`InviteePlan`], the [`ChannelInviteMetadata`] channel
-//! invitation, the [`ColleagueJoinedMacro`] colleague join email, and the [`ReferralCode`]
+//! invitation, the [`ColleagueJoinedQuewd`] colleague join email, and the [`ReferralCode`]
 //! newtype.
 
 #[cfg(test)]
@@ -13,7 +13,7 @@ mod call_invite;
 pub use call_invite::CallInvite;
 
 mod colleague_joined;
-pub use colleague_joined::ColleagueJoinedMacro;
+pub use colleague_joined::ColleagueJoinedQuewd;
 
 use askama::Template;
 use quewd_env::Environment;
@@ -21,7 +21,7 @@ use quewd_service_urls::AppServiceUrl;
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::email::EmailStr;
 use quewd_user_id::email::ReadEmailParts;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use model_entity::Entity;
 use notification::domain::models::{
@@ -62,7 +62,7 @@ pub struct ReferralCode(pub String);
 /// The metadata for a referral-to-macro notification.
 #[derive(Debug, Serialize, Deserialize, Clone, Template)]
 #[template(path = "invite.html")]
-pub struct InviteToMacro {
+pub struct InviteToQuewd {
     /// The recipient email.
     pub recipient_email: EmailStr<'static>,
     /// The referral code which is templated into the email to track the sender
@@ -77,14 +77,14 @@ pub struct InviteToMacro {
     pub sender_email: Option<String>,
 }
 
-impl InviteToMacro {
+impl InviteToQuewd {
     fn referral_url(&self) -> Url {
         let env = Environment::new_or_prod();
         get_url(env, &self.referral_code)
     }
 }
 
-impl Notification for InviteToMacro {
+impl Notification for InviteToQuewd {
     const TYPE_NAME: &'static str = "invite_to_macro";
 }
 
@@ -117,7 +117,7 @@ fn get_url(env: Environment, code: &ReferralCode) -> Url {
     url
 }
 
-impl NotificationExtEmail for InviteToMacro {
+impl NotificationExtEmail for InviteToQuewd {
     fn format_email(&self) -> EmailContent {
         let sender = self
             .sender_name
@@ -127,7 +127,7 @@ impl NotificationExtEmail for InviteToMacro {
         EmailContent::new(
             format!("{} has invited you to join Quewd", sender),
             self.render()
-                .expect("InviteToMacro template render failed in format_email"),
+                .expect("InviteToQuewd template render failed in format_email"),
         )
     }
 
@@ -154,7 +154,7 @@ pub struct ChannelInviteMetadata {
     /// The user who sent the invitation
     #[serde(alias = "invited_by")]
     #[schema(value_type = String)]
-    pub invited_by: MacroUserIdStr<'static>,
+    pub invited_by: QuewdUserIdStr<'static>,
     /// The name of the channel
     #[serde(default)]
     #[serde(alias = "channel_name")]
@@ -169,7 +169,7 @@ pub struct ChannelInviteMetadata {
     pub message_id: Option<Uuid>,
     /// Destination used while building a separate email retry key per recipient.
     #[serde(skip)]
-    pub email_recipient: Option<MacroUserIdStr<'static>>,
+    pub email_recipient: Option<QuewdUserIdStr<'static>>,
     /// Message content to show in the invite email, when the invite was triggered by a message.
     #[serde(default)]
     pub message_content: Option<String>,
@@ -205,7 +205,7 @@ impl Notification for ChannelInviteMetadata {
 impl NotificationTitle for ChannelInviteMetadata {
     fn format_title(
         &self,
-        _sender_id: Option<MacroUserIdStr<'_>>,
+        _sender_id: Option<QuewdUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
         let email = self.invited_by.email_part();
         let sender = email.email_str();
@@ -221,7 +221,7 @@ impl NotificationTitle for ChannelInviteMetadata {
 
     fn format_body(
         &self,
-        _sender_id: Option<MacroUserIdStr<'_>>,
+        _sender_id: Option<QuewdUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
         Ok("Open Quewd to continue".to_string())
     }
@@ -275,7 +275,7 @@ impl NotificationExtIos for ChannelInviteMetadata {
 
     fn as_apns<'a>(
         &self,
-        sender_id: Option<MacroUserIdStr<'a>>,
+        sender_id: Option<QuewdUserIdStr<'a>>,
         _entity: &Entity<'_>,
         notification_id: Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {
@@ -323,7 +323,7 @@ pub struct InviteToTeamMetadata {
     /// The user who sent the invitation
     #[serde(alias = "invited_by")]
     #[schema(value_type = String)]
-    pub invited_by: MacroUserIdStr<'static>,
+    pub invited_by: QuewdUserIdStr<'static>,
     /// Role/permission level in the team
     pub role: Option<String>,
 

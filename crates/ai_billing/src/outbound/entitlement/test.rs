@@ -2,24 +2,24 @@ use super::*;
 use crate::domain::BillingPeriod;
 use crate::domain::period::{PeriodEvidence, SubscriptionActivity};
 use chrono::{DateTime, Duration};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl;
-use roles_and_permissions::outbound::pgpool::MacroDB;
+use roles_and_permissions::outbound::pgpool::QuewdDB;
 use sqlx::PgPool;
 use teams::outbound::team_repo::TeamRepositoryImpl;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("entitlement_teams"))
 )]
 async fn only_a_paying_team_bills_its_members_seats(pool: PgPool) {
     let entitlements = RolesTeamsEntitlementSource::new(
-        UserRolesAndPermissionsServiceImpl::new(MacroDB::new(pool.clone())),
+        UserRolesAndPermissionsServiceImpl::new(QuewdDB::new(pool.clone())),
         TeamRepositoryImpl::new(pool),
     );
 
     let paid_member =
-        MacroUserIdStr::try_from("macro|paid-member@example.com".to_string()).unwrap();
+        QuewdUserIdStr::try_from("macro|paid-member@example.com".to_string()).unwrap();
     let paid = entitlements.entitlement(&paid_member).await.unwrap();
     assert_eq!(paid.tier, PlanTier::Premium);
     assert_eq!(
@@ -30,7 +30,7 @@ async fn only_a_paying_team_bills_its_members_seats(pool: PgPool) {
     );
 
     let canceled_member =
-        MacroUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
+        QuewdUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
     assert_eq!(
         entitlements.entitlement(&canceled_member).await.unwrap(),
         Entitlement::personal(canceled_member.clone(), PlanTier::Free)
@@ -55,16 +55,16 @@ async fn only_a_paying_team_bills_its_members_seats(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("entitlement_teams"))
 )]
 async fn user_plan_distinguishes_business_max_enterprise_and_personal_tiers(pool: PgPool) {
     let entitlements = RolesTeamsEntitlementSource::new(
-        UserRolesAndPermissionsServiceImpl::new(MacroDB::new(pool.clone())),
+        UserRolesAndPermissionsServiceImpl::new(QuewdDB::new(pool.clone())),
         TeamRepositoryImpl::new(pool.clone()),
     );
     let paid_member =
-        MacroUserIdStr::try_from("macro|paid-member@example.com".to_string()).unwrap();
+        QuewdUserIdStr::try_from("macro|paid-member@example.com".to_string()).unwrap();
     sqlx::query!(
         "UPDATE team_user SET plan = 'business' WHERE user_id = $1",
         paid_member.as_ref()
@@ -95,7 +95,7 @@ async fn user_plan_distinguishes_business_max_enterprise_and_personal_tiers(pool
     );
 
     let canceled_member =
-        MacroUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
+        QuewdUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
     sqlx::query!(
         r#"INSERT INTO "RolesOnUsers" ("userId", "roleId") VALUES ($1, 'sub_business')"#,
         canceled_member.as_ref()
@@ -113,12 +113,12 @@ async fn user_plan_distinguishes_business_max_enterprise_and_personal_tiers(pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("entitlement_teams"))
 )]
 async fn a_canceled_team_does_not_block_a_members_personal_subscription(pool: PgPool) {
     let entitlements = RolesTeamsEntitlementSource::new(
-        UserRolesAndPermissionsServiceImpl::new(MacroDB::new(pool.clone())),
+        UserRolesAndPermissionsServiceImpl::new(QuewdDB::new(pool.clone())),
         TeamRepositoryImpl::new(pool),
     );
     let at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();
@@ -145,7 +145,7 @@ async fn a_canceled_team_does_not_block_a_members_personal_subscription(pool: Pg
         evidence: PeriodEvidence::Snapshot,
     };
 
-    let member = MacroUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
+    let member = QuewdUserIdStr::try_from("macro|canceled-member@example.com".to_string()).unwrap();
     assert_eq!(
         entitlements.seats(&member, &personal).await.unwrap(),
         Some(vec![member])

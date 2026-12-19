@@ -6,7 +6,7 @@ use crate::domain::{
     ports::RecipientsByMessageId,
 };
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
@@ -110,7 +110,7 @@ pub(super) async fn recipients_by_message_ids(
 pub(super) async fn labels_by_message_ids(
     pool: &PgPool,
     message_ids: &[Uuid],
-    reader: Option<&MacroUserIdStr<'_>>,
+    reader: Option<&QuewdUserIdStr<'_>>,
 ) -> Result<HashMap<Uuid, Vec<MessageLabel>>, sqlx::Error> {
     if message_ids.is_empty() {
         return Ok(HashMap::new());

@@ -1,8 +1,8 @@
 import IconCompany from '@icon/system/regular/buildings.svg';
-import IconMacroDocs from '@icon/system/regular/file.svg';
-import IconMacroTasks from '@icon/system/regular/list-checks.svg';
+import IconQuewdDocs from '@icon/system/regular/file.svg';
+import IconQuewdTasks from '@icon/system/regular/list-checks.svg';
 import IconSearch from '@icon/system/regular/magnifying-glass.svg';
-import IconMacroCall from '@icon/system/regular/phone-call.svg';
+import IconQuewdCall from '@icon/system/regular/phone-call.svg';
 import {
   createEffect,
   createSignal,
@@ -24,7 +24,7 @@ import { createVisible } from '../../utils/utilVisible';
 import { PhoneFrame, PhoneScreenContent } from '../utils/UtilPhoneFrame';
 
 const _HERO_DEMO_VIDEO_ID = 'tnsxkywzTvY';
-const _MACRO_REPO_URL = 'https://github.com/Quewd/macro';
+const _QUEWD_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / channels bento
@@ -466,7 +466,7 @@ function MentionPill(props: {
       </Show>
       <Show when={props.kind === 'doc'}>
         <span style={mentionIconWrap}>
-          <IconMacroDocs
+          <IconQuewdDocs
             style={{
               color: DOC_BLUE,
               display: 'block',
@@ -478,7 +478,7 @@ function MentionPill(props: {
       </Show>
       <Show when={isTask}>
         <span style={mentionIconWrap}>
-          <IconMacroTasks
+          <IconQuewdTasks
             style={{
               color: TASK_GREEN,
               display: 'block',
@@ -490,7 +490,7 @@ function MentionPill(props: {
       </Show>
       <Show when={props.kind === 'call'}>
         <span style={mentionIconWrap}>
-          <IconMacroCall
+          <IconQuewdCall
             style={{
               color: CALL_TEAL,
               display: 'block',

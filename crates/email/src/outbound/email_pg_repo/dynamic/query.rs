@@ -13,7 +13,7 @@ use entity_access::outbound::get_user_source_ids;
 use filter_ast::Expr;
 use item_filters::SharedEmailFilter;
 use item_filters::ast::email::EmailLiteral;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Query, SimpleSortMethod};
 use owned_scope::OwnedRead;
 pub(crate) use owned_scope::{OwnedReadStats, OwnedReadTuning};
@@ -1461,7 +1461,7 @@ async fn read_page(
     let project_scope = if project_ids.is_empty() {
         None
     } else {
-        let user = MacroUserIdStr::parse_from_str(user_id).ok();
+        let user = QuewdUserIdStr::parse_from_str(user_id).ok();
         match get_user_source_ids(pool, user.as_deref()).await {
             Ok(source_ids) => Some(ProjectScope {
                 project_ids,

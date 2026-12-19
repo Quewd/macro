@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { EntityMessageCreateData } from '../../../generated/storage/types.gen';
-import { MacroError } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { StaticAudio } from '../audio/audio';
 import { Document } from '../documents/document';
 import { StaticImage } from '../images/image';
@@ -10,7 +10,7 @@ import { Message } from './message';
 import { Thread } from './thread';
 
 function recordingClient(): {
-  client: MacroClient;
+  client: QuewdClient;
   bodies: EntityMessageCreateData['body'][];
 } {
   const bodies: EntityMessageCreateData['body'][] = [];
@@ -27,7 +27,7 @@ function recordingClient(): {
         return { data: { id: 'message' } };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { client, bodies };
 }
 
@@ -83,13 +83,13 @@ describe('channel.send with documents', () => {
           throw new Error('must not post');
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await expect(
       Channel.byId(client, 'channel').send('the plan', {
         documents: [Document.byId(client, 'plan')],
       }),
-    ).rejects.toBeInstanceOf(MacroError);
+    ).rejects.toBeInstanceOf(QuewdError);
   });
 });
 
@@ -127,7 +127,7 @@ describe('silent posts', () => {
           return { data: { message_id: 'message' } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await Channel.byId(client, 'channel').send('build finished', {
       silent: true,

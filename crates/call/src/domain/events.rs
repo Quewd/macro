@@ -8,9 +8,9 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroCallsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdCallsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -22,7 +22,7 @@ pub struct CallStartedMetadata {
     /// Identifier of the channel containing the call.
     pub channel_id: Option<Uuid>,
     /// User who created the call.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// Time at which the call was created.
     pub created_at: DateTime<Utc>,
     /// Whether recording was enabled when the call started.
@@ -47,7 +47,7 @@ pub struct CallRecordArchivedMetadata {
     /// Identifier of the channel containing the call record.
     pub channel_id: Option<Uuid>,
     /// User who created the call.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// Time at which the call started.
     pub started_at: DateTime<Utc>,
     /// Time at which the call was archived.
@@ -59,7 +59,7 @@ pub struct CallRecordArchivedMetadata {
     /// Quewd accounts that joined the call over its lifetime. Empty in events
     /// published before this field existed.
     #[serde(default)]
-    pub participants: Vec<MacroUserIdStr<'static>>,
+    pub participants: Vec<QuewdUserIdStr<'static>>,
     /// Whether the call has an associated recording.
     pub has_recording: bool,
     /// Reason the call was archived.
@@ -78,7 +78,7 @@ pub struct CallRecordUpdatedMetadata {
     /// Identifier of the channel containing the call record.
     pub channel_id: Option<Uuid>,
     /// User who updated the record, or `None` for an internal caller.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// New custom display name, or `None` when unchanged.
     pub custom_name: Option<String>,
     /// New team-sharing value, or `None` when unchanged.
@@ -93,7 +93,7 @@ pub struct CallRecordDeletedMetadata {
     /// Identifier of the channel that contained the call record.
     pub channel_id: Option<Uuid>,
     /// User who deleted the record, or `None` for an internal caller.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
 }
 
 /// The list operation an explicitly addressed call viewer should apply.
@@ -114,7 +114,7 @@ pub struct CallListViewersUpdatedMetadata {
     /// What happened to the call.
     pub change: CallListChange,
     /// Viewers affected by an attendance, access, or deletion change.
-    pub viewers: Vec<MacroUserIdStr<'static>>,
+    pub viewers: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Metadata for [`CallTopicEvent::RecordSummarized`].
@@ -143,10 +143,10 @@ pub struct CallRecordImportedMetadata {
     /// Identifier of the created or refreshed call record.
     pub call_id: Uuid,
     /// Connected Quewd user who owns the imported record.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
 }
 
-/// Lifecycle and recording events published to [`MacroCallsTopic`].
+/// Lifecycle and recording events published to [`QuewdCallsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum CallTopicEvent {
@@ -177,18 +177,18 @@ pub enum CallTopicEvent {
 }
 
 impl TopicEvent for CallTopicEvent {
-    type Topic = MacroCallsTopic;
+    type Topic = QuewdCallsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroCallsTopic`], keyed by the call's bare id.
-pub struct CallMacroEvent {
+/// Publishable event for [`QuewdCallsTopic`], keyed by the call's bare id.
+pub struct CallQuewdEvent {
     key: String,
     event: Event<CallTopicEvent>,
 }
 
-impl CallMacroEvent {
+impl CallQuewdEvent {
     /// Build a call-started event keyed by the call id.
     pub fn started(metadata: CallStartedMetadata) -> Self {
         let key = metadata.call_id.to_string();
@@ -246,7 +246,7 @@ impl CallMacroEvent {
     }
 }
 
-impl MacroEvent for CallMacroEvent {
+impl QuewdEvent for CallQuewdEvent {
     type EventPayload = CallTopicEvent;
 
     fn key(&self) -> &str {

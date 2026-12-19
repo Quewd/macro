@@ -7,7 +7,7 @@ use async_graphql::{
     dataloader::{DataLoader, Loader},
 };
 use chrono::NaiveDate;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use time_tracking::domain::models::{TimeEntryCursor, TimeEntryPage, TimeEntryPageRequest};
 use tracing::Instrument;
 use uuid::Uuid;
@@ -37,7 +37,7 @@ impl TimeEntriesKey {
 /// Viewer-scoped entries reader; one access check covers a batch's tasks.
 pub struct TimeEntriesLoader {
     context: TimeTrackingGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 }
 
 impl Loader<TimeEntriesKey> for TimeEntriesLoader {
@@ -80,7 +80,7 @@ impl Loader<TimeEntriesKey> for TimeEntriesLoader {
 /// across mutations or subscription events.
 pub fn time_entries_loader(
     context: TimeTrackingGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 ) -> DataLoader<TimeEntriesLoader> {
     DataLoader::new(TimeEntriesLoader { context, user }, |batch| {
         tokio::spawn(batch.in_current_span())

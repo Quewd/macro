@@ -52,7 +52,7 @@ impl FakeRepo {
 }
 
 impl SuggestionRepo for FakeRepo {
-    async fn kept_by(&self, _: &MacroUserIdStr<'_>, session: Uuid) -> Result<u32> {
+    async fn kept_by(&self, _: &QuewdUserIdStr<'_>, session: Uuid) -> Result<u32> {
         Ok(self
             .kept
             .lock()
@@ -64,7 +64,7 @@ impl SuggestionRepo for FakeRepo {
 
     async fn add(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         session: Uuid,
         generation: Uuid,
         suggestion: &CheckedSuggestion,
@@ -116,7 +116,7 @@ impl SuggestionRepo for FakeRepo {
 
     async fn retire(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         id: Uuid,
         _: Uuid,
         generation: Uuid,
@@ -136,30 +136,30 @@ impl SuggestionRepo for FakeRepo {
         Ok(moved)
     }
 
-    async fn suggestions(&self, _: &MacroUserIdStr<'_>) -> Result<Vec<StoredSuggestion>> {
+    async fn suggestions(&self, _: &QuewdUserIdStr<'_>) -> Result<Vec<StoredSuggestion>> {
         Ok(self.suggestions.lock().unwrap().clone())
     }
 
-    async fn dismissed_templates(&self, _: &MacroUserIdStr<'_>) -> Result<Vec<String>> {
+    async fn dismissed_templates(&self, _: &QuewdUserIdStr<'_>) -> Result<Vec<String>> {
         Ok(self.templates.lock().unwrap().clone())
     }
 
-    async fn dismiss(&self, _: &MacroUserIdStr<'_>, id: Uuid) -> Result<Option<Transition>> {
+    async fn dismiss(&self, _: &QuewdUserIdStr<'_>, id: Uuid) -> Result<Option<Transition>> {
         Ok(self.apply(id, RoutineSuggestionEvent::Dismiss))
     }
 
-    async fn dismiss_template(&self, _: &MacroUserIdStr<'_>, key: &str) -> Result<()> {
+    async fn dismiss_template(&self, _: &QuewdUserIdStr<'_>, key: &str) -> Result<()> {
         self.templates.lock().unwrap().push(key.to_owned());
         Ok(())
     }
 
-    async fn saved_from(&self, _: &MacroUserIdStr<'_>) -> Result<Vec<Uuid>> {
+    async fn saved_from(&self, _: &QuewdUserIdStr<'_>) -> Result<Vec<Uuid>> {
         Ok(self.saved.lock().unwrap().clone())
     }
 
     async fn drafted(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         ids: &[Uuid],
     ) -> Result<Vec<(Uuid, crate::domain::models::ActionConfiguration)>> {
         Ok(self
@@ -180,7 +180,7 @@ impl SuggestionRepo for FakeRepo {
 struct FakeSources;
 
 impl SuggestionSources for FakeSources {
-    async fn inbox(&self, _: &MacroUserIdStr<'static>, limit: u16) -> Result<Vec<InboxMessage>> {
+    async fn inbox(&self, _: &QuewdUserIdStr<'static>, limit: u16) -> Result<Vec<InboxMessage>> {
         assert_eq!(limit, INBOX_MESSAGES);
         Ok(vec![InboxMessage {
             from: Some("Supplier <orders@supplier.example>".to_owned()),
@@ -194,7 +194,7 @@ impl SuggestionSources for FakeSources {
 
     async fn inbox_window(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -214,7 +214,7 @@ impl SuggestionSources for FakeSources {
 
     async fn sent_window(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -233,11 +233,11 @@ impl SuggestionSources for FakeSources {
         }])
     }
 
-    async fn apps(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<String>> {
+    async fn apps(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<String>> {
         Ok(vec!["slack".to_owned()])
     }
 
-    async fn crm(&self, _: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn crm(&self, _: &QuewdUserIdStr<'static>) -> Result<bool> {
         Ok(true)
     }
 }
@@ -265,7 +265,7 @@ impl GenerationSessions for FakeGenerations {
 
 #[async_trait::async_trait]
 impl GenerationStatuses for FakeGenerations {
-    async fn latest(&self, _: &MacroUserIdStr<'_>) -> Result<Option<GenerationStatus>> {
+    async fn latest(&self, _: &QuewdUserIdStr<'_>) -> Result<Option<GenerationStatus>> {
         Ok(*self.status.lock().unwrap())
     }
 }
@@ -339,7 +339,7 @@ impl Harness {
     /// An open session of `kind` for `owner`, in a new generation.
     fn session_of(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         kind: SessionKind,
         surfaces: &[Surface],
     ) -> Uuid {
@@ -399,7 +399,7 @@ async fn only_the_persons_open_routines_sessions_may_suggest() {
             .await,
     );
     // Someone else's routines session.
-    let other = MacroUserIdStr::try_from("macro|someone-else@example.com".to_owned()).unwrap();
+    let other = QuewdUserIdStr::try_from("macro|someone-else@example.com".to_owned()).unwrap();
     let theirs = h.session_of(other, SessionKind::Routines, &[Surface::Email]);
     assert_not_suggesting(h.service.suggest(&principal, Some(theirs), request()).await);
     // The person's own suggestions session.
@@ -1304,7 +1304,7 @@ struct FakeWorkModel {
 impl WorkModel for FakeWorkModel {
     async fn complete(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         session: Uuid,
         model: &str,
         prompt: String,
@@ -1402,7 +1402,7 @@ struct OddWorkModel;
 impl WorkModel for OddWorkModel {
     async fn complete(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: String,

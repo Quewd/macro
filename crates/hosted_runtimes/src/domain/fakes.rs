@@ -4,7 +4,7 @@ use crate::domain::ids::ComputerId;
 use crate::domain::ports::HostScope;
 use bot_id::BotId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -126,7 +126,7 @@ pub struct FakeRepo {
     pub events: Mutex<Vec<(ComputerId, Event)>>,
     pub agent_counts: Mutex<HashMap<ComputerId, u32>>,
     /// The agent teammate each computer was bought for.
-    pub agents: Mutex<HashMap<ComputerId, MacroUserIdStr<'static>>>,
+    pub agents: Mutex<HashMap<ComputerId, QuewdUserIdStr<'static>>>,
     /// Host rows besides the home host [`HOST`].
     pub other_hosts: Mutex<Vec<HostRecord>>,
     /// Hosts besides [`HOST`] that admit purchases, with nothing on them.
@@ -160,14 +160,14 @@ impl crate::domain::agent::ComputerAgents for FakeRepo {
     async fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Self::Error> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Self::Error> {
         Ok(self.agents.lock().unwrap().get(&computer).cloned())
     }
 
     async fn computer_for_agent(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, Self::Error> {
         let computers = self.computers.lock().unwrap();
         Ok(self
@@ -185,14 +185,14 @@ impl crate::domain::agent::ComputerAgents for FakeRepo {
     async fn has_live_computer(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, Self::Error> {
         Ok(self.computer_for_agent(team_id, agent).await?.is_some())
     }
 
     async fn live_computer_of_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, Self::Error> {
         let computers = self.computers.lock().unwrap();
         Ok(self

@@ -9,7 +9,7 @@ use std::str::FromStr;
 use chrono::{DateTime, Utc};
 #[cfg(feature = "ports")]
 use entity_access::domain::models::AccessError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::AuthorizedTeamShareCommand;
 use models_permissions::share_permission::{SharePermissionV2, UpdateSharePermissionRequestV2};
@@ -72,7 +72,7 @@ pub struct InitiativeBasic {
     /// Display name.
     pub name: String,
     /// Owner of the initiative.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
 }
 
 /// List-row view of an initiative.
@@ -104,9 +104,9 @@ pub struct InitiativeDetail {
     /// Display name.
     pub name: String,
     /// Owner of the initiative.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
     /// Member user ids. The owner is never stored here.
-    pub member_ids: Vec<MacroUserIdStr<'static>>,
+    pub member_ids: Vec<QuewdUserIdStr<'static>>,
     /// Task ids currently assigned to the initiative.
     pub task_ids: Vec<String>,
     /// Current share permission.
@@ -186,11 +186,11 @@ pub struct CreateInitiativeRepoArgs {
     /// App-generated identifier.
     pub id: InitiativeId,
     /// Owner / creator.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
     /// Validated name.
     pub name: String,
     /// Member ids with the owner removed and duplicates dropped.
-    pub member_ids: Vec<MacroUserIdStr<'static>>,
+    pub member_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Arguments for updating an initiative row. No serde: repository-only.
@@ -201,9 +201,9 @@ pub struct UpdateInitiativeRepoArgs {
     /// Replacement name when present.
     pub name: Option<String>,
     /// Members to add when `member_ids` was present on the request.
-    pub member_ids_added: Vec<MacroUserIdStr<'static>>,
+    pub member_ids_added: Vec<QuewdUserIdStr<'static>>,
     /// Members to remove when `member_ids` was present on the request.
-    pub member_ids_removed: Vec<MacroUserIdStr<'static>>,
+    pub member_ids_removed: Vec<QuewdUserIdStr<'static>>,
     /// Share permission patch when the owner sent one.
     pub share_permission: Option<UpdateSharePermissionRequestV2>,
     /// Authorized team-share write, if any.

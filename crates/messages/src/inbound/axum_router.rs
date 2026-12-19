@@ -11,8 +11,8 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    AnyPrincipal, CredentialOrigin, MacroAuthorization, MacroAuthorizationExtractor,
-    MacroAuthorizationService, MacroAuthorizationState,
+    AnyPrincipal, CredentialOrigin, QuewdAuthorization, QuewdAuthorizationExtractor,
+    QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -25,7 +25,7 @@ pub struct MessagesRouterState<A, Auth> {
     /// Existing parent access boundary.
     pub access: Arc<A>,
     /// Authentication state.
-    pub authorization: MacroAuthorizationState<Auth>,
+    pub authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<A, Auth> Clone for MessagesRouterState<A, Auth> {
@@ -38,7 +38,7 @@ impl<A, Auth> Clone for MessagesRouterState<A, Auth> {
     }
 }
 
-impl<A, Auth> FromRef<MessagesRouterState<A, Auth>> for MacroAuthorizationState<Auth> {
+impl<A, Auth> FromRef<MessagesRouterState<A, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &MessagesRouterState<A, Auth>) -> Self {
         state.authorization.clone()
     }
@@ -48,7 +48,7 @@ impl<A, Auth> FromRef<MessagesRouterState<A, Auth>> for MacroAuthorizationState<
 pub fn router<A, Auth, S>(state: MessagesRouterState<A, Auth>) -> Router<S>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService + Send + Sync + 'static,
+    Auth: QuewdAuthorizationService + Send + Sync + 'static,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -104,9 +104,9 @@ impl TimelineQuery {
 
 #[utoipa::path(operation_id = "message_timeline", get, path = "/messages/{parent_type}/{parent_id}", params(("parent_type" = String, Path), ("parent_id" = String, Path), TimelineQuery), responses((status = 200, body = MessagePage)))]
 /// Read a bounded timeline with lazy thread previews.
-pub async fn timeline<A: EntityAccessService, Auth: MacroAuthorizationService>(
+pub async fn timeline<A: EntityAccessService, Auth: QuewdAuthorizationService>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Query(query): Query<TimelineQuery>,
 ) -> Result<Json<MessagePage>, MessageHttpError> {
@@ -121,9 +121,9 @@ pub async fn timeline<A: EntityAccessService, Auth: MacroAuthorizationService>(
 
 #[utoipa::path(operation_id = "message_timeline_entries", get, path = "/messages/{parent_type}/{parent_id}/timeline", params(("parent_type" = String, Path), ("parent_id" = String, Path), TimelineQuery), responses((status = 200, body = MessageTimelinePage)))]
 /// Read a bounded window of messages and the parent's activity, ordered by the server.
-pub async fn timeline_entries<A: EntityAccessService, Auth: MacroAuthorizationService>(
+pub async fn timeline_entries<A: EntityAccessService, Auth: QuewdAuthorizationService>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Query(query): Query<TimelineQuery>,
 ) -> Result<Json<MessageTimelinePage>, MessageHttpError> {
@@ -177,9 +177,9 @@ impl IntoResponse for MessageHttpError {
     }
 }
 
-async fn receipt<P: RequiredPermission, A: EntityAccessService, Auth: MacroAuthorizationService>(
+async fn receipt<P: RequiredPermission, A: EntityAccessService, Auth: QuewdAuthorizationService>(
     access: &A,
-    user: &MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: &QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     path: &ParentPath,
 ) -> Result<EntityAccessReceipt<P>, MessageHttpError> {
     receipt_with_sender(access, user, path, false).await
@@ -188,10 +188,10 @@ async fn receipt<P: RequiredPermission, A: EntityAccessService, Auth: MacroAutho
 async fn receipt_with_sender<
     P: RequiredPermission,
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: &A,
-    user: &MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: &QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     path: &ParentPath,
     as_sender: bool,
 ) -> Result<EntityAccessReceipt<P>, MessageHttpError> {
@@ -238,13 +238,13 @@ fn path_id(path: &ParentPath) -> Result<Uuid, MessageHttpError> {
 /// Create a root message or reply.
 pub async fn create<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Json(mut input): Json<PostMessage>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     ensure_policy_fits_parent(&path, &input)?;
     input.attribution = sender_attribution(&user.authorization);
@@ -279,8 +279,8 @@ fn ensure_policy_fits_parent(
 /// How a new message's signed agent attribution labels it: with the client a
 /// user drives the agent through, when the credential names one.
 /// Only a user credential carries one; it is set only alongside `agent_id`.
-pub fn sender_attribution(principal: &MacroAuthorization) -> MessageAttribution {
-    if let MacroAuthorization::User(user) = principal
+pub fn sender_attribution(principal: &QuewdAuthorization) -> MessageAttribution {
+    if let QuewdAuthorization::User(user) = principal
         && let CredentialOrigin::AccountManager(credential) = &user.origin
     {
         return MessageAttribution::AccountManager {
@@ -289,10 +289,10 @@ pub fn sender_attribution(principal: &MacroAuthorization) -> MessageAttribution 
     }
 
     let via = match principal {
-        MacroAuthorization::User(user) => user.agent_via.as_ref(),
-        MacroAuthorization::Bot(_)
-        | MacroAuthorization::Harness(_)
-        | MacroAuthorization::Internal(_) => None,
+        QuewdAuthorization::User(user) => user.agent_via.as_ref(),
+        QuewdAuthorization::Bot(_)
+        | QuewdAuthorization::Harness(_)
+        | QuewdAuthorization::Internal(_) => None,
     };
     match via {
         Some(client) => MessageAttribution::ActingUserVia {
@@ -306,12 +306,12 @@ pub fn sender_attribution(principal: &MacroAuthorization) -> MessageAttribution 
 /// Resolve a message within its parent.
 pub async fn get_message<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -328,13 +328,13 @@ where
 /// Edit an owned message.
 pub async fn edit<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Json(input): Json<MessagePatch>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -359,13 +359,13 @@ pub struct NonceQuery {
 /// Tombstone one message; deleting a discussion's root deletes the discussion.
 pub async fn delete_message<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Query(query): Query<NonceQuery>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -394,13 +394,13 @@ pub struct ReactionInput {
 /// Change the caller's reaction.
 pub async fn react<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Json(input): Json<ReactionInput>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -420,12 +420,12 @@ where
 /// Open a specific discussion from a link or annotation.
 pub async fn get_thread<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
 ) -> Result<Json<MessageThread>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -453,13 +453,13 @@ pub struct TypingInput {
 /// Broadcast typing within an authorized discussion.
 pub async fn typing<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Json(input): Json<TypingInput>,
 ) -> Result<StatusCode, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service
@@ -477,13 +477,13 @@ where
 /// Update a discussion's lifecycle and placement.
 pub async fn patch_thread<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Json(input): Json<ThreadPatch>,
 ) -> Result<Json<ThreadState>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -501,13 +501,13 @@ where
 /// Explicitly remove a discussion.
 pub async fn delete_thread<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Query(query): Query<NonceQuery>,
 ) -> Result<Json<ThreadState>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -533,13 +533,13 @@ pub struct LegacyQuery {
 /// Resolve an old link under current parent permissions.
 pub async fn legacy<A, Auth>(
     State(state): State<MessagesRouterState<A, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    user: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path(path): Path<ParentPath>,
     Query(query): Query<LegacyQuery>,
 ) -> Result<Json<Message>, MessageHttpError>
 where
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let id = path
         .legacy_id

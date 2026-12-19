@@ -92,5 +92,5 @@ jobs:
           SOURCE_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
           SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           SOURCE_REF: ${{ github.event.workflow_run.head_branch }}
-          QUEWD_WEBHOOK_URL: ${{ vars.MACRO_BUILD_ALERT_WEBHOOK_URL }}
+          QUEWD_WEBHOOK_URL: ${{ vars.QUEWD_BUILD_ALERT_WEBHOOK_URL }}
           MACRO_BOT_TOKEN: ${{ secrets.MACRO_BUILD_ALERT_BOT_TOKEN }}

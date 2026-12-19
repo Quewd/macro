@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
 
@@ -37,7 +37,7 @@ pub enum ResolutionEvent {
     /// The person sent or posted on the item themself.
     Replied {
         /// Who sent or posted.
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         /// Where.
         item: Item,
         /// The thread, by its root part, the post replied in; `None` when it
@@ -60,7 +60,7 @@ pub enum ResolutionEvent {
         item: Item,
         /// The people who may have lost access; `None` when it could be
         /// anyone.
-        users: Option<Vec<MacroUserIdStr<'static>>>,
+        users: Option<Vec<QuewdUserIdStr<'static>>>,
     },
 }
 
@@ -165,7 +165,7 @@ impl<Repo: SuggestionRepo, Access: SuggestionAccess> SuggestionResolution<Repo, 
     async fn matched(
         &self,
         event: &ResolutionEvent,
-    ) -> Result<Vec<(Uuid, MacroUserIdStr<'static>)>, SuggestionError> {
+    ) -> Result<Vec<(Uuid, QuewdUserIdStr<'static>)>, SuggestionError> {
         let item = event.item();
         let open = self
             .repo
@@ -186,8 +186,8 @@ impl<Repo: SuggestionRepo, Access: SuggestionAccess> SuggestionResolution<Repo, 
     async fn without_access(
         &self,
         item: &Item,
-        suggestions: Vec<(Uuid, MacroUserIdStr<'static>)>,
-    ) -> Result<Vec<(Uuid, MacroUserIdStr<'static>)>, SuggestionError> {
+        suggestions: Vec<(Uuid, QuewdUserIdStr<'static>)>,
+    ) -> Result<Vec<(Uuid, QuewdUserIdStr<'static>)>, SuggestionError> {
         let target = Target {
             entity_type: item.entity_type,
             entity_id: item.entity_id.clone(),

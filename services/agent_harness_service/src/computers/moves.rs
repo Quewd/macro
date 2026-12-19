@@ -24,7 +24,7 @@ use hosted_runtimes::domain::models::ComputerStatus;
 use hosted_runtimes::domain::moves::{ComputerMove, MoveStage};
 use hosted_runtimes::domain::service::ComputerError;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use serde::{Deserialize, Serialize};
 
@@ -36,7 +36,7 @@ const INTERNAL_CALLER: &str = "internal";
 
 struct OperatorState<Auth> {
     operator: Arc<Operator>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Auth> Clone for OperatorState<Auth> {
@@ -48,16 +48,16 @@ impl<Auth> Clone for OperatorState<Auth> {
     }
 }
 
-impl<Auth> FromRef<OperatorState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<OperatorState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &OperatorState<Auth>) -> Self {
         state.authorization_state.clone()
     }
 }
 
 /// The routes over `operator`.
-pub fn router<Auth: MacroAuthorizationService>(
+pub fn router<Auth: QuewdAuthorizationService>(
     operator: Arc<Operator>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router {
     Router::new()
         .route(
@@ -143,9 +143,9 @@ impl IntoResponse for OperatorHttpError {
 }
 
 #[tracing::instrument(skip_all, fields(%computer_id), err(Debug))]
-async fn start_move<Auth: MacroAuthorizationService>(
+async fn start_move<Auth: QuewdAuthorizationService>(
     State(state): State<OperatorState<Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(computer_id): Path<ComputerId>,
     Json(request): Json<StartMoveRequest>,
 ) -> Result<(StatusCode, Json<MoveView>), OperatorHttpError> {
@@ -158,9 +158,9 @@ async fn start_move<Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(%computer_id), err(Debug))]
-async fn moves_of<Auth: MacroAuthorizationService>(
+async fn moves_of<Auth: QuewdAuthorizationService>(
     State(state): State<OperatorState<Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(computer_id): Path<ComputerId>,
 ) -> Result<Json<Vec<MoveView>>, OperatorHttpError> {
     let moves = state
@@ -172,9 +172,9 @@ async fn moves_of<Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(%computer_id), err(Debug))]
-async fn retry<Auth: MacroAuthorizationService>(
+async fn retry<Auth: QuewdAuthorizationService>(
     State(state): State<OperatorState<Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(computer_id): Path<ComputerId>,
 ) -> Result<Json<ComputerStatus>, OperatorHttpError> {
     let status = state

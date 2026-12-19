@@ -1,6 +1,6 @@
 import { useFlowTrace } from '@app/observability/flow';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   batch,

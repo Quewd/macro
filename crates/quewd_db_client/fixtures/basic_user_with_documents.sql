@@ -6,8 +6,8 @@ INSERT INTO
     );
 
 INSERT INTO public."macro_user" ("id", "username", "email", "stripe_customer_id") VALUES
-    ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.com', 'stripe_id'),
-    ('a2222222-2222-2222-2222-222222222222', 'user2', 'user2@user.com', 'stripe_id2');
+    ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.example.com', 'stripe_id'),
+    ('a2222222-2222-2222-2222-222222222222', 'user2', 'user2@user.example.com', 'stripe_id2');
 
 INSERT INTO
     public."User" (
@@ -18,8 +18,8 @@ INSERT INTO
         "macro_user_id"
     ) (
         SELECT
-            'macro|user@user.com',
-            'user@user.com',
+            'macro|user@user.example.com',
+            'user@user.example.com',
             'stripe_id',
             1,
             'a1111111-1111-1111-1111-111111111111'
@@ -28,8 +28,8 @@ INSERT INTO
 INSERT INTO
     public."User" ("id", "email", "stripeCustomerId", "macro_user_id") (
         SELECT
-            'macro|user2@user.com',
-            'user2@user.com',
+            'macro|user2@user.example.com',
+            'user2@user.example.com',
             'stripe_id2',
             'a2222222-2222-2222-2222-222222222222'
     );
@@ -40,7 +40,7 @@ INSERT INTO
             'document-one',
             'test_document_name',
             'txt',
-            'macro|user@user.com'
+            'macro|user@user.example.com'
     );
 
 INSERT INTO
@@ -64,7 +64,7 @@ INSERT INTO
             'document-two',
             'test_document_name',
             'pdf',
-            'macro|user@user.com'
+            'macro|user@user.example.com'
     );
 
 INSERT INTO
@@ -133,7 +133,7 @@ INSERT INTO
             'document-three',
             'test_document_name',
             'pdf',
-            'macro|user@user.com',
+            'macro|user@user.example.com',
             '2019-10-16 00:00:00',
             '2019-10-16 00:00:00'
     );
@@ -143,7 +143,7 @@ INSERT INTO
         SELECT
             'new-project',
             'test_project_name',
-            'macro|user@user.com'
+            'macro|user@user.example.com'
     );
 
 INSERT INTO
@@ -159,7 +159,7 @@ INSERT INTO
             'document-four',
             'test_document_name',
             NULL,
-            'macro|user@user.com',
+            'macro|user@user.example.com',
             '2019-10-16 00:00:00',
             '2019-10-16 00:00:00'
     );

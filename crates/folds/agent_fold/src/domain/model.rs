@@ -14,7 +14,7 @@
 
 use agent_runtime_protocol::domain::action::AgentActionId;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use non_empty::NonEmpty;
 use serde::Serialize;
 use specta::Type;
@@ -277,7 +277,7 @@ pub enum Author {
         /// The attributed user's id.
         #[serde(rename = "userId")]
         #[specta(type = Option<String>)]
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
     },
     /// The agent.
     Agent,

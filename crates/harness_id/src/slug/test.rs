@@ -6,7 +6,7 @@ fn parses_every_stored_spelling_and_round_trips() {
         ("cursor", HarnessSlug::Cursor),
         ("codex-cloud", HarnessSlug::CodexCloud),
         ("in-memory", HarnessSlug::InMemory),
-        ("macro-inmem", HarnessSlug::MacroInMemory),
+        ("macro-inmem", HarnessSlug::QuewdInMemory),
         ("macrod", HarnessSlug::Macrod),
         (
             "opencode",

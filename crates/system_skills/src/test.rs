@@ -67,7 +67,7 @@ fn compose_routines_finds_items_with_the_sdk_and_ends_with_the_code_step_text() 
         "macro.notifications.send({ body, link, to })",
         "`{ type: 'once', at }` trigger (a recurring one, \"every Monday\", a cron trigger) and one code step, never an Ask AI step",
         "at most 280 characters",
-        "`MacroForbiddenError`",
+        "`QuewdForbiddenError`",
         "Links to routines, databases and forms are refused.",
         "from an `entity` knob holding the item your lookup found",
         "# Without code",
@@ -113,7 +113,7 @@ fn compose_routines_lists_macros_icons_and_colors() {
     };
     assert_eq!(
         listed("- `name`, an icon: "),
-        model_entity::macro_icon_names().to_vec()
+        model_entity::quewd_icon_names().to_vec()
     );
     let colors = listed("- `color`: ");
     assert_eq!(colors.len(), 12, "{colors:?}");

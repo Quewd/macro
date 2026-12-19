@@ -11,7 +11,7 @@ use ai_toolset::{
 };
 use async_trait::async_trait;
 use cognition::domain::Cognition;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -132,7 +132,7 @@ pub struct ExecuteCode {
     /// A TypeScript ES module, with imports and an exported async main function.
     #[serde(default)]
     #[schemars(
-        description = "TypeScript module, at most 64 KiB, type-checked against the SDK before it runs. Import { Quewd } from '@macro-inc/sdk' and Handlebars from 'handlebars'. Export async function main({token, hosts, webAppUrl}: CodeContext) { const macro = new Quewd({token, hosts, webAppUrl}); return {data: ...}; }. The optional reviews array defaults to empty. Dependencies are preinstalled; no package downloads. The token, hosts and webAppUrl are supplied by the runner; never return or log the token. Omit it when you send revise."
+        description = "TypeScript module, at most 64 KiB, type-checked against the SDK before it runs. Import { Quewd } from '@quewd/sdk' and Handlebars from 'handlebars'. Export async function main({token, hosts, webAppUrl}: CodeContext) { const macro = new Quewd({token, hosts, webAppUrl}); return {data: ...}; }. The optional reviews array defaults to empty. Dependencies are preinstalled; no package downloads. The token, hosts and webAppUrl are supplied by the runner; never return or log the token. Omit it when you send revise."
     )]
     pub source: Option<String>,
     /// Edits to an earlier execution's module, in place of `source`.
@@ -223,7 +223,7 @@ pub struct UserExecuteCode {
     /// A TypeScript ES module, with imports and an exported async main function.
     #[serde(default)]
     #[schemars(
-        description = "TypeScript module, at most 64 KiB, type-checked against the SDK before it runs. Export async function main({macro}: CodeContext) { return {data: ...}; }. Optional imports: {Quewd} from '@macro-inc/sdk' and Handlebars from 'handlebars'. Dependencies are preinstalled; no package downloads. Never return or log the token main receives. Omit it when you send revise."
+        description = "TypeScript module, at most 64 KiB, type-checked against the SDK before it runs. Export async function main({macro}: CodeContext) { return {data: ...}; }. Optional imports: {Quewd} from '@quewd/sdk' and Handlebars from 'handlebars'. Dependencies are preinstalled; no package downloads. Never return or log the token main receives. Omit it when you send revise."
     )]
     pub source: Option<String>,
     /// Edits to an earlier execution's module, in place of `source`.
@@ -412,7 +412,7 @@ impl DescribeCodeTools {
     async fn describe(
         &self,
         host: CodeHost,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         cognition: Option<&Arc<dyn Cognition>>,
         cancel: &CancellationToken,
     ) -> Result<CodeToolsDescription, CodeModeError> {

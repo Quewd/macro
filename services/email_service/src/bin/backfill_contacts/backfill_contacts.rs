@@ -2,12 +2,12 @@ mod config;
 mod process;
 
 use anyhow::Context;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     println!("Loading configuration...");
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let config = config::Config::from_env().context("Failed to load configuration")?;
 
     println!("Connecting to the database...");
@@ -47,7 +47,7 @@ async fn main() -> anyhow::Result<()> {
             macro_ids.len()
         );
 
-        match process::process_macro_id(&db_pool, &contacts_ingress, macro_id).await {
+        match process::process_quewd_id(&db_pool, &contacts_ingress, macro_id).await {
             Ok(()) => {
                 println!("Completed processing for {}.", macro_id);
             }

@@ -1,4 +1,4 @@
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import {
   type PlannedSessionRange,
   type PlannedSessionRangeOptions,
@@ -69,7 +69,7 @@ import { Timer } from './timer';
  * sessions on it that have not started.
  */
 export class TimeNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Your running timer, or `undefined` when none is running.

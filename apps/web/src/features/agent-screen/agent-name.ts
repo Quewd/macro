@@ -1,4 +1,4 @@
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import type { Harness } from '@service-storage/client';
 
 /**
@@ -11,7 +11,7 @@ export function agentScreenName(
 ): string {
   const agentUserId = harness?.team_agent_user_id;
   const parts = agentUserId
-    ? getDisplayNameParts(tryMacroId(agentUserId))
+    ? getDisplayNameParts(tryQuewdId(agentUserId))
     : undefined;
   const name = [parts?.firstName, parts?.lastName].filter(Boolean).join(' ');
   return name || harness?.name || '';

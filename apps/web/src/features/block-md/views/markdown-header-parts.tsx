@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { SidePanel } from '@components/app/side-panel';
 import { Show } from 'solid-js';
@@ -19,7 +19,7 @@ export function MarkdownHeaderActions() {
       <Show when={kind() !== 'task'} fallback={<TaskHeaderRow />}>
         <div class="flex shrink-0 items-center gap-1">
           <HeaderActionGroup label="Actions">
-            <AskMacroButton
+            <AskQuewdButton
               grouped
               entity={{
                 type: 'document',

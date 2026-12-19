@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import {
   busyLine,
   followUpLine,

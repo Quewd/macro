@@ -8,7 +8,7 @@ import type {
   UpdateCrmTeamSettingsRequest,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { CrmEmailPrivacyNamespace } from '../crm-email-privacy/email-privacy';
 import {
   CrmSharedMailboxNamespace,
@@ -58,7 +58,7 @@ export class CrmNamespace {
   /** What mailbox removals took out of CRM, kept 30 days. */
   readonly trash: CrmTrashNamespace;
 
-  constructor(private readonly client: MacroClient) {
+  constructor(private readonly client: QuewdClient) {
     this.pipelines = new PipelineNamespace(client);
     this.emailPrivacy = new CrmEmailPrivacyNamespace(client);
     this.merges = new CrmMergeNamespace(client);

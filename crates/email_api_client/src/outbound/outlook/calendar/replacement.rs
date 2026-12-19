@@ -5,7 +5,7 @@ use chrono::{DateTime, Duration, NaiveDate};
 use std::collections::{HashMap, HashSet};
 
 const STEP_ID: &str =
-    "String {81f532e3-7ace-4e0b-bae9-312ce0d50c8c} Name MacroCalendarReplacementStep";
+    "String {81f532e3-7ace-4e0b-bae9-312ce0d50c8c} Name QuewdCalendarReplacementStep";
 
 /// The place Outlook sets on a Teams meeting it creates in an English
 /// mailbox. Another language's label stays, like any place the person typed.

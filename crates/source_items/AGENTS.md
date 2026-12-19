@@ -35,4 +35,4 @@ Rollout and recovery: `crates/soup/SOURCE_ITEMS_ROLLOUT.md` and
 
 ## Checks
 
-- `cargo test -p source_items` (`SQLX_OFFLINE` unset; local MacroDB).
+- `cargo test -p source_items` (`SQLX_OFFLINE` unset; local QuewdDB).

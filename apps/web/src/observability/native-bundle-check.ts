@@ -1,5 +1,5 @@
 import { analytics } from '@app/lib/analytics';
-import { type Attributes, Telemetry } from '@macro-inc/observability';
+import { type Attributes, Telemetry } from '@quewd/observability';
 
 /** The PostHog event every desktop web bundle check becomes. */
 export const NATIVE_BUNDLE_CHECK_EVENT = 'native_bundle_check';

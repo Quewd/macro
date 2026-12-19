@@ -7,14 +7,14 @@ pub mod get_user_permissions;
 
 mod get_legacy_user_info;
 pub use get_legacy_user_info::{LegacyUserInfo, get_legacy_user_info};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
-use model::user::{UserInfo, UserInfoWithMacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
+use model::user::{UserInfo, UserInfoWithQuewdUserId};
 
 /// Gets the stripe customer id for a given user id
 #[tracing::instrument(skip(db))]
 pub async fn get_stripe_customer_id_by_user_id(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Option<String>, sqlx::Error> {
     let user_id = user_id.as_ref();
 
@@ -35,7 +35,7 @@ pub async fn get_stripe_customer_id_by_user_id(
 
 /// Gets the user quewd id for a given email
 #[tracing::instrument(skip(db))]
-pub async fn get_user_macro_id_by_email(
+pub async fn get_user_quewd_id_by_email(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &str,
 ) -> Result<String, sqlx::Error> {
@@ -79,7 +79,7 @@ pub async fn get_user_id_by_email(
 /// Used to distinguish "this email belongs to the same quewd user" from a true cross-user
 /// account merge.
 #[tracing::instrument(skip(db))]
-pub async fn get_macro_user_id_by_email(
+pub async fn get_quewd_user_id_by_email(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &str,
 ) -> Result<Option<uuid::Uuid>, sqlx::Error> {
@@ -166,9 +166,9 @@ pub async fn get_user_profiles_by_fusionauth_user_id(
 pub async fn get_user_info_by_email(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &str,
-) -> Result<UserInfoWithMacroUserId, sqlx::Error> {
+) -> Result<UserInfoWithQuewdUserId, sqlx::Error> {
     let user_info = sqlx::query_as!(
-        UserInfoWithMacroUserId,
+        UserInfoWithQuewdUserId,
         r#"
         SELECT 
             id,
@@ -210,9 +210,9 @@ pub async fn get_user_profile(
     Ok(user_info)
 }
 
-/// Gets the user's macro_user_id (UUID) and id (MacroUserIdStr) by email
+/// Gets the user's macro_user_id (UUID) and id (QuewdUserIdStr) by email
 #[tracing::instrument(skip(db), err)]
-pub async fn get_user_macro_user_id_and_id_by_email(
+pub async fn get_user_quewd_user_id_and_id_by_email(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &str,
 ) -> Result<(uuid::Uuid, String), sqlx::Error> {

@@ -12,7 +12,7 @@ use crate::testing::{InMemoryAgentSessionRepo, test_agent_session};
 use agent_fold::domain::service::FoldedMessageService;
 use agent_runtime_protocol::domain::schema::v0::ToRuntimeMessage;
 use bots::domain::models::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use shared_entity_registry::OwnedPurgeOutcome;
 use std::sync::{Arc, Mutex};
@@ -45,12 +45,12 @@ impl BotDirectory for Directory {
     async fn bot_facts(&self, _: BotId) -> SessionResult<Option<BotFacts>> {
         Ok(self.0.lock().unwrap().clone())
     }
-    async fn user_has_team(&self, _: MacroUserIdStr<'static>, _: Uuid) -> SessionResult<bool> {
+    async fn user_has_team(&self, _: QuewdUserIdStr<'static>, _: Uuid) -> SessionResult<bool> {
         Ok(false)
     }
     async fn user_shares_channel_with_bot(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: BotId,
     ) -> SessionResult<bool> {
         Ok(false)
@@ -132,7 +132,7 @@ impl AgentSessionNotificationRecipient for Controls {
     async fn queued_controls(&self, _: AgentSessionId) -> SessionResult<Vec<QueuedControl>> {
         Ok(self.queued.lock().unwrap().clone())
     }
-    async fn delete_user_sessions(&self, _: MacroUserIdStr<'static>) -> SessionResult<()> {
+    async fn delete_user_sessions(&self, _: QuewdUserIdStr<'static>) -> SessionResult<()> {
         panic!("not a routine capability")
     }
     async fn session_deleted(&self, _: AgentSessionId) -> SessionResult<()> {
@@ -150,7 +150,7 @@ impl AgentSessionNotificationRecipient for Controls {
         _: AgentSessionId,
         _: AgentActionId,
         _: String,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
         _: crate::domain::model::PrompterKind,
     ) -> SessionResult<()> {
         panic!("not a routine capability")
@@ -159,7 +159,7 @@ impl AgentSessionNotificationRecipient for Controls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         panic!("not a routine capability")
     }
@@ -167,7 +167,7 @@ impl AgentSessionNotificationRecipient for Controls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         panic!("not a routine capability")
     }
@@ -188,7 +188,7 @@ struct Apps(Arc<Mutex<Vec<String>>>);
 impl ConnectedApps for Apps {
     async fn all_connected(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         apps: &[&str],
     ) -> anyhow::Result<bool> {
         let connected = self.0.lock().unwrap();
@@ -395,8 +395,8 @@ async fn validation_does_not_open_runtime_and_preparation_reauthorizes() {
     }
 }
 
-fn other_owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("other@example.com").unwrap()
+fn other_owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("other@example.com").unwrap()
 }
 
 #[tokio::test]

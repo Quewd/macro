@@ -1,7 +1,7 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::email::EmailStr;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::service::link::{Link, UserProvider};
 use sqlx::{Pool, Postgres};
 
@@ -9,7 +9,7 @@ use sqlx::{Pool, Postgres};
 /// the OAuth grant (fusionauth_user_id) lives under the primary's fusion id. Exercises the
 /// `&mut PgConnection` path so the link, its default settings, and the gmail history all
 /// commit atomically within one transaction.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn upsert_link_in_transaction_persists_divergent_ids(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -19,7 +19,7 @@ async fn upsert_link_in_transaction_persists_divergent_ids(
 
     let link = Link {
         id: quewd_uuid::generate_uuid_v7(),
-        macro_id: MacroUserIdStr::try_from(child_macro_id.to_string())?,
+        macro_id: QuewdUserIdStr::try_from(child_macro_id.to_string())?,
         fusionauth_user_id: primary_fusion_id.to_string(),
         email_address: EmailStr::try_from(child_email.to_string())?,
         provider: UserProvider::Gmail,

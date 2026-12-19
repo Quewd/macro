@@ -2,20 +2,20 @@
 
 use quewd_event_topics::Topic;
 
-use crate::domain::models::{EventBrokerError, MacroEvent, MessageWrapper};
+use crate::domain::models::{EventBrokerError, QuewdEvent, MessageWrapper};
 
 /// Inbound port: the public API for sending events through the broker.
 ///
-/// Implemented by [`MacroEventBrokerService`](crate::domain::service::MacroEventBrokerService).
-pub trait MacroEventBroker: Send + Sync + 'static {
+/// Implemented by [`QuewdEventBrokerService`](crate::domain::service::QuewdEventBrokerService).
+pub trait QuewdEventBroker: Send + Sync + 'static {
     /// Serialize `event` to JSON and schedule it for publication to the topic declared by its
-    /// typed payload, keyed by [`MacroEvent::key`].
+    /// typed payload, keyed by [`QuewdEvent::key`].
     ///
     /// Serialization errors are returned immediately. Publication runs in a spawned task, whose
     /// [`tokio::task::JoinHandle`] can be awaited when the caller needs to wait for completion and
     /// inspect publisher failures or timeouts. Task errors are also logged so callers may still
     /// use this method for fire-and-forget publication.
-    fn send_event<E: MacroEvent + ?Sized>(
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError>;
@@ -45,8 +45,8 @@ pub trait Spawner: Send + Sync + 'static {
         F::Output: Send + 'static;
 }
 
-/// A collection of [`MacroEvent`] types that can decode a broker message.
-pub trait MacroEventCollection: Sized {
+/// A collection of [`QuewdEvent`] types that can decode a broker message.
+pub trait QuewdEventCollection: Sized {
     /// Validated originating invocation, if carried by the envelope.
     fn agent_correlation_id(&self) -> Option<uuid::Uuid>;
 
@@ -60,7 +60,7 @@ pub trait MacroEventCollection: Sized {
     fn topics() -> &'static [&'static str];
 }
 
-/// Broker message fields needed to decode a [`MacroEvent`].
+/// Broker message fields needed to decode a [`QuewdEvent`].
 pub trait MessageParts {
     /// Returns the broker message key.
     fn key(&self) -> Option<&str>;
@@ -73,7 +73,7 @@ pub trait MessageParts {
 }
 
 /// Inbound boundary for receiving messages from the event broker.
-pub trait EventConsumer<M: MacroEventCollection>: Send + Sync + 'static {
+pub trait EventConsumer<M: QuewdEventCollection>: Send + Sync + 'static {
     /// The concrete transport-specific message type.
     type MessageType<'a>: MessageParts
     where

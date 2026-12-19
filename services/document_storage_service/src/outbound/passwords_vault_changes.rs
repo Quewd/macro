@@ -1,10 +1,10 @@
 //! Publishes committed vault metadata changes to `macro.password_vault` as
 //! id-only hints for live readers. Best effort: a failed publish is logged
 //! and dropped, never failing the change, and readers re-read on resubscribe.
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use password_events::vault::{
     AgentAccessChangedMetadata, FoldersChangedMetadata, ItemsChangedMetadata, MAX_IDS_PER_EVENT,
-    PasswordVaultMacroEvent, PasswordVaultTopicEvent,
+    PasswordVaultQuewdEvent, PasswordVaultTopicEvent,
 };
 use passwords::domain::{models::VaultChange, ports::VaultChangeSink};
 use tracing::Instrument;
@@ -14,7 +14,7 @@ pub struct KafkaVaultChanges<Broker> {
     pub broker: Broker,
 }
 
-impl<Broker: MacroEventBroker> KafkaVaultChanges<Broker> {
+impl<Broker: QuewdEventBroker> KafkaVaultChanges<Broker> {
     fn events(change: VaultChange) -> Vec<PasswordVaultTopicEvent> {
         match change {
             VaultChange::Items { team, items } => items
@@ -50,7 +50,7 @@ impl<Broker: MacroEventBroker> KafkaVaultChanges<Broker> {
     }
 }
 
-impl<Broker: MacroEventBroker> VaultChangeSink for KafkaVaultChanges<Broker> {
+impl<Broker: QuewdEventBroker> VaultChangeSink for KafkaVaultChanges<Broker> {
     fn publish(&self, change: VaultChange) {
         for event in Self::events(change) {
             let span = tracing::info_span!(
@@ -59,7 +59,7 @@ impl<Broker: MacroEventBroker> VaultChangeSink for KafkaVaultChanges<Broker> {
                 outcome = tracing::field::Empty,
             );
             let _entered = span.enter();
-            match self.broker.send_event(&PasswordVaultMacroEvent::new(event)) {
+            match self.broker.send_event(&PasswordVaultQuewdEvent::new(event)) {
                 Err(error) => {
                     span.record("outcome", "rejected");
                     tracing::warn!(error = ?error, "passwords vault change hint was not published");

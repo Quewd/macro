@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
@@ -21,14 +21,14 @@ const DOC_CHILD_ID: Uuid = Uuid::from_u128(0x55555555_5555_5555_5555_55555555555
 const CHAT_CHILD_ID: Uuid = Uuid::from_u128(0x66666666_6666_6666_6666_666666666666);
 const CHAT_ROOT_ID: Uuid = Uuid::from_u128(0x77777777_7777_7777_7777_777777777777);
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bulk_user_upsert_raises_viewers_and_adds_strangers_but_leaves_the_owner(
     pool: Pool<Postgres>,
 ) {
     let session_id = Uuid::from_u128(0x77777777_7777_7777_7777_777777777779);
-    let owner = MacroUserIdStr::try_from_email("owner@quewd.com").unwrap();
-    let viewer = MacroUserIdStr::try_from_email("viewer@quewd.com").unwrap();
-    let stranger = MacroUserIdStr::try_from_email("stranger@quewd.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap();
+    let viewer = QuewdUserIdStr::try_from_email("viewer@quewd.com").unwrap();
+    let stranger = QuewdUserIdStr::try_from_email("stranger@quewd.com").unwrap();
     let mut tx = pool.begin().await.unwrap();
     for (user, level) in [(&owner, AccessLevel::Owner), (&viewer, AccessLevel::View)] {
         insert_entity_access_for_test(
@@ -55,7 +55,7 @@ async fn bulk_user_upsert_raises_viewers_and_adds_strangers_but_leaves_the_owner
     .unwrap();
 
     let rows = fetch_entity_access_rows(&pool, &session_id, EntityType::AgentSession).await;
-    let level_of = |user: &MacroUserIdStr<'_>| {
+    let level_of = |user: &QuewdUserIdStr<'_>| {
         rows.iter()
             .find(|row| row.source_id == user.as_ref())
             .map(|row| row.access_level)
@@ -66,7 +66,7 @@ async fn bulk_user_upsert_raises_viewers_and_adds_strangers_but_leaves_the_owner
     assert_eq!(level_of(&stranger), AccessLevel::Edit);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn session_channel_edit_grant_is_idempotent_and_removable(pool: Pool<Postgres>) {
     let session_id = Uuid::from_u128(0x77777777_7777_7777_7777_777777777778);
     for _ in 0..2 {
@@ -244,7 +244,7 @@ fn grants(rows: &[EntityAccessRow]) -> Vec<(&str, &str, AccessLevel, Option<&str
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn upsert_single_channel_to_chat(pool: Pool<Postgres>) {
@@ -276,7 +276,7 @@ async fn upsert_single_channel_to_chat(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn upsert_multiple_channels_to_document(pool: Pool<Postgres>) {
@@ -331,7 +331,7 @@ async fn upsert_multiple_channels_to_document(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn upsert_to_project_inserts_direct_grant_and_inherited_rows(pool: Pool<Postgres>) {
@@ -410,7 +410,7 @@ async fn upsert_to_project_inserts_direct_grant_and_inherited_rows(pool: Pool<Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn replace_updates_access_level_on_existing_row(pool: Pool<Postgres>) {
@@ -460,7 +460,7 @@ async fn replace_updates_access_level_on_existing_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn remove_then_upsert_in_same_call_yields_upserted_state(pool: Pool<Postgres>) {
@@ -512,7 +512,7 @@ async fn remove_then_upsert_in_same_call_yields_upserted_state(pool: Pool<Postgr
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn upsert_to_project_with_no_children_inserts_only_project_row(pool: Pool<Postgres>) {
@@ -543,11 +543,11 @@ async fn upsert_to_project_with_no_children_inserts_only_project_row(pool: Pool<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn remove_non_owner_user_entity_access_removes_direct_non_owner_users(pool: Pool<Postgres>) {
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     let mut tx = pool.begin().await.unwrap();
 
     insert_entity_access_for_test(
@@ -564,7 +564,7 @@ async fn remove_non_owner_user_entity_access_removes_direct_non_owner_users(pool
         &mut tx,
         &DOC_ROOT_ID,
         EntityType::Document,
-        "macro|viewer@test.com",
+        "macro|viewer@test.example.com",
         EntityAccessSourceType::User,
         AccessLevel::View,
         None,
@@ -595,14 +595,14 @@ async fn remove_non_owner_user_entity_access_removes_direct_non_owner_users(pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn remove_non_owner_user_entity_access_preserves_non_user_inherited_and_other_entities(
     pool: Pool<Postgres>,
 ) {
-    let owner_id = "macro|owner@test.com";
-    let shared_user_id = "macro|shared@test.com";
+    let owner_id = "macro|owner@test.example.com";
+    let shared_user_id = "macro|shared@test.example.com";
     let root_project_id = ROOT_PROJECT_ID.to_string();
     let mut tx = pool.begin().await.unwrap();
 
@@ -734,17 +734,17 @@ async fn remove_non_owner_user_entity_access_preserves_non_user_inherited_and_ot
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn delete_user_entity_access_rows_removes_targeted_direct_grants_only(pool: Pool<Postgres>) {
     let initiative_id = Uuid::from_u128(0x0b01);
     let other_initiative_id = Uuid::from_u128(0x0b02);
     let root_project_id = ROOT_PROJECT_ID.to_string();
-    let owner = MacroUserIdStr::try_from_email("owner@quewd.com").unwrap();
-    let alice = MacroUserIdStr::try_from_email("alice@quewd.com").unwrap();
-    let bob = MacroUserIdStr::try_from_email("bob@quewd.com").unwrap();
-    let carol = MacroUserIdStr::try_from_email("carol@quewd.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap();
+    let alice = QuewdUserIdStr::try_from_email("alice@quewd.com").unwrap();
+    let bob = QuewdUserIdStr::try_from_email("bob@quewd.com").unwrap();
+    let carol = QuewdUserIdStr::try_from_email("carol@quewd.com").unwrap();
 
     let mut tx = pool.begin().await.unwrap();
     for (user, access_level, granted_from_project_id) in [
@@ -858,11 +858,11 @@ async fn delete_user_entity_access_rows_removes_targeted_direct_grants_only(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_user_entity_access_rows_without_user_ids_keeps_every_row(pool: Pool<Postgres>) {
     let initiative_id = Uuid::from_u128(0x0b03);
-    let owner = MacroUserIdStr::try_from_email("owner@quewd.com").unwrap();
-    let alice = MacroUserIdStr::try_from_email("alice@quewd.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap();
+    let alice = QuewdUserIdStr::try_from_email("alice@quewd.com").unwrap();
 
     let mut tx = pool.begin().await.unwrap();
     for (user, access_level) in [(&owner, AccessLevel::Owner), (&alice, AccessLevel::Edit)] {
@@ -893,12 +893,12 @@ async fn delete_user_entity_access_rows_without_user_ids_keeps_every_row(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_user_entity_access_rows_keeps_team_and_channel_grants_that_share_a_targeted_user_id(
     pool: Pool<Postgres>,
 ) {
     let initiative_id = Uuid::from_u128(0x0b04);
-    let alice = MacroUserIdStr::try_from_email("alice@quewd.com").unwrap();
+    let alice = QuewdUserIdStr::try_from_email("alice@quewd.com").unwrap();
 
     let mut tx = pool.begin().await.unwrap();
     for (source_type, access_level) in [
@@ -942,7 +942,7 @@ const OWNER_TEAM_ID: Uuid = Uuid::from_u128(0x0000000a_0000_0000_0000_0000000000
 const BOT_PRINCIPAL: &str = "bot|0000000b-0000-0000-0000-00000000000b";
 
 fn user_owner() -> Owner {
-    Owner::User(MacroUserIdStr::try_from_email("owner@quewd.com").unwrap())
+    Owner::User(QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap())
 }
 
 async fn grant_owner_committed(pool: &Pool<Postgres>, entity_id: &Uuid, owner: &Owner) {
@@ -953,7 +953,7 @@ async fn grant_owner_committed(pool: &Pool<Postgres>, entity_id: &Uuid, owner: &
     tx.commit().await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_grant_twice_is_a_no_op(pool: Pool<Postgres>) {
     let entity_id = Uuid::from_u128(0x0a01);
     grant_owner_committed(&pool, &entity_id, &user_owner()).await;
@@ -966,7 +966,7 @@ async fn owner_grant_twice_is_a_no_op(pool: Pool<Postgres>) {
     assert_eq!(rows[0].updated_at, rows[0].created_at);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_grant_raises_direct_edit_to_owner_and_leaves_other_principals(pool: Pool<Postgres>) {
     let entity_id = Uuid::from_u128(0x0a02);
     let owner = user_owner();
@@ -1019,7 +1019,7 @@ async fn owner_grant_raises_direct_edit_to_owner_and_leaves_other_principals(poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("upsert_test_data"))
 )]
 async fn owner_grant_leaves_project_inherited_rows_untouched(pool: Pool<Postgres>) {
@@ -1060,7 +1060,7 @@ async fn owner_grant_leaves_project_inherited_rows_untouched(pool: Pool<Postgres
     assert_eq!(direct.access_level, AccessLevel::Owner);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_grant_maps_user_bot_and_team_to_their_access_source(pool: Pool<Postgres>) {
     let cases = [
         (user_owner(), "user", "macro|owner@quewd.com".to_owned()),
@@ -1088,7 +1088,7 @@ async fn owner_grant_maps_user_bot_and_team_to_their_access_source(pool: Pool<Po
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn ensuring_comment_access_upgrades_view_and_preserves_stronger_grants(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -1099,15 +1099,15 @@ async fn ensuring_comment_access_upgrades_view_and_preserves_stronger_grants(
     )
     .execute(&pool)
     .await?;
-    sqlx::query!("INSERT INTO calls (id, room_name, created_by, share_permission_id) VALUES ($1, 'test-room', 'macro|owner@test.com', $2)", entity, entity.to_string()).execute(&pool).await?;
+    sqlx::query!("INSERT INTO calls (id, room_name, created_by, share_permission_id) VALUES ($1, 'test-room', 'macro|owner@test.example.com', $2)", entity, entity.to_string()).execute(&pool).await?;
     for (email, existing) in [
-        ("owner@test.com", Some(AccessLevel::Owner)),
+        ("owner@test.example.com", Some(AccessLevel::Owner)),
         ("editor@test.com", Some(AccessLevel::Edit)),
-        ("viewer@test.com", Some(AccessLevel::View)),
+        ("viewer@test.example.com", Some(AccessLevel::View)),
         ("commenter@test.com", Some(AccessLevel::Comment)),
         ("new@test.com", None),
     ] {
-        let user = MacroUserIdStr::try_from_email(email)?;
+        let user = QuewdUserIdStr::try_from_email(email)?;
         if let Some(level) = existing {
             let mut tx = pool.begin().await?;
             insert_entity_access_row(
@@ -1154,13 +1154,13 @@ async fn ensuring_comment_access_upgrades_view_and_preserves_stronger_grants(
 
 #[sqlx::test(
     fixtures(path = "../../call/fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn participant_grants_reject_channel_calls_nonparticipants_and_departed_users(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let call_id = Uuid::from_u128(0x00000000_0000_0000_0000_0000000ca110);
-    let participant = MacroUserIdStr::try_from_email("user-b@test.com")?;
+    let participant = QuewdUserIdStr::try_from_email("user-b@test.example.com")?;
     ensure_call_participant_comment_access(
         &mut *pool.acquire().await?,
         &call_id,
@@ -1177,7 +1177,7 @@ async fn participant_grants_reject_channel_calls_nonparticipants_and_departed_us
     sqlx::query!("UPDATE calls SET channel_id = NULL WHERE id = $1", call_id)
         .execute(&pool)
         .await?;
-    let stranger = MacroUserIdStr::try_from_email("stranger@test.com")?;
+    let stranger = QuewdUserIdStr::try_from_email("stranger@test.example.com")?;
     ensure_call_participant_comment_access(
         &mut *pool.acquire().await?,
         &call_id,

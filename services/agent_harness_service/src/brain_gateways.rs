@@ -14,7 +14,7 @@ use brain_gateway::domain::ports::{
     BrainCallers, CallerRefusal, ClaimedNotice, ScreenNotices, WakeStamps,
 };
 use computer_screen::domain::models::NoticeClaim;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use teammate_billing::domain::models::WakeStamp;
 
 use crate::anthropic_gateway::brain::{BrainAccess, BrainRefusal};
@@ -56,7 +56,7 @@ impl ScreenNotices for ScreenNoticeSource {
 
     async fn claim(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ClaimedNotice<NoticeClaim>>, rootcause::Report> {
         let pending = self
             .0

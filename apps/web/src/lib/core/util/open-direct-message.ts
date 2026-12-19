@@ -9,7 +9,7 @@ import {
   useOptionalChannelDirectory,
 } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { QueryAccountChangedError } from '@queries/auth/account-scope';
 import { existingDirectMessage } from '@queries/channel/get-or-create-dm';
 

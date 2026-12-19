@@ -1,11 +1,11 @@
 use super::*;
-use crate::config::{HarnessCredentials, MacroApi};
+use crate::config::{HarnessCredentials, QuewdApi};
 use harness_id::HarnessId;
 use webhook::domain::models::WebhookFilter;
 
 fn test_client(storage_url: &str) -> EventStreamClient {
     EventStreamClient::new(
-        &MacroApi {
+        &QuewdApi {
             egress_url: None,
             api_url: "http://unused".to_owned(),
             storage_url: storage_url.to_owned(),

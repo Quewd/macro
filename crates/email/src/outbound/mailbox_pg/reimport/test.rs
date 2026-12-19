@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const REVISION: i16 = 1;
 
@@ -59,7 +59,7 @@ async fn stream(
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn inbox_and_sent_restart_alone_and_the_rest_waits_for_their_import(db: PgPool) {
     let repo = PgMailboxSync::new(db.clone());
     let mailbox = imported_link(&db).await;
@@ -178,7 +178,7 @@ async fn inbox_and_sent_restart_alone_and_the_rest_waits_for_their_import(db: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn paused_imports_leave_import_rows_and_keep_live_changes_flowing(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     sqlx::query!(r#"
@@ -209,7 +209,7 @@ async fn paused_imports_leave_import_rows_and_keep_live_changes_flowing(db: PgPo
     assert_eq!(import.provider_id.as_str(), "old-message");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_restart_rechecks_the_mail_its_folders_already_hold(db: PgPool) {
     use email_api_client::domain::models::MailboxState;
     let repo = PgMailboxSync::new(db.clone());
@@ -265,7 +265,7 @@ async fn a_restart_rechecks_the_mail_its_folders_already_hold(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_link_without_a_folder_catalog_is_not_restarted(db: PgPool) {
     let repo = PgMailboxSync::new(db.clone());
     let mailbox = imported_link(&db).await;
@@ -291,7 +291,7 @@ async fn a_link_without_a_folder_catalog_is_not_restarted(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_restarted_folder_drops_its_live_pass(db: PgPool) {
     let repo = PgMailboxSync::new(db.clone());
     let mailbox = imported_link(&db).await;

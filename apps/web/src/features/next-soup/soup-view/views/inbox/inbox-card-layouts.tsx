@@ -3,7 +3,7 @@ import { formatCallDuration } from '@block-call/utils';
 import { channelListName } from '@channel/group-chat-name';
 import { ChannelIcon } from '@channel/channel-icon';
 import { BotIcon } from '@channel/Message/BotIcon';
-import { MACRO_AI_BOT_ID, MACRO_AI_NAME } from '@channel/quewdAi';
+import { MACRO_AI_BOT_ID, QUEWD_AI_NAME } from '@channel/quewdAi';
 import { EntityIcon, getEntityIconType } from '@core/component/EntityIcon';
 import {
   firstPartyBotMark,
@@ -16,7 +16,7 @@ import {
 } from '@core/component/LexicalMarkdown/theme';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { formatRelativeDay } from '@core/util/dateParser';
 import {
   DraftBadge,
@@ -449,7 +449,7 @@ const createSenderDisplayName = (
 ) => {
   const macroId = () => {
     const id = senderId();
-    return id ? tryMacroId(id) : undefined;
+    return id ? tryQuewdId(id) : undefined;
   };
 
   const displayName = () => {
@@ -465,7 +465,7 @@ const createSenderDisplayName = (
     if (parsed.type !== 'bot') return undefined;
 
     if (parsed.name) return parsed.name;
-    return parsed.id === MACRO_AI_BOT_ID ? MACRO_AI_NAME : 'Bot';
+    return parsed.id === MACRO_AI_BOT_ID ? QUEWD_AI_NAME : 'Bot';
   };
 
   return () => {

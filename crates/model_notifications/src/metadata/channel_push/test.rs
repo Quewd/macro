@@ -1,5 +1,5 @@
 use crate::metadata::{ChannelMentionMetadata, ChannelMessageSendMetadata, ChannelReplyMetadata};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_entity::EntityType;
 use notification::domain::models::{NotificationExtIos, apple::PushNotificationData};
 use serde_json::json;
@@ -134,7 +134,7 @@ fn queued_legacy_push_data_does_not_require_navigation_or_recipient() {
 /// message only the sender.
 #[test]
 fn channel_alerts_name_the_channel_and_direct_messages_only_the_sender() {
-    let ada = MacroUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
+    let ada = QuewdUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
     let entity = EntityType::Channel.with_entity_str("019a0000-0000-7000-8000-000000000001");
     let message = |channel_type: &str| -> ChannelMessageSendMetadata {
         serde_json::from_value(json!({

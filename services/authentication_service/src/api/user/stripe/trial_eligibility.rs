@@ -1,7 +1,7 @@
 //! Authenticated, read-only introductory trial eligibility.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 
 use super::StripeOperationError;
@@ -23,7 +23,7 @@ use crate::service::subscription_checkout::TrialEligibility;
 #[tracing::instrument(skip_all, err)]
 pub async fn trial_eligibility(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<TrialEligibility>, StripeOperationError> {
     let user = &user.authorization.user.macro_user_id;
     Ok(Json(match &ctx.paypal {

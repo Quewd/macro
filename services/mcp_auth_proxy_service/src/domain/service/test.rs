@@ -83,7 +83,7 @@ async fn registration_rejects_an_empty_redirect_uri_list() {
 }
 
 #[tokio::test]
-async fn registration_refuses_a_name_claiming_to_be_macro() {
+async fn registration_refuses_a_name_claiming_to_be_quewd() {
     let harness = Harness::new();
 
     let error = harness
@@ -1421,7 +1421,7 @@ async fn the_harness_resource_gets_the_upstream_access_token() {
 /// is a Quewd API token for the same user, labelled with the client's name and
 /// expiring when the upstream token would.
 #[tokio::test]
-async fn the_chatgpt_resource_gets_a_macro_api_token_naming_the_client() {
+async fn the_chatgpt_resource_gets_a_quewd_api_token_naming_the_client() {
     let harness = Harness::new();
     let client_id = harness.register(&[TRUSTED_REDIRECT_URI]).await;
     let code = harness

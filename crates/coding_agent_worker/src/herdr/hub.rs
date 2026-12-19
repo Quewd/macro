@@ -13,7 +13,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use agent_client_protocol::LineDirection;
 use agent_runtime_protocol::domain::action::AgentAction;
 use agent_session::domain::model::AgentSessionId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt as _, AsyncWriteExt as _, BufReader};
 use tokio::net::{UnixListener, UnixStream};
@@ -34,7 +34,7 @@ mod test;
 const BACKLOG_LIMIT: usize = 20_000;
 const TITLE_LIMIT: usize = 48;
 
-type Owner = MacroUserIdStr<'static>;
+type Owner = QuewdUserIdStr<'static>;
 
 /// A handle on the running integration. Cheap to clone; the socket and its
 /// tasks stop when the last clone drops.
@@ -177,7 +177,7 @@ pub(crate) struct HubState {
     owners: HashMap<AgentSessionId, Owner>,
     /// Quewd sessions this daemon created that no ACP session has claimed,
     /// for services that do not name the Quewd session in `_meta`.
-    unclaimed_macro: VecDeque<AgentSessionId>,
+    unclaimed_quewd: VecDeque<AgentSessionId>,
     unclaimed_acp: VecDeque<String>,
     work: mpsc::UnboundedSender<Work>,
 }
@@ -188,7 +188,7 @@ impl HubState {
             tap: WireTap::default(),
             sessions: HashMap::new(),
             owners: HashMap::new(),
-            unclaimed_macro: VecDeque::new(),
+            unclaimed_quewd: VecDeque::new(),
             unclaimed_acp: VecDeque::new(),
             work,
         }
@@ -215,12 +215,12 @@ impl HubState {
         }
         match self.unclaimed_acp.pop_front() {
             Some(acp) => self.bind(&acp, session),
-            None => self.unclaimed_macro.push_back(session),
+            None => self.unclaimed_quewd.push_back(session),
         }
     }
 
     fn bind(&mut self, acp: &str, session: AgentSessionId) {
-        self.unclaimed_macro
+        self.unclaimed_quewd
             .retain(|unclaimed| *unclaimed != session);
         let view = self.sessions.entry(acp.to_owned()).or_default();
         view.macro_session = Some(session);
@@ -239,7 +239,7 @@ impl HubState {
                 match (macro_session, known) {
                     (Some(named), _) => self.bind(&session, named),
                     (None, Some(_)) => {}
-                    (None, None) => match self.unclaimed_macro.pop_front() {
+                    (None, None) => match self.unclaimed_quewd.pop_front() {
                         Some(claimed) => self.bind(&session, claimed),
                         None => {
                             self.sessions.entry(session.clone()).or_default();

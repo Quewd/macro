@@ -61,7 +61,7 @@ export default {
     other: '{{count}} hours',
   },
   replyDrafted: 'A reply is drafted',
-  draftedByMacro: 'Drafted by iQ',
+  draftedByQuewd: 'Drafted by iQ',
   openDraftSuggestion: 'Open in For you',
   draftedFromThread: 'from this thread',
   rewriteDraft: 'Rewrite',

@@ -10,7 +10,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use model_error_response::ErrorResponse;
 use model_user::UserLanguage;
@@ -20,7 +20,7 @@ use crate::domain::{models::UserLanguageError, ports::UserLanguageService};
 /// Router state for the user language endpoints.
 pub struct UserLanguageRouterState<S, Auth> {
     service: Arc<S>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Auth> Clone for UserLanguageRouterState<S, Auth> {
@@ -34,7 +34,7 @@ impl<S, Auth> Clone for UserLanguageRouterState<S, Auth> {
 
 impl<S: UserLanguageService, Auth> UserLanguageRouterState<S, Auth> {
     /// Create router state from a shared service and authorization state.
-    pub fn new(service: Arc<S>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<S>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization_state,
@@ -42,7 +42,7 @@ impl<S: UserLanguageService, Auth> UserLanguageRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<UserLanguageRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<UserLanguageRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &UserLanguageRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -56,7 +56,7 @@ impl<S, Auth> FromRef<UserLanguageRouterState<S, Auth>> for MacroAuthorizationSt
 pub fn user_language_router<S, Auth, T>(state: UserLanguageRouterState<S, Auth>) -> Router<T>
 where
     S: UserLanguageService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -83,11 +83,11 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn get_user_language_handler<S, Auth>(
     State(state): State<UserLanguageRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<UserLanguage>, UserLanguageError>
 where
     S: UserLanguageService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let language = state
         .service
@@ -115,12 +115,12 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn put_user_language_handler<S, Auth>(
     State(state): State<UserLanguageRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(body): Json<UserLanguage>,
 ) -> Result<StatusCode, UserLanguageError>
 where
     S: UserLanguageService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service

@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use rootcause::Report;
 use uuid::Uuid;
 
@@ -31,19 +31,19 @@ impl FakeNames {
 }
 
 impl OperatorNameSource for FakeNames {
-    async fn tag_options(&self, _: &MacroUserId<Lowercase<'_>>) -> Result<Vec<TagOption>, Report> {
+    async fn tag_options(&self, _: &QuewdUserId<Lowercase<'_>>) -> Result<Vec<TagOption>, Report> {
         self.read("tags".to_string());
         Ok(self.tags.clone())
     }
 
-    async fn inboxes(&self, _: &MacroUserId<Lowercase<'_>>) -> Result<Vec<InboxAddress>, Report> {
+    async fn inboxes(&self, _: &QuewdUserId<Lowercase<'_>>) -> Result<Vec<InboxAddress>, Report> {
         self.read("inboxes".to_string());
         Ok(self.inboxes.clone())
     }
 
     async fn own_organizers(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<OwnOrganizers, Report> {
         self.read("own organizers".to_string());
         Ok(self.own_organizers.clone())
@@ -51,7 +51,7 @@ impl OperatorNameSource for FakeNames {
 
     async fn channels_named(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<Uuid>, Report> {
@@ -67,7 +67,7 @@ impl OperatorNameSource for FakeNames {
 
     async fn people_named(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<String>, Report> {
@@ -85,8 +85,8 @@ impl OperatorNameSource for FakeNames {
     }
 }
 
-fn viewer() -> MacroUserId<Lowercase<'static>> {
-    MacroUserId::parse_from_str("macro|viewer@example.com")
+fn viewer() -> QuewdUserId<Lowercase<'static>> {
+    QuewdUserId::parse_from_str("macro|viewer@example.com")
         .unwrap()
         .lowercase()
 }

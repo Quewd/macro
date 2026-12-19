@@ -15,7 +15,7 @@ mod share;
 use document_sub_type::DocumentSubType;
 use entity_registry::BotFacts;
 use entity_registry_db_utils::{NewEntityRecord, OwnedEntityRegistrar, RegisteredEntityType};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model::document::{DocumentBasic, DocumentMetadata};
 use model_owner::Owner;
 use models_permissions::share_permission::{LinkShare, SharePermissionV2, TeamLinkShareDefault};
@@ -1342,7 +1342,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
     async fn get_project_owner(
         &self,
         project_id: &str,
-    ) -> Result<MacroUserIdStr<'static>, Self::Err> {
+    ) -> Result<QuewdUserIdStr<'static>, Self::Err> {
         let row = sqlx::query!(
             r#"SELECT "userId" as user_id FROM "Project" WHERE id = $1"#,
             project_id,
@@ -1350,7 +1350,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
         .fetch_one(&self.pool)
         .await?;
 
-        MacroUserIdStr::parse_from_str(&row.user_id)
+        QuewdUserIdStr::parse_from_str(&row.user_id)
             .map(|u| u.into_owned())
             .map_err(|e| sqlx::Error::Decode(Box::new(e)))
     }

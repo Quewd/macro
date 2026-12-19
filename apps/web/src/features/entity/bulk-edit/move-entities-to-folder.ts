@@ -1,5 +1,5 @@
 import { analytics } from '@app/lib/analytics';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { notifyFolderPlaced } from '@queries/storage/folder-placed';
 import { createBulkMoveToProjectDssEntityMutation } from '../queries/dss';
 import type { EntityData } from '../types/entity';

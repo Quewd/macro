@@ -89,8 +89,8 @@ vi.mock('@app/components/drag-drop/create-distance-pointer-sensor', () => ({
     cancel: vi.fn(),
   }),
 }));
-vi.mock('@macro-inc/observability', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@macro-inc/observability')>()),
+vi.mock('@quewd/observability', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@quewd/observability')>()),
   Telemetry: {
     error: vi.fn(),
     span: async (

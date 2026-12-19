@@ -4,7 +4,7 @@ import type {
   CalendarRangeCacheResult,
 } from '@graphql-cache/index';
 import { OWNER_HANDOFF_BLOCKED_ERROR_CODE } from '@graphql-cache/protocol';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { CalendarRangeInput } from '@service-storage/graphql/generated/graphql';
 import { until } from '@solid-primitives/promise';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';

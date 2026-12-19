@@ -1,7 +1,7 @@
 use ::activity::{Action, Actor, activity_id};
 use chrono::{TimeZone as _, Utc};
 use quewd_event_broker::Event;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use models_databases::TableId;
 use uuid::Uuid;
@@ -16,8 +16,8 @@ use crate::domain::models::TableVersion;
 
 const DATABASE_ID: &str = "11111111-1111-1111-1111-111111111111";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn envelope(event: DatabaseTopicEvent) -> Event<DatabaseTopicEvent> {

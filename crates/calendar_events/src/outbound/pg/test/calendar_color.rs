@@ -74,7 +74,7 @@ async fn delegated_calendar(
     (repo, link_id, calendar_id)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn each_viewer_keeps_their_own_color_and_the_inbox_logs_the_change(pool: PgPool) {
     let (repo, link_id, calendar_id) = delegated_calendar(&pool, "#9fe1e7").await;
     let before = super::changes::counter(&pool, link_id).await;
@@ -119,7 +119,7 @@ async fn each_viewer_keeps_their_own_color_and_the_inbox_logs_the_change(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_provider_sync_never_overwrites_a_chosen_color(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     let link_id = insert_link(&pool, OWNER).await;
@@ -160,7 +160,7 @@ async fn a_provider_sync_never_overwrites_a_chosen_color(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn clearing_a_color_goes_back_to_the_provider_color(pool: PgPool) {
     let (repo, link_id, calendar_id) = delegated_calendar(&pool, "#9fe1e7").await;
     repo.set_calendar_color(OWNER, calendar_id, Some(&color("#5c8aee")))
@@ -189,7 +189,7 @@ async fn clearing_a_color_goes_back_to_the_provider_color(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn repeating_the_stored_color_changes_and_logs_nothing(pool: PgPool) {
     let (repo, link_id, calendar_id) = delegated_calendar(&pool, "#9fe1e7").await;
     repo.set_calendar_color(OWNER, calendar_id, Some(&color("#5c8aee")))
@@ -209,7 +209,7 @@ async fn repeating_the_stored_color_changes_and_logs_nothing(pool: PgPool) {
     assert_eq!(ops_after(&pool, link_id, before).await, Vec::new());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_outside_the_requesters_inboxes_takes_no_color(pool: PgPool) {
     let (repo, _link_id, calendar_id) = delegated_calendar(&pool, "#9fe1e7").await;
     let stranger = "macro|color-stranger@example.com";

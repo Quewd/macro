@@ -24,8 +24,8 @@ export function PublicBookingShell(props: ParentProps) {
         <Show when={showBack()}>
           <header class="sticky top-0 z-10 flex bg-panel/95 px-2 pb-2 pt-[calc(var(--safe-top,0px)+0.5rem)] backdrop-blur-sm">
             <Button
-              aria-label={t('bookingPage.backToMacro')}
-              tooltip={t('bookingPage.backToMacro')}
+              aria-label={t('bookingPage.backToQuewd')}
+              tooltip={t('bookingPage.backToQuewd')}
               variant="ghost"
               size="icon-md"
               onClick={() => navigate('/', { replace: true })}

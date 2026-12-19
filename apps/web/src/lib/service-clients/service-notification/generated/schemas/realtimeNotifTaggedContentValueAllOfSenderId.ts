@@ -4,7 +4,7 @@
  * notification_service
  * OpenAPI spec version: 0.1.0
  */
-import type { MacroUserIdStr } from './macroUserIdStr';
+import type { QuewdUserIdStr } from './quewdUserIdStr';
 
 export type RealtimeNotifTaggedContentValueAllOfSenderId =
-  null | MacroUserIdStr;
+  null | QuewdUserIdStr;

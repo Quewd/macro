@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 
 use clap::Parser;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env::Environment;
 use outlook_emulator::{Options, OutlookEmulator, Seed, SeedError, StartError};
 
@@ -50,7 +50,7 @@ enum RunError {
 
 #[tokio::main]
 async fn main() -> Result<(), RunError> {
-    let _telemetry = MacroEntrypoint::new(Environment::Local).init();
+    let _telemetry = QuewdEntrypoint::new(Environment::Local).init();
     let args = Args::parse();
 
     let seed = match &args.seed {

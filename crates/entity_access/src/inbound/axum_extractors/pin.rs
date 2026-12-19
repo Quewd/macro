@@ -12,8 +12,8 @@ use axum::{
     extract::{FromRef, FromRequest, Path, Request},
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorization, QuewdAuthorizationService, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor,
 };
 use tracing::Level;
 
@@ -58,8 +58,8 @@ where
     Arc<Svc>: FromRef<S>,
     Svc: EntityAccessService,
     V: DeserializeOwned + std::fmt::Debug,
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = ExtractorError;
@@ -69,7 +69,7 @@ where
         let service = <Arc<Svc>>::from_ref(state);
 
         let authorization = req
-            .extract_parts_with_state::<OptionalMacroAuthorizationExtractor<Auth, AnyPrincipal>, _>(
+            .extract_parts_with_state::<OptionalQuewdAuthorizationExtractor<Auth, AnyPrincipal>, _>(
                 state,
             )
             .await
@@ -77,11 +77,11 @@ where
             .authorization
             .ok_or(ExtractorError::Unauthorized)?;
         let macro_user_id = match &authorization {
-            MacroAuthorization::User(user) | MacroAuthorization::Internal(Some(user)) => {
+            QuewdAuthorization::User(user) | QuewdAuthorization::Internal(Some(user)) => {
                 Some(user.macro_user_id.clone())
             }
-            MacroAuthorization::Bot(_) => None,
-            MacroAuthorization::Harness(_) | MacroAuthorization::Internal(None) => {
+            QuewdAuthorization::Bot(_) => None,
+            QuewdAuthorization::Harness(_) | QuewdAuthorization::Internal(None) => {
                 return Err(ExtractorError::Unauthorized);
             }
         };
@@ -107,7 +107,7 @@ where
             .map_err(|_| ExtractorError::BadRequest("Invalid pin_type"))?;
 
         let entity_access_receipt = match authorization {
-            MacroAuthorization::Bot(authentication) => {
+            QuewdAuthorization::Bot(authentication) => {
                 generate_bot_entity_access_receipt::<T>(
                     service.as_ref(),
                     &authentication,
@@ -116,7 +116,7 @@ where
                 )
                 .await?
             }
-            MacroAuthorization::User(_) | MacroAuthorization::Internal(Some(_)) => {
+            QuewdAuthorization::User(_) | QuewdAuthorization::Internal(Some(_)) => {
                 let macro_user_id = macro_user_id.ok_or(ExtractorError::Unauthorized)?;
                 let access_level = service
                     .get_access_level(Some(&macro_user_id), &pinned_item_id, entity_type)
@@ -138,7 +138,7 @@ where
                     _marker: PhantomData,
                 }
             }
-            MacroAuthorization::Harness(_) | MacroAuthorization::Internal(None) => {
+            QuewdAuthorization::Harness(_) | QuewdAuthorization::Internal(None) => {
                 return Err(ExtractorError::Unauthorized);
             }
         };

@@ -98,7 +98,7 @@ describe('Checkbox Parsing', () => {
   describe('extractTitleFromMarkdown', () => {
     it('should remove user mentions (they become assignees)', () => {
       const text =
-        'Review by <m-user-mention>{"userId":"u1","email":"alice@test.com"}</m-user-mention>';
+        'Review by <m-user-mention>{"userId":"u1","email":"alice@test.example.com"}</m-user-mention>';
       expect(extractTitleFromMarkdown(text)).toBe('Review by');
     });
 
@@ -116,7 +116,7 @@ describe('Checkbox Parsing', () => {
 
     it('should produce clean title with task description', () => {
       const text =
-        'Fix the login bug <m-user-mention>{"userId":"u1","email":"alice@test.com"}</m-user-mention> <m-date-mention>{"date":"2024-03-15","displayFormat":"March 15"}</m-date-mention>';
+        'Fix the login bug <m-user-mention>{"userId":"u1","email":"alice@test.example.com"}</m-user-mention> <m-date-mention>{"date":"2024-03-15","displayFormat":"March 15"}</m-date-mention>';
       expect(extractTitleFromMarkdown(text)).toBe('Fix the login bug');
     });
 

@@ -3,7 +3,7 @@ mod notifications;
 
 use super::*;
 use crate::domain::model::ReplyPlacement;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 fn direct_command() -> OpenSession {
     let mut command = chat_open_command();
@@ -21,7 +21,7 @@ fn conversation(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn quota_denial_finishes_queued_conversation_turns_without_stopping_the_running_turn(
     pool: sqlx::PgPool,
 ) {
@@ -111,7 +111,7 @@ async fn quota_denial_finishes_queued_conversation_turns_without_stopping_the_ru
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_whose_conversation_was_deleted_is_acknowledged_instead_of_redelivered(
     pool: sqlx::PgPool,
 ) {
@@ -124,7 +124,7 @@ async fn a_message_whose_conversation_was_deleted_is_acknowledged_instead_of_red
             channels::outbound::pg_channels_repo::PgChannelsRepo::new(pool.clone()),
             bots::domain::service::BotServiceImpl::new(
                 bots::outbound::pg_bots_repo::PgBotsRepo::new(pool.clone()),
-                quewd_event_broker::NoopMacroEventBroker,
+                quewd_event_broker::NoopQuewdEventBroker,
                 harnesses::domain::ports::MockHarnessTeamAgents::new(),
             ),
             bots::outbound::pg_bots_repo::PgBotsRepo::new(pool.clone()),
@@ -409,7 +409,7 @@ async fn an_external_persona_conversation_binds_the_connected_runtime_without_sp
     assert!(runtime.agent().received_notifications().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_completed_conversation_message_never_runs_again_when_the_broker_replays_it(
     pool: sqlx::PgPool,
 ) {
@@ -460,7 +460,7 @@ async fn a_completed_conversation_message_never_runs_again_when_the_broker_repla
     assert_eq!(answers(&announcer), ["Recorded answer"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recovered_messages_dispatch_in_durable_order_even_when_delivered_in_reverse(
     pool: sqlx::PgPool,
 ) {
@@ -583,7 +583,7 @@ fn pg_journal(
     Arc::new(crate::outbound::conversation_turns::PgConversationTurnStore::new(pool.clone()))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_answer_that_could_not_be_posted_is_posted_by_recovery(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::ConversationTurnStore;
     let journal = pg_journal(&pool);
@@ -644,7 +644,7 @@ async fn an_answer_that_could_not_be_posted_is_posted_by_recovery(pool: sqlx::Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_answer_whose_turn_ended_unwatched_is_still_posted(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     let journal = pg_journal(&pool);
@@ -891,7 +891,7 @@ impl crate::domain::conversation_turns::ConversationTurnStore for FlakyJournal {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_end_the_journal_cannot_record_still_frees_the_session(pool: sqlx::PgPool) {
     let journal = Arc::new(FlakyJournal {
         inner: crate::outbound::conversation_turns::PgConversationTurnStore::new(pool.clone()),
@@ -919,7 +919,7 @@ async fn a_turn_end_the_journal_cannot_record_still_frees_the_session(pool: sqlx
     .await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_whose_runtime_dies_fails_once_and_frees_the_conversation(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     let journal = pg_journal(&pool);
@@ -1006,7 +1006,7 @@ async fn two_queued_behind_a_running_turn(
 
 /// A message deleted while it waited can never run. It fails instead of
 /// blocking the conversation, and the message behind it runs.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_deleted_while_it_waited_fails_and_the_next_one_runs(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     let journal = pg_journal(&pool);
@@ -1047,7 +1047,7 @@ async fn a_message_deleted_while_it_waited_fails_and_the_next_one_runs(pool: sql
 /// A waiting message whose turn the journal already ended - failed by an
 /// attempt that could not run it, or stopped when its owner started fresh -
 /// is dropped without being composed, and the message behind it runs.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_waiting_message_whose_turn_already_ended_is_dropped(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::ConversationTurnStore;
     let journal = pg_journal(&pool);
@@ -1086,7 +1086,7 @@ async fn a_waiting_message_whose_turn_already_ended_is_dropped(pool: sqlx::PgPoo
 /// The delivery lease serializes bootstraps only. A message to a session that
 /// is already open is answered while another conversation's bootstrap holds
 /// the replica's only lease, instead of waiting for it and then for recovery.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_open_conversation_answers_while_another_one_bootstraps(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::ConversationTurnStore;
     // The harness service's pool, where each kind of lease has one slot.
@@ -1138,7 +1138,7 @@ async fn an_open_conversation_answers_while_another_one_bootstraps(pool: sqlx::P
 /// A replica that dies mid-run has posted its finished passages but not the
 /// steps it was running. Recovery posts those steps closed, after the
 /// passages, with how the turn ended.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recovery_posts_the_steps_a_lost_replica_left_running(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     use agent_fold::domain::model::{ActivityStatus, SegmentKind};
@@ -1252,7 +1252,7 @@ async fn recover_until_prompts(service: &TestHarness, agent: &FakeAgent, count: 
 /// again. The turn continues on its own, at most twice, while its reply keeps
 /// showing it is working; only then does it fail and wait for the user's
 /// Retry, which sends the original message with no restart note.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never_beyond_the_limit(
     pool: sqlx::PgPool,
 ) {
@@ -1370,7 +1370,7 @@ async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never
 
 /// A tool call that started and never reported a result has an unknown
 /// outcome: it is never re-run by itself, so the turn waits for the user.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_lost_in_the_middle_of_a_tool_call_is_left_for_the_user(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     let journal = pg_journal(&pool);

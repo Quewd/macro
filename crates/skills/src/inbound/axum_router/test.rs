@@ -7,10 +7,10 @@ use axum::{
 };
 use chrono::{TimeZone, Utc};
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, ValidatedCredential,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, ValidatedCredential,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use serde_json::{Value, json};
@@ -52,7 +52,7 @@ fn catch_me_up() -> &'static system_skills::SystemSkill {
 impl SkillService for FakeSkills {
     async fn read_skill(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         document_id: Uuid,
     ) -> Result<SkillContent, SkillError> {
         self.calls
@@ -80,7 +80,7 @@ impl SkillService for FakeSkills {
 
     async fn search_skills(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         query: &str,
         match_type: SkillMatchType,
     ) -> Result<Vec<SkillSummary>, SkillError> {
@@ -99,7 +99,7 @@ impl SkillService for FakeSkills {
 
     async fn list_skills(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<SkillSummary>, SkillError> {
         self.calls
             .lock()
@@ -118,7 +118,7 @@ impl SkillService for FakeSkills {
 
     async fn list_routable_skills(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<SkillSummary>, SkillError> {
         unreachable!("routing is not served over HTTP")
     }
@@ -127,21 +127,21 @@ impl SkillService for FakeSkills {
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(UserContext {
                 user_id: USER_ID.to_owned(),
                 ..UserContext::default()
             }),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
@@ -149,15 +149,15 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 fn router(skills: Arc<FakeSkills>) -> Router {
     skills_router::<_, _, ()>(SkillRouterState::new(
         skills,
-        MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     ))
 }
 

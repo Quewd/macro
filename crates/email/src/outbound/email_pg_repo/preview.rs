@@ -5,7 +5,7 @@ use doppleganger::{Doppleganger, Mirror};
 use either::Either;
 use filter_ast::Expr;
 use item_filters::ast::email::EmailLiteral;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -17,7 +17,7 @@ use super::{PreviewReadError, RuleDiscoveryPort};
 pub(super) async fn previews_for_view_cursor(
     pool: &PgPool,
     query: PreviewCursorQuery,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     discovery: Option<&RuleDiscoveryPort>,
 ) -> Result<crate::domain::models::PreviewCursorPage, PreviewReadError> {
     let PreviewCursorQuery {
@@ -183,7 +183,7 @@ pub(super) async fn contacts_by_thread_ids(
 pub(super) async fn labels_by_thread_ids(
     pool: &PgPool,
     thread_ids: &[Uuid],
-    reader: Option<&MacroUserIdStr<'_>>,
+    reader: Option<&QuewdUserIdStr<'_>>,
 ) -> Result<Vec<Label>, sqlx::Error> {
     Ok(sqlx::query_as!(
         LabelDbRow,

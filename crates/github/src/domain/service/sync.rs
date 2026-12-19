@@ -16,7 +16,7 @@ use crate::domain::{
         GithubInstallationAccessToken, GithubInstallationSetupAction, GithubKey,
         GithubPullRequestDetails, GithubPullRequestLabel, GithubPullRequestReview,
         GithubPullRequestReviewState, GithubPullRequestStatus, GithubPullRequestUser,
-        GithubWebhookEventType, GithubWebhookReceived, InstallationState, MacroTaskId,
+        GithubWebhookEventType, GithubWebhookReceived, InstallationState, QuewdTaskId,
         ResolvedTeamTaskReference, TeamTaskReference, ValidatedGithubWebhookEvent, latest_reviews,
         sign_installation_state, verify_installation_state,
     },
@@ -149,7 +149,7 @@ struct ResolvedTasks {
     /// Markdown links for resolved tasks (used for PR comments).
     task_links: Vec<String>,
     /// Task IDs that were validated as actual task documents.
-    validated_task_ids: Vec<MacroTaskId>,
+    validated_task_ids: Vec<QuewdTaskId>,
 }
 
 impl<
@@ -747,8 +747,8 @@ impl<
         &self,
         event: &ValidatedGithubWebhookEvent,
         text: &str,
-    ) -> Vec<MacroTaskId> {
-        let mut task_ids = MacroTaskId::extract_from_text(text);
+    ) -> Vec<QuewdTaskId> {
+        let mut task_ids = QuewdTaskId::extract_from_text(text);
         let legacy_task_id_count = task_ids.len();
         let team_task_refs = TeamTaskReference::extract_from_text(text);
 
@@ -831,7 +831,7 @@ impl<
     /// Resolve task IDs to documents, returning doc IDs and markdown links
     /// for all tasks that are actually task-type documents.
     #[tracing::instrument(skip(self, task_ids))]
-    async fn resolve_tasks(&self, task_ids: &[MacroTaskId]) -> ResolvedTasks {
+    async fn resolve_tasks(&self, task_ids: &[QuewdTaskId]) -> ResolvedTasks {
         tracing::trace!(
             task_id_count = task_ids.len(),
             "resolving task IDs to documents"
@@ -875,7 +875,7 @@ impl<
                         tracing::trace!(task_id=%uuid, doc_id, doc_name, "resolved task document");
 
                         doc_ids.push(doc_id.clone());
-                        task_links.push(create_macro_task_comment_link(doc_name, doc_id));
+                        task_links.push(create_quewd_task_comment_link(doc_name, doc_id));
                         validated_task_ids.push(task_id.clone());
                     } else {
                         tracing::trace!(task_id=%uuid, "document found but is not a task, skipping");
@@ -1135,7 +1135,7 @@ impl<
     #[tracing::instrument(skip(self), fields(macro_user_id = %macro_user_id), err)]
     async fn begin_installation_setup(
         &self,
-        macro_user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        macro_user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         team_id: Option<uuid::Uuid>,
     ) -> Result<String, GithubError> {
         if let Some(team_id) = team_id {
@@ -1150,7 +1150,7 @@ impl<
         }
 
         let state = InstallationState {
-            macro_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
+            macro_user_id: quewd_user_id::user_id::QuewdUserIdStr::try_from(
                 macro_user_id.as_ref().to_string(),
             )
             .map_err(|error| GithubError::Internal(error.into()))?,
@@ -1224,7 +1224,7 @@ impl<
             .to_string();
         let links = self
             .repo
-            .get_macro_ids_by_github_user_ids(std::slice::from_ref(&github_user_id))
+            .get_quewd_ids_by_github_user_ids(std::slice::from_ref(&github_user_id))
             .await
             .map_err(|error| GithubError::Internal(error.into()))?;
         let completer_is_state_user = links.get(&github_user_id).is_some_and(|macro_ids| {
@@ -1287,7 +1287,7 @@ impl<
     }
 }
 
-fn dedupe_task_ids(task_ids: Vec<MacroTaskId>) -> Vec<MacroTaskId> {
+fn dedupe_task_ids(task_ids: Vec<QuewdTaskId>) -> Vec<QuewdTaskId> {
     let mut seen = HashSet::new();
     let mut deduped = Vec::new();
 
@@ -1301,7 +1301,7 @@ fn dedupe_task_ids(task_ids: Vec<MacroTaskId>) -> Vec<MacroTaskId> {
 }
 
 /// Creates a Quewd task comment given the document name and id
-fn create_macro_task_comment_link(name: &str, id: &str) -> String {
+fn create_quewd_task_comment_link(name: &str, id: &str) -> String {
     let app = AppServiceUrl::unwrap_new();
     let app = app.as_str().trim_end_matches('/');
 

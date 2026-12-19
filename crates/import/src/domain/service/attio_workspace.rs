@@ -4,7 +4,7 @@
 
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::ImportServiceImpl;
 use super::crm_workspace::CrmKinds;
@@ -31,7 +31,7 @@ where
     N: NotionConnections,
 {
     /// Refuse when the user has not connected Attio.
-    pub(super) async fn check_attio_connected(&self, user: &MacroUserIdStr<'static>) -> Result<()> {
+    pub(super) async fn check_attio_connected(&self, user: &QuewdUserIdStr<'static>) -> Result<()> {
         let reader = self.attio.as_ref().ok_or(NOT_AVAILABLE)?;
         if !reader.connected(user).await? {
             return Err(import_attio::domain::AttioError::NotConnected.into());
@@ -42,7 +42,7 @@ where
     #[tracing::instrument(name = "import.attio.plan", skip_all, fields(workspace, rows), err)]
     pub(super) async fn plan_attio(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         control: &JobControl,
     ) -> Result<()> {
         let reader = self.attio.clone().ok_or(NOT_AVAILABLE)?;
@@ -72,7 +72,7 @@ where
 
     pub(super) async fn write_attio(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: uuid::Uuid,
         control: &JobControl,
     ) -> Result<usize> {

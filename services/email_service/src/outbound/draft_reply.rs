@@ -5,8 +5,8 @@ use email::domain::draft_reply::{
     DraftReplyRollout, ReplyRequest, ReplyWriteError, ReplyWriter, WrittenReply,
 };
 use feature_flags::{FeatureFlags, outbound::posthog::PostHogFeatureFlags};
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, StatusCode, Url, header::HeaderValue};
 use std::time::Duration;
 use upstream_error::{UpstreamError, UpstreamFailure};
@@ -73,7 +73,7 @@ impl HarnessReplyWriter {
 impl ReplyWriter for HarnessReplyWriter {
     async fn write(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &ReplyRequest,
     ) -> Result<WrittenReply, ReplyWriteError> {
         let body = WriteReplyBody {
@@ -90,7 +90,7 @@ impl ReplyWriter for HarnessReplyWriter {
             .post(self.url.clone())
             .headers(headers)
             .header(INTERNAL_API_KEY_HEADER, self.key.clone())
-            .header(INTERNAL_MACRO_USER_ID_HEADER, owner.as_ref())
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, owner.as_ref())
             .json(&body)
             .send()
             .await
@@ -173,7 +173,7 @@ impl FlagDraftReplyRollout {
 }
 
 impl DraftReplyRollout for FlagDraftReplyRollout {
-    async fn enabled(&self, user: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, user: &QuewdUserIdStr<'_>) -> bool {
         if matches!(self.environment, Environment::Local) {
             return true;
         }

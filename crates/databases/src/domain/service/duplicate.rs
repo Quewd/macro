@@ -2,7 +2,7 @@
 //! swapped for a new one, and the copy is written as one batch that also
 //! creates the database.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::views::{CardPosition, ViewLayout};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -118,7 +118,7 @@ fn copy_name(name: &str) -> String {
 fn plan(
     source: &Source,
     copy: &Database,
-    created_by: MacroUserIdStr<'static>,
+    created_by: QuewdUserIdStr<'static>,
 ) -> Result<Writes, DatabaseError> {
     let mut remap = Remap(HashMap::from([(
         source.database.id.into_uuid(),
@@ -479,7 +479,7 @@ where
     Cells: CellStore,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     /// Read the source whole: schema, views, card places, rows and cells.
     async fn duplicate_source(
@@ -613,13 +613,13 @@ where
     Cells: CellStore + DatabaseDuplicateRepo,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     #[tracing::instrument(skip(self, receipt, owner, acting_bot, name), fields(database_id = %receipt.entity().entity_id, copy_id = tracing::field::Empty, tables = tracing::field::Empty, rows = tracing::field::Empty), err)]
     async fn duplicate_database(
         &self,
         receipt: EntityAccessReceipt<ViewAccessLevel>,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         acting_bot: Option<bot_id::BotId>,
         name: Option<String>,
     ) -> Result<Database, DatabaseError> {
@@ -669,7 +669,7 @@ where
                 ));
             }
         };
-        self.emit(DatabaseMacroEvent::created(DatabaseCreatedMetadata {
+        self.emit(DatabaseQuewdEvent::created(DatabaseCreatedMetadata {
             database_id: copy.id,
             owner: owner.clone(),
             name: copy.name.clone(),

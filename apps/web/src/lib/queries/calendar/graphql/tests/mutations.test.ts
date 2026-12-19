@@ -7,7 +7,7 @@ import {
   validateRecordSelectionKeys,
 } from '@graphql-cache/index';
 import type { MutationSettlement } from '@graphql-cache/protocol';
-import { NOOP_SPAN, type Span } from '@macro-inc/observability';
+import { NOOP_SPAN, type Span } from '@quewd/observability';
 import type {
   CalendarEventFieldsFragment,
   CalendarMutationPayloadFieldsFragment,

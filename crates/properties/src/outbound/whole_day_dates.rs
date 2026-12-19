@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 
 use crate::domain::ports::{WholeDayDates, WholeDayDatesOff, WholeDayDatesOn};
@@ -75,7 +75,7 @@ impl<F> FlaggedWholeDayDates<F> {
 impl<F: FeatureFlags + 'static> WholeDayDates for FlaggedWholeDayDates<F> {
     fn enabled_for<'a>(
         &'a self,
-        user: &'a MacroUserIdStr<'_>,
+        user: &'a QuewdUserIdStr<'_>,
     ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
         Box::pin(async move {
             let span = tracing::info_span!(

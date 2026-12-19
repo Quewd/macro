@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Deserializer};
 
@@ -27,7 +27,7 @@ use crate::domain::{
 /// The settings service and authentication boundary.
 pub struct CalendarTimeZoneRouterState<S, A> {
     service: Arc<S>,
-    authorization_state: MacroAuthorizationState<A>,
+    authorization_state: QuewdAuthorizationState<A>,
 }
 
 impl<S, A> Clone for CalendarTimeZoneRouterState<S, A> {
@@ -41,7 +41,7 @@ impl<S, A> Clone for CalendarTimeZoneRouterState<S, A> {
 
 impl<S, A> CalendarTimeZoneRouterState<S, A> {
     /// Compose the domain service and authentication boundary.
-    pub fn new(service: Arc<S>, authorization_state: MacroAuthorizationState<A>) -> Self {
+    pub fn new(service: Arc<S>, authorization_state: QuewdAuthorizationState<A>) -> Self {
         Self {
             service,
             authorization_state,
@@ -49,7 +49,7 @@ impl<S, A> CalendarTimeZoneRouterState<S, A> {
     }
 }
 
-impl<S, A> FromRef<CalendarTimeZoneRouterState<S, A>> for MacroAuthorizationState<A> {
+impl<S, A> FromRef<CalendarTimeZoneRouterState<S, A>> for QuewdAuthorizationState<A> {
     fn from_ref(state: &CalendarTimeZoneRouterState<S, A>) -> Self {
         state.authorization_state.clone()
     }
@@ -59,7 +59,7 @@ impl<S, A> FromRef<CalendarTimeZoneRouterState<S, A>> for MacroAuthorizationStat
 /// Google or Outlook calendar's zone.
 pub fn time_zone_router<
     S: CalendarTimeZoneService,
-    A: MacroAuthorizationService,
+    A: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 >(
     state: CalendarTimeZoneRouterState<S, A>,
@@ -106,9 +106,9 @@ pub struct SetTimeZoneSettingsBody {
 /// Read the caller's zone (their setting, else their primary calendar's) and
 /// prompt switch.
 #[utoipa::path(get, path = "/time-zone", responses((status = 200, body = TimeZoneSettings)), tag = "calendar_events")]
-pub async fn get_time_zone<S: CalendarTimeZoneService, A: MacroAuthorizationService>(
+pub async fn get_time_zone<S: CalendarTimeZoneService, A: QuewdAuthorizationService>(
     State(state): State<CalendarTimeZoneRouterState<S, A>>,
-    user: MacroAuthorizationExtractor<A, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<A, UserOrInternal>,
 ) -> Result<Json<TimeZoneSettings>, TimeZoneApiError> {
     let settings = state
         .service
@@ -129,9 +129,9 @@ pub async fn get_time_zone<S: CalendarTimeZoneService, A: MacroAuthorizationServ
     ),
     tag = "calendar_events"
 )]
-pub async fn set_time_zone<S: CalendarTimeZoneService, A: MacroAuthorizationService>(
+pub async fn set_time_zone<S: CalendarTimeZoneService, A: QuewdAuthorizationService>(
     State(state): State<CalendarTimeZoneRouterState<S, A>>,
-    user: MacroAuthorizationExtractor<A, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<A, UserOrInternal>,
     Json(body): Json<SetTimeZoneSettingsBody>,
 ) -> Result<Json<TimeZoneSettings>, TimeZoneApiError> {
     let time_zone = match body.time_zone {

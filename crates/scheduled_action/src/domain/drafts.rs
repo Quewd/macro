@@ -34,7 +34,7 @@ use anyhow::Result;
 use bot_id::BotId;
 use bots::domain::models::AgentMcpServer;
 use chrono::{SecondsFormat, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use routine_program::{CATALOG, CODE_STEPS, RoutineProgram, STEP_CONTEXT, Step};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -428,7 +428,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDraftService
 {
     async fn draft(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: DraftRequest,
         context: DraftContext,
     ) -> Result<Draft> {
@@ -514,7 +514,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDrafts<Code, Sessions>
     /// admission is an error.
     async fn briefed(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &DraftRequest,
         program: &[Step],
         context: &DraftContext,
@@ -545,7 +545,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDrafts<Code, Sessions>
 
     /// The apps `owner` connected, or `None` when this host lists none or
     /// they can't be read: the draft then requires no app.
-    async fn connected_apps(&self, owner: &MacroUserIdStr<'static>) -> Option<Vec<AgentMcpServer>> {
+    async fn connected_apps(&self, owner: &QuewdUserIdStr<'static>) -> Option<Vec<AgentMcpServer>> {
         let apps = self
             .apps
             .as_ref()?
@@ -600,7 +600,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDrafts<Code, Sessions>
     /// Who a draft's session belongs to, for the session operations.
     fn action(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> RoutineSessionAction {
         RoutineSessionAction {
@@ -617,7 +617,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDrafts<Code, Sessions>
     /// whatever happens, unless `drafting` keeps them.
     async fn drafted(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &DraftRequest,
         program: &[Step],
         context: &DraftContext,
@@ -711,7 +711,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> RoutineDrafts<Code, Sessions>
     /// ones unbounded, so the list is bounded again (app-shaped, each once,
     /// at most ten) before any is looked up. When that can't be read, the
     /// draft names none rather than one it can't vouch for.
-    async fn requirable_apps(&self, owner: &MacroUserIdStr<'static>, mut draft: Draft) -> Draft {
+    async fn requirable_apps(&self, owner: &QuewdUserIdStr<'static>, mut draft: Draft) -> Draft {
         let Draft::Routine(routine) = &mut draft else {
             return draft;
         };
@@ -1158,7 +1158,7 @@ fn brief(
     program: &[Step],
     context: &DraftContext,
     code: bool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     guide: &str,
 ) -> Result<String, &'static str> {
     let task = task(request, program, code)?;
@@ -1197,7 +1197,7 @@ For this draft:
 
 2. Don't create the routine itself, run it or test it: you hand it back for them to review.
 
-3. Write the routine as `macro.routines.check` takes it: read `RoutineNamespace.check` and the types it names first, and follow them exactly: the program is type-checked against them before it runs. Build it as `const routine: RoutineOptions = {{...}}`, with `import type {{ RoutineOptions }} from '@macro-inc/sdk'`, so its literal values keep their types. Triggers: `{{type: 'events', filters: [{{events, entities?}}]}}`, `{{type: 'cron', schedule, timezone: '{timezone}'}}` or `{{type: 'once', at}}`. {conditions}
+3. Write the routine as `macro.routines.check` takes it: read `RoutineNamespace.check` and the types it names first, and follow them exactly: the program is type-checked against them before it runs. Build it as `const routine: RoutineOptions = {{...}}`, with `import type {{ RoutineOptions }} from '@quewd/sdk'`, so its literal values keep their types. Triggers: `{{type: 'events', filters: [{{events, entities?}}]}}`, `{{type: 'cron', schedule, timezone: '{timezone}'}}` or `{{type: 'once', at}}`. {conditions}
 
 {steps}
 

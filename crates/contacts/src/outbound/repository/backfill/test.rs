@@ -3,8 +3,8 @@ use crate::domain::backfill::{BackfillPass, BackfillRequest, BackfillSettings, D
 use crate::domain::models::backfill::OrphanKind;
 use crate::outbound::repository::DbContactsRepository;
 use chrono::{TimeZone, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::time::Duration;
@@ -20,7 +20,7 @@ fn backfill(pool: &PgPool) -> DirectoryBackfill<DbContactsRepository, DbContacts
             contact_page_size: 2,
             pause: Duration::ZERO,
             support_roster: HashSet::from([
-                MacroUserIdStr::try_from_email("support@quewd.com").unwrap()
+                QuewdUserIdStr::try_from_email("support@quewd.com").unwrap()
             ]),
         },
     }
@@ -71,7 +71,7 @@ fn pairs(rows: &[(&str, &str)]) -> Vec<(String, String)> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn audit_classifies_every_legacy_direction(pool: PgPool) {
@@ -121,7 +121,7 @@ async fn audit_classifies_every_legacy_direction(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn backfill_writes_interacted_and_inbox_rows_and_repeats_as_a_no_op(pool: PgPool) {
@@ -182,7 +182,7 @@ async fn backfill_writes_interacted_and_inbox_rows_and_repeats_as_a_no_op(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("directory"))
 )]
 async fn after_rederives_only_recent_joins_and_messages(pool: PgPool) {
@@ -244,7 +244,7 @@ async fn all_list_rows(pool: &PgPool) -> Vec<(String, String, String)> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("orphans"))
 )]
 async fn the_orphan_pass_removes_rows_deleted_accounts_left(pool: PgPool) {

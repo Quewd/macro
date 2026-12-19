@@ -79,7 +79,7 @@ mod tests {
         sqlx::query!(
             r#"
             INSERT INTO "BlockedEmail" (email)
-            VALUES ('test@test.com')
+            VALUES ('test@test.example.com')
         "#
         )
         .execute(&pool)
@@ -91,7 +91,7 @@ mod tests {
             get_blocked_emails(&pool, &["TeSt@test.com", "random@random.com", "bad"]).await?;
         assert_eq!(blocked_emails.len(), 2);
 
-        assert_eq!(blocked_emails[0], "test@test.com");
+        assert_eq!(blocked_emails[0], "test@test.example.com");
         assert_eq!(blocked_emails[1], "random@random.com");
 
         Ok(())
@@ -102,7 +102,7 @@ mod tests {
         sqlx::query!(
             r#"
             INSERT INTO "BlockedEmail" (email)
-            VALUES ('test@test.com')
+            VALUES ('test@test.example.com')
         "#
         )
         .execute(&pool)
@@ -119,7 +119,7 @@ mod tests {
         sqlx::query!(
             r#"
             INSERT INTO "BlockedEmail" (email)
-            VALUES ('test@test.com')
+            VALUES ('test@test.example.com')
         "#
         )
         .execute(&pool)
@@ -129,7 +129,7 @@ mod tests {
             get_blocked_emails(&pool, &["TeSt@test.com", "random@random.com"]).await?;
         assert_eq!(blocked_emails.len(), 1);
 
-        assert_eq!(blocked_emails[0], "test@test.com");
+        assert_eq!(blocked_emails[0], "test@test.example.com");
 
         Ok(())
     }

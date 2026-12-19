@@ -10,14 +10,14 @@ use anyhow::Context;
 use config::Config;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState,
 };
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let config = Config::from_env().context("expected to be able to generate config")?;
 
@@ -30,8 +30,8 @@ async fn main() -> anyhow::Result<()> {
     let jwt_args =
         JwtValidationArgs::new_with_secret_manager(config.environment, &secretsmanager_client)
             .await?;
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(jwt_args.clone()),
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(jwt_args.clone()),
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
@@ -39,7 +39,7 @@ async fn main() -> anyhow::Result<()> {
         quewd_authorization::NoBotAuthorizer,
         quewd_authorization::NoUserApiKeyAuthorizer,
     );
-    let authorization_state = MacroAuthorizationState::new(Arc::new(authorization_service));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(authorization_service));
 
     let http_client = api::proxy::build_http_client().context("failed to build http client")?;
 

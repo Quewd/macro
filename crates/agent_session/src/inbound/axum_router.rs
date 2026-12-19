@@ -45,11 +45,11 @@ use nom::{
     combinator::{all_consuming, cut, recognize},
 };
 use quewd_authorization::{
-    ActingUser, InternalOnly, MacroAuthorization, MacroAuthorizationExtractor,
-    MacroAuthorizationService, MacroAuthorizationState, UserBotOrHarness,
+    ActingUser, InternalOnly, QuewdAuthorization, QuewdAuthorizationExtractor,
+    QuewdAuthorizationService, QuewdAuthorizationState, UserBotOrHarness,
     UserBotOrHarnessAuthorization, UserOnly,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -107,7 +107,7 @@ pub mod activity;
 pub struct AgentSessionRouterState<T, Access, Auth> {
     service: Arc<T>,
     entity_access: Arc<Access>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<T, Access, Auth> AgentSessionRouterState<T, Access, Auth> {
@@ -116,7 +116,7 @@ impl<T, Access, Auth> AgentSessionRouterState<T, Access, Auth> {
     pub fn new(
         service: T,
         entity_access: Arc<Access>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             service: Arc::new(service),
@@ -138,7 +138,7 @@ impl<T, Access, Auth> Clone for AgentSessionRouterState<T, Access, Auth> {
 }
 
 impl<T, Access, Auth> FromRef<AgentSessionRouterState<T, Access, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &AgentSessionRouterState<T, Access, Auth>) -> Self {
         state.authorization_state.clone()
@@ -156,7 +156,7 @@ impl<T, Access, Auth> FromRef<AgentSessionRouterState<T, Access, Auth>> for Arc<
 pub struct AgentSessionControlState<R, Access, Auth> {
     recipient: Arc<R>,
     entity_access: Arc<Access>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<R, Access, Auth> AgentSessionControlState<R, Access, Auth> {
@@ -165,7 +165,7 @@ impl<R, Access, Auth> AgentSessionControlState<R, Access, Auth> {
     pub fn new(
         recipient: Arc<R>,
         entity_access: Arc<Access>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             recipient,
@@ -187,7 +187,7 @@ impl<R, Access, Auth> Clone for AgentSessionControlState<R, Access, Auth> {
 }
 
 impl<R, Access, Auth> FromRef<AgentSessionControlState<R, Access, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &AgentSessionControlState<R, Access, Auth>) -> Self {
         state.authorization_state.clone()
@@ -211,7 +211,7 @@ pub fn agent_session_read_router<T, Access, Auth, S>(
 where
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -253,7 +253,7 @@ pub fn agent_session_control_router<R, Access, Auth, S>(
 where
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -296,13 +296,13 @@ where
 /// Account lifecycle endpoint: never grants cleanup authority to a user or harness token.
 async fn delete_user_sessions_handler<R, Access, Auth>(
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
-    Path(user_id): Path<MacroUserIdStr<'static>>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
+    Path(user_id): Path<QuewdUserIdStr<'static>>,
 ) -> Result<StatusCode, AgentSessionApiError>
 where
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state.recipient.delete_user_sessions(user_id).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -315,7 +315,7 @@ pub fn agent_sandbox_size_router<T, Access, Auth, S>(
 where
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -334,7 +334,7 @@ pub fn agent_coding_preferences_router<T, Access, Auth, S>(
 where
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -805,7 +805,7 @@ impl AgentSessionResponse {
 pub async fn get_agent_session_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -946,10 +946,10 @@ impl From<AgentSessionPreview> for AgentSessionPreviewDto {
 pub async fn preview_agent_sessions_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Json(request): Json<PreviewAgentSessionsRequest>,
 ) -> Result<Json<PreviewAgentSessionsResponse>, AgentSessionApiError> {
     let previews = state
@@ -989,7 +989,7 @@ pub async fn preview_agent_sessions_handler<
 pub async fn rename_agent_session_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -1023,7 +1023,7 @@ pub async fn rename_agent_session_handler<
 pub async fn set_agent_session_archived_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -1131,11 +1131,11 @@ pub(crate) fn control_principal(
 pub async fn control_agent_session_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<EditAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path(session_id): Path<Uuid>,
     headers: axum::http::HeaderMap,
     Json(req): Json<ControlRequest>,
@@ -1189,11 +1189,11 @@ pub async fn control_agent_session_handler<
 pub async fn get_agent_session_queue_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path(session_id): Path<Uuid>,
 ) -> Result<Json<AgentSessionQueueResponse>, AgentSessionApiError> {
     let session_id = AgentSessionId::new_from_uuid(session_id);
@@ -1234,11 +1234,11 @@ pub async fn get_agent_session_queue_handler<
 pub async fn edit_queued_action_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<EditAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     headers: axum::http::HeaderMap,
     Path((session_id, action_id)): Path<(Uuid, Uuid)>,
     Json(request): Json<EditQueuedActionRequest>,
@@ -1294,11 +1294,11 @@ pub async fn edit_queued_action_handler<
 pub async fn remove_queued_action_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<EditAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path((session_id, action_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, AgentSessionApiError> {
     let session_id = AgentSessionId::new_from_uuid(session_id);
@@ -1343,11 +1343,11 @@ pub async fn remove_queued_action_handler<
 pub async fn steer_queued_action_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<EditAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path((session_id, action_id)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, AgentSessionApiError> {
     let session_id = AgentSessionId::new_from_uuid(session_id);
@@ -1383,11 +1383,11 @@ pub async fn steer_queued_action_handler<
 pub async fn delete_agent_session_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path(session_id): Path<Uuid>,
 ) -> Result<StatusCode, AgentSessionApiError> {
     let session_id = AgentSessionId::new_from_uuid(session_id);
@@ -1426,11 +1426,11 @@ pub struct SandboxSizeBody {
 pub async fn put_agent_session_sandbox_size_handler<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     Path(session_id): Path<Uuid>,
     Json(req): Json<SandboxSizeBody>,
 ) -> Result<Json<SandboxSizeBody>, AgentSessionApiError> {
@@ -1461,10 +1461,10 @@ pub async fn put_agent_session_sandbox_size_handler<
 pub async fn get_agent_sandbox_size_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
 ) -> Result<Json<SandboxSizeBody>, AgentSessionApiError> {
     let size = state
         .service
@@ -1494,10 +1494,10 @@ pub async fn get_agent_sandbox_size_handler<
 pub async fn put_agent_sandbox_size_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Json(req): Json<SandboxSizeBody>,
 ) -> Result<Json<SandboxSizeBody>, AgentSessionApiError> {
     state
@@ -1551,10 +1551,10 @@ impl From<CodingPreferencesBody> for CodingPreferences {
 pub async fn get_agent_coding_preferences_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
 ) -> Result<Json<CodingPreferencesBody>, AgentSessionApiError> {
     let preferences = state
         .service
@@ -1588,10 +1588,10 @@ pub async fn get_agent_coding_preferences_handler<
 pub async fn put_agent_coding_preferences_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Json(req): Json<CodingPreferencesBody>,
 ) -> Result<Json<CodingPreferencesBody>, AgentSessionApiError> {
     state
@@ -1735,7 +1735,7 @@ pub struct AgentSessionLogResponse {
 pub async fn get_agent_session_log_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -1802,7 +1802,7 @@ pub struct AgentSessionFoldedLogResponse {
 pub async fn get_agent_session_folded_log_handler<
     T: AgentSessionService,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     _access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -1835,7 +1835,7 @@ pub struct CreateSessionState<Opener, Bots, Requests, Controls, Auth> {
     requests: Arc<Requests>,
     /// Delivers the first prompt to a session its operator's runtime opened.
     controls: Arc<Controls>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
     non_user_owners: NonUserOwners,
 }
 
@@ -1848,7 +1848,7 @@ impl<Opener, Bots, Requests, Controls, Auth>
         bots: Arc<Bots>,
         requests: Arc<Requests>,
         controls: Arc<Controls>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
         non_user_owners: NonUserOwners,
     ) -> Self {
         Self {
@@ -1880,7 +1880,7 @@ impl<Opener, Bots, Requests, Controls, Auth> Clone
 
 impl<Opener, Bots, Requests, Controls, Auth>
     FromRef<CreateSessionState<Opener, Bots, Requests, Controls, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &CreateSessionState<Opener, Bots, Requests, Controls, Auth>) -> Self {
         state.authorization_state.clone()
@@ -1897,7 +1897,7 @@ where
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Controls: AgentSessionNotificationRecipient,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -2398,19 +2398,19 @@ fn resolve_owner(
 ) -> Result<Owner, CreateSessionApiError> {
     match caller {
         UserBotOrHarnessAuthorization::User(user) => {
-            principal_owner(&MacroAuthorization::User(user.clone()), non_user_owners)
+            principal_owner(&QuewdAuthorization::User(user.clone()), non_user_owners)
         }
         UserBotOrHarnessAuthorization::Harness(harness) => {
             Ok(Owner::User(harness.acting_user.macro_user_id.clone()))
         }
         UserBotOrHarnessAuthorization::Bot(bot) => match (bot.acting_user.as_ref(), claimed) {
-            (Some(_), _) => principal_owner(&MacroAuthorization::Bot(bot.clone()), non_user_owners),
-            (None, Some(text)) => MacroUserIdStr::try_from(text)
+            (Some(_), _) => principal_owner(&QuewdAuthorization::Bot(bot.clone()), non_user_owners),
+            (None, Some(text)) => QuewdUserIdStr::try_from(text)
                 .map(Owner::User)
                 .map_err(|_| CreateSessionApiError::UnparseableOwner),
             (None, None) => {
                 match resolve_creation_principal(
-                    &MacroAuthorization::Bot(bot.clone()),
+                    &QuewdAuthorization::Bot(bot.clone()),
                     non_user_owners,
                 ) {
                     Ok(principal) => Ok(principal.owner()),
@@ -2425,7 +2425,7 @@ fn resolve_owner(
 /// acting user, so an error here is a programming error and surfaces as the
 /// existing 500.
 fn principal_owner(
-    authorization: &MacroAuthorization,
+    authorization: &QuewdAuthorization,
     non_user_owners: NonUserOwners,
 ) -> Result<Owner, CreateSessionApiError> {
     resolve_creation_principal(authorization, non_user_owners)
@@ -2468,10 +2468,10 @@ pub async fn create_agent_session_handler<
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Controls: AgentSessionNotificationRecipient,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     state: State<CreateSessionState<Opener, Bots, Requests, Controls, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     headers: axum::http::HeaderMap,
     request: Json<CreateAgentSessionRequest>,
 ) -> Result<(StatusCode, Json<CreateAgentSessionResponse>), CreateSessionApiError> {
@@ -2498,10 +2498,10 @@ async fn create_agent_session<
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Controls: AgentSessionNotificationRecipient,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CreateSessionState<Opener, Bots, Requests, Controls, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserBotOrHarness>,
+    caller: QuewdAuthorizationExtractor<Auth, UserBotOrHarness>,
     headers: axum::http::HeaderMap,
     Json(request): Json<CreateAgentSessionRequest>,
 ) -> Result<(StatusCode, Json<CreateAgentSessionResponse>), CreateSessionApiError> {
@@ -2844,10 +2844,10 @@ pub async fn warm_agent_session_handler<
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Controls: AgentSessionNotificationRecipient,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CreateSessionState<Opener, Bots, Requests, Controls, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserOnly>,
+    caller: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<WarmAgentSessionRequest>,
 ) -> Result<Json<WarmAgentSessionResponse>, CreateSessionApiError> {
     let owner = Owner::User(caller.authorization.macro_user_id.clone());

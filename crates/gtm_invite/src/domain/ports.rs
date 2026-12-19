@@ -5,7 +5,7 @@
 use std::future::Future;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{
@@ -63,21 +63,21 @@ pub trait GtmInviteRepo: Send + Sync + 'static {
     fn redeem_link<'a>(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'a>,
+        user_id: &QuewdUserIdStr<'a>,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<Option<InviteLink>, Self::Err>> + Send;
 
     /// The link `user_id` signed up through, if any.
     fn get_redeemed_link_for_user<'a>(
         &self,
-        user_id: &MacroUserIdStr<'a>,
+        user_id: &QuewdUserIdStr<'a>,
     ) -> impl Future<Output = Result<Option<InviteLink>, Self::Err>> + Send;
 
     /// Records that the user's redeemed link turned into a paid subscription.
     /// Returns whether a row changed.
     fn mark_converted<'a>(
         &self,
-        user_id: &MacroUserIdStr<'a>,
+        user_id: &QuewdUserIdStr<'a>,
         stripe_subscription_id: &str,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
@@ -93,21 +93,21 @@ pub trait GtmInviteService: Send + Sync + 'static {
     /// Creates a link. Only Quewd staff may create links.
     fn create_link(
         &self,
-        creator: &MacroUserIdStr<'_>,
+        creator: &QuewdUserIdStr<'_>,
         request: CreateInviteLink,
     ) -> impl Future<Output = Result<InviteLink, GtmInviteError>> + Send;
 
     /// Lists links for the dashboard. Only Quewd staff may list links.
     fn list_links(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         only_mine: bool,
     ) -> impl Future<Output = Result<Vec<InviteLink>, GtmInviteError>> + Send;
 
     /// Revokes a link nobody has signed up through. Only Quewd staff may revoke.
     fn revoke_link(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> impl Future<Output = Result<InviteLink, GtmInviteError>> + Send;
 
@@ -122,20 +122,20 @@ pub trait GtmInviteService: Send + Sync + 'static {
     fn redeem_link(
         &self,
         token: &InviteToken,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<InviteLink, GtmInviteError>> + Send;
 
     /// The redeemed link whose offer the user has not yet used at checkout.
     fn active_offer_for_user(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<InviteLink>, GtmInviteError>> + Send;
 
     /// Records the user's redeemed link as converted into a paid
     /// subscription. Returns whether the user held a redeemed link.
     fn mark_converted(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         stripe_subscription_id: &str,
     ) -> impl Future<Output = Result<bool, GtmInviteError>> + Send;
 }

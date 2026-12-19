@@ -5,7 +5,7 @@
 //! each session reads them again.
 
 use connection_gateway_client::client::ConnectionGatewayClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use serde_json::json;
 use tokio_util::task::TaskTracker;
@@ -46,7 +46,7 @@ fn payload(change: &TimeTrackingChange) -> serde_json::Value {
 }
 
 impl TimeTrackingUpdates for GatewayTimeTrackingUpdates {
-    fn changed(&self, user_id: &MacroUserIdStr<'static>, change: TimeTrackingChange) {
+    fn changed(&self, user_id: &QuewdUserIdStr<'static>, change: TimeTrackingChange) {
         let span = tracing::info_span!(
             "time.session_update",
             timer = change.timer,

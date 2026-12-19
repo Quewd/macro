@@ -1,6 +1,6 @@
 use ::activity::Action;
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use quewd_event_broker::Event;
@@ -87,7 +87,7 @@ fn call_started_yields_channel_and_call_activities() {
         CallTopicEvent::Started(CallStartedMetadata {
             call_id,
             channel_id: Some(channel_id),
-            created_by: MacroUserIdStr::try_from("macro|rahul@example.com".to_string()).unwrap(),
+            created_by: QuewdUserIdStr::try_from("macro|rahul@example.com".to_string()).unwrap(),
             created_at,
             recording_enabled: false,
         }),

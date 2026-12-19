@@ -2,7 +2,7 @@ import { usePendingEntityAppearance } from '@app/features/entity-appearance/quer
 import { usePending } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { pageUnloading } from '@core/util/pageUnloading';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import type { CombinedError } from '@urql/core';
 import {
   type Accessor,

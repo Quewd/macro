@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_properties::service::property_option::PropertyOptionValue;
 use models_properties::shared::PropertyOwner;
 use sqlx::PgPool;
@@ -12,7 +12,7 @@ use crate::domain::models::Viewer;
 
 fn viewer_for_tests() -> Viewer {
     Viewer {
-        user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
+        user_id: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(
             "macro|definitions-test@quewd.com",
         )
         .expect("valid user id"),
@@ -80,7 +80,7 @@ fn store(pool: &PgPool) -> PgDefinitionStore<PropertiesPgRepo> {
     PgDefinitionStore::new(pool.clone(), PropertiesPgRepo::new(pool.clone()))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_typed_definition_is_owned_by_the_database(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let store = store(&pool);
@@ -114,7 +114,7 @@ async fn a_typed_definition_is_owned_by_the_database(pool: PgPool) {
     assert!(created.property_options.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_column_may_reuse_a_reserved_system_property_name(pool: PgPool) {
     let database_id = insert_database(&pool).await;
 
@@ -133,7 +133,7 @@ async fn a_column_may_reuse_a_reserved_system_property_name(pool: PgPool) {
         .expect("a database column may be named Status");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_existing_definition_of_the_database_is_bindable(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let store = store(&pool);
@@ -150,7 +150,7 @@ async fn an_existing_definition_of_the_database_is_bindable(pool: PgPool) {
     assert_eq!(bindable, Some(created.definition.id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unknown_definition_is_not_bindable(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let missing = quewd_uuid::generate_uuid_v7();
@@ -163,7 +163,7 @@ async fn an_unknown_definition_is_not_bindable(pool: PgPool) {
     assert_eq!(bindable, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn definitions_attaches_options_and_ignores_unknown_ids(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let store = store(&pool);
@@ -219,7 +219,7 @@ async fn definitions_attaches_options_and_ignores_unknown_ids(pool: PgPool) {
     assert!(plain.property_options.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn definitions_of_nothing_is_empty(pool: PgPool) {
     let definitions = store(&pool)
         .definitions(&[])
@@ -231,7 +231,7 @@ async fn definitions_of_nothing_is_empty(pool: PgPool) {
 
 /// First options come with the definition, in order, each coloured by its
 /// place so neighbours differ.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_typed_definition_starts_with_its_options_in_order_and_colour(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let store = store(&pool);
@@ -291,7 +291,7 @@ async fn a_typed_definition_starts_with_its_options_in_order_and_colour(pool: Pg
 
 /// A numeric select stores its options as numbers, which is what makes the
 /// catalog render `2` rather than `"2"` in the compiled CHECK.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_numeric_select_starts_with_numbers(pool: PgPool) {
     let database_id = insert_database(&pool).await;
     let store = store(&pool);

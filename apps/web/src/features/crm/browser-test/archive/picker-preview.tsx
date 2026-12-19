@@ -15,7 +15,7 @@ export const useUserInfo = () => () => ({
   authenticated: true,
   permissions: [],
 });
-export const tryMacroId = () => undefined;
+export const tryQuewdId = () => undefined;
 export const isAgentAccount = () => false;
 export const getShownEmailFor = (
   _id: string | undefined | null,

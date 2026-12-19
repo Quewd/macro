@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { PasswordItem } from '../src/entities/passwords/item';
 import { Quewd } from '../src/macro';
-import { MacroApiError } from '../src/utils';
+import { QuewdApiError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -21,7 +21,7 @@ type Sent = {
   body: unknown;
 };
 
-function macroAnswering(status: number, answer: unknown) {
+function quewdAnswering(status: number, answer: unknown) {
   const sent: Sent[] = [];
   globalThis.fetch = (async (input) => {
     const request = input instanceof Request ? input : new Request(input);
@@ -56,7 +56,7 @@ const access = {
 
 describe('agent vault credentials', () => {
   test('fetches a credential for a wake with the delivery header', async () => {
-    const { macro, sent } = macroAnswering(200, {
+    const { macro, sent } = quewdAnswering(200, {
       value: 'xoxb-1',
       version: 3,
       use: { hosts: ['slack.com'], scheme: 'bearer' },
@@ -92,7 +92,7 @@ describe('agent vault credentials', () => {
   });
 
   test('fetches a credential between wakes under the run id only', async () => {
-    const { macro, sent } = macroAnswering(200, {
+    const { macro, sent } = quewdAnswering(200, {
       value: 'k',
       version: 1,
       use: { hosts: ['api.example.com'], scheme: { header: 'X-Api-Key' } },
@@ -113,7 +113,7 @@ describe('agent vault credentials', () => {
   });
 
   test('surfaces the vault refusal code and retry hint', async () => {
-    const { macro } = macroAnswering(429, {
+    const { macro } = quewdAnswering(429, {
       code: 'rate_limited',
       retryAfterMs: 5000,
     });
@@ -125,16 +125,16 @@ describe('agent vault credentials', () => {
       .fetchCredential(item, { kind: 'api', field: 'secret' })
       .catch((error: unknown) => error);
 
-    expect(refused).toBeInstanceOf(MacroApiError);
-    expect(refused instanceof MacroApiError && refused.status).toBe(429);
-    expect(refused instanceof MacroApiError && refused.data).toEqual({
+    expect(refused).toBeInstanceOf(QuewdApiError);
+    expect(refused instanceof QuewdApiError && refused.status).toBe(429);
+    expect(refused instanceof QuewdApiError && refused.data).toEqual({
       code: 'rate_limited',
       retryAfterMs: 5000,
     });
   });
 
   test('a run-attributed item has no wake-only methods', () => {
-    const { macro } = macroAnswering(200, {});
+    const { macro } = quewdAnswering(200, {});
     const team = macro.teams.byId(TEAM);
     const item = PasswordItem.byId(macro._client, team, { runId: RUN }, ITEM);
 
@@ -150,7 +150,7 @@ describe('agent vault credentials', () => {
   });
 
   test('pins a use on create and reads it back from the hit', async () => {
-    const { macro, sent } = macroAnswering(201, {
+    const { macro, sent } = quewdAnswering(201, {
       item: {
         id: ITEM,
         name: 'Slack bot token',
@@ -188,7 +188,7 @@ describe('agent vault credentials', () => {
   });
 
   test('an unpinned hit reads null; a handle by id does not know', async () => {
-    const { macro } = macroAnswering(200, {
+    const { macro } = quewdAnswering(200, {
       item: {
         id: ITEM,
         name: 'Key',
@@ -213,7 +213,7 @@ describe('agent vault credentials', () => {
   });
 
   test('pins a use alone on update', async () => {
-    const { macro, sent } = macroAnswering(200, {
+    const { macro, sent } = quewdAnswering(200, {
       item: {
         id: ITEM,
         name: 'Key',

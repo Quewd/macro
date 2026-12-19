@@ -27,9 +27,9 @@ vi.mock('./graphql-soup', () => ({
   getGraphqlSoupClient: () => mocks.client,
   getGraphqlSoupCacheHost: () => mocks.nativeHost ?? mocks.host,
 }));
-vi.mock('@macro-inc/observability', async (importOriginal) => {
+vi.mock('@quewd/observability', async (importOriginal) => {
   const original =
-    await importOriginal<typeof import('@macro-inc/observability')>();
+    await importOriginal<typeof import('@quewd/observability')>();
   vi.spyOn(original.Telemetry, 'error').mockImplementation(mocks.error);
   return original;
 });

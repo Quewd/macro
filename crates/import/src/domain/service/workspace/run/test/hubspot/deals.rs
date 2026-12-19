@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_companys_entries_are_read_once_per_write(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-entry-reads", team).await;
@@ -25,7 +25,7 @@ async fn a_companys_entries_are_read_once_per_write(pool: PgPool) {
     assert_eq!(crm.entry_reads.load(std::sync::atomic::Ordering::SeqCst), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_entry_is_found_again_whatever_host_its_link_names(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-host", team).await;
@@ -49,7 +49,7 @@ async fn a_deal_entry_is_found_again_whatever_host_its_link_names(pool: PgPool) 
     assert_eq!(crm.entries.lock().unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_entry_from_another_origin_with_the_same_path_is_not_taken(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-origin", team).await;
@@ -96,7 +96,7 @@ async fn a_deal_entry_from_another_origin_with_the_same_path_is_not_taken(pool: 
     assert_ne!(linked, Some(foreign.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_entry_on_another_port_of_a_hubspot_host_is_not_taken(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-port", team).await;
@@ -144,7 +144,7 @@ async fn a_deal_entry_on_another_port_of_a_hubspot_host_is_not_taken(pool: PgPoo
     assert_ne!(linked, Some(foreign.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_made_before_a_stop_is_reused_even_once_its_company_is_left_out(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-left-out-deal", team).await;

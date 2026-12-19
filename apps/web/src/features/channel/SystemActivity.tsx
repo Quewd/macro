@@ -3,7 +3,7 @@ import {
   getDisplayName,
   getDisplayNameParts,
   getShownEmailFor,
-  tryMacroId,
+  tryQuewdId,
 } from '@core/user';
 import {
   useChannelAccessRequestQuery,
@@ -27,11 +27,11 @@ import {
 
 function name(id: string | null | undefined): string {
   if (!id) return 'Someone';
-  return getBotDisplayName(id) || getDisplayName(tryMacroId(id)) || 'Someone';
+  return getBotDisplayName(id) || getDisplayName(tryQuewdId(id)) || 'Someone';
 }
 
 function requesterName(id: string, stored: string | undefined): string {
-  return requesterLabel(getDisplayNameParts(tryMacroId(id)), stored, name(id));
+  return requesterLabel(getDisplayNameParts(tryQuewdId(id)), stored, name(id));
 }
 
 /** App composition uses the same cached principal names as channel messages. */

@@ -98,7 +98,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { openTeamAgentDirectMessage } from '@core/util/open-team-agent-direct-message';
 import { openExternalUrl } from '@core/util/url';
 import type { AgentSessionEntity } from '@entity';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   AGENTS_ARCHIVE_VIEW_ID,
   agentsArchiveContent,

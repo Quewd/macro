@@ -1,5 +1,5 @@
 import type { CellWrite } from '@core/database-sql/generated/types';
-import { emailToMacroId, isMacroId, macroIdToEmail } from '@core/user/quewdId';
+import { emailToMacroId, isQuewdId, macroIdToEmail } from '@core/user/quewdId';
 import { err, ok, type Result } from 'neverthrow';
 import { match } from 'ts-pattern';
 import { cellValue } from '../../database/core/cell-ops';
@@ -88,7 +88,7 @@ function entries(
 function exportedCell(column: DatabaseViewColumn, value: DatabaseCellValue) {
   return isPersonColumn(column)
     ? entries(column, value)
-        .map((id) => (isMacroId(id) ? macroIdToEmail(id) : id))
+        .map((id) => (isQuewdId(id) ? macroIdToEmail(id) : id))
         .join(', ')
     : exportedValue(column, value);
 }
@@ -166,7 +166,7 @@ function gridValue(
     .map((value) => value.trim())
     .filter(Boolean)
     .map((value) =>
-      isPersonColumn(column) && !isMacroId(value)
+      isPersonColumn(column) && !isQuewdId(value)
         ? emailToMacroId(value.toLowerCase())
         : value
     );

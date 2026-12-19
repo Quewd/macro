@@ -9,7 +9,7 @@ const NAMES: Record<string, string> = {
   'macro|riley@example.com': 'Riley Reed',
 };
 
-export function tryMacroId(id: string) {
+export function tryQuewdId(id: string) {
   return id;
 }
 export function idToEmail(id: string) {

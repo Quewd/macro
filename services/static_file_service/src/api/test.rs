@@ -6,7 +6,7 @@ use axum::{
 };
 use quewd_auth::{
     InternalApiKey,
-    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
+    quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use sha2::Digest as _;
 use tower::ServiceExt;
@@ -34,7 +34,7 @@ fn service_with(
     aws: quewd_aws_config::SdkConfig,
     user_api_keys: impl quewd_authorization::UserApiKeyAuthorizer,
 ) -> Router {
-    let jwt = JwtValidationArgs::testing_macro_token("fixture", PUBLIC);
+    let jwt = JwtValidationArgs::testing_quewd_token("fixture", PUBLIC);
     let config = Config {
         environment: Environment::Local,
         port: 0,
@@ -54,11 +54,11 @@ fn service_with(
         sqs_client: aws_sdk_sqs::Client::new(&aws),
         config: Arc::new(config),
         public_url: Arc::new(StaticFilePublicUrl::local()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-            MacroAuthJwtValidator::new(jwt.clone()),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+            QuewdAuthJwtValidator::new(jwt.clone()),
             InternalAuthConfig {
                 api_key: "internal".to_owned(),
-                default_user_id: Some(MACRO_INTERNAL_USER_ID.to_owned()),
+                default_user_id: Some(QUEWD_INTERNAL_USER_ID.to_owned()),
             },
             quewd_authorization::NoBotAuthorizer,
             user_api_keys,
@@ -68,7 +68,7 @@ fn service_with(
 }
 
 fn credential(scope: Option<&str>) -> String {
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,
@@ -202,8 +202,8 @@ async fn presign(router: Router, key: &str) -> (StatusCode, serde_json::Value) {
 }
 
 /// An agent teammate stores a screenshot with its user API key: the key is
-/// looked up in MacroDB, and an unknown key is refused.
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+/// looked up in QuewdDB, and an unknown key is refused.
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_user_api_key_gets_a_presigned_upload_and_an_unknown_one_is_refused(pool: sqlx::PgPool) {
     use aws_sdk_s3::config::{BehaviorVersion, Credentials, Region, SharedCredentialsProvider};
     user_with_key(&pool).await;

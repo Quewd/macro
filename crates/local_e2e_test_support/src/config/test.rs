@@ -19,14 +19,14 @@ fn explicit_environment_file_is_loaded() {
 }
 
 #[test]
-fn quewd_key_falls_back_to_its_previous_macro_name() {
+fn quewd_key_falls_back_to_its_previous_quewd_name() {
     let env_file = std::env::temp_dir().join(format!(
         "quewd-local-e2e-config-legacy-test-{}.env",
         std::process::id()
     ));
     std::fs::write(
         &env_file,
-        "MACRO_LOCAL_E2E_LEGACY_ONLY=old\nQUEWD_LOCAL_E2E_BOTH=new\nMACRO_LOCAL_E2E_BOTH=old\n",
+        "MACRO_LOCAL_E2E_LEGACY_ONLY=old\nQUEWD_LOCAL_E2E_BOTH=new\nQUEWD_LOCAL_E2E_BOTH=old\n",
     )
     .unwrap();
 

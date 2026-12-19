@@ -1,14 +1,14 @@
 use super::*;
-use crate::domain::rollout::{ComputerRollout, ENABLE_MACRO_COMPUTERS};
+use crate::domain::rollout::{ComputerRollout, ENABLE_QUEWD_COMPUTERS};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 pub(crate) fn enabled_rollout() -> ComputerRollout {
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+        QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
         Ok(FlagSnapshot::new([(
-            ENABLE_MACRO_COMPUTERS.into(),
+            ENABLE_QUEWD_COMPUTERS.into(),
             FlagValue::Boolean(true),
         )])),
     );
@@ -18,9 +18,9 @@ pub(crate) fn enabled_rollout() -> ComputerRollout {
 fn disabled_rollout() -> ComputerRollout {
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+        QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
         Ok(FlagSnapshot::new([(
-            ENABLE_MACRO_COMPUTERS.into(),
+            ENABLE_QUEWD_COMPUTERS.into(),
             FlagValue::Boolean(false),
         )])),
     );
@@ -40,7 +40,7 @@ async fn purchase_for_team_refuses_flag_off_before_reserving() {
         .purchase_for_team(PurchaseRequest {
             purchase_key: key("buy-dialog-1"),
             team_id: TEAM,
-            created_by: MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+            created_by: QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
             name: None,
         })
         .await;
@@ -62,7 +62,7 @@ async fn offers_refuse_flag_off_before_the_plan_is_read() {
         service
             .offer_for(
                 TEAM,
-                MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
+                QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
             )
             .await,
         Err(ComputerError::RolloutDisabled)
@@ -88,7 +88,7 @@ async fn existing_computer_with_flag_off() -> (
         .purchase(PurchaseRequest {
             purchase_key: key("buy-dialog-1"),
             team_id: TEAM,
-            created_by: MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+            created_by: QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
             name: Some("Build box".to_owned()),
         })
         .await

@@ -6,8 +6,8 @@ import { createSignal, onMount } from 'solid-js';
 import { render } from 'solid-js/web';
 import { createCallSoundPlayer } from '../../channel/Call/call-sound-player';
 import { SettingsPage } from '../../settings/primitives';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { NotificationSoundSection } from '../components/NotificationSoundSection';
 import { QuietHoursSection } from '../components/QuietHoursSection';
@@ -54,7 +54,7 @@ function Fixture() {
   onMount(() => {
     const dark = new URLSearchParams(location.search).has('dark');
     for (const [key, value] of Object.entries(
-      themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+      themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
     ))
       document.documentElement.style.setProperty(key, value);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

@@ -24,7 +24,7 @@ use std::{future::Future, pin::pin, sync::Arc, time::Duration};
 
 use chrono::Utc;
 use email::domain::{
-    events::{EmailMacroEvent, EmailTopicEvent},
+    events::{EmailQuewdEvent, EmailTopicEvent},
     focus::{
         ClassifyOutcome, DueDateExtractor, FocusClassifier, FocusEnrollment, FocusNotifier,
         FocusService, FocusStore, ProfileSource,
@@ -32,9 +32,9 @@ use email::domain::{
 };
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, Prefetch};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rdkafka::{Message as _, Offset, TopicPartitionList, consumer::CommitMode};
 use rootcause::Report;
 use tokio::time::MissedTickBehavior;
@@ -50,10 +50,10 @@ mod classifications;
 #[cfg(test)]
 mod test;
 
-quewd_event_broker::declare_topics!(FocusEvent: EmailMacroEvent);
+quewd_event_broker::declare_topics!(FocusEvent: EmailQuewdEvent);
 
 type FocusConsumer =
-    MacroEventConsumerService<FocusEvent, KafkaConsumerAdapter<EmailFocusGroup, FocusEvent>>;
+    QuewdEventConsumerService<FocusEvent, KafkaConsumerAdapter<EmailFocusGroup, FocusEvent>>;
 
 struct EmailFocusGroup;
 
@@ -84,7 +84,7 @@ fn thread_to_classify(event: &EmailTopicEvent) -> Option<Uuid> {
 
 /// The owner of the inbox an incoming message reached, for a draft written
 /// ahead of time when Focus finds it needs a reply. Replies never need one.
-fn owner_of_incoming(event: &EmailTopicEvent) -> Option<MacroUserIdStr<'static>> {
+fn owner_of_incoming(event: &EmailTopicEvent) -> Option<QuewdUserIdStr<'static>> {
     match event {
         EmailTopicEvent::MessageReceived(message) if !message.is_spam_or_trash => {
             Some(message.owner.clone())
@@ -210,7 +210,7 @@ fn outcome_name(outcome: &ClassifyOutcome) -> &'static str {
 async fn classify<S, P, C, N, D, E>(
     service: &FocusService<S, P, C, N, D, E>,
     thread_id: Uuid,
-    owner: Option<MacroUserIdStr<'static>>,
+    owner: Option<QuewdUserIdStr<'static>>,
     ahead: &AheadDrafts,
     published_at_ms: Option<i64>,
     metrics: &FocusMetrics,
@@ -277,7 +277,7 @@ async fn classify<S, P, C, N, D, E>(
 fn classification<S, P, C, N, D, E>(
     service: Arc<FocusService<S, P, C, N, D, E>>,
     thread_id: Uuid,
-    owner: Option<MacroUserIdStr<'static>>,
+    owner: Option<QuewdUserIdStr<'static>>,
     ahead: AheadDrafts,
     published_at_ms: Option<i64>,
     metrics: FocusMetrics,
@@ -335,7 +335,7 @@ where
     let consumer = KafkaEventConsumer::<EmailFocusGroup>::from_env(brokers)?;
     let consumer =
         KafkaConsumerAdapter::<EmailFocusGroup, ()>::new(consumer).subscribe::<FocusEvent>()?;
-    let consumer: FocusConsumer = MacroEventConsumerService::new(consumer);
+    let consumer: FocusConsumer = QuewdEventConsumerService::new(consumer);
     tracing::info!(
         topics = ?FocusEvent::topics(),
         group = EmailFocusGroup::GROUP_NAME,
@@ -377,7 +377,7 @@ where
             uncommitted = true;
             let span = kafka_util::consumer_span(message.inner(), EmailFocusGroup::GROUP_NAME);
             let (thread_id, owner) = match message.decode_payload() {
-                Ok(FocusEvent::EmailMacroEvent(event)) => {
+                Ok(FocusEvent::EmailQuewdEvent(event)) => {
                     let event = &event.event().event;
                     (thread_to_classify(event), owner_of_incoming(event))
                 }

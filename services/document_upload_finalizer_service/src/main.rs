@@ -10,7 +10,7 @@ use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    MacroEntrypointExt::init();
+    QuewdEntrypointExt::init();
 
     let context = Arc::new(AppContext::from_env().await?);
 
@@ -37,11 +37,11 @@ async fn handler(
     Ok(())
 }
 
-struct MacroEntrypointExt;
+struct QuewdEntrypointExt;
 
-impl MacroEntrypointExt {
+impl QuewdEntrypointExt {
     fn init() {
-        quewd_entrypoint::MacroEntrypoint::default().init();
+        quewd_entrypoint::QuewdEntrypoint::default().init();
         tracing::trace!("initiating document upload finalizer lambda");
     }
 }

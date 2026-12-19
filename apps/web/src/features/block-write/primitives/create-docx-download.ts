@@ -1,6 +1,6 @@
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { downloadFile } from '@filesystem/download';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { downloadExportedDocument } from '@service-storage/util/downloadExportedDocument';
 import { createSignal } from 'solid-js';
 import type { DocxEditor } from './create-docx-editor';

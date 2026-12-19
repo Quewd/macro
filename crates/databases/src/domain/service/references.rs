@@ -13,7 +13,7 @@ where
     Cells: CellStore,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     #[tracing::instrument(
         name = "databases.rows_referencing",

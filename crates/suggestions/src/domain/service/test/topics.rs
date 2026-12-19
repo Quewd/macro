@@ -98,7 +98,7 @@ impl Harness {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_named_topic_groups_its_suggestions_in_the_feed_and_the_review(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, reply, _) = h.offsite().await;
@@ -135,7 +135,7 @@ async fn a_named_topic_groups_its_suggestions_in_the_feed_and_the_review(pool: P
 
 /// Naming a key again changes the same topic, for every suggestion that has
 /// it, without touching them.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn naming_a_topic_again_changes_its_name_and_reason_only(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, reply, _) = h.offsite().await;
@@ -158,7 +158,7 @@ async fn naming_a_topic_again_changes_its_name_and_reason_only(pool: PgPool) {
     assert_eq!(after.topic.unwrap().name, "Offsite");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_suggestion_takes_only_a_topic_that_was_named(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -206,7 +206,7 @@ async fn a_suggestion_takes_only_a_topic_that_was_named(pool: PgPool) {
 
 /// A rewrite that says nothing of the topic keeps it; the change log has the
 /// topic before and after.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rewrite_moves_a_suggestion_between_topics(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, reply, _) = h.offsite().await;
@@ -249,7 +249,7 @@ async fn a_rewrite_moves_a_suggestion_between_topics(pool: PgPool) {
 
 /// Suggesting a key again keeps its topic unless the new version names one, or
 /// none.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn suggesting_again_keeps_the_topic_unless_it_says(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, reply, _) = h.offsite().await;
@@ -267,7 +267,7 @@ async fn suggesting_again_keeps_the_topic_unless_it_says(pool: PgPool) {
 
 /// A reason is shown only while the person can open the item it was read in,
 /// whatever became of the suggestion that cited it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reason_is_hidden_with_its_source(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, _, review) = h.offsite().await;
@@ -296,7 +296,7 @@ async fn a_reason_is_hidden_with_its_source(pool: PgPool) {
 
 /// A reason read in a message is hidden once the message is deleted, though
 /// the channel it was in is open and a suggestion is about that channel.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reason_is_hidden_with_the_message_it_was_read_in(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, ..) = h.offsite().await;
@@ -323,7 +323,7 @@ async fn a_reason_is_hidden_with_the_message_it_was_read_in(pool: PgPool) {
 }
 
 /// Topics whose reasons were read in one item ask about it once.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reasons_with_one_source_check_it_once(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -345,7 +345,7 @@ async fn reasons_with_one_source_check_it_once(pool: PgPool) {
     assert_eq!(asked.iter().filter(|id| *id == "contract").count(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reason_is_read_in_an_item_the_person_can_open(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -361,7 +361,7 @@ async fn a_reason_is_read_in_an_item_the_person_can_open(pool: PgPool) {
 
 /// A reason may be about a suggestion now done: the topic then goes without it
 /// until it is named again. Undo brings it back.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reason_lapses_once_one_of_the_suggestions_is_done(pool: PgPool) {
     let h = harness(pool, true).await;
     let (session, _, review) = h.offsite().await;
@@ -378,7 +378,7 @@ async fn a_reason_lapses_once_one_of_the_suggestions_is_done(pool: PgPool) {
     assert_eq!(texts(&h.topics().await), [Some("Deposit due June 2")]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_topics_words_are_checked(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -403,7 +403,7 @@ async fn a_topics_words_are_checked(pool: PgPool) {
 
 /// A generation names at most so many topics; naming one of its own again is
 /// always allowed, and the next generation starts over.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_generation_names_at_most_its_limit(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -425,7 +425,7 @@ async fn a_generation_names_at_most_its_limit(pool: PgPool) {
     assert!(h.name(next, named("topic:more", "Topic", None)).await.ok);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_persons_open_suggestions_session_names_topics(pool: PgPool) {
     let h = harness(pool, true).await;
     let suggestions = h.session(OWNER, "suggestions").await;

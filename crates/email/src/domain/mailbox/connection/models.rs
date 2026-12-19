@@ -3,11 +3,11 @@
 use super::super::initialization::InitializationError;
 use calendar_events::domain::models::{CalendarGrantIntent, GoogleScopeSet};
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 pub struct ConnectionRequest {
-    pub actor_macro_id: MacroUserIdStr<'static>,
+    pub actor_quewd_id: QuewdUserIdStr<'static>,
     pub actor_id: String,
     pub actor_fusion_id: String,
     pub attempt: Option<Uuid>,

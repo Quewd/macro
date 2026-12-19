@@ -9,7 +9,7 @@
 //! revokes the grant it replaced.
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 
@@ -70,7 +70,7 @@ impl Provider {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct HostedRow {
     /// The user holding it.
-    pub(crate) user: MacroUserIdStr<'static>,
+    pub(crate) user: QuewdUserIdStr<'static>,
     /// The slug it is stored under, e.g. `slack_v2`.
     pub(crate) app_slug: String,
     /// The display name.
@@ -98,7 +98,7 @@ pub(crate) struct Grant {
 pub(crate) trait RevokeGrant: Send + Sync {
     /// Delete the grant at `account_id`. A grant that is already gone is not
     /// an error.
-    async fn revoke(&self, user: &MacroUserIdStr<'static>, account_id: &str) -> Result<(), Report>;
+    async fn revoke(&self, user: &QuewdUserIdStr<'static>, account_id: &str) -> Result<(), Report>;
 }
 
 /// `pipedream_mcp_connections`, limited to one provider's rows.
@@ -118,7 +118,7 @@ impl HostedRepo {
     #[tracing::instrument(skip_all, fields(provider = self.provider.as_str()), err)]
     pub(crate) async fn list(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<HostedRow>, Report> {
         let rows = sqlx::query!(
             r#"
@@ -152,7 +152,7 @@ impl HostedRepo {
     pub(crate) async fn holders(
         &self,
         slugs: &[&str],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let slugs: Vec<String> = slugs.iter().map(|slug| (*slug).to_owned()).collect();
         let users = sqlx::query_scalar!(
             r#"
@@ -263,7 +263,7 @@ impl HostedRepo {
     #[tracing::instrument(skip_all, fields(provider = self.provider.as_str()), err)]
     pub(crate) async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         slugs: &[&str],
         enabled: bool,
     ) -> Result<u64, Report> {
@@ -290,7 +290,7 @@ impl HostedRepo {
     #[tracing::instrument(skip_all, fields(provider = self.provider.as_str()), err)]
     pub(crate) async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         slugs: &[&str],
         name: &str,
     ) -> Result<u64, Report> {
@@ -317,7 +317,7 @@ impl HostedRepo {
     #[tracing::instrument(skip_all, fields(provider = self.provider.as_str()), err)]
     pub(crate) async fn delete(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         slugs: &[&str],
     ) -> Result<(), Report> {
         let slugs: Vec<String> = slugs.iter().map(|slug| (*slug).to_owned()).collect();
@@ -346,7 +346,7 @@ impl HostedRepo {
 /// `revoker_for` answers each provider's revoker, or `None` where that
 /// provider is not configured.
 pub(crate) async fn revoke_replaced(
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     kept: &Grant,
     replaced: Vec<Grant>,
     revoker_for: impl Fn(Provider) -> Option<std::sync::Arc<dyn RevokeGrant>>,
@@ -373,8 +373,8 @@ pub(crate) async fn revoke_replaced(
     }
 }
 
-fn parse_user(user: &str) -> Result<MacroUserIdStr<'static>, Report> {
-    MacroUserIdStr::parse_from_str(user)
+fn parse_user(user: &str) -> Result<QuewdUserIdStr<'static>, Report> {
+    QuewdUserIdStr::parse_from_str(user)
         .map(CowLike::into_owned)
         .map_err(|error| rootcause::report!("stored user id is malformed: {error}"))
 }

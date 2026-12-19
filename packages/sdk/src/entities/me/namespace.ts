@@ -2,8 +2,8 @@ import type {
   PortraitBackground,
   PortraitColour,
 } from '../../../generated/auth/types.gen';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { StaticImage } from '../images/image';
 import type { ProfilePicture } from '../users/profile-picture';
 import { User } from '../users/user';
@@ -108,7 +108,7 @@ export interface AgentUsage {
  * @routing Use when reading who the user is or changing their own name or profile picture; not looking up other people (`macro.users`).
  */
 export class MeNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Upload an image to use as your profile picture. This only stores it; pass
@@ -138,7 +138,7 @@ export class MeNamespace {
       body: data,
     });
     if (!response.ok) {
-      throw new MacroError(`image upload failed with ${response.status}`);
+      throw new QuewdError(`image upload failed with ${response.status}`);
     }
     return StaticImage.byId(this.client, file_id);
   }
@@ -199,7 +199,7 @@ export class MeNamespace {
    * Change an agent teammate's own profile: its name, picture, job
    * description or call voice, at least one. Only for an agent teammate
    * calling with its own key, and only its own record; anyone else is
-   * refused (`MacroNotFoundError`). Everyone sees the new name and picture
+   * refused (`QuewdNotFoundError`). Everyone sees the new name and picture
    * at once; the agent's next call speaks with the new voice.
    *
    * @example
@@ -246,7 +246,7 @@ export class MeNamespace {
    * last 7 and the last 30 UTC days, and on each of those days, in US cents
    * at provider cost, with the part counted against the AI allowance. Only
    * for an agent teammate calling with its own key, and only its own
-   * record; anyone else is refused (`MacroNotFoundError`).
+   * record; anyone else is refused (`QuewdNotFoundError`).
    *
    * @readonly
    * @mcp-exclude Only an agent teammate's own runtime reads its own costs.
@@ -307,7 +307,7 @@ export class MeNamespace {
       }),
     );
     if (!(sample instanceof ArrayBuffer))
-      throw new MacroError(`no audio sample for ${voice.model}`);
+      throw new QuewdError(`no audio sample for ${voice.model}`);
     return new Uint8Array(sample);
   }
 

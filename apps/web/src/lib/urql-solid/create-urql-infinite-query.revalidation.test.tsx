@@ -3,7 +3,7 @@ import {
   type Span,
   Telemetry,
   type TraceContext,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import { createRoot } from 'solid-js';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createUrqlInfiniteQuery } from './create-urql-infinite-query';

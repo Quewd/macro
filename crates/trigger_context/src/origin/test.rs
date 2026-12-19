@@ -46,8 +46,8 @@ fn an_agent_task_assignment_reads_back_with_its_lineage() {
     );
 }
 
-fn person(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn person(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 #[test]

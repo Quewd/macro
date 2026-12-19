@@ -4,7 +4,7 @@ import { ErrorBoundary } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FatalError, fatalErrorDetails } from './FatalError';
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: vi.fn() },
 }));
 

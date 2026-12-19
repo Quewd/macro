@@ -1,7 +1,7 @@
 use super::PipedreamClient;
 use crate::domain::discovery::AppTool;
 use crate::outbound::app_directory::ConnectorCapabilities;
-use crate::outbound::pipedream::models::{MacroUserIdStr, PipedreamConnection};
+use crate::outbound::pipedream::models::{QuewdUserIdStr, PipedreamConnection};
 use std::time::Duration;
 
 #[cfg(test)]
@@ -11,7 +11,7 @@ impl ConnectorCapabilities for PipedreamClient {
     #[tracing::instrument(skip_all, err)]
     async fn tools(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> anyhow::Result<Vec<AppTool>> {
         // Pipedream exposes tools/list before user auth. This session is used

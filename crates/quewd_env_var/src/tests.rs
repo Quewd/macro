@@ -13,7 +13,7 @@ env_var! {
 }
 
 #[test]
-fn test_macro_expands_correctly() {
+fn test_quewd_expands_correctly() {
     // This test checks that the macro expands without compilation errors
     // The mocked environment variable won't exist, so we expect an error
     let result = with_mock_env(mock_no_env, TestVar::new);

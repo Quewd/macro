@@ -31,7 +31,7 @@ use crate::domain::service::remove_deleted_accounts;
 use audit::{InteractedProjection, LegacyAudit};
 use channels::{ChannelDirectory, ChannelLoader, InteractionWrite};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -66,7 +66,7 @@ pub struct BackfillSettings {
     /// Addresses added to every signup support channel, past and present. A
     /// private channel named `Quewd Support x …` (or the older `Macro Support x …`) holding one is a support
     /// channel.
-    pub support_roster: HashSet<MacroUserIdStr<'static>>,
+    pub support_roster: HashSet<QuewdUserIdStr<'static>>,
 }
 
 /// One part of the backfill.
@@ -495,8 +495,8 @@ where
     /// write ran, as the worker does. Returns the rows kept.
     async fn record_interactions(
         &self,
-        users: &[MacroUserIdStr<'static>],
-        peers: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
+        peers: &[QuewdUserIdStr<'static>],
     ) -> Result<u64, Report> {
         let added = self.lists.record_interactions(users, peers).await?;
         let (deleted, _) = remove_deleted_accounts(&self.lists, &added).await?;
@@ -526,7 +526,7 @@ where
             for owner in owners {
                 counts.owners += 1;
                 counts.inboxes += owner.inboxes.len() as u64;
-                let Ok(owner_id) = MacroUserIdStr::try_from(owner.owner.clone()) else {
+                let Ok(owner_id) = QuewdUserIdStr::try_from(owner.owner.clone()) else {
                     counts.invalid_owners += 1;
                     continue;
                 };
@@ -568,12 +568,12 @@ where
     async fn backfill_owner(
         &self,
         owner: &InboxOwner,
-        owner_id: &MacroUserIdStr<'static>,
+        owner_id: &QuewdUserIdStr<'static>,
         dry_run: bool,
         counts: &mut WriteCounts,
     ) -> Result<u64, Report> {
         let link_ids: Vec<Uuid> = owner.inboxes.iter().map(|inbox| inbox.link_id).collect();
-        let mut pending: HashMap<Uuid, HashSet<MacroUserIdStr<'static>>> = HashMap::new();
+        let mut pending: HashMap<Uuid, HashSet<QuewdUserIdStr<'static>>> = HashMap::new();
         let mut read = 0;
         let mut cursor = String::new();
         loop {
@@ -597,7 +597,7 @@ where
                 if contact.link_ids.is_empty() {
                     continue;
                 }
-                let Ok(contact_id) = MacroUserIdStr::try_from(contact.peer) else {
+                let Ok(contact_id) = QuewdUserIdStr::try_from(contact.peer) else {
                     continue;
                 };
                 for link_id in contact.link_ids {
@@ -629,9 +629,9 @@ where
     async fn write_inbox(
         &self,
         owner: &InboxOwner,
-        owner_id: &MacroUserIdStr<'static>,
+        owner_id: &QuewdUserIdStr<'static>,
         link_id: Uuid,
-        contacts: HashSet<MacroUserIdStr<'static>>,
+        contacts: HashSet<QuewdUserIdStr<'static>>,
         dry_run: bool,
         counts: &mut WriteCounts,
     ) {

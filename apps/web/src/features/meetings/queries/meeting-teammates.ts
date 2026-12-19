@@ -1,4 +1,4 @@
-import { macroIdToEmail, tryMacroId } from '@core/user/quewdId';
+import { macroIdToEmail, tryQuewdId } from '@core/user/quewdId';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import * as EmailValidator from 'email-validator';
@@ -21,13 +21,13 @@ export function useMeetingTeammatesSource(
 
   return {
     people: createMemo(() => {
-      const viewerId = tryMacroId(userId() ?? '');
+      const viewerId = tryQuewdId(userId() ?? '');
       if (!viewerId || !belongsToViewer()) return [];
       const viewerEmailKey = macroIdToEmail(viewerId).toLowerCase();
       const seen = new Set<string>();
       return (team()?.members ?? []).flatMap(
         (member): MeetingInvitePerson[] => {
-          const id = tryMacroId(member.user_id);
+          const id = tryQuewdId(member.user_id);
           if (!id || id === userId()) return [];
           const email = macroIdToEmail(id);
           const emailKey = email.toLowerCase();

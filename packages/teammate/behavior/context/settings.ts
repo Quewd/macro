@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { fill } from '../prompt/fill.ts';
 import sectionText from './settings.md' with { type: 'text' };
-import { MacroUserId } from './user-id.ts';
+import { QuewdUserId } from './user-id.ts';
 
 /**
  * What makes this agent this agent and no other, apart from its secrets: who
@@ -17,9 +17,9 @@ import { MacroUserId } from './user-id.ts';
  */
 export const Settings = z.object({
   /** The owner's Quewd id, e.g. `macro|you@example.com`. Only this id gives orders. */
-  owner: MacroUserId,
+  owner: QuewdUserId,
   /** The agent's own Quewd id: the account its API key belongs to. */
-  me: MacroUserId,
+  me: QuewdUserId,
   /** The name and email the agent commits under. The name is also what it answers to on a call. */
   name: z.string().min(1),
   email: z.string().min(1),

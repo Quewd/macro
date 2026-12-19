@@ -8,7 +8,7 @@ use std::time::Duration;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use feature_flags::{FeatureFlags, FlagSnapshot, FlagValue};
 use quewd_env::Environment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use crate::ping::AGENT_NOTIFICATIONS_FLAG;
@@ -55,7 +55,7 @@ impl NotificationFlags {
 }
 
 impl FeatureFlags for NotificationFlags {
-    async fn load(&self, user_id: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         match self {
             Self::Remote(posthog) => load_remote(posthog, user_id).await,
             Self::Fixed(enabled) => Ok(FlagSnapshot::new([(
@@ -71,7 +71,7 @@ impl FeatureFlags for NotificationFlags {
 #[tracing::instrument(name = "notification.ping_flags.load", err, skip_all)]
 async fn load_remote(
     posthog: &PostHogFeatureFlags,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
 ) -> Result<FlagSnapshot, Report> {
     posthog.load(user_id).await
 }

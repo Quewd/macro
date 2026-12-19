@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { DirectoryChannel } from '@queries/channel/directory-core';
 import { channelUuid } from '@queries/channel/tests/channel-uuid';
 import {

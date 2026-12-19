@@ -4,7 +4,7 @@ use email::domain::models::{EmailThreadPreview, PreviewCursorQuery};
 use email::domain::ports::EmailRepo;
 use email::outbound::EmailPgRepo;
 use email::outbound::label_state_pg::PgLabelCatalog;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service;
 use models_email::service::attachment::AttachmentUploadMetadata;
 use std::collections::{HashMap, HashSet};
@@ -186,10 +186,10 @@ impl InboxSyncNotificationFacts for PgInboxSync {
     }
     async fn staff_among(
         &self,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Self::Err> {
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Self::Err> {
         use roles_and_permissions::domain::port::StaffDirectory;
-        roles_and_permissions::outbound::pgpool::MacroDB::new(self.0.clone())
+        roles_and_permissions::outbound::pgpool::QuewdDB::new(self.0.clone())
             .staff_among(users)
             .await
             .map_err(anyhow::Error::from)
@@ -198,7 +198,7 @@ impl InboxSyncNotificationFacts for PgInboxSync {
     async fn previews(
         &self,
         query: PreviewCursorQuery,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     ) -> Result<Vec<EmailThreadPreview>, Self::Err> {
         EmailPgRepo::new(self.0.clone())
             .previews_for_view_cursor(query, owner)

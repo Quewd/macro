@@ -10,7 +10,7 @@ import { withAuth } from '@components/app/split-layout/split-router/app-route-sh
 import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
   useComputersQuery,
@@ -178,7 +178,7 @@ function AgentScreenModelProvider(props: {
       // themselves.
       const own = driver.isYou ? currentUserId() : undefined;
       return (
-        (own ? getDisplayName(tryMacroId(own)) : '') ||
+        (own ? getDisplayName(tryQuewdId(own)) : '') ||
         driver.name ||
         t('agentScreen.someoneElse')
       );

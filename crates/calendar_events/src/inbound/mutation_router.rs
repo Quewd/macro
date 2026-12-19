@@ -17,8 +17,8 @@ use axum::{
     routing::{get, patch, post, put},
 };
 use quewd_authorization::{
-    CredentialAttribution, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState, UserOrInternal, is_agent_run, is_program_run,
+    CredentialAttribution, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, UserOrInternal, is_agent_run, is_program_run,
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -28,8 +28,8 @@ use crate::domain::{
     copies::{CopyChange, CopyRefusal},
     join_requests::CalendarJoinRequest,
     meeting_links::{
-        MacroCallEventError, MeetingLinkError, create_event_with_macro_call,
-        update_event_with_macro_call,
+        QuewdCallEventError, MeetingLinkError, create_event_with_quewd_call,
+        update_event_with_quewd_call,
     },
     models::{
         AttendeeResponseStatus, CalendarAttendeeInput, CalendarEvent, CalendarEventDraft,
@@ -47,7 +47,7 @@ use crate::domain::{
 pub struct CalendarMutationRouterState<S, L, Auth> {
     service: Arc<S>,
     meeting_links: Arc<L>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, L, Auth> Clone for CalendarMutationRouterState<S, L, Auth> {
@@ -66,7 +66,7 @@ impl<S, L, Auth> CalendarMutationRouterState<S, L, Auth> {
     pub fn new(
         service: Arc<S>,
         meeting_links: Arc<L>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             service,
@@ -77,7 +77,7 @@ impl<S, L, Auth> CalendarMutationRouterState<S, L, Auth> {
 }
 
 impl<S, L, Auth> FromRef<CalendarMutationRouterState<S, L, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &CalendarMutationRouterState<S, L, Auth>) -> Self {
         state.authorization_state.clone()
@@ -92,7 +92,7 @@ pub fn calendar_mutation_router<S, L, Auth, T>(
 where
     S: CalendarMutationService + CalendarCopyConfirmation + CalendarEventDetailsReader,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -433,7 +433,7 @@ pub enum CalendarMutationErrorCode {
     PersistFailed,
     /// The Quewd call for a new event could not be created; nothing was
     /// written to the calendar.
-    MacroCallFailed,
+    QuewdCallFailed,
     /// The meeting is on several of the requester's inboxes and the agent
     /// run did not name the inbox of the copy it changes, or named another
     /// copy's; the message lists each copy's inbox, role and id.
@@ -635,19 +635,19 @@ impl From<CalendarMutationError> for CalendarMutationApiError {
     }
 }
 
-impl From<MacroCallEventError> for CalendarMutationApiError {
-    fn from(error: MacroCallEventError) -> Self {
+impl From<QuewdCallEventError> for CalendarMutationApiError {
+    fn from(error: QuewdCallEventError) -> Self {
         match error {
-            MacroCallEventError::Calendar(error) => error.into(),
-            MacroCallEventError::MeetingLink(MeetingLinkError::InvalidInput(message)) => Self {
+            QuewdCallEventError::Calendar(error) => error.into(),
+            QuewdCallEventError::MeetingLink(MeetingLinkError::InvalidInput(message)) => Self {
                 code: CalendarMutationErrorCode::InvalidInput,
                 message,
                 status: StatusCode::BAD_REQUEST,
             },
-            MacroCallEventError::MeetingLink(error) => {
+            QuewdCallEventError::MeetingLink(error) => {
                 tracing::error!(error = ?error, "calendar event Quewd call creation failed");
                 Self {
-                    code: CalendarMutationErrorCode::MacroCallFailed,
+                    code: CalendarMutationErrorCode::QuewdCallFailed,
                     message: "the Quewd call for the event could not be created; the event was \
                               not saved"
                         .to_string(),
@@ -676,14 +676,14 @@ impl From<MacroCallEventError> for CalendarMutationApiError {
 )]
 pub async fn create_calendar_event<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Json(request): Json<CreateCalendarEventRequest>,
 ) -> Result<(StatusCode, Json<CalendarEvent>), CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     refuse_program_create(user.authorization.user.attribution(), &headers)?;
     let draft = CalendarEventDraft {
@@ -703,7 +703,7 @@ where
     };
     let requester_id: &str = user.authorization.user.macro_user_id.as_ref();
     let event = if request.macro_call {
-        create_event_with_macro_call(
+        create_event_with_quewd_call(
             &*state.service,
             &*state.meeting_links,
             requester_id,
@@ -749,12 +749,12 @@ pub struct ListCalendarsResponse {
 )]
 pub async fn list_calendars<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<ListCalendarsResponse>, CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let calendars = state
         .service
@@ -791,14 +791,14 @@ pub struct SetCalendarColorBody {
 )]
 pub async fn set_calendar_color<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(calendar_id): Path<Uuid>,
     Json(body): Json<SetCalendarColorBody>,
 ) -> Result<StatusCode, CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let color = body
         .color
@@ -862,7 +862,7 @@ fn update_scope(
 )]
 pub async fn update_calendar_event<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Path(event_id): Path<Uuid>,
     Json(request): Json<UpdateCalendarEventRequest>,
@@ -870,7 +870,7 @@ pub async fn update_calendar_event<S, L, Auth>(
 where
     S: CalendarMutationService + CalendarCopyConfirmation + CalendarEventDetailsReader,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let scope = update_scope(request.scope, request.recurrence_id)?;
     let patch = CalendarEventPatch {
@@ -906,7 +906,7 @@ where
         .await?;
     }
     let event = if request.macro_call {
-        update_event_with_macro_call(
+        update_event_with_quewd_call(
             &*state.service,
             &*state.meeting_links,
             requester_id,
@@ -946,7 +946,7 @@ where
 )]
 pub async fn delete_calendar_event<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Path(event_id): Path<Uuid>,
     Query(query): Query<DeleteCalendarEventQuery>,
@@ -954,7 +954,7 @@ pub async fn delete_calendar_event<S, L, Auth>(
 where
     S: CalendarMutationService + CalendarCopyConfirmation,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let scoped_occurrence = |kind: &'static str| {
         query.recurrence_id.clone().ok_or(CalendarMutationApiError {
@@ -1008,14 +1008,14 @@ where
 )]
 pub async fn rsvp_calendar_event<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(event_id): Path<Uuid>,
     Json(request): Json<RsvpCalendarEventRequest>,
 ) -> Result<Json<CalendarEvent>, CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let scope = match (request.scope, request.recurrence_id) {
         (Some(CalendarRsvpScopeParam::All), _) | (None, None) => CalendarRsvpScope::All,
@@ -1065,7 +1065,7 @@ where
 )]
 pub async fn invite_calendar_event_guests<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Path(event_id): Path<Uuid>,
     Json(request): Json<InviteCalendarEventGuestsRequest>,
@@ -1073,7 +1073,7 @@ pub async fn invite_calendar_event_guests<S, L, Auth>(
 where
     S: CalendarMutationService + CalendarCopyConfirmation,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let scope = match (request.scope, request.recurrence_id) {
         (Some(CalendarUpdateScopeParam::All), _) | (None, None) => CalendarUpdateScope::All,
@@ -1145,14 +1145,14 @@ pub struct CopyCalendarEventRequest {
 )]
 pub async fn copy_calendar_event<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(event_id): Path<Uuid>,
     Json(request): Json<CopyCalendarEventRequest>,
 ) -> Result<(StatusCode, Json<CalendarEvent>), CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let event = state
         .service
@@ -1204,14 +1204,14 @@ pub struct RespondToJoinRequestRequest {
 )]
 pub async fn respond_to_join_request<S, L, Auth>(
     State(state): State<CalendarMutationRouterState<S, L, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(request_id): Path<Uuid>,
     Json(request): Json<RespondToJoinRequestRequest>,
 ) -> Result<Json<CalendarJoinRequest>, CalendarMutationApiError>
 where
     S: CalendarMutationService,
     L: MeetingLinkProvider,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let answered = state
         .service

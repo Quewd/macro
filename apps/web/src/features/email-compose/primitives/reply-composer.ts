@@ -1,6 +1,6 @@
 import {
   attachmentLimitBytes,
-  MACRO_EMAIL_SIGNATURE,
+  QUEWD_EMAIL_SIGNATURE,
 } from '@app/features/email-compose/core/constants';
 import type { EmailMessage } from '@app/features/email-message/core/email-message';
 import type { UserMentionRecord } from '@core/component/LexicalMarkdown/utils/mentionsUtils';
@@ -84,7 +84,7 @@ import {
   clearEmailBody,
   hasDraftContent,
   prepareEmailBody,
-  prepareMacroBody,
+  prepareQuewdBody,
   TOGGLE_APPEND_EMAIL_THREAD_COMMAND,
 } from './prepare-email-body';
 import { announceQueuedSend } from './queued-send-notice';
@@ -263,7 +263,7 @@ export function createReplyComposer(
       ? signature()
       : undefined;
 
-  const [bodyMacro, setBodyMacro] = createSignal<string>('');
+  const [bodyMacro, setBodyQuewd] = createSignal<string>('');
   const [restoring, setRestoring] = createSignal(false);
   const [scrollContainer, setScrollContainer] = createSignal<HTMLElement>();
   // Gmail-style sizing: the composer opens compact and grows to the full cap
@@ -713,7 +713,7 @@ export function createReplyComposer(
       replying_to_id: replyTargetId(),
       subject: form.subject(),
       to: form.recipients().to.map(convertEmailRecipientToContactInfo),
-      body_macro: forDelivery ? prepareMacroBody(bodyMacro()) : undefined,
+      body_macro: forDelivery ? prepareQuewdBody(bodyMacro()) : undefined,
       include_signature: includeSignature() ? undefined : false,
       draft_generation: draftGeneration(),
     };
@@ -1016,7 +1016,7 @@ export function createReplyComposer(
     const currentEditor = editor();
     const cleanupWatermark = $appendWatermarkNodeToLast(
       currentEditor,
-      !hasPaidAccess() ? MACRO_EMAIL_SIGNATURE : undefined
+      !hasPaidAccess() ? QUEWD_EMAIL_SIGNATURE : undefined
     );
     try {
       return persistence.confirmed(
@@ -1119,7 +1119,7 @@ export function createReplyComposer(
   // We are consuming the first change, because it is the initial value
   let firstChangeConsumed = false;
   const handleChange = (value: string) => {
-    setBodyMacro(value);
+    setBodyQuewd(value);
     if (!firstChangeConsumed) {
       firstChangeConsumed = true;
       return;
@@ -1336,10 +1336,10 @@ export function createReplyComposer(
       // Append watermark after all validation passes so failed sends don't
       // leave orphaned watermark nodes in the editor tree.
       const restoration = prepareEmailBody(currentEditor);
-      const restoreMacro = bodyMacro();
+      const restoreQuewd = bodyMacro();
       const cleanupWatermark = $appendWatermarkNodeToLast(
         currentEditor,
-        !hasPaidAccess() ? MACRO_EMAIL_SIGNATURE : undefined
+        !hasPaidAccess() ? QUEWD_EMAIL_SIGNATURE : undefined
       );
 
       const replyingTo = replyTarget;
@@ -1358,7 +1358,7 @@ export function createReplyComposer(
         return;
       }
 
-      const processedMacroBody = prepareMacroBody(bodyMacro());
+      const processedQuewdBody = prepareQuewdBody(bodyMacro());
 
       const currentDraftId = savedDraftId();
 
@@ -1379,13 +1379,13 @@ export function createReplyComposer(
           .flatMap((a) => (a.attachmentId ? [a.attachmentId] : [])),
         restoreBodyHtml: restoration?.bodyHtml,
         restoreBodyText: restoration?.bodyText,
-        restoreBodyMacro: restoreMacro,
+        restoreBodyMacro: restoreQuewd,
         message: {
           sender_email: activeInboxEmail(),
           db_id: currentDraftId,
           bcc,
           body_html: prepared.bodyHtml,
-          body_macro: processedMacroBody,
+          body_macro: processedQuewdBody,
           body_text: prepared.bodyText,
           cc,
           provider_id: draftSeed?.provider_id,
@@ -1562,7 +1562,7 @@ export function createReplyComposer(
     setRestoredBodyHtml(plainTextToHtml(''));
     attachmentLinks.detach();
     clearEmailBody(editor());
-    setBodyMacro('');
+    setBodyQuewd('');
     session.dispatch({ type: 'reset' });
     setDraftGeneration(0);
     form.reset();

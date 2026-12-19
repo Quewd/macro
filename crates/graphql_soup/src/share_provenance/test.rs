@@ -10,7 +10,7 @@ struct RecordingReader(Arc<Mutex<Vec<Vec<(Uuid, EntityType)>>>>);
 impl ShareProvenanceReader for RecordingReader {
     async fn get_entities_share_provenance(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, rootcause::Report> {
         self.0.lock().unwrap().push(entities.to_vec());
@@ -29,8 +29,8 @@ impl ShareProvenanceReader for RecordingReader {
     }
 }
 
-fn viewer() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|viewer@example.com").unwrap()
+fn viewer() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|viewer@example.com").unwrap()
 }
 
 #[tokio::test]
@@ -113,7 +113,7 @@ struct ConcurrencyReader {
 impl ShareProvenanceReader for ConcurrencyReader {
     async fn get_entities_share_provenance(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, rootcause::Report> {
         use std::sync::atomic::Ordering::SeqCst;

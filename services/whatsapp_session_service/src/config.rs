@@ -9,10 +9,10 @@ use quewd_env::Environment;
 mod test;
 
 /// Settings supplied by the deployment.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
-    /// MacroDB URL. It must reach the database instance, not RDS Proxy: the
+    /// QuewdDB URL. It must reach the database instance, not RDS Proxy: the
     /// advisory-lock connection and `LISTEN` open from it too.
     pub database_url: DatabaseUrl,
 }

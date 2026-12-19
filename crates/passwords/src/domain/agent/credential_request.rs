@@ -7,7 +7,7 @@ use super::AgentError;
 use crate::domain::models::{ItemId, ItemKind, TeamId};
 use agent_wake::WakeId;
 use chrono::{DateTime, TimeDelta, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -124,7 +124,7 @@ pub struct StoredCredentialRequest {
     /// Team whose vault answers it.
     pub team: TeamId,
     /// The asking agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Channel it was asked in.
     pub channel: Uuid,
     /// What it needs.
@@ -135,7 +135,7 @@ pub struct StoredCredentialRequest {
     pub purpose: String,
     /// People asked to answer: who the announcement mentions. It does not
     /// limit who may answer; any participant who may manage an item can.
-    pub addressed_to: Vec<MacroUserIdStr<'static>>,
+    pub addressed_to: Vec<QuewdUserIdStr<'static>>,
     /// Stored status; see [`Self::status_at`].
     pub status: CredentialRequestStatus,
     /// Item answered with.
@@ -143,7 +143,7 @@ pub struct StoredCredentialRequest {
     /// Vault access request opened for review.
     pub access_request: Option<Uuid>,
     /// Who answered or declined.
-    pub answered_by: Option<MacroUserIdStr<'static>>,
+    pub answered_by: Option<QuewdUserIdStr<'static>>,
     /// When.
     pub answered_at: Option<DateTime<Utc>>,
     /// The wake the agent asked in.
@@ -193,7 +193,7 @@ pub(crate) struct ValidRequest {
     pub need: CredentialNeed,
     pub host: Option<String>,
     pub purpose: String,
-    pub addressed_to: Option<Vec<MacroUserIdStr<'static>>>,
+    pub addressed_to: Option<Vec<QuewdUserIdStr<'static>>>,
 }
 impl CredentialRequestBody {
     /// Bound lengths and parse ids; the text itself stays untrusted.
@@ -223,9 +223,9 @@ impl CredentialRequestBody {
                 if users.is_empty() || users.len() > MAX_ADDRESSED {
                     return Err(AgentError::Invalid);
                 }
-                let mut parsed: Vec<MacroUserIdStr<'static>> = Vec::with_capacity(users.len());
+                let mut parsed: Vec<QuewdUserIdStr<'static>> = Vec::with_capacity(users.len());
                 for user in users {
-                    let user = MacroUserIdStr::parse_from_str(&user)
+                    let user = QuewdUserIdStr::parse_from_str(&user)
                         .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .map_err(|_| AgentError::Invalid)?;
                     if !parsed.iter().any(|seen| seen.as_ref() == user.as_ref()) {
@@ -301,14 +301,14 @@ pub struct CredentialRequestView {
     pub purpose: String,
     /// The asking agent.
     #[schema(value_type = String)]
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// Channel it was asked in.
     pub channel_id: Uuid,
     /// Current status.
     pub status: CredentialRequestStatus,
     /// Who answered or declined.
     #[schema(value_type = Option<String>)]
-    pub answered_by: Option<MacroUserIdStr<'static>>,
+    pub answered_by: Option<QuewdUserIdStr<'static>>,
     /// When.
     pub answered_at: Option<DateTime<Utc>>,
     /// When an unanswered request lapses.

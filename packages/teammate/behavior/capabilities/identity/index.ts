@@ -4,8 +4,8 @@
  * has written one, what its owner said when inviting it (the repository's
  * `config/persona.json`, data written at Create) stands in.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { z } from 'zod';
 import type { Base } from '../../context/index.ts';
 import { fill } from '../../prompt/fill.ts';

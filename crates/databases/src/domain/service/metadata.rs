@@ -13,7 +13,7 @@ where
     Cells: CellStore,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     #[tracing::instrument(skip(self, receipt), err)]
     async fn database_metadata(
@@ -37,7 +37,7 @@ where
     Cells: CellStore,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     #[tracing::instrument(skip(self), err)]
     async fn database_is_live(&self, id: DatabaseId) -> Result<bool, DatabaseError> {

@@ -5,7 +5,7 @@
 
 use crate::domain::models::backfill::{ChannelMember, ChannelRecord, ChannelSnapshot, ChannelType};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
@@ -114,8 +114,8 @@ pub struct ChannelProjection {
 /// [`ChannelLoader`].
 #[derive(Default)]
 pub struct ChannelDirectory {
-    ids: Vec<MacroUserIdStr<'static>>,
-    users: HashMap<MacroUserIdStr<'static>, u32>,
+    ids: Vec<QuewdUserIdStr<'static>>,
+    users: HashMap<QuewdUserIdStr<'static>, u32>,
     channels: Vec<Channel>,
     channel_index: HashMap<Uuid, u32>,
     /// Per user, (channel, member position) sorted by channel.
@@ -131,7 +131,7 @@ pub struct ChannelDirectory {
 pub struct ChannelLoader(ChannelDirectory);
 
 impl ChannelLoader {
-    fn intern(&mut self, user: MacroUserIdStr<'static>) -> u32 {
+    fn intern(&mut self, user: QuewdUserIdStr<'static>) -> u32 {
         if let Some(index) = self.0.users.get(&user) {
             return *index;
         }
@@ -151,7 +151,7 @@ impl ChannelLoader {
         &mut self,
         channels: Vec<ChannelRecord>,
         members: Vec<ChannelMember>,
-        support_roster: &HashSet<MacroUserIdStr<'static>>,
+        support_roster: &HashSet<QuewdUserIdStr<'static>>,
     ) {
         let mut by_channel: HashMap<Uuid, Vec<ChannelMember>> = HashMap::new();
         for member in members {
@@ -282,8 +282,8 @@ impl ChannelDirectory {
     /// roster member in every signup's channel costs little.
     pub fn relation(
         &self,
-        a: &MacroUserIdStr<'static>,
-        b: &MacroUserIdStr<'static>,
+        a: &QuewdUserIdStr<'static>,
+        b: &QuewdUserIdStr<'static>,
     ) -> ChannelRelation {
         let mut relation = ChannelRelation::default();
         let (Some(&a), Some(&b)) = (self.users.get(a), self.users.get(b)) else {
@@ -419,7 +419,7 @@ impl ChannelDirectory {
     pub fn resolve(
         &self,
         write: &InteractionWrite,
-    ) -> (Vec<MacroUserIdStr<'static>>, Vec<MacroUserIdStr<'static>>) {
+    ) -> (Vec<QuewdUserIdStr<'static>>, Vec<QuewdUserIdStr<'static>>) {
         let name = |users: &[u32]| {
             users
                 .iter()

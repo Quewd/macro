@@ -6,7 +6,7 @@
  * (`readVoiceFile`; changed through the profile's ports, never written
  * here). About reads the voice here too.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import type { Trace } from '../../agent/trace.ts';
 import type { Disk } from '../../context/disk.ts';
 import type { Base } from '../../context/index.ts';

@@ -5,12 +5,12 @@ use ::axum::{
 use rootcause::Report;
 
 use crate::{
-    BotActingUserClaims, BotAuthentication, BotScope, MacroAuthorizationError,
-    MacroAuthorizationService,
+    BotActingUserClaims, BotAuthentication, BotScope, QuewdAuthorizationError,
+    QuewdAuthorizationService,
 };
 
 use super::{
-    MacroAuthorizationRejection, MacroAuthorizationState, log_authorization_failure, rejection,
+    QuewdAuthorizationRejection, QuewdAuthorizationState, log_authorization_failure, rejection,
     status_rejection,
 };
 
@@ -19,7 +19,7 @@ pub use quewd_auth::credential::BOT_TOKEN_HEADER;
 /// Header carrying the access scope for a bot-authorized request.
 pub const BOT_SCOPE_HEADER: &str = "x-quewd-bot-scope";
 /// Header carrying the Quewd user ID a bot claims to act for.
-pub const BOT_FOR_MACRO_USER_ID_HEADER: &str = "x-quewd-bot-for-macro-user-id";
+pub const BOT_FOR_QUEWD_USER_ID_HEADER: &str = "x-quewd-bot-for-macro-user-id";
 /// Header carrying the FusionAuth user ID a bot claims to act for.
 pub const BOT_FOR_FUSIONAUTH_USER_ID_HEADER: &str = "x-quewd-bot-for-fusionauth-user-id";
 /// Header carrying the organization ID a bot claims to act for.
@@ -28,17 +28,17 @@ pub const BOT_FOR_ORGANIZATION_ID_HEADER: &str = "x-quewd-bot-for-organization-i
 pub(super) async fn authorize_optional_bot_request<S, Svc>(
     parts: &Parts,
     state: &S,
-) -> Result<Option<BotAuthentication>, MacroAuthorizationRejection>
+) -> Result<Option<BotAuthentication>, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
 {
     let Some(token) = bot_token(&parts.headers)? else {
         return Ok(None);
     };
     let bot_scope = bot_scope(&parts.headers)?;
     let claims = bot_acting_user_claims(&parts.headers)?;
-    let authorization = MacroAuthorizationState::<Svc>::from_ref(state);
+    let authorization = QuewdAuthorizationState::<Svc>::from_ref(state);
     let bot = authorization
         .service
         .authorize_bot(&token, bot_scope, claims)
@@ -49,7 +49,7 @@ where
     Ok(Some(bot))
 }
 
-fn bot_token(headers: &HeaderMap) -> Result<Option<String>, MacroAuthorizationRejection> {
+fn bot_token(headers: &HeaderMap) -> Result<Option<String>, QuewdAuthorizationRejection> {
     let Some(header) = headers.get(BOT_TOKEN_HEADER) else {
         return Ok(None);
     };
@@ -61,7 +61,7 @@ fn bot_token(headers: &HeaderMap) -> Result<Option<String>, MacroAuthorizationRe
     Ok(Some(token.to_owned()))
 }
 
-fn bot_scope(headers: &HeaderMap) -> Result<BotScope, MacroAuthorizationRejection> {
+fn bot_scope(headers: &HeaderMap) -> Result<BotScope, QuewdAuthorizationRejection> {
     let scope = headers
         .get(BOT_SCOPE_HEADER)
         .ok_or_else(invalid_bot_scope_rejection)?
@@ -77,8 +77,8 @@ fn bot_scope(headers: &HeaderMap) -> Result<BotScope, MacroAuthorizationRejectio
 
 fn bot_acting_user_claims(
     headers: &HeaderMap,
-) -> Result<Option<BotActingUserClaims>, MacroAuthorizationRejection> {
-    let user_id = bot_claim_header(headers, BOT_FOR_MACRO_USER_ID_HEADER)?;
+) -> Result<Option<BotActingUserClaims>, QuewdAuthorizationRejection> {
+    let user_id = bot_claim_header(headers, BOT_FOR_QUEWD_USER_ID_HEADER)?;
     let fusion_user_id = bot_claim_header(headers, BOT_FOR_FUSIONAUTH_USER_ID_HEADER)?;
     let organization_id = bot_claim_header(headers, BOT_FOR_ORGANIZATION_ID_HEADER)?
         .map(|organization_id| organization_id.parse::<i32>())
@@ -99,7 +99,7 @@ fn bot_acting_user_claims(
 fn bot_claim_header(
     headers: &HeaderMap,
     name: &'static str,
-) -> Result<Option<String>, MacroAuthorizationRejection> {
+) -> Result<Option<String>, QuewdAuthorizationRejection> {
     headers
         .get(name)
         .map(|header| {
@@ -111,25 +111,25 @@ fn bot_claim_header(
         .transpose()
 }
 
-fn invalid_bot_scope_rejection() -> MacroAuthorizationRejection {
+fn invalid_bot_scope_rejection() -> QuewdAuthorizationRejection {
     status_rejection(StatusCode::BAD_REQUEST, "invalid bot scope")
 }
 
-fn invalid_bot_claims_rejection() -> MacroAuthorizationRejection {
+fn invalid_bot_claims_rejection() -> QuewdAuthorizationRejection {
     status_rejection(StatusCode::BAD_REQUEST, "invalid bot claims")
 }
 
 fn bot_authorization_rejection(
-    error: Report<MacroAuthorizationError>,
-) -> MacroAuthorizationRejection {
+    error: Report<QuewdAuthorizationError>,
+) -> QuewdAuthorizationRejection {
     let rejection = match error.current_context() {
-        MacroAuthorizationError::CredentialsExpired
-        | MacroAuthorizationError::InvalidCredentials => rejection("unauthorized"),
-        MacroAuthorizationError::ActingUserNotAuthorized
-        | MacroAuthorizationError::BotScopeNotAuthorized => {
+        QuewdAuthorizationError::CredentialsExpired
+        | QuewdAuthorizationError::InvalidCredentials => rejection("unauthorized"),
+        QuewdAuthorizationError::ActingUserNotAuthorized
+        | QuewdAuthorizationError::BotScopeNotAuthorized => {
             status_rejection(StatusCode::FORBIDDEN, "forbidden")
         }
-        MacroAuthorizationError::Unavailable => {
+        QuewdAuthorizationError::Unavailable => {
             status_rejection(StatusCode::INTERNAL_SERVER_ERROR, "internal server error")
         }
     };

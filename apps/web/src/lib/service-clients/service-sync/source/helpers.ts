@@ -1,6 +1,6 @@
 import { isFeatureEnabled, syncViaGateway } from '@core/constant/featureFlags';
 import { SYNC_SERVICE_HOSTS } from '@core/constant/servers';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import type {
   InitialSync,
   LiveSyncSource,

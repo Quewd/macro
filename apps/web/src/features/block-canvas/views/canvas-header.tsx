@@ -38,13 +38,13 @@ export function CanvasHeader(props: { state: CanvasDocumentChrome }) {
         <SplitPermissionsBadge />
       </SplitHeaderRight>
       <BlockToolbar
-        tools={[actions.askMacro]}
+        tools={[actions.askQuewd]}
         trailing={
           <Show when={blockFileSignal()}>
             <ShareTrigger onClick={openShare} copyLink={copyLink} />
           </Show>
         }
-        menuTools={[actions.askMacro, actions.share]}
+        menuTools={[actions.askQuewd, actions.share]}
         ops={ops}
         id={documentId}
         itemType="document"

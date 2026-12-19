@@ -8,7 +8,7 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_properties::EntityType as StorageEntityType;
@@ -38,7 +38,7 @@ impl<Svc: EntityAccessService> PermissionServiceImpl<Svc> {
     /// never created.
     async fn get_access_level(
         &self,
-        user_id: Option<&MacroUserIdStr<'_>>,
+        user_id: Option<&QuewdUserIdStr<'_>>,
         entity_id: &str,
         entity_type: AccessEntityType,
     ) -> anyhow::Result<Option<AccessLevel>> {
@@ -67,7 +67,7 @@ impl<Svc: EntityAccessService> PermissionServiceImpl<Svc> {
             && let Some(user_id) = user_id
             && let Ok(thread_id) = Uuid::parse_str(entity_id)
         {
-            match permission_queries::get_macro_id_from_thread_id(&self.db, thread_id).await {
+            match permission_queries::get_quewd_id_from_thread_id(&self.db, thread_id).await {
                 Ok(Some(owner_id)) if owner_id == user_id.as_ref() => {
                     tracing::debug!("user owns thread via link_id, granting owner access");
                     return Ok(Some(AccessLevel::Owner));
@@ -88,7 +88,7 @@ impl<Svc: EntityAccessService> PermissionServiceImpl<Svc> {
 }
 
 /// The auth an authenticated or anonymous caller mints receipts under.
-fn caller_auth(user_id: Option<&MacroUserIdStr<'_>>) -> EntityAccessAuth {
+fn caller_auth(user_id: Option<&QuewdUserIdStr<'_>>) -> EntityAccessAuth {
     match user_id {
         Some(user_id) => EntityAccessAuth::Authenticated(user_id.copied().into_owned()),
         None => EntityAccessAuth::Unauthenticated,
@@ -122,7 +122,7 @@ impl<Svc: EntityAccessService> PermissionService for PermissionServiceImpl<Svc> 
     #[tracing::instrument(skip(self), fields(user_id = ?user_id, entity_id = %entity_id, entity_type = ?entity_type), err)]
     async fn mint_view_receipt<'a>(
         &self,
-        user_id: Option<&'a MacroUserIdStr<'a>>,
+        user_id: Option<&'a QuewdUserIdStr<'a>>,
         entity_id: &str,
         entity_type: AccessEntityType,
     ) -> Result<ViewReceipt, Self::Err> {
@@ -181,7 +181,7 @@ impl<Svc: EntityAccessService> PermissionService for PermissionServiceImpl<Svc> 
     #[tracing::instrument(skip(self, user_id), fields(entity_id = %entity_id, entity_type = ?entity_type), err)]
     async fn mint_edit_receipt<'a>(
         &self,
-        user_id: &MacroUserIdStr<'a>,
+        user_id: &QuewdUserIdStr<'a>,
         entity_id: &str,
         entity_type: AccessEntityType,
     ) -> Result<EditReceipt, Self::Err> {
@@ -203,7 +203,7 @@ impl<Svc: EntityAccessService> PermissionService for PermissionServiceImpl<Svc> 
     #[tracing::instrument(skip(self, user_ids), fields(task_id = %task_id, user_count = user_ids.len()), err)]
     async fn grant_permissions_to_task(
         &self,
-        user_ids: &[MacroUserIdStr<'_>],
+        user_ids: &[QuewdUserIdStr<'_>],
         task_id: &str,
     ) -> Result<(), Self::Err> {
         if user_ids.is_empty() {

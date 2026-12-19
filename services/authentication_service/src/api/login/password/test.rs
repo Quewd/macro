@@ -31,7 +31,7 @@ mod handlers {
     use axum::{body::to_bytes, http::StatusCode, response::Response};
     use fusionauth::FusionAuthClient;
     use model::authentication::login::request::PasswordRequest;
-    use quewd_cache_client::MacroCache;
+    use quewd_cache_client::QuewdCache;
     use serde_json::json;
     use sqlx::postgres::PgPoolOptions;
     use wiremock::{
@@ -52,7 +52,7 @@ mod handlers {
     struct Rig {
         fa: MockServer,
         auth: FusionAuthClient,
-        cache: MacroCache,
+        cache: QuewdCache,
         db: sqlx::PgPool,
         email: String,
         ip: String,
@@ -107,7 +107,7 @@ mod handlers {
         Some(Rig {
             fa,
             auth,
-            cache: MacroCache::new(&redis),
+            cache: QuewdCache::new(&redis),
             db,
             email: format!("person-{id}@example.com"),
             ip: format!("ip-{id}"),
@@ -310,7 +310,7 @@ mod handlers {
     async fn when_the_count_cannot_be_kept_the_answer_is_no() {
         let Some(mut rig) = rig().await else { return };
         // Nothing listens here.
-        rig.cache = MacroCache::new("redis://127.0.0.1:1");
+        rig.cache = QuewdCache::new("redis://127.0.0.1:1");
         let refused = rig.try_password(RIGHT).await.unwrap_err();
         assert_eq!(refused.status(), StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(rig.login_calls().await, 0);

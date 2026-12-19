@@ -18,7 +18,7 @@ import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
  * combined model-and-effort change waits for runtime confirmation.
  */
 
-import { isMacroHarness } from '@app/features/agents-view/core/agent-kind';
+import { isQuewdHarness } from '@app/features/agents-view/core/agent-kind';
 import { useOptionalChanges } from '@app/features/changes/context/changes-controller';
 import { createChatUsage } from '@app/features/usage/chat-usage';
 import {
@@ -187,7 +187,7 @@ export function AgentComposer(props: {
   const [configuring, setConfiguring] = createSignal(false);
   const chooseModel = async (model: string, selection?: EffortSelection) => {
     if (readOnly() || configuring()) return false;
-    const resetSpeed = !selection && isMacroHarness(session()?.harness);
+    const resetSpeed = !selection && isQuewdHarness(session()?.harness);
     const speedRevision = preferredSpeedRevision();
     setConfiguring(true);
     try {
@@ -211,7 +211,7 @@ export function AgentComposer(props: {
   // Session currentValue changes after confirmation; discovery retains the model default.
   const defaultCapabilities = useAgentCapabilitiesQuery(() => {
     const source = session()?.harness;
-    const harness = isMacroHarness(source) ? 'in-memory' : source;
+    const harness = isQuewdHarness(source) ? 'in-memory' : source;
     const model = metadata()?.model;
     if (
       !model ||
@@ -230,7 +230,7 @@ export function AgentComposer(props: {
   /** Quewd's tier option, when the current model offers more than standard.
    * Other harnesses' speed values are theirs to interpret, so they are left alone. */
   const speedOption = () => {
-    if (!isMacroHarness(session()?.harness)) return;
+    if (!isQuewdHarness(session()?.harness)) return;
     const option = selectConfigOption(
       metadata()?.configOptions ?? [],
       'speed',

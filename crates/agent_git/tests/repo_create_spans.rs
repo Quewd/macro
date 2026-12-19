@@ -7,7 +7,7 @@ use agent_git::domain::ports::RepoStore as _;
 use agent_git::domain::template::RenderedFile;
 use agent_git::outbound::bare_repo_store::BareRepoStore;
 use agent_git::outbound::repo_directories::RepoDirectories;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::trace::TracerProvider as _;
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
 use tracing::instrument::WithSubscriber as _;
@@ -23,7 +23,7 @@ async fn create_repo_times_each_phase_and_git_call() {
         .with(tracing_opentelemetry::layer().with_tracer(provider.tracer("test")));
     let storage = tempfile::tempdir().unwrap();
     let store = BareRepoStore::new(RepoDirectories::new(storage.path().to_path_buf()));
-    let agent = MacroUserIdStr::try_from("macro|ada@agents.example".to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from("macro|ada@agents.example".to_owned()).unwrap();
 
     let created = store
         .create_repo(

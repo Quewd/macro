@@ -14,9 +14,9 @@ use entity_access::{
     domain::models::MemberTeamRole, domain::service::EntityAccessServiceImpl,
     outbound::PgAccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_entity::EntityType;
 use model_notifications::{CrmDiscussionMetadata, CrmDiscussionReason};
 use notification::domain::models::{SendNotificationRequestBuilder, TaggedContent};
@@ -51,7 +51,7 @@ const OWNER: &str = "macro|merge-owner@example.com";
 const SHARER: &str = "macro|merge-sharer@example.com";
 
 type Access = EntityAccessServiceImpl<PgAccessRepository>;
-type Databases = PgDatabasesService<NoOpTableEventPublisher, NoopMacroEventBroker, Access>;
+type Databases = PgDatabasesService<NoOpTableEventPublisher, NoopQuewdEventBroker, Access>;
 type Pipelines =
     PipelineServiceImpl<PgPipelineRepo<PgCellStore<PropertiesPgRepo>>, Databases, Access, Stages>;
 type Workflows = PipelineWorkflowServiceImpl<
@@ -74,8 +74,8 @@ impl DefaultStageStore for Stages {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 struct World {
@@ -101,7 +101,7 @@ impl World {
             pool.clone(),
             access.clone(),
             NoOpTableEventPublisher,
-            NoopMacroEventBroker,
+            NoopQuewdEventBroker,
         ));
         let pipelines = Arc::new(Pipelines::new(
             PgPipelineRepo::new(
@@ -309,7 +309,7 @@ fn refs(ids: &[Uuid]) -> Value {
     })
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merge_moves_everything_that_names_the_merged_companies_to_the_one_that_stays(
     pool: PgPool,
 ) {
@@ -730,7 +730,7 @@ async fn a_merge_moves_everything_that_names_the_merged_companies_to_the_one_tha
     assert_eq!(created_favorite, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stopping_sharing_removes_the_rule_without_pointing_it_at_the_survivor(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world
@@ -754,7 +754,7 @@ async fn stopping_sharing_removes_the_rule_without_pointing_it_at_the_survivor(p
     assert!(rules.include.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_retry_returns_the_first_result_and_a_changed_review_is_refused(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -813,7 +813,7 @@ async fn a_retry_returns_the_first_result_and_a_changed_review_is_refused(pool: 
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn people_sharing_an_address_across_companies_block_the_merge(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -858,7 +858,7 @@ async fn people_sharing_an_address_across_companies_block_the_merge(pool: PgPool
     assert_eq!(left, 1, "nothing is written");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn archived_foreign_and_merged_companies_are_refused(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -902,7 +902,7 @@ async fn archived_foreign_and_merged_companies_are_refused(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn merging_the_survivor_again_points_every_old_id_at_the_last_one(pool: PgPool) {
     let world = World::new(pool).await;
     let first = world.company("First", true, &["first.example.com"]).await;
@@ -928,7 +928,7 @@ async fn merging_the_survivor_again_points_every_old_id_at_the_last_one(pool: Pg
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn keeping_a_rule_set_past_the_limit_is_refused_but_stopping_works(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -965,7 +965,7 @@ async fn keeping_a_rule_set_past_the_limit_is_refused_but_stopping_works(pool: P
     world.merge(&merge, SharingRulesChoice::Stop).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn opposing_merges_at_once_commit_one_and_refuse_the_other(pool: PgPool) {
     let world = Arc::new(World::new(pool.clone()).await);
     let first = world.company("First", true, &["first.example.com"]).await;
@@ -1018,7 +1018,7 @@ async fn opposing_merges_at_once_commit_one_and_refuse_the_other(pool: PgPool) {
     assert_eq!(aliases, 1, "no alias points both ways");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_admin_demoted_after_the_review_cannot_commit_it(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1063,7 +1063,7 @@ async fn an_admin_demoted_after_the_review_cannot_commit_it(pool: PgPool) {
     assert_eq!(left, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_merge_log_records_each_new_old_id(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1087,7 +1087,7 @@ async fn the_merge_log_records_each_new_old_id(pool: PgPool) {
     assert_eq!(logged, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_domain_changing_company_after_the_review_makes_it_stale(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1114,7 +1114,7 @@ async fn a_domain_changing_company_after_the_review_makes_it_stale(pool: PgPool)
     assert_ne!(after.revision, before.revision);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merged_value_fills_a_property_the_survivor_left_empty(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1227,7 +1227,7 @@ async fn logged_cells(pool: &PgPool, merge_id: Uuid) -> i64 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trashed_pipeline_restored_later_names_the_company_that_stays(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1260,7 +1260,7 @@ async fn a_trashed_pipeline_restored_later_names_the_company_that_stays(pool: Pg
     assert_eq!(logged_cells(&pool, outcome.merge_id).await, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_company_column_of_an_ordinary_database_names_the_company_that_stays(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1320,7 +1320,7 @@ async fn a_company_column_of_an_ordinary_database_names_the_company_that_stays(p
     assert_eq!(journaled, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_commit_names_each_teammate_whose_rules_it_rewrote_to_tell_them(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1395,7 +1395,7 @@ async fn reviewed_command(world: &World, merge: &MergeTargets) -> MergeCommand {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_database_cell_edited_while_the_merge_waits_keeps_the_edit(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1452,7 +1452,7 @@ async fn a_database_cell_edited_while_the_merge_waits_keeps_the_edit(pool: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn another_teams_pipeline_naming_a_merged_company_names_the_one_that_stays(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1501,7 +1501,7 @@ async fn another_teams_pipeline_naming_a_merged_company_names_the_one_that_stays
     assert_eq!(logged_cells(&pool, outcome.merge_id).await, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_cell_another_merge_is_writing_is_read_after_it(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -1625,7 +1625,7 @@ impl World {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_merge_moves_addresses_mailboxes_and_everything_naming_the_merged_people(
     pool: PgPool,
 ) {
@@ -2075,7 +2075,7 @@ async fn a_contact_merge_moves_addresses_mailboxes_and_everything_naming_the_mer
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_under_another_company_with_a_work_address_blocks_a_contact_merge(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let acme = world.company("Acme", true, &["acme.example.com"]).await;
@@ -2133,7 +2133,7 @@ async fn a_person_under_another_company_with_a_work_address_blocks_a_contact_mer
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn archived_foreign_and_merged_contacts_are_refused(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world
@@ -2214,7 +2214,7 @@ async fn archived_foreign_and_merged_contacts_are_refused(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_that_stays_without_an_address_takes_the_oldest_it_gains(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.contact(None, Some("Pat"), &[], 1).await;
@@ -2244,7 +2244,7 @@ async fn a_contact_that_stays_without_an_address_takes_the_oldest_it_gains(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn companies_named_alike_are_named_with_their_domain_in_the_review(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Harbor", true, &["harbor.example.com"]).await;
@@ -2270,7 +2270,7 @@ async fn companies_named_alike_are_named_with_their_domain_in_the_review(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_kept_without_linkedin_takes_a_merged_persons_and_the_review_shows_the_other(
     pool: PgPool,
 ) {
@@ -2341,7 +2341,7 @@ async fn a_person_kept_without_linkedin_takes_a_merged_persons_and_the_review_sh
     assert_eq!(kept.as_deref(), Some("https://www.linkedin.com/in/pat"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn people_named_alike_are_named_with_their_address_in_the_review_and_activity(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world
@@ -2426,7 +2426,7 @@ async fn people_named_alike_are_named_with_their_address_in_the_review_and_activ
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn merging_the_contact_that_stays_again_points_every_old_id_at_the_last_one(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let first = world
@@ -2456,7 +2456,7 @@ async fn merging_the_contact_that_stays_again_points_every_old_id_at_the_last_on
     assert_eq!(aliases, vec![(first, last), (second, last)]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_merge_retry_returns_the_first_result_and_a_changed_review_is_refused(
     pool: PgPool,
 ) {
@@ -2491,7 +2491,7 @@ async fn a_contact_merge_retry_returns_the_first_result_and_a_changed_review_is_
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stopping_sharing_removes_a_contact_rule_without_pointing_it_at_the_survivor(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world
@@ -2605,7 +2605,7 @@ impl World {
                 sender_profile_picture_url: None,
             }),
             sender_id: None,
-            recipient_ids: HashSet::from([MacroUserIdStr::parse_from_str(OWNER)
+            recipient_ids: HashSet::from([QuewdUserIdStr::parse_from_str(OWNER)
                 .unwrap()
                 .into_owned()]),
         };
@@ -2622,7 +2622,7 @@ impl World {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merged_companys_notifications_are_filed_under_the_one_that_stays(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -2653,7 +2653,7 @@ async fn a_merged_companys_notifications_are_filed_under_the_one_that_stays(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merged_contacts_notifications_follow_it_to_the_last_one_it_went_into(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let first = world
@@ -2693,7 +2693,7 @@ async fn a_merged_contacts_notifications_follow_it_to_the_last_one_it_went_into(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mention_delivered_after_its_record_merged_is_filed_under_the_one_that_stays(
     pool: PgPool,
 ) {
@@ -2728,7 +2728,7 @@ async fn a_mention_delivered_after_its_record_merged_is_filed_under_the_one_that
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mention_delivered_while_a_merge_holds_its_record_waits_for_the_merge(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let record = world.company("Merged", true, &["merged.example.com"]).await;
@@ -2785,7 +2785,7 @@ fn people_of(preview: &MergePreview, sharing_rules: SharingRulesChoice) -> Vec<P
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn people_sharing_an_address_merge_with_their_companies_when_the_commit_names_them(
     pool: PgPool,
 ) {
@@ -2937,7 +2937,7 @@ async fn people_sharing_an_address_merge_with_their_companies_when_the_commit_na
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_groups_review_shows_the_linkedin_profile_its_people_merge_drops(pool: PgPool) {
     let world = World::new(pool.clone()).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -2978,7 +2978,7 @@ async fn a_groups_review_shows_the_linkedin_profile_its_people_merge_drops(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn whom_each_group_keeps_is_chosen_in_the_review(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3048,7 +3048,7 @@ async fn whom_each_group_keeps_is_chosen_in_the_review(pool: PgPool) {
     assert_eq!(left, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_commit_must_name_exactly_the_reviews_groups(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3102,7 +3102,7 @@ async fn a_commit_must_name_exactly_the_reviews_groups(pool: PgPool) {
     assert_eq!(left, 1, "nothing is written");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_group_with_an_archived_person_keeps_the_block(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3141,7 +3141,7 @@ async fn a_group_with_an_archived_person_keeps_the_block(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammates_rules_naming_a_company_and_a_person_both_change(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3204,7 +3204,7 @@ async fn a_teammates_rules_naming_a_company_and_a_person_both_change(pool: PgPoo
     assert_eq!(rules.include, want);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_one_group_rewrites_and_a_later_group_deletes_is_not_reported(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3294,7 +3294,7 @@ async fn a_row_one_group_rewrites_and_a_later_group_deletes_is_not_reported(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_one_group_rewrites_and_a_later_group_moves_is_reported_on_the_one_kept(
     pool: PgPool,
 ) {
@@ -3384,7 +3384,7 @@ async fn a_row_one_group_rewrites_and_a_later_group_moves_is_reported_on_the_one
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_two_groups_rewrite_is_reported_once_with_its_final_value(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3474,7 +3474,7 @@ async fn shared_pairs(world: &World, stays: Uuid, merged: Uuid, pairs: usize) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn more_groups_than_one_merge_takes_are_counted_not_reviewed(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3509,7 +3509,7 @@ async fn more_groups_than_one_merge_takes_are_counted_not_reviewed(pool: PgPool)
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merge_at_the_group_cap_commits_in_one_transaction(pool: PgPool) {
     let world = World::new(pool).await;
     let stays = world.company("Stays", true, &["stays.example.com"]).await;
@@ -3574,12 +3574,12 @@ mod tools {
 
     #[async_trait::async_trait]
     impl MergeGate for On {
-        async fn enabled_for(&self, _: MacroUserIdStr<'_>) -> Result<bool, MergeError> {
+        async fn enabled_for(&self, _: QuewdUserIdStr<'_>) -> Result<bool, MergeError> {
             Ok(true)
         }
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn an_agent_merges_companies_and_people_who_share_an_address_with_the_tools(
         pool: PgPool,
     ) {
@@ -3594,7 +3594,7 @@ mod tools {
             pool.clone(),
             access.clone(),
             NoOpTableEventPublisher,
-            NoopMacroEventBroker,
+            NoopQuewdEventBroker,
         ));
         let context = MergeToolContext {
             merges: Arc::new(

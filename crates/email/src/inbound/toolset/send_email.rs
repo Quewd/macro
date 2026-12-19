@@ -9,7 +9,7 @@ use ai_toolset::{ToolAnnotated, ToolAnnotations};
 use async_trait::async_trait;
 use email_validator::EmailAddress;
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -138,7 +138,7 @@ where
         service_context: ServiceContext<EmailToolContext<T, G, E>>,
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
-        let acting_user = MacroUserIdStr((*request_context.user_id).clone());
+        let acting_user = QuewdUserIdStr((*request_context.user_id).clone());
         let sender = service_context
             .resolve_sending_inbox(
                 acting_user.clone(),

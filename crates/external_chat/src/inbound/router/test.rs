@@ -23,12 +23,12 @@ fn verified_owner_api_credentials_remain_distinct_from_sessions_and_bots() {
             SendAuthority::Automation,
         ),
         (
-            CredentialOrigin::MacroApiJwt,
+            CredentialOrigin::QuewdApiJwt,
             None,
             SendAuthority::UserApiToken,
         ),
         (
-            CredentialOrigin::MacroApiJwt,
+            CredentialOrigin::QuewdApiJwt,
             agent(),
             SendAuthority::UserApiToken,
         ),
@@ -41,7 +41,7 @@ fn verified_owner_api_credentials_remain_distinct_from_sessions_and_bots() {
         (CredentialOrigin::Harness, None, SendAuthority::Automation),
         (CredentialOrigin::Internal, None, SendAuthority::Automation),
     ] {
-        let user = MacroUserAuthentication {
+        let user = QuewdUserAuthentication {
             origin: origin.clone(),
             agent_id,
             agent_via: None,

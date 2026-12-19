@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use ai_toolset::schema::generate_validated_input_schema;
 use ai_toolset::{AsyncTool, RequestContext, ServiceContext, ToolSet};
 use chrono::{NaiveDate, TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -165,8 +165,8 @@ struct MockMutations {
     created: Mutex<Vec<RecordedCreate>>,
     create_error: Mutex<Option<CalendarMutationError>>,
     updated: Mutex<Vec<(Uuid, CalendarEventPatch, CalendarUpdateScope)>>,
-    switched_to_macro_call: Mutex<Vec<(Uuid, CalendarEventPatch, CalendarUpdateScope)>>,
-    macro_call_error: Mutex<Option<MacroCallEventError>>,
+    switched_to_quewd_call: Mutex<Vec<(Uuid, CalendarEventPatch, CalendarUpdateScope)>>,
+    quewd_call_error: Mutex<Option<QuewdCallEventError>>,
     deleted: Mutex<Vec<(Uuid, CalendarDeletionScope)>>,
     answered: Mutex<Vec<(Uuid, AttendeeResponseStatus, CalendarRsvpScope)>>,
     calendars: Mutex<Vec<VisibleCalendar>>,
@@ -174,29 +174,29 @@ struct MockMutations {
     copy_error: Mutex<Option<CalendarMutationError>>,
 }
 
-impl CalendarMacroCallService for MockMutations {
-    async fn create_event_with_macro_call(
+impl CalendarQuewdCallService for MockMutations {
+    async fn create_event_with_quewd_call(
         &self,
         _requester_id: &str,
         _email_link_id: Option<Uuid>,
         _calendar_id: Option<Uuid>,
         _draft: CalendarEventDraft,
-    ) -> Result<crate::domain::models::CalendarEvent, MacroCallEventError> {
+    ) -> Result<crate::domain::models::CalendarEvent, QuewdCallEventError> {
         unreachable!("the create tool mints its call through the meeting link port")
     }
 
-    async fn update_event_with_macro_call(
+    async fn update_event_with_quewd_call(
         &self,
         _requester_id: &str,
         event_id: Uuid,
         _calendar_id: Option<Uuid>,
         patch: CalendarEventPatch,
         scope: CalendarUpdateScope,
-    ) -> Result<crate::domain::models::CalendarEvent, MacroCallEventError> {
-        if let Some(error) = self.macro_call_error.lock().unwrap().take() {
+    ) -> Result<crate::domain::models::CalendarEvent, QuewdCallEventError> {
+        if let Some(error) = self.quewd_call_error.lock().unwrap().take() {
             return Err(error);
         }
-        self.switched_to_macro_call
+        self.switched_to_quewd_call
             .lock()
             .unwrap()
             .push((event_id, patch, scope));
@@ -486,7 +486,7 @@ fn context_with_meeting_links(
 }
 
 fn request_context() -> RequestContext {
-    RequestContext::new(MacroUserIdStr::try_from("macro|test@example.com".to_string()).unwrap())
+    RequestContext::new(QuewdUserIdStr::try_from("macro|test@example.com".to_string()).unwrap())
 }
 
 fn empty_occurrences() -> MockOccurrences {
@@ -813,7 +813,7 @@ async fn create_surfaces_missing_calendar_as_an_actionable_error() {
     );
 }
 
-fn macro_call_tool() -> CreateCalendarEvent {
+fn quewd_call_tool() -> CreateCalendarEvent {
     CreateCalendarEvent {
         title: "Design review".to_string(),
         time: EventTimeInput::Timed {
@@ -839,14 +839,14 @@ fn macro_call_tool() -> CreateCalendarEvent {
 }
 
 #[tokio::test]
-async fn create_with_a_macro_call_mints_a_meeting_and_writes_its_link_into_the_event() {
+async fn create_with_a_quewd_call_mints_a_meeting_and_writes_its_link_into_the_event() {
     let (mutations, meeting_links, context) = context_with_meeting_links(
         MockMutations::default(),
         empty_occurrences(),
         MockMeetingLinks::default(),
     );
 
-    let response = macro_call_tool()
+    let response = quewd_call_tool()
         .call(context, request_context())
         .await
         .unwrap();
@@ -884,7 +884,7 @@ async fn create_with_a_macro_call_mints_a_meeting_and_writes_its_link_into_the_e
 }
 
 #[tokio::test]
-async fn mcp_toolset_accepts_add_macro_call() {
+async fn mcp_toolset_accepts_add_quewd_call() {
     let (mutations, meeting_links, context) = context_with_meeting_links(
         MockMutations::default(),
         empty_occurrences(),
@@ -906,7 +906,7 @@ async fn mcp_toolset_accepts_add_macro_call() {
 }
 
 #[tokio::test]
-async fn create_refuses_both_a_macro_call_and_a_google_meet() {
+async fn create_refuses_both_a_quewd_call_and_a_google_meet() {
     let (mutations, meeting_links, context) = context_with_meeting_links(
         MockMutations::default(),
         empty_occurrences(),
@@ -915,7 +915,7 @@ async fn create_refuses_both_a_macro_call_and_a_google_meet() {
 
     let error = CreateCalendarEvent {
         add_conference: true,
-        ..macro_call_tool()
+        ..quewd_call_tool()
     }
     .call(context, request_context())
     .await
@@ -931,7 +931,7 @@ async fn create_refuses_both_a_macro_call_and_a_google_meet() {
 }
 
 #[tokio::test]
-async fn create_with_a_macro_call_rolls_the_meeting_back_when_the_calendar_write_fails() {
+async fn create_with_a_quewd_call_rolls_the_meeting_back_when_the_calendar_write_fails() {
     let (mutations, meeting_links, context) = context_with_meeting_links(
         MockMutations {
             create_error: Mutex::new(Some(CalendarMutationError::NoWritableCalendar)),
@@ -941,7 +941,7 @@ async fn create_with_a_macro_call_rolls_the_meeting_back_when_the_calendar_write
         MockMeetingLinks::default(),
     );
 
-    let error = macro_call_tool()
+    let error = quewd_call_tool()
         .call(context, request_context())
         .await
         .unwrap_err();
@@ -959,7 +959,7 @@ async fn create_with_a_macro_call_rolls_the_meeting_back_when_the_calendar_write
 }
 
 #[tokio::test]
-async fn create_with_a_macro_call_explains_an_unwired_host() {
+async fn create_with_a_quewd_call_explains_an_unwired_host() {
     let (mutations, _, context) = context_with_meeting_links(
         MockMutations::default(),
         empty_occurrences(),
@@ -969,7 +969,7 @@ async fn create_with_a_macro_call_explains_an_unwired_host() {
         },
     );
 
-    let error = macro_call_tool()
+    let error = quewd_call_tool()
         .call(context, request_context())
         .await
         .unwrap_err();
@@ -983,7 +983,7 @@ async fn create_with_a_macro_call_explains_an_unwired_host() {
 }
 
 #[tokio::test]
-async fn update_can_switch_the_event_to_a_macro_call() {
+async fn update_can_switch_the_event_to_a_quewd_call() {
     let (mutations, context) = context(MockMutations::default(), empty_occurrences());
     let event_id = Uuid::from_u128(11);
 
@@ -998,14 +998,14 @@ async fn update_can_switch_the_event_to_a_macro_call() {
 
     assert_eq!(response.macro_call_url.as_deref(), Some(MEETING_URL));
     assert!(mutations.updated.lock().unwrap().is_empty());
-    let switched = mutations.switched_to_macro_call.lock().unwrap();
+    let switched = mutations.switched_to_quewd_call.lock().unwrap();
     let (switched_id, patch, _) = switched.first().expect("one switch");
     assert_eq!(*switched_id, event_id);
     assert_eq!(patch.title.as_deref(), Some("Renamed"));
 }
 
 #[tokio::test]
-async fn update_refuses_both_a_macro_call_and_a_conference() {
+async fn update_refuses_both_a_quewd_call_and_a_conference() {
     let (mutations, context) = context(MockMutations::default(), empty_occurrences());
 
     let tool: UpdateCalendarEvent = serde_json::from_value(serde_json::json!({
@@ -1022,7 +1022,7 @@ async fn update_refuses_both_a_macro_call_and_a_conference() {
         "unexpected description: {}",
         error.description
     );
-    assert!(mutations.switched_to_macro_call.lock().unwrap().is_empty());
+    assert!(mutations.switched_to_quewd_call.lock().unwrap().is_empty());
 }
 
 #[tokio::test]

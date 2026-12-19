@@ -12,8 +12,8 @@ use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 #[allow(deprecated)]
 use quewd_authorization::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, InternalAuthConfig, InternalOnly, MacroAuthJwtValidator,
-    MacroAuthorizationExtractor, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, InternalAuthConfig, InternalOnly, QuewdAuthJwtValidator,
+    QuewdAuthorizationExtractor, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -32,10 +32,10 @@ const UNAUTHORIZED_BODY: &str = r#"{"message":"unauthorized"}"#;
 
 #[derive(Clone)]
 struct TestState {
-    authorization_state: MacroAuthorizationState<AuthorizationService>,
+    authorization_state: QuewdAuthorizationState<AuthorizationService>,
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<AuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<AuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization_state.clone()
     }
@@ -60,14 +60,14 @@ impl FromRef<TestState> for Arc<Config> {
 }
 
 async fn internal_auth_probe(
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
 ) -> Json<Value> {
     Json(json!({ "authorized": true }))
 }
 
 fn test_state() -> TestState {
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(JwtValidationArgs::new_testing()),
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(JwtValidationArgs::new_testing()),
         InternalAuthConfig {
             api_key: TEST_INTERNAL_API_KEY.to_string(),
             default_user_id: None,
@@ -77,7 +77,7 @@ fn test_state() -> TestState {
     );
 
     TestState {
-        authorization_state: MacroAuthorizationState::new(Arc::new(authorization_service)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(authorization_service)),
     }
 }
 

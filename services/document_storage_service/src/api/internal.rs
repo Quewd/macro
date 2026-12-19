@@ -28,7 +28,7 @@ use axum::{
     Router,
     routing::{delete, get, post, put},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use quewd_middleware::cloud_storage::{
     document::ensure_document_exists, thread::ensure_thread_exists,
 };
@@ -228,7 +228,7 @@ pub fn router(state: ApiContext) -> Router<ApiContext> {
 }
 
 async fn health_handler(
-    _auth: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _auth: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
 ) -> &'static str {
     "healthy"
 }

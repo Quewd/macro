@@ -1,9 +1,9 @@
 import type { GetAttachmentResponses } from '../../../generated/email/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { type CallLimit, callLimit } from '../../utils/concurrency';
 import { Document } from '../documents/document';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 
 /** The API's representation of an email attachment (`Attachment`). */
 export type EmailAttachmentData = GetAttachmentResponses[200]['attachment'];
@@ -12,9 +12,9 @@ export type EmailAttachmentData = GetAttachmentResponses[200]['attachment'];
 const CONVERSIONS_AT_ONCE = 3;
 
 /** Each client's queue of conversions, so its calls wait their turn in call order. */
-const CONVERSION_LIMITS = new WeakMap<MacroClient, CallLimit>();
+const CONVERSION_LIMITS = new WeakMap<QuewdClient, CallLimit>();
 
-function conversionLimit(client: MacroClient): CallLimit {
+function conversionLimit(client: QuewdClient): CallLimit {
   const known = CONVERSION_LIMITS.get(client);
   if (known) return known;
   const limit = callLimit(CONVERSIONS_AT_ONCE);
@@ -26,7 +26,7 @@ function conversionLimit(client: MacroClient): CallLimit {
  * A file attached to an email message. A thin handle keyed by attachment id;
  * the record loads lazily on first field access.
  */
-export class EmailAttachment extends MacroEntity<EmailAttachmentData> {
+export class EmailAttachment extends QuewdEntity<EmailAttachmentData> {
   protected async fetch(): Promise<EmailAttachmentData> {
     const { attachment } = unwrap(
       await this.client.email.getAttachment({ path: { id: this.id } }),
@@ -35,12 +35,12 @@ export class EmailAttachment extends MacroEntity<EmailAttachmentData> {
   }
 
   /** A handle to an attachment by id. Fields load on first access. */
-  static byId(client: MacroClient, id: string): EmailAttachment {
+  static byId(client: QuewdClient, id: string): EmailAttachment {
     return new EmailAttachment(client, id);
   }
 
   /** Build an attachment from an already-fetched record (pre-seeded, no fetch). */
-  static from(client: MacroClient, data: EmailAttachmentData): EmailAttachment {
+  static from(client: QuewdClient, data: EmailAttachmentData): EmailAttachment {
     return new EmailAttachment(client, data.db_id, data);
   }
 
@@ -70,7 +70,7 @@ export class EmailAttachment extends MacroEntity<EmailAttachmentData> {
    * (deduplicated behind a server-side lock). `Promise.all` over many
    * attachments is safe: further calls wait their turn. A mailbox busy with
    * other work holds a conversion a few seconds for room; one still refused
-   * throws a `MacroApiError` with status 429 and did not run, so stop and
+   * throws a `QuewdApiError` with status 429 and did not run, so stop and
    * report it rather than retrying in a loop.
    *
    * @write

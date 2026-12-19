@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::{
     process::Command,
     sync::{Arc, Mutex},
@@ -354,7 +354,7 @@ impl crate::domain::ports::Availability for Available {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 #[ignore = "requires explicit disposable local OpenBao and bootstrap signing key"]
 #[expect(
     clippy::disallowed_methods,
@@ -367,7 +367,7 @@ async fn delayed_enrollment_cannot_replace_live_key_or_survive_retirement_cleanu
         domain::{ports::Repository, service::PasswordService},
         outbound::postgres::PgRepository,
     };
-    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
     let address =
         std::env::var("PASSWORDS_TEST_OPENBAO_ADDRESS").expect("explicit disposable address");
     let key_path =
@@ -399,7 +399,7 @@ async fn delayed_enrollment_cannot_replace_live_key_or_survive_retirement_cleanu
         .expect("provider"),
     );
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|enrollment@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|enrollment@example.test")
             .expect("identity")
             .into_owned(),
     };

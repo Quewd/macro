@@ -1,7 +1,7 @@
 use anyhow::Context;
 use aws_lambda_events::event::eventbridge::EventBridgeEvent;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use std::sync::Arc;
 use worker_trigger::{config::Config, service};
 
@@ -28,7 +28,7 @@ async fn handler(
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     tracing::info!("initiating lambda");
 
     let config = Config::from_env().context("all necessary env vars should be available")?;

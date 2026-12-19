@@ -4,9 +4,9 @@
  * Nothing is copied from an error, a page or a response, so a record (or a
  * request built from one) can't carry words a page put there.
  */
-import type { Executed } from '@macro-inc/muppet/core/code';
-import type { SpanRecord } from '@macro-inc/muppet/utilities/telemetry';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Executed } from '@quewd/muppet/core/code';
+import type { SpanRecord } from '@quewd/muppet/utilities/telemetry';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 import { wakeIdAttribute } from '../../agent/wake.ts';

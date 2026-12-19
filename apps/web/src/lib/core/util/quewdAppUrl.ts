@@ -52,7 +52,7 @@ export function isQuewdHost(hostname: string): boolean {
   );
 }
 
-export function isValidMacroAppHostname(hostname: string): boolean {
+export function isValidQuewdAppHostname(hostname: string): boolean {
   const current = cleanHostname(window.location.hostname);
   const target = cleanHostname(hostname);
   if (current === target) {
@@ -94,7 +94,7 @@ type InternalAppLink = {
  * Returns null for anything that is not a Quewd `/app` URL.
  *
  * The `/app` prefix is stripped because the Tauri router uses `/` as its
- * base (mirrors `MacroScheme::from_url` on the Rust side).
+ * base (mirrors `QuewdScheme::from_url` on the Rust side).
  */
 export function parseInternalAppLink(url: string): InternalAppLink | null {
   let parsed: URL;
@@ -107,7 +107,7 @@ export function parseInternalAppLink(url: string): InternalAppLink | null {
   if (pathname !== '/app' && !pathname.startsWith('/app/')) {
     return null;
   }
-  if (!isValidMacroAppHostname(parsed.hostname)) {
+  if (!isValidQuewdAppHostname(parsed.hostname)) {
     return null;
   }
   return {

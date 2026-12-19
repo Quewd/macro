@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import {
   emailClient,

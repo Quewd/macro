@@ -282,7 +282,7 @@ test('an unknown untyped rule kind is rejected before sending a sharing request'
       idempotencyKey,
     }),
   ).rejects.toMatchObject({
-    name: 'MacroError',
+    name: 'QuewdError',
     message: 'Unknown email inclusion rule kind.',
   });
   expect(calls).toBe(0);
@@ -298,7 +298,7 @@ test('an unknown server rule kind is rejected without fetching target content', 
     });
   });
   await expect(macro.crm.emailPrivacy.get()).rejects.toMatchObject({
-    name: 'MacroError',
+    name: 'QuewdError',
     message: 'Unknown email inclusion rule kind.',
   });
   expect(requests).toEqual(['GET /crm/email-privacy/policy']);
@@ -367,7 +367,7 @@ test('a superseded preview cannot read or cancel its replacement', async () => {
   const old = await macro.crm.emailPrivacy.preview();
   expect(old).toBeDefined();
   await expect(old?.get()).rejects.toMatchObject({
-    name: 'MacroNotFoundError',
+    name: 'QuewdNotFoundError',
   });
   await old?.cancel();
   expect(requests).toEqual([

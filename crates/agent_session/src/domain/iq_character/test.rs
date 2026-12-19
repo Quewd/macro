@@ -14,13 +14,13 @@ struct Repo {
 }
 
 impl IqCharacterRepo for Repo {
-    async fn user_iq_character(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Value>> {
+    async fn user_iq_character(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Value>> {
         Ok(self.characters.lock().unwrap().get(user.as_ref()).cloned())
     }
 
     async fn set_user_iq_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         character: &Value,
     ) -> Result<()> {
         self.characters
@@ -31,8 +31,8 @@ impl IqCharacterRepo for Repo {
     }
 }
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).unwrap()
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).unwrap()
 }
 
 fn robot() -> Value {

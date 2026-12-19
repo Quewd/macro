@@ -46,7 +46,7 @@ mod tests {
     #[test]
     fn test_is_valid_email() {
         let emails: Vec<(&str, bool)> = vec![
-            ("test@test.com", true),
+            ("test@test.example.com", true),
             ("test321+test@test.com", true),
             ("test321312.test@test.com", true),
             ("test@test.test", true),
@@ -69,7 +69,7 @@ mod tests {
     #[test]
     fn test_remove_email_alias() {
         let emails: Vec<(&str, &str)> = vec![
-            ("test@test.com", "test@test.com"),
+            ("test@test.example.com", "test@test.example.com"),
             ("test321+test@test.com", "test321@test.com"),
             ("test321312.test@test.com", "test321312.test@test.com"),
             ("test321312.test+abc@test.com", "test321312.test@test.com"),
@@ -91,7 +91,7 @@ mod tests {
     #[test]
     fn test_normalize_email() {
         let emails: Vec<(&str, &str)> = vec![
-            ("test@test.com", "test@test.com"),
+            ("test@test.example.com", "test@test.example.com"),
             ("test321+test@test.com", "test321@test.com"),
             ("TEST321+test@test.com", "test321@test.com"),
             ("TEST321+TEST@test.com", "test321@test.com"),

@@ -1,17 +1,17 @@
 import type { UserApiKeyInfo } from '../../../generated/storage/types.gen';
-import { MacroNotFoundError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import { QuewdNotFoundError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 
 /** A user API key's metadata. Secrets are returned only at creation. */
-export class UserApiKey extends MacroEntity<UserApiKeyInfo> {
+export class UserApiKey extends QuewdEntity<UserApiKeyInfo> {
   /** Construct a lazy key handle. */
-  static byId(client: MacroClient, id: string): UserApiKey {
+  static byId(client: QuewdClient, id: string): UserApiKey {
     return new UserApiKey(client, id);
   }
 
   /** Seed from metadata, deliberately excluding the secret. */
-  static from(client: MacroClient, record: UserApiKeyInfo): UserApiKey {
+  static from(client: QuewdClient, record: UserApiKeyInfo): UserApiKey {
     return new UserApiKey(client, record.id, {
       id: record.id,
       name: record.name,
@@ -24,7 +24,7 @@ export class UserApiKey extends MacroEntity<UserApiKeyInfo> {
       await this.client.storage.listUserApiKeys(),
     ).keys.find((k) => k.id === this.id);
     if (!record)
-      throw new MacroNotFoundError(`API key ${this.id} is unavailable`);
+      throw new QuewdNotFoundError(`API key ${this.id} is unavailable`);
     return record;
   }
 

@@ -1,7 +1,7 @@
 //! Which Chat sections hold a channel, for notification ingress.
 
 use cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use notification::domain::section_settings::{
     ChannelSection, ChannelSectionMembership, ChannelSectionMembershipReader,
 };
@@ -26,7 +26,7 @@ impl ChannelSectionMembershipReader for PgChannelSectionMembership {
     async fn memberships<'a>(
         &self,
         channel_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
+        user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<ChannelSectionMembership, Report> {
         let ids: Vec<String> = user_ids.iter().map(|id| id.to_string()).collect();
         let mut tx = self.0.begin().await?;
@@ -108,7 +108,7 @@ impl ChannelSectionMembershipReader for PgChannelSectionMembership {
         let mut labels = HashMap::new();
         let mut favorites = HashSet::new();
         for row in rows {
-            let Ok(user_id) = MacroUserIdStr::parse_from_str(&row.user_id) else {
+            let Ok(user_id) = QuewdUserIdStr::parse_from_str(&row.user_id) else {
                 continue;
             };
             let user_id = user_id.into_owned();

@@ -6,8 +6,8 @@
  * that asked for the wake reads its own wake's receipts back.
  */
 
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { type Disk, readJson, writeJson } from '../../context/disk.ts';
 

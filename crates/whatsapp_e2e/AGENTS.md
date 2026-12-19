@@ -13,7 +13,7 @@ Scenarios are in `src/test.rs` and `src/test/`. See
 ## Checks
 
 - `cargo test -p whatsapp_e2e` with `SQLX_OFFLINE` unset and `DATABASE_URL` at
-  a migrated MacroDB. If the shared `macrodb` is stale, create and migrate your
+  a migrated QuewdDB. If the shared `macrodb` is stale, create and migrate your
   own `macrodb_<name>` (`sqlx migrate run --source
   crates/quewd_db_client/migrations`).
 

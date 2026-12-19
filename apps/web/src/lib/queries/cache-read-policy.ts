@@ -1,5 +1,5 @@
 import { useFlow } from '@app/observability/flow';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

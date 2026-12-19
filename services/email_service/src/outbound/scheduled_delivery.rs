@@ -7,7 +7,7 @@ use crate::util::gmail::send::{
 use anyhow::Context;
 use chrono::Utc;
 use email::domain::events::{
-    EmailEventOrigin, EmailMacroEvent, MessageDeletedMetadata, MessageSentMetadata,
+    EmailEventOrigin, EmailQuewdEvent, MessageDeletedMetadata, MessageSentMetadata,
 };
 use email::domain::ports::EmailMessageEnqueuer as _;
 use email::domain::scheduled_delivery::parent::{
@@ -25,9 +25,9 @@ use email::domain::scheduled_delivery::{
 use email::domain::send_attempt::{PreparedSendContentUnavailable, SendSnapshot};
 use email_api_client::domain::models::{EmailApiError, PreparedSendMessage, SendRequest, SentIds};
 use models_email::service::{attachment::AttachmentDraft, link::Link, message::MessageToSend};
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBroker, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBroker, QuewdEventBrokerService};
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::time::Instant;
 use tokio_util::task::TaskTracker;
 use uuid::Uuid;
@@ -47,7 +47,7 @@ pub struct ScheduledDeliveryAdapter {
         std::sync::Arc<dyn email::domain::attachment_access::AuthorizedAttachmentBytes>,
     pub s3_client: s3_client::S3,
     pub attachment_bucket: String,
-    pub macro_event_broker: MacroEventBrokerService<KafkaEventPublisher, TaskTracker>,
+    pub macro_event_broker: QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>,
     pub read_receipts: email::domain::read_receipts::ReadReceiptService<
         email::outbound::read_receipts_pg::ReadReceiptPgRepository,
     >,
@@ -87,7 +87,7 @@ impl ScheduledDeliveryRepo for ScheduledDeliveryAdapter {
             )
             .await?
         {
-            let _ = self.macro_event_broker.send_event(&EmailMacroEvent::message_deleted(MessageDeletedMetadata {
+            let _ = self.macro_event_broker.send_event(&EmailQuewdEvent::message_deleted(MessageDeletedMetadata {
                 link_id,
                 owner: link.macro_id,
                 message_id,
@@ -242,7 +242,7 @@ impl ScheduledDeliveryRepo for ScheduledDeliveryAdapter {
                 let actor = scheduled_message
                     .actor_id
                     .as_deref()
-                    .and_then(|raw| MacroUserIdStr::parse_from_str(raw).ok())
+                    .and_then(|raw| QuewdUserIdStr::parse_from_str(raw).ok())
                     .map(|actor| actor.into_owned());
                 if let (Some(message_db_id), Some(thread_db_id)) =
                     (message_to_send.db_id, message_to_send.thread_db_id)
@@ -252,7 +252,7 @@ impl ScheduledDeliveryRepo for ScheduledDeliveryAdapter {
                         async {
                             let _ = ctx
                         .macro_event_broker
-                        .send_event(&EmailMacroEvent::message_sent(MessageSentMetadata {
+                        .send_event(&EmailQuewdEvent::message_sent(MessageSentMetadata {
                             link_id: link.id,
                             owner: link.macro_id.clone(),
                             actor,
@@ -470,7 +470,7 @@ impl ScheduledDeliveryAdapter {
         let actor = data
             .actor_id
             .as_deref()
-            .and_then(|actor| MacroUserIdStr::parse_from_str(actor).ok());
+            .and_then(|actor| QuewdUserIdStr::parse_from_str(actor).ok());
         self.forwarded_attachments
             .for_delivery(actor.as_ref(), claim.link.id, data.message_id)
             .await?;

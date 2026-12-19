@@ -195,7 +195,7 @@ function addressable(declaration: ts.ClassDeclaration): boolean {
   for (const parameter of byId.parameters) {
     const parameterName = parameter.name.getText();
     const type = checker.getTypeAtLocation(parameter);
-    if (type.getSymbol()?.name === 'MacroClient') {
+    if (type.getSymbol()?.name === 'QuewdClient') {
       parameters.push({ name: parameterName, client: true });
       continue;
     }
@@ -778,16 +778,16 @@ function addOperations(
   }
 }
 
-const macroFile = program.getSourceFile(`${sdkRoot}src/macro.ts`);
-const macroClass = macroFile?.statements.find(
+const quewdFile = program.getSourceFile(`${sdkRoot}src/macro.ts`);
+const quewdClass = quewdFile?.statements.find(
   (statement): statement is ts.ClassDeclaration =>
     ts.isClassDeclaration(statement) && statement.name?.text === 'Quewd'
 );
-if (!macroClass) throw new Error('Quewd class not found');
+if (!quewdClass) throw new Error('Quewd class not found');
 
 // Namespaces are `Quewd`'s readonly properties, recursively.
 // The client's own methods (`myPrincipalId`) are about who the caller is.
-addOperations(macroClass, { kind: 'namespace', path: [] }, 'macro', 'me');
+addOperations(quewdClass, { kind: 'namespace', path: [] }, 'macro', 'me');
 
 // Handle classes: every SDK class with a `static byId` and tagged methods.
 for (const declaration of sdkClasses) {

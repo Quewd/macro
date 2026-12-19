@@ -470,7 +470,7 @@ fn library_variables_bind_and_update() {
 }
 
 #[test]
-fn library_variables_reach_designs_made_in_macro() {
+fn library_variables_reach_designs_made_in_quewd() {
     let mut l = File::open(variables_file());
     l.op(r#"[{"op":"publishLibrary","seed":"vars"}]"#);
     let brand = l.key_of("Brand");

@@ -18,7 +18,7 @@ impl AgentKeys for Key {
     async fn usable_provider(
         &self,
         _bot_id: Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> crate::domain::Result<Option<ModelProvider>> {
         match self {
             Key::Anthropic => Ok(Some(ModelProvider::Anthropic)),
@@ -30,7 +30,7 @@ impl AgentKeys for Key {
     async fn usable_key(
         &self,
         bot_id: Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> crate::domain::Result<Option<UsableAgentKey>> {
         match self {
             Key::Anthropic => Ok(Some(UsableAgentKey {
@@ -53,7 +53,7 @@ struct Billing {
 impl AiAdmissionService for Billing {
     fn admit<'a>(
         &'a self,
-        _user: &'a MacroUserIdStr<'_>,
+        _user: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         self.calls.lock().unwrap().push(feature);
@@ -70,8 +70,8 @@ fn funding(key: Key, verdict: Option<AiAdmissionError>) -> (SessionFunding, Arc<
     (SessionFunding::new(Arc::new(key), billing.clone()), billing)
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
 }
 
 fn denied() -> AiAdmissionError {

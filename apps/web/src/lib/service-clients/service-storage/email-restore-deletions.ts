@@ -4,7 +4,7 @@ import { normalizedCacheResultMetadata } from '@graphql-cache/exchange/cache-res
 import { queueAttemptOf } from '@graphql-cache/exchange/mutation-queue-runner';
 import { optimisticContextOf } from '@graphql-cache/exchange/optimistic';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Exchange,
   makeResult,

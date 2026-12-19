@@ -18,7 +18,7 @@ use entity_access::{
         models::{AdminTeamRole, MemberTeamRole},
         ports::EntityAccessService,
     },
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
 use hosted_runtimes::domain::models::PurchaseRefusalCode;
 use hosted_runtimes::domain::{
@@ -26,11 +26,11 @@ use hosted_runtimes::domain::{
     enrollment::EnrollmentGeneration,
 };
 use quewd_authorization::{
-    AccountHolderOrInternal, InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState, USER_API_KEY_HEADER,
+    AccountHolderOrInternal, InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, USER_API_KEY_HEADER,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 use uuid::Uuid;
@@ -50,7 +50,7 @@ pub struct TeamAgentsRouterState<S, Eas, Auth> {
     /// The entity access service, for team role checks.
     pub entity_access_service: Arc<Eas>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Eas, Auth> Clone for TeamAgentsRouterState<S, Eas, Auth> {
@@ -69,7 +69,7 @@ impl<S, Eas, Auth> FromRef<TeamAgentsRouterState<S, Eas, Auth>> for Arc<Eas> {
     }
 }
 
-impl<S, Eas, Auth> FromRef<TeamAgentsRouterState<S, Eas, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Eas, Auth> FromRef<TeamAgentsRouterState<S, Eas, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &TeamAgentsRouterState<S, Eas, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -157,7 +157,7 @@ pub fn team_agents_router<S, Eas, Auth, T>(state: TeamAgentsRouterState<S, Eas, 
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -206,16 +206,16 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn create_team_agent_handler<S, Eas, Auth>(
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: axum::http::HeaderMap,
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Json(body): Json<CreateTeamAgent>,
 ) -> Result<(StatusCode, Json<TeamAgent>), TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     // Creating one adds a member to the team, mints its key and buys a
     // computer: a person does that, never an agent's program (a credential
@@ -249,13 +249,13 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn list_team_agents_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
 ) -> Result<Json<TeamAgents>, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state.service.list(access.entity_access_receipt).await?,
@@ -281,14 +281,14 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn agent_online_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     headers: HeaderMap,
 ) -> Result<StatusCode, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     // The API key the report authenticated with, which the extractor has
     // already verified is this agent's; another credential carries none.
@@ -327,14 +327,14 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn update_own_team_agent_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Json(body): Json<UpdateTeamAgent>,
 ) -> Result<Json<TeamAgent>, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -376,7 +376,7 @@ pub struct AgentPath {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn update_team_agent_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Json(body): Json<UpdateTeamAgent>,
@@ -384,10 +384,10 @@ pub async fn update_team_agent_handler<S, Eas, Auth>(
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     Ok(Json(
         state
@@ -418,17 +418,17 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn delete_team_agent_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
 ) -> Result<StatusCode, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     state
         .service
@@ -457,17 +457,17 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_team_agent_voice_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
 ) -> Result<Json<AgentVoice>, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     Ok(Json(
         state
@@ -498,7 +498,7 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn set_team_agent_voice_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Json(voice): Json<AgentVoice>,
@@ -506,10 +506,10 @@ pub async fn set_team_agent_voice_handler<S, Eas, Auth>(
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     Ok(Json(
         state
@@ -538,17 +538,17 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_team_agent_browser_country_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
 ) -> Result<Json<BrowserCountry>, TeamAgentError>
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     Ok(Json(
         state
@@ -579,7 +579,7 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn set_team_agent_browser_country_handler<S, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentsRouterState<S, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Json(country): Json<BrowserCountry>,
@@ -587,10 +587,10 @@ pub async fn set_team_agent_browser_country_handler<S, Eas, Auth>(
 where
     S: TeamAgentService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&path.agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&path.agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     Ok(Json(
         state
@@ -605,7 +605,7 @@ pub struct AgentEnrollmentRouterState<S, Auth> {
     /// The team agent service.
     pub service: Arc<S>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Auth> Clone for AgentEnrollmentRouterState<S, Auth> {
@@ -617,7 +617,7 @@ impl<S, Auth> Clone for AgentEnrollmentRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<AgentEnrollmentRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<AgentEnrollmentRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AgentEnrollmentRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -633,7 +633,7 @@ impl<S, Auth> FromRef<AgentEnrollmentRouterState<S, Auth>> for MacroAuthorizatio
 pub fn agent_enrollment_router<S, Auth, T>(state: AgentEnrollmentRouterState<S, Auth>) -> Router<T>
 where
     S: TeamAgentService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -658,16 +658,16 @@ where
 /// agent's or is seated on another team. Safe to repeat.
 #[tracing::instrument(skip_all, fields(%team_id), err)]
 pub async fn finish_team_agent_removal_handler<S, Auth>(
-    _authorization: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentEnrollmentRouterState<S, Auth>>,
     Path((team_id, agent_user_id)): Path<(Uuid, String)>,
 ) -> Result<StatusCode, TeamAgentError>
 where
     S: TeamAgentService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let agent = MacroUserIdStr::parse_from_str(&agent_user_id)
-        .map(MacroUserIdStr::into_owned)
+    let agent = QuewdUserIdStr::parse_from_str(&agent_user_id)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)?;
     state.service.finish_removal(team_id, &agent).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -677,13 +677,13 @@ where
 /// the enrollment, 204 when the computer runs no agent. Never cached.
 #[tracing::instrument(skip_all, fields(%computer_id, generation), err)]
 pub async fn issue_agent_enrollment_handler<S, Auth>(
-    _authorization: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentEnrollmentRouterState<S, Auth>>,
     Path((computer_id, generation)): Path<(Uuid, u32)>,
 ) -> Result<Response, StatusCode>
 where
     S: TeamAgentService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let issued = state
         .service
@@ -700,13 +700,13 @@ where
 /// one issued here.
 #[tracing::instrument(skip_all, fields(%computer_id, generation), err)]
 pub async fn redeliver_agent_enrollment_handler<S, Auth>(
-    _authorization: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentEnrollmentRouterState<S, Auth>>,
     Path((computer_id, generation)): Path<(Uuid, u32)>,
 ) -> Result<Response, StatusCode>
 where
     S: TeamAgentService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let issued = state
         .service

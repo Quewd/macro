@@ -1,5 +1,5 @@
 import { isDesktopPlatform, isTauri } from '@core/util/platform';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { invoke } from '@tauri-apps/api/core';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
 import type { DictationController } from './core/types';

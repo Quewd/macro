@@ -69,7 +69,7 @@ fn plan_nodes(plan: &Value, nodes: &mut Vec<Value>) {
 /// test harness at hosted data.
 #[sqlx::test(
     fixtures(path = "../../../../../fixtures", scripts("notified_at")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 #[ignore = "local EXPLAIN diagnostic; run explicitly with --ignored --nocapture"]
 async fn notified_query_explain_local(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -128,7 +128,7 @@ async fn notified_query_explain_local(pool: Pool<Postgres>) -> anyhow::Result<()
     .execute(&pool)
     .await?;
     sqlx::query!(
-        "INSERT INTO user_notification (user_id, notification_id, created_at, sent, state) SELECT 'macro|user-2@test.com', id, created_at, TRUE, 'unseen' FROM notification WHERE id = ANY($1::uuid[])",
+        "INSERT INTO user_notification (user_id, notification_id, created_at, sent, state) SELECT 'macro|user-2@test.example.com', id, created_at, TRUE, 'unseen' FROM notification WHERE id = ANY($1::uuid[])",
         &unrelated_notification_ids,
     )
     .execute(&pool)

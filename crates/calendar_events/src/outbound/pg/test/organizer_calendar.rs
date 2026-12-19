@@ -45,7 +45,7 @@ fn copy_of(
     copy
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owned_inboxes_carry_the_calendars_each_can_write(pool: PgPool) {
     let owner_id = "macro|organizer-calendar-owned@example.com";
     let link_id = insert_link(&pool, owner_id).await;
@@ -83,7 +83,7 @@ async fn owned_inboxes_carry_the_calendars_each_can_write(pool: PgPool) {
     assert_eq!(writable, [SECONDARY, "primary"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_invitation_from_a_secondary_calendar_names_the_organizers_copy(pool: PgPool) {
     let owner_id = "macro|organizer-calendar-target@example.com";
     let link_id = insert_link(&pool, owner_id).await;
@@ -161,7 +161,7 @@ async fn an_invitation_from_a_secondary_calendar_names_the_organizers_copy(pool:
     assert_eq!(preview.viewer_calendar_ids, [primary_id, secondary_id]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_the_inbox_only_reads_lends_its_copy_nothing(pool: PgPool) {
     let owner_id = "macro|organizer-calendar-reader@example.com";
     let link_id = insert_link(&pool, owner_id).await;
@@ -336,7 +336,7 @@ async fn copy_titles(repo: &PgCalendarRepository, meeting: &SecondaryMeeting) ->
     event.sources.into_iter().map(|copy| copy.title).collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edit_through_the_organizers_copy_shows_until_the_invitation_catches_up(pool: PgPool) {
     let repo = PgCalendarRepository::new(pool.clone());
     let meeting =
@@ -406,7 +406,7 @@ async fn an_edit_through_the_organizers_copy_shows_until_the_invitation_catches_
     assert_eq!(copy_titles(&repo, &meeting).await, ["Renamed", "Renamed"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_invitation_retakes_content_a_later_change_reached_first(pool: PgPool) {
     let repo = PgCalendarRepository::new(pool.clone());
     let meeting =
@@ -427,7 +427,7 @@ async fn the_invitation_retakes_content_a_later_change_reached_first(pool: PgPoo
     assert_eq!(content.content_updated_at, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_sync_of_the_organizers_copy_leaves_content_to_the_invitation(pool: PgPool) {
     let repo = PgCalendarRepository::new(pool.clone());
     let meeting =
@@ -468,7 +468,7 @@ fn other_meeting(
     copy
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_capability_backfill_logs_only_events_a_writable_calendar_organizes(pool: PgPool) {
     let owner_id = "macro|organizer-calendar-backfill@example.com";
     let link_id = insert_link(&pool, owner_id).await;
@@ -563,7 +563,7 @@ async fn the_capability_backfill_logs_only_events_a_writable_calendar_organizes(
     assert_eq!(after, before + 1, "the counter covers the logged row");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owners_organizers_are_their_address_and_their_group_calendars_not_a_colleagues_primary(
     pool: PgPool,
 ) {

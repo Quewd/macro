@@ -9,7 +9,7 @@ pub mod trigger_detector;
 pub(crate) fn sender_label(sender_id: &str) -> String {
     if let Ok(bot) = bot_id::BotIdStr::parse_from_str(sender_id) {
         return if bot.bot_id() == bot_id::MACRO_AI_BOT_ID {
-            bot_id::MACRO_AI_NAME.to_string()
+            bot_id::QUEWD_AI_NAME.to_string()
         } else {
             "Bot".to_string()
         };

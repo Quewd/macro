@@ -1,5 +1,5 @@
-import { Telemetry } from '@macro-inc/observability';
-import { StackContextManager } from '@macro-inc/observability/web';
+import { Telemetry } from '@quewd/observability';
+import { StackContextManager } from '@quewd/observability/web';
 import { context, trace } from '@opentelemetry/api';
 import { hrTimeToMilliseconds } from '@opentelemetry/core';
 import {

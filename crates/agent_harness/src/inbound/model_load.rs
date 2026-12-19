@@ -9,7 +9,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use harness_id::HarnessId;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
@@ -159,12 +159,12 @@ impl CredentialRejectedResponse {
 /// Router state for model discovery.
 pub struct AgentModelsRouterState<Service, Auth> {
     service: Arc<Service>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Service, Auth> AgentModelsRouterState<Service, Auth> {
     /// Build model-discovery route state.
-    pub fn new(service: Arc<Service>, authorization: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<Service>, authorization: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization,
@@ -182,7 +182,7 @@ impl<Service, Auth> Clone for AgentModelsRouterState<Service, Auth> {
 }
 
 impl<Service, Auth> FromRef<AgentModelsRouterState<Service, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &AgentModelsRouterState<Service, Auth>) -> Self {
         state.authorization.clone()
@@ -195,7 +195,7 @@ pub fn agent_models_router<Service, Auth, S>(
 ) -> Router<S>
 where
     Service: AgentModelsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -225,12 +225,12 @@ where
 )]
 pub async fn load_agent_models_handler<Service, Auth>(
     State(state): State<AgentModelsRouterState<Service, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOnly>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<LoadAgentModelsRequest>,
 ) -> Response
 where
     Service: AgentModelsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let request = match request.try_into() {
         Ok(request) => request,

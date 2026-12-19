@@ -5,7 +5,7 @@ use crate::{
 };
 use serde_json::json;
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn review_revision_claim_is_atomic_and_session_deletion_removes_reviews(pool: PgPool) {
     sqlx::raw_sql(include_str!("../postgres/test/sessions.sql"))
         .execute(&pool)

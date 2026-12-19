@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mention_utils::serialize::ExternalLink;
 
 use crate::domain::models::{ConversationId, SlackUserId};
@@ -161,7 +161,7 @@ impl MrkdwnConverter<'_> {
                 continue;
             }
             if ch == '<' {
-                if let Some(length) = source_macro_tag_span(rest) {
+                if let Some(length) = source_quewd_tag_span(rest) {
                     push_text(&mut tokens, &escape_text(&unescape(&rest[..length])));
                     offset += length;
                     continue;
@@ -241,7 +241,7 @@ impl MrkdwnConverter<'_> {
         })
     }
 
-    fn angle(&self, token: &str, user_mentions: &mut Vec<MacroUserIdStr<'static>>) -> Token {
+    fn angle(&self, token: &str, user_mentions: &mut Vec<QuewdUserIdStr<'static>>) -> Token {
         let (target, label) = token
             .split_once('|')
             .map_or((token, None), |(a, b)| (a, Some(b)));
@@ -327,8 +327,8 @@ impl MrkdwnConverter<'_> {
 /// tokens inside it. This only identifies literal tag boundaries, never decodes
 /// their payload. Unclosed regions remain inert through EOF. Nested tags are
 /// counted in one pass so hostile input cannot cause repeated suffix scans.
-fn source_macro_tag_span(rest: &str) -> Option<usize> {
-    let (first_end, closing, self_closing) = source_macro_tag(rest)?;
+fn source_quewd_tag_span(rest: &str) -> Option<usize> {
+    let (first_end, closing, self_closing) = source_quewd_tag(rest)?;
     if closing || self_closing {
         return Some(first_end);
     }
@@ -336,7 +336,7 @@ fn source_macro_tag_span(rest: &str) -> Option<usize> {
     let mut offset = first_end;
     while let Some(next) = rest[offset..].find('<') {
         offset += next;
-        if let Some((length, closing, self_closing)) = source_macro_tag(&rest[offset..]) {
+        if let Some((length, closing, self_closing)) = source_quewd_tag(&rest[offset..]) {
             if closing {
                 depth -= 1;
             } else if !self_closing {
@@ -353,7 +353,7 @@ fn source_macro_tag_span(rest: &str) -> Option<usize> {
     Some(rest.len())
 }
 
-fn source_macro_tag(rest: &str) -> Option<(usize, bool, bool)> {
+fn source_quewd_tag(rest: &str) -> Option<(usize, bool, bool)> {
     let tag = rest.strip_prefix('<')?;
     let closing = tag.starts_with('/');
     let name = tag.strip_prefix('/').unwrap_or(tag);

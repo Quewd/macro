@@ -13,7 +13,7 @@ vi.mock('./graphql-soup', () => ({
   getGraphqlSoupClient: () => mocks.client,
   getGraphqlSoupCacheHost: () => mocks.host,
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: mocks.error },
 }));
 beforeEach(() => {

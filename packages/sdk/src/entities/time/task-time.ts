@@ -1,6 +1,6 @@
 import type { TimeEntryCursor } from '../../../generated/storage/types.gen';
-import { iterate, MacroError, paginate } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { iterate, QuewdError, paginate } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
 import type { Task } from '../tasks/task';
 import { unwrapTime } from './errors';
@@ -62,12 +62,12 @@ function today(): string {
 
 /** @internal `task.logTime`. */
 export async function logTime(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
   opts: LogTimeOptions,
 ): Promise<TimeEntry> {
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(
+    throw new QuewdError(
       'task.logTime takes an options object, { minutes, date, note }.',
     );
   rejectUnknownOptions('task.logTime', opts, {
@@ -99,7 +99,7 @@ export async function logTime(
 
 /** @internal `task.timeEntries`. */
 export function timeEntries(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
   opts?: TimeEntriesOptions,
 ): AsyncGenerator<TimeEntry> {
@@ -125,7 +125,7 @@ export function timeEntries(
 
 /** @internal `task.timeLogged`. */
 export async function timeLogged(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
 ): Promise<number> {
   const { totalMinutes } = unwrapTime(
@@ -142,7 +142,7 @@ export async function timeLogged(
  * session's id.
  */
 export async function startTimer(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
   opts: StartTimerOptions = {},
   plannedSessionId?: string,
@@ -151,7 +151,7 @@ export async function startTimer(
     ? 'plannedSession.startTimer'
     : 'task.startTimer';
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(`${method} takes an options object, { timeZone }.`);
+    throw new QuewdError(`${method} takes an options object, { timeZone }.`);
   rejectUnknownOptions(method, opts, {
     timeZone: true,
     idempotencyKey: true,

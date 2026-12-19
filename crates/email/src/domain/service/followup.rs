@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::{
@@ -8,7 +8,7 @@ use crate::domain::{
     ports::{EmailMessageEnqueuer, EmailRepo},
 };
 use frecency::domain::ports::FrecencyQueryService;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 
 use super::EmailServiceImpl;
 
@@ -19,12 +19,12 @@ where
     E: EmailMessageEnqueuer,
     CS: crm::domain::service::CrmService,
     Eam: Send + Sync + 'static,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<T::Err> + From<E::Err>,
 {
     async fn reminder_threads(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         receipts: Vec<
             entity_access::domain::models::EntityAccessReceipt<
                 entity_access::domain::models::ViewAccessLevel,
@@ -48,7 +48,7 @@ where
         }
         let links = self
             .email_repo
-            .inboxes_for_macro_id(user.clone())
+            .inboxes_for_quewd_id(user.clone())
             .await
             .map_err(|e| EmailErr::RepoErr(anyhow::Error::from(e)))?;
         let mut expression = thread_ids
@@ -132,7 +132,7 @@ where
 
     async fn followup_thread(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<Option<FollowupThread>, EmailErr> {
         let Some(link) = self
@@ -203,7 +203,7 @@ where
 
     async fn set_followup_inbox(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         thread_id: Uuid,
         link_id: Uuid,
         visible: bool,

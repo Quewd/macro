@@ -26,8 +26,8 @@ use hosted_runtimes::domain::{
     agent::{AgentEnrollment, AgentEnrollmentError},
     enrollment::EnrollmentGeneration,
 };
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -66,28 +66,28 @@ impl TeamAgentService for Reached {
     async fn delete(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.reached()
     }
     async fn finish_removal(
         &self,
         _: uuid::Uuid,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.reached()
     }
     async fn voice(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<AgentVoice, TeamAgentError> {
         self.reached()
     }
     async fn set_voice(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: AgentVoice,
     ) -> Result<AgentVoice, TeamAgentError> {
         self.reached()
@@ -95,7 +95,7 @@ impl TeamAgentService for Reached {
     async fn update(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: UpdateTeamAgent,
     ) -> Result<TeamAgent, TeamAgentError> {
         self.reached()
@@ -118,14 +118,14 @@ impl TeamAgentService for Reached {
     async fn browser_country(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<BrowserCountry, TeamAgentError> {
         self.reached()
     }
     async fn set_browser_country(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: BrowserCountry,
     ) -> Result<BrowserCountry, TeamAgentError> {
         self.reached()
@@ -152,8 +152,8 @@ impl TeamAgentService for Reached {
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if matches!(jwt, "valid" | "agent" | "routine") {
             return Ok(UserContext {
                 user_id: USER_ID.to_owned(),
@@ -162,22 +162,22 @@ impl MacroAuthorizationService for FakeAuthorization {
                 permissions: None,
             });
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let context = self.authorize(jwt).await?;
         let mut credential = quewd_authorization::ValidatedCredential::session(context);
         match jwt {
             "agent" => {
-                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                 credential.identity.agent_id = Some(bot_id::MACRO_AI_BOT_ID);
             }
             "routine" => {
-                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                 credential.identity.routine_id = Some(uuid::Uuid::nil());
             }
             _ => {}
@@ -189,11 +189,11 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -213,7 +213,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -233,7 +233,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -242,7 +242,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -261,7 +261,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -271,7 +271,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, uuid::Uuid, TeamRole), AccessError> {
@@ -282,7 +282,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -302,7 +302,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         let Some((member_id, role)) = &self.membership else {
             return Ok(None);
@@ -325,7 +325,7 @@ fn router_as(service: Arc<Reached>, role: TeamRole) -> axum::Router {
     team_agents_router(TeamAgentsRouterState {
         service,
         entity_access_service: Arc::new(FakeEntityAccessService::with_membership(USER_ID, role)),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     })
 }
 
@@ -462,14 +462,14 @@ impl TeamAgentOversight for OversightReached {
     async fn mailbox(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentMailbox, TeamAgentError> {
         self.reached()
     }
     async fn mail(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: MailPageRequest,
     ) -> Result<TeamAgentMailPage, TeamAgentError> {
         self.reached()
@@ -477,7 +477,7 @@ impl TeamAgentOversight for OversightReached {
     async fn mail_message(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: &str,
     ) -> Result<TeamAgentMail, TeamAgentError> {
         self.reached()
@@ -485,7 +485,7 @@ impl TeamAgentOversight for OversightReached {
     async fn mail_index(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<TeamAgentMailCursor>,
     ) -> Result<TeamAgentMailIndexPage, TeamAgentError> {
         self.reached()
@@ -493,7 +493,7 @@ impl TeamAgentOversight for OversightReached {
     async fn mail_entry(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: &str,
     ) -> Result<TeamAgentMailEntry, TeamAgentError> {
         self.reached()
@@ -501,7 +501,7 @@ impl TeamAgentOversight for OversightReached {
     async fn costs(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<CostMonth>,
     ) -> Result<TeamAgentCosts, TeamAgentError> {
         self.reached()
@@ -512,7 +512,7 @@ fn oversight_router(service: Arc<OversightReached>, role: TeamRole) -> axum::Rou
     team_agent_oversight_router(TeamAgentOversightRouterState {
         service,
         entity_access_service: Arc::new(FakeEntityAccessService::with_membership(USER_ID, role)),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     })
 }
 
@@ -590,7 +590,7 @@ async fn only_an_internal_caller_finishes_a_removal() {
     let service = Arc::new(Reached::default());
     let internal = agent_enrollment_router(AgentEnrollmentRouterState {
         service: service.clone(),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
     let path = format!(
         "/team_agent_removal/{TEAM_ID}/{}",
@@ -633,7 +633,7 @@ async fn only_an_internal_caller_redelivers_an_agents_enrollment() {
     let service = Arc::new(Reached::default());
     let internal = agent_enrollment_router(AgentEnrollmentRouterState {
         service: service.clone(),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
     let path = format!("/team_agent_enrollment/{TEAM_ID}/3/redeliver");
 
@@ -813,7 +813,7 @@ async fn an_own_edit_needs_a_team_and_refuses_unknown_fields() {
     let no_team = team_agents_router(TeamAgentsRouterState {
         service: service.clone(),
         entity_access_service: Arc::new(FakeEntityAccessService::default()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
 
     let without_team = no_team
@@ -864,12 +864,12 @@ fn own_costs_router(
     team_agent_own_costs_router(TeamAgentOwnCostsRouterState {
         service: own,
         entity_access_service: entity_access_service.clone(),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     })
     .merge(team_agent_oversight_router(TeamAgentOversightRouterState {
         service: oversight,
         entity_access_service,
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     }))
 }
 

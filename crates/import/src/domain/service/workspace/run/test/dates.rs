@@ -1,6 +1,6 @@
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn written_pages_keep_their_notion_dates(pool: PgPool) {
     let owner = user("dates");
     let mut spec = page('f', "Spec");

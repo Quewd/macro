@@ -16,8 +16,8 @@ use uuid::{Uuid, uuid};
 mod connection;
 mod paging;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 // Attio's documented answers, one per fixture file.

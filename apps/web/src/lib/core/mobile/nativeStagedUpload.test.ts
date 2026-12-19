@@ -28,7 +28,7 @@ vi.mock('@core/util/platform', () => ({
 }));
 vi.mock('@core/util/hashFile', () => ({ hashFile: vi.fn() }));
 vi.mock('@core/util/hash', () => ({ contentHash: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     warn: vi.fn(),
     error: vi.fn(),

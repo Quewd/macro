@@ -13,7 +13,7 @@ import {
   optimisticMutationDispositionOf,
 } from '@graphql-cache/index';
 import { isAdmittedEnqueueUncertainError } from '@graphql-cache/protocol';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   getGraphqlSoupCacheHost,
   graphqlDraftQueueBlocked,

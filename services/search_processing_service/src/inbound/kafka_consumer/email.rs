@@ -2,8 +2,8 @@
 
 use std::borrow::Cow;
 
-use ::email::domain::events::{EmailEventOrigin, EmailMacroEvent, EmailTopicEvent};
-use quewd_event_broker::MacroEvent as _;
+use ::email::domain::events::{EmailEventOrigin, EmailQuewdEvent, EmailTopicEvent};
+use quewd_event_broker::QuewdEvent as _;
 use rootcause::Report;
 use uuid::Uuid;
 
@@ -90,7 +90,7 @@ impl EmailEventDescription {
 /// against a buffered thread event (e.g. a link removal racing a message
 /// upsert) is not guaranteed — an accepted risk of the same order as this
 /// consumer's existing commit-at-handoff drop window.
-pub(super) fn email_ordering_key(event: &EmailMacroEvent) -> Cow<'_, str> {
+pub(super) fn email_ordering_key(event: &EmailQuewdEvent) -> Cow<'_, str> {
     let thread_id = match &event.event().event {
         EmailTopicEvent::LinkConnected(_)
         | EmailTopicEvent::LinkDisconnected(_)
@@ -119,7 +119,7 @@ pub(super) fn email_ordering_key(event: &EmailMacroEvent) -> Cow<'_, str> {
 
 /// Key of a reindex request for one thread, which only rereads that thread,
 /// so a reread of it already queued covers the request.
-pub(super) fn reread_key(event: &EmailMacroEvent) -> Option<String> {
+pub(super) fn reread_key(event: &EmailQuewdEvent) -> Option<String> {
     match &event.event().event {
         EmailTopicEvent::ThreadsReindexRequested(metadata) => {
             match metadata.thread_ids.as_slice() {
@@ -384,7 +384,7 @@ async fn process_email_index_action(
 pub(super) async fn process_email_event(
     email_indexer: &EmailIndexer,
     mailbox_deletes: &MailboxDeletes,
-    event: &EmailMacroEvent,
+    event: &EmailQuewdEvent,
     partition: i32,
     offset: i64,
     attempts: &Attempts,

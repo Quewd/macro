@@ -13,7 +13,7 @@ export function QuewdMarkIcon(props: {
 }
 
 /** The Quewd badge: the white swirl on the blue glass tile, heading sign-in and invite cards. */
-export function MacroMarkTile() {
+export function QuewdMarkTile() {
   return (
     <div
       aria-hidden="true"

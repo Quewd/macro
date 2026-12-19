@@ -2,7 +2,7 @@
 
 use std::{collections::HashSet, future::Future, pin::Pin};
 
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_owner::Owner;
 use uuid::Uuid;
 
@@ -90,7 +90,7 @@ pub async fn filter_property_records<V: ActivityPropertyVisibility + ?Sized>(
 /// Recheck one queued row immediately before emitting it to a signed-in user.
 pub async fn property_visible_to_user<V: ActivityPropertyVisibility + ?Sized>(
     visibility: &V,
-    viewer: &MacroUserIdStr<'_>,
+    viewer: &QuewdUserIdStr<'_>,
     record: &ActivityRecord,
 ) -> Result<bool, PropertyVisibilityError> {
     let ids = property_ids(std::iter::once(record));

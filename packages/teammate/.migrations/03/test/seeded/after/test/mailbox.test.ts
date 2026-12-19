@@ -10,12 +10,12 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { inSubprocess } from '@macro-inc/muppet/core/code';
-import { childEnvironment } from '@macro-inc/teammate/behavior/context/children.ts';
+import { inSubprocess } from '@quewd/muppet/core/code';
+import { childEnvironment } from '@quewd/teammate/behavior/context/children.ts';
 import {
   type Relay,
   startRelay,
-} from '@macro-inc/teammate/behavior/context/relay.ts';
+} from '@quewd/teammate/behavior/context/relay.ts';
 
 const realKey = 'mak_real_key_never_in_a_script';
 const packageRoot = join(import.meta.dir, '..');
@@ -101,7 +101,7 @@ beforeAll(async () => {
   for (const name of linked)
     await symlink(join(packageRoot, name), join(workspace, name));
   if (installed === undefined)
-    throw new Error('no @macro-inc/teammate installed');
+    throw new Error('no @quewd/teammate installed');
   await symlink(installed, join(workspace, 'node_modules'));
   await Bun.write(
     join(workspace, settingsFile),
@@ -110,7 +110,7 @@ beforeAll(async () => {
   credentials = join(workspace, 'agent.env');
   await Bun.write(
     credentials,
-    'MACRO_API_KEY="mak_fake"\nMACRO_GATEWAY="https://gateway.example.com"\n'
+    'MACRO_API_KEY="mak_fake"\nQUEWD_GATEWAY="https://gateway.example.com"\n'
   );
 });
 
@@ -203,12 +203,12 @@ test(
       },
     });
     const capability = Bun.resolveSync(
-      '@macro-inc/teammate/behavior/capabilities/mailbox/index.ts',
+      '@quewd/teammate/behavior/capabilities/mailbox/index.ts',
       workspace
     );
     const executed = await run(
       [
-        `import type { Script } from ${JSON.stringify(Bun.resolveSync('@macro-inc/teammate/behavior/index.ts', workspace))};`,
+        `import type { Script } from ${JSON.stringify(Bun.resolveSync('@quewd/teammate/behavior/index.ts', workspace))};`,
         `import { listMyEmail, myEmailAddress, sendMyEmail } from ${JSON.stringify(capability)};`,
         '',
         'export async function main({ context }: Script) {',

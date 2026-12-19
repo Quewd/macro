@@ -8,7 +8,7 @@ use crate::domain::model::{
 };
 use crate::domain::ports::FoldMachine;
 use crate::domain::test::util::Frame;
-use crate::testing::fixtures::MACRO_MCP;
+use crate::testing::fixtures::QUEWD_MCP;
 use crate::testing::parse_log;
 use agent_client_protocol::schema::v1::ToolKind;
 use serde_json::{Value, json};
@@ -61,8 +61,8 @@ fn code_activity_survives_native_and_mcp_json_output() {
 }
 
 #[test]
-fn macro_mcp_calls_fold_to_macro_and_user_tool_details() {
-    let messages = fold(parse_log(MACRO_MCP));
+fn quewd_mcp_calls_fold_to_quewd_and_user_tool_details() {
+    let messages = fold(parse_log(QUEWD_MCP));
     let agent = messages
         .iter()
         .find(|message| message.author == crate::domain::model::Author::Agent)
@@ -148,7 +148,7 @@ fn macro_mcp_calls_fold_to_macro_and_user_tool_details() {
 /// each restating the whole outcome.
 #[test]
 fn a_user_tool_outcome_follows_the_patches() {
-    let frames = parse_log(MACRO_MCP);
+    let frames = parse_log(QUEWD_MCP);
     // Fold up to (not including) the two post-turn patches.
     let before_user: Vec<_> = frames.iter().take(frames.len() - 2).cloned().collect();
     let pending = user_tool_outcome(&fold(before_user));
@@ -175,7 +175,7 @@ fn user_tool_outcome(messages: &[crate::domain::model::FoldedMessage]) -> UserTo
 #[test]
 fn the_fixture_names_its_harness() {
     let mut machine = FoldMachineImpl::new();
-    for entry in parse_log(MACRO_MCP) {
+    for entry in parse_log(QUEWD_MCP) {
         let _ = machine.push(entry);
     }
     assert_eq!(machine.metadata().harness, Harness::ClaudeCode);
@@ -305,7 +305,7 @@ fn reads_user_tool_responses() {
 
 /// Whose shape a call is in is decided by name first, then by the harness.
 #[test]
-fn tool_shape_puts_macro_tools_first_and_leaves_the_rest_to_the_harness() {
+fn tool_shape_puts_quewd_tools_first_and_leaves_the_rest_to_the_harness() {
     let parse = |name: &str| -> ToolName { name.parse().unwrap_or_else(|never| match never {}) };
     let other = Frame::new().kind(ToolKind::Other);
     let claude = Harness::ClaudeCode.reader();
@@ -363,7 +363,7 @@ fn tool_shape_puts_macro_tools_first_and_leaves_the_rest_to_the_harness() {
 /// Quewd's `Subagent` answers in Quewd's shape through every harness's
 /// wrapper; a harness's own delegation tool is read by its reader.
 #[test]
-fn subagent_result_reads_macro_subagent_through_the_harness_wrapper() {
+fn subagent_result_reads_quewd_subagent_through_the_harness_wrapper() {
     let parse = |name: &str| -> ToolName { name.parse().unwrap_or_else(|never| match never {}) };
     let answer = |text: &str| {
         Some(SubagentResult {
@@ -411,14 +411,14 @@ fn subagent_result_reads_macro_subagent_through_the_harness_wrapper() {
 
 /// Quewd's in-process agent calls the same tools natively, with bare output.
 #[test]
-fn the_inmem_harness_reads_native_names_as_macro_tools_with_bare_output() {
+fn the_inmem_harness_reads_native_names_as_quewd_tools_with_bare_output() {
     let reader = Harness::Macro.reader();
     assert_eq!(
-        reader.macro_tool(&ToolName::native("SendEmail")),
+        reader.quewd_tool(&ToolName::native("SendEmail")),
         Some("SendEmail")
     );
     assert_eq!(
-        reader.macro_tool(&ToolName::Mcp {
+        reader.quewd_tool(&ToolName::Mcp {
             server: "deepwiki".to_owned(),
             tool: "ask".to_owned()
         }),
@@ -436,7 +436,7 @@ fn the_inmem_harness_reads_native_names_as_macro_tools_with_bare_output() {
     assert_eq!(
         Harness::ClaudeCode
             .reader()
-            .macro_tool(&ToolName::native("SendEmail")),
+            .quewd_tool(&ToolName::native("SendEmail")),
         None
     );
 }

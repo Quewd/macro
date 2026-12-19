@@ -4,8 +4,8 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use quewd_user_id::user_id::MacroUserId;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_user_id::user_id::QuewdUserId;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
@@ -23,7 +23,7 @@ pub enum PatchUserGroupError {
     #[error("User not found")]
     UserNotFound,
     #[error("unable to parse user id")]
-    InvalidMacroUserId,
+    InvalidQuewdUserId,
     #[error("Internal error")]
     InternalError(#[from] anyhow::Error),
 }
@@ -37,7 +37,7 @@ impl IntoResponse for PatchUserGroupError {
                     message: "user not found".into(),
                 }),
             ),
-            PatchUserGroupError::InvalidMacroUserId => (
+            PatchUserGroupError::InvalidQuewdUserId => (
                 StatusCode::BAD_REQUEST,
                 Json(ErrorResponse {
                     message: "invalid user id".into(),
@@ -69,12 +69,12 @@ impl IntoResponse for PatchUserGroupError {
 #[tracing::instrument(skip(ctx, user_context), err, fields(user_id=user_context.authorization.user.user_context.user_id))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    user_context: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user_context: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<PatchUserGroupRequest>,
 ) -> Result<Json<EmptyResponse>, PatchUserGroupError> {
     let user_id =
-        MacroUserId::parse_from_str(&user_context.authorization.user.user_context.user_id)
-            .map_err(|_| PatchUserGroupError::InvalidMacroUserId)?
+        QuewdUserId::parse_from_str(&user_context.authorization.user.user_context.user_id)
+            .map_err(|_| PatchUserGroupError::InvalidQuewdUserId)?
             .lowercase();
 
     quewd_db_client::user::patch::patch_user_group(&ctx.db, &user_id, &req.group)

@@ -7,7 +7,7 @@ use crate::inbound::ConnectorChange;
 use crate::inbound::test_support::user;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 use tower::ServiceExt as _;
 
@@ -20,7 +20,7 @@ impl ServerAuthorization for CodeIsServer {
         &self,
         code: &str,
         state: &str,
-    ) -> Result<(MacroUserIdStr<'static>, ServerUrl), rootcause::Report> {
+    ) -> Result<(QuewdUserIdStr<'static>, ServerUrl), rootcause::Report> {
         if state != "a-state" {
             return Err(rootcause::report!("unknown state"));
         }

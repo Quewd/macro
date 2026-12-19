@@ -14,7 +14,7 @@ agent's DM, where setup shows (`features/settings/views/team-agent-dm-status.tsx
   `agent-draft-` id (`primitives/agent-drafts.ts`) at
   `/app/agents/dm/agent-draft-…`, rendered as a DM beside the teammate sidebar.
 - `components/character-steps.tsx`: Face, Role and Personality. Faces are drawn
-  by `@macro-inc/agent-portrait`, the same markup an agent draws for itself.
+  by `@quewd/agent-portrait`, the same markup an agent draws for itself.
 
 ## Gotchas
 

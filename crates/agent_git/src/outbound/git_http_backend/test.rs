@@ -4,7 +4,7 @@ use crate::domain::ports::RepoStore;
 use crate::domain::template::RenderedFile;
 use crate::outbound::bare_repo_store::BareRepoStore;
 use bytes::Bytes;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 async fn git(path: &std::path::Path, args: &[&str], input: &[u8]) -> std::process::Output {
     let mut command = git_command();
@@ -27,9 +27,9 @@ async fn git(path: &std::path::Path, args: &[&str], input: &[u8]) -> std::proces
     output
 }
 
-async fn target(root: &std::path::Path) -> (RepoDirectories, MacroUserIdStr<'static>) {
+async fn target(root: &std::path::Path) -> (RepoDirectories, QuewdUserIdStr<'static>) {
     let directories = RepoDirectories::new(root.to_path_buf());
-    let agent = MacroUserIdStr::try_from("macro|agent@example.com".to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from("macro|agent@example.com".to_owned()).unwrap();
     BareRepoStore::new(directories.clone())
         .create_repo(
             &agent,
@@ -358,7 +358,7 @@ async fn the_deadline_kills_every_git_process_of_a_fetch_whose_client_stopped_re
     use rand::RngCore;
     let storage = tempfile::tempdir().unwrap();
     let directories = RepoDirectories::new(storage.path().to_path_buf());
-    let agent = MacroUserIdStr::try_from("macro|agent@example.com".to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from("macro|agent@example.com".to_owned()).unwrap();
     // Far more pack than the pipe and reader buffers hold, so git blocks
     // writing it once the client stops reading.
     let mut random = vec![0; 4 * 1024 * 1024];

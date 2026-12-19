@@ -5,7 +5,7 @@
 //! account stays off, and muting the session
 //! ([`crate::domain::item_preferences`]) still silences everything.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -95,14 +95,14 @@ pub trait AgentSessionNotificationSettingsRepository: Send + Sync {
     /// This user's sessions that have any kind turned off, by session.
     fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<BTreeMap<Uuid, AgentSessionNotificationSettings>, Report>> + Send;
 
     /// Replace the user's settings for one session and return them. Settings
     /// with every kind on leave no row.
     fn set(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         session_id: Uuid,
         settings: &AgentSessionNotificationSettings,
     ) -> impl Future<
@@ -117,7 +117,7 @@ pub trait AgentSessionVisibility: Send + Sync {
     /// is one they can't view; only a failed check is an error.
     fn can_view(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         session_id: Uuid,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 }
@@ -160,7 +160,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, AgentSessionNotificationSettings>, Report> {
         self.repository.list(user).await
     }
@@ -175,7 +175,7 @@ where
     )]
     pub async fn set(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         session_id: Uuid,
         settings: AgentSessionNotificationSettings,
     ) -> Result<AgentSessionNotificationSettings, AgentSessionSettingsWriteError> {

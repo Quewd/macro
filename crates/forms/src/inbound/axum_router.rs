@@ -22,7 +22,7 @@ use axum::extract::FromRef;
 use axum::routing::{get, post, put};
 use databases::domain::models::Viewer;
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use utoipa::OpenApi;
 
 use crate::domain::ports::FormsService;
@@ -34,7 +34,7 @@ pub use error::FormsApiError;
 pub struct FormsRouterState<Service, EntityAccess, Authorization> {
     service: Arc<Service>,
     entity_access_service: Arc<EntityAccess>,
-    authorization_state: MacroAuthorizationState<Authorization>,
+    authorization_state: QuewdAuthorizationState<Authorization>,
 }
 
 impl<Service, EntityAccess, Authorization> Clone
@@ -59,7 +59,7 @@ where
     pub fn new(
         service: Arc<Service>,
         entity_access_service: Arc<EntityAccess>,
-        authorization_state: MacroAuthorizationState<Authorization>,
+        authorization_state: QuewdAuthorizationState<Authorization>,
     ) -> Self {
         Self {
             service,
@@ -79,7 +79,7 @@ impl<Service, EntityAccess, Authorization>
 
 impl<Service, EntityAccess, Authorization>
     FromRef<FormsRouterState<Service, EntityAccess, Authorization>>
-    for MacroAuthorizationState<Authorization>
+    for QuewdAuthorizationState<Authorization>
 {
     fn from_ref(state: &FormsRouterState<Service, EntityAccess, Authorization>) -> Self {
         state.authorization_state.clone()
@@ -93,7 +93,7 @@ pub fn forms_router<Service, EntityAccess, Authorization, RouterState>(
 where
     Service: FormsService + FormSharingService,
     EntityAccess: EntityAccessService,
-    Authorization: MacroAuthorizationService,
+    Authorization: QuewdAuthorizationService,
     RouterState: Send + Sync + 'static,
 {
     Router::new()

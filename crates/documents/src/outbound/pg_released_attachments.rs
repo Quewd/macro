@@ -10,7 +10,7 @@ mod orphans;
 #[cfg(test)]
 mod test;
 
-/// The released-attachment queue in MacroDB.
+/// The released-attachment queue in QuewdDB.
 #[derive(Clone)]
 pub struct PgReleasedAttachmentRepo {
     pool: PgPool,

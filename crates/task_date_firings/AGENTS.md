@@ -18,7 +18,7 @@ dates still ahead and hands each, as it arrives, to the `FiringHandler` its host
 
 ## Checks
 
-- `cargo test -p task_date_firings` (repository tests need a migrated MacroDB).
+- `cargo test -p task_date_firings` (repository tests need a migrated QuewdDB).
 
 ## Gotchas
 

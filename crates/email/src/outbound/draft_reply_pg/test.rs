@@ -1,12 +1,12 @@
 use super::*;
 use crate::domain::draft_reply::{
-    AHEAD_DRAFTS_PER_DAY, MacroDraftInsert, MacroDraftOrigin, WRITE_CLAIM_SECONDS,
+    AHEAD_DRAFTS_PER_DAY, QuewdDraftInsert, QuewdDraftOrigin, WRITE_CLAIM_SECONDS,
 };
 use crate::domain::models::{ResolvedDraftInput, UpsertedContacts};
 use crate::domain::ports::EmailRepo;
 use crate::outbound::EmailPgRepo;
 use chrono::{DateTime, TimeDelta, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::{Pool, Postgres};
 
@@ -39,8 +39,8 @@ fn id(value: &str) -> Uuid {
     Uuid::parse_str(value).unwrap()
 }
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(value).unwrap().into_owned()
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(value).unwrap().into_owned()
 }
 
 fn reply_to(replying_to: &str, thread: &str) -> ResolvedDraftInput {
@@ -67,12 +67,12 @@ fn reply_to(replying_to: &str, thread: &str) -> ResolvedDraftInput {
     }
 }
 
-fn origin(replying_to: &str) -> MacroDraftOrigin {
+fn origin(replying_to: &str) -> QuewdDraftOrigin {
     origin_by(replying_to, DraftReplyTrigger::Ahead)
 }
 
-fn origin_by(replying_to: &str, trigger: DraftReplyTrigger) -> MacroDraftOrigin {
-    MacroDraftOrigin {
+fn origin_by(replying_to: &str, trigger: DraftReplyTrigger) -> QuewdDraftOrigin {
+    QuewdDraftOrigin {
         replying_to_id: id(replying_to),
         user_id: OWNER.to_owned(),
         trigger,
@@ -116,7 +116,7 @@ fn contacts() -> UpsertedContacts {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
 async fn a_thread_is_read_only_from_its_owners_own_inbox(pool: Pool<Postgres>) {
@@ -146,7 +146,7 @@ async fn a_thread_is_read_only_from_its_owners_own_inbox(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
 async fn settings_default_to_the_free_model_and_round_trip(pool: Pool<Postgres>) {
@@ -171,17 +171,17 @@ async fn settings_default_to_the_free_model_and_round_trip(pool: Pool<Postgres>)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
-async fn a_macro_reply_draft_is_written_once_and_never_over_a_users_draft(pool: Pool<Postgres>) {
+async fn a_quewd_reply_draft_is_written_once_and_never_over_a_users_draft(pool: Pool<Postgres>) {
     own_fixture_inbox(&pool).await;
     create_owner(&pool).await;
     let repo = EmailPgRepo::new(pool.clone());
     let store = DraftReplyPg::new(pool);
 
     let over_user_draft = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(SENT, THREAD_WITH_DRAFT),
             &contacts(),
             id(LINK),
@@ -190,10 +190,10 @@ async fn a_macro_reply_draft_is_written_once_and_never_over_a_users_draft(pool: 
         )
         .await
         .unwrap();
-    assert_eq!(over_user_draft, MacroDraftInsert::Existing(id(USER_DRAFT)));
+    assert_eq!(over_user_draft, QuewdDraftInsert::Existing(id(USER_DRAFT)));
 
     let first = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(RECEIVED, THREAD),
             &contacts(),
             id(LINK),
@@ -202,11 +202,11 @@ async fn a_macro_reply_draft_is_written_once_and_never_over_a_users_draft(pool: 
         )
         .await
         .unwrap();
-    let MacroDraftInsert::Inserted(settled) = first else {
+    let QuewdDraftInsert::Inserted(settled) = first else {
         panic!("expected an insert, got {first:?}");
     };
     let again = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(RECEIVED, THREAD),
             &contacts(),
             id(LINK),
@@ -215,7 +215,7 @@ async fn a_macro_reply_draft_is_written_once_and_never_over_a_users_draft(pool: 
         )
         .await
         .unwrap();
-    assert_eq!(again, MacroDraftInsert::Existing(settled.message_db_id));
+    assert_eq!(again, QuewdDraftInsert::Existing(settled.message_db_id));
 
     assert_eq!(
         store
@@ -238,16 +238,16 @@ async fn a_macro_reply_draft_is_written_once_and_never_over_a_users_draft(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
-async fn a_discarded_macro_draft_frees_its_message_for_the_next_one(pool: Pool<Postgres>) {
+async fn a_discarded_quewd_draft_frees_its_message_for_the_next_one(pool: Pool<Postgres>) {
     own_fixture_inbox(&pool).await;
     create_owner(&pool).await;
     let repo = EmailPgRepo::new(pool.clone());
     let store = DraftReplyPg::new(pool.clone());
-    let MacroDraftInsert::Inserted(discarded) = repo
-        .insert_macro_reply_draft(
+    let QuewdDraftInsert::Inserted(discarded) = repo
+        .insert_quewd_reply_draft(
             &reply_to(RECEIVED, THREAD),
             &contacts(),
             id(LINK),
@@ -279,7 +279,7 @@ async fn a_discarded_macro_draft_frees_its_message_for_the_next_one(pool: Pool<P
         .unwrap();
     assert!(matches!(claimed, ClaimedWrite::Claimed(_)), "{claimed:?}");
     let next = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(RECEIVED, THREAD),
             &contacts(),
             id(LINK),
@@ -288,7 +288,7 @@ async fn a_discarded_macro_draft_frees_its_message_for_the_next_one(pool: Pool<P
         )
         .await
         .unwrap();
-    let MacroDraftInsert::Inserted(saved) = next else {
+    let QuewdDraftInsert::Inserted(saved) = next else {
         panic!("expected a new draft, got {next:?}");
     };
     let origins = store.origins(&user(OWNER), id(THREAD)).await.unwrap();
@@ -299,7 +299,7 @@ async fn a_discarded_macro_draft_frees_its_message_for_the_next_one(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
 async fn a_running_write_holds_its_message_until_it_finishes_or_lapses(pool: Pool<Postgres>) {
@@ -347,7 +347,7 @@ async fn a_running_write_holds_its_message_until_it_finishes_or_lapses(pool: Poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
 async fn the_daily_cap_counts_ahead_writes_even_after_their_drafts_go(pool: Pool<Postgres>) {
@@ -401,7 +401,7 @@ async fn the_daily_cap_counts_ahead_writes_even_after_their_drafts_go(pool: Pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("email_draft"))
 )]
 async fn an_ahead_draft_is_not_saved_beside_the_persons_draft_in_the_thread(pool: Pool<Postgres>) {
@@ -418,7 +418,7 @@ async fn an_ahead_draft_is_not_saved_beside_the_persons_draft_in_the_thread(pool
     let repo = EmailPgRepo::new(pool);
 
     let ahead = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(SENT, THREAD_WITH_DRAFT),
             &contacts(),
             id(LINK),
@@ -427,10 +427,10 @@ async fn an_ahead_draft_is_not_saved_beside_the_persons_draft_in_the_thread(pool
         )
         .await
         .unwrap();
-    assert_eq!(ahead, MacroDraftInsert::ThreadHasDraft);
+    assert_eq!(ahead, QuewdDraftInsert::ThreadHasDraft);
 
     let click = repo
-        .insert_macro_reply_draft(
+        .insert_quewd_reply_draft(
             &reply_to(SENT, THREAD_WITH_DRAFT),
             &contacts(),
             id(LINK),
@@ -439,5 +439,5 @@ async fn an_ahead_draft_is_not_saved_beside_the_persons_draft_in_the_thread(pool
         )
         .await
         .unwrap();
-    assert!(matches!(click, MacroDraftInsert::Inserted(_)), "{click:?}");
+    assert!(matches!(click, QuewdDraftInsert::Inserted(_)), "{click:?}");
 }

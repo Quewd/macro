@@ -20,7 +20,7 @@ use stripe_calls::{stripe_span, traced};
 use subscription_error::SubscriptionDataError;
 
 use anyhow::Context;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use stripe::{UpdateSubscription, UpdateSubscriptionItems};
 
 use crate::domain::{
@@ -71,7 +71,7 @@ impl CustomerRepository for CustomerRepositoryImpl {
         &self,
         subscription: &stripe::SubscriptionId,
         schedule: &stripe::SubscriptionScheduleId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ScheduledSeatPlan>, CustomerError> {
         Ok(self
             .read_scheduled_seat_plans(subscription, schedule)
@@ -82,7 +82,7 @@ impl CustomerRepository for CustomerRepositoryImpl {
     async fn pending_seat_plan(
         &self,
         id: &stripe::SubscriptionId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ScheduledSeatPlan>, CustomerError> {
         Ok(self.pending_seat_plans(id).await?.remove(user.as_ref()))
     }
@@ -219,7 +219,7 @@ impl CustomerRepository for CustomerRepositoryImpl {
     async fn schedule_seat_plan(
         &self,
         id: &stripe::SubscriptionId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         downgrade: Option<SeatDowngrade>,
     ) -> Result<(), CustomerError> {
         if let Some(downgrade) = downgrade
@@ -440,7 +440,7 @@ impl CustomerRepository for CustomerRepositoryImpl {
         &self,
         subscription_id: &stripe::SubscriptionId,
         team_id: &uuid::Uuid,
-        team_owner_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        team_owner_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<(), CustomerError> {
         let _billing = self.subscription_guard(subscription_id).await?;
         let mut metadata = HashMap::new();

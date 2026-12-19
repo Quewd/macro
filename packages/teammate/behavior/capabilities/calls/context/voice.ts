@@ -9,7 +9,7 @@
  * process never load its native libraries.
  */
 import { readFile } from 'node:fs/promises';
-import { Telemetry } from '@macro-inc/observability/core';
+import { Telemetry } from '@quewd/observability/core';
 import { guards } from '../../../agent/guards/index.ts';
 import type { Base } from '../../../context/index.ts';
 import type { Work } from '../../../contracts.ts';

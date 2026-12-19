@@ -11,7 +11,7 @@ import type {
   ConnectedToolResult as WireResult,
   ConnectedToolSearch as WireSearch,
   ConnectedTool as WireTool,
-} from '@macro-inc/sdk/generated/agent-harness';
+} from '@quewd/sdk/generated/agent-harness';
 import { match, P } from 'ts-pattern';
 import { z } from 'zod';
 import { keyHeader, relayRefusalHeader } from '../../context/relay.ts';

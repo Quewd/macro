@@ -6,7 +6,7 @@ use quewd_user_id::email::EmailStr;
 fn link(owner: &str, address: &str) -> Link {
     Link {
         id: uuid::Uuid::now_v7(),
-        macro_id: MacroUserIdStr::try_from_email(owner).unwrap(),
+        macro_id: QuewdUserIdStr::try_from_email(owner).unwrap(),
         fusionauth_user_id: "fa-user".to_owned(),
         email_address: EmailStr::try_from(address.to_owned()).unwrap(),
         provider: UserProvider::Gmail,
@@ -19,8 +19,8 @@ fn link(owner: &str, address: &str) -> Link {
     }
 }
 
-fn caller() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("user@test.com").unwrap()
+fn caller() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("user@test.example.com").unwrap()
 }
 
 #[test]
@@ -39,8 +39,8 @@ fn a_blank_address_is_no_choice_at_all() {
 #[test]
 fn the_default_sender_is_the_callers_primary_inbox() {
     let inboxes = vec![
-        link("user@test.com", "work@test.com"),
-        link("user@test.com", "user@test.com"),
+        link("user@test.example.com", "work@test.example.com"),
+        link("user@test.example.com", "user@test.example.com"),
     ];
 
     assert_eq!(default_inbox(&inboxes, &caller()), Some(1));
@@ -52,8 +52,8 @@ fn a_delegated_primary_inbox_is_never_the_callers_default() {
     // guard a teammate's mailbox becomes the caller's default sender, which
     // is how an agent ends up mailing from an address that is not the user's.
     let inboxes = vec![
-        link("teammate@test.com", "teammate@test.com"),
-        link("user@test.com", "work@test.com"),
+        link("teammate@test.example.com", "teammate@test.example.com"),
+        link("user@test.example.com", "work@test.example.com"),
     ];
 
     assert_eq!(default_inbox(&inboxes, &caller()), Some(1));
@@ -61,7 +61,7 @@ fn a_delegated_primary_inbox_is_never_the_callers_default() {
 
 #[test]
 fn a_caller_with_only_delegated_inboxes_still_gets_one() {
-    let inboxes = vec![link("teammate@test.com", "teammate@test.com")];
+    let inboxes = vec![link("teammate@test.example.com", "teammate@test.example.com")];
 
     assert_eq!(default_inbox(&inboxes, &caller()), Some(0));
 }
@@ -73,10 +73,10 @@ fn no_inbox_means_no_default() {
 
 #[test]
 fn an_address_matches_whatever_its_case() {
-    let inboxes = vec![link("user@test.com", "Work@Test.com")];
+    let inboxes = vec![link("user@test.example.com", "Work@Test.example.com")];
 
     assert_eq!(
-        inbox_by_address(&inboxes, &caller(), "work@test.com"),
+        inbox_by_address(&inboxes, &caller(), "work@test.example.com"),
         Some(0)
     );
 }
@@ -85,19 +85,19 @@ fn an_address_matches_whatever_its_case() {
 fn an_address_reachable_through_two_accounts_resolves_to_the_callers_own() {
     // Row order decides nothing: the delegated copy is listed first.
     let inboxes = vec![
-        link("teammate@test.com", "shared@test.com"),
-        link("user@test.com", "shared@test.com"),
+        link("teammate@test.example.com", "shared@test.example.com"),
+        link("user@test.example.com", "shared@test.example.com"),
     ];
 
     assert_eq!(
-        inbox_by_address(&inboxes, &caller(), "shared@test.com"),
+        inbox_by_address(&inboxes, &caller(), "shared@test.example.com"),
         Some(1)
     );
 }
 
 #[test]
 fn an_unconnected_address_matches_nothing() {
-    let inboxes = vec![link("user@test.com", "user@test.com")];
+    let inboxes = vec![link("user@test.example.com", "user@test.example.com")];
 
     assert_eq!(
         inbox_by_address(&inboxes, &caller(), "someone@elsewhere.test"),

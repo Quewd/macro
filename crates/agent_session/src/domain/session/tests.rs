@@ -14,7 +14,7 @@ use agent_runtime_protocol::domain::action::{
 use agent_runtime_protocol::domain::schema::v0::{
     AcpMessage, SystemEvent, ToRuntimeMessage, ToServerMessage,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::PROTOCOL_VERSION;
 use crate::domain::error::AgentSessionError;
@@ -54,7 +54,7 @@ fn command(text: &str, token: u32) -> Input<u32> {
 
 fn command_with_id(text: &str, action_id: AgentActionId, token: u32) -> Input<u32> {
     Input::Command {
-        from: Some(MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
+        from: Some(QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
         action: AgentAction::prompt(text),
         action_id,
         token,
@@ -1055,7 +1055,7 @@ fn permission_request(id: RequestId, options: Vec<PermissionOption>) -> Input<u3
 
 fn permission_answer(request_id: RequestId, option_id: &str, token: u32) -> Input<u32> {
     Input::Command {
-        from: Some(MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
+        from: Some(QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
         action: AgentAction::RespondToPermission(AgentPermissionAction {
             request_id,
             answer: PermissionAnswer::Selected {
@@ -1196,7 +1196,7 @@ fn actions_go_out_under_the_ids_they_were_accepted_with() {
 
 fn stop(token: u32) -> Input<u32> {
     Input::Command {
-        from: Some(MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
+        from: Some(QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")),
         action: AgentAction::Stop,
         action_id: AgentActionId::mint(),
         token,
@@ -1379,7 +1379,7 @@ fn session_new_carries_the_sessions_workspace() {
 }
 
 #[test]
-fn session_new_names_the_macro_session_and_permission_policy_in_meta() {
+fn session_new_names_the_quewd_session_and_permission_policy_in_meta() {
     let mut machine = SessionMachine::new(
         AgentSessionId::TEST_A,
         "/home/operator/code".to_owned(),
@@ -1399,10 +1399,10 @@ fn session_new_names_the_macro_session_and_permission_policy_in_meta() {
                 let params = request.params.clone()?.into_value();
                 let meta = &params["_meta"];
                 Some((
-                    meta[crate::domain::model::MACRO_AGENT_SESSION_META_KEY]
+                    meta[crate::domain::model::QUEWD_AGENT_SESSION_META_KEY]
                         .as_str()?
                         .to_owned(),
-                    meta[crate::domain::model::MACRO_PERMISSION_POLICY_META_KEY]
+                    meta[crate::domain::model::QUEWD_PERMISSION_POLICY_META_KEY]
                         .as_str()?
                         .to_owned(),
                 ))
@@ -1769,7 +1769,7 @@ mod elicitation {
     fn answer(id: ElicitationRequestId, answer: ElicitationAnswer, token: u32) -> Input<u32> {
         Input::Command {
             from: Some(
-                MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id"),
+                QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id"),
             ),
             action: AgentAction::respond_elicitation(id, answer),
             action_id: AgentActionId::mint(),

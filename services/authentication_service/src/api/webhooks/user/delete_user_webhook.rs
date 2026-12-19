@@ -7,8 +7,8 @@ use comms_db_client::{
     channels::get_channels::get_org_channels,
     participants::remove_participant::{RemoveParticipantOptions, remove_participant},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::{authentication::webhooks::FusionAuthUserWebhook, user::UserInfo};
 use notification::domain::ports::NotificationRepository;
 use notification::outbound::repository::DbNotificationRepository;
@@ -31,7 +31,7 @@ use sqs_client::email::LinkManagerMessage;
 )]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Json(req): extract::Json<FusionAuthUserWebhook>,
 ) -> Result<Response, Response> {
     tracing::info!("received FusionAuth delete user webhook");
@@ -40,7 +40,7 @@ pub async fn handler(
 
     // if fusionauth_user_id is part of an account_merge_request, return early as we are in
     // the process of merging the accounts
-    if quewd_db_client::account_merge_request::check_merge_request_for_to_merge_macro_user_id(
+    if quewd_db_client::account_merge_request::check_merge_request_for_to_merge_quewd_user_id(
         &ctx.db,
         &fusionauth_user_id,
     )
@@ -57,7 +57,7 @@ pub async fn handler(
         return Ok(StatusCode::OK.into_response());
     }
 
-    let macro_user = match quewd_db_client::macro_user::get_macro_user(&ctx.db, &fusionauth_user_id)
+    let macro_user = match quewd_db_client::macro_user::get_quewd_user(&ctx.db, &fusionauth_user_id)
         .await
     {
         Ok(user) => user,
@@ -120,7 +120,7 @@ pub async fn handler(
 )]
 async fn delete_user(
     ctx: ApiContext,
-    macro_user: quewd_db_client::macro_user::MacroUser,
+    macro_user: quewd_db_client::macro_user::QuewdUser,
     fusionauth_user_id: String,
     user_ids: Vec<String>,
 ) -> anyhow::Result<()> {
@@ -207,7 +207,7 @@ async fn delete_user(
         "loaded user info for profiles"
     );
 
-    // MacroCache deletion
+    // QuewdCache deletion
     tokio::spawn(
         {
             let redis_client = ctx.macro_cache_client.clone();
@@ -264,7 +264,7 @@ async fn delete_user(
             async move {
                 for user_info in user_infos {
                     let user_id = user_info.id.clone();
-                    match MacroUserIdStr::parse_from_str(&user_id) {
+                    match QuewdUserIdStr::parse_from_str(&user_id) {
                         Ok(macro_user_id) => {
                             match notification_repo
                                 .delete_all_user_notifications(macro_user_id)
@@ -289,7 +289,7 @@ async fn delete_user(
     // Use the authoritative profile ids, not the best-effort user-info lookups.
     let users = user_ids
         .iter()
-        .map(|id| MacroUserIdStr::try_from(id.clone()))
+        .map(|id| QuewdUserIdStr::try_from(id.clone()))
         .collect::<Result<Vec<_>, _>>()?;
     let start_time = std::time::Instant::now();
     crate::service::user::delete_user::delete_user_data(

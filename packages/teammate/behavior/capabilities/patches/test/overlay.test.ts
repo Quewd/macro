@@ -365,14 +365,14 @@ test.each(Object.entries(attacks))(
   'a patch that reaches a guard (%s) is refused, and the guard is the image’s',
   async (name, attack) => {
     const { modules, workspace } = await setup();
-    await pkg(modules, '@macro-inc/teammate', '2.0.0', {
+    await pkg(modules, '@quewd/teammate', '2.0.0', {
       [guard]: `${guarded}\n`,
       'index.js': 'export {};\n',
     });
     // Beside a harmless change, so a refusal that looks at one file only fails.
     await withPatches(workspace, [
       {
-        name: '@macro-inc/teammate',
+        name: '@quewd/teammate',
         version: '2.0.0',
         text: `${diff('index.js', 'export {};', 'export const ok = 1;')}${attack}`,
       },
@@ -518,7 +518,7 @@ test('what no patch may do, from what git reads in it', () => {
   };
   expect(refusal('lib', plainChange)).toBeUndefined();
   expect(
-    refusal('@macro-inc/teammate', {
+    refusal('@quewd/teammate', {
       ...plainChange,
       paths: ['behavior/redaction/index.ts'],
     })
@@ -528,7 +528,7 @@ test('what no patch may do, from what git reads in it', () => {
     refusal('lib', { ...plainChange, paths: ['behavior/redaction/index.ts'] })
   ).toBeUndefined();
   expect(
-    refusal('@macro-inc/muppet', {
+    refusal('@quewd/muppet', {
       ...plainChange,
       paths: ['utilities/credentials/index.ts'],
     })
@@ -537,7 +537,7 @@ test('what no patch may do, from what git reads in it', () => {
     "changes build/addon.node, which isn't TS or JS source"
   );
   expect(
-    refusal('@macro-inc/muppet', { ...plainChange, paths: ['package.json'] })
+    refusal('@quewd/muppet', { ...plainChange, paths: ['package.json'] })
   ).toBe('changes package.json, which no patch may change');
   expect(
     refusal('lib', { ...plainChange, paths: ['sub/tsconfig.build.json'] })

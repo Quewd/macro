@@ -13,7 +13,7 @@ use std::{cmp::Ordering, collections::HashMap};
 
 use chrono::NaiveDate;
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::models::{TimeEntrySource, TimeTrackingError};
@@ -148,7 +148,7 @@ pub enum TimeGroupKey {
         /// The person.
         #[serde(rename = "userId")]
         #[cfg_attr(feature = "inbound", schema(value_type = String))]
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     },
     /// The time on one task.
     Task {
@@ -277,7 +277,7 @@ pub enum SummarySum {
 /// The person keys of `members` that `present` lacks.
 fn missing_members<'a>(
     present: impl Iterator<Item = &'a TimeGroupKey>,
-    members: Option<&[MacroUserIdStr<'static>]>,
+    members: Option<&[QuewdUserIdStr<'static>]>,
 ) -> Vec<TimeGroupKey> {
     let present: Vec<&TimeGroupKey> = present.collect();
     members
@@ -296,7 +296,7 @@ pub fn assemble_summary(
     period: TimePeriod,
     breakdown: TimeBreakdown,
     sums: Vec<SummarySum>,
-    members: Option<&[MacroUserIdStr<'static>]>,
+    members: Option<&[QuewdUserIdStr<'static>]>,
     scope_task_count: Option<u32>,
     complete: bool,
 ) -> TimeSummary {
@@ -397,7 +397,7 @@ pub struct ExportEntry {
     /// The logger's calendar day.
     pub date: NaiveDate,
     /// Who logged it.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// The task document.
     pub task_id: String,
     /// Length in whole minutes.

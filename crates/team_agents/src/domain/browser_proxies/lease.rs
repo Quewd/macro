@@ -5,7 +5,7 @@
 //! and writes what they decide.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::models::{BrowserNetworkEventKind, BrowserNetworkEventReason, ProxyStatus};
@@ -37,7 +37,7 @@ pub struct PoolProxy {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PoolLease {
     /// The agent holding it.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// When its computer last renewed it.
     pub renewed_at: DateTime<Utc>,
 }
@@ -277,7 +277,7 @@ pub fn lease_age(renewed_at: DateTime<Utc>, now: DateTime<Utc>) -> LeaseAge {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Waiter {
     /// The agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The country it prefers.
     pub country: ProxyCountry,
     /// The proxy it last held, if any.
@@ -290,7 +290,7 @@ pub struct Waiter {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Assignment {
     /// The agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The proxy it leases.
     pub proxy: FreeProxy,
     /// Why it is a move, if it is one.
@@ -430,7 +430,7 @@ pub fn judge_check(
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaleLease {
     /// The agent holding it.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The proxy.
     pub proxy_id: Uuid,
     /// The lease's generation.

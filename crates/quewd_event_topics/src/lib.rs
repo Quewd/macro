@@ -46,70 +46,70 @@ macro_rules! topics {
 
 topics! {
     /// Example kafka topic.
-    MacroExampleTopic => "macro.example",
+    QuewdExampleTopic => "macro.example",
     /// Bot lifecycle events (created / updated / deleted).
-    MacroBotsTopic => "macro.bots",
+    QuewdBotsTopic => "macro.bots",
     /// Call lifecycle and recording events.
-    MacroCallsTopic => "macro.calls",
+    QuewdCallsTopic => "macro.calls",
     /// Public call notifications for webhooks and event streams.
-    MacroCallNotificationsTopic => "macro.call_notifications",
+    QuewdCallNotificationsTopic => "macro.call_notifications",
     /// Document lifecycle events (created / updated / deleted / copied).
-    MacroDocumentsTopic => "macro.documents",
+    QuewdDocumentsTopic => "macro.documents",
     /// Committed GitHub pull request updates.
-    MacroGithubPullRequestsTopic => "macro.github_pull_requests",
+    QuewdGithubPullRequestsTopic => "macro.github_pull_requests",
     /// Every delivery the GitHub App verified, whatever its event.
-    MacroGithubWebhooksTopic => "macro.github_webhooks",
+    QuewdGithubWebhooksTopic => "macro.github_webhooks",
     /// User-scoped full Soup items produced from entity updates.
-    MacroSoupRealtimeTopic => "macro.soup",
+    QuewdSoupRealtimeTopic => "macro.soup",
     /// Project lifecycle events (created, updated, deleted, restored, permanently deleted, and uploaded).
-    MacroProjectsTopic => "macro.projects",
+    QuewdProjectsTopic => "macro.projects",
     /// Initiative lifecycle and task membership changes.
-    MacroInitiativesTopic => "macro.initiatives",
+    QuewdInitiativesTopic => "macro.initiatives",
     /// Property definition, option, and entity property value mutation events.
-    MacroPropertiesTopic => "macro.properties",
+    QuewdPropertiesTopic => "macro.properties",
     /// Team lifecycle, invite, and membership events.
-    MacroTeamsTopic => "macro.teams",
+    QuewdTeamsTopic => "macro.teams",
     /// Channel lifecycle, message, participant, and attachment events.
-    MacroChannelsTopic => "macro.channels",
+    QuewdChannelsTopic => "macro.channels",
     /// Shared channel and document message events.
-    MacroMessagesTopic => "macro.messages",
+    QuewdMessagesTopic => "macro.messages",
     /// Committed channel changes, hydrated and addressed to the channel's participants.
-    MacroChannelTimelineTopic => "macro.channel_timeline",
+    QuewdChannelTimelineTopic => "macro.channel_timeline",
     /// Signals telling the agent harness to open or feed an agent session.
-    MacroAgentSessionsTopic => "macro.agent_sessions",
+    QuewdAgentSessionsTopic => "macro.agent_sessions",
     /// Email lifecycle events (links, messages, threads, labels).
-    MacroEmailTopic => "macro.email",
+    QuewdEmailTopic => "macro.email",
     /// Webhook configuration lifecycle events (created / updated / deleted / validated).
-    MacroWebhooksTopic => "macro.webhooks",
+    QuewdWebhooksTopic => "macro.webhooks",
     /// Entity mention events (created / deleted) across channels and docs.
-    MacroMentionsTopic => "macro.mentions",
+    QuewdMentionsTopic => "macro.mentions",
     /// Notifications awaiting delivery through WebSocket connections.
-    MacroNotificationsTopic => "macro.notifications",
+    QuewdNotificationsTopic => "macro.notifications",
     /// Recorded activity rows awaiting delivery to realtime subscribers.
-    MacroActivityTopic => "macro.activity",
+    QuewdActivityTopic => "macro.activity",
     /// AI chat lifecycle and message events.
-    MacroChatsTopic => "macro.chats",
+    QuewdChatsTopic => "macro.chats",
     /// Calendar event changes, from provider sync and user mutations alike.
-    MacroCalendarTopic => "macro.calendar",
+    QuewdCalendarTopic => "macro.calendar",
     /// Agent session lifecycle facts: opened, turns, waiting for input, settled, stopped, renamed, deleted.
-    MacroAgentSessionLifecycleTopic => "macro.agent_session_lifecycle",
+    QuewdAgentSessionLifecycleTopic => "macro.agent_session_lifecycle",
     /// Retired: runs of appended agent session log frames now travel over a
     /// Redis Stream (`agent_session_realtime::outbound::redis_stream`). Kept
     /// declared until every harness task publishing here has been replaced;
     /// remove it, and its cluster topic, after that rollout.
-    MacroAgentSessionLogTopic => "macro.agent_session_log",
+    QuewdAgentSessionLogTopic => "macro.agent_session_log",
     /// Database lifecycle (created, renamed, trashed, restored, purged) and table-change events.
-    MacroDatabasesTopic => "macro.databases",
+    QuewdDatabasesTopic => "macro.databases",
     /// Form lifecycle (created, renamed, trashed, restored, purged), sharing and response events.
-    MacroFormsTopic => "macro.forms",
+    QuewdFormsTopic => "macro.forms",
     /// User profile changes, such as a new profile picture.
-    MacroUsersTopic => "macro.users",
+    QuewdUsersTopic => "macro.users",
     /// Vault facts addressed to one account, such as a resolved agent access request.
-    MacroPasswordsTopic => "macro.passwords",
+    QuewdPasswordsTopic => "macro.passwords",
     /// Id-only hints that a team vault's metadata changed, keyed by vault.
-    MacroPasswordVaultTopic => "macro.password_vault",
+    QuewdPasswordVaultTopic => "macro.password_vault",
     /// Facts about an agent teammate's own mailbox, addressed to that agent, such as mail received.
-    MacroAgentMailTopic => "macro.agent_mail",
+    QuewdAgentMailTopic => "macro.agent_mail",
     /// Time logged on tasks: entries logged, edited and deleted, with the task's new total.
-    MacroTimeEntriesTopic => "macro.time_entries",
+    QuewdTimeEntriesTopic => "macro.time_entries",
 }

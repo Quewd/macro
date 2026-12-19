@@ -43,7 +43,7 @@ import {
 import { Dynamic } from 'solid-js/web';
 import type { CalendarEvent, CalendarTimeFormat } from '../types';
 import {
-  parseMacroAppLink,
+  parseQuewdAppLink,
   sanitizeCalendarDescription,
 } from '../utils/calendar-description';
 import { conferenceJoinUrl, safeConferenceUrl } from '../utils/conference-link';
@@ -66,7 +66,7 @@ import {
 } from '../utils/event-schedule';
 import {
   calendarQuewdCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from '../utils/quewd-call-link';
 import {
   eventRecurrenceDescription,
@@ -117,9 +117,9 @@ function resolveCalendarAttendee(
     ? { id: macroId }
     : { email: attendee.email };
   const displayName = () => {
-    const macroName = getDisplayName(macroId).trim();
-    return isUsableDisplayName(macroName, attendee.email)
-      ? macroName
+    const quewdName = getDisplayName(macroId).trim();
+    return isUsableDisplayName(quewdName, attendee.email)
+      ? quewdName
       : attendee.email;
   };
 
@@ -393,8 +393,8 @@ function EventRemindersItem(props: {
 function calendarPersonDisplayName(person: CalendarPerson) {
   const email = person.email ?? '';
   const macroId = person.email ? emailToMacroId(person.email) : undefined;
-  const macroName = getDisplayName(macroId).trim();
-  if (isUsableDisplayName(macroName, email)) return macroName;
+  const quewdName = getDisplayName(macroId).trim();
+  if (isUsableDisplayName(quewdName, email)) return quewdName;
 
   const providerName = person.displayName?.trim() ?? '';
   if (providerName && (!email || isUsableDisplayName(providerName, email))) {
@@ -516,7 +516,7 @@ export function EventDetails(props: {
   );
   const conferenceLabel = () =>
     quewdMeetingUrl()
-      ? t('calendar.joinMacroCall')
+      ? t('calendar.joinQuewdCall')
       : props.event.conferenceProvider === 'google_meet'
         ? t('calendar.joinGoogleMeet')
         : props.event.conferenceProvider === 'microsoft_teams'
@@ -527,7 +527,7 @@ export function EventDetails(props: {
     formatOriginalTimeZone(props.event, props.timeFormat)
   );
   const eventContent = createMemo(() =>
-    removeCalendarMacroCall(props.event, quewdMeetingUrl())
+    removeCalendarQuewdCall(props.event, quewdMeetingUrl())
   );
   const descriptionHtml = createMemo(() =>
     sanitizeCalendarDescription(eventContent().description)
@@ -536,7 +536,7 @@ export function EventDetails(props: {
     const anchor = (event.target as Element | null)?.closest('a[href]');
     if (!(anchor instanceof HTMLAnchorElement)) return;
     event.preventDefault();
-    const target = parseMacroAppLink(anchor.href);
+    const target = parseQuewdAppLink(anchor.href);
     if (target) {
       openDocument(
         target.blockName,

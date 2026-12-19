@@ -22,7 +22,7 @@ use models_permissions::share_permission::SharePermissionV2;
 pub async fn get_call_share_permissions_handler<
     S: CallService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
     access: CallAccessLevelExtractor<OwnerAccessLevel, Svc, Auth>,

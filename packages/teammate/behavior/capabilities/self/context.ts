@@ -3,7 +3,7 @@
  * Activity rows and revert requests. The only file of the area that touches
  * the network.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import type { Base } from '../../context/index.ts';
 import type { Relayed } from './activity.ts';
 

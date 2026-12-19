@@ -19,7 +19,7 @@ use crate::domain::{
     },
     models::{Actor, Error, ItemId, ItemQuery, Permission, TeamId, VaultChange},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument as _;
 use uuid::Uuid;
 
@@ -54,7 +54,7 @@ impl AgentVaultService {
                 asked.extend(addressed_to.iter().cloned());
             }
             let present = self.channels.participants(body.channel, &asked).await?;
-            let is_present = |user: &MacroUserIdStr<'_>| {
+            let is_present = |user: &QuewdUserIdStr<'_>| {
                 present.iter().any(|seen| seen.as_ref() == user.as_ref())
             };
             // A channel the agent is not in does not exist for it.

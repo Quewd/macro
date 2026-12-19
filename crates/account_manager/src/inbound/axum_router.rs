@@ -13,10 +13,10 @@ use axum::{
     routing::{get, post},
 };
 use quewd_authorization::{
-    AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState, MacroUserAuthentication, is_program_run,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, QuewdUserAuthentication, is_program_run,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -31,7 +31,7 @@ use crate::domain::{
 /// Router state for account manager endpoints.
 pub struct AccountManagerRouterState<S, Auth> {
     service: Arc<S>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Auth> Clone for AccountManagerRouterState<S, Auth> {
@@ -45,7 +45,7 @@ impl<S, Auth> Clone for AccountManagerRouterState<S, Auth> {
 
 impl<S, Auth> AccountManagerRouterState<S, Auth> {
     /// Create router state from a shared service and authorization state.
-    pub fn new(service: Arc<S>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<S>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization_state,
@@ -53,7 +53,7 @@ impl<S, Auth> AccountManagerRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<AccountManagerRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<AccountManagerRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AccountManagerRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -64,7 +64,7 @@ impl<S, Auth> FromRef<AccountManagerRouterState<S, Auth>> for MacroAuthorization
 pub fn account_manager_router<S, Auth, T>(state: AccountManagerRouterState<S, Auth>) -> Router<T>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -99,7 +99,7 @@ where
 /// the code-mode header) can't ask, approve or claim. An agent account asks
 /// and claims with its own key, which signs no agent.
 fn refuse_program(
-    user: &MacroUserAuthentication,
+    user: &QuewdUserAuthentication,
     headers: &HeaderMap,
     grant: Option<Uuid>,
 ) -> Result<(), AccountManagerError> {
@@ -123,7 +123,7 @@ fn refuse_program(
 pub struct RequestAccountManagerBody {
     /// The other account (`macro|...`).
     #[schema(value_type = String)]
-    pub counterparty_id: MacroUserIdStr<'static>,
+    pub counterparty_id: QuewdUserIdStr<'static>,
     /// The side the caller takes.
     pub caller_role: AccountManagerRole,
 }
@@ -189,13 +189,13 @@ pub struct AccountManagerGrantParams {
 #[tracing::instrument(err, skip_all)]
 pub async fn request_account_manager_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Json(body): Json<RequestAccountManagerBody>,
 ) -> Result<Json<AccountManagerGrant>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     refuse_program(&user.authorization.user, &headers, None)?;
     let grant = state
@@ -225,11 +225,11 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn list_account_managers_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
 ) -> Result<Json<AccountManagersList>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let grants = state
         .service
@@ -256,12 +256,12 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn get_account_manager_grant_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(params): Path<AccountManagerGrantParams>,
 ) -> Result<Json<AccountManagerGrant>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let grant = state
         .service
@@ -276,7 +276,7 @@ where
 pub struct AccountManagerPairParams {
     /// The other account (`macro|...`).
     #[param(value_type = String)]
-    pub counterparty_id: MacroUserIdStr<'static>,
+    pub counterparty_id: QuewdUserIdStr<'static>,
 }
 
 /// Read the newest grant between the caller and another account, whichever
@@ -298,12 +298,12 @@ pub struct AccountManagerPairParams {
 #[tracing::instrument(err, skip_all)]
 pub async fn get_account_manager_pair_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(params): Path<AccountManagerPairParams>,
 ) -> Result<Json<AccountManagerPair>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let grant = state
         .service
@@ -335,14 +335,14 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn respond_to_account_manager_request_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(params): Path<AccountManagerGrantParams>,
     Json(body): Json<RespondToAccountManagerRequestBody>,
 ) -> Result<Json<AccountManagerGrant>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     // Declining only takes access away, so a program may still decline.
     if body.decision == AccountManagerDecision::Approve {
@@ -379,13 +379,13 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn claim_account_manager_token_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(params): Path<AccountManagerGrantParams>,
 ) -> Result<Json<ClaimedAccountManagerToken>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     refuse_program(&user.authorization.user, &headers, Some(params.id))?;
     let claimed = state
@@ -417,12 +417,12 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn revoke_account_manager_grant_handler<S, Auth>(
     State(state): State<AccountManagerRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(params): Path<AccountManagerGrantParams>,
 ) -> Result<Json<AccountManagerGrant>, AccountManagerError>
 where
     S: AccountManagerService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let grant = state
         .service

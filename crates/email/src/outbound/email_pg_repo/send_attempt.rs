@@ -2,7 +2,7 @@
 //! message, schedule; provider work never holds these locks.
 use super::{EmailPgRepo, draft, thread};
 use crate::domain::{models::EmailErr, send_attempt::*};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ mod inbox_move;
 
 async fn lock_attempt(
     tx: &mut PgConnection,
-    actor: &MacroUserIdStr<'_>,
+    actor: &QuewdUserIdStr<'_>,
     link: Uuid,
     attempt: SendAttemptId,
 ) -> Result<(), EmailErr> {
@@ -103,7 +103,7 @@ fn attempt_from_row(row: AttemptRow) -> SendAttempt {
 
 async fn read_attempt(
     tx: &mut PgConnection,
-    actor: &MacroUserIdStr<'_>,
+    actor: &QuewdUserIdStr<'_>,
     link: Uuid,
     attempt: SendAttemptId,
     snapshot: Option<&SendSnapshot>,
@@ -138,7 +138,7 @@ async fn read_attempt(
 impl EmailSendRepo for EmailPgRepo {
     async fn pending_send_attempts(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link_ids: &[Uuid],
         after: Option<&SendAttemptCursor>,
     ) -> Result<Vec<(SendAttemptCursor, SendAttempt)>, EmailErr> {
@@ -213,7 +213,7 @@ impl EmailSendRepo for EmailPgRepo {
     }
     async fn read_send_attempt(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         attempt: SendAttemptId,
         snapshot: Option<&SendSnapshot>,
@@ -224,7 +224,7 @@ impl EmailSendRepo for EmailPgRepo {
 
     async fn admit_send(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         attempt: SendAttemptId,
         prepared: PreparedSend,
@@ -236,7 +236,7 @@ impl EmailSendRepo for EmailPgRepo {
 
     async fn cancel_send(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         attempt: SendAttemptId,
     ) -> Result<SendAttempt, EmailErr> {
@@ -251,7 +251,7 @@ impl EmailSendRepo for EmailPgRepo {
 impl EmailPgRepo {
     async fn admit(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         attempt: SendAttemptId,
         mut prepared: PreparedSend,
@@ -355,7 +355,7 @@ impl EmailPgRepo {
                  ARRAY(SELECT link_id FROM email_draft_client_ids WHERE message_id=$5
                        UNION SELECT $2 UNION SELECT $13::uuid WHERE $13 IS NOT NULL))"#,
             actor.as_ref(), link, attempt.0, request, ids.message_db_id, ids.thread_db_id, send_time,
-            prepared.restore_html, prepared.restore_text, prepared.restore_macro,
+            prepared.restore_html, prepared.restore_text, prepared.restore_quewd,
             prepared_content,
             prepared.snapshot.message.db_id, prepared.source_inbox.map(|source| source.link_id),
         ).execute(&mut *tx).await.map_err(anyhow::Error::from)?;
@@ -390,7 +390,7 @@ impl EmailPgRepo {
 
     async fn cancel(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         attempt: SendAttemptId,
     ) -> Result<SendAttempt, EmailErr> {

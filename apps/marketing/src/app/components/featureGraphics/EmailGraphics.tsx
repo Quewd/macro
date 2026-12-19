@@ -129,7 +129,7 @@ function navIconStyle(props: {
   };
 }
 
-function MacroNavIcon(props: {
+function QuewdNavIcon(props: {
   name: string;
   active?: boolean;
   accent?: boolean;
@@ -1776,7 +1776,7 @@ function ComparisonCell(props: { value: Cell; macro: boolean }) {
 
 function _ComparisonTable() {
   const softBorder = 'color-mix(in srgb, var(--b4) 14%, transparent)';
-  const macroBorder = 'color-mix(in srgb, var(--a0) 26%, transparent)';
+  const quewdBorder = 'color-mix(in srgb, var(--a0) 26%, transparent)';
   const gridTemplate = () =>
     mobile()
       ? 'minmax(132px, 1.4fr) repeat(4, minmax(58px, 1fr))'
@@ -1879,10 +1879,10 @@ function _ComparisonTable() {
                             ? '0'
                             : `1px solid ${softBorder}`,
                           'border-left': macro
-                            ? `1px solid ${macroBorder}`
+                            ? `1px solid ${quewdBorder}`
                             : '0',
                           'border-right': macro
-                            ? `1px solid ${macroBorder}`
+                            ? `1px solid ${quewdBorder}`
                             : '0',
                           display: 'flex',
                           'justify-content': 'center',
@@ -2530,19 +2530,19 @@ function _InboxIcon(props: { kind: InboxKind }) {
       }}
     >
       {props.kind === 'email' ? (
-        <MacroNavIcon name="email" size={16} />
+        <QuewdNavIcon name="email" size={16} />
       ) : props.kind === 'calendar' ? (
         <CalendarIcon size={16} />
       ) : props.kind === 'message' ? (
-        <MacroNavIcon name="channels" size={16} />
+        <QuewdNavIcon name="channels" size={16} />
       ) : props.kind === 'mention' ? (
         <AtGlyph />
       ) : props.kind === 'task' ? (
-        <MacroNavIcon name="tasks" size={16} />
+        <QuewdNavIcon name="tasks" size={16} />
       ) : props.kind === 'pr' ? (
         <PrGlyph />
       ) : (
-        <MacroNavIcon name="agents" size={16} accent />
+        <QuewdNavIcon name="agents" size={16} accent />
       )}
     </span>
   );
@@ -2562,9 +2562,9 @@ function _InboxHeaderIconEl(props: { icon: InboxHeaderIcon }) {
       }}
     >
       {props.icon === 'channel' ? (
-        <MacroNavIcon name="channels" size={15} />
+        <QuewdNavIcon name="channels" size={15} />
       ) : props.icon === 'folder' ? (
-        <MacroNavIcon name="files" size={15} />
+        <QuewdNavIcon name="files" size={15} />
       ) : (
         <IconDocMd
           style={{ display: 'block', height: '15px', width: '15px' }}
@@ -2915,9 +2915,9 @@ function UnifiedRowIcon(props: { type: URowKind; unread?: boolean }) {
       ) : props.type === 'pr' ? (
         <PrGlyph />
       ) : props.type === 'task' ? (
-        <MacroNavIcon name="tasks" size={16} color={UNIFIED_META.task.color} />
+        <QuewdNavIcon name="tasks" size={16} color={UNIFIED_META.task.color} />
       ) : (
-        <MacroNavIcon
+        <QuewdNavIcon
           name="channels"
           size={16}
           color={UNIFIED_META.channel.color}

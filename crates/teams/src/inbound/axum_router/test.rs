@@ -18,14 +18,14 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationRejection, MacroAuthorizationService,
-    MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationRejection, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use quewd_user_id::{
     email::Email,
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model_user::UserContext;
 use roles_and_permissions::domain::model::PermissionId;
@@ -326,7 +326,7 @@ impl FakeTeamService {
 impl TeamService for FakeTeamService {
     async fn create_team(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
         _team_name: &str,
         _subscription_id: Option<&stripe::SubscriptionId>,
         _allow_domain_join: bool,
@@ -336,7 +336,7 @@ impl TeamService for FakeTeamService {
 
     async fn is_user_premium(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<stripe::SubscriptionId>, TeamError> {
         panic!("unexpected is_user_premium call")
     }
@@ -364,7 +364,7 @@ impl TeamService for FakeTeamService {
     async fn remove_user_from_team(
         &self,
         _entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         panic!("unexpected remove_user_from_team call")
     }
@@ -378,7 +378,7 @@ impl TeamService for FakeTeamService {
 
     async fn reject_invitation(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
         _team_invite_id: &uuid::Uuid,
     ) -> Result<(), RemoveTeamInviteError> {
         panic!("unexpected reject_invitation call")
@@ -402,7 +402,7 @@ impl TeamService for FakeTeamService {
     async fn join_team(
         &self,
         _team_invite_id: &uuid::Uuid,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<TeamMember<'_>, JoinTeamError> {
         panic!("unexpected join_team call")
     }
@@ -452,7 +452,7 @@ impl TeamService for FakeTeamService {
         panic!("unexpected get_team call")
     }
 
-    async fn get_user_teams(&self, user_id: &MacroUserIdStr<'_>) -> Result<Vec<Team>, TeamError> {
+    async fn get_user_teams(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Vec<Team>, TeamError> {
         self.user_calls
             .lock()
             .expect("user calls lock poisoned")
@@ -462,7 +462,7 @@ impl TeamService for FakeTeamService {
 
     async fn get_user_invites(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<TeamInviteDetails>, TeamError> {
         panic!("unexpected get_user_invites call")
     }
@@ -500,7 +500,7 @@ impl TeamService for FakeTeamService {
     async fn set_team_member_plan(
         &self,
         _entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
         _plan: SeatPlan,
     ) -> Result<TeamMember<'static>, SetTeamMemberPlanError> {
         panic!("unexpected set_team_member_plan call")
@@ -524,14 +524,14 @@ impl TeamService for FakeTeamService {
 
     async fn restore_member_seat_roles(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), crate::domain::model::RestorePermissionsForTeamMembersError> {
         panic!("unexpected restore_member_seat_roles call")
     }
 
     async fn get_team_user_permissions(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<PermissionId>, TeamError> {
         panic!("unexpected get_team_user_permissions call")
     }
@@ -561,14 +561,14 @@ impl TeamService for FakeTeamService {
 
     async fn remove_user_from_all_teams(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), crate::domain::model::RemoveUserFromAllTeamsError> {
         panic!("unexpected remove_user_from_all_teams call")
     }
 
     async fn try_join_team_by_domain(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamMember<'static>>, JoinTeamDirectlyError> {
         panic!("unexpected try_join_team_by_domain call")
     }
@@ -576,7 +576,7 @@ impl TeamService for FakeTeamService {
     async fn add_team_agent(
         &self,
         _entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        _agent_user_id: &MacroUserIdStr<'_>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<TeamMember<'static>, JoinTeamDirectlyError> {
         panic!("unexpected add_team_agent call")
     }
@@ -584,7 +584,7 @@ impl TeamService for FakeTeamService {
     async fn undo_team_agent_join(
         &self,
         _entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        _agent_user_id: &MacroUserIdStr<'_>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         panic!("unexpected undo_team_agent_join call")
     }
@@ -592,7 +592,7 @@ impl TeamService for FakeTeamService {
     async fn remove_team_agent(
         &self,
         _entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        _agent_user_id: &MacroUserIdStr<'_>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         panic!("unexpected remove_team_agent call")
     }
@@ -600,8 +600,8 @@ impl TeamService for FakeTeamService {
     async fn take_back_team_agent(
         &self,
         _team_id: uuid::Uuid,
-        _agent_user_id: &MacroUserIdStr<'_>,
-        _removed_by: MacroUserIdStr<'static>,
+        _agent_user_id: &QuewdUserIdStr<'_>,
+        _removed_by: QuewdUserIdStr<'static>,
     ) -> Result<(), RemoveUserFromTeamError> {
         panic!("unexpected take_back_team_agent call")
     }
@@ -639,7 +639,7 @@ impl TeamInviteLinkService for FakeTeamService {
     async fn join_team_by_invite_link(
         &self,
         _token: &TeamInviteLinkToken,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
     ) -> Result<JoinTeamByInviteLinkOutcome, JoinTeamByInviteLinkError> {
         panic!("unexpected join_team_by_invite_link call")
     }
@@ -661,7 +661,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -681,7 +681,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -690,7 +690,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -709,7 +709,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -719,7 +719,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, uuid::Uuid, TeamRole), AccessError> {
@@ -730,7 +730,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -750,7 +750,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         let Some((member_id, role)) = &self.membership else {
             return Ok(None);
@@ -768,18 +768,18 @@ impl EntityAccessService for FakeEntityAccessService {
 #[derive(Clone, Default)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "valid" {
             return Ok(user_context(USER_ID));
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         // `agent` and `routine` stand for a Quewd API JWT signed for an agent
         // or a routine run, acting as the same user as `valid`.
         let (credential, agent, routine) = match jwt {
@@ -790,7 +790,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         self.authorize(credential).await.map(|context| {
             let mut credential = quewd_authorization::ValidatedCredential::session(context);
             if agent.is_some() || routine.is_some() {
-                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
             }
             credential.identity.agent_id = agent;
             credential.identity.routine_id = routine;
@@ -802,9 +802,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(claims.user_id.as_deref().map(user_context))
     }
@@ -823,7 +823,7 @@ fn router(service: FakeTeamService, entity_access: FakeEntityAccessService) -> R
     teams_router(TeamRouterState {
         service: Arc::new(service),
         entity_access_service: Arc::new(entity_access),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     })
 }
 
@@ -873,7 +873,7 @@ async fn teams_router_accepts_internal_acting_user_credentials() {
         .oneshot(
             get_user_teams_request()
                 .header(INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(INTERNAL_MACRO_USER_ID_HEADER, ACTING_USER_ID)
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, ACTING_USER_ID)
                 .body(Body::empty())
                 .expect("request should be valid"),
         )
@@ -930,7 +930,7 @@ async fn teams_router_uses_entity_access_team_receipts() {
 
 #[tokio::test]
 async fn premium_user_authorization_rejection_preserves_response() {
-    let rejection = PremiumUserRejection::Authorization(MacroAuthorizationRejection {
+    let rejection = PremiumUserRejection::Authorization(QuewdAuthorizationRejection {
         status: StatusCode::FORBIDDEN,
         message: "authorization denied".into(),
     });

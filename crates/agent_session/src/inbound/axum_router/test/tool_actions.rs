@@ -5,14 +5,14 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, BotAccessScope, CallChannelInfo, EntityAccessReceipt,
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use shared_entity_registry::OwnedPurgeOutcome;
 
 #[derive(Default)]
 struct Controls {
     deleted: Mutex<Vec<AgentSessionId>>,
-    controls: Mutex<Vec<(AgentSessionId, Option<MacroUserIdStr<'static>>)>>,
+    controls: Mutex<Vec<(AgentSessionId, Option<QuewdUserIdStr<'static>>)>>,
 }
 impl AgentSessionNotificationRecipient for Controls {
     async fn purge_owned_session(
@@ -22,7 +22,7 @@ impl AgentSessionNotificationRecipient for Controls {
     ) -> SessionResult<OwnedPurgeOutcome> {
         unreachable!()
     }
-    async fn delete_user_sessions(&self, _: MacroUserIdStr<'static>) -> SessionResult<()> {
+    async fn delete_user_sessions(&self, _: QuewdUserIdStr<'static>) -> SessionResult<()> {
         unreachable!()
     }
     async fn session_deleted(&self, id: AgentSessionId) -> SessionResult<()> {
@@ -48,7 +48,7 @@ impl AgentSessionNotificationRecipient for Controls {
         _: AgentSessionId,
         _: AgentActionId,
         _: String,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
         _: crate::domain::model::PrompterKind,
     ) -> SessionResult<()> {
         unreachable!()
@@ -57,7 +57,7 @@ impl AgentSessionNotificationRecipient for Controls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         unreachable!()
     }
@@ -65,7 +65,7 @@ impl AgentSessionNotificationRecipient for Controls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         unreachable!()
     }
@@ -87,7 +87,7 @@ struct FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -108,7 +108,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -120,7 +120,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -139,7 +139,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -153,7 +153,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -164,7 +164,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -184,7 +184,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         panic!("unexpected get_user_team call")
     }
@@ -199,7 +199,7 @@ async fn request(
     user: bool,
     body: serde_json::Value,
 ) -> StatusCode {
-    let auth = MacroAuthorizationServiceImpl::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-key".into(),
@@ -214,7 +214,7 @@ async fn request(
             Arc::new(FakeEntityAccessService {
                 access_level: Some(level),
             }),
-            MacroAuthorizationState::new(Arc::new(auth)),
+            QuewdAuthorizationState::new(Arc::new(auth)),
         ),
     );
     let mut req = Request::builder()
@@ -228,7 +228,7 @@ async fn request(
         req = req.header(INTERNAL_API_KEY_HEADER, "test-key");
     }
     if user {
-        req = req.header(INTERNAL_MACRO_USER_ID_HEADER, OWNER);
+        req = req.header(INTERNAL_QUEWD_USER_ID_HEADER, OWNER);
     }
     router
         .oneshot(req.body(Body::from(body.to_string())).unwrap())
@@ -314,7 +314,7 @@ async fn internal_actions_require_user_identity_and_sufficient_entity_access() {
         *controls.controls.lock().unwrap(),
         [(
             AgentSessionId::TEST_A,
-            Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap())
+            Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap())
         )]
     );
 }
@@ -382,7 +382,7 @@ async fn session_activity_requires_view_access_and_valid_pagination_before_readi
             StatusCode::BAD_REQUEST,
         ),
     ] {
-        let auth = MacroAuthorizationServiceImpl::new(
+        let auth = QuewdAuthorizationServiceImpl::new(
             FakeJwtValidator,
             InternalAuthConfig {
                 api_key: "test-key".into(),
@@ -399,7 +399,7 @@ async fn session_activity_requires_view_access_and_valid_pagination_before_readi
                 Arc::new(FakeEntityAccessService {
                     access_level: level,
                 }),
-                MacroAuthorizationState::new(Arc::new(auth)),
+                QuewdAuthorizationState::new(Arc::new(auth)),
                 Arc::new(::activity::domain::property_visibility::NoActivityPropertyVisibility),
             )),
         );
@@ -409,7 +409,7 @@ async fn session_activity_requires_view_access_and_valid_pagination_before_readi
                 AgentSessionId::TEST_A
             ))
             .header(INTERNAL_API_KEY_HEADER, "test-key")
-            .header(INTERNAL_MACRO_USER_ID_HEADER, OWNER)
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, OWNER)
             .body(Body::empty())
             .unwrap();
         assert_eq!(router.oneshot(request).await.unwrap().status(), expected);
@@ -427,7 +427,7 @@ mod property_history {
     use activity::{Action, ActivityRecord, Actor, EntityType, PropertyChange, RecordedAction};
     use chrono::{DateTime, Utc};
     use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use model_owner::Owner;
     use std::num::NonZeroU32;
     use uuid::Uuid;
@@ -449,7 +449,7 @@ mod property_history {
                 records: [101, 102]
                     .map(|property| ActivityRecord {
                         id: Uuid::from_u128(property),
-                        actor: Actor::new_from_user(MacroUserIdStr::parse_from_str(OWNER).unwrap()),
+                        actor: Actor::new_from_user(QuewdUserIdStr::parse_from_str(OWNER).unwrap()),
                         subject_id: OWNER.into(),
                         entity_type: EntityType::Document,
                         entity_id: Uuid::from_u128(1).to_string(),
@@ -491,7 +491,7 @@ mod property_history {
         for (viewer, expected) in [(OWNER, 2), (TEAMMATE, 1)] {
             let receipt =
                 EntityAccessReceipt::<ViewAccessLevel>::dangerously_assert_authenticated_user(
-                    MacroUserIdStr::parse_from_str(viewer).unwrap(),
+                    QuewdUserIdStr::parse_from_str(viewer).unwrap(),
                     &Uuid::from_u128(5).to_string(),
                     EntityType::AgentSession,
                 );

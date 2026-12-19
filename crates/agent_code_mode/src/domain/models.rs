@@ -1,5 +1,5 @@
 use agent_session::domain::model::AgentSessionId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -48,7 +48,7 @@ pub struct ExecutionIdentity {
     /// Session whose owner authorized this execution.
     pub session: AgentSessionId,
     /// Session owner; credential issuance resolves acting_as against the verified turn.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// Agent from the authenticated session, used to attribute SDK messages.
     pub agent_id: bot_id::BotId,
     /// The server-resolved turn. Work cannot outlive or move to another turn.

@@ -1,4 +1,4 @@
-import { type AgentLook, PORTRAIT_COLOURS } from '@macro-inc/agent-portrait';
+import { type AgentLook, PORTRAIT_COLOURS } from '@quewd/agent-portrait';
 
 /** A look for a new agent: a colour at random, over waves. */
 export function randomLook(random: () => number = Math.random): AgentLook {

@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -49,7 +49,7 @@ async fn insert_agent(pool: &PgPool, model: &str) -> anyhow::Result<Uuid> {
     Ok(bot_id)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stored_key_carries_the_agent_as_configured_now(pool: PgPool) -> anyhow::Result<()> {
     let bot_id = insert_agent(&pool, "anthropic/claude-sonnet-5-5").await?;
     let repo = PgAgentKeyRepo::new(pool.clone());
@@ -63,7 +63,7 @@ async fn a_stored_key_carries_the_agent_as_configured_now(pool: PgPool) -> anyho
     assert_eq!(stored.encrypted, encrypted());
     assert_eq!(
         stored.agent.owner,
-        AgentOwner::User(MacroUserIdStr::try_from(OWNER.to_owned())?)
+        AgentOwner::User(QuewdUserIdStr::try_from(OWNER.to_owned())?)
     );
     assert_eq!(stored.agent.model, "anthropic/claude-sonnet-5-5");
     assert_eq!(stored.agent.harness, "in-memory");
@@ -78,7 +78,7 @@ async fn a_stored_key_carries_the_agent_as_configured_now(pool: PgPool) -> anyho
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn registering_again_replaces_the_key(pool: PgPool) -> anyhow::Result<()> {
     let bot_id = insert_agent(&pool, "openai/gpt-6-astra").await?;
     let repo = PgAgentKeyRepo::new(pool);
@@ -97,7 +97,7 @@ async fn registering_again_replaces_the_key(pool: PgPool) -> anyhow::Result<()> 
 
 /// Postgres cannot read the ciphertext, so the stored prefix is how it
 /// refuses a key filed under the wrong provider.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_table_refuses_a_prefix_that_is_not_the_providers(pool: PgPool) -> anyhow::Result<()> {
     let bot_id = insert_agent(&pool, "openai/gpt-6-astra").await?;
     let repo = PgAgentKeyRepo::new(pool);

@@ -59,7 +59,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use model_error_response::ErrorResponse;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 
 use crate::domain::{
     model::{
@@ -104,7 +104,7 @@ pub struct TeamRouterState<T, Eas, Auth> {
     /// The entity access service.
     pub entity_access_service: Arc<Eas>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<T, Eas, Auth> FromRef<TeamRouterState<T, Eas, Auth>> for Arc<Eas> {
@@ -113,7 +113,7 @@ impl<T, Eas, Auth> FromRef<TeamRouterState<T, Eas, Auth>> for Arc<Eas> {
     }
 }
 
-impl<T, Eas, Auth> FromRef<TeamRouterState<T, Eas, Auth>> for MacroAuthorizationState<Auth> {
+impl<T, Eas, Auth> FromRef<TeamRouterState<T, Eas, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &TeamRouterState<T, Eas, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -135,7 +135,7 @@ pub fn teams_router<T, Eas, Auth, S>(state: TeamRouterState<T, Eas, Auth>) -> Ro
 where
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     let people_only = axum::middleware::from_fn_with_state(
@@ -220,14 +220,14 @@ const PROGRAM_TEAM_REFUSAL: &str = "An agent's program cannot invite people, mak
 /// credential signed for an agent or a routine run, or the code-mode header)
 /// nor a bot acting for a member. A credential that does not verify is
 /// rejected here, so a failed check cannot let the request through.
-async fn refuse_programs<Auth: MacroAuthorizationService>(
-    axum::extract::State(authorization): axum::extract::State<MacroAuthorizationState<Auth>>,
+async fn refuse_programs<Auth: QuewdAuthorizationService>(
+    axum::extract::State(authorization): axum::extract::State<QuewdAuthorizationState<Auth>>,
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
     use axum::extract::FromRequestParts as _;
     let (mut parts, body) = request.into_parts();
-    let principal = match quewd_authorization::OptionalMacroAuthorizationExtractor::<
+    let principal = match quewd_authorization::OptionalQuewdAuthorizationExtractor::<
         Auth,
         quewd_authorization::AnyPrincipal,
     >::from_request_parts(&mut parts, &authorization)
@@ -237,10 +237,10 @@ async fn refuse_programs<Auth: MacroAuthorizationService>(
         Err(rejection) => return rejection.into_response(),
     };
     let program = match &principal {
-        Some(quewd_authorization::MacroAuthorization::User(user)) => {
+        Some(quewd_authorization::QuewdAuthorization::User(user)) => {
             quewd_authorization::is_program_run(user.attribution(), &parts.headers)
         }
-        Some(quewd_authorization::MacroAuthorization::Bot(_)) => true,
+        Some(quewd_authorization::QuewdAuthorization::Bot(_)) => true,
         _ => parts
             .headers
             .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),

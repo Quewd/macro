@@ -30,9 +30,9 @@ export function ImageHeader() {
       </SplitHeaderRight>
 
       <BlockToolbar
-        tools={[actions.askMacro]}
+        tools={[actions.askQuewd]}
         trailing={<ShareTrigger onClick={openShare} />}
-        menuTools={[actions.askMacro, actions.share]}
+        menuTools={[actions.askQuewd, actions.share]}
         ops={ops}
         id={blockId}
         itemType="document"

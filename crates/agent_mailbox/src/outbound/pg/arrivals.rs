@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{MailboxRow, PgAgentMailboxError, PgAgentMailboxRepository};
@@ -35,7 +35,7 @@ impl TryFrom<ReceivedRow> for ReceivedMail {
         Ok(Self {
             mailbox: ProviderMailboxId(row.provider_mailbox_id),
             message: ProviderMessageId(row.message_id),
-            agent: MacroUserIdStr::parse_from_str(&row.user_id)
+            agent: QuewdUserIdStr::parse_from_str(&row.user_id)
                 .map_err(|_| PgAgentMailboxError::CorruptUserId)?
                 .into_owned(),
             event_id: row.event_id,

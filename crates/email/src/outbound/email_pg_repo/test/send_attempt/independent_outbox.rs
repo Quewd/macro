@@ -5,7 +5,7 @@ use crate::domain::draft_attachments::{
 use crate::domain::scheduled::{EmailSchedulingRepo, ScheduleChange};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancelled_send_fences_old_saves_deletes_attachments_and_schedules(
@@ -107,7 +107,7 @@ async fn cancelled_send_fences_old_saves_deletes_attachments_and_schedules(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn send_later_deadline_is_part_of_immutable_approval(
@@ -140,7 +140,7 @@ async fn send_later_deadline_is_part_of_immutable_approval(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn pending_sends_are_scoped_to_actor_inbox_and_cursor(
@@ -160,7 +160,7 @@ async fn pending_sends_are_scoped_to_actor_inbox_and_cursor(
             .await?
             .is_empty()
     );
-    let other = MacroUserIdStr::parse_from_str("macro|other@test.com").unwrap();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@test.example.com").unwrap();
     assert!(
         repo.pending_send_attempts(&other, &[link()], None)
             .await?
@@ -181,7 +181,7 @@ async fn pending_sends_are_scoped_to_actor_inbox_and_cursor(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn outlook_ambiguous_submission_cannot_be_cancelled_or_reapproved(
@@ -223,7 +223,7 @@ async fn outlook_ambiguous_submission_cannot_be_cancelled_or_reapproved(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn outlook_cancel_revokes_the_prepared_provider_revision(

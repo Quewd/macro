@@ -10,8 +10,8 @@
  * agent's over the relay (`/local/jobs/cancel`), as a script's git reaches
  * the remote.
  */
-import { errorMessage } from '@macro-inc/muppet/core/error';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import { errorMessage } from '@quewd/muppet/core/error';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { match } from 'ts-pattern';
 import { z } from 'zod';
 import type { Trace } from '../../agent/trace.ts';

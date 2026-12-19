@@ -4,7 +4,7 @@ use std::sync::Mutex;
 
 use chrono::Utc;
 use computer_screen::domain::models::{Driver, SessionId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::computers::screen::tunnel::{GuestProgram, TunnelError};
@@ -65,7 +65,7 @@ fn lease() -> Lease {
         computer_id: COMPUTER,
         session_id: SessionId::new(),
         driver: Driver {
-            user_id: MacroUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
+            user_id: QuewdUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
             name: Some("Alex Rivera".to_owned()),
         },
         agent_user_id: None,

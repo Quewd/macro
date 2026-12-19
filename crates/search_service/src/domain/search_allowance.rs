@@ -8,7 +8,7 @@ mod test;
 
 use std::time::Duration;
 
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use rate_limit::{RateLimitKey, TokenBucketConfig, TokenBucketPort, TokenBucketResult};
 use rootcause::Report;
 
@@ -80,7 +80,7 @@ impl AllowanceDraw {
 /// Draw one search from the allowance of `account`'s user API keys.
 pub(crate) async fn draw_api_key_search(
     buckets: &dyn SearchTokenBuckets,
-    account: &MacroUserId<Lowercase<'_>>,
+    account: &QuewdUserId<Lowercase<'_>>,
 ) -> AllowanceDraw {
     let key = RateLimitKey::builder(&"api-key-search")
         .append(&account.as_ref())

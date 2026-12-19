@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value as JsonValue;
 use uuid::Uuid;
 
@@ -59,7 +59,7 @@ pub struct CreateDraftInput {
     /// layer (never from the request body). Distinct from the link owner on
     /// delegated inboxes; attribution (events, activity) follows the actor.
     /// Ignored for drafts.
-    pub actor: Option<MacroUserIdStr<'static>>,
+    pub actor: Option<QuewdUserIdStr<'static>>,
     /// Client draft handle to bind to the final message row. Set only by
     /// user-scoped (GraphQL) saves during handle resolution — never from a
     /// request body. The binding is upserted inside the insert transaction

@@ -2,8 +2,8 @@ use super::*;
 use crate::domain::model::PrompterKind;
 use entity_access::domain::models::{AccessLevel, Entity, EntityPermission, EntityType};
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("editor@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("editor@example.com").unwrap()
 }
 
 fn access(level: AccessLevel) -> EntityAccessReceipt<EditAccessLevel> {

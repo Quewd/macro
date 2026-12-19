@@ -2,24 +2,24 @@
 use super::*;
 use crate::domain::models::TeamRole;
 use anyhow::Result;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 const TEAM_ALPHA: &str = "00000000-0000-0000-0000-0000000ea001";
 const TEAM_BETA: &str = "00000000-0000-0000-0000-0000000ea002";
 
-fn user(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_string()).unwrap()
+fn user(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_string()).unwrap()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_none_when_user_has_no_team_membership(pool: PgPool) -> Result<()> {
-    let user_id = user("macro|noteam@team.com");
+    let user_id = user("macro|noteam@team.example.com");
 
     let result = get_user_team(&pool, &user_id).await?;
 
@@ -28,7 +28,7 @@ async fn returns_none_when_user_has_no_team_membership(pool: PgPool) -> Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_none_when_user_does_not_exist(pool: PgPool) -> Result<()> {
@@ -41,11 +41,11 @@ async fn returns_none_when_user_does_not_exist(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_member_role_for_member(pool: PgPool) -> Result<()> {
-    let user_id = user("macro|member@team.com");
+    let user_id = user("macro|member@team.example.com");
 
     let result = get_user_team(&pool, &user_id).await?.expect("team info");
 
@@ -55,7 +55,7 @@ async fn returns_member_role_for_member(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_admin_role_for_admin(pool: PgPool) -> Result<()> {
@@ -69,7 +69,7 @@ async fn returns_admin_role_for_admin(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_owner_role_for_owner(pool: PgPool) -> Result<()> {
@@ -83,7 +83,7 @@ async fn returns_owner_role_for_owner(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn returns_team_id_of_the_users_actual_team(pool: PgPool) -> Result<()> {
@@ -100,7 +100,7 @@ async fn returns_team_id_of_the_users_actual_team(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn does_not_leak_other_users_team_memberships(pool: PgPool) -> Result<()> {

@@ -9,7 +9,7 @@ import {
   DatabasePageNoTables,
   DatabasePageToolbar,
 } from '../../block-database/database-page-controls';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { DatabaseSearch } from '../components/database-search';
 import type { DatabaseToolbarProps } from '../components/database-toolbar';
@@ -185,7 +185,7 @@ function ToolbarFixture() {
 }
 
 document.documentElement.dataset.themeLight = 'true';
-for (const [name, value] of Object.entries(themeCssVars(macroLightTheme)))
+for (const [name, value] of Object.entries(themeCssVars(quewdLightTheme)))
   document.documentElement.style.setProperty(name, value);
 const root = document.getElementById('root');
 if (root) render(() => <ToolbarFixture />, root);

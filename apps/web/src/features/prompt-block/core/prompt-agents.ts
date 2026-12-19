@@ -1,5 +1,5 @@
 import {
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   type RosterAgent,
 } from '@app/features/agents-view/core/roster';
 
@@ -28,8 +28,8 @@ export function autoCoder(
   return coders[0];
 }
 
-export function macroAgent(
+export function quewdAgent(
   agents: readonly RosterAgent[]
 ): RosterAgent | undefined {
-  return agents.find((agent) => agent.id === MACRO_PERSONA_ID);
+  return agents.find((agent) => agent.id === QUEWD_PERSONA_ID);
 }

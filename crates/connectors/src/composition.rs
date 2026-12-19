@@ -8,7 +8,7 @@
 
 use crate::domain::catalog::Overlays;
 use crate::domain::discovery::{AppDirectory, Catalog};
-use crate::domain::policy::CachedMacroConnectEnabledFlag;
+use crate::domain::policy::CachedQuewdConnectEnabledFlag;
 use crate::domain::ports::{OverlayCatalog, ServerDirectory, Source};
 use crate::domain::service::Connectors;
 use crate::outbound::app_directory::HostedAppDirectory;
@@ -289,7 +289,7 @@ pub fn compose(
     let connectors = Connectors::new(
         sources,
         Some(native as Arc<dyn ServerDirectory>),
-        CachedMacroConnectEnabledFlag::new(flags),
+        CachedQuewdConnectEnabledFlag::new(flags),
         overlays.clone(),
     );
 

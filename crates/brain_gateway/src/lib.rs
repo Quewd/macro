@@ -2,7 +2,7 @@
 //! Anthropic: `/brain/openai/*` (OpenAI Responses) and `/brain/google/*`
 //! (Gemini).
 //!
-//! A teammate's brain (Pi, in `@macro-inc/teammate`) calls these routes
+//! A teammate's brain (Pi, in `@quewd/teammate`) calls these routes
 //! through its relay with the agent's own Quewd API key. The gateway checks
 //! the agent ([`domain::ports::BrainCallers`]: key, rollout, admission, held
 //! while a person drives its computer), holds the request to a closed model

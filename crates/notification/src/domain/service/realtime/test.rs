@@ -32,12 +32,12 @@ impl NotificationTopicEventConsumer<TestNotification> for FakeConsumer {
     }
 }
 
-fn user(local: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{local}@example.com")).expect("valid user ID")
+fn user(local: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{local}@example.com")).expect("valid user ID")
 }
 
 fn notification(
-    owner_id: MacroUserIdStr<'static>,
+    owner_id: QuewdUserIdStr<'static>,
     kind: &str,
 ) -> UserNotificationRow<TestNotification> {
     UserNotificationRow {

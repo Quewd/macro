@@ -6,7 +6,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::batches::{Answer, BatchedOutcome, decide_in_batches};
 use super::decisions::{DecisionError, DecisionService};
@@ -29,7 +29,7 @@ pub const BATCH_DEADLINE: Duration = Duration::from_secs(8);
 )]
 pub async fn decide_batch<Service: DecisionService + ?Sized>(
     service: &Service,
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
     request: BatchDecisionRequest,
     deadline: Duration,
 ) -> Result<BatchDecisionResponse, DecisionError> {

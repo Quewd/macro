@@ -13,7 +13,7 @@ use crate::outbound::{
 };
 use chrono::{Duration, Utc};
 use entity_access::domain::models::{EditAccessLevel, TeamRole};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -104,7 +104,7 @@ async fn sync(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_from_an_added_domain_is_filed_under_the_company(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -140,7 +140,7 @@ async fn mail_from_an_added_domain_is_filed_under_the_company(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_added_domain_stays_after_a_primary_dated_later(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -160,7 +160,7 @@ async fn an_added_domain_stays_after_a_primary_dated_later(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unknown_domain_gets_a_pending_directory_entry_as_creation_gives(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -175,7 +175,7 @@ async fn an_unknown_domain_gets_a_pending_directory_entry_as_creation_gives(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_domain_another_company_tracks_is_refused_naming_it(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -228,7 +228,7 @@ async fn a_domain_another_company_tracks_is_refused_naming_it(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_same_domain_on_another_team_is_independent(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -253,7 +253,7 @@ async fn the_same_domain_on_another_team_is_independent(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn personal_and_malformed_domains_are_refused(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -275,7 +275,7 @@ async fn personal_and_malformed_domains_are_refused(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn removing_a_domain_keeps_its_contacts_and_mail(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -317,7 +317,7 @@ async fn removing_a_domain_keeps_its_contacts_and_mail(pool: PgPool) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mailbox_teardown_still_reaches_a_contact_whose_domain_was_removed(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -339,7 +339,7 @@ async fn mailbox_teardown_still_reaches_a_contact_whose_domain_was_removed(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_domain_that_names_the_company_stays_until_it_is_renamed(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -364,7 +364,7 @@ async fn the_domain_that_names_the_company_stays_until_it_is_renamed(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_company_whose_sync_is_off_keeps_added_domains_out_and_needs_an_admin_to_remove_one(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -420,7 +420,7 @@ async fn a_company_whose_sync_is_off_keeps_added_domains_out_and_needs_an_admin_
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_members_mailbox_domain_cannot_join_a_company_whose_sync_is_off(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -435,7 +435,7 @@ async fn a_members_mailbox_domain_cannot_join_a_company_whose_sync_is_off(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn members_cannot_change_an_archived_companys_domains(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -456,7 +456,7 @@ async fn members_cannot_change_an_archived_companys_domains(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edited_company_survives_sync_cleanup(pool: PgPool) -> anyhow::Result<()> {
     let (team, _, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;
@@ -475,7 +475,7 @@ async fn an_edited_company_survives_sync_cleanup(pool: PgPool) -> anyhow::Result
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn selected_contribution_rules_see_a_domain_change(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, service) = team_with_mailbox(&pool).await?;
     let company = insert_company(&pool, team, true, &["example.com"]).await?;

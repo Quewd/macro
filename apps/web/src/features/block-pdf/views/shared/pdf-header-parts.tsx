@@ -127,8 +127,8 @@ export function usePdfHeaderTools() {
     { op: 'delete' },
   ];
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () =>
       openChatWithAgent({
@@ -147,5 +147,5 @@ export function usePdfHeaderTools() {
     focusTarget: getShareDrawerRecipientInput,
   };
 
-  return { itemType, ops, openShare, copyLink, actions: { askMacro, share } };
+  return { itemType, ops, openShare, copyLink, actions: { askQuewd, share } };
 }

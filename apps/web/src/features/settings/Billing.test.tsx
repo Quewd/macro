@@ -41,7 +41,7 @@ vi.mock('@app/lib/analytics/posthog', () => ({
 vi.mock('@core/auth', () => ({ useHasPaidAccess: () => () => false }));
 vi.mock('@core/constant/featureFlags', () => ({ LOCAL_ONLY: false }));
 vi.mock('@queries/computers/computers', () => ({
-  useMacroComputersRollout: () => () => ({ enabled: false, loading: false }),
+  useQuewdComputersRollout: () => () => ({ enabled: false, loading: false }),
 }));
 vi.mock('@core/context/user', () => ({
   usePermissions: () => () => ['write:stripe_subscription'],

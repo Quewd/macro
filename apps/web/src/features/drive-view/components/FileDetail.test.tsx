@@ -4,7 +4,7 @@ import { guardResponseBody } from '@core/util/response-observers';
 import { ThrownResultError } from '@core/util/result';
 import { StaleCacheAuthorityError } from '@graphql-cache/authority';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import { type Accessor, createSignal, type JSX, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';

@@ -21,7 +21,7 @@ async fn detached_fleet_precedes_missing_rows_and_all_side_effects() {
             .purchase(PurchaseRequest {
                 purchase_key: key("buy-dialog-1"),
                 team_id: TEAM,
-                created_by: MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+                created_by: QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
                 name: None,
             })
             .await,

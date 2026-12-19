@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::{TimeDelta, TimeZone};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use tokio::sync::oneshot;
 
 use super::*;
@@ -56,8 +56,8 @@ fn paused(
     (repo, reached_rx, release_tx)
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn at(hour: u32, minute: u32) -> DateTime<Utc> {
@@ -136,7 +136,7 @@ fn inserted(outcome: InsertEntryOutcome) -> LoggedTime {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_replayed_create_stores_one_entry(pool: PgPool) -> anyhow::Result<()> {
@@ -162,7 +162,7 @@ async fn a_replayed_create_stores_one_entry(pool: PgPool) -> anyhow::Result<()> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn the_total_is_the_sum_after_create_edit_and_delete(pool: PgPool) -> anyhow::Result<()> {
@@ -208,7 +208,7 @@ async fn the_total_is_the_sum_after_create_edit_and_delete(pool: PgPool) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn only_the_author_row_is_changed_or_deleted(pool: PgPool) -> anyhow::Result<()> {
@@ -228,7 +228,7 @@ async fn only_the_author_row_is_changed_or_deleted(pool: PgPool) -> anyhow::Resu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn an_edit_of_an_entry_changed_since_it_was_read_writes_nothing(
@@ -276,7 +276,7 @@ async fn an_edit_of_an_entry_changed_since_it_was_read_writes_nothing(
 /// without the first's uncommitted entry, stores its own total, and the
 /// first then overwrites it with a sum that misses the second's entry.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn concurrent_writers_on_one_task_store_the_full_total(pool: PgPool) -> anyhow::Result<()> {
@@ -328,7 +328,7 @@ async fn concurrent_writers_on_one_task_store_the_full_total(pool: PgPool) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn entries_page_newest_day_first(pool: PgPool) -> anyhow::Result<()> {
@@ -367,7 +367,7 @@ async fn entries_page_newest_day_first(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn trashed_tasks_and_documents_that_are_not_tasks_take_no_time(
@@ -415,7 +415,7 @@ async fn trashed_tasks_and_documents_that_are_not_tasks_take_no_time(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_person_has_at_most_one_running_timer(pool: PgPool) -> anyhow::Result<()> {
@@ -454,7 +454,7 @@ async fn a_person_has_at_most_one_running_timer(pool: PgPool) -> anyhow::Result<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_start_while_running_saves_the_first_timer_in_the_same_transaction(
@@ -509,7 +509,7 @@ async fn a_start_while_running_saves_the_first_timer_in_the_same_transaction(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_start_can_drop_the_running_timer_without_saving_it(pool: PgPool) -> anyhow::Result<()> {
@@ -553,7 +553,7 @@ async fn a_start_can_drop_the_running_timer_without_saving_it(pool: PgPool) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_stopped_timer_id_cannot_start_again(pool: PgPool) -> anyhow::Result<()> {
@@ -571,7 +571,7 @@ async fn a_stopped_timer_id_cannot_start_again(pool: PgPool) -> anyhow::Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_stop_sent_twice_saves_one_entry(pool: PgPool) -> anyhow::Result<()> {
@@ -600,7 +600,7 @@ async fn a_stop_sent_twice_saves_one_entry(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_timer_on_a_task_trashed_meanwhile_still_stops(pool: PgPool) -> anyhow::Result<()> {
@@ -626,7 +626,7 @@ async fn a_timer_on_a_task_trashed_meanwhile_still_stops(pool: PgPool) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn discarding_saves_nothing_and_only_touches_ones_own_timer(
@@ -648,7 +648,7 @@ async fn discarding_saves_nothing_and_only_touches_ones_own_timer(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn purging_a_task_deletes_its_entries_and_timers(pool: PgPool) -> anyhow::Result<()> {
@@ -675,7 +675,7 @@ async fn purging_a_task_deletes_its_entries_and_timers(pool: PgPool) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_deleted_account_keeps_its_entries_and_loses_its_timer(
@@ -702,7 +702,7 @@ async fn a_deleted_account_keeps_its_entries_and_loses_its_timer(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn the_table_refuses_entries_no_rule_allows(pool: PgPool) -> anyhow::Result<()> {
@@ -740,7 +740,7 @@ async fn the_table_refuses_entries_no_rule_allows(pool: PgPool) -> anyhow::Resul
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_write_behind_a_held_task_lock_gives_up_as_contended(pool: PgPool) -> anyhow::Result<()> {
@@ -765,7 +765,7 @@ async fn a_write_behind_a_held_task_lock_gives_up_as_contended(pool: PgPool) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_timer_cannot_take_another_persons_running_timer_id(pool: PgPool) -> anyhow::Result<()> {
@@ -790,7 +790,7 @@ async fn a_timer_cannot_take_another_persons_running_timer_id(pool: PgPool) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_stop_never_returns_another_persons_entry(pool: PgPool) -> anyhow::Result<()> {
@@ -827,7 +827,7 @@ async fn a_stop_never_returns_another_persons_entry(pool: PgPool) -> anyhow::Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_tracking"))
 )]
 async fn two_people_starting_one_timer_id_at_once_get_one_timer(

@@ -4,7 +4,7 @@ use crate::domain::model::PlanPrices;
 mod personal_plans;
 mod plans;
 mod seat_requests;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::str::FromStr;
@@ -147,7 +147,7 @@ fn response<T: Serialize + DeserializeOwned>(value: &T) -> Value {
     panic!("invalid stripe fixture")
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pending_status_reads_only_the_callers_seat_from_an_active_owned_schedule(
     pool: sqlx::PgPool,
 ) {
@@ -165,7 +165,7 @@ async fn pending_status_reads_only_the_callers_seat_from_an_active_owned_schedul
     )
     .await;
     let repo = repo(&server, pool);
-    let user = MacroUserIdStr::try_from("macro|max@example.com").unwrap();
+    let user = QuewdUserIdStr::try_from("macro|max@example.com").unwrap();
     repo.schedule_seat_plan(&sub.id, &user, Some(MAX_TO_PRO))
         .await
         .unwrap();
@@ -214,7 +214,7 @@ async fn pending_status_reads_only_the_callers_seat_from_an_active_owned_schedul
             .unwrap()
             .is_none()
     );
-    let other = MacroUserIdStr::try_from("macro|other@example.com").unwrap();
+    let other = QuewdUserIdStr::try_from("macro|other@example.com").unwrap();
     assert!(
         repo.scheduled_seat_plan(&sub.id, &sched.id, &other)
             .await
@@ -254,7 +254,7 @@ async fn pending_status_reads_only_the_callers_seat_from_an_active_owned_schedul
             .is_none()
     );
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pending_seat_plans_reads_all_members_once_and_excludes_applied_or_untrusted_changes(
     pool: sqlx::PgPool,
 ) {
@@ -374,7 +374,7 @@ pub(super) fn form(request: &wiremock::Request) -> HashMap<String, String> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn downgrade_preserves_current_prices_and_terms_then_keep_max_releases_schedule(
     pool: sqlx::PgPool,
 ) {
@@ -392,7 +392,7 @@ async fn downgrade_preserves_current_prices_and_terms_then_keep_max_releases_sch
     )
     .await;
     let repo = repo(&server, pool.clone());
-    let user = MacroUserIdStr::try_from("macro|max@example.com").unwrap();
+    let user = QuewdUserIdStr::try_from("macro|max@example.com").unwrap();
     repo.schedule_seat_plan(&sub.id, &user, Some(MAX_TO_PRO))
         .await
         .unwrap();
@@ -461,7 +461,7 @@ async fn downgrade_preserves_current_prices_and_terms_then_keep_max_releases_sch
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unrelated_upgrade_keeps_other_seats_pending_and_prorates_only_current_phase(
     pool: sqlx::PgPool,
 ) {
@@ -517,7 +517,7 @@ async fn unrelated_upgrade_keeps_other_seats_pending_and_prorates_only_current_p
     assert_eq!(update["phases[1][proration_behavior]"], "none");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn scheduled_members_are_returned_only_after_the_provider_renews(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -537,7 +537,7 @@ async fn scheduled_members_are_returned_only_after_the_provider_renews(pool: sql
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn personal_upgrade_replaces_the_existing_item_and_invoices_proration(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -594,7 +594,7 @@ async fn personal_upgrade_replaces_the_existing_item_and_invoices_proration(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pro_trial_upgrade_to_max_ends_the_trial_and_bills_now(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -619,7 +619,7 @@ async fn pro_trial_upgrade_to_max_ends_the_trial_and_bills_now(pool: sqlx::PgPoo
     assert_eq!(update["proration_behavior"], "always_invoice");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn moving_a_trial_seat_to_max_ends_the_trial(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -642,7 +642,7 @@ async fn moving_a_trial_seat_to_max_ends_the_trial(pool: sqlx::PgPool) {
     assert_eq!(update["billing_cycle_anchor"], "now");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn adding_a_pro_seat_during_a_trial_keeps_the_trial(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -665,7 +665,7 @@ async fn adding_a_pro_seat_during_a_trial_keeps_the_trial(pool: sqlx::PgPool) {
     assert!(update.get("billing_cycle_anchor").is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn seat_changes_on_a_max_trial_keep_the_trial(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -700,7 +700,7 @@ async fn seat_changes_on_a_max_trial_keep_the_trial(pool: sqlx::PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_max_trial_seat_change_keeps_scheduled_downgrades(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -758,7 +758,7 @@ async fn a_max_trial_seat_change_keeps_scheduled_downgrades(pool: sqlx::PgPool) 
     assert_eq!(update["phases[1][items][1][quantity]"], "3");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_instances_preserve_all_scheduled_members_and_seat_additions(
     pool: sqlx::PgPool,
 ) {
@@ -842,8 +842,8 @@ async fn concurrent_instances_preserve_all_scheduled_members_and_seat_additions(
     let two = repo(&server, pool.clone());
     let seats = repo(&server, pool);
     let subscription = "sub_team".parse().unwrap();
-    let first = MacroUserIdStr::try_from("macro|one@example.com").unwrap();
-    let second = MacroUserIdStr::try_from("macro|two@example.com").unwrap();
+    let first = QuewdUserIdStr::try_from("macro|one@example.com").unwrap();
+    let second = QuewdUserIdStr::try_from("macro|two@example.com").unwrap();
     let (a, b, c) = tokio::join!(
         one.schedule_seat_plan(&subscription, &first, Some(MAX_TO_PRO)),
         two.schedule_seat_plan(&subscription, &second, Some(MAX_TO_PRO)),
@@ -874,7 +874,7 @@ async fn concurrent_instances_preserve_all_scheduled_members_and_seat_additions(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn cancelling_a_guard_holder_releases_the_subscription_for_another_instance(
     pool: sqlx::PgPool,
 ) {
@@ -945,7 +945,7 @@ async fn subscription_for_customer(
     found
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trialing_subscription_is_linked_when_none_is_active(pool: sqlx::PgPool) {
     let found = subscription_for_customer(
         pool,
@@ -959,7 +959,7 @@ async fn a_trialing_subscription_is_linked_when_none_is_active(pool: sqlx::PgPoo
     assert_eq!(found.as_ref().map(|id| id.as_str()), Some("sub_trial"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_active_subscription_wins_over_a_trial(pool: sqlx::PgPool) {
     let found = subscription_for_customer(
         pool,
@@ -973,7 +973,7 @@ async fn an_active_subscription_wins_over_a_trial(pool: sqlx::PgPool) {
     assert_eq!(found.as_ref().map(|id| id.as_str()), Some("sub_active"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unpaid_or_incomplete_subscriptions_are_not_linked(pool: sqlx::PgPool) {
     let found = subscription_for_customer(
         pool,
@@ -986,7 +986,7 @@ async fn unpaid_or_incomplete_subscriptions_are_not_linked(pool: sqlx::PgPool) {
     assert!(matches!(found, Ok(None)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_subscription_listing_is_an_error_not_a_free_customer(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     Mock::given(method("GET"))
@@ -1004,7 +1004,7 @@ async fn a_failed_subscription_listing_is_an_error_not_a_free_customer(pool: sql
     assert!(matches!(found, Err(CustomerError::StorageLayerError(_))));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn subscription_terms_are_read_from_stripe(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();

@@ -44,7 +44,7 @@ vi.mock('@core/mobile/isTouchDevice', () => ({
 }));
 vi.mock('@core/constant/featureFlags', () => ({
   isFeatureEnabled: vi.fn(),
-  USE_MACRO_PR_SUMMARY_BLOCK: true,
+  USE_QUEWD_PR_SUMMARY_BLOCK: true,
 }));
 vi.mock('@core/util/url', () => ({ openExternalUrl: vi.fn() }));
 vi.mock('@queries/notification/user-notifications', () => ({
@@ -86,9 +86,9 @@ const traces = vi.hoisted(() => {
   const spans: RecordedSpan[] = [];
   return spans;
 });
-vi.mock('@macro-inc/observability', async (importOriginal) => {
+vi.mock('@quewd/observability', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('@macro-inc/observability')>();
+    await importOriginal<typeof import('@quewd/observability')>();
   async function runSpan<T>(
     name: string,
     parent: string | undefined,

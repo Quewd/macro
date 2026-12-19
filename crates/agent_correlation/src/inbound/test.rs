@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::Correlation;
 use async_trait::async_trait;
 use axum::http::Request;
-use quewd_auth::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use quewd_auth::quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const PRIVATE: &str = include_str!(
@@ -45,7 +45,7 @@ fn mint(
     routine: Option<Uuid>,
     scope: Option<&str>,
 ) -> String {
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,
@@ -69,7 +69,7 @@ async fn optional_claim_is_validated_before_a_handler_can_use_it() {
         calls: AtomicUsize::new(0),
     });
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: repository.clone(),
     };
     for bearer in [None, Some(token(None, None))] {
@@ -140,7 +140,7 @@ async fn propagate_scopes_the_signed_routine_beside_the_correlation() {
         calls: AtomicUsize::new(0),
     });
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: repository.clone(),
     };
     let app = axum::Router::new()
@@ -215,7 +215,7 @@ async fn propagate_scopes_the_signed_routine_run() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -241,7 +241,7 @@ async fn propagate_scopes_the_signed_routine_run() {
         root_id: Uuid::from_u128(0x7003),
         step: Some(1),
     };
-    let run_token = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let run_token = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,
@@ -299,7 +299,7 @@ async fn a_scoped_session_is_refused_outside_its_scope() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -355,7 +355,7 @@ async fn a_scoped_session_is_refused_outside_its_scope() {
         .unwrap()
         .into_parts();
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -378,7 +378,7 @@ async fn a_signed_scope_is_refused_outside_it_without_a_lookup() {
         calls: AtomicUsize::new(0),
     });
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: repository.clone(),
     };
     let app = axum::Router::new()
@@ -432,7 +432,7 @@ async fn a_handler_reads_the_signed_scope_when_none_is_stored() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -488,7 +488,7 @@ async fn a_service_without_a_database_enforces_the_signed_scope() {
             axum::routing::delete(|| async { StatusCode::OK }).get(|| async { StatusCode::OK }),
         )
         .layer(axum::middleware::from_fn_with_state(
-            JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+            JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
             enforce_signed_scope,
         ));
     let scoped = |scope| {
@@ -571,7 +571,7 @@ async fn a_scoped_token_in_the_cookie_scopes_the_request_whatever_else_it_carrie
             axum::routing::delete(|| async { StatusCode::OK }),
         )
         .layer(axum::middleware::from_fn_with_state(
-            JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+            JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
             enforce_signed_scope,
         ));
     let scoped = mint(
@@ -586,7 +586,7 @@ async fn a_scoped_token_in_the_cookie_scopes_the_request_whatever_else_it_carrie
         None,
         None,
     );
-    let someone_else = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let someone_else = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|someone@example.com".into(),
         organization_id: None,
@@ -703,7 +703,7 @@ async fn a_scoped_token_in_the_cookie_scopes_the_request_whatever_else_it_carrie
     }
 }
 
-/// `propagate` alone, on a route that reads no `MacroAuthorization`, refuses
+/// `propagate` alone, on a route that reads no `QuewdAuthorization`, refuses
 /// tokens of different users before the handler runs, in any pairing of
 /// bearer, query parameter and cookie; one user's tokens pass.
 #[tokio::test]
@@ -711,7 +711,7 @@ async fn propagate_refuses_tokens_of_different_users() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -730,7 +730,7 @@ async fn propagate_refuses_tokens_of_different_users() {
         )
         .layer(axum::middleware::from_fn_with_state(state, propagate));
     let owner = token(None, None);
-    let someone_else = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let someone_else = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|someone@example.com".into(),
         organization_id: None,
@@ -805,7 +805,7 @@ async fn a_refused_sharing_change_is_answered_as_a_refusal() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),
@@ -870,7 +870,7 @@ async fn ordinary_agents_reach_policy_put_while_restricted_agents_do_not() {
     use tower::ServiceExt;
 
     let state = CorrelationState {
-        jwt: JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        jwt: JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         repository: Arc::new(Repository {
             calls: AtomicUsize::new(0),
         }),

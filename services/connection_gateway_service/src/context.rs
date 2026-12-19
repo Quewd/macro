@@ -8,13 +8,13 @@ use frecency::{
 };
 use last_online_tracker::inbound::LastOnlineWorker;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use redis::{RedisError, aio::MultiplexedConnection};
 use std::sync::Arc;
 use stream::domain::StreamManager;
 
-pub type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
 pub type EntityAccess = EntityAccessServiceImpl<PgAccessRepository>;
 
@@ -46,7 +46,7 @@ impl ApiContext {
 pub struct AppState {
     pub context: ApiContext,
     pub config: Arc<Config>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     pub frecency_worker: Arc<FrecencyAggregatorWorkerHandle>,
 }
 

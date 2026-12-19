@@ -6,7 +6,7 @@
 //! `UPDATE`.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgPool, Postgres, Transaction, types::Json};
 use uuid::Uuid;
 
@@ -35,7 +35,7 @@ fn seconds(duration: std::time::Duration) -> f64 {
 /// Serialize one agent's run starts and solve claims, across replicas.
 async fn lock_agent(
     tx: &mut Transaction<'_, Postgres>,
-    agent: &MacroUserIdStr<'static>,
+    agent: &QuewdUserIdStr<'static>,
 ) -> Result<(), LedgerError> {
     sqlx::query!(
         "SELECT pg_advisory_xact_lock(hashtextextended('agent-captcha:' || $1, 0))",
@@ -59,7 +59,7 @@ struct RunCounts {
 async fn refusal(
     executor: impl sqlx::PgExecutor<'_>,
     run: SolverRunId,
-    agent: &MacroUserIdStr<'static>,
+    agent: &QuewdUserIdStr<'static>,
     used_up: impl FnOnce(RunCounts) -> RunRefusal,
 ) -> Result<RunRefusal, LedgerError> {
     let row = sqlx::query!(
@@ -93,7 +93,7 @@ async fn refusal(
 
 #[async_trait]
 impl SolverRuns for PgSolverRuns {
-    async fn start(&self, agent: &MacroUserIdStr<'static>) -> Result<RunStart, LedgerError> {
+    async fn start(&self, agent: &QuewdUserIdStr<'static>) -> Result<RunStart, LedgerError> {
         let mut tx = self.pool.begin().await?;
         lock_agent(&mut tx, agent).await?;
         let counts = sqlx::query!(
@@ -137,7 +137,7 @@ impl SolverRuns for PgSolverRuns {
     async fn take_model_call(
         &self,
         run: SolverRunId,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<Result<(), RunRefusal>, LedgerError> {
         let taken = sqlx::query_scalar!(
             r#"UPDATE agent_captcha_runs
@@ -171,7 +171,7 @@ impl SolverRuns for PgSolverRuns {
     async fn end(
         &self,
         run: SolverRunId,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         observed: Option<&Observed>,
     ) -> Result<(), LedgerError> {
         let outcome = observed.map(Observed::outcome);

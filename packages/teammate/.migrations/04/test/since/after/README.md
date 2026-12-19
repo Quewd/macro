@@ -8,7 +8,7 @@ Each wake uses the agent's saved identity (`state/memory/identity/identity.md`)
 when present. With a name-only invite, the agent already knows its name from
 `agent.json` and DMs its owner to ask what to take on first.
 
-- What it does is the teammate package (`@macro-inc/teammate`, in
+- What it does is the teammate package (`@quewd/teammate`, in
   `node_modules`): its capabilities, prompts and charter, with their own
   `ARCHITECTURE.md` and `ENGINEERING.md`.
 - `AGENT.md` is its owner's standing instructions, inside that charter. It
@@ -30,8 +30,8 @@ and a line in the heartbeat), never a reason not to start. Runtimes before
 that refused such a key, so a new example key also waits for every
 environment's image to carry a runtime that reads or ignores it.
 
-The computer's image clones the repository, provides `@macro-inc/teammate`,
-`@macro-inc/muppet`, `@macro-inc/sdk` and the programs the capabilities use,
+The computer's image clones the repository, provides `@quewd/teammate`,
+`@quewd/muppet`, `@quewd/sdk` and the programs the capabilities use,
 and runs `bin/agent run` as a system service.
 
 When it needs to learn its role, it DMs you in Quewd. That conversation is
@@ -69,7 +69,7 @@ lists them.
 A hosted agent's credentials are its enrollment's `agent.env` (`KEY=value`
 lines, given as a systemd credential at `MUPPET_CREDENTIALS_FILE`): its Quewd
 key and where Quewd is (`MACRO_GATEWAY`, the `OVERRIDE_*` service URLs and
-`MACRO_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
+`QUEWD_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
 `…/tts` under),
 its repository's, and `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`, the
 Anthropic gateway the relay forwards to. They are read once, only read, used
@@ -144,7 +144,7 @@ the same messages.
     agent.json                     who it is in Quewd, who owns it, the name it commits under
     config/screen.json             the relevance screen, which the agent tunes
     config/persona.json            what the invite said about it (job, personality; voice and style as it grows), as data
-    config/models.json             (optional) the model roles it replaces (`@macro-inc/teammate`'s `roles.ts`)
+    config/models.json             (optional) the model roles it replaces (`@quewd/teammate`'s `roles.ts`)
     config/mcp.json                remote MCP servers it added itself (addServer), with vault item names for keys
     config/behavior.json           its behavior settings, which it changes with setMySetting
     config/voice.json              the voice its calls speak with, which Quewd commits when it changes it (setVoice)
@@ -158,8 +158,8 @@ the same messages.
 ## The runtime contract (with the computer's image)
 
 The image's launcher clones this repository into `AGENT_WORKSPACE`, places
-`@macro-inc/teammate`, `@macro-inc/muppet`, `@macro-inc/sdk`,
-`@macro-inc/observability`, `@macro-inc/agent-portrait` and the packages the teammate package's
+`@quewd/teammate`, `@quewd/muppet`, `@quewd/sdk`,
+`@quewd/observability`, `@quewd/agent-portrait` and the packages the teammate package's
 `bun.lock` locks in `node_modules`, and runs `bun cli.ts run` as the
 agent's service.
 

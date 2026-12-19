@@ -27,7 +27,7 @@ use crate::{
             EmailSenderCondition, EmailTextCondition, EmailTextFields,
         },
         model::{
-            DefaultSearchResponse, Hit, MacroEm, SearchGotoCallRecord, SearchGotoChannel,
+            DefaultSearchResponse, Hit, QuewdEm, SearchGotoCallRecord, SearchGotoChannel,
             SearchGotoContent, SearchGotoEmail, SearchHit, exclude_source_content,
             inject_fragment_size, parse_highlight_hit,
         },
@@ -968,8 +968,8 @@ fn build_unified_search_request(args: &UnifiedSearchArgs) -> Result<SearchReques
     let em_field = || {
         HighlightField::new()
             .highlight_type("plain")
-            .pre_tags(vec![MacroEm::Open.to_string()])
-            .post_tags(vec![MacroEm::Close.to_string()])
+            .pre_tags(vec![QuewdEm::Open.to_string()])
+            .post_tags(vec![QuewdEm::Close.to_string()])
     };
     // A message listed by its sender with no word matched no text, so its
     // text comes back from the start of the message instead.

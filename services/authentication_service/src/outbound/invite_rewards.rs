@@ -6,7 +6,7 @@ use ai_billing::domain::{
     CreditGrantRepo, FreeAllowanceBonusRepo, InviteReward, InviteRewardService,
     ports::EntitlementSource,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use teams::domain::invite_rewards::{InviteRewardEvent, InviteRewardFuture, InviteRewarder};
 
 /// Books invite and referral rewards with [`InviteRewardService`].
@@ -45,8 +45,8 @@ where
 {
     async fn reward(
         &self,
-        beneficiary: MacroUserIdStr<'static>,
-        joined: &MacroUserIdStr<'_>,
+        beneficiary: QuewdUserIdStr<'static>,
+        joined: &QuewdUserIdStr<'_>,
         event_key: String,
         why: &str,
     ) -> anyhow::Result<()> {
@@ -85,8 +85,8 @@ where
 {
     async fn reward_referrer(
         &self,
-        referrer: MacroUserIdStr<'static>,
-        referred: MacroUserIdStr<'static>,
+        referrer: QuewdUserIdStr<'static>,
+        referred: QuewdUserIdStr<'static>,
         event_key: String,
     ) -> anyhow::Result<()> {
         self.reward(referrer, &referred, event_key, "referral signup")

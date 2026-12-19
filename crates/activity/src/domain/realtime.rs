@@ -13,7 +13,7 @@ use std::{collections::HashMap, num::NonZeroUsize, sync::Arc, time::Duration};
 
 use broadcast::{BroadcastManager, GlobalSpawner};
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
 
@@ -75,12 +75,12 @@ enum PurgeNotice {
     /// `activity.purged`: everyone refreshes every activity read.
     Everyone,
     /// Each named user, with the entity ids whose reads refresh too.
-    Recipients(HashMap<MacroUserIdStr<'static>, Vec<String>>),
+    Recipients(HashMap<QuewdUserIdStr<'static>, Vec<String>>),
 }
 
 /// One subscription's view of the shared purge notices.
 struct PurgeFeed {
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     notices: tokio::sync::broadcast::Receiver<Arc<PurgeNotice>>,
 }
 
@@ -159,11 +159,11 @@ impl ActivitySubscription {
 /// Provides user-scoped subscriptions to realtime activity updates.
 pub trait ActivitySubscriptionService: Send + Sync + 'static {
     /// Subscribes to activity updates addressed to `user_id`.
-    fn subscribe(&self, user_id: MacroUserIdStr<'static>) -> ActivitySubscription;
+    fn subscribe(&self, user_id: QuewdUserIdStr<'static>) -> ActivitySubscription;
 }
 
 impl<S: ActivitySubscriptionService> ActivitySubscriptionService for Arc<S> {
-    fn subscribe(&self, user_id: MacroUserIdStr<'static>) -> ActivitySubscription {
+    fn subscribe(&self, user_id: QuewdUserIdStr<'static>) -> ActivitySubscription {
         self.as_ref().subscribe(user_id)
     }
 }
@@ -173,7 +173,7 @@ impl<S: ActivitySubscriptionService> ActivitySubscriptionService for Arc<S> {
 pub struct NoOpActivitySubscriptionService;
 
 impl ActivitySubscriptionService for NoOpActivitySubscriptionService {
-    fn subscribe(&self, _user_id: MacroUserIdStr<'static>) -> ActivitySubscription {
+    fn subscribe(&self, _user_id: QuewdUserIdStr<'static>) -> ActivitySubscription {
         let (_sender, receiver) = tokio::sync::mpsc::channel(1);
         let (exit_reason_sender, exit_reason) = tokio::sync::oneshot::channel();
         let _ = exit_reason_sender.send(ActivitySubscriptionExit::Closed);
@@ -191,7 +191,7 @@ pub trait ActivityTopicEventConsumer: Send + Sync + 'static {
 pub struct ActivityRealtimeConsumerService<C> {
     consumer: C,
     broadcasts:
-        BroadcastManager<GlobalSpawner, MacroUserIdStr<'static>, ActivitySubscriptionUpdate>,
+        BroadcastManager<GlobalSpawner, QuewdUserIdStr<'static>, ActivitySubscriptionUpdate>,
     session_updates: tokio::sync::broadcast::Sender<Arc<ActivityRecord>>,
     purges: tokio::sync::broadcast::Sender<Arc<PurgeNotice>>,
 }
@@ -220,7 +220,7 @@ impl<C: ActivityTopicEventConsumer> ActivityRealtimeConsumerService<C> {
     /// The returned subscription reports if its buffer fills, so a slow
     /// subscriber cannot delay the shared consumer or other subscribers.
     #[must_use]
-    pub fn subscribe(&self, user_id: MacroUserIdStr<'static>) -> ActivitySubscription {
+    pub fn subscribe(&self, user_id: QuewdUserIdStr<'static>) -> ActivitySubscription {
         let purges = PurgeFeed {
             user_id: user_id.clone(),
             notices: self.purges.subscribe(),
@@ -248,13 +248,13 @@ impl<C: ActivityTopicEventConsumer> ActivityRealtimeConsumerService<C> {
 
     /// Tells each purge recipient subscribed here, and no one else.
     fn publish_purged(&self, recipients: Vec<PurgeRecipient>) {
-        let mut named = HashMap::<MacroUserIdStr<'static>, Vec<String>>::new();
+        let mut named = HashMap::<QuewdUserIdStr<'static>, Vec<String>>::new();
         for PurgeRecipient {
             user_id,
             entity_ids,
         } in recipients
         {
-            let Ok(recipient) = MacroUserIdStr::parse_from_str(&user_id) else {
+            let Ok(recipient) = QuewdUserIdStr::parse_from_str(&user_id) else {
                 continue;
             };
             named
@@ -306,7 +306,7 @@ impl<C: ActivityTopicEventConsumer> ActivityRealtimeConsumerService<C> {
                     continue;
                 }
             };
-            let Ok(recipient) = MacroUserIdStr::parse_from_str(&recipient_id) else {
+            let Ok(recipient) = QuewdUserIdStr::parse_from_str(&recipient_id) else {
                 continue;
             };
             let recipient = recipient.into_owned();
@@ -332,7 +332,7 @@ impl<C: ActivityTopicEventConsumer> ActivityRealtimeConsumerService<C> {
 impl<C: ActivityTopicEventConsumer> ActivitySubscriptionService
     for ActivityRealtimeConsumerService<C>
 {
-    fn subscribe(&self, user_id: MacroUserIdStr<'static>) -> ActivitySubscription {
+    fn subscribe(&self, user_id: QuewdUserIdStr<'static>) -> ActivitySubscription {
         ActivityRealtimeConsumerService::subscribe(self, user_id)
     }
 }

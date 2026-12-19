@@ -18,7 +18,7 @@ use axum::{
 };
 use import_quewd::media::MediaSigner;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use quewd_env_var::maybe_env_var;
 use serde::{Deserialize, Serialize};
@@ -30,7 +30,7 @@ maybe_env_var! {
     pub struct SfxCatalogPath;
 }
 maybe_env_var! {
-    /// The `MacroUserId` that owns the purchased SFX library; only this user
+    /// The `QuewdUserId` that owns the purchased SFX library; only this user
     /// may list or play it.
     pub struct SfxLibraryOwnerId;
 }
@@ -174,7 +174,7 @@ fn folder_of(locations: &[Location], pack: &str) -> String {
 
 /// What the routes run on.
 pub struct SoundsRouterState<Auth> {
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
     /// Signs GET links from R2; `None` when the R2 settings are unset.
     pub media: Option<MediaSigner>,
     /// The owned library; `None` (feature off) when the catalog path or owner
@@ -192,7 +192,7 @@ impl<Auth> Clone for SoundsRouterState<Auth> {
     }
 }
 
-impl<Auth> FromRef<SoundsRouterState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<SoundsRouterState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &SoundsRouterState<Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -201,7 +201,7 @@ impl<Auth> FromRef<SoundsRouterState<Auth>> for MacroAuthorizationState<Auth> {
 impl<Auth> SoundsRouterState<Auth> {
     /// Build from the environment: `MediaSigner::from_env()`, `SFX_CATALOG_PATH`
     /// and `SFX_LIBRARY_OWNER_ID`. Any missing piece leaves the feature off.
-    pub fn from_env(authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn from_env(authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         let media = MediaSigner::from_env();
         let library = match (set(SfxCatalogPath::new()), set(SfxLibraryOwnerId::new())) {
             (Some(path), Some(owner)) => match SoundLibrary::load(&path, owner) {
@@ -230,7 +230,7 @@ fn set<T: AsRef<str>>(value: Option<T>) -> Option<String> {
 /// The routes, mounted next to the other `/quewd/*` routes.
 pub fn sounds_router<Auth, Global>(state: SoundsRouterState<Auth>) -> Router<Global>
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Global: Send + Sync,
 {
     Router::new()
@@ -251,9 +251,9 @@ impl IntoResponse for NotFound {
 }
 
 /// The library, only if the caller owns it.
-fn owned<'a, Auth: MacroAuthorizationService>(
+fn owned<'a, Auth: QuewdAuthorizationService>(
     state: &'a SoundsRouterState<Auth>,
-    auth: &MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    auth: &QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<&'a SoundLibrary, NotFound> {
     let library = state.library.as_deref().ok_or(NotFound)?;
     if auth.authorization.user.macro_user_id.as_ref() != library.owner.as_str() {
@@ -294,9 +294,9 @@ struct ListResponse {
 const MAX_LIMIT: usize = 500;
 
 #[tracing::instrument(skip_all)]
-async fn list_handler<Auth: MacroAuthorizationService>(
+async fn list_handler<Auth: QuewdAuthorizationService>(
     State(state): State<SoundsRouterState<Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ListQuery>,
 ) -> Result<Json<ListResponse>, NotFound> {
     let library = owned(&state, &authorization)?;
@@ -349,9 +349,9 @@ struct PacksResponse {
 }
 
 #[tracing::instrument(skip_all)]
-async fn packs_handler<Auth: MacroAuthorizationService>(
+async fn packs_handler<Auth: QuewdAuthorizationService>(
     State(state): State<SoundsRouterState<Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<PacksResponse>, NotFound> {
     let library = owned(&state, &authorization)?;
     // pack -> (count, folder -> count), ordered for a stable UI.
@@ -397,9 +397,9 @@ struct FileUrlResponse {
 /// carry the caller's token, so the app fetches the URL, then plays it). Owner
 /// only.
 #[tracing::instrument(skip_all, fields(sound_id = %id))]
-async fn file_handler<Auth: MacroAuthorizationService>(
+async fn file_handler<Auth: QuewdAuthorizationService>(
     State(state): State<SoundsRouterState<Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<String>,
     Query(q): Query<FileQuery>,
 ) -> Result<Json<FileUrlResponse>, NotFound> {

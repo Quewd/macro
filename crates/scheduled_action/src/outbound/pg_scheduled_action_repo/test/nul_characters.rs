@@ -14,7 +14,7 @@ fn database_code(error: &anyhow::Error) -> Option<String> {
         .map(|code| code.into_owned())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_store_cant_hold_a_nul_in_a_task(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -28,7 +28,7 @@ async fn the_store_cant_hold_a_nul_in_a_task(pool: PgPool) {
     assert_eq!(database_code(&refused).as_deref(), Some("22P05"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_record_holding_a_nul_is_stored_with_it_replaced(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());

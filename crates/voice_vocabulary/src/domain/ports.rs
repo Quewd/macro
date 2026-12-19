@@ -1,6 +1,6 @@
 //! Ports (trait contracts) for the voice vocabulary domain.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{VoiceVocabulary, VoiceVocabularyError};
 
@@ -13,13 +13,13 @@ pub trait VoiceVocabularyRepo: Send + Sync + 'static {
     /// the inner `None` means they never saved one.
     fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Option<VoiceVocabulary>>, Self::Err>> + Send;
 
     /// Replace the user's vocabulary. Returns `false` when the user does not exist.
     fn set(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         vocabulary: &VoiceVocabulary,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
@@ -29,13 +29,13 @@ pub trait VoiceVocabularyService: Send + Sync + 'static {
     /// The user's vocabulary; empty when they never saved one.
     fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<VoiceVocabulary, VoiceVocabularyError>> + Send;
 
     /// Replace the user's vocabulary.
     fn set(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         vocabulary: VoiceVocabulary,
     ) -> impl Future<Output = Result<(), VoiceVocabularyError>> + Send;
 }

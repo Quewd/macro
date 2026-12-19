@@ -6,7 +6,7 @@ use super::*;
 use crm::domain::import_requests::{ImportRecordKind, ImportRequest};
 use crm::domain::record_import::{CrmRecordImports, Requested};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_natural_key_lookup_after_a_team_move_is_a_team_change(pool: PgPool) {
     let Fixture {
         pipelines,

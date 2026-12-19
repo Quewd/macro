@@ -12,7 +12,7 @@ PNGs its own way (canvas in the browser, sharp in the teammate).
   `PortraitBackground` (`crates/team_agents`); change both.
 - Plain TypeScript source with no dependencies, read as source by both the web
   build and the agent image (`nix/macro-box/_agent-runtime.nix` copies it beside
-  `@macro-inc/teammate`, and the teammate runtime release watches it). Keep it
+  `@quewd/teammate`, and the teammate runtime release watches it). Keep it
   one file with no relative imports, since the two sides resolve imports
   differently.
 - The pinned picture in `src/index.test.ts` is every agent's face: change it on

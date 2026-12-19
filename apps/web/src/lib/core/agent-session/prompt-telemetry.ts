@@ -12,8 +12,8 @@
  * worse than no telemetry.
  */
 
-import type { Span } from '@macro-inc/observability';
-import { Telemetry } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
+import { Telemetry } from '@quewd/observability';
 import type { WarmClaim } from '@queries/agent-session/warm';
 import type {
   FoldedMessage,

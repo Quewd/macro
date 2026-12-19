@@ -1,7 +1,7 @@
 import { isResponseFreeNetworkError } from '@core/util/request-error';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
 import { sleep } from '@core/util/sleep';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { downloadExportedDocument } from '@service-storage/util/downloadExportedDocument';
 import { syncServiceClient } from '@service-sync/client';

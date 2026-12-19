@@ -9,7 +9,7 @@ use memory::{
         team_readable::{PgMailFiles, TeamReadable},
     },
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use teams::domain::team_repo::TeamRepository;
 
@@ -19,7 +19,7 @@ struct MemoryTeamRepository<R>(R);
 #[async_trait::async_trait]
 impl<R: TeamRepository> MemoryTeams for MemoryTeamRepository<R> {
     #[tracing::instrument(skip_all, err)]
-    async fn members(&self, user: &MacroUserIdStr<'_>) -> Result<Vec<(uuid::Uuid, Vec<String>)>> {
+    async fn members(&self, user: &QuewdUserIdStr<'_>) -> Result<Vec<(uuid::Uuid, Vec<String>)>> {
         let teams = self
             .0
             .get_user_teams(user)
@@ -54,7 +54,7 @@ where
     R: activity::SubjectActivityPresence + activity::UserActivity + Send + Sync,
 {
     #[tracing::instrument(skip_all, fields(date = %date), err)]
-    async fn acted_on(&self, user: &MacroUserIdStr<'_>, date: chrono::NaiveDate) -> Result<bool> {
+    async fn acted_on(&self, user: &QuewdUserIdStr<'_>, date: chrono::NaiveDate) -> Result<bool> {
         let from = date.and_time(chrono::NaiveTime::MIN).and_utc();
         self.0
             .touched_between(user.as_ref(), from, from + chrono::Duration::days(1))
@@ -64,7 +64,7 @@ where
 
     async fn used_since(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         since: chrono::DateTime<chrono::Utc>,
     ) -> Result<bool> {
         self.0

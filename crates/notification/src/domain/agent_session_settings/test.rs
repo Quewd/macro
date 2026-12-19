@@ -56,14 +56,14 @@ struct RecordingRepository {
 impl AgentSessionNotificationSettingsRepository for RecordingRepository {
     async fn list(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, AgentSessionNotificationSettings>, Report> {
         Ok(BTreeMap::new())
     }
 
     async fn set(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
         session_id: Uuid,
         settings: &AgentSessionNotificationSettings,
     ) -> Result<AgentSessionNotificationSettings, AgentSessionSettingsWriteError> {
@@ -79,7 +79,7 @@ enum Visible {
 }
 
 impl AgentSessionVisibility for Visible {
-    async fn can_view(&self, _user: MacroUserIdStr<'_>, session_id: Uuid) -> Result<bool, Report> {
+    async fn can_view(&self, _user: QuewdUserIdStr<'_>, session_id: Uuid) -> Result<bool, Report> {
         match self {
             Visible::Only(sessions) => Ok(sessions.contains(&session_id)),
             Visible::Failing => Err(rootcause::report!("access check failed")),
@@ -87,8 +87,8 @@ impl AgentSessionVisibility for Visible {
     }
 }
 
-fn alice() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|alice@example.com")
+fn alice() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|alice@example.com")
         .unwrap()
         .into_owned()
 }

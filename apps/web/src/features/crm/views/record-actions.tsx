@@ -58,12 +58,12 @@ function TaskAction(props: { record: CrmTaskRecord }) {
 }
 
 /** Ask Quewd, labelled as a document's header has it. */
-function AskMacroAction(props: { onClick: () => void; disabled?: boolean }) {
+function AskQuewdAction(props: { onClick: () => void; disabled?: boolean }) {
   return (
     <HeaderActionButton
       grouped
-      label={t('entityActions.askMacro')}
-      tooltip={t('entityActions.askMacro')}
+      label={t('entityActions.askQuewd')}
+      tooltip={t('entityActions.askQuewd')}
       disabled={props.disabled}
       onClick={props.onClick}
       icon={
@@ -136,8 +136,8 @@ export function CompanyRecordActions(props: { companyId: string }) {
 
   return (
     <>
-      <HeaderActionGroup label={t('entityActions.askMacro')}>
-        <AskMacroAction
+      <HeaderActionGroup label={t('entityActions.askQuewd')}>
+        <AskQuewdAction
           disabled={!company()}
           onClick={() => {
             const current = company();
@@ -176,8 +176,8 @@ export function ContactRecordActions(props: { contactId: string }) {
 
   return (
     <>
-      <HeaderActionGroup label={t('entityActions.askMacro')}>
-        <AskMacroAction
+      <HeaderActionGroup label={t('entityActions.askQuewd')}>
+        <AskQuewdAction
           disabled={!contact()}
           onClick={() => {
             const current = contact();

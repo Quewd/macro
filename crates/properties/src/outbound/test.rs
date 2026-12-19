@@ -5,8 +5,8 @@ use crate::PropertiesServiceImpl;
 use crate::domain::model::{EditReceipt, EntityPropertyMutationSnapshot, canonical_entity_type};
 use crate::domain::ports::{MockNotificationService, MockPermissionService, PropertiesRepo};
 use crate::domain::service::PropertiesService;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
 use sqlx::{Pool, Postgres};
@@ -75,7 +75,7 @@ fn task_uuid(task_id: &str) -> Uuid {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_set_parent_on_orphan(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -107,7 +107,7 @@ async fn link_parent_task_set_parent_on_orphan(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_change_parent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -144,7 +144,7 @@ async fn link_parent_task_change_parent(pool: Pool<Postgres>) -> anyhow::Result<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_clear_parent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -176,7 +176,7 @@ async fn link_parent_task_clear_parent(pool: Pool<Postgres>) -> anyhow::Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_set_same_parent_is_noop(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -209,7 +209,7 @@ async fn link_parent_task_set_same_parent_is_noop(pool: Pool<Postgres>) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_nonexistent_task_is_noop(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -239,7 +239,7 @@ async fn link_parent_task_nonexistent_task_is_noop(pool: Pool<Postgres>) -> anyh
 // ============================================================================
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_add_subtask(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -275,7 +275,7 @@ async fn link_subtasks_add_subtask(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_remove_subtask(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -315,7 +315,7 @@ async fn link_subtasks_remove_subtask(pool: Pool<Postgres>) -> anyhow::Result<()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_clear_all(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -350,7 +350,7 @@ async fn link_subtasks_clear_all(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_steal_from_other_parent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -396,7 +396,7 @@ async fn link_subtasks_steal_from_other_parent(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_replace_all(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -451,7 +451,7 @@ async fn link_subtasks_replace_all(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_set_same_is_noop(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -493,7 +493,7 @@ async fn link_subtasks_set_same_is_noop(pool: Pool<Postgres>) -> anyhow::Result<
 // ============================================================================
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_rejects_self_as_parent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -515,7 +515,7 @@ async fn link_parent_task_rejects_self_as_parent(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_rejects_self_as_subtask(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -537,7 +537,7 @@ async fn link_subtasks_rejects_self_as_subtask(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_task_rejects_subtask_as_parent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -561,7 +561,7 @@ async fn link_parent_task_rejects_subtask_as_parent(pool: Pool<Postgres>) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtasks_rejects_parent_as_subtask(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -587,7 +587,7 @@ async fn link_subtasks_rejects_parent_as_subtask(pool: Pool<Postgres>) -> anyhow
 // Tests for dynamically created mutual references
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_parent_then_add_as_subtask_fails(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -617,7 +617,7 @@ async fn link_parent_then_add_as_subtask_fails(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn link_subtask_then_set_as_parent_fails(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -649,7 +649,7 @@ async fn link_subtask_then_set_as_parent_fails(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn mutual_parent_link_fails(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -681,7 +681,7 @@ async fn mutual_parent_link_fails(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("task_linking_seed"))
 )]
 async fn mutual_subtask_link_fails(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -794,7 +794,7 @@ async fn seed_select_options(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn add_option_attaches_appends_and_dedupes(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -838,7 +838,7 @@ async fn add_option_attaches_appends_and_dedupes(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn remove_option_strips_and_is_tolerant(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -940,7 +940,7 @@ fn option_update(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn bulk_update_options_composes_and_returns_finals(
@@ -1002,7 +1002,7 @@ async fn bulk_update_options_composes_and_returns_finals(
 /// Two bulk updates racing on the same row must serialize under the row lock and
 /// preserve both changes: a naive read-modify-write would drop one.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn bulk_update_options_concurrent_no_lost_update(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -1060,7 +1060,7 @@ async fn bulk_update_options_concurrent_no_lost_update(pool: Pool<Postgres>) -> 
 /// A failure on any property rolls back the whole batch: an earlier property's
 /// change is undone when a later property in the same request fails.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn bulk_update_options_partial_failure_rolls_back(
@@ -1114,7 +1114,7 @@ async fn bulk_update_options_partial_failure_rolls_back(
 /// returns an empty selection and must not create an empty `entity_properties`
 /// row.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn bulk_update_options_removal_only_on_unattached_is_noop(
@@ -1185,7 +1185,7 @@ fn cross_entity_service(
 
 /// An edit receipt for a document entity, minted without an access check.
 fn doc_edit_receipt(entity_id: &str) -> EditReceipt {
-    let user = MacroUserIdStr::parse_from_str("macro|user1@test.com").expect("valid test user id");
+    let user = QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").expect("valid test user id");
     EditReceipt::dangerously_assert_authenticated_user(
         user,
         entity_id,
@@ -1198,7 +1198,7 @@ fn doc_edit_receipt(entity_id: &str) -> EditReceipt {
 /// per-entity lock ordering avoids deadlock and each entity's row lock avoids a
 /// lost update, so both entities end at {B} regardless of interleaving.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn cross_entity_bulk_update_concurrent_no_lost_update(
@@ -1272,7 +1272,7 @@ async fn cross_entity_bulk_update_concurrent_no_lost_update(
 /// past a per-entity failure is covered at the service level by
 /// `crate::domain::test::test_bulk_update_entities_is_best_effort_on_per_entity_write_failure`.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties_seed"))
 )]
 async fn cross_entity_bulk_update_applies_and_persists_via_live_db(

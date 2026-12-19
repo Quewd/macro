@@ -1,4 +1,4 @@
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 import { env } from '../../src/env';
 
 const macro = new Quewd({}).requestedAs(env.MACRO_USER_ID);

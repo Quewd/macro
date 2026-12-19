@@ -13,7 +13,7 @@ use agent_egress::domain::model::{CustomMcpServerKey, McpDestination, McpServerS
 use agent_egress::domain::service::AccountMcpExchange;
 use async_trait::async_trait;
 use connectors::{ConnectorKey, McpConnectionsService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use team_agents::domain::models::TeamAgentManager;
@@ -29,7 +29,7 @@ pub struct TeamAgentTeammates<Managers>(pub Managers);
 
 #[async_trait]
 impl<Managers: TeamAgentManagers> Teammates for TeamAgentTeammates<Managers> {
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool, CodeModeError> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, CodeModeError> {
         match self.0.manager(user).await {
             Ok(manager) => Ok(manager != TeamAgentManager::NotATeammate),
             Err(error) => {
@@ -72,7 +72,7 @@ where
 {
     async fn apps(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ConnectedApp>, CodeModeError> {
         let connections = self.connections.connections(user).await.map_err(|error| {
             tracing::error!(?error, "could not read an account's connections");
@@ -106,7 +106,7 @@ where
 
     async fn tools(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectedAppRef,
     ) -> Result<Vec<ConnectedTool>, CodeModeError> {
         let destination = Self::destination(app)?;
@@ -140,7 +140,7 @@ where
 
     async fn call(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectedAppRef,
         call: CallConnectedTool,
     ) -> Result<ConnectedToolResult, CodeModeError> {

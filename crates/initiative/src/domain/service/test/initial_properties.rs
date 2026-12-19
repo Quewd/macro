@@ -12,7 +12,7 @@ use std::{
 };
 
 type Recorded = (
-    MacroUserIdStr<'static>,
+    QuewdUserIdStr<'static>,
     InitiativeId,
     Vec<InitialPropertyValue>,
 );
@@ -30,7 +30,7 @@ struct RecordingResources {
 impl InitiativeResources for RecordingResources {
     fn initial_property_values(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         property_ids: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -56,7 +56,7 @@ impl InitiativeResources for RecordingResources {
     }
     fn set_initial_properties(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: InitiativeId,
         values: Vec<InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -76,7 +76,7 @@ impl InitiativeResources for RecordingResources {
     fn audience(
         &self,
         _id: InitiativeId,
-    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>> {
+    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>> {
         Box::pin(async { Ok(Vec::new()) })
     }
     fn project_tasks(&self, _id: InitiativeId) -> ResourceFuture<'_, Vec<String>> {

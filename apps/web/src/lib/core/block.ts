@@ -4,7 +4,7 @@ import type { BlockChannelProps } from '@block-channel/component/NewChannelBlock
 import type { BlockMarkdownProps } from '@block-md/component/Block';
 import type { lazy } from '@core/util/lazy';
 import type { IDocumentStorageServiceFile } from '@filesystem/file';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import type {
   InitialSync,
   LiveSyncSource,

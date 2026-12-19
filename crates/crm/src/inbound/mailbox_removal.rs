@@ -13,9 +13,9 @@ use axum::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -36,7 +36,7 @@ pub struct RemovalRouterState<Removals, Eas, Auth> {
     /// Resolves the caller's team role.
     pub entity_access: Arc<Eas>,
     /// Authentication state.
-    pub authorization: MacroAuthorizationState<Auth>,
+    pub authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Removals, Eas, Auth> Clone for RemovalRouterState<Removals, Eas, Auth> {
@@ -56,7 +56,7 @@ impl<Removals, Eas, Auth> FromRef<RemovalRouterState<Removals, Eas, Auth>> for A
 }
 
 impl<Removals, Eas, Auth> FromRef<RemovalRouterState<Removals, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &RemovalRouterState<Removals, Eas, Auth>) -> Self {
         state.authorization.clone()
@@ -68,7 +68,7 @@ pub fn router<Removals, Eas, Auth, S>(state: RemovalRouterState<Removals, Eas, A
 where
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     Router::new()
@@ -152,10 +152,10 @@ impl IntoResponse for RemovalError {
 }
 
 fn receipt(
-    access: MacroUserTeamExtractorV2<
+    access: QuewdUserTeamExtractorV2<
         MemberTeamRole,
         impl EntityAccessService,
-        impl MacroAuthorizationService,
+        impl QuewdAuthorizationService,
     >,
 ) -> Result<CrmTeamReceipt<MemberTeamRole>, RemovalError> {
     Ok(CrmTeamReceipt::from_team_receipt(
@@ -179,9 +179,9 @@ fn receipt(
 pub async fn shared_mailboxes<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
 ) -> Result<Json<Vec<SharedMailbox>>, RemovalError> {
     Ok(Json(
@@ -208,9 +208,9 @@ pub async fn shared_mailboxes<
 pub async fn preview<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
     Json(request): Json<RemovalPreviewRequest>,
 ) -> Result<Json<RemovalPreview>, RemovalError> {
@@ -243,9 +243,9 @@ pub async fn preview<
 pub async fn remove<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
     Json(command): Json<RemovalCommand>,
 ) -> Result<Json<RemovalOutcome>, RemovalError> {
@@ -270,9 +270,9 @@ pub async fn remove<
 pub async fn trash<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
 ) -> Result<Json<Vec<RecordRemoval>>, RemovalError> {
     Ok(Json(state.removals.removals(&receipt(access)?).await?))
@@ -295,9 +295,9 @@ pub async fn trash<
 pub async fn removal<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
     Path(removal_id): Path<Uuid>,
 ) -> Result<Json<RecordRemovalDetail>, RemovalError> {
@@ -332,9 +332,9 @@ pub async fn removal<
 pub async fn restore<
     Removals: MailboxRemovals,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<RemovalRouterState<Removals, Eas, Auth>>,
     Path(removal_id): Path<Uuid>,
     Json(request): Json<RestoreRequest>,

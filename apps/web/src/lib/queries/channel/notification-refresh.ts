@@ -12,7 +12,7 @@ import {
   type Span,
   Telemetry,
   type TraceContext,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import type { GraphqlNotificationPatch } from '@service-storage/graphql-soup-websocket';
 import { type Client, createRequest } from '@urql/core';
 

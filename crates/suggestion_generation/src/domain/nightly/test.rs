@@ -5,8 +5,8 @@ use strum::IntoEnumIterator as _;
 
 use super::*;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|nightly@quewd.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|nightly@quewd.com")
         .unwrap()
         .into_owned()
 }

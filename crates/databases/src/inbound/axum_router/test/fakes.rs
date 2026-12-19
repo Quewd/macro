@@ -13,11 +13,11 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use quewd_authorization::{
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use models_databases::{ColumnKind, OpResult};
 use models_permissions::share_permission::{SharePermissionV2, UpdateSharePermissionRequestV2};
 use rootcause::Report;
@@ -47,14 +47,14 @@ impl JwtValidator for ValidToken {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let (origin, agent_id) = match jwt {
             "valid" => (quewd_authorization::CredentialOrigin::Session, None),
             "agent" => (
-                quewd_authorization::CredentialOrigin::MacroApiJwt,
+                quewd_authorization::CredentialOrigin::QuewdApiJwt,
                 Some(AGENT),
             ),
-            _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         };
         Ok(quewd_authorization::ValidatedCredential {
             origin,
@@ -71,10 +71,10 @@ impl JwtValidator for ValidToken {
     }
 }
 
-type Authorization = MacroAuthorizationServiceImpl<ValidToken>;
+type Authorization = QuewdAuthorizationServiceImpl<ValidToken>;
 
-fn authorization_state() -> MacroAuthorizationState<Authorization> {
-    MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+fn authorization_state() -> QuewdAuthorizationState<Authorization> {
+    QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         ValidToken,
         InternalAuthConfig {
             api_key: "ops-router-internal-key".to_string(),
@@ -196,7 +196,7 @@ struct GrantingAccess(AccessLevel);
 impl EntityAccessService for GrantingAccess {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -216,7 +216,7 @@ impl EntityAccessService for GrantingAccess {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -225,7 +225,7 @@ impl EntityAccessService for GrantingAccess {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -244,7 +244,7 @@ impl EntityAccessService for GrantingAccess {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -256,7 +256,7 @@ impl EntityAccessService for GrantingAccess {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -267,7 +267,7 @@ impl EntityAccessService for GrantingAccess {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(Vec::new())
     }
 
@@ -287,7 +287,7 @@ impl EntityAccessService for GrantingAccess {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(None)
     }
@@ -537,7 +537,7 @@ impl crate::domain::duplicate::DatabaseDuplicateService for RecordingService {
     async fn duplicate_database(
         &self,
         receipt: EntityAccessReceipt<ViewAccessLevel>,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         acting_bot: Option<BotId>,
         name: Option<String>,
     ) -> Result<Database, DatabaseError> {

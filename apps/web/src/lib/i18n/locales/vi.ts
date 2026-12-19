@@ -896,11 +896,11 @@ export default {
     personal: 'Cá nhân',
   },
   bookingPage: {
-    backToMacro: 'Quay lại Quewd',
+    backToQuewd: 'Quay lại Quewd',
     brandLabel: 'Quewd Lên lịch',
     brandProduct: 'Lên lịch',
     language: 'Ngôn ngữ',
-    schedulingByMacro: 'Lên lịch bởi Quewd',
+    schedulingByQuewd: 'Lên lịch bởi Quewd',
     pageLoading: 'Đang tải trang đặt lịch…',
     pageUnavailable: 'Trang đặt lịch này không khả dụng.',
     pageUnreachable: 'Không thể tải trang đặt lịch này.',
@@ -1511,7 +1511,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Lịch của bạn sẽ hiển thị bạn vắng mặt trong khoảng thời gian này; các lời mời bị trùng lịch vẫn giữ nguyên.',
     guestEditsRestricted: 'Chỉ người tổ chức mới có thể thay đổi sự kiện này.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Hãy đặt thời lượng cho sự kiện này trước khi thêm cuộc gọi Quewd.',
     callDetailsNotUpdated:
       'Đã lưu sự kiện, nhưng không thể cập nhật thông tin cuộc gọi',
@@ -1664,7 +1664,7 @@ export default {
     detailsOutOfOffice: 'Vắng mặt',
     detailsSnapshot:
       'Bản sao của bạn từ một sự kiện được chia sẻ. Bản sao này không cập nhật khi người tổ chức thay đổi sự kiện.',
-    joinMacroCall: 'Tham gia cuộc gọi Quewd',
+    joinQuewdCall: 'Tham gia cuộc gọi Quewd',
     joinGoogleMeet: 'Tham gia Google Meet',
     joinMicrosoftTeams: 'Tham gia Microsoft Teams',
     joinMeeting: 'Tham gia cuộc họp',

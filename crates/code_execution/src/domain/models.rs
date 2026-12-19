@@ -336,9 +336,9 @@ pub struct SourceFile {
 /// The modules a checked program may import besides its own files.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProgramImports {
-    /// Only `@macro-inc/sdk`, as an unattended program runs with.
+    /// Only `@quewd/sdk`, as an unattended program runs with.
     Sdk,
-    /// `@macro-inc/sdk` and `handlebars`, as an attended program runs with.
+    /// `@quewd/sdk` and `handlebars`, as an attended program runs with.
     SdkAndHandlebars,
 }
 

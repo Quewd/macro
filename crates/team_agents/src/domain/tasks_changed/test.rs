@@ -26,7 +26,7 @@ impl TaskTeammates for OneTeammate {
             return Ok(Vec::new());
         }
         Ok(vec![TaskTeammate {
-            agent: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+            agent: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
             team_id: TEAM,
         }])
     }
@@ -42,14 +42,14 @@ struct AdaViewsTheDm {
 impl DirectMessageViewers for AdaViewsTheDm {
     type Err = FakeError;
 
-    async fn direct_messages(&self, _agent: &MacroUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
+    async fn direct_messages(&self, _agent: &QuewdUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
         Ok(vec![WITH_ADA])
     }
 
-    async fn viewers(&self, _channel: Uuid) -> Result<Vec<MacroUserIdStr<'static>>, FakeError> {
+    async fn viewers(&self, _channel: Uuid) -> Result<Vec<QuewdUserIdStr<'static>>, FakeError> {
         Ok(vec![
-            MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-            MacroUserIdStr::parse_from_str("macro|ada@example.com")
+            QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str("macro|ada@example.com")
                 .unwrap()
                 .into_owned(),
         ])
@@ -88,12 +88,12 @@ async fn a_task_assigned_to_an_agent_tells_its_dm_viewers_but_never_the_agent() 
         *pushes.audience.pushed.lock().unwrap(),
         vec![vec![DmTasksPush {
             users: vec![
-                MacroUserIdStr::parse_from_str("macro|ada@example.com")
+                QuewdUserIdStr::parse_from_str("macro|ada@example.com")
                     .unwrap()
                     .into_owned()
             ],
             message: DmTasksChanged {
-                team_agent_id: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                team_agent_id: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
                 channel_id: WITH_ADA,
             },
         }]]
@@ -151,8 +151,8 @@ async fn a_second_change_within_the_interval_waits_instead_of_pushing_again() {
 
 #[test]
 fn an_agent_is_pushed_to_at_most_once_an_interval_and_a_burst_waits_for_one_push() {
-    let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
-    let other = MacroUserIdStr::parse_from_str("macro|other@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let start = Instant::now();

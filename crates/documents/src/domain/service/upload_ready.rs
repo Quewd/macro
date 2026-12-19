@@ -13,7 +13,7 @@ impl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > DocumentUploadReadyService for DocumentServiceImpl<R, U, T, C, Eam, F, B, S>
 {
@@ -46,7 +46,7 @@ impl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > DocumentServiceImpl<R, U, T, C, Eam, F, B, S>
 {

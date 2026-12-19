@@ -13,10 +13,10 @@ use axum::{
 };
 use axum_extra::extract::Cached;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
-    MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationRejection, QuewdAuthorizationService,
+    QuewdAuthorizationState, UserOrInternal,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use std::{marker::PhantomData, str::FromStr};
 use thiserror::Error;
@@ -104,7 +104,7 @@ pub enum EmailLinkErr {
     #[error("No inbox specified; provide the X-Email-Link-Id header")]
     NoInboxSelected,
     #[error(transparent)]
-    Authorization(#[from] MacroAuthorizationRejection),
+    Authorization(#[from] QuewdAuthorizationRejection),
 }
 
 impl IntoResponse for EmailLinkErr {
@@ -132,7 +132,7 @@ impl IntoResponse for EmailLinkErr {
 fn resolve_target_link(
     links: Vec<Link>,
     header_link_id: Option<Uuid>,
-    caller: &MacroUserIdStr<'_>,
+    caller: &QuewdUserIdStr<'_>,
 ) -> Result<Link, EmailLinkErr> {
     match header_link_id {
         Some(id) => links
@@ -163,16 +163,16 @@ fn parse_link_id_header(parts: &Parts) -> Result<Option<Uuid>, EmailLinkErr> {
 impl<S, U, Auth> FromRequestParts<S> for EmailLinkExtractor<U, Auth>
 where
     EmailRouterState<U>: FromRef<S>,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     U: EmailService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = EmailLinkErr;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let header_link_id = parse_link_id_header(parts)?;
-        let Cached(authorization): Cached<MacroAuthorizationExtractor<Auth, UserOrInternal>> =
+        let Cached(authorization): Cached<QuewdAuthorizationExtractor<Auth, UserOrInternal>> =
             parts
                 .extract_with_state(state)
                 .await
@@ -181,7 +181,7 @@ where
         let caller = macro_user_id.clone();
         let links = <EmailRouterState<U>>::from_ref(state)
             .inner
-            .get_inboxes_for_macro_id(macro_user_id)
+            .get_inboxes_for_quewd_id(macro_user_id)
             .await?;
         let link = resolve_target_link(links, header_link_id, &caller)?;
         Ok(Self(link, PhantomData))
@@ -204,15 +204,15 @@ impl<U, Auth> Clone for MultiEmailLinkExtractor<U, Auth> {
 impl<S, U, Auth> FromRequestParts<S> for MultiEmailLinkExtractor<U, Auth>
 where
     EmailRouterState<U>: FromRef<S>,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     U: EmailService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = EmailLinkErr;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
-        let Cached(authorization): Cached<MacroAuthorizationExtractor<Auth, UserOrInternal>> =
+        let Cached(authorization): Cached<QuewdAuthorizationExtractor<Auth, UserOrInternal>> =
             parts
                 .extract_with_state(state)
                 .await
@@ -220,7 +220,7 @@ where
         let macro_user_id = authorization.authorization.user.macro_user_id.clone();
         let links = <EmailRouterState<U>>::from_ref(state)
             .inner
-            .get_inboxes_for_macro_id(macro_user_id)
+            .get_inboxes_for_quewd_id(macro_user_id)
             .await?;
         Ok(Self(links, PhantomData))
     }

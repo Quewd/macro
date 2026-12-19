@@ -11,18 +11,18 @@ use tracing::Level;
 use super::{
     models::{
         AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication, BotScope,
-        HarnessAuthentication, InternalAuthConfig, InternalIdentityClaims, MacroAuthorizationError,
+        HarnessAuthentication, InternalAuthConfig, InternalIdentityClaims, QuewdAuthorizationError,
         ValidatedCredential,
     },
     ports::{
-        BotAuthorizer, HarnessAuthorizer, JwtValidator, MacroAuthorizationService,
+        BotAuthorizer, HarnessAuthorizer, JwtValidator, QuewdAuthorizationService,
         NoHarnessAuthorizer, UserApiKeyAuthorizer,
     },
 };
 
 type BotAuthorizationFuture<'a> = Pin<
     Box<
-        dyn Future<Output = Result<BotAuthentication, Report<MacroAuthorizationError>>> + Send + 'a,
+        dyn Future<Output = Result<BotAuthentication, Report<QuewdAuthorizationError>>> + Send + 'a,
     >,
 >;
 
@@ -56,7 +56,7 @@ where
 
 type UserApiKeyAuthorizationFuture<'a> = Pin<
     Box<
-        dyn Future<Output = Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>>>
+        dyn Future<Output = Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>>>
             + Send
             + 'a,
     >,
@@ -77,7 +77,7 @@ where
 
 type HarnessAuthorizationFuture<'a> = Pin<
     Box<
-        dyn Future<Output = Result<HarnessAuthentication, Report<MacroAuthorizationError>>>
+        dyn Future<Output = Result<HarnessAuthentication, Report<QuewdAuthorizationError>>>
             + Send
             + 'a,
     >,
@@ -110,7 +110,7 @@ where
 
 /// Default authorization service backed by a credential validator.
 #[derive(Clone)]
-pub struct MacroAuthorizationServiceImpl<V> {
+pub struct QuewdAuthorizationServiceImpl<V> {
     validator: V,
     internal_auth: InternalAuthConfig,
     bot_authorizer: Arc<dyn DynBotAuthorizer>,
@@ -118,7 +118,7 @@ pub struct MacroAuthorizationServiceImpl<V> {
     harness_authorizer: Arc<dyn DynHarnessAuthorizer>,
 }
 
-impl<V> MacroAuthorizationServiceImpl<V> {
+impl<V> QuewdAuthorizationServiceImpl<V> {
     /// Create an authorization service with required user, internal, bot, and user API key authorization dependencies.
     ///
     /// Harness credentials are rejected unless a harness authorizer is
@@ -146,11 +146,11 @@ impl<V> MacroAuthorizationServiceImpl<V> {
     }
 }
 
-impl<V> MacroAuthorizationService for MacroAuthorizationServiceImpl<V>
+impl<V> QuewdAuthorizationService for QuewdAuthorizationServiceImpl<V>
 where
     V: JwtValidator,
 {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         let identity = self.validator.validate(jwt)?;
 
         Ok(UserContext {
@@ -165,7 +165,7 @@ where
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.validator.validate_credential(jwt)
     }
 
@@ -185,7 +185,7 @@ where
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         let bot = self
             .bot_authorizer
             .authorize_bot(bot_token, bot_scope, acting_user)
@@ -216,7 +216,7 @@ where
     async fn authorize_user_api_key(
         &self,
         api_key: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
         let authorized = self
             .user_api_key_authorizer
             .authorize_user_api_key(api_key)
@@ -242,7 +242,7 @@ where
         &self,
         harness_token: &str,
         acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<HarnessAuthentication, Report<QuewdAuthorizationError>> {
         let harness = self
             .harness_authorizer
             .authorize_harness(harness_token, acting_user_claim)
@@ -263,12 +263,12 @@ where
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if !constant_time_eq(
             provided_key.as_bytes(),
             self.internal_auth.api_key.as_bytes(),
         ) {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         let Some(user_id) = claims

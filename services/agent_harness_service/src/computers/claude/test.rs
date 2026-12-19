@@ -11,7 +11,7 @@ impl quewd_authorization::JwtValidator for TestIdentity {
         jwt: &str,
     ) -> Result<
         quewd_authorization::ValidatedCredential,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         let user_id = match jwt {
             "owner" => "macro|owner@example.com",
@@ -21,7 +21,7 @@ impl quewd_authorization::JwtValidator for TestIdentity {
             "resident" => "macro|resident@example.com",
             _ => {
                 return Err(rootcause::Report::new(
-                    quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+                    quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
         };
@@ -92,7 +92,7 @@ fn claude_routes(
         service::HarnessServiceImpl,
     };
     use quewd_authorization::{
-        InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+        InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
         NoBotAuthorizer, NoUserApiKeyAuthorizer,
     };
 
@@ -138,7 +138,7 @@ fn claude_routes(
                             },
                         },
                         signed_in_by: Some(
-                            quewd_user_id::user_id::MacroUserIdStr::try_from(
+                            quewd_user_id::user_id::QuewdUserIdStr::try_from(
                                 "macro|owner@example.com".to_owned(),
                             )
                             .unwrap(),
@@ -158,7 +158,7 @@ fn claude_routes(
             })
         })
     });
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         TestIdentity,
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
@@ -171,7 +171,7 @@ fn claude_routes(
     let mut flags = feature_flags::outbound::fake::FakeFeatureFlags::default();
     for user in ["macro|owner@example.com", "macro|other@example.com"] {
         flags.set(
-            quewd_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
+            quewd_user_id::user_id::QuewdUserIdStr::try_from(user.to_owned()).unwrap(),
             Ok(feature_flags::FlagSnapshot::new([(
                 "enable-macro-computers".into(),
                 feature_flags::FlagValue::Boolean(enabled),
@@ -188,7 +188,7 @@ fn claude_routes(
                     computers.iter().map(move |computer| {
                         (
                             *computer,
-                            quewd_user_id::user_id::MacroUserIdStr::try_from(agent.to_owned())
+                            quewd_user_id::user_id::QuewdUserIdStr::try_from(agent.to_owned())
                                 .unwrap(),
                         )
                     })
@@ -211,7 +211,7 @@ fn claude_routes(
     let app = super::router(
         harnessd,
         harnesses,
-        MacroAuthorizationState::new(Arc::new(authorization)),
+        QuewdAuthorizationState::new(Arc::new(authorization)),
         hosted_runtimes::domain::rollout::ComputerRollout::new(flags),
         fleet_attachment,
         &tasks,
@@ -559,10 +559,10 @@ async fn a_completion_whose_caller_left_still_records_its_signer() {
         ),
         fleet_attachment: FleetAttachment::Attached,
         cleanup: cleanup.clone(),
-        authorization_state: quewd_authorization::MacroAuthorizationState::new(Arc::new(())),
+        authorization_state: quewd_authorization::QuewdAuthorizationState::new(Arc::new(())),
     };
     let signer =
-        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|owner@example.com".to_owned())
+        quewd_user_id::user_id::QuewdUserIdStr::try_from("macro|owner@example.com".to_owned())
             .unwrap();
     let computer = computer_id::ComputerId::new_from_uuid(uuid::Uuid::from_u128(1));
 
@@ -646,7 +646,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
         service::HarnessServiceImpl,
     };
     use quewd_authorization::{
-        InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+        InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
         NoBotAuthorizer, NoUserApiKeyAuthorizer,
     };
     use std::sync::Arc;
@@ -675,7 +675,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
                     uuid::Uuid::from_u128(1),
                 )),
                 team_agent_user_id: None,
-                claude_mode: ClaudeMode::MacroCredits,
+                claude_mode: ClaudeMode::QuewdCredits,
             }))
         })
     });
@@ -690,7 +690,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
     });
     repo.expect_user_owns_team()
         .returning(|_, _| Box::pin(async { Ok(false) }));
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         TestIdentity,
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
@@ -702,7 +702,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
     let mut flags = feature_flags::outbound::fake::FakeFeatureFlags::default();
     for user in ["macro|owner@example.com", "macro|other@example.com"] {
         flags.set(
-            quewd_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
+            quewd_user_id::user_id::QuewdUserIdStr::try_from(user.to_owned()).unwrap(),
             Ok(feature_flags::FlagSnapshot::new([(
                 "enable-macro-computers".into(),
                 feature_flags::FlagValue::Boolean(true),
@@ -729,7 +729,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
     let app = super::router(
         harnessd,
         harnesses,
-        MacroAuthorizationState::new(Arc::new(authorization)),
+        QuewdAuthorizationState::new(Arc::new(authorization)),
         hosted_runtimes::domain::rollout::ComputerRollout::new(flags),
         FleetAttachment::Attached,
         &tasks,

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use chrono::{DateTime, Utc};
 use documents::domain::ports::DocumentService;
 use github_pull_requests::domain::ports::GithubPullRequestService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::{
     GithubPrEventAction, GithubPrEventStatus, GithubPrNotificationCommon, GithubPrStatusChanged,
@@ -42,8 +42,8 @@ struct PullRequestStatusTransition {
 /// from recipients so nobody is notified about their own GitHub activity.
 #[derive(Default)]
 pub(super) struct NotificationSender {
-    pub(super) sender_id: Option<MacroUserIdStr<'static>>,
-    actor_user_ids: HashSet<MacroUserIdStr<'static>>,
+    pub(super) sender_id: Option<QuewdUserIdStr<'static>>,
+    actor_user_ids: HashSet<QuewdUserIdStr<'static>>,
 }
 
 impl<
@@ -76,7 +76,7 @@ impl<
         }
 
         let participant_user_ids = self
-            .pull_request_participant_macro_user_ids(pull_request, upserts)
+            .pull_request_participant_quewd_user_ids(pull_request, upserts)
             .await;
         if participant_user_ids.is_empty() {
             return;
@@ -126,7 +126,7 @@ impl<
         notification: T,
         foreign_entity_id: uuid::Uuid,
         sender: &NotificationSender,
-        mut recipient_ids: HashSet<MacroUserIdStr<'static>>,
+        mut recipient_ids: HashSet<QuewdUserIdStr<'static>>,
     ) {
         recipient_ids.retain(|recipient| !sender.actor_user_ids.contains(recipient));
         if recipient_ids.is_empty() {
@@ -181,18 +181,18 @@ impl<
         })
     }
 
-    pub(super) async fn pull_request_participant_macro_user_ids(
+    pub(super) async fn pull_request_participant_quewd_user_ids(
         &self,
         pull_request: &EnrichedGithubPullRequest,
         upserts: &[PullRequestForeignEntityUpsert],
-    ) -> HashSet<MacroUserIdStr<'static>> {
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         let github_user_ids = Self::pull_request_participant_github_user_ids(pull_request, upserts);
         if github_user_ids.is_empty() {
             tracing::trace!("skipping GitHub PR notification without participant GitHub user IDs");
             return HashSet::new();
         }
 
-        let user_ids = self.macro_users_for_github_user_ids(&github_user_ids).await;
+        let user_ids = self.quewd_users_for_github_user_ids(&github_user_ids).await;
         if user_ids.is_empty() {
             tracing::trace!(
                 participant_github_user_count = github_user_ids.len(),
@@ -226,10 +226,10 @@ impl<
         github_user_ids
     }
 
-    async fn macro_users_for_github_user_ids(
+    async fn quewd_users_for_github_user_ids(
         &self,
         github_user_ids: &HashSet<String>,
-    ) -> HashSet<MacroUserIdStr<'static>> {
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         if github_user_ids.is_empty() {
             return HashSet::new();
         }
@@ -237,7 +237,7 @@ impl<
         let github_user_ids: Vec<String> = github_user_ids.iter().cloned().collect();
         let links = match self
             .repo
-            .get_macro_ids_by_github_user_ids(&github_user_ids)
+            .get_quewd_ids_by_github_user_ids(&github_user_ids)
             .await
         {
             Ok(links) => links,
@@ -261,7 +261,7 @@ impl<
             }
 
             for macro_id in macro_ids {
-                match MacroUserIdStr::try_from(macro_id.clone()) {
+                match QuewdUserIdStr::try_from(macro_id.clone()) {
                     Ok(user_id) => {
                         user_ids.insert(user_id);
                     }
@@ -283,8 +283,8 @@ impl<
     pub(super) async fn participant_scoped_recipient_ids(
         &self,
         source: &GithubAppInstallationSource,
-        participant_user_ids: &HashSet<MacroUserIdStr<'static>>,
-    ) -> HashSet<MacroUserIdStr<'static>> {
+        participant_user_ids: &HashSet<QuewdUserIdStr<'static>>,
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         if participant_user_ids.is_empty() {
             return HashSet::new();
         }
@@ -299,7 +299,7 @@ impl<
     pub(super) async fn notification_recipient_ids(
         &self,
         source: &GithubAppInstallationSource,
-    ) -> HashSet<MacroUserIdStr<'static>> {
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         source_member_ids(&self.repo, source).await
     }
 
@@ -312,7 +312,7 @@ impl<
         };
         let links = match self
             .repo
-            .get_macro_ids_by_github_user_ids(std::slice::from_ref(&github_user_id))
+            .get_quewd_ids_by_github_user_ids(std::slice::from_ref(&github_user_id))
             .await
         {
             Ok(links) => links,
@@ -328,7 +328,7 @@ impl<
 
         let mut sender = NotificationSender::default();
         for macro_id in links.get(&github_user_id).into_iter().flatten() {
-            match MacroUserIdStr::try_from(macro_id.clone()) {
+            match QuewdUserIdStr::try_from(macro_id.clone()) {
                 Ok(user_id) => {
                     // A notification has a single sender; many Quewd users may
                     // share one GitHub account, so attribute to the first

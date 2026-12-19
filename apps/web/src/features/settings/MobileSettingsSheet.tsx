@@ -38,7 +38,7 @@ type MobileSettingsSheetProps = {
   /** Whether search lists the Outlook connection; see `searchSettings`. */
   outlook?: boolean;
   /** Whether search lists Quewd computer settings; see `searchSettings`. */
-  macroComputers?: boolean;
+  quewdComputers?: boolean;
   /** Whether search lists the Agent pings setting; see `searchSettings`. */
   agentNotifications?: boolean;
   /** Whether search lists linked WhatsApp settings; see `searchSettings`. */
@@ -60,7 +60,7 @@ export function MobileSettingsSheet(props: MobileSettingsSheetProps) {
     searchSettings(props.searchGroups ?? props.groups, query(), {
       emailRowStyle: props.emailRowStyle,
       outlook: props.outlook,
-      macroComputers: props.macroComputers,
+      quewdComputers: props.quewdComputers,
       agentNotifications: props.agentNotifications,
       whatsappLinked: props.whatsappLinked,
     })

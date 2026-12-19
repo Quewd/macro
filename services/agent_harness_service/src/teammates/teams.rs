@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use entity_access::domain::{models::TeamRole, ports::EntityAccessService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use team_agents::{
     domain::ports::TeamAgentRepository, outbound::pg_team_agents_repo::PgTeamAgentsRepo,
 };
@@ -33,7 +33,7 @@ impl HarnessTeams {
     /// The team the teammate is on, when the account is a teammate.
     pub(crate) async fn team_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Uuid>, rootcause::Report> {
         Ok(self
             .agents
@@ -46,7 +46,7 @@ impl HarnessTeams {
     /// The person's role on `team`, when they are on it.
     pub(crate) async fn role_on(
         &self,
-        person: &MacroUserIdStr<'_>,
+        person: &QuewdUserIdStr<'_>,
         team: Uuid,
     ) -> Result<Option<TeamRole>, rootcause::Report> {
         Ok(self
@@ -62,8 +62,8 @@ impl HarnessTeams {
 impl TeamMembership for HarnessTeams {
     async fn shared_team(
         &self,
-        agent: &MacroUserIdStr<'_>,
-        reader: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Uuid>, rootcause::Report> {
         let Some(team) = self.team_of(agent).await? else {
             return Ok(None);
@@ -71,7 +71,7 @@ impl TeamMembership for HarnessTeams {
         Ok(self.role_on(reader, team).await?.map(|_| team))
     }
 
-    async fn is_teammate(&self, user: &MacroUserIdStr<'_>) -> Result<bool, rootcause::Report> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, rootcause::Report> {
         Ok(self.team_of(user).await?.is_some())
     }
 }

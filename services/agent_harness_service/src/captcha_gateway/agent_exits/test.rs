@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use team_agents::domain::browser_network::key::BrowserNetworkKey;
 use team_agents::domain::browser_network::{
     AgentBrowserNetwork, LeaseRenewed, ProxyFailed, ProxyScheme, ProxySecret, ProxyUpstream,
@@ -21,8 +21,8 @@ use crate::solver_runs::test::{AGENT, OTHER_AGENT};
 /// The pool's sign-in, a secret nothing may show.
 pub(crate) const POOL_PASSWORD: &str = "pool-s3cret";
 
-pub(crate) fn agent(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+pub(crate) fn agent(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// The exit a leasing agent's browser runs through.
@@ -74,7 +74,7 @@ impl BrowserProxyService for Leases {
 
     async fn exit_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProxyUpstream>, TeamAgentError> {
         let leases = self
             .0
@@ -102,7 +102,7 @@ impl BrowserProxyService for Leases {
     async fn events(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<EventCursor>,
         _: u16,
     ) -> Result<BrowserNetworkEvents, TeamAgentError> {

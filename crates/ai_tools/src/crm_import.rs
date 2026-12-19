@@ -18,7 +18,7 @@ use import::domain::ports::{
     CrmRecordKind, CrmRequested, CrmResolved, CrmTarget, CrmTeam, DealOutcome, NewCrmContact,
     NewDealEntry, WorkspaceWriter,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::tool_context::{
@@ -56,7 +56,7 @@ impl CrmRecordWriter {
         }
     }
 
-    fn viewer(&self, user: &MacroUserIdStr<'static>) -> Viewer {
+    fn viewer(&self, user: &QuewdUserIdStr<'static>) -> Viewer {
         Viewer {
             user_id: user.clone(),
             acting_bot: Some(self.actor),
@@ -66,7 +66,7 @@ impl CrmRecordWriter {
 
 #[async_trait::async_trait]
 impl CrmImportWriter for CrmRecordWriter {
-    async fn crm_team(&self, user: &MacroUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
+    async fn crm_team(&self, user: &QuewdUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
         let Some(team_id) = self.records.crm_team(&self.viewer(user)).await? else {
             return Ok(None);
         };
@@ -93,7 +93,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn company_by_domain(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         domain: &str,
     ) -> anyhow::Result<CrmMatch> {
@@ -113,7 +113,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn create_company(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         domain: Option<&str>,
         request: CrmCreateRequest,
@@ -127,7 +127,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn contact_by_email(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         email: &str,
     ) -> anyhow::Result<CrmMatch> {
@@ -147,7 +147,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn create_contact(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         contact: &NewCrmContact,
         request: CrmCreateRequest,
     ) -> anyhow::Result<CrmCreated> {
@@ -166,7 +166,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn create_deal_pipeline(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         stages: &[String],
         request: CrmCreateRequest,
@@ -180,7 +180,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn deal_entries(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         company: Uuid,
     ) -> anyhow::Result<std::collections::HashMap<String, Uuid>> {
@@ -192,7 +192,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn add_deal_entry(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         deal: &NewDealEntry,
         request: CrmCreateRequest,
@@ -225,7 +225,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn requested(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         kind: CrmRecordKind,
         request: CrmCreateRequest,
         pipeline: Option<Uuid>,
@@ -253,7 +253,7 @@ impl CrmImportWriter for CrmRecordWriter {
 
     async fn resolve(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         target: CrmTarget,
     ) -> anyhow::Result<CrmResolved> {

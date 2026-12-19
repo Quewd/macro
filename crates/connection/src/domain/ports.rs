@@ -4,7 +4,7 @@
 
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 
 use crate::domain::models::{ConnectionError, InvalidationEvent};
@@ -17,14 +17,14 @@ pub trait ConnectionGateway: Send + Sync + 'static {
     /// Bulk sends an invalidation event
     fn bulk_send_invalidation_event<'a, T: std::fmt::Debug + serde::Serialize + Send>(
         &self,
-        users: &[MacroUserId<Lowercase<'a>>],
+        users: &[QuewdUserId<Lowercase<'a>>],
         invalidation_event: InvalidationEvent<'a, T>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Sends an arbitrary message to a list of users.
     fn batch_send_message<'a>(
         &self,
-        users: &[MacroUserIdStr<'a>],
+        users: &[QuewdUserIdStr<'a>],
         message_type: &str,
         message: serde_json::Value,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
@@ -41,7 +41,7 @@ pub trait ConnectionService: Send + Sync + 'static {
     /// Sends an arbitrary message to the given list of users via the connection gateway.
     fn send_channel_message<'a>(
         &self,
-        users: &[MacroUserIdStr<'a>],
+        users: &[QuewdUserIdStr<'a>],
         message_type: &str,
         message: serde_json::Value,
     ) -> impl Future<Output = Result<(), ConnectionError>> + Send;

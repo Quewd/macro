@@ -4,8 +4,8 @@ fn bot_id() -> BotId {
     BotId::new_from_uuid(uuid::uuid!("00000000-0000-0000-0000-000000000123"))
 }
 
-fn user_id() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("bot-user@example.com").unwrap()
+fn user_id() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("bot-user@example.com").unwrap()
 }
 
 fn document() -> Entity {
@@ -255,8 +255,8 @@ fn all_channel_participant_roles_satisfy_view_only_requirement() {
     }
 }
 
-fn named(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(&format!("{name}@example.com")).unwrap()
+fn named(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(&format!("{name}@example.com")).unwrap()
 }
 
 #[test]

@@ -9,7 +9,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{
-    ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 pub struct LessonsRouterState<R, Auth> {
     pub service: LessonsService<R>,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<R, Auth> Clone for LessonsRouterState<R, Auth> {
@@ -35,7 +35,7 @@ impl<R, Auth> FromRef<LessonsRouterState<R, Auth>> for LessonsService<R> {
     }
 }
 
-impl<R, Auth> FromRef<LessonsRouterState<R, Auth>> for MacroAuthorizationState<Auth> {
+impl<R, Auth> FromRef<LessonsRouterState<R, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &LessonsRouterState<R, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -44,7 +44,7 @@ impl<R, Auth> FromRef<LessonsRouterState<R, Auth>> for MacroAuthorizationState<A
 pub fn lessons_router<R, Auth, S>(state: LessonsRouterState<R, Auth>) -> Router<S>
 where
     R: LessonsRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + Clone + 'static,
 {
     Router::new()
@@ -88,9 +88,9 @@ pub struct LessonsErrorBody {
     tag = "lessons"
 )]
 #[tracing::instrument(skip_all, fields(actor = %user.acting_entity()))]
-pub async fn list_lessons_handler<R: LessonsRepo, Auth: MacroAuthorizationService>(
+pub async fn list_lessons_handler<R: LessonsRepo, Auth: QuewdAuthorizationService>(
     State(service): State<LessonsService<R>>,
-    user: MacroAuthorizationExtractor<Auth, ActingUser>,
+    user: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Query(params): Query<ListLessonsParams>,
 ) -> Response {
     let user = user.authorization.user;
@@ -118,9 +118,9 @@ pub async fn list_lessons_handler<R: LessonsRepo, Auth: MacroAuthorizationServic
     tag = "lessons"
 )]
 #[tracing::instrument(skip_all, fields(actor = %user.acting_entity(), %id))]
-pub async fn delete_lesson_handler<R: LessonsRepo, Auth: MacroAuthorizationService>(
+pub async fn delete_lesson_handler<R: LessonsRepo, Auth: QuewdAuthorizationService>(
     State(service): State<LessonsService<R>>,
-    user: MacroAuthorizationExtractor<Auth, ActingUser>,
+    user: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Path(id): Path<Uuid>,
 ) -> Response {
     let user = user.authorization.user;

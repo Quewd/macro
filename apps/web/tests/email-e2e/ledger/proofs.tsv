@@ -260,7 +260,7 @@ AL-125	the open thread's Previous item and Next item arrows do not move to anoth
 AL-126	the open thread's envelope button does not mark it unread
 AL-127	the open thread's check button does not mark it done
 AL-128	The thread header's "Remind me" bell in email-reminder-status.tsx no longer runs the create-reminder action, so clicking it opens no menu.
-AL-129	The header "Ask Quewd" button (AskMacroButton in ChatWithAgentButton.tsx, which the email thread header renders) no longer calls openChatWithAgent.
+AL-129	The header "Ask Quewd" button (AskQuewdButton in ChatWithAgentButton.tsx, which the email thread header renders) no longer calls openChatWithAgent.
 AL-130	The email thread header's "Create task" button in email-thread-parts.tsx no longer calls onCreateTask, so it opens no task composer.
 AL-131	The header "Share" button of ShareTrigger in ShareButton.tsx (which the email thread header renders) no longer opens the Share dialog on click; the cmd+s hotkey and the request-driven open are untouched.
 AL-132	The side panel's "Show details" / "Hide details" button in SidePanel.tsx (the one the email thread header renders) no longer toggles the panel.

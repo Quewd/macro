@@ -17,15 +17,15 @@ import {
 } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { errorMessage } from '@macro-inc/muppet/core/error';
+import { errorMessage } from '@quewd/muppet/core/error';
 import {
   envFileCredentials,
   parseEnvFile,
   withheldCredentials,
-} from '@macro-inc/muppet/utilities/credentials';
-import { spanRing } from '@macro-inc/muppet/utilities/telemetry';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { Quewd } from '@macro-inc/sdk';
+} from '@quewd/muppet/utilities/credentials';
+import { spanRing } from '@quewd/muppet/utilities/telemetry';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { Quewd } from '@quewd/sdk';
 import {
   type Authority,
   authority,
@@ -98,7 +98,7 @@ import { state as makeState, type State } from './state.ts';
 import { trace, type WatchedRing, watchedRing } from './telemetry.ts';
 
 /** The credential holding the key of the agent's own Quewd account. */
-export const macroKey = 'MACRO_API_KEY';
+export const quewdKey = 'MACRO_API_KEY';
 
 /** The most items one vault search lists (`SEARCH_MAX_LIMIT` in crates/passwords). */
 const vaultSearchMax = 100;
@@ -619,7 +619,7 @@ export const base = (
         return found?.name;
       });
   const ownRelay = () => {
-    relay ??= Promise.all([addresses(), credentials.get(macroKey)]).then(
+    relay ??= Promise.all([addresses(), credentials.get(quewdKey)]).then(
       ([{ hosts, speech, brain }, apiKey]) =>
         held(credentials, anthropicKeys).then((keys) => {
           hostOwnServers();
@@ -669,7 +669,7 @@ export const base = (
   const macroClient = () => {
     macro ??=
       given === undefined
-        ? Promise.all([addresses(), credentials.get(macroKey)]).then(
+        ? Promise.all([addresses(), credentials.get(quewdKey)]).then(
             ([{ hosts, webApp }, apiKey]) =>
               new Quewd({
                 auth: { type: 'user', apiKey },

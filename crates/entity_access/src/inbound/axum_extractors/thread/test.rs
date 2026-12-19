@@ -9,10 +9,10 @@ use axum::{
 };
 use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotScope,
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -51,19 +51,19 @@ impl FakeAuthorizationService {
     }
 }
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(user_context(USER_ID)),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -74,11 +74,11 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         token: &str,
         bot_scope: BotScope,
         _claims: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         match token {
             VALID_BOT_TOKEN => Ok(valid_bot_authentication(bot_scope)),
             MALFORMED_SYSTEM_BOT_TOKEN => Ok(malformed_system_bot_authentication(bot_scope)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
@@ -86,9 +86,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims
@@ -110,7 +110,7 @@ fn user_context(user_id: &str) -> UserContext {
 #[derive(Clone)]
 struct TestState {
     entity_access: Arc<FakeEntityAccessService>,
-    authorization: MacroAuthorizationState<FakeAuthorizationService>,
+    authorization: QuewdAuthorizationState<FakeAuthorizationService>,
 }
 
 impl TestState {
@@ -138,7 +138,7 @@ impl TestState {
     ) -> Self {
         Self {
             entity_access: Arc::new(entity_access),
-            authorization: MacroAuthorizationState::new(Arc::new(authorization)),
+            authorization: QuewdAuthorizationState::new(Arc::new(authorization)),
         }
     }
 }
@@ -149,7 +149,7 @@ impl FromRef<TestState> for Arc<FakeEntityAccessService> {
     }
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<FakeAuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<FakeAuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization.clone()
     }
@@ -300,7 +300,7 @@ async fn internal_acting_user_uses_the_users_acl() {
         .oneshot(
             request()
                 .header(INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(INTERNAL_MACRO_USER_ID_HEADER, USER_ID)
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, USER_ID)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -361,7 +361,7 @@ async fn user_scoped_bot_delegates_acting_user_access_to_the_scoped_service() {
         [BotAccessCall {
             bot_id: BOT_ID,
             scope: BotAccessScope::User {
-                user_id: MacroUserIdStr::try_from(BOT_ACTING_USER_ID.to_string())
+                user_id: QuewdUserIdStr::try_from(BOT_ACTING_USER_ID.to_string())
                     .expect("acting user id should be valid"),
                 user_org_id: Some(i64::from(BOT_ACTING_USER_ORGANIZATION_ID)),
             },

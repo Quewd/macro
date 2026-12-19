@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use hosted_runtimes::domain::agent_redelivery::{AgentRedelivery, Revocation};
 use hosted_runtimes::domain::ids::ComputerId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::confirm;
 use crate::harness::Harness;
@@ -48,7 +48,7 @@ pub enum Teammate {
     /// Its computer's id.
     Computer(ComputerId),
     /// Its user id.
-    Agent(MacroUserIdStr<'static>),
+    Agent(QuewdUserIdStr<'static>),
 }
 
 impl FromStr for Teammate {
@@ -58,7 +58,7 @@ impl FromStr for Teammate {
         if let Ok(computer) = value.parse::<uuid::Uuid>() {
             return Ok(Self::Computer(ComputerId::new_from_uuid(computer)));
         }
-        MacroUserIdStr::try_from(value.to_owned())
+        QuewdUserIdStr::try_from(value.to_owned())
             .map(Self::Agent)
             .map_err(|_| "neither a computer id nor an agent user id".to_owned())
     }

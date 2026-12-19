@@ -29,7 +29,7 @@ sidecar_log=/tmp/acp-sidecar.log
 if [ ! -d "$workspace_dir/.git" ]; then
   egress_git_url="${MACRO_EGRESS_URL%/}/git"
   git config --global "credential.${MACRO_EGRESS_URL}.helper" \
-    '!f() { echo username=x-access-token; echo "password=$MACRO_SESSION_TOKEN"; }; f'
+    '!f() { echo username=x-access-token; echo "password=$QUEWD_SESSION_TOKEN"; }; f'
   git clone --depth 1 "$egress_git_url" "$workspace_dir"
 fi
 

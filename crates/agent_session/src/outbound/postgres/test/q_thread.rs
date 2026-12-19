@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::q_thread::QThreadRepo;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn q_thread_round_trips_and_is_forgotten_with_its_session(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot_id = create_test_bot(&pool).await;
@@ -36,8 +36,8 @@ mod routes {
     use axum::body::Body;
     use axum::http::{Request, StatusCode, header};
     use quewd_authorization::{
-        InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-        MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+        InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+        QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
     use rootcause::Report;
     use std::sync::Arc;
@@ -53,7 +53,7 @@ mod routes {
         fn validate_credential(
             &self,
             jwt: &str,
-        ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
+        ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>>
         {
             Ok(quewd_authorization::ValidatedCredential {
                 origin: quewd_authorization::CredentialOrigin::Session,
@@ -71,7 +71,7 @@ mod routes {
     }
 
     fn router(pool: &PgPool) -> Router {
-        let auth = MacroAuthorizationServiceImpl::new(
+        let auth = QuewdAuthorizationServiceImpl::new(
             BearerIsUser,
             InternalAuthConfig {
                 api_key: "test-internal-key".into(),
@@ -87,7 +87,7 @@ mod routes {
                     entity_access::outbound::PgAccessRepository::new(pool.clone()),
                 ),
             ),
-            MacroAuthorizationState::new(Arc::new(auth)),
+            QuewdAuthorizationState::new(Arc::new(auth)),
         ))
     }
 
@@ -117,7 +117,7 @@ mod routes {
             .unwrap()
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn two_devices_of_one_person_open_the_same_q_thread(pool: PgPool) {
         let repo = test_repo(&pool);
         let bot_id = create_test_bot(&pool).await;

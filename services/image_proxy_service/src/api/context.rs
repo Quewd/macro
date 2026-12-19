@@ -1,16 +1,16 @@
 use axum::extract::FromRef;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use quewd_env::Environment;
 
-pub type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
 #[derive(Clone, FromRef)]
 pub struct ApiContext {
     pub logo_service: crate::domain::LogoService<crate::outbound::FaviconProvider>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     pub environment: Environment,
     pub http_client: reqwest::Client,
     /// Verifies the signed scope of an agent run's credential.

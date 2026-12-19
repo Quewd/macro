@@ -18,35 +18,35 @@ use crate::domain::{
     service::SoupRealtimeServiceImpl,
 };
 use agent_session::domain::events::{
-    AgentSessionLifecycleEvent, AgentSessionLifecycleMacroEvent, SessionIdentity,
+    AgentSessionLifecycleEvent, AgentSessionLifecycleQuewdEvent, SessionIdentity,
 };
-use call::domain::events::{CallListChange, CallMacroEvent, CallTopicEvent};
+use call::domain::events::{CallListChange, CallQuewdEvent, CallTopicEvent};
 use channels::domain::{
-    broker_events::{ChannelMacroEvent, ChannelTopicEvent},
+    broker_events::{ChannelQuewdEvent, ChannelTopicEvent},
     models::{ChannelType, ReferencedShareItemType},
 };
-use chat::domain::events::{ChatMacroEvent, ChatTopicEvent};
-use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent, InteractionReason};
-use email::domain::events::{EmailMacroEvent, EmailTopicEvent};
-use github_pull_requests::broker::{GithubPullRequestMacroEvent, GithubPullRequestTopicEvent};
-use initiative::domain::events::{InitiativeMacroEvent, InitiativeTopicEvent};
+use chat::domain::events::{ChatQuewdEvent, ChatTopicEvent};
+use documents::domain::events::{DocumentQuewdEvent, DocumentTopicEvent, InteractionReason};
+use email::domain::events::{EmailQuewdEvent, EmailTopicEvent};
+use github_pull_requests::broker::{GithubPullRequestQuewdEvent, GithubPullRequestTopicEvent};
+use initiative::domain::events::{InitiativeQuewdEvent, InitiativeTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::models::MessageParent;
-use messages::outbound::broker::{MessageMacroEvent, MessageTopicEvent};
+use messages::outbound::broker::{MessageQuewdEvent, MessageTopicEvent};
 use model_entity::{Entity, EntityType};
 use models_properties::EntityType as PropertyEntityType;
 use models_properties::service::property_value::PropertyValue;
-use projects::domain::events::{ProjectMacroEvent, ProjectTopicEvent};
-use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
+use projects::domain::events::{ProjectQuewdEvent, ProjectTopicEvent};
+use properties::domain::events::{PropertyQuewdEvent, PropertyTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message as _};
 use rootcause::prelude::{Report, ResultExt as _};
 use system_properties::SystemPropertyKey;
-use time_tracking::domain::events::{TimeEntryMacroEvent, TimeEntryTopicEvent};
+use time_tracking::domain::events::{TimeEntryQuewdEvent, TimeEntryTopicEvent};
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
 use tracing::Instrument as _;
 
@@ -60,24 +60,24 @@ impl GroupName for SoupRealtimeConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-type SoupRealtimeKafkaAdapter = KafkaConsumerAdapter<SoupRealtimeConsumerGroup, DeclaredMacroEvent>;
+type SoupRealtimeKafkaAdapter = KafkaConsumerAdapter<SoupRealtimeConsumerGroup, DeclaredQuewdEvent>;
 type SoupRealtimeKafkaConsumer =
-    MacroEventConsumerService<DeclaredMacroEvent, SoupRealtimeKafkaAdapter>;
+    QuewdEventConsumerService<DeclaredQuewdEvent, SoupRealtimeKafkaAdapter>;
 
 quewd_event_broker::declare_topics!(
-    DeclaredMacroEvent:
-        GithubPullRequestMacroEvent,
-        DocumentMacroEvent,
-        ProjectMacroEvent,
-        ChatMacroEvent,
-        EmailMacroEvent,
-        ChannelMacroEvent,
-        MessageMacroEvent,
-        PropertyMacroEvent,
-        InitiativeMacroEvent,
-        CallMacroEvent,
-        TimeEntryMacroEvent,
-        AgentSessionLifecycleMacroEvent,
+    DeclaredQuewdEvent:
+        GithubPullRequestQuewdEvent,
+        DocumentQuewdEvent,
+        ProjectQuewdEvent,
+        ChatQuewdEvent,
+        EmailQuewdEvent,
+        ChannelQuewdEvent,
+        MessageQuewdEvent,
+        PropertyQuewdEvent,
+        InitiativeQuewdEvent,
+        CallQuewdEvent,
+        TimeEntryQuewdEvent,
+        AgentSessionLifecycleQuewdEvent,
 );
 
 fn entity(entity_type: EntityType, entity_id: impl ToString) -> Entity<'static> {
@@ -672,7 +672,7 @@ fn patches_from_time_entry_event(event: &TimeEntryTopicEvent) -> Vec<SoupRealtim
 /// The owner and everyone who prompted the session, named because the
 /// audience lookup can lag a session that was just created, and finds no one
 /// for a session already deleted.
-fn session_stakeholders(identity: &SessionIdentity) -> Vec<MacroUserIdStr<'static>> {
+fn session_stakeholders(identity: &SessionIdentity) -> Vec<QuewdUserIdStr<'static>> {
     let mut users = identity.audience.clone();
     users.push(identity.owner_id.clone());
     users
@@ -708,9 +708,9 @@ fn patches_from_agent_session_event(event: &AgentSessionLifecycleEvent) -> Vec<S
     }
 }
 
-fn patches_from_event(event: &DeclaredMacroEvent) -> Vec<SoupRealtimePatch> {
+fn patches_from_event(event: &DeclaredQuewdEvent) -> Vec<SoupRealtimePatch> {
     match event {
-        DeclaredMacroEvent::GithubPullRequestMacroEvent(event) => {
+        DeclaredQuewdEvent::GithubPullRequestQuewdEvent(event) => {
             let GithubPullRequestTopicEvent::Updated(change) = &event.event().event;
             change
                 .foreign_entity_ids
@@ -718,33 +718,33 @@ fn patches_from_event(event: &DeclaredMacroEvent) -> Vec<SoupRealtimePatch> {
                 .map(|id| update(EntityType::ForeignEntity, id))
                 .collect()
         }
-        DeclaredMacroEvent::DocumentMacroEvent(event) => {
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => {
             patches_from_document_event(&event.event().event)
         }
-        DeclaredMacroEvent::ProjectMacroEvent(event) => {
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => {
             patches_from_project_event(&event.event().event)
         }
-        DeclaredMacroEvent::ChatMacroEvent(event) => patches_from_chat_event(&event.event().event),
-        DeclaredMacroEvent::EmailMacroEvent(event) => {
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => patches_from_chat_event(&event.event().event),
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => {
             patches_from_email_event(&event.event().event)
         }
-        DeclaredMacroEvent::ChannelMacroEvent(event) => {
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => {
             patches_from_channel_event(&event.event().event)
         }
-        DeclaredMacroEvent::InitiativeMacroEvent(event) => {
+        DeclaredQuewdEvent::InitiativeQuewdEvent(event) => {
             patches_from_initiative_event(&event.event().event)
         }
-        DeclaredMacroEvent::MessageMacroEvent(event) => {
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => {
             patches_from_message_event(&event.event().event)
         }
-        DeclaredMacroEvent::PropertyMacroEvent(event) => {
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => {
             patches_from_property_event(&event.event().event)
         }
-        DeclaredMacroEvent::CallMacroEvent(event) => patches_from_call_event(&event.event().event),
-        DeclaredMacroEvent::TimeEntryMacroEvent(event) => {
+        DeclaredQuewdEvent::CallQuewdEvent(event) => patches_from_call_event(&event.event().event),
+        DeclaredQuewdEvent::TimeEntryQuewdEvent(event) => {
             patches_from_time_entry_event(&event.event().event)
         }
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
             patches_from_agent_session_event(&event.event().event)
         }
     }
@@ -788,11 +788,11 @@ enum EventOutcome {
 async fn process_event<S: SoupRealtimeService, L: PullRequestSessions>(
     service: &S,
     sessions: &L,
-    event: &DeclaredMacroEvent,
+    event: &DeclaredQuewdEvent,
     commit: impl FnOnce(),
 ) -> EventOutcome {
     let mut patches = patches_from_event(event);
-    if let DeclaredMacroEvent::GithubPullRequestMacroEvent(event) = event {
+    if let DeclaredQuewdEvent::GithubPullRequestQuewdEvent(event) = event {
         let GithubPullRequestTopicEvent::Updated(update) = &event.event().event;
         match Retry::start(notify_retry_strategy(), || {
             crate::domain::service::pull_request_patches(
@@ -903,11 +903,11 @@ impl SoupRealtimeServiceImpl {
     ) -> Result<(), Report> {
         let consumer = KafkaEventConsumer::<SoupRealtimeConsumerGroup>::from_env(brokers)?;
         let consumer = KafkaConsumerAdapter::<SoupRealtimeConsumerGroup, ()>::new(consumer)
-            .subscribe::<DeclaredMacroEvent>()
+            .subscribe::<DeclaredQuewdEvent>()
             .context("failed to subscribe to Soup-affecting entity topics")?;
         let consumer = SoupRealtimeKafkaConsumer::new(consumer);
         tracing::info!(
-            topics = ?DeclaredMacroEvent::topics(),
+            topics = ?DeclaredQuewdEvent::topics(),
             group = SoupRealtimeConsumerGroup::GROUP_NAME,
             "realtime Soup entity consumer listening"
         );

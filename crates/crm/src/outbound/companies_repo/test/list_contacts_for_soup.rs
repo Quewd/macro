@@ -5,11 +5,11 @@ use crate::domain::{
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use filter_ast::Expr;
 use item_filters::ast::crm_contact::CrmContactLiteral as Contact;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const VIEWER: &str = "macro|viewer@test.com";
+const VIEWER: &str = "macro|viewer@test.example.com";
 fn id(value: u128) -> Uuid {
     Uuid::from_u128(value)
 }
@@ -36,7 +36,7 @@ async fn list(repo: &CompaniesRepositoryImpl, filter: Expr<Contact>) -> Vec<CrmC
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn combines_authorized_teams_before_collapsing_email(pool: PgPool) {
@@ -60,7 +60,7 @@ async fn combines_authorized_teams_before_collapsing_email(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn filters_team_records_before_deduplication_and_preserves_exact_ids(pool: PgPool) {
@@ -110,7 +110,7 @@ async fn filters_team_records_before_deduplication_and_preserves_exact_ids(pool:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn hidden_access_uses_each_owning_teams_role(pool: PgPool) {
@@ -147,7 +147,7 @@ async fn hidden_access_uses_each_owning_teams_role(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn keyset_pages_never_repeat_or_skip_deduplicated_contacts(pool: PgPool) {
@@ -197,7 +197,7 @@ async fn keyset_pages_never_repeat_or_skip_deduplicated_contacts(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn email_less_contacts_never_collapse(pool: PgPool) {
@@ -219,7 +219,7 @@ async fn email_less_contacts_never_collapse(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn negated_email_filters_keep_email_less_contacts(pool: PgPool) {
@@ -252,7 +252,7 @@ fn shown_name(row: &CrmContactForSoup) -> Option<String> {
         .map(str::to_owned)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn name_sort_orders_contacts_by_the_name_the_list_shows(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     super::helpers::seed_team(&pool, team, "macro|owner@example.com").await?;

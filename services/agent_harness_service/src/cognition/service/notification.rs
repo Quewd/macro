@@ -6,7 +6,7 @@ use model_entity::EntityType;
 use model_notifications::AiResponseMetadata;
 use notification::domain::models::SendNotificationRequestBuilder;
 use notification::domain::service::NotificationIngress;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Summarize an AI response and send a notification to the chat owner in a background task.
 ///
@@ -19,7 +19,7 @@ pub fn notify(
     chat_id: String,
     message_id: String,
     assistant_text: String,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 ) {
     tokio::spawn(async move {
         if let Err(err) = send_chat_notification(
@@ -49,7 +49,7 @@ async fn send_chat_notification(
     chat_id: &str,
     message_id: &str,
     summary: &str,
-    recipient_id: MacroUserIdStr<'static>,
+    recipient_id: QuewdUserIdStr<'static>,
 ) -> anyhow::Result<()> {
     let entity = EntityType::Chat.with_entity_str(chat_id);
 

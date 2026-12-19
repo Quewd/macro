@@ -4,8 +4,8 @@
  * music, animals and other sounds are described; it is woken only for what
  * it listens for, its name, and the end.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { fill } from '../../prompt/fill.ts';
 import { limits } from './config.ts';
 import type { ListeningContext } from './context.ts';

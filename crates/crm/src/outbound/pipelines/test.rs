@@ -4,8 +4,8 @@ use crate::domain::pipelines::{
     CreatePipeline, ImportRefusal, PipelineCreated, PipelineRepo, import_blueprint,
 };
 use databases::outbound::pg_cell_store::PgCellStore;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use properties::PropertiesPgRepo;
 
 const OWNER: &str = "macro|pipeline-owner@quewd.com";
@@ -42,7 +42,7 @@ async fn seed(pool: &PgPool) -> Uuid {
 
 /// A writer that reserved a request before another made its pipeline, and
 /// only provisions after that pipeline was removed, does not make it again.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stale_import_writer_does_not_remake_a_removed_pipeline(pool: PgPool) {
     let team = seed(&pool).await;
     let repo = PgPipelineRepo::new(
@@ -64,7 +64,7 @@ async fn a_stale_import_writer_does_not_remake_a_removed_pipeline(pool: PgPool) 
     let blueprint = || {
         import_blueprint(
             team,
-            MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
             CreatePipeline {
                 name: "Imported deals".into(),
                 record_type: Some(crate::domain::pipelines::PipelineRecordType::Company),
@@ -126,7 +126,7 @@ async fn provision(repo: &PgPipelineRepo<PgCellStore<PropertiesPgRepo>>, team: U
     };
     let blueprint = import_blueprint(
         team,
-        MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
         CreatePipeline {
             name: "Imported deals".into(),
             record_type: Some(crate::domain::pipelines::PipelineRecordType::Company),
@@ -150,7 +150,7 @@ async fn provision(repo: &PgPipelineRepo<PgCellStore<PropertiesPgRepo>>, team: U
 
 /// A provisioned pipeline deleted with its team before the read after its
 /// commit is a team change.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_provisioned_pipeline_gone_with_its_team_is_a_team_change(pool: PgPool) {
     let team = seed(&pool).await;
     let repo = PgPipelineRepo::new(
@@ -178,7 +178,7 @@ async fn a_provisioned_pipeline_gone_with_its_team_is_a_team_change(pool: PgPool
 
 /// A provisioned pipeline removed on its own, its team still there, is not
 /// found.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_provisioned_pipeline_removed_in_a_live_team_is_not_found(pool: PgPool) {
     let team = seed(&pool).await;
     let repo = PgPipelineRepo::new(

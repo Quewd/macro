@@ -1,6 +1,6 @@
 use chrono::{TimeZone, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -11,8 +11,8 @@ use crate::domain::ports::{Limits, Replaced};
 const ERIC: &str = "macro|eric@quewd.local";
 const SOMEONE: &str = "macro|someone@example.com";
 
-fn user(id: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 async fn insert_user(pool: &PgPool, id: &str) {
@@ -47,7 +47,7 @@ fn session(source: SessionSource, id: &str, minute: u32) -> MirroredSession {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_computer_replaces_its_rows_newest_first_and_only_for_its_owner(pool: PgPool) {
     insert_user(&pool, ERIC).await;
     insert_user(&pool, SOMEONE).await;
@@ -96,7 +96,7 @@ fn named(name: &str) -> ComputerName {
     ComputerName::try_from(name.to_owned()).unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_computers_drop_out_and_a_new_one_past_the_cap_is_refused(pool: PgPool) {
     insert_user(&pool, ERIC).await;
     let repo = PgMirrorRepo::new(pool.clone());
@@ -128,7 +128,7 @@ async fn stale_computers_drop_out_and_a_new_one_past_the_cap_is_refused(pool: Pg
     assert_eq!(repo.replace(&user(ERIC), &named("D"), &one, limits()).await.unwrap(), Replaced::Done);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lists_sent_at_the_same_moment_both_land_whole(pool: PgPool) {
     insert_user(&pool, ERIC).await;
     let repo = PgMirrorRepo::new(pool);
@@ -147,7 +147,7 @@ async fn lists_sent_at_the_same_moment_both_land_whole(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn chats_imported_from_chatgpt_claude_and_grok_are_kept_too(pool: PgPool) {
     insert_user(&pool, ERIC).await;
     let repo = PgMirrorRepo::new(pool);

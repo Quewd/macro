@@ -6,7 +6,7 @@
 use super::*;
 use axum::body::Body;
 use axum::http::Request;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_search::SimpleSearchResponse;
 use models_search::unified::{
     UnifiedSearchIndex, UnifiedSearchResponse, entity_filters_from_include,
@@ -144,9 +144,9 @@ fn state(
                 entity_access::outbound::PgAccessRepository::new(pool),
             ),
         ),
-        authorization_state: quewd_authorization::MacroAuthorizationState::new(
-            std::sync::Arc::new(quewd_authorization::MacroAuthorizationServiceImpl::new(
-                quewd_authorization::MacroAuthJwtValidator::new(
+        authorization_state: quewd_authorization::QuewdAuthorizationState::new(
+            std::sync::Arc::new(quewd_authorization::QuewdAuthorizationServiceImpl::new(
+                quewd_authorization::QuewdAuthJwtValidator::new(
                     quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
                 quewd_authorization::InternalAuthConfig {
@@ -196,7 +196,7 @@ async fn post(
             Request::post(route)
                 .header("content-type", "application/json")
                 .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, user)
+                .header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, user)
                 .body(Body::from(serde_json::to_vec(request)?))?,
         )
         .await?;
@@ -247,7 +247,7 @@ type Searched = Vec<(String, BTreeSet<&'static str>)>;
 /// search reaches their own inbox and the delegated one and, when it asks for
 /// shared threads, a thread the owner shared with them from the other inbox,
 /// never the rest of that inbox.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 #[ignore = "needs an OpenSearch with the search indices at SEARCH_TEST_OPENSEARCH_URL"]
 async fn a_delegate_searches_only_the_inboxes_delegated_to_them(
     pool: PgPool,

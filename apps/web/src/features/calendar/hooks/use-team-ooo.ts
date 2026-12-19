@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { usePending } from '@app/observability/flow';
 import { useUserId } from '@core/context/user';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { deepEqual } from '@core/util/compareUtils';
 import {
   type CalendarOccurrenceQueryRange,
@@ -69,9 +69,9 @@ export function useTeamOooMemberSelection() {
       .filter((member) => member.user_id !== viewer())
       .sort((left, right) => {
         const leftName =
-          getDisplayName(tryMacroId(left.user_id)) || left.user_id;
+          getDisplayName(tryQuewdId(left.user_id)) || left.user_id;
         const rightName =
-          getDisplayName(tryMacroId(right.user_id)) || right.user_id;
+          getDisplayName(tryQuewdId(right.user_id)) || right.user_id;
         return (
           leftName.localeCompare(rightName, undefined, {
             sensitivity: 'base',
@@ -173,7 +173,7 @@ function mapTeamOooItem(item: TeamOutOfOfficeItem): CalendarEvent {
     time.kind === 'timed'
       ? { allDay: false, start: time.startsAt, end: time.endsAt }
       : { allDay: true, start: time.startDate, end: time.endDate };
-  const name = getDisplayName(tryMacroId(item.ownerId));
+  const name = getDisplayName(tryQuewdId(item.ownerId));
   const untitled = t('calendar.teamOutOfOfficeUntitled');
   const title = item.title ?? untitled;
   const calendar = {
@@ -467,7 +467,7 @@ export function useUpcomingTeamOoo(): UpcomingTeamOoo {
         eventId: item.eventId,
         recurring: event.recurrenceLines.length > 0,
         occurrenceKey: item.occurrenceKey,
-        name: getDisplayName(tryMacroId(item.ownerId)),
+        name: getDisplayName(tryQuewdId(item.ownerId)),
         event,
         title: item.title ?? undefined,
         start,

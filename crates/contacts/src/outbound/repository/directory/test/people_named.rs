@@ -24,7 +24,7 @@ fn summary(people: &[PersonMatch]) -> Vec<(&str, Option<&str>, Vec<ContactList>)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn named_people_rank_by_list_group_then_exact_names_then_ids(pool: PgPool) {
@@ -81,7 +81,7 @@ async fn named_people_rank_by_list_group_then_exact_names_then_ids(pool: PgPool)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn exact_names_lead_their_group(pool: PgPool) {
@@ -111,7 +111,7 @@ async fn exact_names_lead_their_group(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn named_people_come_only_from_the_viewers_own_directory(pool: PgPool) {

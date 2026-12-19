@@ -3,19 +3,19 @@ use crate::labels::get::{
     messages_changing_label,
 };
 use anyhow::Result;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::db::label::{LabelListVisibility, LabelType, MessageListVisibility};
 use sqlx::types::Uuid;
 use sqlx::{Pool, Postgres};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_returns_labels_grouped_by_message_id(
     pool: Pool<Postgres>,
 ) -> Result<()> {
-    const _: &sqlx::migrate::Migrator = &MACRO_DB_MIGRATIONS;
+    const _: &sqlx::migrate::Migrator = &QUEWD_DB_MIGRATIONS;
 
     let message_id_1 = Uuid::parse_str("00000000-0000-0000-0000-000000008501")?;
     let message_id_2 = Uuid::parse_str("00000000-0000-0000-0000-000000008502")?;
@@ -36,7 +36,7 @@ async fn fetch_message_labels_in_bulk_returns_labels_grouped_by_message_id(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_returns_correct_label_data(
@@ -72,7 +72,7 @@ async fn fetch_message_labels_in_bulk_returns_correct_label_data(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_returns_user_labels(pool: Pool<Postgres>) -> Result<()> {
@@ -92,7 +92,7 @@ async fn fetch_message_labels_in_bulk_returns_user_labels(pool: Pool<Postgres>) 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_excludes_messages_without_labels(
@@ -113,7 +113,7 @@ async fn fetch_message_labels_in_bulk_excludes_messages_without_labels(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_returns_empty_for_empty_input(
@@ -127,7 +127,7 @@ async fn fetch_message_labels_in_bulk_returns_empty_for_empty_input(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn fetch_message_labels_in_bulk_returns_empty_for_nonexistent_messages(
@@ -143,7 +143,7 @@ async fn fetch_message_labels_in_bulk_returns_empty_for_nonexistent_messages(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn messages_changing_label_skips_messages_already_in_the_requested_state(
@@ -167,7 +167,7 @@ async fn messages_changing_label_skips_messages_already_in_the_requested_state(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("fetch_message_labels_in_bulk"))
 )]
 async fn labelled_messages_are_paged_by_message_and_limited_to_the_inbox(

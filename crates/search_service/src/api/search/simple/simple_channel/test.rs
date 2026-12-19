@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_search_cursor::SearchCursorOption;
 
 /// Organization channels no longer exist, so an `org_id` filter matches no
@@ -9,7 +9,7 @@ use models_search_cursor::SearchCursorOption;
 async fn org_filter_matches_no_channel_names() {
     let db = sqlx::PgPool::connect_lazy("postgres://unused@localhost:1/unused")
         .expect("a lazy pool needs no server");
-    let user_id = MacroUserId::parse_from_str("macro|member@test.com")
+    let user_id = QuewdUserId::parse_from_str("macro|member@test.example.com")
         .unwrap()
         .lowercase();
     let filters = ChannelFilters {
@@ -42,7 +42,7 @@ async fn the_name_search_span_leaves_out_the_words_and_the_searcher() {
     let db = sqlx::postgres::PgPoolOptions::new()
         .connect_lazy("postgres://localhost/unused")
         .expect("a lazy pool needs no server");
-    let user_id = MacroUserId::parse_from_str("macro|member@example.com")
+    let user_id = QuewdUserId::parse_from_str("macro|member@example.com")
         .unwrap()
         .lowercase();
 
@@ -72,11 +72,11 @@ async fn the_name_search_span_leaves_out_the_words_and_the_searcher() {
 /// matching: the quotes are left out, so the whole address finds the channels
 /// the viewer shares with that member, and none they aren't in.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("operator_names"))
 )]
 async fn a_quoted_address_finds_the_channels_shared_with_that_member(pool: sqlx::PgPool) {
-    let viewer = MacroUserId::parse_from_str("macro|viewer@example.com")
+    let viewer = QuewdUserId::parse_from_str("macro|viewer@example.com")
         .unwrap()
         .lowercase();
 

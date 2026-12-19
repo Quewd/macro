@@ -1,18 +1,18 @@
 /**
  * Quewd's calls, behind a small port, so everything that decides about calls
  * can be run against a fake. `sdkCalls` is the thin adapter over the
- * supported SDK surface (`@macro-inc/sdk`, and `@macro-inc/sdk/calls/node`
+ * supported SDK surface (`@quewd/sdk`, and `@quewd/sdk/calls/node`
  * for the room): `calls.byId(id).join()` can't create a call, and
  * `channel.startCall()` is only for a call the agent is placing.
  */
 import type { Room } from '@livekit/rtc-node';
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 import type {
   connectRoom,
   publishScreen,
   ScreenFrame,
   ScreenShare,
-} from '@macro-inc/sdk/calls/node';
+} from '@quewd/sdk/calls/node';
 import { mentionLinks } from '../chat/links.ts';
 import {
   type ActiveCall,

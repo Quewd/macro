@@ -34,7 +34,7 @@ fn test_document_basic_serde_minimal() {
     let original = DocumentBasic {
         document_id: "doc-minimal".to_string(),
         document_name: "Minimal Doc".to_string(),
-        owner: user_owner("macro|user@test.com"),
+        owner: user_owner("macro|user@test.example.com"),
         file_type: None,
         sub_type: None,
         branched_from_id: None,

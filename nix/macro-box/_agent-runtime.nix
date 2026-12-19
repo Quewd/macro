@@ -1,7 +1,7 @@
-# The agent teammate's runtime: @macro-inc/teammate's packages, installed from
-# its own bun.lock, with @macro-inc/teammate, @macro-inc/muppet,
-# @macro-inc/observability and @macro-inc/agent-portrait (TypeScript source)
-# and @macro-inc/sdk (built)
+# The agent teammate's runtime: @quewd/teammate's packages, installed from
+# its own bun.lock, with @quewd/teammate, @quewd/muppet,
+# @quewd/observability and @quewd/agent-portrait (TypeScript source)
+# and @quewd/sdk (built)
 # placed beside them. An agent's repository is the rendered starter agent,
 # which imports the teammate package; the launcher links this node_modules
 # into it. `transpiler-cache` is Bun's transpiled output of the large files
@@ -151,8 +151,8 @@ let
       mkdir -p $out
       cp -r ${thirdParty}/node_modules $out/node_modules
       chmod -R u+w $out/node_modules
-      mkdir -p $out/node_modules/@macro-inc/sdk
-      cp -r ${sdk}/package.json ${sdk}/dist $out/node_modules/@macro-inc/sdk/
+      mkdir -p $out/node_modules/@quewd/sdk
+      cp -r ${sdk}/package.json ${sdk}/dist $out/node_modules/@quewd/sdk/
       runHook postInstall
     '';
   };
@@ -170,10 +170,10 @@ let
     installPhase = ''
       runHook preInstall
       mkdir -p $out/node_modules/@macro-inc
-      cp -r ${muppetSource} $out/node_modules/@macro-inc/muppet
-      cp -r ${teammateSource} $out/node_modules/@macro-inc/teammate
-      cp -r ${observabilitySource} $out/node_modules/@macro-inc/observability
-      cp -r ${agentPortraitSource} $out/node_modules/@macro-inc/agent-portrait
+      cp -r ${muppetSource} $out/node_modules/@quewd/muppet
+      cp -r ${teammateSource} $out/node_modules/@quewd/teammate
+      cp -r ${observabilitySource} $out/node_modules/@quewd/observability
+      cp -r ${agentPortraitSource} $out/node_modules/@quewd/agent-portrait
       cp ${lockSource}/bun.lock $out/bun.lock
       cp ${starterAgent}/package.json $out/template.json
       runHook postInstall

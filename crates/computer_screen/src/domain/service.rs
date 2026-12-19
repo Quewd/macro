@@ -8,7 +8,7 @@ use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chrono::Utc;
 use computer_id::ComputerId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest as _, Sha256};
 use tokio::sync::broadcast;
 
@@ -225,7 +225,7 @@ where
 
     async fn access(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         harness: harness_id::HarnessId,
         mode: Mode,
     ) -> Result<ComputerId, ScreenError> {
@@ -388,7 +388,7 @@ where
     pub async fn hand_back(
         &self,
         computer: ComputerId,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         note: Option<String>,
         drive: Option<DriveId>,
     ) -> Result<Option<Lease>, ScreenError> {
@@ -431,7 +431,7 @@ where
     #[tracing::instrument(skip_all, fields(screen.hold = tracing::field::Empty, computer.id = tracing::field::Empty), err)]
     pub async fn hold_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         bound: Duration,
     ) -> Result<Hold, ScreenError> {
         let span = tracing::Span::current();
@@ -524,7 +524,7 @@ where
     /// request carrying them succeeded.
     pub async fn claim_notices(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<PendingNotice>, ScreenError> {
         self.repo
             .claim_notices(agent, NOTICE_KEPT_FOR, NOTICE_CLAIMED_FOR)
@@ -592,7 +592,7 @@ struct TicketLimiter {
 }
 
 impl TicketLimiter {
-    fn admit(&self, user: &MacroUserIdStr<'_>, now: tokio::time::Instant) -> bool {
+    fn admit(&self, user: &QuewdUserIdStr<'_>, now: tokio::time::Instant) -> bool {
         // A poisoned lock still holds a usable count.
         let mut issued = self
             .issued

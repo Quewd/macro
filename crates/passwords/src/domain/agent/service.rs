@@ -20,7 +20,7 @@ use crate::domain::{
 };
 use agent_wake::WakeId;
 use chrono::{DateTime, TimeDelta, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{future::Future, sync::Arc};
 use uuid::Uuid;
 
@@ -71,7 +71,7 @@ pub struct AgentVaultService {
 /// An authenticated agent call before admission.
 pub struct AgentCall {
     /// The API key's user.
-    pub key_user: MacroUserIdStr<'static>,
+    pub key_user: QuewdUserIdStr<'static>,
     /// Path team.
     pub team: TeamId,
     /// Raw `X-Quewd-Agent-Session-Id` header, when present.
@@ -182,7 +182,7 @@ impl AgentVaultService {
     /// account is no agent.
     async fn directory_agent(
         &self,
-        key_user: &MacroUserIdStr<'_>,
+        key_user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<DirectoryAgent>, AgentError> {
         Ok(self
             .directory
@@ -215,7 +215,7 @@ impl AgentVaultService {
     /// Current directory admission, for the rechecks after provider reads.
     async fn directory_admits(
         &self,
-        key_user: &MacroUserIdStr<'_>,
+        key_user: &QuewdUserIdStr<'_>,
         team: TeamId,
     ) -> Result<(), AgentError> {
         match self.directory_agent(key_user).await? {

@@ -5,7 +5,7 @@ use super::retries::{Provider, outcomes, queue, row, sync};
 use super::{fixture, snapshot};
 use crate::telemetry_capture::Telemetry;
 use email_api_client::domain::models::{Attention, MailboxState};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::email::service::address::ContactInfo;
 use models_email::email::service::attachment::Attachment;
 use sqlx::PgPool;
@@ -19,7 +19,7 @@ fn inbox() -> MailboxState {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_with_nul_characters_is_stored_without_them(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -152,7 +152,7 @@ async fn a_message_with_nul_characters_is_stored_without_them(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_the_database_refuses_stops_after_three_attempts(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();

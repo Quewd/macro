@@ -4,31 +4,31 @@ use ::axum::{
 };
 use rootcause::Report;
 
-use crate::{HarnessAuthentication, MacroAuthorizationError, MacroAuthorizationService};
+use crate::{HarnessAuthentication, QuewdAuthorizationError, QuewdAuthorizationService};
 
 use super::{
-    MacroAuthorizationRejection, MacroAuthorizationState, log_authorization_failure, rejection,
+    QuewdAuthorizationRejection, QuewdAuthorizationState, log_authorization_failure, rejection,
     status_rejection,
 };
 
 /// Header carrying a harness authentication token.
 pub use quewd_auth::credential::HARNESS_TOKEN_HEADER;
 /// Header carrying the Quewd user ID a harness claims to act for.
-pub const HARNESS_FOR_MACRO_USER_ID_HEADER: &str = "x-quewd-harness-for-macro-user-id";
+pub const HARNESS_FOR_QUEWD_USER_ID_HEADER: &str = "x-quewd-harness-for-macro-user-id";
 
 pub(super) async fn authorize_optional_harness_request<S, Svc>(
     parts: &Parts,
     state: &S,
-) -> Result<Option<HarnessAuthentication>, MacroAuthorizationRejection>
+) -> Result<Option<HarnessAuthentication>, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
 {
     let Some(token) = harness_token(&parts.headers)? else {
         return Ok(None);
     };
     let claim = harness_acting_user_claim(&parts.headers)?;
-    let authorization = MacroAuthorizationState::<Svc>::from_ref(state);
+    let authorization = QuewdAuthorizationState::<Svc>::from_ref(state);
     let harness = authorization
         .service
         .authorize_harness(&token, claim)
@@ -39,7 +39,7 @@ where
     Ok(Some(harness))
 }
 
-fn harness_token(headers: &HeaderMap) -> Result<Option<String>, MacroAuthorizationRejection> {
+fn harness_token(headers: &HeaderMap) -> Result<Option<String>, QuewdAuthorizationRejection> {
     let Some(header) = headers.get(HARNESS_TOKEN_HEADER) else {
         return Ok(None);
     };
@@ -53,9 +53,9 @@ fn harness_token(headers: &HeaderMap) -> Result<Option<String>, MacroAuthorizati
 
 fn harness_acting_user_claim(
     headers: &HeaderMap,
-) -> Result<Option<String>, MacroAuthorizationRejection> {
+) -> Result<Option<String>, QuewdAuthorizationRejection> {
     headers
-        .get(HARNESS_FOR_MACRO_USER_ID_HEADER)
+        .get(HARNESS_FOR_QUEWD_USER_ID_HEADER)
         .map(|header| {
             header
                 .to_str()
@@ -66,16 +66,16 @@ fn harness_acting_user_claim(
 }
 
 fn harness_authorization_rejection(
-    error: Report<MacroAuthorizationError>,
-) -> MacroAuthorizationRejection {
+    error: Report<QuewdAuthorizationError>,
+) -> QuewdAuthorizationRejection {
     let rejection = match error.current_context() {
-        MacroAuthorizationError::CredentialsExpired
-        | MacroAuthorizationError::InvalidCredentials => rejection("unauthorized"),
-        MacroAuthorizationError::ActingUserNotAuthorized
-        | MacroAuthorizationError::BotScopeNotAuthorized => {
+        QuewdAuthorizationError::CredentialsExpired
+        | QuewdAuthorizationError::InvalidCredentials => rejection("unauthorized"),
+        QuewdAuthorizationError::ActingUserNotAuthorized
+        | QuewdAuthorizationError::BotScopeNotAuthorized => {
             status_rejection(StatusCode::FORBIDDEN, "forbidden")
         }
-        MacroAuthorizationError::Unavailable => {
+        QuewdAuthorizationError::Unavailable => {
             status_rejection(StatusCode::INTERNAL_SERVER_ERROR, "internal server error")
         }
     };

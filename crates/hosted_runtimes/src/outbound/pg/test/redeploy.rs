@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::ports::HostScope;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn startup_push_only_changes_this_hosts_macrod_timers(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -37,7 +37,7 @@ async fn startup_push_only_changes_this_hosts_macrod_timers(pool: PgPool) {
     assert_eq!(due[0].kind, TimerKind::RestartDue);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn release_only_returns_own_unfinished_fleet_leases(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -84,7 +84,7 @@ async fn release_only_returns_own_unfinished_fleet_leases(pool: PgPool) {
     assert_eq!(reclaimed[0].id, claimed[0].id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn completion_and_boot_timer_commit_together_or_roll_back_together(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -162,7 +162,7 @@ async fn completion_and_boot_timer_commit_together_or_roll_back_together(pool: P
 
 /// Rollout: a timer only a billed replica schedules is never due here, so it
 /// can't stop the timers this code fires.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn timers_of_billed_replicas_are_never_due(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

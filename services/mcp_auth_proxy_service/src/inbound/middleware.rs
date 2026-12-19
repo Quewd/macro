@@ -15,7 +15,7 @@ use bot_id::BotId;
 use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
 
 use crate::domain::access_token_clients::AccessTokenClients;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Validated Quewd JWT from the `Authorization: Bearer` header.
 #[derive(Clone)]
@@ -129,7 +129,7 @@ fn unauthorized_response(request: &Request<Body>, error: Option<&str>) -> Respon
 }
 
 /// Validates an existing user API key or `Authorization: Bearer <token>` and stores the authenticated
-/// [`MacroUserIdStr`], its [`McpAuthMethod`], its [`ToolCaller`] and its
+/// [`QuewdUserIdStr`], its [`McpAuthMethod`], its [`ToolCaller`] and its
 /// [`McpCallerIds`] in the request extensions. Every authenticated request carries a caller:
 /// - a Quewd API token signed for an agent (only key holders such as the
 ///   agent harness's egress sign the claim, so a client cannot name a bot) is
@@ -180,7 +180,7 @@ pub async fn validate_bearer(
     // A code-mode credential signed with its session's scope is checked per
     // request path; MCP calls tools at one path and has no session to scope
     // their own credentials to, so it accepts none of them.
-    if let JwtToken::MacroApiToken(api) = &jwt_token
+    if let JwtToken::QuewdApiToken(api) = &jwt_token
         && api.agent_scope.is_some()
     {
         tracing::warn!(
@@ -192,7 +192,7 @@ pub async fn validate_bearer(
         *response.status_mut() = StatusCode::FORBIDDEN;
         return response;
     }
-    if let JwtToken::MacroApiToken(api) = &jwt_token
+    if let JwtToken::QuewdApiToken(api) = &jwt_token
         && api.agent_id.is_some()
         && let Some(session) = api.agent_session_id
     {
@@ -201,7 +201,7 @@ pub async fn validate_bearer(
             .insert(ManagedAgentSession(session));
     }
     let (user_id, auth_method, caller, ids) = match jwt_token {
-        JwtToken::MacroAccessToken(access) => {
+        JwtToken::QuewdAccessToken(access) => {
             let client = match auth.clients.issued_client(&token).await {
                 Ok(client) => client,
                 Err(error) => {
@@ -225,7 +225,7 @@ pub async fn validate_bearer(
                 },
             )
         }
-        JwtToken::MacroApiToken(api) => (
+        JwtToken::QuewdApiToken(api) => (
             api.macro_user_id,
             McpAuthMethod::ApiKey,
             match api.agent_id {
@@ -240,7 +240,7 @@ pub async fn validate_bearer(
     };
     tracing::Span::current().record("caller", tracing::field::debug(&caller));
 
-    let user_id = match MacroUserIdStr::try_from(user_id) {
+    let user_id = match QuewdUserIdStr::try_from(user_id) {
         Ok(user_id) => user_id,
         Err(error) => {
             tracing::warn!(error=?error, "MCP bearer token contained invalid Quewd user id");

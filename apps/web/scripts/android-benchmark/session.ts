@@ -23,8 +23,8 @@ export type PageRequest = {
 
 /** Records the time of each touch the page receives, without handling it. */
 const TAP_RECORDER = `(() => {
-  if (window.__macroBenchmarkTaps) return;
-  const taps = (window.__macroBenchmarkTaps = []);
+  if (window.__quewdBenchmarkTaps) return;
+  const taps = (window.__quewdBenchmarkTaps = []);
   window.addEventListener('pointerdown', (event) => {
     taps.push(performance.timeOrigin + event.timeStamp);
   }, { capture: true, passive: true });
@@ -196,7 +196,7 @@ export class Session {
   /** The latest touch the page saw after `since`, in epoch milliseconds. */
   async tapAfter(since: number): Promise<number | undefined> {
     const taps = await this.cdp.evaluate<number[]>(
-      'window.__macroBenchmarkTaps ?? []'
+      'window.__quewdBenchmarkTaps ?? []'
     );
     return taps.filter((time) => time >= since).at(-1);
   }
@@ -211,9 +211,9 @@ export class Session {
    */
   async locate(expression: string): Promise<Located | undefined> {
     return this.cdp.evaluate<Located | undefined>(`(async () => {
-      window.__macroBenchmarkMoved = false;
+      window.__quewdBenchmarkMoved = false;
       const found = await (${expression});
-      let moved = window.__macroBenchmarkMoved === true;
+      let moved = window.__quewdBenchmarkMoved === true;
       const candidates = found instanceof Element ? [found] : [...(found ?? [])];
       const frame = () => new Promise((done) => requestAnimationFrame(done));
       const reachable = (element) => {
@@ -238,7 +238,7 @@ export class Session {
         const point = reachable(element);
         if (point) {
           // What guardTap checks the touch against.
-          window.__macroBenchmarkTarget = element;
+          window.__quewdBenchmarkTarget = element;
           return { x: point.x * devicePixelRatio, y: point.y * devicePixelRatio, moved };
         }
       }
@@ -270,8 +270,8 @@ export class Session {
    */
   async watchContent(selector: string): Promise<void> {
     await this.cdp.evaluate(`(() => {
-      window.__macroBenchmarkContent?.stop();
-      const state = (window.__macroBenchmarkContent = { painted: undefined });
+      window.__quewdBenchmarkContent?.stop();
+      const state = (window.__quewdBenchmarkContent = { painted: undefined });
       const selector = ${JSON.stringify(selector)};
       let scheduled = false;
       let observer;
@@ -327,9 +327,9 @@ export class Session {
   async guardTap(unreadSelector: string | undefined): Promise<void> {
     await this.clearTapGuard();
     await this.cdp.evaluate(`(() => {
-      const target = window.__macroBenchmarkTarget;
+      const target = window.__quewdBenchmarkTarget;
       const unread = ${JSON.stringify(unreadSelector ?? null)};
-      const guard = (window.__macroBenchmarkGuard = { refused: undefined });
+      const guard = (window.__quewdBenchmarkGuard = { refused: undefined });
       const drop = (event) => {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -354,14 +354,14 @@ export class Session {
 
   /** Removes a guard whose touch never arrived, so it cannot catch the next one. */
   async clearTapGuard(): Promise<void> {
-    await this.cdp.evaluate('window.__macroBenchmarkGuard?.remove?.()');
+    await this.cdp.evaluate('window.__quewdBenchmarkGuard?.remove?.()');
   }
 
   /** Why the guarded touch was dropped, if it was. */
   async tapRefused(): Promise<string | undefined> {
     return (
       (await this.cdp.evaluate<string | null>(
-        'window.__macroBenchmarkGuard?.refused ?? null'
+        'window.__quewdBenchmarkGuard?.refused ?? null'
       )) ?? undefined
     );
   }
@@ -402,7 +402,7 @@ export class Session {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {
       const painted = await this.cdp.evaluate<number | undefined>(
-        'window.__macroBenchmarkContent?.painted'
+        'window.__quewdBenchmarkContent?.painted'
       );
       if (painted !== undefined) return painted;
       await sleep(100);
@@ -412,7 +412,7 @@ export class Session {
 
   /** Stops watching for content, if a watch is still running. */
   async stopWatchingContent(): Promise<void> {
-    await this.cdp.evaluate('window.__macroBenchmarkContent?.stop()');
+    await this.cdp.evaluate('window.__quewdBenchmarkContent?.stop()');
   }
 
   /**

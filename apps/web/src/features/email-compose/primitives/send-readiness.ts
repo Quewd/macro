@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { $isImageNode, $isVideoNode } from '@quewd/lexical-core';
 import {
   $getRoot,

@@ -3,7 +3,7 @@
 //! Connects with the same `KAFKA_BROKERS` env var and environment-driven
 //! transport as [`quewd_event_broker::KafkaEventPublisher`] (plaintext for
 //! `ENVIRONMENT=local`, TLS + SASL/OAUTHBEARER with MSK IAM otherwise),
-//! subscribes to the [`DocumentMacroEvent`] topic and prints every document
+//! subscribes to the [`DocumentQuewdEvent`] topic and prints every document
 //! lifecycle event it receives.
 //!
 //! The consumer follows the standard poll-loop / worker split: a Kafka poll
@@ -24,10 +24,10 @@
 //! ```
 
 use anyhow::Context as _;
-use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent};
+use documents::domain::events::{DocumentQuewdEvent, DocumentTopicEvent};
 use kafka_util::{GroupName, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::Message;
@@ -50,18 +50,18 @@ impl GroupName for DocumentsConsumerGroup {
 /// Bounded capacity of the channel between the poll loop and the processor.
 const CHANNEL_CAPACITY: usize = 128;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: DocumentMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: DocumentQuewdEvent);
 
-type DocumentsKafkaAdapter = KafkaConsumerAdapter<DocumentsConsumerGroup, DeclaredMacroEvent>;
+type DocumentsKafkaAdapter = KafkaConsumerAdapter<DocumentsConsumerGroup, DeclaredQuewdEvent>;
 type DocumentsConsumerService =
-    MacroEventConsumerService<DeclaredMacroEvent, DocumentsKafkaAdapter>;
+    QuewdEventConsumerService<DeclaredQuewdEvent, DocumentsKafkaAdapter>;
 
 /// A decoded event plus the Kafka coordinates it came from, as handed from the
 /// poll loop to the processor over the channel.
 struct ReceivedEvent {
     partition: i32,
     offset: i64,
-    event: DocumentMacroEvent,
+    event: DocumentQuewdEvent,
 }
 
 fn event_type(event: &DocumentTopicEvent) -> &'static str {
@@ -118,12 +118,12 @@ async fn main() -> anyhow::Result<()> {
     let consumer =
         KafkaEventConsumer::<DocumentsConsumerGroup>::from_env(env.kafka_brokers.as_ref())?;
     let consumer = KafkaConsumerAdapter::<DocumentsConsumerGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()
+        .subscribe::<DeclaredQuewdEvent>()
         .map_err(|error| anyhow::anyhow!("failed to subscribe to documents topic: {error:?}"))?;
     let consumer = DocumentsConsumerService::new(consumer);
     println!(
         "listening on topic={} group={} brokers={} (ctrl-c to stop)",
-        DeclaredMacroEvent::topics()[0],
+        DeclaredQuewdEvent::topics()[0],
         DocumentsConsumerGroup::GROUP_NAME,
         env.kafka_brokers.as_ref(),
     );
@@ -149,7 +149,7 @@ async fn main() -> anyhow::Result<()> {
 
                 let kafka_message = message.inner();
                 match message.decode_payload() {
-                    Ok(DeclaredMacroEvent::DocumentMacroEvent(event)) => {
+                    Ok(DeclaredQuewdEvent::DocumentQuewdEvent(event)) => {
                         events_tx
                             .send(ReceivedEvent {
                                 partition: kafka_message.partition(),

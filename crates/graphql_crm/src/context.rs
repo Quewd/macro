@@ -5,7 +5,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 use crm::domain::pipelines::{
     PipelineEntry, PipelineError, PipelineRecordType, PipelineRowReference, PipelineService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// Object-safe forwarding future for the request's concrete domain service.
@@ -15,14 +15,14 @@ type ApiFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, PipelineError>> + 
 pub(crate) trait CrmPipelineApi: Send + Sync {
     fn entries<'a>(
         &'a self,
-        viewer: &'a MacroUserIdStr<'static>,
+        viewer: &'a QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &'a [Uuid],
     ) -> ApiFuture<'a, Vec<PipelineEntry>>;
 
     fn projects_referenced<'a>(
         &'a self,
-        viewer: &'a MacroUserIdStr<'static>,
+        viewer: &'a QuewdUserIdStr<'static>,
         projects: &'a [String],
     ) -> ApiFuture<'a, Vec<PipelineRowReference>>;
 }
@@ -46,7 +46,7 @@ struct PipelineApiAdapter<P>(Arc<P>);
 impl<P: PipelineService> CrmPipelineApi for PipelineApiAdapter<P> {
     fn entries<'a>(
         &'a self,
-        viewer: &'a MacroUserIdStr<'static>,
+        viewer: &'a QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &'a [Uuid],
     ) -> ApiFuture<'a, Vec<PipelineEntry>> {
@@ -55,7 +55,7 @@ impl<P: PipelineService> CrmPipelineApi for PipelineApiAdapter<P> {
 
     fn projects_referenced<'a>(
         &'a self,
-        viewer: &'a MacroUserIdStr<'static>,
+        viewer: &'a QuewdUserIdStr<'static>,
         projects: &'a [String],
     ) -> ApiFuture<'a, Vec<PipelineRowReference>> {
         Box::pin(self.0.rows_referencing(

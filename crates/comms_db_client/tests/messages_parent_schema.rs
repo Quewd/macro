@@ -1,13 +1,13 @@
 use comms_db_client::messages::create_message::{CreateMessageOptions, create_message};
 use comms_db_client::messages::get_messages::get_channel_messages;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
 const CH1: Uuid = Uuid::from_u128(0x11111111_1111_1111_1111_111111111111);
 const CH3: Uuid = Uuid::from_u128(0x33333333_3333_3333_3333_333333333333);
-const USER1: &str = "macro|user1@test.com";
-const USER2: &str = "macro|user2@test.com";
+const USER1: &str = "macro|user1@test.example.com";
+const USER2: &str = "macro|user2@test.example.com";
 const DOC: &str = "doc-1";
 const OTHER_DOC: &str = "doc-2";
 
@@ -91,13 +91,13 @@ fn constraint_name(err: &sqlx::Error) -> Option<&str> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn channel_insert_gets_parent_columns_and_thread_row(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    const _: &sqlx::migrate::Migrator = &MACRO_DB_MIGRATIONS; // Dummy reference for IDE
+    const _: &sqlx::migrate::Migrator = &QUEWD_DB_MIGRATIONS; // Dummy reference for IDE
     let id = insert_channel_root(&pool, CH1).await?;
 
     assert_eq!(parent_columns(&pool, id).await?, channel_parent(CH1));
@@ -124,7 +124,7 @@ async fn channel_insert_gets_parent_columns_and_thread_row(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn parent_only_channel_insert_gets_thread_row(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -144,7 +144,7 @@ async fn parent_only_channel_insert_gets_thread_row(pool: Pool<Postgres>) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn document_root_without_channel_inserts_and_gets_thread_row(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -187,7 +187,7 @@ async fn document_root_without_channel_inserts_and_gets_thread_row(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn reply_with_different_parent_than_root_is_rejected(
@@ -230,7 +230,7 @@ async fn reply_with_different_parent_than_root_is_rejected(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn anchor_on_channel_root_is_rejected(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -258,7 +258,7 @@ async fn anchor_on_channel_root_is_rejected(pool: Pool<Postgres>) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn duplicate_live_markdown_mark_in_one_document_is_rejected(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -286,7 +286,7 @@ async fn duplicate_live_markdown_mark_in_one_document_is_rejected(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn create_message_channel_reply_path_is_unchanged(
@@ -326,7 +326,7 @@ async fn create_message_channel_reply_path_is_unchanged(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("channels"))
 )]
 async fn channel_message_backfill_scan_skips_document_rows(
@@ -340,7 +340,7 @@ async fn channel_message_backfill_scan_skips_document_rows(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pdf_anchors_reference_document_thread_rows(pool: Pool<Postgres>) -> anyhow::Result<()> {
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id)

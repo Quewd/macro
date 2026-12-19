@@ -1,14 +1,14 @@
 import { CODEX_BOT_PRINCIPAL_ID } from '@core/constant/codexAgent';
 import {
   MACRO_AGENT_NAME,
-  MACRO_AGENT_PRINCIPAL_ID,
+  QUEWD_AGENT_PRINCIPAL_ID,
 } from '@core/constant/quewdAgent';
 import {
   MACRO_CODER_BOT_ID,
-  MACRO_CODER_NAME,
-  MACRO_CODER_PRINCIPAL_ID,
+  QUEWD_CODER_NAME,
+  QUEWD_CODER_PRINCIPAL_ID,
 } from '@core/constant/quewdCoder';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
+import { QUEWD_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { IUser } from '@core/user/types';
 import { createRoot, createSignal } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +30,7 @@ vi.mock('@app/lib/analytics/posthog', () => ({
   }),
 }));
 
-function macroEntries(users: IUser[]): IUser[] {
+function quewdEntries(users: IUser[]): IUser[] {
   return users.filter((user) => user.name === MACRO_AGENT_NAME);
 }
 
@@ -59,9 +59,9 @@ describe('useAgentMentionUsers', () => {
   it('offers the agent bot as the only Quewd entry', () => {
     createRoot((dispose) => {
       const users = useAgentMentionUsers(() => []);
-      expect(macroEntries(users())).toEqual([
+      expect(quewdEntries(users())).toEqual([
         {
-          id: MACRO_NEW_PRINCIPAL_ID,
+          id: QUEWD_NEW_PRINCIPAL_ID,
           name: MACRO_AGENT_NAME,
           email: MACRO_AGENT_NAME,
           searchAliases: ['macro', 'quewd'],
@@ -75,18 +75,18 @@ describe('useAgentMentionUsers', () => {
     createRoot((dispose) => {
       const users = useAgentMentionUsers(() => [
         {
-          id: MACRO_AGENT_PRINCIPAL_ID,
+          id: QUEWD_AGENT_PRINCIPAL_ID,
           name: 'Q',
           email: 'Q',
         },
         {
-          id: MACRO_NEW_PRINCIPAL_ID,
+          id: QUEWD_NEW_PRINCIPAL_ID,
           name: 'macro(new)',
           email: 'macro(new)',
         },
       ]);
-      expect(macroEntries(users()).map((user) => user.id)).toEqual([
-        MACRO_NEW_PRINCIPAL_ID,
+      expect(quewdEntries(users()).map((user) => user.id)).toEqual([
+        QUEWD_NEW_PRINCIPAL_ID,
       ]);
       dispose();
     });
@@ -96,7 +96,7 @@ describe('useAgentMentionUsers', () => {
     createRoot((dispose) => {
       const users = useAgentMentionUsers(() => []);
       expect(users().map((user) => user.id)).not.toContain(
-        MACRO_CODER_PRINCIPAL_ID
+        QUEWD_CODER_PRINCIPAL_ID
       );
 
       const person = {
@@ -107,10 +107,10 @@ describe('useAgentMentionUsers', () => {
       const [enabled, setEnabled] = createSignal(true);
       const participants = [
         person,
-        ...[MACRO_CODER_BOT_ID, MACRO_CODER_PRINCIPAL_ID].map((id) => ({
+        ...[MACRO_CODER_BOT_ID, QUEWD_CODER_PRINCIPAL_ID].map((id) => ({
           id,
-          name: MACRO_CODER_NAME,
-          email: MACRO_CODER_NAME,
+          name: QUEWD_CODER_NAME,
+          email: QUEWD_CODER_NAME,
         })),
       ];
       const mentions = useAgentMentionUsers(() => participants, enabled);
@@ -119,7 +119,7 @@ describe('useAgentMentionUsers', () => {
         MACRO_CODER_BOT_ID
       );
       expect(mentions().map((user) => user.id)).not.toContain(
-        MACRO_CODER_PRINCIPAL_ID
+        QUEWD_CODER_PRINCIPAL_ID
       );
       setEnabled(false);
       expect(mentions()).toEqual([person]);

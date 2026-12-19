@@ -43,10 +43,10 @@ type DebugIncomingCallOptions = {
 
 declare global {
   interface Window {
-    macroDebugIncomingCall?: (
+    quewdDebugIncomingCall?: (
       options?: DebugIncomingCallOptions
     ) => IncomingCall | null;
-    macroClearDebugIncomingCalls?: () => void;
+    quewdClearDebugIncomingCalls?: () => void;
   }
 }
 
@@ -83,7 +83,7 @@ export function dismissIncomingCall(callId: string) {
  * auto-dismiss, joining) run in every tab already and should use
  * `dismissIncomingCall`.
  *
- * Dev-only debug calls (`window.macroDebugIncomingCall`) have no server
+ * Dev-only debug calls (`window.quewdDebugIncomingCall`) have no server
  * record, so they are only dismissed locally.
  */
 export function dismissIncomingCallEverywhere(
@@ -206,7 +206,7 @@ export function IncomingCallEvents() {
   createEffect(() => {
     if (!DEV_MODE_ENV) return;
 
-    window.macroDebugIncomingCall = (options = {}) => {
+    window.quewdDebugIncomingCall = (options = {}) => {
       const channelId = options.channelId ?? directory.channels()[0]?.id;
 
       if (!channelId || directory.lookup(channelId).status !== 'loaded') {
@@ -229,14 +229,14 @@ export function IncomingCallEvents() {
       return call;
     };
 
-    window.macroClearDebugIncomingCalls = () => {
+    window.quewdClearDebugIncomingCalls = () => {
       clearIncomingCallTimeouts();
       setIncomingCalls([]);
     };
 
     onCleanup(() => {
-      delete window.macroDebugIncomingCall;
-      delete window.macroClearDebugIncomingCalls;
+      delete window.quewdDebugIncomingCall;
+      delete window.quewdClearDebugIncomingCalls;
     });
   });
 
@@ -245,7 +245,7 @@ export function IncomingCallEvents() {
     if (activeCallId) dismissIncomingCall(activeCallId);
   });
 
-  // Dev-only debug calls (`window.macroDebugIncomingCall`) have no server
+  // Dev-only debug calls (`window.quewdDebugIncomingCall`) have no server
   // record to reconcile against.
   const reconcilableCalls = createMemo(() =>
     incomingCalls().filter((call) => !isDebugIncomingCall(call))

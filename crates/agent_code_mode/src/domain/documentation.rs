@@ -1,6 +1,6 @@
 //! Bounded SDK documentation selection through the shared cognition service.
 use cognition::domain::{Answer, BatchedOutcome, Cognition, RoutingRequest, decide_in_batches};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -282,7 +282,7 @@ impl Ranking<'_> {
 /// of 32. Entities whose call fails or misses the deadline are not ranked; the
 /// rest still are.
 async fn rank_entities<'a>(
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     request: RoutingRequest<'_>,
     docs: &'a [SdkDocumentation],
     cognition: Option<&Arc<dyn Cognition>>,
@@ -337,9 +337,9 @@ async fn rank_entities<'a>(
 }
 
 /// Opens the documentation a turn's request carries.
-const SDK_OPEN: &str = "\n<macro_sdk>\n";
+const SDK_OPEN: &str = "\n<quewd_sdk>\n";
 /// Closes it.
-const SDK_CLOSE: &str = "</macro_sdk>\n";
+const SDK_CLOSE: &str = "</quewd_sdk>\n";
 
 /// The SDK documentation picked for a turn's request: the catalog every turn
 /// carries, and one section per selected entity, its index (with its guide
@@ -359,7 +359,7 @@ impl SelectedDocumentation {
         self.catalog.is_none() && self.entities.is_empty()
     }
 
-    /// The text the model reads: one `<macro_sdk>` block, or nothing when
+    /// The text the model reads: one `<quewd_sdk>` block, or nothing when
     /// empty.
     pub fn render(&self) -> String {
         if self.is_empty() {
@@ -388,7 +388,7 @@ pub(crate) const ROUTED_DOCUMENTATION_BYTES: usize = 50 * 1024;
 /// guide; it is not an exact tokenizer count.
 #[tracing::instrument(skip_all, fields(guidance = ?guidance, batches = tracing::field::Empty, selected = tracing::field::Empty, bytes = tracing::field::Empty, selection_status = tracing::field::Empty, selected_entities = tracing::field::Empty))]
 pub async fn select_documentation(
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     request: RoutingRequest<'_>,
     cognition: Option<&Arc<dyn Cognition>>,
     guidance: Guidance,
@@ -481,7 +481,7 @@ pub struct TaskDocumentation {
 /// entity's index and guide; its attached skill comes on top.
 #[tracing::instrument(name = "code_mode.task_documentation", skip_all, fields(batches = tracing::field::Empty, selected = tracing::field::Empty, omitted = tracing::field::Empty, bytes = tracing::field::Empty, selection_status = tracing::field::Empty, selected_entities = tracing::field::Empty))]
 pub async fn documentation_for_task(
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     task: &str,
     cognition: Option<&Arc<dyn Cognition>>,
     cancel: &CancellationToken,

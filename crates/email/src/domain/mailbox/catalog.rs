@@ -3,7 +3,7 @@
 use super::*;
 use crate::domain::models::link::is_own_inbox;
 use crate::domain::models::{EmailBackfillStatus, EmailSyncStatus};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{
     link::{Link, UserProvider},
     settings::Settings,
@@ -28,7 +28,7 @@ pub struct InboxCatalogEntry {
 pub trait InboxCatalogRepository: Send + Sync + 'static {
     fn accessible_details(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<InboxCatalogFacts>, MailboxError>> + Send;
 }
 
@@ -54,7 +54,7 @@ pub struct InboxCatalogService<R>(pub R);
 impl<R: InboxCatalogRepository> InboxCatalogService<R> {
     pub async fn list(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<InboxCatalogEntry>, MailboxError> {
         Ok(self
             .0

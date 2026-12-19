@@ -1888,7 +1888,7 @@ export type Language = 'en' | 'de' | 'fr' | 'es' | 'it' | 'nl' | 'pt-PT' | 'sv' 
  */
 export type LinkShare = 'PUBLIC' | 'TEAM';
 
-export type MacroApiTokenResponse = {
+export type QuewdApiTokenResponse = {
     /**
      * The newly created macro_api_token
      */
@@ -4828,7 +4828,7 @@ export type HealthHandlerResponses = {
 
 export type HealthHandlerResponse = HealthHandlerResponses[keyof HealthHandlerResponses];
 
-export type MacroApiTokenData = {
+export type QuewdApiTokenData = {
     body?: never;
     path?: never;
     query: {
@@ -4840,18 +4840,18 @@ export type MacroApiTokenData = {
     url: '/jwt/macro_api_token';
 };
 
-export type MacroApiTokenErrors = {
+export type QuewdApiTokenErrors = {
     401: string;
     500: string;
 };
 
-export type MacroApiTokenError = MacroApiTokenErrors[keyof MacroApiTokenErrors];
+export type QuewdApiTokenError = QuewdApiTokenErrors[keyof QuewdApiTokenErrors];
 
-export type MacroApiTokenResponses = {
-    200: MacroApiTokenResponse;
+export type QuewdApiTokenResponses = {
+    200: QuewdApiTokenResponse;
 };
 
-export type MacroApiTokenResponse2 = MacroApiTokenResponses[keyof MacroApiTokenResponses];
+export type QuewdApiTokenResponse2 = QuewdApiTokenResponses[keyof QuewdApiTokenResponses];
 
 export type RefreshData = {
     body?: never;

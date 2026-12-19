@@ -13,7 +13,7 @@ pub mod source_grants;
 pub mod team_share;
 
 pub use channel_share::get_direct_channel_grants;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 pub use model_entity::EntityType;
 use model_owner::Owner;
 pub use models_entity_access_management::EntityAccessSourceType;
@@ -173,7 +173,7 @@ pub async fn delete_user_entity_access_rows(
     transaction: &mut Transaction<'_, Postgres>,
     entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
-    user_ids: &[MacroUserIdStr<'_>],
+    user_ids: &[QuewdUserIdStr<'_>],
 ) -> Result<(), sqlx::Error> {
     if user_ids.is_empty() {
         return Ok(());
@@ -231,7 +231,7 @@ pub async fn delete_entity_access_rows(
 pub async fn ensure_call_participant_comment_access(
     connection: &mut PgConnection,
     call_id: &quewd_uuid::Uuid,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
 ) -> Result<(), sqlx::Error> {
     let grant = Grant {
         source_id: user_id.as_ref(),
@@ -265,7 +265,7 @@ pub async fn ensure_call_participant_comment_access(
 #[tracing::instrument(skip(connection, user_ids), fields(user_count = user_ids.len()), err)]
 pub async fn upsert_user_entity_access_bulk(
     connection: &mut PgConnection,
-    user_ids: &[MacroUserIdStr<'_>],
+    user_ids: &[QuewdUserIdStr<'_>],
     entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     access_level: AccessLevel,

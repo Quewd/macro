@@ -8,7 +8,7 @@ use ai_billing::composition::pg_credit_grant_service;
 use ai_billing::domain::CreditGrant;
 use clap::{Parser, Subcommand};
 use quewd_env_var::env_var;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::postgres::PgPoolOptions;
 
@@ -69,7 +69,7 @@ async fn run(cli: Cli) -> Result<(), rootcause::Report> {
         grant_id,
         execute,
     } = cli.command;
-    let user = MacroUserIdStr::try_from(user)?;
+    let user = QuewdUserIdStr::try_from(user)?;
     let pool = PgPoolOptions::new()
         .max_connections(2)
         .connect(&DatabaseUrl::new()?)

@@ -3,7 +3,7 @@ import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { enablePasswords } from '@core/constant/featureFlags';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { openExternalUrl } from '@core/util/url';
 import { createUserScopedStorage } from '@core/util/userScopedStorage';
 import {
@@ -47,7 +47,7 @@ const displayStorage = createUserScopedStorage(
 );
 
 function userName(userId: string): string | undefined {
-  const parts = getDisplayNameParts(tryMacroId(userId), {
+  const parts = getDisplayNameParts(tryQuewdId(userId), {
     emailFallback: 'local-part',
   });
   return parts.firstName || parts.fullName || undefined;

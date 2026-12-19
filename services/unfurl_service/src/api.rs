@@ -90,8 +90,8 @@ mod tests {
     const TEST_INTERNAL_API_KEY: &str = "test-internal-key";
 
     fn test_state() -> ApiContext {
-        let authorization_service = quewd_authorization::MacroAuthorizationServiceImpl::new(
-            quewd_authorization::MacroAuthJwtValidator::new(
+        let authorization_service = quewd_authorization::QuewdAuthorizationServiceImpl::new(
+            quewd_authorization::QuewdAuthJwtValidator::new(
                 quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
             ),
             quewd_authorization::InternalAuthConfig {
@@ -104,14 +104,14 @@ mod tests {
         ApiContext {
             environment: Environment::Local,
             http_client: SsrfSafeHttpClient::new().expect("build safe test HTTP client"),
-            authorization_state: quewd_authorization::MacroAuthorizationState::new(
+            authorization_state: quewd_authorization::QuewdAuthorizationState::new(
                 std::sync::Arc::new(authorization_service),
             ),
         }
     }
 
     fn user_access_token() -> String {
-        let claims = quewd_auth::middleware::decode_jwt::MacroAccessToken {
+        let claims = quewd_auth::middleware::decode_jwt::QuewdAccessToken {
             aud: String::new(),
             exp: (std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

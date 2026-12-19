@@ -2,8 +2,8 @@ import type {
   GenerateImageAspectRatio,
   GenerateImageReference,
 } from '../../../generated/cognition/types.gen';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { Document } from '../documents/document';
 import { GeneratedImage, StaticImage } from './image';
 
@@ -49,7 +49,7 @@ export interface UploadImageOptions {
  * @routing Use when generating or uploading an image to post; not structured output or classification (`macro.ai`).
  */
 export class ImagesNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * A handle to an image already in static file storage, such as a profile
@@ -116,7 +116,7 @@ export class ImagesNamespace {
       body: data,
     });
     if (!response.ok) {
-      throw new MacroError(`image upload failed with ${response.status}`);
+      throw new QuewdError(`image upload failed with ${response.status}`);
     }
     const size =
       options.width !== undefined && options.height !== undefined

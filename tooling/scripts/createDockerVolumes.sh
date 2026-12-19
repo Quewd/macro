@@ -6,9 +6,9 @@ create_volume() {
 }
 
 # Create Docker volumes
-create_volume macro_db_volume
-create_volume macro_cache_volume
+create_volume quewd_db_volume
+create_volume quewd_cache_volume
 
 # Opensearch
-create_volume macro_opensearch_1
-create_volume macro_opensearch_2
+create_volume quewd_opensearch_1
+create_volume quewd_opensearch_2

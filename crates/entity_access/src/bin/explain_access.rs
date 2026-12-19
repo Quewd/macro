@@ -4,8 +4,8 @@ use entity_access::{
     domain::{explain::ExplainAccessServiceImpl, models::EntityType, ports::ExplainAccessService},
     outbound::PgExplainAccessRepository,
 };
-use quewd_entrypoint::MacroEntrypoint;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_entrypoint::QuewdEntrypoint;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::postgres::PgPoolOptions;
 use std::str::FromStr;
 
@@ -46,10 +46,10 @@ fn parse_cli_entity_type(value: &str) -> Result<EntityType, String> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let args = Args::parse();
-    let user = MacroUserIdStr::try_from(args.user)?;
+    let user = QuewdUserIdStr::try_from(args.user)?;
     let database_url = DatabaseUrl::new()?;
     let pool = PgPoolOptions::new()
         .min_connections(1)

@@ -1,7 +1,7 @@
 //! Topics: reading the person's and naming them.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use super::parse;
@@ -14,7 +14,7 @@ mod test;
 /// Those of the person's topics `keys` that exist.
 pub(super) async fn topics(
     pool: &PgPool,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
     keys: &[String],
 ) -> Result<Vec<StoredTopic>, sqlx::Error> {
     let mut tx = pool.begin().await?;

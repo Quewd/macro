@@ -34,7 +34,7 @@ use models_properties::service::{
     property_option::PropertyOptionValue, property_value::PropertyValue,
 };
 use properties::{EntityPropertyInfo, PropertiesService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::{Report, compat::IntoRootcause};
 use serde_json::{Map, Value, json};
@@ -104,7 +104,7 @@ where
 {
     async fn read(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> Result<Value, Report> {
         let event = &run.pending.event;
@@ -124,7 +124,7 @@ where
 {
     async fn read_event(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> Result<RoutineEvent, Report> {
         let content = self.content(owner, run).await?;
@@ -176,7 +176,7 @@ where
 {
     async fn content(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> Result<EventContent, Report> {
         let event = &run.pending.event;
@@ -239,7 +239,7 @@ where
 
     async fn channel(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         receipt: EntityAccessReceipt<ViewOnly>,
         event: &EventReference,
     ) -> Result<EventContent, Report> {
@@ -427,7 +427,7 @@ fn github_json(delivery: &GithubWebhookReceived) -> Value {
 }
 
 /// What every condition can rely on: what happened, when, and to whom.
-fn envelope(owner: &MacroUserIdStr<'static>, event: &EventReference, content: Value) -> Value {
+fn envelope(owner: &QuewdUserIdStr<'static>, event: &EventReference, content: Value) -> Value {
     let mut value = json!({
         "event": event.event_name().as_str(),
         "occurred_at": event.published_at(),

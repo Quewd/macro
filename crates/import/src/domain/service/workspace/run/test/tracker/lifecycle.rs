@@ -7,7 +7,7 @@ struct IssuesOnly;
 impl import_tracker::domain::model::TrackerConnections for IssuesOnly {
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(usize, usize) + Send + Sync),
     ) -> std::result::Result<Inventory, import_tracker::domain::model::TrackerError> {
         let mut found = snapshot();
@@ -18,7 +18,7 @@ impl import_tracker::domain::model::TrackerConnections for IssuesOnly {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_linear_plan_ignores_a_trashed_teammate_task(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "linear-deleted-owner", team).await;
@@ -90,7 +90,7 @@ async fn a_linear_plan_ignores_a_trashed_teammate_task(pool: PgPool) {
     assert_eq!(owner_row.status, ImportStatus::Staged);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_jira_write_replaces_a_team_task_deleted_after_planning(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "jira-deleted-owner", team).await;

@@ -5,11 +5,11 @@ use crate::domain::{
     contact_listing::CrmContactListScope,
 };
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const VIEWER: &str = "macro|viewer@test.com";
+const VIEWER: &str = "macro|viewer@test.example.com";
 fn id(value: u128) -> Uuid {
     Uuid::from_u128(value)
 }
@@ -22,7 +22,7 @@ async fn resolve(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn company_covers_every_contact_the_viewer_may_see(pool: PgPool) {
@@ -52,7 +52,7 @@ async fn company_covers_every_contact_the_viewer_may_see(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn an_old_id_resolves_to_the_company_it_was_merged_into(pool: PgPool) {
@@ -85,7 +85,7 @@ async fn an_old_id_resolves_to_the_company_it_was_merged_into(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn invisible_records_do_not_resolve(pool: PgPool) {
@@ -106,7 +106,7 @@ async fn invisible_records_do_not_resolve(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn contact_covers_only_itself(pool: PgPool) {
@@ -133,7 +133,7 @@ async fn contact_covers_only_itself(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn an_old_id_resolves_to_the_contact_it_was_merged_into(pool: PgPool) {
@@ -184,7 +184,7 @@ async fn an_old_id_resolves_to_the_contact_it_was_merged_into(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn team_scope_is_restricted_to_its_team(pool: PgPool) {
@@ -218,7 +218,7 @@ async fn team_scope_is_restricted_to_its_team(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn legacy_email_settings_do_not_hide_associated_records(pool: PgPool) {
@@ -256,7 +256,7 @@ async fn legacy_email_settings_do_not_hide_associated_records(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn activity_preserves_duplicates_without_consent_and_excludes_hidden(pool: PgPool) {
@@ -306,7 +306,7 @@ async fn activity_preserves_duplicates_without_consent_and_excludes_hidden(pool:
     assert_eq!(team.company_ids, vec![id(102)]);
     assert_eq!(team.contact_ids, [1002, 1005].map(id));
     assert!(
-        repo.resolve_activity(CrmContactListScope::Viewer("macro|stranger@test.com"))
+        repo.resolve_activity(CrmContactListScope::Viewer("macro|stranger@test.example.com"))
             .await
             .unwrap()
             .company_ids
@@ -325,7 +325,7 @@ async fn activity_preserves_duplicates_without_consent_and_excludes_hidden(pool:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/contact_listing.sql")
 )]
 async fn activity_returns_every_address_of_visible_contacts(pool: PgPool) {

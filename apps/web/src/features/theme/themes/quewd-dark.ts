@@ -6,7 +6,7 @@ import type { ThemeV3 } from '../types/themeTypes';
  *  Red, orange and amber stay for late, urgent and warning states.
  *  Preferences saved as 'Quewd Dark' are read as this theme
  *  (`currentThemeIdFor`). */
-export const macroDarkTheme = {
+export const quewdDarkTheme = {
   id: 'Quewd Dark',
   name: 'Quewd Dark',
   version: 3,

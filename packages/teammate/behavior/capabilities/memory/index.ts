@@ -4,8 +4,8 @@
  * brain: plain functions over files, no model or runtime in sight. Where each
  * kind of thing lives, and how much of it is kept, is `config/memory.json`.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { Base } from '../../context/index.ts';
 import { type Layout, readLayout, type Scope } from './config.ts';
 import { type Entry, isId, parse, render, slug } from './entry.ts';

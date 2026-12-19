@@ -8,7 +8,7 @@ import { agentPickerGroups } from './agent-picker-groups';
 import {
   buildAgentRoster,
   kindForBot,
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   ownMachineAgentId,
   type PersistedAgentLike,
   type RosterInput,
@@ -42,7 +42,7 @@ describe('buildAgentRoster', () => {
   it('leads with the first-party agents and coders', () => {
     const roster = buildAgentRoster(EMPTY);
     expect(roster.map((agent) => [agent.id, agent.kind])).toEqual([
-      [MACRO_PERSONA_ID, 'agent'],
+      [QUEWD_PERSONA_ID, 'agent'],
       [CURSOR_BOT_ID, 'coder'],
     ]);
     expect(roster[0]?.botId).toBeUndefined();
@@ -273,11 +273,11 @@ describe('rosterAgentForMention', () => {
       'bot-macrod'
     );
     expect(rosterAgentForMention(roster, `bot|${MACRO_AGENT_BOT_ID}`)?.id).toBe(
-      MACRO_PERSONA_ID
+      QUEWD_PERSONA_ID
     );
     // The @ menu's Quewd is the agent-session bot.
     expect(rosterAgentForMention(roster, `bot|${MACRO_NEW_BOT_ID}`)?.id).toBe(
-      MACRO_PERSONA_ID
+      QUEWD_PERSONA_ID
     );
   });
 
@@ -314,7 +314,7 @@ describe('a paired machine chat agent (Quewd bring-your-own AI)', () => {
     const kinds = new Map(roster(true).map((agent) => [agent.id, agent.kind]));
     expect(kinds.get('claude')).toBe('agent');
     expect(kinds.get('claude-code')).toBe('coder');
-    expect(kinds.get(MACRO_PERSONA_ID)).toBe('agent');
+    expect(kinds.get(QUEWD_PERSONA_ID)).toBe('agent');
   });
 
   it('is the default chat responder while its machine is connected', () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatUsd,
   initialChoices,
-  macroAnnualCost,
+  quewdAnnualCost,
   parseSeats,
   type SavingsToolId,
   summarizeSavings,
@@ -30,7 +30,7 @@ describe('savings calculator', () => {
     const monthly = 1000 + 1000 + 848 + 1099 + 700 + 700 + 2500 + 725 + 2500;
     expect(summarizeSavings(choices(), 5)).toEqual({
       toolsCents: monthly * 12 * 5,
-      macroCents: 4000 * 12 * 5,
+      quewdCents: 4000 * 12 * 5,
     });
   });
 
@@ -53,9 +53,9 @@ describe('savings calculator', () => {
   });
 
   it('charges Quewd a flat $40 a seat at every team size', () => {
-    expect(macroAnnualCost(1)).toBe(4000 * 12);
-    expect(macroAnnualCost(5)).toBe(4000 * 12 * 5);
-    expect(macroAnnualCost(8)).toBe(4000 * 12 * 8);
+    expect(quewdAnnualCost(1)).toBe(4000 * 12);
+    expect(quewdAnnualCost(5)).toBe(4000 * 12 * 5);
+    expect(quewdAnnualCost(8)).toBe(4000 * 12 * 8);
   });
 
   it('keeps seats a whole number between 1 and the maximum', () => {
@@ -82,14 +82,14 @@ it('includes entered custom costs, skips unpriced and unselected tools, and pres
     { selected: false, monthlyCents: 9999 },
   ]);
   expect(result.toolsCents).toBe(base.toolsCents + 1250 * 12 * 3);
-  expect(result.macroCents).toBe(base.macroCents);
+  expect(result.quewdCents).toBe(base.quewdCents);
 });
 
 it('uses higher comparison plans without changing entry-plan defaults', () => {
   expect(summarizeSavings(initialChoices('higher'), 5)).toEqual({
     toolsCents:
       (2000 + 1600 + 1556 + 2499 + 1200 + 9000 + 10000 + 1500 + 3300) * 12 * 5,
-    macroCents: 240000,
+    quewdCents: 240000,
   });
   expect(initialChoices().notion.planId).toBe('plus');
 });

@@ -8,7 +8,7 @@
 use super::helpers::seed_team;
 use crate::domain::companies_repo::*;
 use crate::outbound::companies_repo::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -188,7 +188,7 @@ fn listed_by_view_time() -> Vec<Uuid> {
     (0..LISTED).filter(|i| i % 2 == 0).map(company_id).collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_list_reads_its_viewers_history_once_with_fresh_statistics(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -225,7 +225,7 @@ async fn a_list_reads_its_viewers_history_once_with_fresh_statistics(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_list_reads_its_viewers_history_once_with_stale_statistics(
     pool: PgPool,
 ) -> anyhow::Result<()> {

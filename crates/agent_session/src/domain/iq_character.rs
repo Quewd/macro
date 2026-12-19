@@ -4,7 +4,7 @@
 //! it defensively; the server keeps one small JSON object per user so the
 //! choice follows them to every device.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 
 use super::error::{AgentSessionError, Result};
@@ -20,13 +20,13 @@ pub trait IqCharacterRepo: Send + Sync + 'static {
     /// The user's character, or `None` before they pick one.
     fn user_iq_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Value>>> + Send;
 
     /// Save `character` as the user's, replacing any earlier one.
     fn set_user_iq_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         character: &Value,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -36,13 +36,13 @@ pub trait IqCharacter: Send + Sync + 'static {
     /// The caller's character, or `None` before they pick one.
     fn character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Value>>> + Send;
 
     /// Save the caller's character. The character now saved.
     fn set_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         character: Value,
     ) -> impl Future<Output = Result<Value>> + Send;
 }
@@ -60,13 +60,13 @@ impl<R> IqCharacterService<R> {
 }
 
 impl<R: IqCharacterRepo> IqCharacter for IqCharacterService<R> {
-    async fn character(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Value>> {
+    async fn character(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Value>> {
         self.repo.user_iq_character(user).await
     }
 
     async fn set_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         character: Value,
     ) -> Result<Value> {
         if !character.is_object() {

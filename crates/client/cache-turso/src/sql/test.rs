@@ -31,7 +31,7 @@ fn numbers_enter_only_as_structure() {
 }
 
 #[test]
-fn the_macro_fills_every_named_hole() {
+fn the_quewd_fills_every_named_hole() {
     let table = "records";
     let ids = Sql::placeholders(2);
     let sql = crate::sql!(

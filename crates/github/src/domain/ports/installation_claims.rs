@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::GithubError;
 
@@ -11,7 +11,7 @@ pub trait GithubInstallationClaims: Send + Sync + 'static {
     /// Whether `user` has linked a GitHub account.
     fn is_linked(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, GithubError>> + Send;
 
     /// Whether `user`, while linked, has a claim to the installation: a team
@@ -19,7 +19,7 @@ pub trait GithubInstallationClaims: Send + Sync + 'static {
     /// account linked now. False for an installation Quewd has no record of.
     fn has_claim(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         installation_id: u64,
     ) -> impl Future<Output = Result<bool, GithubError>> + Send;
 }

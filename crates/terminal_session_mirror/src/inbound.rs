@@ -10,7 +10,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
 use serde::{Deserialize, Serialize};
 
@@ -23,12 +23,12 @@ const MAX_BODY_BYTES: usize = 8 * 1024 * 1024;
 /// Router state: the service and user authentication.
 pub struct MirrorRouterState<S, A> {
     service: Arc<S>,
-    authorization: MacroAuthorizationState<A>,
+    authorization: QuewdAuthorizationState<A>,
 }
 
 impl<S, A> MirrorRouterState<S, A> {
     /// Compose the service and user authentication.
-    pub fn new(service: Arc<S>, authorization: MacroAuthorizationState<A>) -> Self {
+    pub fn new(service: Arc<S>, authorization: QuewdAuthorizationState<A>) -> Self {
         Self {
             service,
             authorization,
@@ -45,7 +45,7 @@ impl<S, A> Clone for MirrorRouterState<S, A> {
     }
 }
 
-impl<S, A> FromRef<MirrorRouterState<S, A>> for MacroAuthorizationState<A> {
+impl<S, A> FromRef<MirrorRouterState<S, A>> for QuewdAuthorizationState<A> {
     fn from_ref(state: &MirrorRouterState<S, A>) -> Self {
         state.authorization.clone()
     }
@@ -54,7 +54,7 @@ impl<S, A> FromRef<MirrorRouterState<S, A>> for MacroAuthorizationState<A> {
 /// `GET /terminal-sessions` lists the caller's sessions on every computer;
 /// `PUT /terminal-sessions` replaces one computer's list. Only people may
 /// call it, and only about themselves.
-pub fn terminal_session_mirror_router<S: SessionMirror, A: MacroAuthorizationService>(
+pub fn terminal_session_mirror_router<S: SessionMirror, A: QuewdAuthorizationService>(
     state: MirrorRouterState<S, A>,
 ) -> Router {
     Router::new()
@@ -104,9 +104,9 @@ fn failure(error: MirrorError) -> Response {
     security(("bearerAuth" = [])),
     responses((status = 200, body = TerminalSessionsResponse), (status = 401), (status = 503))
 )]
-pub async fn list_terminal_sessions<S: SessionMirror, A: MacroAuthorizationService>(
+pub async fn list_terminal_sessions<S: SessionMirror, A: QuewdAuthorizationService>(
     State(state): State<MirrorRouterState<S, A>>,
-    authorization: MacroAuthorizationExtractor<A, UserOnly>,
+    authorization: QuewdAuthorizationExtractor<A, UserOnly>,
 ) -> Response {
     match state
         .service
@@ -127,9 +127,9 @@ pub async fn list_terminal_sessions<S: SessionMirror, A: MacroAuthorizationServi
     request_body = ReplaceTerminalSessionsRequest,
     responses((status = 204), (status = 401), (status = 409), (status = 413), (status = 422), (status = 503))
 )]
-pub async fn replace_terminal_sessions<S: SessionMirror, A: MacroAuthorizationService>(
+pub async fn replace_terminal_sessions<S: SessionMirror, A: QuewdAuthorizationService>(
     State(state): State<MirrorRouterState<S, A>>,
-    authorization: MacroAuthorizationExtractor<A, UserOnly>,
+    authorization: QuewdAuthorizationExtractor<A, UserOnly>,
     Json(request): Json<ReplaceTerminalSessionsRequest>,
 ) -> Response {
     match state

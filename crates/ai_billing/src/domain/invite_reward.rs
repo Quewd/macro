@@ -9,7 +9,7 @@
 
 use std::num::NonZeroU32;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::Result;
@@ -32,7 +32,7 @@ const REWARD_ID_NAMESPACE: Uuid = Uuid::from_u128(0x6169_2d72_6577_6172_642d_6d6
 #[derive(Debug, Clone)]
 pub struct InviteReward {
     /// Who earns the reward: the inviter, link creator, or referrer.
-    pub beneficiary: MacroUserIdStr<'static>,
+    pub beneficiary: QuewdUserIdStr<'static>,
     /// A stable key for the event that earned it, e.g. `team-invite:<id>`.
     pub event_key: String,
     /// Why it was granted; stored on the ledger entry.
@@ -62,7 +62,7 @@ pub trait FreeAllowanceBonusRepo: Send + Sync + 'static {
     /// Book a bonus for `user`. Returns `false` when `id` was already booked.
     fn record_free_allowance_bonus(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         id: Uuid,
         cost_cents: i64,
         note: &str,

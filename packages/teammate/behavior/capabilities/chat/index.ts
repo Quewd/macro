@@ -2,8 +2,8 @@
  * Talking in Quewd: the capabilities the agent uses to post, reply, react
  * and read conversations, as its own account.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { parseUserId } from '../../context/user-id.ts';
 import { type Viewed, viewed } from './attachment.ts';
 import type { ChatContext } from './context.ts';

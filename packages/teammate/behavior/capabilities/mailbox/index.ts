@@ -4,8 +4,8 @@
  * reaches anyone's connected inbox. Mail that arrives wakes the agent
  * (`arrivals.ts`, `events/handlers/mailbox.ts`).
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { match } from 'ts-pattern';
 import { fill } from '../../prompt/fill.ts';
 import { emailChannel, type Receipts } from '../chat/receipts.ts';

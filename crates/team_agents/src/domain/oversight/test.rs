@@ -17,8 +17,8 @@ const AGENT: &str = "macro|ada-1@agents.macro.invalid";
 const TEAM: &str = "0193a1b2-0000-7000-8000-0000000000aa";
 const OTHER_TEAM: &str = "0193a1b2-0000-7000-8000-0000000000bb";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn receipt(team: &str) -> EntityAccessReceipt<AdminTeamRole> {
@@ -34,15 +34,15 @@ impl TeamAgentRepository for OneAgent {
     async fn create_account(&self, _: &NewAgentAccount) -> Result<CreatedAccount, Self::Err> {
         unreachable!("oversight never creates")
     }
-    async fn delete_account(&self, _: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn delete_account(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         unreachable!("oversight never deletes")
     }
-    async fn remove_seat(&self, _: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn remove_seat(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         unreachable!("oversight never removes")
     }
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamAgentRecord>, Self::Err> {
         if user_id.as_ref() != AGENT {
             return Ok(None);
@@ -70,25 +70,25 @@ impl TeamAgentRepository for OneAgent {
     }
     async fn update_profile(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
         _: &crate::domain::models::TeamAgentProfileChange,
     ) -> Result<bool, Self::Err> {
         unreachable!("oversight never edits")
     }
-    async fn mark_online(&self, _: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn mark_online(&self, _: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         unreachable!("oversight never writes")
     }
     async fn set_browser_country(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: ProxyCountry,
     ) -> Result<(), Self::Err> {
         unreachable!("oversight never writes")
     }
     async fn set_browser_network_key(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<crate::domain::browser_network::key::BrowserNetworkKeyHash>,
     ) -> Result<(), Self::Err> {
         unreachable!("oversight never writes")
@@ -98,7 +98,7 @@ impl TeamAgentRepository for OneAgent {
 struct Flags(bool);
 
 impl FeatureFlags for Flags {
-    async fn load(&self, _: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, _: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         Ok(FlagSnapshot::new([(
             AGENT_TEAMMATES_FLAG.to_owned(),
             FlagValue::Boolean(self.0),
@@ -131,7 +131,7 @@ fn ada_mail() -> TeamAgentMail {
 impl AgentMailboxReader for Mailbox {
     async fn mailbox(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentMailbox, TeamAgentError> {
         self.reads.lock().unwrap().push(format!("mailbox {agent}"));
         Ok(TeamAgentMailbox {
@@ -142,7 +142,7 @@ impl AgentMailboxReader for Mailbox {
     }
     async fn messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         _: &MailPageRequest,
     ) -> Result<MailList, TeamAgentError> {
         self.reads.lock().unwrap().push(format!("messages {agent}"));
@@ -153,7 +153,7 @@ impl AgentMailboxReader for Mailbox {
     }
     async fn message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<TeamAgentMail>, TeamAgentError> {
         self.reads
@@ -164,7 +164,7 @@ impl AgentMailboxReader for Mailbox {
     }
     async fn index(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&TeamAgentMailCursor>,
     ) -> Result<TeamAgentMailIndexPage, TeamAgentError> {
         self.reads.lock().unwrap().push(match after {
@@ -178,7 +178,7 @@ impl AgentMailboxReader for Mailbox {
     }
     async fn index_entry(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<TeamAgentMailEntry>, TeamAgentError> {
         self.reads
@@ -216,7 +216,7 @@ struct Costs {
 impl AgentModelCosts for Costs {
     async fn daily_model_cost(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<Vec<DailyModelCost>, TeamAgentError> {

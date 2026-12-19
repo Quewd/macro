@@ -945,11 +945,11 @@ impl MessageGroupRecipients for GroupMembers {
     async fn channel_members(
         &self,
         channel: Uuid,
-    ) -> Result<Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>, MessageError> {
+    ) -> Result<Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>, MessageError> {
         assert_eq!(channel, Uuid::from_u128(20));
         Ok((0..300)
             .map(|i| {
-                quewd_user_id::user_id::MacroUserIdStr::try_from_email(&format!(
+                quewd_user_id::user_id::QuewdUserIdStr::try_from_email(&format!(
                     "participant-{i}@example.com"
                 ))
                 .unwrap()
@@ -2080,7 +2080,7 @@ async fn a_reaction_publishes_once_when_added_and_once_when_removed_but_not_on_r
     #[cfg(feature = "broker")]
     {
         use crate::outbound::broker::{MessageTopicEvent, topic_events};
-        use quewd_event_broker::MacroEvent as _;
+        use quewd_event_broker::QuewdEvent as _;
         let facts: Vec<_> = events
             .iter()
             .flat_map(topic_events)

@@ -23,7 +23,7 @@ impl NotificationExtIos for WhatsAppMessage {
 
     fn as_apns<'a>(
         &self,
-        _sender: Option<MacroUserIdStr<'a>>,
+        _sender: Option<QuewdUserIdStr<'a>>,
         _entity: &Entity<'_>,
         _notification_id: Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {
@@ -38,7 +38,7 @@ impl NotificationExtIos for WhatsAppMessage {
     }
 }
 
-fn repository_with_phones(users: &[&MacroUserIdStr<'static>]) -> MockRepository {
+fn repository_with_phones(users: &[&QuewdUserIdStr<'static>]) -> MockRepository {
     users.iter().fold(MockRepository::new(), |repo, user| {
         repo.with_device_endpoint(
             (*user).clone(),
@@ -55,7 +55,7 @@ fn repository_with_phones(users: &[&MacroUserIdStr<'static>]) -> MockRepository 
 /// and returns the published queue messages and the recipients notified.
 async fn send_whatsapp_message(
     repo: MockRepository,
-    recipients: &[&MacroUserIdStr<'static>],
+    recipients: &[&QuewdUserIdStr<'static>],
 ) -> (Vec<serde_json::Value>, HashSet<String>) {
     let queue = Arc::new(MockQueue::new());
     let service = NotificationIngressService::new(repo, queue.clone(), MockStateMachine);

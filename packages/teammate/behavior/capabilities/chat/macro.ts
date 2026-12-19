@@ -3,7 +3,7 @@
  * everything that talks can be run against a fake. `sdkChat` is the thin adapter over
  * Quewd's SDK.
  */
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 import { passthrough, type Trace } from '../../agent/trace.ts';
 import { pushed } from '../../context/stream.ts';
 import { emailOf } from '../../context/user-id.ts';

@@ -130,7 +130,7 @@ fn activation_requires_an_explicit_endpoint() {
         token: "fixture-token".to_owned(),
         pairing_id: None,
     };
-    let api = MacroApi::default();
+    let api = QuewdApi::default();
     for endpoint in [
         None,
         Some("http://example.invalid/logs"),
@@ -360,9 +360,9 @@ async fn assertion_refreshes_on_rejection_or_either_clock_and_caps_auth_retries(
 #[tokio::test]
 async fn disabled_exporter_makes_no_http_requests() {
     let server = wiremock::MockServer::start().await;
-    let api = MacroApi {
+    let api = QuewdApi {
         api_url: server.uri(),
-        ..MacroApi::default()
+        ..QuewdApi::default()
     };
     let credentials = HarnessCredentials {
         harness_id: harness_id::HarnessId::TEST_A,
@@ -396,9 +396,9 @@ async fn retries_and_invalid_endpoint_never_trace_credentials_or_bodies() {
             token: "mhns_fixture".to_owned(),
             pairing_id: None,
         };
-        let api = MacroApi {
+        let api = QuewdApi {
             api_url: server.uri(),
-            ..MacroApi::default()
+            ..QuewdApi::default()
         };
         let disabled = OperationalLogs::start_with_endpoint(
             Some("https://fixture-user:fixture-password@example.invalid/logs"),

@@ -1,7 +1,7 @@
 use super::*;
 use ai_billing::domain::{Entitlement, PayerScope};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use hosted_runtimes::domain::rollout::{ComputerRollout, ENABLE_MACRO_COMPUTERS};
+use hosted_runtimes::domain::rollout::{ComputerRollout, ENABLE_QUEWD_COMPUTERS};
 use quewd_user_id::cowlike::CowLike;
 use std::sync::Mutex;
 use teams::domain::model::SeatPlan;
@@ -11,12 +11,12 @@ struct Entitlements {
     customer_for: Mutex<Vec<String>>,
 }
 impl EntitlementSource for Entitlements {
-    async fn entitlement(&self, _: &MacroUserIdStr<'_>) -> ai_billing::domain::Result<Entitlement> {
+    async fn entitlement(&self, _: &QuewdUserIdStr<'_>) -> ai_billing::domain::Result<Entitlement> {
         Ok(self.value.clone())
     }
     async fn stripe_customer_id(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<Option<String>> {
         self.customer_for.lock().unwrap().push(user.to_string());
         Ok(Some("cus_payer".into()))
@@ -24,7 +24,7 @@ impl EntitlementSource for Entitlements {
     async fn team_payer(
         &self,
         _: quewd_uuid::Uuid,
-    ) -> ai_billing::domain::Result<Option<MacroUserIdStr<'static>>> {
+    ) -> ai_billing::domain::Result<Option<QuewdUserIdStr<'static>>> {
         unreachable!()
     }
 }
@@ -39,7 +39,7 @@ impl SubscriptionStatusGateway for Gateway {
     async fn billing_access(
         &self,
         _: SubscriptionScope,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<billing_facts::BillingAccess, PlanChangeError> {
         *self.access_reads.lock().unwrap() += 1;
         Ok(self.access.clone())
@@ -49,7 +49,7 @@ impl SubscriptionStatusGateway for Gateway {
         &self,
         customer: &str,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         read_billing: bool,
     ) -> Result<Option<SubscriptionPlanFacts>, PlanChangeError> {
         self.billing_reads.lock().unwrap().push(read_billing);
@@ -60,8 +60,8 @@ impl SubscriptionStatusGateway for Gateway {
         Ok(self.facts.clone())
     }
 }
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|member@example.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|member@example.com")
         .unwrap()
         .into_owned()
 }
@@ -73,7 +73,7 @@ fn rollout(enabled: bool) -> ComputerRollout {
     flags.set(
         user(),
         Ok(FlagSnapshot::new([(
-            ENABLE_MACRO_COMPUTERS.into(),
+            ENABLE_QUEWD_COMPUTERS.into(),
             FlagValue::Boolean(enabled),
         )])),
     );
@@ -141,7 +141,7 @@ async fn returns_pending_downgrade_from_the_authenticated_personal_scope() {
 
 #[tokio::test]
 async fn team_member_reads_the_owners_customer_but_only_their_own_seat() {
-    let owner = MacroUserIdStr::try_from("macro|owner@example.com")
+    let owner = QuewdUserIdStr::try_from("macro|owner@example.com")
         .unwrap()
         .into_owned();
     let team_id = quewd_uuid::generate_uuid_v7();

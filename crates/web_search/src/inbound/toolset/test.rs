@@ -4,7 +4,7 @@ use ai_billing::DisabledAiAdmissionService;
 use ai_toolset::{AsyncTool, RequestContext, ServiceContext};
 use ai_usage::{UsageEvent, UsageRecorder};
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::WebToolContext;
@@ -48,8 +48,8 @@ impl UsageRecorder for Recorder {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|web-tool@example.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|web-tool@example.com".to_owned()).unwrap()
 }
 
 #[tokio::test]

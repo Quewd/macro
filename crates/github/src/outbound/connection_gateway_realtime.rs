@@ -6,7 +6,7 @@
 use crate::domain::{models::GithubError, ports::GithubSyncRealtime};
 use connection_gateway_client::ConnectionGatewayClient;
 use foreign_entity::domain::models::ForeignEntity;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 
 /// Connection gateway publisher for saved GitHub PR mappings.
@@ -30,7 +30,7 @@ impl GithubSyncRealtime for ConnectionGatewayGithubRealtime {
     )]
     async fn publish_pull_request(
         &self,
-        recipients: &[MacroUserIdStr<'static>],
+        recipients: &[QuewdUserIdStr<'static>],
         entity: &ForeignEntity,
     ) -> Result<(), GithubError> {
         let message =

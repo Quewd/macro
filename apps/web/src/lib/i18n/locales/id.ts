@@ -900,11 +900,11 @@ export default {
     personal: 'Pribadi',
   },
   bookingPage: {
-    backToMacro: 'Kembali ke Quewd',
+    backToQuewd: 'Kembali ke Quewd',
     brandLabel: 'Quewd Penjadwalan',
     brandProduct: 'Penjadwalan',
     language: 'Bahasa',
-    schedulingByMacro: 'Penjadwalan oleh Quewd',
+    schedulingByQuewd: 'Penjadwalan oleh Quewd',
     pageLoading: 'Memuat halaman pemesanan…',
     pageUnavailable: 'Halaman pemesanan ini tidak tersedia.',
     pageUnreachable: 'Halaman pemesanan ini tidak dapat dimuat.',
@@ -1527,7 +1527,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Kalender Anda akan menandai Anda sedang tidak di tempat pada waktu ini; undangan yang bentrok tidak diubah.',
     guestEditsRestricted: 'Hanya penyelenggara yang dapat mengubah acara ini.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Tetapkan durasi acara ini sebelum menambahkan panggilan Quewd.',
     callDetailsNotUpdated:
       'Acara disimpan, tetapi detail panggilan tidak dapat diperbarui',
@@ -1680,7 +1680,7 @@ export default {
     detailsOutOfOffice: 'Di luar kantor',
     detailsSnapshot:
       'Salinan Anda dari acara yang dibagikan. Salinan ini tidak diperbarui saat penyelenggara mengubah acaranya.',
-    joinMacroCall: 'Gabung ke panggilan Quewd',
+    joinQuewdCall: 'Gabung ke panggilan Quewd',
     joinGoogleMeet: 'Gabung ke Google Meet',
     joinMicrosoftTeams: 'Gabung ke Microsoft Teams',
     joinMeeting: 'Gabung ke rapat',

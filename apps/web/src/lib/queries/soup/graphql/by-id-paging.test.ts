@@ -1,7 +1,7 @@
 // A by-ID Soup list's next page while its chain is replaced: a cache reset,
 // a changed request, or one with no GraphQL translation skips the page with
 // no error, and the new chain pages from its own first page.
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { OperationResult } from '@urql/core';
 import { batch, createRoot, createSignal } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

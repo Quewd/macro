@@ -3,7 +3,7 @@ use super::*;
 /// A message `sender` posted in a direct message between `owner` and a bot.
 fn posted_in_dm(
     channel_id: Uuid,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     sender: Sender,
     mentions: Vec<SimpleMention>,
 ) -> ChannelEvent {
@@ -47,7 +47,7 @@ fn posted_in_dm(
     }
 }
 
-fn mention_recipients(notifications: &FakeNotifications) -> Vec<HashSet<MacroUserIdStr<'static>>> {
+fn mention_recipients(notifications: &FakeNotifications) -> Vec<HashSet<QuewdUserIdStr<'static>>> {
     notifications
         .effects
         .lock()

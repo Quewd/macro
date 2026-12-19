@@ -7,7 +7,7 @@ use axum_extra::extract::Cached;
 use email::domain::scheduled::{EmailSchedulingService, ScheduleChange};
 use email::inbound::axum::api_types::DraftEditPrecondition;
 use email::inbound::axum::axum_impls::EmailLinkExtractor;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use uuid::Uuid;
 
@@ -32,7 +32,7 @@ pub async fn handler(
     Query(precondition): Query<DraftEditPrecondition>,
     State(ctx): State<ApiContext>,
     Cached(authorization): Cached<
-        MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+        QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     >,
     Cached(EmailLinkExtractor(link, _)): Cached<EmailLinkExtractor<EmailSvc, AuthorizationService>>,
     Path(message_id): Path<Uuid>,

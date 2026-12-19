@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use ::email::domain::events::{
     ThreadReadMetadata, ThreadsReindexReason, ThreadsReindexRequestedMetadata,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opensearch_client::OpensearchClient;
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
@@ -122,10 +122,10 @@ async fn seed_thread(pool: &sqlx::PgPool, size: i32) {
     .unwrap();
 }
 
-fn thread_read() -> EmailMacroEvent {
-    EmailMacroEvent::thread_read(ThreadReadMetadata {
+fn thread_read() -> EmailQuewdEvent {
+    EmailQuewdEvent::thread_read(ThreadReadMetadata {
         link_id: LINK,
-        owner: MacroUserIdStr::try_from(OWNER.to_string()).unwrap(),
+        owner: QuewdUserIdStr::try_from(OWNER.to_string()).unwrap(),
         actor: None,
         thread_id: THREAD,
         is_read: true,
@@ -133,10 +133,10 @@ fn thread_read() -> EmailMacroEvent {
     })
 }
 
-fn one_thread_reindex_request() -> EmailMacroEvent {
-    EmailMacroEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
+fn one_thread_reindex_request() -> EmailQuewdEvent {
+    EmailQuewdEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
         link_id: LINK,
-        owner: MacroUserIdStr::try_from(OWNER.to_string()).unwrap(),
+        owner: QuewdUserIdStr::try_from(OWNER.to_string()).unwrap(),
         thread_ids: vec![THREAD],
         reason: ThreadsReindexReason::ContactsChanged,
     })
@@ -156,7 +156,7 @@ async fn a_one_thread_reindex_request_retry_goes_on_from_the_page_that_failed(po
     retry_goes_on_from_the_page_that_failed(&pool, one_thread_reindex_request()).await;
 }
 
-async fn retry_goes_on_from_the_page_that_failed(pool: &sqlx::PgPool, event: EmailMacroEvent) {
+async fn retry_goes_on_from_the_page_that_failed(pool: &sqlx::PgPool, event: EmailQuewdEvent) {
     seed_thread(pool, 250).await;
     let (opensearch, bulks) = fake_opensearch(&[2]).await;
     let indexer = email_indexer(pool, &opensearch);

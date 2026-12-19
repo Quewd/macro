@@ -7,7 +7,7 @@
  *     const macro = macroClient({ apiKey });
  *     const online = stayOnline({ apiKey });
  */
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 
 /** Quewd's connection gateway, which presence is a socket to. */
 export const gateway = 'wss://gateway.quewd.com/connection-gateway/';

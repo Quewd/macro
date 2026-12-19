@@ -1,4 +1,4 @@
-//! MacroDB-backed adapter for
+//! QuewdDB-backed adapter for
 //! [`crate::domain::join_announcement::JoinAnnouncementRepository`].
 //!
 //! Owns the `team_joined_macro_email` ledger.
@@ -8,7 +8,7 @@ mod test;
 
 use std::collections::HashMap;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::prelude::*;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -17,7 +17,7 @@ use crate::domain::join_announcement::{
     ClaimedJoinEmail, JoinAnnouncementError, JoinAnnouncementRepository,
 };
 
-/// [`JoinAnnouncementRepository`] over MacroDB.
+/// [`JoinAnnouncementRepository`] over QuewdDB.
 #[derive(Clone)]
 pub struct JoinAnnouncementRepositoryImpl {
     pool: PgPool,
@@ -35,10 +35,10 @@ impl JoinAnnouncementRepository for JoinAnnouncementRepositoryImpl {
     async fn claim(
         &self,
         team_id: Uuid,
-        candidates: &[MacroUserIdStr<'static>],
+        candidates: &[QuewdUserIdStr<'static>],
         team_limit: u32,
     ) -> Result<Vec<ClaimedJoinEmail>, Report<JoinAnnouncementError>> {
-        let by_email: HashMap<&str, &MacroUserIdStr<'static>> = candidates
+        let by_email: HashMap<&str, &QuewdUserIdStr<'static>> = candidates
             .iter()
             .map(|candidate| (candidate.email_str(), candidate))
             .collect();
@@ -128,7 +128,7 @@ impl JoinAnnouncementRepository for JoinAnnouncementRepositoryImpl {
     async fn release(
         &self,
         team_id: Uuid,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> Result<(), Report<JoinAnnouncementError>> {
         sqlx::query!(
             "DELETE FROM team_joined_macro_email WHERE team_id = $1 AND email = $2",

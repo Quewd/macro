@@ -2,7 +2,7 @@
  * The mcp area's context: the harness client, the call ledger and the
  * guards, built once. The only file of the area that touches the world.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import { guards } from '../../agent/guards/index.ts';
 import type { Base } from '../../context/index.ts';
 import {

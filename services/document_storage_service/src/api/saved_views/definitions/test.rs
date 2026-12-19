@@ -7,10 +7,10 @@ use axum::extract::FromRef;
 use axum::http::{Request, StatusCode, header::AUTHORIZATION, header::CONTENT_TYPE};
 use chrono::{TimeZone, Utc};
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
+use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, QuewdAccessToken};
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer,
 };
 use saved_views::View;
 use saved_views::domain::{Cursor, Error, Page, SavedViewApi, ShareChange, Update};
@@ -192,14 +192,14 @@ impl SavedViewApi for FakeSavedViews {
 #[derive(Clone, FromRef)]
 struct TestState {
     definitions: SavedViewDefinitionsState,
-    authorization: MacroAuthorizationState<AuthorizationService>,
+    authorization: QuewdAuthorizationState<AuthorizationService>,
 }
 
 fn app(service: Arc<FakeSavedViews>) -> Router {
     let state = TestState {
         definitions: SavedViewDefinitionsState(service),
-        authorization: MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
-            MacroAuthJwtValidator::new(JwtValidationArgs::new_testing()),
+        authorization: QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
+            QuewdAuthJwtValidator::new(JwtValidationArgs::new_testing()),
             InternalAuthConfig {
                 api_key: "test-internal-key".into(),
                 default_user_id: None,
@@ -219,7 +219,7 @@ fn user_access_token() -> String {
         .unwrap()
         .as_secs() as usize
         + 3_600;
-    let claims = MacroAccessToken {
+    let claims = QuewdAccessToken {
         aud: String::new(),
         exp: expires_in_an_hour,
         tid: "test-tenant".into(),

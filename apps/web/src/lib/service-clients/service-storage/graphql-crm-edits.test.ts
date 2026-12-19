@@ -1,6 +1,6 @@
 import { withOptimisticMutationDisposition } from '@graphql-cache/exchange/optimistic';
 import type { MutationSettlement } from '@graphql-cache/protocol';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { registerGraphqlSoupRevalidations } from '@queries/soup/graphql/active-queries';
 import { type Client, gql } from '@urql/core';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';

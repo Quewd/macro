@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { createSignal, getOwner, onCleanup } from 'solid-js';
 import { isCatalogErrorCode } from './errors';
 

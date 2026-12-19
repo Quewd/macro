@@ -1,6 +1,6 @@
 use crate::model::Message;
 use anyhow::{Context, Result};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{Executor, Postgres};
 use uuid::Uuid;
 
@@ -54,7 +54,7 @@ where
             id: row.id,
             channel_id: row.channel_id,
             thread_id: row.thread_id,
-            sender_id: MacroUserIdStr::parse_from_str(&row.sender_id)
+            sender_id: QuewdUserIdStr::parse_from_str(&row.sender_id)
                 .map_err(|e| sqlx::Error::Decode(Box::new(e)))?
                 .into_owned(),
             content: row.content,

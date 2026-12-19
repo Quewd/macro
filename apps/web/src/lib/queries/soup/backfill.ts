@@ -7,7 +7,7 @@ import {
 import { createTabLeaderSignal } from '@core/cross-tab/tab-leader';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type GraphqlEmailExpr,
   SoupBackfillDocument,

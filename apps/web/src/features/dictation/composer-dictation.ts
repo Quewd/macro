@@ -1,6 +1,6 @@
 import type { VoiceMode } from '@app/features/yap/mode';
 import type { ProcessedTranscript } from '@app/features/yap/primitives/process-transcript';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { LexicalEditor } from 'lexical';
 import { $getRoot, COMMAND_PRIORITY_LOW, FOCUS_COMMAND } from 'lexical';
 import { onCleanup, onMount } from 'solid-js';

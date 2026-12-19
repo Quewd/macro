@@ -15,7 +15,7 @@ import {
   type CacheErrorCode,
   classifyCacheError,
 } from '@graphql-cache/telemetry';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type Result, ResultAsync } from 'neverthrow';
 import {
   type Accessor,

@@ -12,14 +12,14 @@ use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
 use super::events::{DocumentSyncEditor, DocumentTopicEvent};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 
 // Display attribution only: teams cannot act. Prefer the initiating user when
 // known, otherwise represent an unattributed team creation as system activity.
 fn actor_from_owner(
     owner: &Owner,
-    on_behalf_of: Option<&MacroUserIdStr<'static>>,
+    on_behalf_of: Option<&QuewdUserIdStr<'static>>,
 ) -> Actor<'static> {
     match owner {
         Owner::User(user) => Actor::new_from_user(user.clone()),
@@ -34,7 +34,7 @@ fn actor_from_owner(
 fn creation_attribution(
     owner: &Owner,
     actor: &Option<Actor<'static>>,
-    on_behalf_of: &Option<MacroUserIdStr<'static>>,
+    on_behalf_of: &Option<QuewdUserIdStr<'static>>,
 ) -> Attribution {
     let actor = actor
         .clone()
@@ -47,8 +47,8 @@ fn creation_attribution(
 /// `None` when neither is set, e.g. internal callers.
 fn mutation_attribution(
     actor: &Option<Actor<'static>>,
-    actor_user_id: &Option<MacroUserIdStr<'static>>,
-    on_behalf_of: &Option<MacroUserIdStr<'static>>,
+    actor_user_id: &Option<QuewdUserIdStr<'static>>,
+    on_behalf_of: &Option<QuewdUserIdStr<'static>>,
 ) -> Option<Attribution> {
     let actor = actor
         .clone()

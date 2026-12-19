@@ -3,7 +3,7 @@
 Postgres name search and match highlighting over channels and chats, for
 `search_service`'s name-match path and AI tools. The channel naming rule and
 its SQL match live in `crates/channels/src/outbound/channel_name.rs`; the chat
-SQL lives here. Tests need a local MacroDB.
+SQL lives here. Tests need a local QuewdDB.
 
 ## Gotchas
 

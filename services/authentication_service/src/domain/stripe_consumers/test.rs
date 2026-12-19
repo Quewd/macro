@@ -8,7 +8,7 @@ use teams::domain::model::PlanPrices;
 const TEAM: &str = "0195d6b1-7a8f-7c3e-9a51-2a2b3c4d5e6f";
 
 /// Historical prices Quewd still bills subscribers at.
-const MACRO_WEB_PRICE: &str = "price_1PnRu9JaD7zvQeOBbExpFxPX";
+const QUEWD_WEB_PRICE: &str = "price_1PnRu9JaD7zvQeOBbExpFxPX";
 const PROFESSIONAL_PRICE: &str = "price_1KnR08JaD7zvQeOB7S30pQ0C";
 /// A price neither sold nor on the legacy list.
 const UNLISTED_PRICE: &str = "price_1ZzUnlistedJaD7zvQeOBzzzz";
@@ -575,7 +575,7 @@ fn paid_invoice_of(price: &str) -> InvoiceFacts {
 
 #[test]
 fn legacy_prices_keep_premium_through_grant_renewal_and_cancel_and_revoke_only_premium() {
-    for price in [MACRO_WEB_PRICE, PROFESSIONAL_PRICE] {
+    for price in [QUEWD_WEB_PRICE, PROFESSIONAL_PRICE] {
         let created = change(
             EventType::CustomerSubscriptionCreated,
             subscription("sub_Person", "active", 1_800_000_000, price),
@@ -765,7 +765,7 @@ fn analytics_skips_an_unknown_price_instead_of_failing() {
 
     let legacy = change(
         EventType::CustomerSubscriptionCreated,
-        subscription("sub_Person", "active", 1_800_000_000, MACRO_WEB_PRICE),
+        subscription("sub_Person", "active", 1_800_000_000, QUEWD_WEB_PRICE),
         Value::Null,
     );
     assert_eq!(
@@ -782,7 +782,7 @@ fn analytics_skips_an_unknown_price_instead_of_failing() {
 
 #[test]
 fn a_deleted_team_ignores_its_subscription_events() {
-    let mut object = subscription("sub_Team", "canceled", 1_800_000_000, MACRO_WEB_PRICE);
+    let mut object = subscription("sub_Team", "canceled", 1_800_000_000, QUEWD_WEB_PRICE);
     object["metadata"]["team_id"] = json!(TEAM);
     let deleted = change(EventType::CustomerSubscriptionDeleted, object, Value::Null);
     let update = decide_team_subscription(&event_id(), event_at(), &deleted).unwrap();

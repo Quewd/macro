@@ -3,7 +3,7 @@ use super::*;
 struct OnPlan(PlanTier);
 
 impl RoutinePlans for OnPlan {
-    async fn plan(&self, _owner: &MacroUserIdStr<'static>) -> Result<PlanTier> {
+    async fn plan(&self, _owner: &QuewdUserIdStr<'static>) -> Result<PlanTier> {
         Ok(self.0)
     }
 }
@@ -11,7 +11,7 @@ impl RoutinePlans for OnPlan {
 struct PlansUnavailable;
 
 impl RoutinePlans for PlansUnavailable {
-    async fn plan(&self, _owner: &MacroUserIdStr<'static>) -> Result<PlanTier> {
+    async fn plan(&self, _owner: &QuewdUserIdStr<'static>) -> Result<PlanTier> {
         bail!("billing is unavailable")
     }
 }

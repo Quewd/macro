@@ -5,7 +5,7 @@ use entity_access::domain::{
     models::{BotAccessScope, EntityType},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mention_utils::serialize::user_mention;
 use messages::domain::{
     api::MessageCommands,
@@ -25,7 +25,7 @@ pub trait SupportChannelMessageGateway: Send + Sync {
     fn post_message(
         &self,
         actor: Sender,
-        on_behalf_of: MacroUserIdStr<'static>,
+        on_behalf_of: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> impl Future<Output = Result<(), Report>> + Send;
@@ -49,7 +49,7 @@ impl<A: EntityAccessService> SupportChannelMessageGateway for AuthorizedSupportC
     async fn post_message(
         &self,
         actor: Sender,
-        on_behalf_of: MacroUserIdStr<'static>,
+        on_behalf_of: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> Result<(), Report> {
@@ -78,7 +78,7 @@ impl<A: EntityAccessService> SupportChannelMessageGateway for AuthorizedSupportC
 pub async fn post_support_channel_welcome(
     gateway: &impl SupportChannelMessageGateway,
     channel_id: &str,
-    new_user: MacroUserIdStr<'static>,
+    new_user: QuewdUserIdStr<'static>,
 ) -> Result<(), Report> {
     let channel_id =
         Uuid::parse_str(channel_id).context("support channel returned an invalid id")?;

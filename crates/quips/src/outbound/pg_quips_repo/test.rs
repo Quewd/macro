@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -81,7 +81,7 @@ async fn setup(pool: &PgPool) -> QuipsService<PgQuipsRepo> {
 
 /// The must-not-break: one account, one profile, and nothing the community
 /// reads about someone else's quips carries their email address.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     let quips = setup(&pool).await;
     let (a, b, c) = tokio::join!(
@@ -198,7 +198,7 @@ async fn one_profile_per_account_and_no_email_in_the_feed(pool: PgPool) {
     assert_eq!(one, 2, "one profile per account, however it is reached");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn profiles_are_named_from_the_account(pool: PgPool) {
     let quips = setup(&pool).await;
     let ana = quips.profile(ANA, "me").await.unwrap();
@@ -224,7 +224,7 @@ async fn profiles_are_named_from_the_account(pool: PgPool) {
     assert!(other.handle.starts_with("analee_"), "{}", other.handle);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn post_reply_like_delete(pool: PgPool) {
     let quips = setup(&pool).await;
     let first = quips
@@ -285,7 +285,7 @@ async fn post_reply_like_delete(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn following_and_pages(pool: PgPool) {
     let quips = setup(&pool).await;
     for n in 0..31 {
@@ -331,7 +331,7 @@ async fn following_and_pages(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn editing_the_profile(pool: PgPool) {
     let quips = setup(&pool).await;
     let update = |handle: &str| ProfileUpdate {
@@ -361,7 +361,7 @@ async fn editing_the_profile(pool: PgPool) {
 }
 
 /// An account id from a stranger answers nothing and makes nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn strangers_cannot_be_looked_up(pool: PgPool) {
     let quips = setup(&pool).await;
     const CY: &str = "macro|cy@example.com";
@@ -385,7 +385,7 @@ async fn strangers_cannot_be_looked_up(pool: PgPool) {
     assert_eq!(quips.lookup(ANA, CY).await.unwrap().name, "Cy Ng");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn replies_page_and_blank_quips_are_refused(pool: PgPool) {
     let quips = setup(&pool).await;
     for blank in ["  ", "\u{200B}\u{200D}", "\u{2800}\u{3164}"] {
@@ -460,7 +460,7 @@ impl DirectMessages for Opened {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_goes_to_the_account_behind_the_handle(pool: PgPool) {
     let quips = setup(&pool).await;
     let ben = quips.profile(BEN, "me").await.unwrap().handle;
@@ -487,7 +487,7 @@ fn tags_and_mentions_are_read_from_words() {
     assert_eq!(mentions, ["ana_lee"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pictures_and_video_ride_on_a_quip(pool: PgPool) {
     let quips = setup(&pool).await;
     let new = |media: Vec<Media>| NewQuip {
@@ -537,7 +537,7 @@ async fn pictures_and_video_ride_on_a_quip(pool: PgPool) {
     assert_eq!(on_profile.quips.len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reposts_and_quotes(pool: PgPool) {
     let quips = setup(&pool).await;
     let first = quips.post_text(ANA, "original", None).await.unwrap();
@@ -600,7 +600,7 @@ async fn reposts_and_quotes(pool: PgPool) {
     assert!(after.quip.quote.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mentions_tags_search_and_notifications(pool: PgPool) {
     let quips = setup(&pool).await;
     let ana = quips.profile(ANA, "me").await.unwrap();
@@ -687,7 +687,7 @@ async fn mentions_tags_search_and_notifications(pool: PgPool) {
     assert_eq!(side.who_to_follow.len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mute_block_and_report(pool: PgPool) {
     let quips = setup(&pool).await;
     let ana = quips.profile(ANA, "me").await.unwrap();
@@ -782,7 +782,7 @@ async fn mute_block_and_report(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
     let quips = setup(&pool).await;
     let profile = quips
@@ -866,7 +866,7 @@ async fn own_name_picture_and_the_pinned_official_post(pool: PgPool) {
 
 /// A name that is really an email address is never shown, nor made into the
 /// handle: the account is a Quewd member (site audit 12-18).
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
     account(
         &pool,
@@ -886,7 +886,7 @@ async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
 }
 
 /// Files must exist, be finished, belong to the caller and be the right sort.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {
     let quips = setup(&pool).await;
     let post = |who: &'static str, item: Media| {
@@ -948,7 +948,7 @@ async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {
 }
 
 /// Posting, following and reporting are limited per minute; a quip notifies at most ten.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn actions_are_rate_limited(pool: PgPool) {
     let quips = setup(&pool).await;
     let ben = quips.profile(BEN, "me").await.unwrap();
@@ -1010,7 +1010,7 @@ async fn actions_are_rate_limited(pool: PgPool) {
     let _ = ana;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_quip_mentions_at_most_ten_people(pool: PgPool) {
     let quips = setup(&pool).await;
     let mut tags = String::new();
@@ -1031,7 +1031,7 @@ async fn a_quip_mentions_at_most_ten_people(pool: PgPool) {
 }
 
 /// Only the official account reads reports; names like "Quewd" are kept for it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reports_are_read_by_the_official_account_only(pool: PgPool) {
     let quips = setup(&pool).await;
     let ben = quips.profile(BEN, "me").await.unwrap();
@@ -1074,7 +1074,7 @@ async fn reports_are_read_by_the_official_account_only(pool: PgPool) {
 }
 
 /// A muted person's notifications are hidden; the pinned post shows once and not from a block.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mute_hides_notifications_and_the_pinned_post_shows_once(pool: PgPool) {
     let quips = setup(&pool).await;
     let ana = quips.profile(ANA, "me").await.unwrap();
@@ -1129,7 +1129,7 @@ async fn mute_hides_notifications_and_the_pinned_post_shows_once(pool: PgPool) {
 }
 
 /// A display name or bio that looks like an email address is refused.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_name_or_bio_with_an_at_sign_is_refused(pool: PgPool) {
     let quips = setup(&pool).await;
     for update in [

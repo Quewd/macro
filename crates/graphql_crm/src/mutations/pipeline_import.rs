@@ -13,7 +13,7 @@ use entity_access::domain::{
 };
 use graphql_common::GraphqlPropertyEntityType;
 use graphql_properties::GraphqlPropertyValue;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, DatabaseOp, DateRange, EntityKind, EntityRef,
@@ -318,7 +318,7 @@ impl CrmPipelineImportPayload {
 pub(super) trait CrmPipelineImportApi: Send + Sync {
     fn insert_rows(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: InsertCrmPipelineRowsInput,
     ) -> WriteFuture<'_, CrmPipelineImportPayload>;
 }
@@ -333,7 +333,7 @@ impl<P: PipelineService, A: EntityAccessService> CrmPipelineImportApi
 {
     fn insert_rows(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: InsertCrmPipelineRowsInput,
     ) -> WriteFuture<'_, CrmPipelineImportPayload> {
         Box::pin(async move {

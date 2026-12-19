@@ -11,7 +11,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use rand::Rng;
 
 use crate::service::user::agent_signup::AGENT_SIGNUP_DATA_KEY;
@@ -38,11 +38,11 @@ use favorites::domain::ports::FavoritesService;
 use fusionauth::error::FusionAuthClientError;
 use quewd_user_id::{
     email::{Email, ReadEmailParts},
-    user_id::MacroUserIdStr,
+    user_id::QuewdUserIdStr,
 };
 use model::authentication::webhooks::{FusionAuthUserWebhook, User as FusionAuthWebhookUser};
 use model_entity::EntityType;
-use roles_and_permissions::{domain::port::StaffDirectory, outbound::pgpool::MacroDB as StaffDb};
+use roles_and_permissions::{domain::port::StaffDirectory, outbound::pgpool::QuewdDB as StaffDb};
 use teams::domain::team_repo::TeamService;
 use tracing::Instrument;
 
@@ -50,8 +50,8 @@ use tracing::Instrument;
 /// the new user. A failed lookup leaves the channel to the user and Q.
 pub(crate) async fn support_participants(
     staff: &impl StaffDirectory,
-    new_user: &MacroUserIdStr<'_>,
-) -> HashSet<MacroUserIdStr<'static>> {
+    new_user: &QuewdUserIdStr<'_>,
+) -> HashSet<QuewdUserIdStr<'static>> {
     match staff.staff_user_ids().await {
         Ok(ids) => ids
             .into_iter()
@@ -114,7 +114,7 @@ async fn has_pending_agent_invite(
     teams_service: &TeamsServiceType,
     email: &str,
 ) -> anyhow::Result<bool> {
-    let user_id = MacroUserIdStr::try_from_email(email)?;
+    let user_id = QuewdUserIdStr::try_from_email(email)?;
     let invites = teams_service.get_user_invites(&user_id).await?;
 
     Ok(invites.iter().any(|invite| invite.is_agent))
@@ -135,7 +135,7 @@ async fn has_pending_agent_invite(
 )]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Json(req): extract::Json<FusionAuthUserWebhook>,
 ) -> Result<Response, Response> {
     tracing::info!("received FusionAuth user webhook");
@@ -225,7 +225,7 @@ async fn verify_user_email_webhook(
     let fusionauth_user_id = req.event.user.id;
     let email = req.event.user.email.to_lowercase();
 
-    quewd_db_client::macro_user_email_verification::upsert_macro_user_email_verification(
+    quewd_db_client::macro_user_email_verification::upsert_quewd_user_email_verification(
         &ctx.db,
         &fusionauth_user_id,
         &email,
@@ -549,7 +549,7 @@ fn spawn_domain_team_join(ctx: &ApiContext, user_id: &str) {
         let teams_service = ctx.teams_service.clone();
         let user_id = user_id.to_owned();
         async move {
-            let user_id = match MacroUserIdStr::parse_from_str(&user_id) {
+            let user_id = match QuewdUserIdStr::parse_from_str(&user_id) {
                 Ok(user_id) => user_id,
                 Err(e) => {
                     tracing::error!(error=?e, "unable to parse user id for team auto-join");
@@ -634,7 +634,7 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
             initialize_starter_docs_with_retries(&document_storage_service_client, &user_id)
                 .await;
 
-            let owner_id = match MacroUserIdStr::try_from(user_id) {
+            let owner_id = match QuewdUserIdStr::try_from(user_id) {
                 Ok(owner_id) => owner_id,
                 Err(e) => {
                     tracing::error!(error=?e, "unable to parse user id for support channel");

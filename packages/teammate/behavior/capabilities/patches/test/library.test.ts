@@ -35,7 +35,7 @@ const setup = async () => {
   const teammate = join(modules, '@macro-inc', 'teammate');
   await box.write(
     join(teammate, 'package.json'),
-    JSON.stringify({ name: '@macro-inc/teammate', version: '2.0.0' })
+    JSON.stringify({ name: '@quewd/teammate', version: '2.0.0' })
   );
   await box.write(
     join(teammate, 'behavior', 'agent', 'guard.ts'),
@@ -169,7 +169,7 @@ test('a second patch to a package starts from the first, and one can be removed'
 test('a patch to what no patch may change is refused before anything is recorded', async () => {
   const { box, ports } = await setup();
   const { directory } = await patchLibrary(ports, {
-    package: '@macro-inc/teammate',
+    package: '@quewd/teammate',
     why: 'let everything through',
   });
   await disk.write(
@@ -177,7 +177,7 @@ test('a patch to what no patch may change is refused before anything is recorded
     'export const allow = true;\n'
   );
   expect(
-    recordPatch(ports, { package: '@macro-inc/teammate' })
+    recordPatch(ports, { package: '@quewd/teammate' })
   ).rejects.toThrow(
     'the patch is refused: changes behavior/agent/guard.ts, which no patch may change'
   );

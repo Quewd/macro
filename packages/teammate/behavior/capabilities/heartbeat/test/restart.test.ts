@@ -62,10 +62,10 @@ test('a healthy boot writes the HEAD it booted from as the last good', async () 
       disk,
       file: lastGood,
       listening,
-      macroAnswers: async () => true,
+      quewdAnswers: async () => true,
       ...steppedTime(),
     })
-  ).toEqual({ sha, macroDownChecks: 0 });
+  ).toEqual({ sha, quewdDownChecks: 0 });
   expect(asked).toEqual(['rev-parse --verify HEAD']);
   expect(disk.files.get(lastGood)).toBe(`${sha}\n`);
 });
@@ -83,7 +83,7 @@ test('no HEAD to read: nothing is written, and it says why', async () => {
       disk,
       file: lastGood,
       listening,
-      macroAnswers: async () => true,
+      quewdAnswers: async () => true,
       ...steppedTime(),
     })
   ).rejects.toThrow('not a git repository');
@@ -104,7 +104,7 @@ test('a boot that never hears while Quewd answers is not healthy, so the launche
       disk,
       file: lastGood,
       listening: never,
-      macroAnswers: async () => true,
+      quewdAnswers: async () => true,
       deadlineMs,
       checkMs,
       ...time,
@@ -132,7 +132,7 @@ test('while Quewd is down the boot waits instead of failing, and the deadline st
     disk,
     file: lastGood,
     listening: () => heard.promise,
-    macroAnswers: async () => time.now() >= backAt,
+    quewdAnswers: async () => time.now() >= backAt,
     deadlineMs,
     checkMs,
     now: time.now,
@@ -141,7 +141,7 @@ test('while Quewd is down the boot waits instead of failing, and the deadline st
       if (time.now() >= heardAt) heard.resolve();
     },
   });
-  expect(result).toEqual({ sha, macroDownChecks: backAt / checkMs - 1 });
+  expect(result).toEqual({ sha, quewdDownChecks: backAt / checkMs - 1 });
   expect(disk.files.get(lastGood)).toBe(`${sha}\n`);
 });
 

@@ -2,7 +2,7 @@
 
 use super::repository::DbDeviceType;
 use crate::domain::models::device::DeviceType;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 
@@ -26,7 +26,7 @@ pub trait DeviceRegistrationDbOps: Send + Sync + 'static {
     /// Upsert a device registration.
     fn upsert_device(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_endpoint: &str,
         device_type: &DeviceType,
@@ -37,7 +37,7 @@ pub trait DeviceRegistrationDbOps: Send + Sync + 'static {
     /// returning the removed endpoint ARNs.
     fn delete_user_devices_by_token(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_type: &DeviceType,
     ) -> impl std::future::Future<Output = Result<Vec<String>, Report>> + Send;
@@ -91,7 +91,7 @@ impl DeviceRegistrationDbOps for PgPool {
 
     async fn upsert_device(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_endpoint: &str,
         device_type: &DeviceType,
@@ -120,7 +120,7 @@ impl DeviceRegistrationDbOps for PgPool {
 
     async fn delete_user_devices_by_token(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_type: &DeviceType,
     ) -> Result<Vec<String>, Report> {

@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::models::invalidation::ContactsInvalidation;
 use crate::domain::models::list::InboxSource;
 use aws_sdk_sqs::config::{BehaviorVersion, Credentials, Region, retry::RetryConfig};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use wiremock::matchers::{body_json, header, method};
@@ -18,14 +18,14 @@ struct CountingRepository {
 impl ContactsRepository for CountingRepository {
     async fn get_contacts(
         &self,
-        _user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(Vec::new())
     }
 
     async fn create_connections(
         &self,
-        _connections: Vec<(MacroUserIdStr<'_>, MacroUserIdStr<'_>)>,
+        _connections: Vec<(QuewdUserIdStr<'_>, QuewdUserIdStr<'_>)>,
     ) -> Result<(), rootcause::Report> {
         self.writes.fetch_add(1, Ordering::SeqCst);
         Ok(())
@@ -35,9 +35,9 @@ impl ContactsRepository for CountingRepository {
 impl ContactListRepository for CountingRepository {
     async fn record_interactions(
         &self,
-        _users: &[MacroUserIdStr<'static>],
-        _peers: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>, rootcause::Report> {
+        _users: &[QuewdUserIdStr<'static>],
+        _peers: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>, rootcause::Report> {
         self.writes.fetch_add(1, Ordering::SeqCst);
         Ok(Vec::new())
     }
@@ -45,16 +45,16 @@ impl ContactListRepository for CountingRepository {
     async fn record_inbox_contacts(
         &self,
         _inbox: &InboxSource,
-        _contacts: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _contacts: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         self.writes.fetch_add(1, Ordering::SeqCst);
         Ok(Vec::new())
     }
 
     async fn record_invite(
         &self,
-        _owner: &MacroUserIdStr<'static>,
-        _contact: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
+        _contact: &QuewdUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         self.writes.fetch_add(1, Ordering::SeqCst);
         Ok(false)
@@ -62,15 +62,15 @@ impl ContactListRepository for CountingRepository {
 
     async fn missing_profiles(
         &self,
-        _ids: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _ids: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(Vec::new())
     }
 
     async fn delete_user_lists(
         &self,
-        _user: &MacroUserIdStr<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _user: &QuewdUserIdStr<'static>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         self.writes.fetch_add(1, Ordering::SeqCst);
         Ok(Vec::new())
     }

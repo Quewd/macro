@@ -20,7 +20,7 @@ fn posted_forms(requests: &[wiremock::Request]) -> Vec<HashMap<String, String>> 
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_first_business_seat_on_an_annual_subscription_uses_the_annual_price(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = annual_subscription();
@@ -39,7 +39,7 @@ async fn a_first_business_seat_on_an_annual_subscription_uses_the_annual_price(p
     assert_eq!(posted[0]["items[0][quantity]"], "1");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn premium_is_refused_on_an_annual_subscription_before_anything_is_sent(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let sub = annual_subscription();
@@ -65,7 +65,7 @@ async fn premium_is_refused_on_an_annual_subscription_before_anything_is_sent(po
     assert!(posted_forms(&server.received_requests().await.unwrap()).is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_max_seat_added_to_a_legacy_max_item_keeps_the_legacy_price(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -88,7 +88,7 @@ async fn a_max_seat_added_to_a_legacy_max_item_keeps_the_legacy_price(pool: sqlx
     assert!(!posted[0].contains_key("items[0][price]"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pro_trial_gaining_a_business_seat_ends_the_trial(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -109,7 +109,7 @@ async fn a_pro_trial_gaining_a_business_seat_ends_the_trial(pool: sqlx::PgPool) 
     assert_eq!(posted[0]["items[1][price]"], "price_business");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn renewal_phase_applies_downgrades_from_each_source_plan(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();

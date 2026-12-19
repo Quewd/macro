@@ -1,8 +1,8 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn legacy_enable_and_disable_abort_before_purge_with_or_without_settings(
     pool: PgPool,
 ) -> anyhow::Result<()> {

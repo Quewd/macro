@@ -21,7 +21,7 @@ use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
 use entity_registry::OwnedPurgeOutcome;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::{CreationPrincipal, Owner};
@@ -35,14 +35,14 @@ pub trait TaskTargetValidator: Send + Sync + 'static {
     fn validate_task(
         &self,
         task: &serde_json::Value,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// The entity knobs of a saved task whose item its owner can't use now.
     fn unusable_knobs(
         &self,
         task: &serde_json::Value,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<super::knob_entities::UnusableKnob>>> + Send;
 }
 
@@ -55,7 +55,7 @@ pub trait KnobEntities: Send + Sync + 'static {
     /// couldn't be found out.
     async fn usable(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         item: &routine_program::EntityValue,
     ) -> Result<bool, Report>;
 }
@@ -67,7 +67,7 @@ pub struct NoKnobEntities;
 impl KnobEntities for NoKnobEntities {
     async fn usable(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _item: &routine_program::EntityValue,
     ) -> Result<bool, Report> {
         Err(rootcause::report!(
@@ -80,7 +80,7 @@ impl KnobEntities for NoKnobEntities {
 pub trait KnownPeople: Send + Sync + 'static {
     fn exists(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 }
 
@@ -111,7 +111,7 @@ pub trait ScheduledActionRepo: Send + Sync + 'static {
     /// Account cleanup only: `WHERE owner = $1`. Never the HTTP list.
     fn get_owned_actions(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<ScheduledAction>>> + Send;
 
     /// Rows for ids the grants port already allowed. No owner predicate. Missing ids omitted.
@@ -282,7 +282,7 @@ pub trait ScheduledActionReadService: Send + Sync + 'static {
     /// Cron and event actions the user can access, ordered by `(created_at, id)`.
     fn list_accessible(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = std::result::Result<Vec<ScheduledAction>, Report>> + Send;
 }
 
@@ -298,7 +298,7 @@ pub trait ScheduledActionService: Send + Sync + 'static {
     /// and claimed actions. Repeating a completed cleanup succeeds.
     fn delete_user_actions(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// Delete one action while `expected_owner` still owns it, including a
@@ -395,7 +395,7 @@ pub trait ScheduledActionService: Send + Sync + 'static {
     /// workers must never authorize through this list.
     fn get_actions(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         include_events: bool,
         scope: ListScope,
     ) -> impl Future<Output = Result<Vec<ListedAction>>> + Send;
@@ -488,7 +488,7 @@ pub trait RoutineDraftService: Send + Sync + 'static {
     /// couldn't; an error means the request can't be drafted at all.
     fn draft(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: super::drafts::DraftRequest,
         context: super::drafts::DraftContext,
     ) -> impl Future<Output = Result<super::drafts::Draft>> + Send;
@@ -510,7 +510,7 @@ pub trait RoutinePlans: Send + Sync + 'static {
     /// `owner`'s plan. Enterprise teams count as Max.
     fn plan(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<PlanTier>> + Send;
 }
 
@@ -523,7 +523,7 @@ pub trait OwnerInboxes: Send + Sync + 'static {
     /// the cost follows a routine's picks, not how many inboxes the owner has.
     async fn among(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         inboxes: &[Uuid],
     ) -> std::result::Result<Vec<Uuid>, OwnerInboxesError>;
 }
@@ -543,7 +543,7 @@ pub trait SuggestionOrigins: Send + Sync + 'static {
     /// What suggestion `suggestion`, made to `owner`, was, if it is one.
     async fn origin(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         suggestion: Uuid,
     ) -> Result<Option<SuggestionOrigin>>;
 }
@@ -558,7 +558,7 @@ pub trait DraftHandBacks: Send + Sync + 'static {
     async fn begin(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         agent: bot_id::BotId,
     ) -> Result<()>;
 
@@ -568,7 +568,7 @@ pub trait DraftHandBacks: Send + Sync + 'static {
     async fn record(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         check: &super::models::RoutineCheck,
         created: &[super::models::CreatedItem],
     ) -> Result<bool>;
@@ -593,13 +593,13 @@ pub trait DraftModel: Send + Sync + 'static {
     /// Admit `owner`'s usage for one draft, before its first call.
     async fn admit(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<(), ai_billing::AiAdmissionError>;
 
     /// One call's answer, as text.
     async fn complete(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         call: super::drafts::finding::DraftCall<'_>,
     ) -> Result<String, super::drafts::finding::DraftCallError>;
 }
@@ -618,7 +618,7 @@ pub trait NameLookups: Send + Sync + 'static {
     /// or for all of them when it names none.
     async fn look_up(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         names: &[super::drafts::finding::NameAsked],
     ) -> Result<super::drafts::finding::NameAnswers, super::drafts::finding::NameLookupError>;
 }
@@ -643,7 +643,7 @@ pub trait DraftJobStore: Send + Sync + 'static {
     /// `owner`'s live job that the start with `client_id` began.
     async fn started(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         client_id: Uuid,
     ) -> Result<Option<super::drafts::jobs::DraftJob>>;
 
@@ -665,14 +665,14 @@ pub trait DraftJobStore: Send + Sync + 'static {
     /// `limit`. Cancelled ones aren't.
     async fn jobs(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         limit: u16,
     ) -> Result<Vec<super::drafts::jobs::DraftJob>>;
 
     /// `owner`'s job `session`, unless it was cancelled.
     async fn job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<super::drafts::jobs::DraftJob>>;
 
@@ -681,7 +681,7 @@ pub trait DraftJobStore: Send + Sync + 'static {
     /// already.
     async fn cancel_job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<super::drafts::jobs::CancelledJob>>;
 
@@ -706,7 +706,7 @@ pub trait DraftJobStore: Send + Sync + 'static {
 pub trait RoutineDraftUpdates: Send + Sync + 'static {
     fn publish_draft(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         update: super::drafts::jobs::DraftUpdate,
     ) -> impl Future<Output = ()> + Send;
 }
@@ -721,7 +721,7 @@ pub trait RoutineDraftJobService: Send + Sync + 'static {
     /// nothing. `traceparent` is the starting request's trace context.
     fn start(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         client_id: Uuid,
         request: super::drafts::DraftRequest,
         context: super::drafts::DraftContext,
@@ -731,14 +731,14 @@ pub trait RoutineDraftJobService: Send + Sync + 'static {
     /// `owner`'s jobs drafting, and those finished but not discarded.
     fn jobs(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<super::drafts::jobs::DraftJob>>> + Send;
 
     /// `owner`'s job `id`; [`super::drafts::jobs::DraftJobError::NotFound`]
     /// for anyone else's.
     fn job(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = Result<super::drafts::jobs::DraftJob>> + Send;
 
@@ -746,7 +746,7 @@ pub trait RoutineDraftJobService: Send + Sync + 'static {
     /// finished.
     fn discard(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -770,7 +770,7 @@ pub struct HandedBack {
 #[derive(Debug, Clone, PartialEq)]
 pub struct StaleDraft {
     pub session: Uuid,
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     pub agent: bot_id::BotId,
 }
 
@@ -799,7 +799,7 @@ impl SessionCreations for NoSessionCreations {
 #[async_trait::async_trait]
 pub trait DraftApps: Send + Sync + 'static {
     /// `owner`'s connected apps, by slug and display name.
-    async fn connected(&self, owner: &MacroUserIdStr<'static>) -> Result<Vec<AgentMcpServer>>;
+    async fn connected(&self, owner: &QuewdUserIdStr<'static>) -> Result<Vec<AgentMcpServer>>;
 
     /// The ones of `apps` a routine of `owner`'s can require once they
     /// connect them, in order: not one `owner` can't connect at all, nor
@@ -807,7 +807,7 @@ pub trait DraftApps: Send + Sync + 'static {
     /// makes it an app a routine can require.
     async fn requirable(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         apps: Vec<AgentMcpServer>,
     ) -> Result<Vec<AgentMcpServer>>;
 }
@@ -866,7 +866,7 @@ pub trait RoutineTemplateService: Send + Sync + 'static {
     /// Read a template by its unguessable ID for a viewer with sharing enabled.
     fn get_template(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> impl Future<Output = Result<RoutineTemplate>> + Send;
 
@@ -904,7 +904,7 @@ pub trait RoutineUsageService: Send + Sync + 'static {
     /// routines each created included.
     fn routines_usage(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         routines: Vec<Uuid>,
         since: DateTime<Utc>,
     ) -> impl Future<Output = Result<RoutinesUsage>> + Send;
@@ -938,7 +938,7 @@ pub trait RoutineUsageRepo: Send + Sync + 'static {
     /// each read up to `budget`.
     fn routines_usage(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         routines: &[Uuid],
         since: DateTime<Utc>,
         budget: UsageBudget,
@@ -992,7 +992,7 @@ impl RoutineRun<'_> {
 pub trait RoutineEventReader: Send + Sync + 'static {
     fn read_event(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> impl Future<Output = Result<RoutineEvent, Report>> + Send;
 }
@@ -1051,7 +1051,7 @@ pub trait RoutineAgents: Send + Sync + 'static {
     /// outcome. Never replay the prompt after an ambiguous failure.
     fn run(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         handle: &ExecutionHandle,
         prompt: String,
         context: Option<TriggerContext>,
@@ -1061,7 +1061,7 @@ pub trait RoutineAgents: Send + Sync + 'static {
     /// when no agent was involved.
     fn cancel(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         handle: &ExecutionHandle,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -1087,13 +1087,13 @@ pub trait RoutineCode: Send + Sync + 'static {
     /// The IANA time zone of `owner`'s primary calendar, when they have one.
     fn owner_time_zone(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Option<String>> + Send;
 
     /// Run one code step as `owner`. A dry run sends no writes.
     fn run(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: CodeRun<'_>,
     ) -> impl Future<Output = CodeOutcome> + Send;
 
@@ -1101,7 +1101,7 @@ pub trait RoutineCode: Send + Sync + 'static {
     /// method signatures), chosen for `user`.
     fn reference(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task: &str,
     ) -> impl Future<Output = Result<String, CodeUnavailable>> + Send;
 
@@ -1139,7 +1139,7 @@ pub trait RoutineCode: Send + Sync + 'static {
     /// the routine's data. Why it couldn't, for the owner.
     fn rewrite(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         step: &routine_program::CodeStep,
         steps: &str,
         problems: &[String],
@@ -1217,11 +1217,11 @@ impl RoutineCode for NoRoutineCode {
         Err(CodeUnavailable(NO_CODE.to_owned()))
     }
 
-    async fn owner_time_zone(&self, _: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn owner_time_zone(&self, _: &QuewdUserIdStr<'static>) -> Option<String> {
         None
     }
 
-    async fn run(&self, _: &MacroUserIdStr<'static>, _: CodeRun<'_>) -> CodeOutcome {
+    async fn run(&self, _: &QuewdUserIdStr<'static>, _: CodeRun<'_>) -> CodeOutcome {
         CodeOutcome {
             result: Err(NO_CODE.to_owned()),
             calls: Vec::new(),
@@ -1232,7 +1232,7 @@ impl RoutineCode for NoRoutineCode {
 
     async fn reference(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
     ) -> Result<String, CodeUnavailable> {
         Err(CodeUnavailable(NO_CODE.to_owned()))
@@ -1244,7 +1244,7 @@ impl RoutineCode for NoRoutineCode {
 
     async fn rewrite(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &routine_program::CodeStep,
         _: &str,
         _: &[String],
@@ -1270,14 +1270,14 @@ impl<Code: RoutineCode> RoutineCode for Option<Code> {
         }
     }
 
-    async fn owner_time_zone(&self, owner: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn owner_time_zone(&self, owner: &QuewdUserIdStr<'static>) -> Option<String> {
         match self {
             Some(code) => code.owner_time_zone(owner).await,
             None => None,
         }
     }
 
-    async fn run(&self, owner: &MacroUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
+    async fn run(&self, owner: &QuewdUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
         match self {
             Some(code) => code.run(owner, run).await,
             None => NoRoutineCode.run(owner, run).await,
@@ -1286,7 +1286,7 @@ impl<Code: RoutineCode> RoutineCode for Option<Code> {
 
     async fn reference(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task: &str,
     ) -> Result<String, CodeUnavailable> {
         match self {
@@ -1319,7 +1319,7 @@ impl<Code: RoutineCode> RoutineCode for Option<Code> {
 
     async fn rewrite(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         step: &routine_program::CodeStep,
         steps: &str,
         problems: &[String],
@@ -1434,7 +1434,7 @@ pub enum RunEnd {
 /// A routine run that started and then ended, whatever the outcome.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FinishedRoutineRun {
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     pub routine_id: Uuid,
     pub routine_name: String,
     /// The name of the routine it follows, when it is a sub-routine.

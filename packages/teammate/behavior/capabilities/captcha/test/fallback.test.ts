@@ -20,7 +20,7 @@ import {
   fauxProvider,
   fauxToolCall,
 } from '@earendil-works/pi-ai/providers/faux';
-import { chromium, type Running } from '@macro-inc/muppet/utilities/browser';
+import { chromium, type Running } from '@quewd/muppet/utilities/browser';
 import { dailyRoom, fileLedger } from '../../../agent/budget.ts';
 import { roles } from '../../../agent/roles.ts';
 import { passthrough, type Trace } from '../../../agent/trace.ts';

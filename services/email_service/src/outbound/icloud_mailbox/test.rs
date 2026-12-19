@@ -570,7 +570,7 @@ mod engine {
     use email::domain::mailbox::MailboxSyncService;
     use email::domain::models::UserProvider;
     use email::outbound::mailbox_pg::PgMailboxSync;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::PgPool;
     use std::sync::Mutex as StdMutex;
 
@@ -643,7 +643,7 @@ mod engine {
         seen
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn each_engine_reads_only_its_own_providers_mailboxes(db: PgPool) {
         let outlook = link(&db, "OUTLOOK").await;
         let icloud = link(&db, "ICLOUD").await;
@@ -655,7 +655,7 @@ mod engine {
         );
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     #[ignore = "needs the local GreenMail IMAP server on port 3143"]
     async fn mail_in_a_real_imap_inbox_lands_in_the_icloud_inbox(db: PgPool) {
         let link = link(&db, "ICLOUD").await;

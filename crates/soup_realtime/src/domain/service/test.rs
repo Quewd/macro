@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 
 use super::*;
@@ -14,7 +14,7 @@ const DOCUMENT_ID: &str = "00000000-0000-0000-0000-000000000001";
 const OTHER_DOCUMENT_ID: &str = "00000000-0000-0000-0000-000000000002";
 
 struct FakeAccessExpander {
-    users: Vec<MacroUserIdStr<'static>>,
+    users: Vec<QuewdUserIdStr<'static>>,
     fail: bool,
     calls: Arc<AtomicUsize>,
     entities: Arc<Mutex<Vec<Entity<'static>>>>,
@@ -45,7 +45,7 @@ impl UserAccessExpander for FakeAccessExpander {
     async fn current_accessors(
         &self,
         entity: &Entity<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.member_reads
             .lock()
             .expect("member reads lock")
@@ -60,7 +60,7 @@ impl UserAccessExpander for FakeAccessExpander {
 
 /// Resolves each entity to its own users, as entities with mixed access do.
 struct PerEntityAccessExpander {
-    users_by_entity: HashMap<Entity<'static>, Vec<MacroUserIdStr<'static>>>,
+    users_by_entity: HashMap<Entity<'static>, Vec<QuewdUserIdStr<'static>>>,
     calls: Arc<AtomicUsize>,
 }
 
@@ -84,7 +84,7 @@ impl UserAccessExpander for PerEntityAccessExpander {
     async fn current_accessors(
         &self,
         entity: &Entity<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(self
             .users_by_entity
             .get(entity)
@@ -272,8 +272,8 @@ async fn wait_until(mut condition: impl FnMut() -> bool) {
     .expect("background worker completes");
 }
 
-fn user(local: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{local}@example.com")).expect("valid user id")
+fn user(local: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{local}@example.com")).expect("valid user id")
 }
 
 fn document(id: &str) -> Entity<'static> {
@@ -289,7 +289,7 @@ fn updated_document() -> Patch<Entity<'static>> {
 }
 
 fn harness(
-    users: Vec<MacroUserIdStr<'static>>,
+    users: Vec<QuewdUserIdStr<'static>>,
     access_fails: bool,
     fail_users: HashSet<String>,
 ) -> Harness {

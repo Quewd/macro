@@ -13,8 +13,8 @@
 //! member's personal plan ends, refunded for its unused time.
 
 use channels::domain::ports::ChannelService;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use notification::domain::service::NotificationIngress;
 use roles_and_permissions::domain::{
     model::{RoleId, UserRolesAndPermissionsError},
@@ -119,7 +119,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker,
+    EB: QuewdEventBroker,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -325,7 +325,7 @@ where
 
     /// Ends every plan the member pays for on their own. They join a free
     /// team on the free plan, and a paying team pays for their seat.
-    async fn end_personal_plan(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), JoinTeamError> {
+    async fn end_personal_plan(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), JoinTeamError> {
         let Some(customer_id) = self.team_repository.get_stripe_customer_id(user_id).await? else {
             return Ok(());
         };
@@ -349,7 +349,7 @@ where
     pub(super) async fn end_members_personal_plans<E>(
         &self,
         team_id: &uuid::Uuid,
-        except: Option<&MacroUserIdStr<'_>>,
+        except: Option<&QuewdUserIdStr<'_>>,
     ) -> Result<(), E>
     where
         E: From<TeamError> + From<CustomerError>,

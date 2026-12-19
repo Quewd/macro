@@ -5,7 +5,7 @@ mod test;
 
 use entity_access::domain::models::AccessError;
 use entity_access::domain::ports::EntityAccessService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::api::MessageReader;
 use messages::domain::models::{Message, MessageParent};
 use messages::domain::ports::MessageError;
@@ -29,7 +29,7 @@ where
 {
     async fn locate(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<LocatedMessage>, rootcause::Report> {
         let Ok(message_id) = Uuid::parse_str(message_id) else {

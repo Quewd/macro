@@ -2,7 +2,7 @@
 
 use contacts::domain::models::query::ContactLookup;
 use contacts::domain::ports::ContactsPageService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use webhook::domain::ports::WebhookContactChecker;
 
@@ -33,8 +33,8 @@ impl<R: ContactsPageService> WebhookContactChecker for ContactsStreamChecker<R> 
 
     async fn is_contact(
         &self,
-        user: MacroUserIdStr<'static>,
-        other: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
+        other: QuewdUserIdStr<'static>,
     ) -> Result<bool, Self::Err> {
         let Some(lookup) = ContactLookup::new(vec![other.clone()]) else {
             return Ok(false);

@@ -12,10 +12,10 @@ use axum::{
     http::request::Parts,
 };
 use quewd_authorization::{
-    AnyPrincipal, BotAuthentication, MacroAuthorization, MacroAuthorizationService,
-    MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, BotAuthentication, QuewdAuthorization, QuewdAuthorizationService,
+    QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Level;
 
 use super::{ExtractorError, RequiredPermission, bot::generate_bot_entity_access_receipt};
@@ -46,19 +46,19 @@ pub struct InitiativeAccessExtractor<T: RequiredPermission, Svc, Auth> {
 enum Caller<'a> {
     Bot(&'a BotAuthentication),
     InternalService,
-    Person(Option<MacroUserIdStr<'static>>),
+    Person(Option<QuewdUserIdStr<'static>>),
 }
 
-impl<'a> From<Option<&'a MacroAuthorization>> for Caller<'a> {
-    fn from(authorization: Option<&'a MacroAuthorization>) -> Self {
+impl<'a> From<Option<&'a QuewdAuthorization>> for Caller<'a> {
+    fn from(authorization: Option<&'a QuewdAuthorization>) -> Self {
         match authorization {
-            Some(MacroAuthorization::Bot(bot)) => Self::Bot(bot),
-            Some(MacroAuthorization::Internal(None)) => Self::InternalService,
-            Some(MacroAuthorization::User(user))
-            | Some(MacroAuthorization::Internal(Some(user))) => {
+            Some(QuewdAuthorization::Bot(bot)) => Self::Bot(bot),
+            Some(QuewdAuthorization::Internal(None)) => Self::InternalService,
+            Some(QuewdAuthorization::User(user))
+            | Some(QuewdAuthorization::Internal(Some(user))) => {
                 Self::Person(Some(user.macro_user_id.clone()))
             }
-            Some(MacroAuthorization::Harness(harness)) => {
+            Some(QuewdAuthorization::Harness(harness)) => {
                 Self::Person(Some(harness.acting_user.macro_user_id.clone()))
             }
             None => Self::Person(None),
@@ -71,8 +71,8 @@ where
     T: RequiredPermission,
     Arc<Svc>: FromRef<S>,
     Svc: EntityAccessService,
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = ExtractorError;
@@ -82,7 +82,7 @@ where
         let service = <Arc<Svc>>::from_ref(state);
 
         let authorization =
-            OptionalMacroAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(
+            OptionalQuewdAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(
                 parts, state,
             )
             .await
@@ -122,7 +122,7 @@ where
 
 async fn person_receipt<T: RequiredPermission>(
     service: &impl EntityAccessService,
-    user: Option<MacroUserIdStr<'static>>,
+    user: Option<QuewdUserIdStr<'static>>,
     initiative_id: String,
 ) -> Result<EntityAccessReceipt<T>, ExtractorError> {
     let access_level = service

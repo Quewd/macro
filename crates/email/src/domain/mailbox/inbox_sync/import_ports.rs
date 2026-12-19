@@ -9,7 +9,7 @@ use email_api_client::domain::models::{
     CalendarPart, ChangeBatch, MessageWithCalendarParts, SyncCursor,
 };
 use futures::future::BoxFuture;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::attachment::{
     Attachment, AttachmentUploadArgs, AttachmentUploadMetadata,
 };
@@ -173,13 +173,13 @@ pub trait InboxSyncNotificationFacts: InboxSyncRepository {
     /// Which of `users` are Quewd staff (the admin role).
     fn staff_among(
         &self,
-        users: &[MacroUserIdStr<'static>],
-    ) -> impl Future<Output = Result<HashSet<MacroUserIdStr<'static>>, Self::Err>> + Send;
+        users: &[QuewdUserIdStr<'static>],
+    ) -> impl Future<Output = Result<HashSet<QuewdUserIdStr<'static>>, Self::Err>> + Send;
     /// Run the existing EmailRepo preview query without translating its error.
     fn previews(
         &self,
         query: PreviewCursorQuery,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<EmailThreadPreview>, Self::Err>> + Send;
 }
 
@@ -320,7 +320,7 @@ pub trait InboxSyncContacts: Send + Sync + 'static {
     fn connect<'a>(
         &'a self,
         link: &'a service::link::Link,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> BoxFuture<'a, anyhow::Result<()>>;
 }
 
@@ -338,9 +338,9 @@ pub struct InboxSyncNotification {
     /// Message preview, using the original empty fallback.
     pub snippet: String,
     /// Parsed sender identity, when available.
-    pub sender_id: Option<MacroUserIdStr<'static>>,
+    pub sender_id: Option<QuewdUserIdStr<'static>>,
     /// Owner and valid delegated recipients in this partition.
-    pub recipients: std::collections::HashSet<MacroUserIdStr<'static>>,
+    pub recipients: std::collections::HashSet<QuewdUserIdStr<'static>>,
     /// Send the realtime notification for a Signal message.
     pub realtime: bool,
     /// Enable APNS for the staff Signal partition.

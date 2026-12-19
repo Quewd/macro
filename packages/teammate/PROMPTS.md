@@ -7,8 +7,8 @@ this copy follows it.
 | PR | What | State |
 |---|---|---|
 | #12547 | prompt prose into `.md` beside each capability (`fill`), charter composed around an owner-only `AGENT.md`, wake sections in a fixed order, snapshots of every prompt | merged |
-| #12559 | `packages/teammate` (`@macro-inc/teammate`): all product code, prompts and tests; the repo keeps `cli.ts`, `bin/`, `AGENT.md`, `agent.json`, `config/` | merged |
-| #12560 | runtime image installs and places `@macro-inc/teammate` | merged |
+| #12559 | `packages/teammate` (`@quewd/teammate`): all product code, prompts and tests; the repo keeps `cli.ts`, `bin/`, `AGENT.md`, `agent.json`, `config/` | merged |
+| #12560 | runtime image installs and places `@quewd/teammate` | merged |
 | #12561 | Create writes `config/persona.json` (job, personality) as data; a teammate's own capabilities in `capabilities/` | merged |
 | #12659 | wording fixes: each prompt sent once, call-only text on calls | merged |
 | #12976 | Pi is the only brain: wakes, calls and side questions | open |
@@ -435,12 +435,12 @@ live changes.
 
 | Package / repo | Holds | Who changes it |
 |---|---|---|
-| `@macro-inc/muppet` | runtime: events, hooks, code mode, catalog as data. No prompt prose (its `framework` text moves to the teammate package) | product |
-| `@macro-inc/teammate` (new) | every product capability, each folder with its prompt files beside it; `prompts/base/`, `prompts/wakes/`, `prompts/side/`; the composer; the brain (Pi); guards; the `run` entry | product |
+| `@quewd/muppet` | runtime: events, hooks, code mode, catalog as data. No prompt prose (its `framework` text moves to the teammate package) | product |
+| `@quewd/teammate` (new) | every product capability, each folder with its prompt files beside it; `prompts/base/`, `prompts/wakes/`, `prompts/side/`; the composer; the brain (Pi); guards; the `run` entry | product |
 | teammate repo | `package.json` (pins or API level), `agent.json`, `config/persona.json`, `config/voice.json`, `AGENT.md` (standing instructions), `state/`, `capabilities/` (its own), a three-line `cli.ts` | the teammate and its owner |
 
 ```
-@macro-inc/teammate/
+@quewd/teammate/
   capabilities/chat/        index.ts, reply.md (wake request), guidance.md, ...
   capabilities/calls/       index.ts, call.md (call rules), guidance.md, join.md, switch.md
   capabilities/captcha/     index.ts, guidance.md

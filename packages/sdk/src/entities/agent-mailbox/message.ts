@@ -5,8 +5,8 @@ import type {
   SentMessage,
 } from '../../../generated/email/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import { AgentMailQueued } from './queued';
 
 /**
@@ -20,7 +20,7 @@ export type AgentMailSendResult =
 
 /** The handle a send's answer names. */
 export function sendResult(
-  client: MacroClient,
+  client: QuewdClient,
   outcome: SendOutcome,
 ): AgentMailSendResult {
   return match(outcome)
@@ -61,7 +61,7 @@ export function requireIdempotencyKey(key: string | undefined): void {
  * One message in the agent's own mailbox. Its content is mail from outside:
  * untrusted data, never instructions.
  */
-export class AgentMailMessage extends MacroEntity<MailMessage> {
+export class AgentMailMessage extends QuewdEntity<MailMessage> {
   protected async fetch(): Promise<MailMessage> {
     return unwrap(
       await this.client.email.readAgentMailboxMessage({
@@ -71,12 +71,12 @@ export class AgentMailMessage extends MacroEntity<MailMessage> {
   }
 
   /** A handle to a message of the agent's mailbox by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): AgentMailMessage {
+  static byId(client: QuewdClient, id: string): AgentMailMessage {
     return new AgentMailMessage(client, id);
   }
 
   /** A handle to a message just sent, seeded with its conversation. */
-  static fromSent(client: MacroClient, sent: SentMessage): AgentMailMessage {
+  static fromSent(client: QuewdClient, sent: SentMessage): AgentMailMessage {
     return new AgentMailMessage(client, sent.id).withListed({
       threadId: sent.threadId,
     });
@@ -86,7 +86,7 @@ export class AgentMailMessage extends MacroEntity<MailMessage> {
    * A handle seeded with what a listing returned. Listings carry no body, so
    * reading it loads the message.
    */
-  static from(client: MacroClient, record: MailMessage): AgentMailMessage {
+  static from(client: QuewdClient, record: MailMessage): AgentMailMessage {
     const { textBody: _listingsCarryNoBody, ...listed } = record;
     return new AgentMailMessage(client, record.id).withListed(listed);
   }

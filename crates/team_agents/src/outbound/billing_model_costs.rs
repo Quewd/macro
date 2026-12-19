@@ -7,7 +7,7 @@ use crate::domain::{
 };
 use ai_billing::domain::{BillingPeriod, DailyUsageCostReader};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// [`AgentModelCosts`] over AI billing's [`DailyUsageCostReader`].
 pub struct BillingAgentModelCosts<Reader>(pub Reader);
@@ -15,7 +15,7 @@ pub struct BillingAgentModelCosts<Reader>(pub Reader);
 impl<Reader: DailyUsageCostReader> AgentModelCosts for BillingAgentModelCosts<Reader> {
     async fn daily_model_cost(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<Vec<DailyModelCost>, TeamAgentError> {

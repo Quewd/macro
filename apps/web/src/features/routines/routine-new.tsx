@@ -4,7 +4,7 @@ import { useHasPaidAccess } from '@core/auth/license';
 import { defaultModelForPlan } from '@core/component/AI/constant';
 import { enableEntityAppearance } from '@core/constant/featureFlags';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import type { RoutineDraftStorage } from './context/routine-sources';
 import type { ScheduleDraft } from './core/draft';
@@ -78,7 +78,7 @@ export function RoutineNew(props: {
             decisionsEnabled
             CreatedItem={RoutineCreatedItem}
             nameOf={(id) =>
-              getDisplayName(tryMacroId(id)) || t('routineTemplates.someone')
+              getDisplayName(tryQuewdId(id)) || t('routineTemplates.someone')
             }
             storage={storage}
             slots={{

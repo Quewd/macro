@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rerun_never_files_new_items_into_a_folder_the_owner_shared(pool: PgPool) {
     let owner = teammate(&pool, "drive-shared-rerun", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -41,7 +41,7 @@ async fn a_rerun_never_files_new_items_into_a_folder_the_owner_shared(pool: PgPo
     assert_eq!(writer.made("Launch plan").folder, Some(projects.id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_adopted_write_never_files_into_a_folder_shared_after_it_stopped(pool: PgPool) {
     let owner = teammate(&pool, "drive-shared-adopt", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -83,7 +83,7 @@ async fn an_adopted_write_never_files_into_a_folder_shared_after_it_stopped(pool
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_filing_the_guard_refuses_goes_to_a_private_folder_instead(pool: PgPool) {
     let owner = teammate(&pool, "drive-shared-race", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -108,7 +108,7 @@ async fn a_filing_the_guard_refuses_goes_to_a_private_folder_instead(pool: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_private_folder_is_replaced_once_for_every_new_item(pool: PgPool) {
     let owner = teammate(&pool, "drive-twin-deleted", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -187,7 +187,7 @@ async fn a_deleted_private_folder_is_replaced_once_for_every_new_item(pool: PgPo
     assert_eq!(writer.made("Retro").folder, Some(agenda));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_private_folder_the_owner_later_shared_by_link_is_replaced(pool: PgPool) {
     let owner = teammate(&pool, "drive-twin-linked", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -232,7 +232,7 @@ async fn a_private_folder_the_owner_later_shared_by_link_is_replaced(pool: PgPoo
     assert!(!writer.reachable(retro));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_private_folder_shared_during_the_write_is_replaced_for_what_follows(pool: PgPool) {
     let owner = teammate(&pool, "drive-twin-shared-mid-write", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -288,7 +288,7 @@ async fn a_private_folder_shared_during_the_write_is_replaced_for_what_follows(p
     assert!(!reachable_by_others(&writer, kickoff).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_private_folder_shared_while_another_is_made_in_it_is_replaced(pool: PgPool) {
     let owner = teammate(&pool, "drive-twin-shared-at-filing", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -336,7 +336,7 @@ async fn a_private_folder_shared_while_another_is_made_in_it_is_replaced(pool: P
     assert!(!reachable_by_others(&writer, kickoff).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_private_folder_deleted_during_the_write_is_replaced_for_what_follows(pool: PgPool) {
     let owner = teammate(&pool, "drive-twin-deleted-mid-write", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());

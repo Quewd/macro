@@ -43,7 +43,7 @@ impl Sessions {
 /// its plan presented in a review. Returns the service and the review.
 async fn presented(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     crm: &Arc<Crm>,
     sessions: &Arc<Sessions>,
     tracker: &TaskTracker,
@@ -71,7 +71,7 @@ async fn presented(
 
 /// The review's rows approved and claimed for a write whose job has not
 /// started: the run is writing, nobody holds its lease.
-async fn approved(repo: &PgImportRepo, owner: &MacroUserIdStr<'static>, review: Uuid) {
+async fn approved(repo: &PgImportRepo, owner: &QuewdUserIdStr<'static>, review: Uuid) {
     repo.transition_run(
         owner,
         ImportSource::Hubspot,
@@ -97,7 +97,7 @@ async fn approved(repo: &PgImportRepo, owner: &MacroUserIdStr<'static>, review: 
 
 /// The owner's rows still importing, and their run's status, as the ledger
 /// has them: read straight from it, since a report's read cleans up.
-async fn ledger(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> (i64, String) {
+async fn ledger(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> (i64, String) {
     let importing = sqlx::query_scalar!(
         r#"SELECT count(*) AS "n!" FROM import_entity
            WHERE user_id = $1 AND source = 'hubspot' AND status = 'importing'"#,
@@ -116,7 +116,7 @@ async fn ledger(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> (i64, String)
     (importing, run)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_cancelled_mid_write_is_settled_by_the_cancel(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-cancelled", team).await;
@@ -181,7 +181,7 @@ async fn a_write_cancelled_mid_write_is_settled_by_the_cancel(pool: PgPool) {
     assert_eq!(report.status, Some(RunStatus::Dismissed), "{report:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_cancelled_before_its_job_starts_is_settled_once(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-cancelled-early", team).await;
@@ -217,7 +217,7 @@ async fn a_write_cancelled_before_its_job_starts_is_settled_once(pool: PgPool) {
     assert_eq!(sessions.settled(), [ImportOutcome::Cancelled]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_cancelled_write_releases_a_row_parked_on_a_live_teammate(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-cancel-holder", team).await;

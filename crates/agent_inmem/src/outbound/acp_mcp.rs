@@ -23,7 +23,7 @@ use rmcp::transport::streamable_http_client::{
 };
 use tracing::Instrument as _;
 
-use crate::domain::mcp::{MACRO_INTERNAL_MCP_NAME, McpToolConnector};
+use crate::domain::mcp::{QUEWD_INTERNAL_MCP_NAME, McpToolConnector};
 
 #[cfg(test)]
 mod test;
@@ -108,7 +108,7 @@ where
         // The harness's own server is in-process and carries the agent's
         // core tools, so it is always waited for; any other server gets
         // [`TURN_DIAL_BUDGET`] before this turn goes on without it.
-        let budget = (key.name != MACRO_INTERNAL_MCP_NAME).then_some(TURN_DIAL_BUDGET);
+        let budget = (key.name != QUEWD_INTERNAL_MCP_NAME).then_some(TURN_DIAL_BUDGET);
         let wait = {
             let mut state = pool.lock();
             state.entries.retain(|_, entry| !entry.expired());
@@ -447,7 +447,7 @@ fn listed_from(cached: &CachedServer) -> ListedServer {
         tools: cached.tools.clone(),
         // Only the harness's own server is dialed under this name
         // (`dialable_servers`), so its code executions join the turn's trace.
-        trace_context: if cached.name == MACRO_INTERNAL_MCP_NAME {
+        trace_context: if cached.name == QUEWD_INTERNAL_MCP_NAME {
             TraceContext::Propagate
         } else {
             TraceContext::Withhold

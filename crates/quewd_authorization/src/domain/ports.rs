@@ -6,7 +6,7 @@ use rootcause::Report;
 use super::models::{
     AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication, BotScope, BotTokenAuthorization,
     HarnessAuthentication, HarnessTokenAuthorization, InternalIdentityClaims,
-    MacroAuthorizationError, ResolvedApiKeyUser, ResolvedBotActingUser, ValidatedCredential,
+    QuewdAuthorizationError, ResolvedApiKeyUser, ResolvedBotActingUser, ValidatedCredential,
     ValidatedIdentity,
 };
 use harness_id::HarnessId;
@@ -49,7 +49,7 @@ pub trait BotAuthorizer: Clone + Send + Sync + 'static {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> impl Future<Output = Result<BotAuthentication, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<BotAuthentication, Report<QuewdAuthorizationError>>> + Send;
 }
 
 /// Bot authorizer used by services that do not support bot authentication.
@@ -62,8 +62,8 @@ impl BotAuthorizer for NoBotAuthorizer {
         _bot_token: &str,
         _bot_scope: BotScope,
         _acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -94,7 +94,7 @@ pub trait UserApiKeyAuthorizer: Clone + Send + Sync + 'static {
     fn authorize_user_api_key(
         &self,
         api_key: &str,
-    ) -> impl Future<Output = Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>>> + Send;
 }
 
 /// User API key authorizer used by services that do not support this credential.
@@ -105,8 +105,8 @@ impl UserApiKeyAuthorizer for NoUserApiKeyAuthorizer {
     async fn authorize_user_api_key(
         &self,
         _api_key: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -153,7 +153,7 @@ pub trait HarnessAuthorizer: Clone + Send + Sync + 'static {
         &self,
         harness_token: &str,
         acting_user_claim: Option<String>,
-    ) -> impl Future<Output = Result<HarnessAuthentication, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<HarnessAuthentication, Report<QuewdAuthorizationError>>> + Send;
 }
 
 /// Harness authorizer used by services that do not support harness authentication.
@@ -165,8 +165,8 @@ impl HarnessAuthorizer for NoHarnessAuthorizer {
         &self,
         _harness_token: &str,
         _acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<HarnessAuthentication, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -181,10 +181,10 @@ pub trait JwtValidator: Clone + Send + Sync + 'static {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>>;
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>>;
 
     /// Validate a credential and return its transport-independent identity.
-    fn validate(&self, jwt: &str) -> Result<ValidatedIdentity, Report<MacroAuthorizationError>> {
+    fn validate(&self, jwt: &str) -> Result<ValidatedIdentity, Report<QuewdAuthorizationError>> {
         self.validate_credential(jwt)
             .map(|credential| credential.identity)
     }
@@ -194,12 +194,12 @@ pub trait JwtValidator: Clone + Send + Sync + 'static {
 ///
 /// The operation is asynchronous so implementations can later enrich an
 /// identity from persistent storage without changing this interface.
-pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
+pub trait QuewdAuthorizationService: Clone + Send + Sync + 'static {
     /// Authorize a credential and return its authenticated user context.
     fn authorize(
         &self,
         jwt: &str,
-    ) -> impl Future<Output = Result<UserContext, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<UserContext, Report<QuewdAuthorizationError>>> + Send;
 
     /// Authorize a user credential while retaining its verified origin and
     /// signed agent attribution. Every authorizer states the origin of the
@@ -207,7 +207,7 @@ pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
     fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> impl Future<Output = Result<ValidatedCredential, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<ValidatedCredential, Report<QuewdAuthorizationError>>> + Send;
 
     /// Authorize a bot token, verifying any acting-user claims.
     ///
@@ -218,9 +218,9 @@ pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
         _bot_token: &str,
         _bot_scope: BotScope,
         _acting_user: Option<BotActingUserClaims>,
-    ) -> impl Future<Output = Result<BotAuthentication, Report<MacroAuthorizationError>>> + Send
+    ) -> impl Future<Output = Result<BotAuthentication, Report<QuewdAuthorizationError>>> + Send
     {
-        async { Err(Report::new(MacroAuthorizationError::InvalidCredentials)) }
+        async { Err(Report::new(QuewdAuthorizationError::InvalidCredentials)) }
     }
 
     /// Authorize a harness token, verifying any acting-user claim.
@@ -231,9 +231,9 @@ pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
         &self,
         _harness_token: &str,
         _acting_user_claim: Option<String>,
-    ) -> impl Future<Output = Result<HarnessAuthentication, Report<MacroAuthorizationError>>> + Send
+    ) -> impl Future<Output = Result<HarnessAuthentication, Report<QuewdAuthorizationError>>> + Send
     {
-        async { Err(Report::new(MacroAuthorizationError::InvalidCredentials)) }
+        async { Err(Report::new(QuewdAuthorizationError::InvalidCredentials)) }
     }
 
     /// Authorize an internal service-to-service caller.
@@ -244,7 +244,7 @@ pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> impl Future<Output = Result<Option<UserContext>, Report<MacroAuthorizationError>>> + Send;
+    ) -> impl Future<Output = Result<Option<UserContext>, Report<QuewdAuthorizationError>>> + Send;
 
     /// Authorize a user API key and return the account it acts as.
     ///
@@ -253,8 +253,8 @@ pub trait MacroAuthorizationService: Clone + Send + Sync + 'static {
     fn authorize_user_api_key(
         &self,
         _api_key: &str,
-    ) -> impl Future<Output = Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>>> + Send
+    ) -> impl Future<Output = Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>>> + Send
     {
-        async { Err(Report::new(MacroAuthorizationError::InvalidCredentials)) }
+        async { Err(Report::new(QuewdAuthorizationError::InvalidCredentials)) }
     }
 }

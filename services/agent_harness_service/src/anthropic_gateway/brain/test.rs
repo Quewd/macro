@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use axum::response::IntoResponse;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
@@ -18,9 +18,9 @@ impl BrainAuthenticator for TheAgent {
     fn authenticate<'a>(&'a self, _key: &'a str) -> BrainLookup<'a> {
         Box::pin(async {
             Ok(Some(BrainCaller {
-                user_id: MacroUserIdStr::try_from(AGENT.to_owned()).unwrap(),
+                user_id: QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap(),
                 team_id: Uuid::nil(),
-                payer: MacroUserIdStr::try_from(AGENT.to_owned()).unwrap(),
+                payer: QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap(),
             }))
         })
     }
@@ -54,7 +54,7 @@ async fn driven(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_shutdown_answers_a_held_brain_at_once(pool: PgPool) {
     driven(&pool).await;
     let shutdown = CancellationToken::new();
@@ -83,7 +83,7 @@ struct OutOfCredits;
 impl AiAdmissionService for OutOfCredits {
     fn admit<'a>(
         &'a self,
-        _user: &'a MacroUserIdStr<'_>,
+        _user: &'a QuewdUserIdStr<'_>,
         _feature: AiFeature,
     ) -> ai_billing::AdmissionFuture<'a> {
         Box::pin(async {
@@ -96,7 +96,7 @@ impl AiAdmissionService for OutOfCredits {
 
 /// Agent teammates on for the agent, its own creator here.
 fn rollout_on() -> BrainRollout {
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(agent.clone(), agent.clone());
     let mut flags = feature_flags::outbound::fake::FakeFeatureFlags::default();

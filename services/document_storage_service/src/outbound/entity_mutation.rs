@@ -12,9 +12,9 @@ use crate::{
 };
 use channels::domain::models::ChannelType;
 use entity_mutation::EntityMutationActor;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use quewd_sha_count_client::Redis;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_permissions::share_permission::{
     UpdateSharePermissionRequestV2, access_level::AccessLevel,
@@ -37,14 +37,14 @@ fn row_error(error: sqlx::Error) -> LifecycleError {
 }
 
 /// Production lifecycle adapter backed by the legacy persistence clients.
-pub struct DssEntityLifecycleAdapter<B: MacroEventBroker> {
+pub struct DssEntityLifecycleAdapter<B: QuewdEventBroker> {
     db: PgPool,
     redis: Arc<Redis>,
     sqs: Arc<sqs_client::SQS>,
     event_broker: B,
 }
 
-impl<B: MacroEventBroker> DssEntityLifecycleAdapter<B> {
+impl<B: QuewdEventBroker> DssEntityLifecycleAdapter<B> {
     /// Construct the adapter from concrete outbound dependencies.
     pub fn new(db: PgPool, redis: Arc<Redis>, sqs: Arc<sqs_client::SQS>, event_broker: B) -> Self {
         Self {
@@ -56,12 +56,12 @@ impl<B: MacroEventBroker> DssEntityLifecycleAdapter<B> {
     }
 }
 
-impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B> {
+impl<B: QuewdEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B> {
     #[tracing::instrument(skip_all, fields(%thread_id))]
     async fn thread_channel_shares(
         &self,
         thread_id: uuid::Uuid,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<ThreadChannelShare>, LifecycleError> {
         let mut transaction = self.db.begin().await.map_err(|error| internal!(error))?;
         sqlx::query!("SET LOCAL statement_timeout = '5s'")

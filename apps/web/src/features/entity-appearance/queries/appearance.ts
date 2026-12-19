@@ -6,7 +6,7 @@ import {
 } from '@graphql-cache/exchange/record-selection';
 import { UNKNOWN_CACHE_GENERATION } from '@graphql-cache/generation-mirror';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { previewKeys } from '@queries/preview/keys';
 import { refreshCatalogSoupLists } from '@queries/soup/graphql/catalog-refresh';
 import { soupKeys } from '@queries/soup/keys';

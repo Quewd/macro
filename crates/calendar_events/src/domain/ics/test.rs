@@ -134,7 +134,7 @@ fn plain_text_description_keeps_its_line_breaks() {
 }
 
 #[test]
-fn a_macro_call_leaves_neither_its_join_line_nor_its_link_as_the_location() {
+fn a_quewd_call_leaves_neither_its_join_line_nor_its_link_as_the_location() {
     let mut event = export(all_day());
     let (description, location) =
         attach_macro_call(Some("<p>Bring the budget draft</p>"), None, CALL_URL);
@@ -156,7 +156,7 @@ fn a_macro_call_leaves_neither_its_join_line_nor_its_link_as_the_location() {
 }
 
 #[test]
-fn a_macro_call_keeps_a_physical_location_and_drops_an_empty_description() {
+fn a_quewd_call_keeps_a_physical_location_and_drops_an_empty_description() {
     let mut event = export(all_day());
     let (description, location) = attach_macro_call(None, Some("Room 4"), CALL_URL);
     event.description = Some(description);
@@ -276,7 +276,7 @@ fn a_share_never_carries_the_join_link() {
 }
 
 #[test]
-fn a_forward_keeps_the_macro_call_it_would_strip_from_a_share() {
+fn a_forward_keeps_the_quewd_call_it_would_strip_from_a_share() {
     let mut event = export(all_day());
     let (description, location) =
         attach_macro_call(Some("<p>Bring the budget draft</p>"), None, CALL_URL);

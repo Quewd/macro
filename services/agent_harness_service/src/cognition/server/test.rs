@@ -7,10 +7,10 @@ use axum::{
 use connectors::fake::{FakeConnection, FakeConnectors};
 use connectors::inbound::axum_router::{ConnectorsRouterState, connectors_router};
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, InternalAuthConfig, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
+    INTERNAL_API_KEY_HEADER, InternalAuthConfig, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopQuewdAuthJwtValidator,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use std::sync::Arc;
 use tower::ServiceExt as _;
@@ -19,12 +19,12 @@ use tower::ServiceExt as _;
 /// connection (which provides it) offers Import.
 #[tokio::test]
 async fn connected_clickup_reports_import_available_through_its_api() {
-    let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@example.com").unwrap();
     let (connectors, catalog) = FakeConnectors::new()
         .with_connection(&owner, FakeConnection::app("clickup").named("ClickUp"))
         .build_with_empty_catalog();
-    let auth = MacroAuthorizationServiceImpl::new(
-        NoopMacroAuthJwtValidator,
+    let auth = QuewdAuthorizationServiceImpl::new(
+        NoopQuewdAuthJwtValidator,
         InternalAuthConfig {
             api_key: "internal-test-key".into(),
             default_user_id: Some(owner.to_string()),
@@ -35,7 +35,7 @@ async fn connected_clickup_reports_import_available_through_its_api() {
     let state = ConnectorsRouterState::new(
         connectors,
         catalog,
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     )
     .with_importable(importable_apps().unwrap());
     let router: Router = connectors_router(state);
@@ -61,10 +61,10 @@ async fn connected_clickup_reports_import_available_through_its_api() {
 }
 
 /// `GET /connectors` as `owner` over `connectors`, with the host's importable apps.
-async fn listed(owner: &MacroUserIdStr<'static>, connectors: &FakeConnectors) -> Vec<Value> {
+async fn listed(owner: &QuewdUserIdStr<'static>, connectors: &FakeConnectors) -> Vec<Value> {
     let (connectors, catalog) = connectors.build_with_empty_catalog();
-    let auth = MacroAuthorizationServiceImpl::new(
-        NoopMacroAuthJwtValidator,
+    let auth = QuewdAuthorizationServiceImpl::new(
+        NoopQuewdAuthJwtValidator,
         InternalAuthConfig {
             api_key: "internal-test-key".into(),
             default_user_id: Some(owner.to_string()),
@@ -75,7 +75,7 @@ async fn listed(owner: &MacroUserIdStr<'static>, connectors: &FakeConnectors) ->
     let state = ConnectorsRouterState::new(
         connectors,
         catalog,
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     )
     .with_importable(importable_apps().unwrap());
     let response = connectors_router(state)
@@ -98,13 +98,13 @@ async fn listed(owner: &MacroUserIdStr<'static>, connectors: &FakeConnectors) ->
 /// too, but the import would refuse it, so it offers none.
 #[tokio::test]
 async fn attio_offers_import_only_through_a_connection_that_names_its_account() {
-    let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@example.com").unwrap();
     let pipedream = FakeConnectors::new()
         .with_catalog_app("attio")
         .with_connection(&owner, FakeConnection::app("attio").named("Attio"));
     let connect = FakeConnectors::new()
         .with_connect_app("attio", true)
-        .with_macro_connect_enabled(&owner)
+        .with_quewd_connect_enabled(&owner)
         .with_connection(&owner, FakeConnection::app("attio").named("Attio"));
 
     for (connectors, offered) in [(pipedream, true), (connect, false)] {

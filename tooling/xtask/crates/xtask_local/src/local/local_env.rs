@@ -708,7 +708,7 @@ impl FusionAuthEnv {
             "FUSIONAUTH_API_KEY".into(),
             identity::FUSIONAUTH_API_KEY.into(),
         );
-        // Canonical name read by auth_service (MacroConfig serde field) + seed_cli.
+        // Canonical name read by auth_service (QuewdConfig serde field) + seed_cli.
         env.insert(
             "FUSIONAUTH_API_KEY_SECRET_KEY".into(),
             identity::FUSIONAUTH_API_KEY.into(),
@@ -873,7 +873,7 @@ impl BootStubEnv {
         );
         env.insert(
             "QUEWD_API_TOKEN_PRIVATE_SECRET_KEY".into(),
-            identity::MACRO_API_TOKEN_PRIVATE_KEY.into(),
+            identity::QUEWD_API_TOKEN_PRIVATE_KEY.into(),
         );
         env.insert("QUEWD_API_TOKEN_EXPIRY_SECONDS".into(), "3600".into());
         // email_service's GCP pubsub queue (gmail watch notifications) and

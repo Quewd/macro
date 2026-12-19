@@ -22,7 +22,7 @@ mod test;
 use std::sync::LazyLock;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::CreationPrincipal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -48,7 +48,7 @@ pub enum Attribution {
         /// Who mechanically acted.
         actor: Actor<'static>,
         /// Whose activity feed this belongs on.
-        subject: MacroUserIdStr<'static>,
+        subject: QuewdUserIdStr<'static>,
     },
 }
 
@@ -59,13 +59,13 @@ impl Attribution {
     }
 
     /// A bot or the platform acted for `subject`.
-    pub fn delegated(actor: Actor<'static>, subject: MacroUserIdStr<'static>) -> Self {
+    pub fn delegated(actor: Actor<'static>, subject: QuewdUserIdStr<'static>) -> Self {
         Self::Delegated { actor, subject }
     }
 
     /// Delegated to `on_behalf_of` when set, otherwise direct. Mirrors how
     /// events carry attribution as an actor plus an optional subject.
-    pub fn new(actor: Actor<'static>, on_behalf_of: Option<MacroUserIdStr<'static>>) -> Self {
+    pub fn new(actor: Actor<'static>, on_behalf_of: Option<QuewdUserIdStr<'static>>) -> Self {
         match on_behalf_of {
             Some(subject) => Self::Delegated { actor, subject },
             None => Self::Direct { actor },
@@ -80,7 +80,7 @@ impl Attribution {
     }
 
     /// The initiating user when this action is delegated; `None` when direct.
-    pub fn on_behalf_of(&self) -> Option<MacroUserIdStr<'static>> {
+    pub fn on_behalf_of(&self) -> Option<QuewdUserIdStr<'static>> {
         match self {
             Self::Direct { .. } => None,
             Self::Delegated { subject, .. } => Some(subject.clone()),
@@ -220,7 +220,7 @@ pub struct AgentRequest {
     /// The request; the owning domain serves its current state.
     pub request_id: Uuid,
     /// The asking agent (also the activity's actor).
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// What it asks for.
     #[serde(flatten)]
     pub kind: AgentRequestKind,
@@ -229,7 +229,7 @@ pub struct AgentRequest {
     /// When an unanswered request lapses.
     pub expires_at: DateTime<Utc>,
     /// The people asked to answer.
-    pub addressed_to: Vec<MacroUserIdStr<'static>>,
+    pub addressed_to: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// What an agent's request asks for.
@@ -750,7 +750,7 @@ impl Activity {
         source_event_id: Uuid,
         ordinal: u32,
         actor: Actor<'static>,
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         entity_type: EntityType,
         entity_id: impl Into<String>,
         action: CommonAction,
@@ -774,7 +774,7 @@ impl Activity {
         source_event_id: Uuid,
         ordinal: u32,
         actor: Actor<'static>,
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         entity: A,
         occurred_at: DateTime<Utc>,
     ) -> Self {
@@ -796,7 +796,7 @@ impl Activity {
         source_event_id: Uuid,
         ordinal: u32,
         actor: Actor<'static>,
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         entity_type: EntityType,
         entity_id: String,
         action: Action,

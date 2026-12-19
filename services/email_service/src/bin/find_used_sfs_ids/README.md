@@ -20,7 +20,7 @@ Part of a three-step workflow to identify and clean up unused SFS files:
 ## Environment Variables
 
 ### Required
-- `DATABASE_URL`: PostgreSQL connection string for the MacroDB database
+- `DATABASE_URL`: PostgreSQL connection string for the QuewdDB database
 
 ### Optional
 - `SFS_DOMAIN`: The domain to search for (default: `static-file-service.quewd.com`)

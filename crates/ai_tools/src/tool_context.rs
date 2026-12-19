@@ -61,10 +61,10 @@ use github_pull_requests::{
 };
 use lexical_mention_extractor::LexicalMentionExtractor;
 use quewd_event_broker::{
-    EventBrokerError, KafkaEventPublisher, MacroEvent, MacroEventBroker, MacroEventBrokerService,
-    NoopMacroEventBroker,
+    EventBrokerError, KafkaEventPublisher, QuewdEvent, QuewdEventBroker, QuewdEventBrokerService,
+    NoopQuewdEventBroker,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use models_properties::service::property_value::PropertyValue;
 use notification::domain::service::SqsNotificationIngress;
@@ -145,7 +145,7 @@ pub type ToolEmailService = EmailServiceImpl<
 
 /// Event broker used by AI tools, with spawned publish tasks tracked for
 /// graceful shutdown by the hosting process.
-pub type ToolEventBroker = MacroEventBrokerService<KafkaEventPublisher, TaskTracker>;
+pub type ToolEventBroker = QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>;
 
 /// Event broker for tool domains (bots, properties, databases) across hosts that either do or do
 /// not have Kafka lifecycle publishing configured.
@@ -154,11 +154,11 @@ pub enum MaybeToolEventBroker {
     /// Publish lifecycle events through the shared Kafka broker.
     Real(ToolEventBroker),
     /// Drop lifecycle events in hosts that do not configure Kafka.
-    NoOp(NoopMacroEventBroker),
+    NoOp(NoopQuewdEventBroker),
 }
 
-impl MacroEventBroker for MaybeToolEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for MaybeToolEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -405,7 +405,7 @@ fn channel_event_dispatcher(
         NotificationChannelSender::new(notification_ingress(clients)),
         ContactsChannelDispatcher::new(contacts_ingress),
     )
-    .with_macro_event_broker(clients.macro_event_broker.clone());
+    .with_quewd_event_broker(clients.macro_event_broker.clone());
     Arc::new(SpawnedChannelEventDispatcher::new(side_effects))
 }
 
@@ -573,8 +573,8 @@ pub fn build_calendar_tool_context(
 /// here, only the connected accounts a personal link can book on.
 pub type ToolBookingLinkService = calendar_scheduling::domain::service::Service<
     calendar_scheduling::outbound::postgres::PostgresRepository,
-    calendar_scheduling::outbound::quewd_services::MacroBookingAccounts<ToolCalendarReadService>,
-    calendar_scheduling::outbound::quewd_services::MacroDirectory<ToolTeamService>,
+    calendar_scheduling::outbound::quewd_services::QuewdBookingAccounts<ToolCalendarReadService>,
+    calendar_scheduling::outbound::quewd_services::QuewdDirectory<ToolTeamService>,
 >;
 /// Booking-link tool dependencies.
 pub type ToolBookingLinkToolContext =
@@ -587,12 +587,12 @@ pub fn build_booking_link_tool_context(
     calendar_scheduling::inbound::toolset::BookingLinkToolContext {
         service: Arc::new(calendar_scheduling::domain::service::Service::new(
             calendar_scheduling::outbound::postgres::PostgresRepository::new(pool.clone()),
-            calendar_scheduling::outbound::quewd_services::MacroBookingAccounts(Arc::new(
+            calendar_scheduling::outbound::quewd_services::QuewdBookingAccounts(Arc::new(
                 calendar_events::domain::service::CalendarService::new(
                     calendar_events::outbound::pg::PgCalendarRepository::new(pool.clone()),
                 ),
             )),
-            calendar_scheduling::outbound::quewd_services::MacroDirectory(TeamRepositoryImpl::new(
+            calendar_scheduling::outbound::quewd_services::QuewdDirectory(TeamRepositoryImpl::new(
                 pool,
             )),
         )),
@@ -868,7 +868,7 @@ impl TaskPropertiesPort for NoOpTaskProperties {
     async fn update_task_status(
         &self,
         _access: &EntityAccessReceipt<EditAccessLevel>,
-        _credited_user: Option<&MacroUserIdStr<'static>>,
+        _credited_user: Option<&QuewdUserIdStr<'static>>,
         _source: Option<&PropertyChangeSource>,
         _status: &str,
     ) -> anyhow::Result<()> {
@@ -927,7 +927,7 @@ impl TaskPropertiesPort for TaskPropertiesAdapter {
     async fn update_task_status(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        credited_user: Option<&MacroUserIdStr<'static>>,
+        credited_user: Option<&QuewdUserIdStr<'static>>,
         source: Option<&PropertyChangeSource>,
         status: &str,
     ) -> anyhow::Result<()> {
@@ -1014,7 +1014,7 @@ impl ConnectionService for NoOpConnectionService {
 
     async fn send_channel_message<'a>(
         &self,
-        _users: &[MacroUserIdStr<'a>],
+        _users: &[QuewdUserIdStr<'a>],
         _message_type: &str,
         _message: serde_json::Value,
     ) -> Result<(), connection::domain::models::ConnectionError> {
@@ -1063,7 +1063,7 @@ impl CallRtcClient for NoOpCallRtcClient {
     async fn generate_token<'a>(
         &self,
         _room_name: &str,
-        _participant_identity: MacroUserIdStr<'a>,
+        _participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<String> {
         anyhow::bail!("call RTC client not configured")
     }
@@ -1091,7 +1091,7 @@ impl CallRtcClient for NoOpCallRtcClient {
     async fn generate_named_token<'a>(
         &self,
         _room_name: &str,
-        _participant_identity: MacroUserIdStr<'a>,
+        _participant_identity: QuewdUserIdStr<'a>,
         _name: &str,
     ) -> anyhow::Result<String> {
         anyhow::bail!("call RTC client not configured")
@@ -1100,7 +1100,7 @@ impl CallRtcClient for NoOpCallRtcClient {
     async fn generate_program_token<'a>(
         &self,
         _room_name: &str,
-        _participant_identity: MacroUserIdStr<'a>,
+        _participant_identity: QuewdUserIdStr<'a>,
         _program: &str,
         _name: Option<String>,
     ) -> anyhow::Result<String> {
@@ -1111,7 +1111,7 @@ impl CallRtcClient for NoOpCallRtcClient {
         &self,
         _request: call::domain::models::VoipPushPayloadRequest<'a>,
     ) -> Vec<(
-        MacroUserIdStr<'static>,
+        QuewdUserIdStr<'static>,
         notification::domain::models::apple::VoipPushPayload,
     )> {
         Vec::new()
@@ -1120,7 +1120,7 @@ impl CallRtcClient for NoOpCallRtcClient {
     async fn remove_participant<'a>(
         &self,
         _room_name: &str,
-        _participant_identity: MacroUserIdStr<'a>,
+        _participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<()> {
         Ok(())
     }
@@ -1783,7 +1783,7 @@ pub(crate) fn imported_link_share(
 
 impl ToolEntityCreator {
     pub(crate) fn creation_principal(
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> model_owner::CreationPrincipal {
         model_owner::CreationPrincipal::BotForUser {
             bot: bot_id::MACRO_AI_BOT_ID,
@@ -1795,7 +1795,7 @@ impl ToolEntityCreator {
     /// document tools do before creating inside one.
     pub(crate) async fn authorize_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: uuid::Uuid,
     ) -> anyhow::Result<()> {
         self.entity_access_service
@@ -1813,7 +1813,7 @@ impl ToolEntityCreator {
     #[allow(clippy::too_many_arguments)]
     pub(crate) async fn create_doc(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Option<uuid::Uuid>,
         name: &str,
         content: ImportedContent,
@@ -1871,8 +1871,8 @@ impl ToolEntityCreator {
     /// The user's team id (when they have one) and its member ids.
     pub(crate) async fn team_roster(
         &self,
-        user: &MacroUserIdStr<'static>,
-    ) -> (Option<uuid::Uuid>, Vec<MacroUserIdStr<'static>>) {
+        user: &QuewdUserIdStr<'static>,
+    ) -> (Option<uuid::Uuid>, Vec<QuewdUserIdStr<'static>>) {
         use teams::domain::team_repo::TeamRepository as _;
         let team_id = match self.entity_access_service.get_user_team(user).await {
             Ok(team) => team.map(|team| team.team_id),
@@ -1909,7 +1909,7 @@ impl ToolEntityCreator {
     )]
     pub(crate) async fn create_imported_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Option<uuid::Uuid>,
         name: &str,
         content: ImportedContent,
@@ -1951,7 +1951,7 @@ impl ToolEntityCreator {
     )]
     pub(crate) async fn create_imported_document(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Option<uuid::Uuid>,
         name: &str,
         notion: documents::domain::notion_markdown::NotionMarkdown,
@@ -2012,10 +2012,10 @@ impl ToolEntityCreator {
     /// the import.
     pub(crate) async fn apply_task_properties(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
         properties: &import::domain::ports::ImportedTaskProperties,
-        roster: &[MacroUserIdStr<'static>],
+        roster: &[QuewdUserIdStr<'static>],
         visibility: import::domain::ports::ImportVisibility,
     ) -> Option<import::domain::ports::TaskImportNoticeReason> {
         use models_properties::api::requests::SetPropertyValue;
@@ -2114,10 +2114,10 @@ impl ToolEntityCreator {
     /// Apply only the assignee, sharing the same visibility policy with strict retries.
     pub(crate) async fn apply_task_assignee(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
         email: Option<&str>,
-        roster: &[MacroUserIdStr<'static>],
+        roster: &[QuewdUserIdStr<'static>],
         visibility: import::domain::ports::ImportVisibility,
     ) -> anyhow::Result<Option<import::domain::ports::TaskImportNoticeReason>> {
         use models_properties::api::requests::SetPropertyValue;
@@ -2183,7 +2183,7 @@ pub(crate) fn refuses_view(error: &entity_access::domain::models::AccessError) -
 impl import::domain::ports::EntityCreator for ToolEntityCreator {
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: import::domain::models::ImportSource,
         entity_id: &str,
     ) -> anyhow::Result<bool> {
@@ -2207,7 +2207,7 @@ impl import::domain::ports::EntityCreator for ToolEntityCreator {
 
     async fn create_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         markdown: &str,
         properties: &import::domain::ports::ImportedTaskProperties,
@@ -2231,7 +2231,7 @@ impl import::domain::ports::EntityCreator for ToolEntityCreator {
 
     async fn create_notion_document(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         notion_markdown: &str,
         links: &import::domain::ports::NotionLinks,
@@ -2253,7 +2253,7 @@ impl import::domain::ports::EntityCreator for ToolEntityCreator {
 
     async fn create_channel(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         target: &import::domain::models::ImportTargetReservation,
         participant_emails: &[String],

@@ -30,8 +30,8 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::routing::get;
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::MacroAuthorizationService;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_authorization::QuewdAuthorizationService;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use tower_http::{CompressionLevel, compression::CompressionLayer};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -426,7 +426,7 @@ where
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Models: AgentModelsService,
     Changes: AgentChanges,
 {
@@ -444,7 +444,7 @@ where
     let preview = states.preview.clone();
     let agent_git = states.agent_git.clone();
     let inner = api_router(states)
-        .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+        .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
         .merge(health_router(runtime_commands_ready))
         .layer(quewd_cors::cors_layer())
         // A session log is megabytes of repetitive JSON; gzip cuts the transfer
@@ -498,7 +498,7 @@ where
     Bots: BotDirectory,
     Requests: ExternalSessionRequester,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Models: AgentModelsService,
     Changes: AgentChanges,
 {

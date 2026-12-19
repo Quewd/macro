@@ -25,9 +25,9 @@ use entity_access::{
     domain::{models::*, ports::EntityAccessService, service::EntityAccessServiceImpl},
     outbound::PgAccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use properties::PropertiesPgRepo;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -36,7 +36,7 @@ use uuid::Uuid;
 const OWNER: &str = "macro|workflow-owner@quewd.com";
 const MEMBER: &str = "macro|workflow-member@quewd.com";
 type Access = EntityAccessServiceImpl<PgAccessRepository>;
-type DatabaseService = PgDatabasesService<NoOpTableEventPublisher, NoopMacroEventBroker, Access>;
+type DatabaseService = PgDatabasesService<NoOpTableEventPublisher, NoopQuewdEventBroker, Access>;
 type Pipelines = PipelineServiceImpl<
     PgPipelineRepo<PgCellStore<PropertiesPgRepo>>,
     DatabaseService,
@@ -72,7 +72,7 @@ impl DefaultStageStore for Stages {
 
 fn viewer(id: &str) -> Viewer {
     Viewer {
-        user_id: MacroUserIdStr::parse_from_str(id).unwrap().into_owned(),
+        user_id: QuewdUserIdStr::parse_from_str(id).unwrap().into_owned(),
         acting_bot: Some(bot_id::MACRO_AI_BOT_ID),
     }
 }
@@ -174,7 +174,7 @@ async fn fixture(pool: &PgPool) -> Fixture {
         pool.clone(),
         access.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     ));
     let pipelines = Arc::new(Pipelines::new(
         PgPipelineRepo::new(
@@ -236,7 +236,7 @@ async fn sales(workflows: &Workflows, sharing: PipelineSharing) -> PipelineOverv
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deals_are_added_found_moved_and_removed_by_name(pool: PgPool) {
     let Fixture {
         workflows,
@@ -482,7 +482,7 @@ async fn deals_are_added_found_moved_and_removed_by_name(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_old_id_reaches_the_entries_of_the_company_it_was_merged_into(pool: PgPool) {
     let Fixture {
         workflows, acme, ..
@@ -602,7 +602,7 @@ async fn an_old_id_reaches_the_entries_of_the_company_it_was_merged_into(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_old_id_reaches_the_entries_of_the_contact_it_was_merged_into(pool: PgPool) {
     let Fixture { workflows, sam, .. } = fixture(&pool).await;
     let owner = viewer(OWNER);
@@ -719,7 +719,7 @@ async fn an_old_id_reaches_the_entries_of_the_contact_it_was_merged_into(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn contacts_are_added_by_email_and_a_record_with_two_deals_needs_an_entry_id(pool: PgPool) {
     let Fixture {
         workflows,
@@ -818,7 +818,7 @@ async fn contacts_are_added_by_email_and_a_record_with_two_deals_needs_an_entry_
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pipelines_are_created_with_stages_and_edited_by_name(pool: PgPool) {
     let Fixture { workflows, .. } = fixture(&pool).await;
     let owner = viewer(OWNER);
@@ -939,7 +939,7 @@ mod commercial;
 #[path = "pipeline_workflows/requirements.rs"]
 mod requirements;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_generic_pipeline_takes_entries_by_their_fields(pool: PgPool) {
     let Fixture { workflows, .. } = fixture(&pool).await;
     let owner = viewer(OWNER);
@@ -1068,7 +1068,7 @@ async fn a_generic_pipeline_takes_entries_by_their_fields(pool: PgPool) {
     assert!(edited.field("Name").is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_tracked_pipeline_still_requires_a_record(pool: PgPool) {
     let Fixture { workflows, .. } = fixture(&pool).await;
     let deals = sales(&workflows, PipelineSharing::Private).await;

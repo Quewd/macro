@@ -12,8 +12,8 @@ use import_quewd::inbound::{QuewdRouterState, quewd_router};
 use import_quewd::media::MediaSigner;
 use model_user::UserContext;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, ValidatedCredential,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, ValidatedCredential,
 };
 use rootcause::Report;
 use std::sync::Arc;
@@ -21,14 +21,14 @@ use tower::ServiceExt as _;
 
 #[derive(Clone)]
 struct NameIsToken;
-impl MacroAuthorizationService for NameIsToken {
+impl QuewdAuthorizationService for NameIsToken {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         Ok(UserContext {
             user_id: format!("macro|{jwt}@example.com"),
             fusion_user_id: Default::default(),
@@ -40,8 +40,8 @@ impl MacroAuthorizationService for NameIsToken {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -97,7 +97,7 @@ async fn owner_gets_a_url_that_serves_the_stored_bytes() {
     let router: axum::Router = quewd_router(QuewdRouterState {
         connections: Arc::new(FakeConnectors::new().build()),
         db,
-        authorization_state: MacroAuthorizationState::new(Arc::new(NameIsToken)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(NameIsToken)),
         media: Some(MediaSigner::new(&endpoint, key_id, secret, bucket)),
     });
     let call = |who: &'static str| {

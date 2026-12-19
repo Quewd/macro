@@ -25,7 +25,7 @@ where
     #[tracing::instrument(name = "import.drive.write", skip_all, fields(%review, written, failed, stale), err)]
     pub(in crate::domain::service) async fn write_drive(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         control: &JobControl,
     ) -> Result<usize> {
@@ -191,7 +191,7 @@ where
     /// once more.
     async fn write_filed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         state: &mut WriteState<'_>,
         drive: &super::super::DriveImport,
@@ -232,7 +232,7 @@ where
     /// row points at its replacement.
     async fn copy_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         state: &WriteState<'_>,
         drive: &super::super::DriveImport,
@@ -308,7 +308,7 @@ where
     /// write and changes nothing.
     async fn publish_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         id: Uuid,
         publish: bool,
@@ -364,7 +364,7 @@ where
     /// durable copy) and the sweeps resolve it later.
     async fn check_created(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         id: Uuid,
         state: &WriteState<'_>,
@@ -393,7 +393,7 @@ where
     /// settled on another copy, and copies a renewal carried over), fenced
     /// on this write's attempt. Run when a write starts and when it ends.
     /// Best effort.
-    async fn sweep_stale(&self, user: &MacroUserIdStr<'static>, attempt: RunAttempt) {
+    async fn sweep_stale(&self, user: &QuewdUserIdStr<'static>, attempt: RunAttempt) {
         let stale = match self.repo.stale_drive_copies(Some(user), SWEEP_LIMIT).await {
             Ok(stale) => stale,
             Err(error) => {
@@ -434,7 +434,7 @@ where
             }
         };
         tracing::Span::current().record("stale", stale.len());
-        let mut owners: Vec<MacroUserIdStr<'static>> = Vec::new();
+        let mut owners: Vec<QuewdUserIdStr<'static>> = Vec::new();
         for copy in stale {
             match self
                 .repo
@@ -460,7 +460,7 @@ where
     /// Stop the write when another attempt holds its run now.
     async fn check_attempt(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         state: &WriteState<'_>,
     ) -> Result<()> {
         if !self
@@ -483,7 +483,7 @@ where
     /// the fingerprint of where it is filed now.
     async fn reserve_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         copy: &Copy,
         fingerprint: &CopyFingerprint,
@@ -530,7 +530,7 @@ where
     /// the import's root); deferred when its folder failed in this write.
     async fn destination(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         state: &mut WriteState<'_>,
         drive: &super::super::DriveImport,
@@ -560,7 +560,7 @@ where
     /// until the owner deletes or shares that twin: then it is replaced.
     async fn owner_only(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         folder: Uuid,
         state: &mut WriteState<'_>,
@@ -586,7 +586,7 @@ where
     /// refused filing in it), else a new generation.
     async fn private_twin(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         replace: bool,
         state: &mut WriteState<'_>,
@@ -656,7 +656,7 @@ where
     /// importing meanwhile, so nothing is filed under it.
     async fn write_drive_item(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         folder: Option<Uuid>,
         copy: Option<&Copy>,
@@ -798,7 +798,7 @@ where
     /// and the next run settles it.
     async fn settle(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         id: Uuid,
     ) -> Result<Option<()>> {

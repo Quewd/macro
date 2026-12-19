@@ -28,7 +28,7 @@ pub const STARTUP_TIMEOUT: Duration = Duration::from_secs(180);
 const FRONTEND_READY_TIMEOUT: Duration = Duration::from_secs(300);
 
 /// Overrides [`FRONTEND_READY_TIMEOUT`], in whole seconds.
-const FRONTEND_READY_TIMEOUT_ENV: &str = "MACRO_LOCAL_FRONTEND_READY_SECS";
+const FRONTEND_READY_TIMEOUT_ENV: &str = "QUEWD_LOCAL_FRONTEND_READY_SECS";
 
 /// The first-page deadline: [`FRONTEND_READY_TIMEOUT_ENV`] when set, else the
 /// default. A value that is not a positive whole number is an error, not a

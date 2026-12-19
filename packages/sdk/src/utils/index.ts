@@ -1,4 +1,4 @@
-export { MacroClient } from './client';
+export { QuewdClient } from './client';
 export { mapConcurrently } from './concurrency';
 export { Lazy } from './lazy';
 export {
@@ -8,10 +8,10 @@ export {
   paginate,
 } from './pagination';
 export {
-  MacroApiError,
-  MacroError,
-  MacroForbiddenError,
-  MacroNotFoundError,
-  MacroRateLimitedError,
+  QuewdApiError,
+  QuewdError,
+  QuewdForbiddenError,
+  QuewdNotFoundError,
+  QuewdRateLimitedError,
   unwrap,
 } from './unwrap';

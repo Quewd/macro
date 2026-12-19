@@ -3,7 +3,7 @@
 use agent_session::domain::model::AgentSessionId;
 use agent_session::inbound::axum_router::{CreateAgentSessionRequest, CreateSessionThread};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::config::Workspace;
 use crate::outbound::agent_session::{ApiError, HarnessApi};
@@ -150,7 +150,7 @@ impl Dispatcher {
         Ok(self.workspace.path.to_string_lossy().into_owned())
     }
 
-    fn created(&self, session: AgentSessionId, sender: &MacroUserIdStr<'static>) {
+    fn created(&self, session: AgentSessionId, sender: &QuewdUserIdStr<'static>) {
         #[cfg(unix)]
         if let Some(hub) = &self.herdr {
             hub.session_created(session, sender.clone());
@@ -174,7 +174,7 @@ impl Dispatcher {
     async fn connect_and_prompt(
         &self,
         session: AgentSessionId,
-        sender: &MacroUserIdStr<'static>,
+        sender: &QuewdUserIdStr<'static>,
         content: &str,
         message_id: quewd_uuid::Uuid,
         context: Option<trigger_context::TriggerContext>,
@@ -192,7 +192,7 @@ impl Dispatcher {
         Ok(())
     }
 
-    fn prompted(&self, session: AgentSessionId, sender: &MacroUserIdStr<'static>) {
+    fn prompted(&self, session: AgentSessionId, sender: &QuewdUserIdStr<'static>) {
         #[cfg(unix)]
         if let Some(hub) = &self.herdr {
             hub.owner_seen(session, sender.clone());

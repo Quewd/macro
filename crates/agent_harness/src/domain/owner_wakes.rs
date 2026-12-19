@@ -27,7 +27,7 @@ use agent_runtime_protocol::domain::notification::{
 use agent_session::domain::action_history::RecordedTurn;
 use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 #[cfg(test)]
@@ -43,7 +43,7 @@ pub struct ReviewOrigin {
     /// Who made the review's current decision, if anyone has.
     pub decided_by: Option<String>,
     /// The account whose apps the review's drafts or plan use.
-    pub acting_user: MacroUserIdStr<'static>,
+    pub acting_user: QuewdUserIdStr<'static>,
 }
 
 /// A boxed [`ReviewOrigins`] read.
@@ -97,7 +97,7 @@ enum Subject {
 /// `None` for anything else.
 fn owner_caused(
     notification: &Notification,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     origins: &HashMap<Uuid, ReviewOrigin>,
 ) -> Option<Subject> {
     let review = || Uuid::parse_str(&notification.subject_id).ok();
@@ -131,7 +131,7 @@ fn owner_caused(
 /// is not, or there are none.
 fn owner_caused_all(
     notifications: &[Notification],
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     origins: &HashMap<Uuid, ReviewOrigin>,
 ) -> Option<Vec<Subject>> {
     if notifications.is_empty() {
@@ -165,7 +165,7 @@ pub fn wake_authority(
     turns: &[RecordedTurn],
     latest_for_owner: bool,
     wake: &[Notification],
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     origins: &HashMap<Uuid, ReviewOrigin>,
 ) -> Authority {
     let decided = |for_owner, reason, passed_over| Authority {

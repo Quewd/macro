@@ -25,7 +25,7 @@ impl BotProfilePublisher for RecordingProfilePublisher {
     async fn publish_profile(
         &self,
         profile: BotOwnerProfile,
-        recipients: Vec<MacroUserIdStr<'static>>,
+        recipients: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         let mut recipients = recipients
             .iter()
@@ -40,7 +40,7 @@ impl BotProfilePublisher for RecordingProfilePublisher {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renamed_team_bot_reaches_its_team_and_the_people_in_its_channels(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -110,7 +110,7 @@ async fn a_renamed_team_bot_reaches_its_team_and_the_people_in_its_channels(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_bot_reaches_the_people_in_the_channels_its_deletion_left(
     pool: PgPool,
 ) -> anyhow::Result<()> {

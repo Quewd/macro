@@ -7,7 +7,7 @@ import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { COMMENT_LINK_PARAM } from '@core/messages/comment-link';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createCallback } from '@solid-primitives/rootless';
 import type { ParentProps } from 'solid-js';
 

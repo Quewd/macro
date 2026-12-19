@@ -1,6 +1,6 @@
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_running_quiet_batch_leaves_the_next_conversation_message_queued(pool: sqlx::PgPool) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     use agent_runtime_protocol::domain::notification::NotificationEvent;

@@ -1,5 +1,5 @@
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -125,7 +125,7 @@ async fn existing(pool: &PgPool, ids: &[Uuid]) -> i64 {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn qualifies_what_only_the_mailbox_added_and_nobody_worked_on(pool: PgPool) {
@@ -149,7 +149,7 @@ async fn qualifies_what_only_the_mailbox_added_and_nobody_worked_on(pool: PgPool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_removal_moves_them_to_the_trash_and_a_restore_puts_them_back_as_they_were(pool: PgPool) {
@@ -257,7 +257,7 @@ async fn a_removal_moves_them_to_the_trash_and_a_restore_puts_them_back_as_they_
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_restore_brings_a_company_with_its_people_and_a_person_with_their_company(pool: PgPool) {
@@ -304,7 +304,7 @@ async fn a_restore_brings_a_company_with_its_people_and_a_person_with_their_comp
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_restore_leaves_out_what_the_crm_holds_again(pool: PgPool) {
@@ -393,7 +393,7 @@ async fn a_restore_leaves_out_what_the_crm_holds_again(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_members_removal_keeps_an_archived_company_and_an_admins_takes_it(pool: PgPool) {
@@ -452,7 +452,7 @@ async fn a_members_removal_keeps_an_archived_company_and_an_admins_takes_it(pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_removal_refuses_a_changed_set_and_replays_a_repeated_request(pool: PgPool) {
@@ -527,7 +527,7 @@ async fn a_removal_refuses_a_changed_set_and_replays_a_repeated_request(pool: Pg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn only_the_owner_once_stopped_or_an_admin_removes_and_restores(pool: PgPool) {
@@ -594,7 +594,7 @@ async fn only_the_owner_once_stopped_or_an_admin_removes_and_restores(pool: PgPo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn an_admin_stops_sharing_and_the_members_history_says_so(pool: PgPool) {
@@ -719,7 +719,7 @@ async fn admin_removal(repo: &CompaniesRepositoryImpl) -> Uuid {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn every_removal_after_an_admin_stop_answers_to_that_stop(pool: PgPool) {
@@ -752,7 +752,7 @@ async fn every_removal_after_an_admin_stop_answers_to_that_stop(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn an_admin_stop_stands_only_until_the_owner_shares_again(pool: PgPool) {
@@ -836,7 +836,7 @@ async fn kim_shares(pool: &PgPool, selected_enabled: bool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_merge_of_the_owners_rule_records_leaves_an_admin_stop_standing(pool: PgPool) {
@@ -867,7 +867,7 @@ async fn a_merge_of_the_owners_rule_records_leaves_an_admin_stop_standing(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn the_trash_deletes_a_removal_for_good_once_its_time_is_over(pool: PgPool) {
@@ -912,7 +912,7 @@ async fn the_trash_deletes_a_removal_for_good_once_its_time_is_over(pool: PgPool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_renamed_person_is_kept(pool: PgPool) {
@@ -927,7 +927,7 @@ async fn a_renamed_person_is_kept(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_company_whose_email_sync_was_turned_off_is_kept_with_its_people(pool: PgPool) {
@@ -949,7 +949,7 @@ async fn a_company_whose_email_sync_was_turned_off_is_kept_with_its_people(pool:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_removal_past_its_time_is_gone_before_the_purge_runs(pool: PgPool) {
@@ -986,7 +986,7 @@ async fn a_removal_past_its_time_is_gone_before_the_purge_runs(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_retry_that_waited_on_its_first_attempt_returns_that_removal(pool: PgPool) {
@@ -1081,7 +1081,7 @@ async fn a_retry_that_waited_on_its_first_attempt_returns_that_removal(pool: PgP
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_member_whose_crm_access_was_revoked_removes_and_restores_nothing(pool: PgPool) {
@@ -1126,7 +1126,7 @@ async fn a_member_whose_crm_access_was_revoked_removes_and_restores_nothing(pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn mailbox_teardown_keeps_a_person_renamed_after_it_qualified_them(pool: PgPool) {
@@ -1169,7 +1169,7 @@ async fn mailbox_teardown_keeps_a_person_renamed_after_it_qualified_them(pool: P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn mailbox_teardown_deletes_what_a_members_removal_takes_and_keeps_the_rest_without_it(
@@ -1257,7 +1257,7 @@ async fn found_addresses(pool: &PgPool, ids: &[Uuid]) -> Vec<(String, String)> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn tearing_down_each_correspondent_leaves_what_mailbox_teardown_leaves(pool: PgPool) {
@@ -1307,7 +1307,7 @@ async fn tearing_down_each_correspondent_leaves_what_mailbox_teardown_leaves(poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures("fixtures/mailbox_removal.sql")
 )]
 async fn a_correspondent_renamed_while_their_teardown_waits_stays(pool: PgPool) {

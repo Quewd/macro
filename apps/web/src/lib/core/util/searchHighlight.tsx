@@ -6,8 +6,8 @@ import { For } from 'solid-js';
 
 const INVISIBLE_CHARS_RE =
   /(?:[\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF\u00AD\u2800-\u28FF]|\u034F)+/g;
-const MACRO_EM_SPLIT_RE = /(<macro_em>.*?<\/macro_em>)/gs;
-const MACRO_EM_UNWRAP_RE = /^<macro_em>(.*)<\/macro_em>$/s;
+const QUEWD_EM_SPLIT_RE = /(<macro_em>.*?<\/macro_em>)/gs;
+const QUEWD_EM_UNWRAP_RE = /^<macro_em>(.*)<\/macro_em>$/s;
 
 /** Collapses newlines, extra whitespace, and invisible Unicode characters into a clean single line. */
 function stripInvisibleChars(text: string): string {
@@ -38,8 +38,8 @@ export function visibleLength(content: string): number {
  */
 export function extractSearchTerms(highlightedContent: string): string[] {
   const terms: string[] = [];
-  const macroEmRegex = /<macro_em>(.*?)<\/macro_em>/gs;
-  const matches = Array.from(highlightedContent.matchAll(macroEmRegex));
+  const quewdEmRegex = /<macro_em>(.*?)<\/macro_em>/gs;
+  const matches = Array.from(highlightedContent.matchAll(quewdEmRegex));
 
   for (const match of matches) {
     terms.push(match[1].trim());
@@ -219,12 +219,12 @@ export function applyDomHighlights(
 export function windowSearchMatch(text: string, chars: number): string {
   let line = stripInvisibleChars(text);
 
-  const macroOpen = '<macro_em>';
-  const macroClose = '</macro_em>';
-  const tagIndex = line.indexOf(macroOpen);
+  const quewdOpen = '<macro_em>';
+  const quewdClose = '</macro_em>';
+  const tagIndex = line.indexOf(quewdOpen);
   if (tagIndex === -1) return line;
 
-  const lastCloseIndex = line.lastIndexOf(macroClose);
+  const lastCloseIndex = line.lastIndexOf(quewdClose);
 
   const visibleBefore = line
     .slice(0, tagIndex)
@@ -233,13 +233,13 @@ export function windowSearchMatch(text: string, chars: number): string {
     lastCloseIndex === -1
       ? 0
       : line
-          .slice(lastCloseIndex + macroClose.length)
+          .slice(lastCloseIndex + quewdClose.length)
           .replace(/<\/?macro_em>/g, '').length;
   const visibleMatch =
     lastCloseIndex === -1
       ? 0
       : line
-          .slice(tagIndex, lastCloseIndex + macroClose.length)
+          .slice(tagIndex, lastCloseIndex + quewdClose.length)
           .replace(/<\/?macro_em>/g, '').length;
 
   const totalBudget = Math.max(0, chars * 2 - visibleMatch);
@@ -260,9 +260,9 @@ export function windowSearchMatch(text: string, chars: number): string {
   }
 
   // Trim from end to keep total length reasonable
-  const finalCloseIndex = line.lastIndexOf(macroClose);
+  const finalCloseIndex = line.lastIndexOf(quewdClose);
   if (finalCloseIndex !== -1) {
-    const afterLastTag = finalCloseIndex + macroClose.length;
+    const afterLastTag = finalCloseIndex + quewdClose.length;
     const remainingVisible = line
       .slice(afterLastTag)
       .replace(/<\/?macro_em>/g, '').length;
@@ -288,11 +288,11 @@ export function windowSearchMatch(text: string, chars: number): string {
 export function parseSearchHighlightSegments(
   text: string
 ): Array<{ text: string; highlight: boolean }> {
-  const parts = text.split(MACRO_EM_SPLIT_RE);
+  const parts = text.split(QUEWD_EM_SPLIT_RE);
   const segments: Array<{ text: string; highlight: boolean }> = [];
   for (const part of parts) {
     if (!part) continue;
-    const match = MACRO_EM_UNWRAP_RE.exec(part);
+    const match = QUEWD_EM_UNWRAP_RE.exec(part);
     if (match) {
       segments.push({ text: match[1], highlight: true });
     } else {

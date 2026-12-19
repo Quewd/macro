@@ -3,8 +3,8 @@ use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::credentials::{CredentialHealth, MailboxCredentialHealthRepository};
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::{MailboxAccess, TokenError};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -71,7 +71,7 @@ impl InboxLifecycleRepository for CountingRemovals {
 }
 fn actor(name: &str) -> InboxActor {
     InboxActor {
-        macro_id: MacroUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap(),
+        macro_id: QuewdUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap(),
         credential_owner: format!("{name}-owner"),
     }
 }
@@ -135,7 +135,7 @@ async fn held_by_a_delegate(db: &PgPool) -> (PgMailboxSync, Uuid, Uuid) {
     fixture
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_delegate_holding_the_credentials_is_bound_as_custodian_only(db: PgPool) {
     let (repo, link, _) = held_by_a_delegate(&db).await;
 
@@ -248,19 +248,19 @@ async fn assert_deleted_delegate_leaves_the_inbox(db: &PgPool, with_replacement:
     assert_eq!(effects.iter().filter(|effect| matches!(effect, InboxLifecycleEffect::RevokeMicrosoftGrant { grant_id, generation: 1, owner } if *grant_id == original && owner == "leaving-owner")).count(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_the_delegate_holding_the_credentials_rebinds_the_owners_inbox(db: PgPool) {
     assert_deleted_delegate_leaves_the_inbox(&db, true).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_the_delegate_holding_the_credentials_asks_the_owner_to_reconnect(db: PgPool) {
     assert_deleted_delegate_leaves_the_inbox(&db, false).await;
 }
 
 /// Links written before custody was recorded, and Gmail links, have no
 /// custodian row; the credential holder alone still does not own the inbox.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_credential_holder_without_custody_has_no_binding_to_anothers_inbox(db: PgPool) {
     let (repo, link, _) = held_by_a_delegate(&db).await;
     sqlx::query!(
@@ -292,7 +292,7 @@ async fn a_deleted_credential_holder_without_custody_has_no_binding_to_anothers_
 
 /// A deleted user who also held a newer provider's credentials keeps the
 /// cleanup of their Gmail and Outlook inboxes: that binding is not read.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_newer_providers_custody_does_not_stop_a_deleted_users_cleanup(db: PgPool) {
     let (repo, link, _) = held_by_a_delegate(&db).await;
     sqlx::query("ALTER TYPE email_user_provider_enum ADD VALUE IF NOT EXISTS 'FUTURE_PROVIDER'")
@@ -430,19 +430,19 @@ async fn assert_deleted_owner_is_removed_once(db: &PgPool, account_already_delet
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleted_user_self_custodian_is_removed_once_with_unchanged_state(db: PgPool) {
     assert_deleted_owner_is_removed_once(&db, false).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleted_user_is_removed_once_after_their_account_row_is_gone(db: PgPool) {
     assert_deleted_owner_is_removed_once(&db, true).await;
 }
 
 /// An inbox with no custody record (Gmail, or connected before custody was
 /// recorded) is still removed with its owner.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_owner_without_custody_still_disconnects_their_inbox(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     let owner = user(&db, "self").await.to_string();
@@ -463,7 +463,7 @@ async fn a_deleted_owner_without_custody_still_disconnects_their_inbox(db: PgPoo
     assert!(repo.snapshot(link).await.unwrap().disconnecting);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn leaving_shared_custodian_rebinds_work_and_rejects_old_health_even_with_equal_grant_numbers(
     db: PgPool,
 ) {
@@ -568,7 +568,7 @@ async fn sync_work_generations(db: &PgPool, link: Uuid) -> (Vec<i64>, Vec<i64>) 
     (streams, messages)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn generation_bumps_delete_superseded_sync_work(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     sqlx::query!(
@@ -606,7 +606,7 @@ async fn generation_bumps_delete_superseded_sync_work(db: PgPool) {
     assert_eq!(sync_work_generations(&db, link).await, (vec![], vec![]));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn no_replacement_preserves_the_inbox_and_notifies_remaining_viewers_to_reconnect(
     db: PgPool,
 ) {
@@ -628,7 +628,7 @@ async fn no_replacement_preserves_the_inbox_and_notifies_remaining_viewers_to_re
     assert_eq!(sqlx::query_scalar!("SELECT count(*) FROM email_projection_outbox WHERE link_id = $1 AND payload->>'kind' = 'reauthorization_required'",link).fetch_one(&db).await.unwrap(),Some(1));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn final_shared_disconnect_freezes_ingestion_and_keeps_revocation_after_cascade(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     let service = InboxLifecycleService::new(repo.clone(), Effects);
@@ -656,8 +656,8 @@ async fn final_shared_disconnect_freezes_ingestion_and_keeps_revocation_after_ca
     assert_eq!(sqlx::query_scalar!("SELECT count(*) FROM email_mailbox_lifecycle_outbox WHERE link_id = $1 AND payload->>'kind' = 'revoke_microsoft_grant'",link).fetch_one(&db).await.unwrap(),Some(2));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn deleting_a_macro_account_releases_only_its_shared_participation(db: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn deleting_a_quewd_account_releases_only_its_shared_participation(db: PgPool) {
     let (repo, link, replacement) = shared(&db).await;
     // The authentication account deletion may already have cascaded its edge.
     sqlx::query!(r#"DELETE FROM "User" WHERE id = 'macro|leaving@example.com'"#)
@@ -677,7 +677,7 @@ async fn deleting_a_macro_account_releases_only_its_shared_participation(db: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn inaccessible_mailbox_cannot_be_removed_or_resynced(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     let service = InboxLifecycleService::new(repo, Effects);
@@ -701,7 +701,7 @@ async fn inaccessible_mailbox_cannot_be_removed_or_resynced(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_resync_fences_page_workers_and_never_creates_a_gmail_backfill(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     let old = repo
@@ -749,7 +749,7 @@ async fn outlook_resync_fences_page_workers_and_never_creates_a_gmail_backfill(d
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_resync_starts_a_new_import_run_once(db: PgPool) {
     let telemetry = crate::telemetry_capture::Telemetry::default();
     let _guard = telemetry.install();
@@ -795,7 +795,7 @@ async fn outlook_resync_starts_a_new_import_run_once(db: PgPool) {
     assert!(run.import_completed_at.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn gmail_resync_commits_the_backfill_with_durable_publication(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     sqlx::query!(
@@ -814,7 +814,7 @@ async fn gmail_resync_commits_the_backfill_with_durable_publication(db: PgPool) 
     assert_eq!(sqlx::query_scalar!("SELECT count(*) FROM email_mailbox_lifecycle_outbox WHERE link_id = $1 AND payload->>'kind' = 'gmail_backfill'",link).fetch_one(&db).await.unwrap(),Some(1));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn subscription_cleanup_precedes_revoke_and_delete_even_with_parallel_publishers(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     sqlx::query!("INSERT INTO email_provider_subscriptions(link_id,generation,provider_id,client_state_hash,expires_at) VALUES($1,1,'watch',decode('1234','hex'),now()+interval '3 days')",link).execute(&db).await.unwrap();
@@ -860,7 +860,7 @@ async fn subscription_cleanup_precedes_revoke_and_delete_even_with_parallel_publ
     panic!("disconnect must eventually publish deletion");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn effect_claims_take_due_mailbox_effects_before_gmail_history_and_skip_backed_off_rows(
     db: PgPool,
 ) {
@@ -968,7 +968,7 @@ async fn queue_unknown_effect(db: &PgPool, link: Uuid) -> Uuid {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn effect_claims_never_lease_a_kind_this_binary_does_not_understand(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     let unknown = queue_unknown_effect(&db, link).await;
@@ -1002,7 +1002,7 @@ async fn effect_claims_never_lease_a_kind_this_binary_does_not_understand(db: Pg
     assert_eq!(untouched.attempts, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_delete_waits_for_an_effect_this_binary_does_not_understand(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     sqlx::query!(
@@ -1044,7 +1044,7 @@ async fn a_mailbox_delete_waits_for_an_effect_this_binary_does_not_understand(db
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_resync_drops_the_live_passes_of_the_rounds_it_restarts(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     sqlx::query!(
@@ -1076,7 +1076,7 @@ async fn outlook_resync_drops_the_live_passes_of_the_rounds_it_restarts(db: PgPo
     assert_eq!(kinds, ["mail_folder"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_disconnect_behind_a_share_locked_link_fails_fast_then_disconnects(db: PgPool) {
     let (repo, link, _) = shared(&db).await;
     let service = InboxLifecycleService::new(repo, Effects);
@@ -1138,7 +1138,7 @@ async fn a_disconnect_behind_a_share_locked_link_fails_fast_then_disconnects(db:
     assert!(row.disconnect_requested_at.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_an_icloud_owner_disconnects_and_deletes_their_password(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     let owner = user(&db, "self").await.to_string();

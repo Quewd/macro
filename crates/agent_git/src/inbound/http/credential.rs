@@ -7,8 +7,8 @@ use axum::{
 };
 use axum_extra::headers::{Authorization, HeaderMapExt, authorization::Basic};
 use quewd_authorization::{
-    MacroAuthorizationRejection, MacroAuthorizationService, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor, UserOnly,
+    QuewdAuthorizationRejection, QuewdAuthorizationService, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor, UserOnly,
 };
 
 use crate::domain::models::{CloneToken, GitCredential, RepoToken};
@@ -30,7 +30,7 @@ pub enum GitCredentialRejection {
     /// Nothing presented: challenge so git asks for credentials.
     Missing,
     /// A Quewd credential failed.
-    Macro(MacroAuthorizationRejection),
+    Macro(QuewdAuthorizationRejection),
 }
 
 impl IntoResponse for GitCredentialRejection {
@@ -49,8 +49,8 @@ impl IntoResponse for GitCredentialRejection {
 
 impl<State, Auth> FromRequestParts<State> for GitCredentialExtractor<Auth>
 where
-    MacroAuthorizationState<Auth>: FromRef<State>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<State>,
+    Auth: QuewdAuthorizationService,
     State: Send + Sync + 'static,
 {
     type Rejection = GitCredentialRejection;
@@ -74,7 +74,7 @@ where
         }
 
         let user =
-            OptionalMacroAuthorizationExtractor::<Auth, UserOnly>::from_request_parts(parts, state)
+            OptionalQuewdAuthorizationExtractor::<Auth, UserOnly>::from_request_parts(parts, state)
                 .await
                 .map_err(GitCredentialRejection::Macro)?
                 .authorization

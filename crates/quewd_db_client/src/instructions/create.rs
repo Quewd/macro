@@ -2,7 +2,7 @@ use crate::{
     document::v2::create::{CreateDocumentArgs, create_document_txn},
     instructions::get::get_instructions_document,
 };
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model::document::FileType;
 use models_dcs::constants::INSTRUCTIONS_FILE_NAME;
 use models_permissions::share_permission::SharePermissionV2;
@@ -20,7 +20,7 @@ pub enum CreateInstructionsError {
 #[instrument(skip(db))]
 pub async fn create_instructions_document(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 ) -> Result<String, CreateInstructionsError> {
     tracing::trace!("creating instructions document");
 
@@ -61,7 +61,7 @@ pub async fn create_instructions_document(
 #[instrument(skip(db))]
 async fn create_instructions_document_once(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 ) -> Result<String, CreateInstructionsError> {
     let mut transaction = db.begin().await.map_err(|error| {
         CreateInstructionsError::DatabaseError(anyhow::anyhow!(
@@ -118,7 +118,7 @@ async fn create_instructions_document_once(
 #[instrument(skip(db))]
 pub async fn insert_instructions_document(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     document_id: &str,
 ) -> Result<(), CreateInstructionsError> {
     insert_instructions_document_on(db, user_id, document_id).await
@@ -127,7 +127,7 @@ pub async fn insert_instructions_document(
 #[instrument(skip(db))]
 async fn insert_instructions_document_on<'e, E>(
     db: E,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     document_id: &str,
 ) -> Result<(), CreateInstructionsError>
 where
@@ -175,7 +175,7 @@ mod tests {
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("basic_user_with_documents")))]
     async fn test_create_instructions_document_success(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
 
         let result = create_instructions_document(&pool, user_id.clone()).await;
 
@@ -238,7 +238,7 @@ mod tests {
     async fn test_create_instructions_document_duplicate_user(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
 
         let first_id = create_instructions_document(&pool, user_id.clone())
             .await
@@ -286,7 +286,7 @@ mod tests {
     async fn test_create_instructions_document_replaces_stale_mapping(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
         let stale_id = create_instructions_document(&pool, user_id.clone())
             .await
             .expect("first creation should succeed");
@@ -333,14 +333,14 @@ mod tests {
     async fn test_create_instructions_document_different_users(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
-        let user1 = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
-        let user2 = MacroUserIdStr::parse_from_str("macro|user2@user.com").unwrap();
+        let user1 = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
+        let user2 = QuewdUserIdStr::parse_from_str("macro|user2@user.example.com").unwrap();
 
         // Add second user to the database (only if it doesn't exist)
         let _ = sqlx::query!(
             r#"INSERT INTO "User" (id, email) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING"#,
             user2.as_ref(),
-            "user2@user.com"
+            "user2@user.example.com"
         )
         .execute(&pool)
         .await;

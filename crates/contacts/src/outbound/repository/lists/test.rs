@@ -4,8 +4,8 @@ use crate::domain::models::messages::{ContactsMessage, DirectoryChange};
 use crate::domain::ports::{ContactListRepository, ContactsNotifier, ContactsService};
 use crate::domain::service::ContactsDomainService;
 use crate::outbound::repository::DbContactsRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use sqlx::types::Uuid;
 use std::sync::Mutex;
@@ -28,8 +28,8 @@ impl ContactsNotifier for RecordingNotifier {
     }
 }
 
-fn mid(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_owned()).unwrap()
+fn mid(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_owned()).unwrap()
 }
 
 fn gmail(link_id: Uuid) -> InboxSource {
@@ -108,7 +108,7 @@ fn row(user: &str, contact: &str, list: &str) -> (String, String, String) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn interactions_pair_every_user_with_every_peer_both_ways(pool: PgPool) {
@@ -137,7 +137,7 @@ async fn interactions_pair_every_user_with_every_peer_both_ways(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn repeated_interactions_add_and_notify_nothing(pool: PgPool) {
@@ -170,7 +170,7 @@ async fn repeated_interactions_add_and_notify_nothing(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn adding_to_a_channel_notifies_only_who_gained_someone(pool: PgPool) {
@@ -220,7 +220,7 @@ async fn adding_to_a_channel_notifies_only_who_gained_someone(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("inboxes"))
 )]
 async fn inbox_contacts_join_only_the_owners_directory(pool: PgPool) {
@@ -257,7 +257,7 @@ async fn inbox_contacts_join_only_the_owners_directory(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("inboxes"))
 )]
 async fn inbox_contacts_keep_the_legacy_edge(pool: PgPool) {
@@ -281,7 +281,7 @@ async fn inbox_contacts_keep_the_legacy_edge(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users", "inboxes"))
 )]
 async fn a_known_contact_who_gains_a_list_is_named(pool: PgPool) {
@@ -312,7 +312,7 @@ async fn a_known_contact_who_gains_a_list_is_named(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn contacts_from_a_disconnected_inbox_are_dropped(pool: PgPool) {
     let service = service(&pool);
 
@@ -329,7 +329,7 @@ async fn contacts_from_a_disconnected_inbox_are_dropped(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("inboxes"))
 )]
 async fn disconnecting_one_inbox_keeps_contacts_known_through_another(pool: PgPool) {
@@ -360,7 +360,7 @@ async fn disconnecting_one_inbox_keeps_contacts_known_through_another(pool: PgPo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users", "inboxes"))
 )]
 async fn deleting_a_user_removes_them_everywhere_and_notifies_who_lost_them(pool: PgPool) {
@@ -416,7 +416,7 @@ async fn deleting_a_user_removes_them_everywhere_and_notifies_who_lost_them(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_invite_joins_only_the_inviters_directory(pool: PgPool) {
     let service = service(&pool);
 
@@ -461,7 +461,7 @@ async fn an_invite_joins_only_the_inviters_directory(pool: PgPool) {
     assert_eq!(list_rows(&pool).await.len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn inviting_yourself_writes_nothing(pool: PgPool) {
     let service = service(&pool);
 
@@ -475,7 +475,7 @@ async fn inviting_yourself_writes_nothing(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn a_user_is_not_deleted_while_their_profile_exists(pool: PgPool) {
@@ -498,7 +498,7 @@ async fn a_user_is_not_deleted_while_their_profile_exists(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn an_interaction_that_arrives_after_a_deletion_adds_nobody_back(pool: PgPool) {
@@ -533,7 +533,7 @@ async fn an_interaction_that_arrives_after_a_deletion_adds_nobody_back(pool: PgP
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users", "legacy_user"))
 )]
 async fn an_interaction_with_a_legacy_cased_account_lists_its_canonical_id(pool: PgPool) {
@@ -570,7 +570,7 @@ async fn an_interaction_with_a_legacy_cased_account_lists_its_canonical_id(pool:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users", "legacy_user"))
 )]
 async fn a_legacy_cased_account_has_a_profile(pool: PgPool) {
@@ -590,7 +590,7 @@ async fn a_legacy_cased_account_has_a_profile(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users", "legacy_user"))
 )]
 async fn a_legacy_cased_account_is_not_deleted_while_its_profile_exists(pool: PgPool) {

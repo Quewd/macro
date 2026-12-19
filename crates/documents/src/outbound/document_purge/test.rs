@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
 use model_owner::Owner;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -55,7 +55,7 @@ struct Fixture {
         LegacyDocumentPurgeRepository,
         Arc<CapturingQueue>,
         Arc<RecordingPartReferences>,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     >,
 }
 
@@ -72,7 +72,7 @@ fn fixture(pool: &PgPool) -> Fixture {
         LegacyDocumentPurgeRepository::new(pool.clone()),
         queue.clone(),
         part_references.clone(),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     );
     Fixture {
         queue,
@@ -82,7 +82,7 @@ fn fixture(pool: &PgPool) -> Fixture {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../entity_access/fixtures",
         scripts("typed_owner_team")
@@ -123,7 +123,7 @@ async fn queues_the_stored_owner_before_deleting_the_document(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("docx_purge"))
 )]
 async fn releases_each_docx_part_reference_once_the_rows_are_gone(pool: PgPool) {
@@ -149,7 +149,7 @@ async fn releases_each_docx_part_reference_once_the_rows_are_gone(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn purge_of_a_missing_document_is_ok(pool: PgPool) {
     let fixture = fixture(&pool);
     fixture.purger.purge(Uuid::now_v7()).await.unwrap();

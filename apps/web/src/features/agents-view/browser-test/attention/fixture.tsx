@@ -4,7 +4,7 @@ import type { Notification } from '@entity';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { ViewSidebar } from '../../../../components/view-shell/ViewSidebar';
-import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
+import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { ConversationSectionHeading } from '../../components/conversation-section/heading';
 import { SessionStatusGlyph } from '../../components/session-status-glyph/session-status-glyph';
@@ -20,7 +20,7 @@ import { ConversationRow } from '../../views/shared/conversation-row/conversatio
  * moves); `window.openSession(id)` reads its notifications. `?phone` lays it
  * out at phone width.
  */
-for (const [key, token] of Object.entries(themeCssVars(macroDarkTheme)))
+for (const [key, token] of Object.entries(themeCssVars(quewdDarkTheme)))
   document.documentElement.style.setProperty(key, token);
 
 const NOW = Date.now();

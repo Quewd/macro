@@ -1,6 +1,6 @@
 import { useCodexAgentsAccess } from '@core/codex/flag';
 import { toast } from '@core/component/Toast/Toast';
-import { MACRO_HARNESS_NAME } from '@core/constant/quewdAgent';
+import { QUEWD_HARNESS_NAME } from '@core/constant/quewdAgent';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
@@ -249,7 +249,7 @@ export function Harness(
                   <div class="min-w-0 flex-1">
                     <div class="flex min-h-5 items-start justify-between gap-3">
                       <h2 class="min-w-0 text-sm/5 font-medium text-ink">
-                        {MACRO_HARNESS_NAME}
+                        {QUEWD_HARNESS_NAME}
                       </h2>
                       <span class="inline-flex h-5 shrink-0 items-center whitespace-nowrap rounded-md bg-success-bg px-2 text-[11px]/none font-medium text-success">
                         Built in

@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use model::response::ErrorResponse;
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use upstream_error::{UpstreamError, UpstreamErrorResponse, UpstreamFailure};
 
 use crate::{
@@ -86,7 +86,7 @@ fn error_response(error: IcloudAuthError) -> Response {
 #[tracing::instrument(skip_all, fields(fusion_user_id=%authorization.authorization.user.user_context.fusion_user_id))]
 pub async fn connect_icloud_handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
     client_ip: quewd_middleware::tracking::ClientIp,
     Json(request): Json<ConnectIcloudRequest>,
 ) -> Response {

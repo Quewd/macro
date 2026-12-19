@@ -19,7 +19,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use computer_wake_client::WakeCause;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use teammate_billing::{
     domain::{
         credits::{
@@ -85,8 +85,8 @@ pub(crate) struct SeatPayers(PgAgentCreators);
 impl Payers for SeatPayers {
     async fn payer_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, rootcause::Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(self.0.seat_of(agent).await?.map(|seat| seat.creator))
     }
 }
@@ -97,7 +97,7 @@ pub(crate) struct AiStandings(Arc<dyn AiStandingReader>);
 impl PayerStandings for AiStandings {
     async fn standing(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> Result<PayerStanding, rootcause::Report> {
         let standing = self
             .0
@@ -119,7 +119,7 @@ impl PayerStandings for AiStandings {
 pub(crate) struct ComputerWakes(Arc<CoalescedWaker>);
 
 impl RestoreWakes for ComputerWakes {
-    async fn wake(&self, agent: &MacroUserIdStr<'static>) -> Result<(), rootcause::Report> {
+    async fn wake(&self, agent: &QuewdUserIdStr<'static>) -> Result<(), rootcause::Report> {
         self.0
             .wake(agent, WakeCause::UsageRestored)
             .await
@@ -156,8 +156,8 @@ pub(crate) trait CreditPauseRecorder: Send + Sync + 'static {
     /// here; the refusal stands either way.
     fn out_of_credits<'a>(
         &'a self,
-        agent: &'a MacroUserIdStr<'static>,
-        payer: &'a MacroUserIdStr<'static>,
+        agent: &'a QuewdUserIdStr<'static>,
+        payer: &'a QuewdUserIdStr<'static>,
         reason: DenyReason,
     ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>>;
 }
@@ -165,8 +165,8 @@ pub(crate) trait CreditPauseRecorder: Send + Sync + 'static {
 impl CreditPauseRecorder for Pauses {
     fn out_of_credits<'a>(
         &'a self,
-        agent: &'a MacroUserIdStr<'static>,
-        payer: &'a MacroUserIdStr<'static>,
+        agent: &'a QuewdUserIdStr<'static>,
+        payer: &'a QuewdUserIdStr<'static>,
         reason: DenyReason,
     ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
         Box::pin(async move {
@@ -181,8 +181,8 @@ impl CreditPauseRecorder for Pauses {
 /// admission could not be checked.
 pub(crate) async fn refused_for_credits(
     pauses: &dyn CreditPauseRecorder,
-    agent: &MacroUserIdStr<'static>,
-    payer: &MacroUserIdStr<'static>,
+    agent: &QuewdUserIdStr<'static>,
+    payer: &QuewdUserIdStr<'static>,
     error: AiAdmissionError,
 ) -> Option<DenyReason> {
     let AiAdmissionError::Denied(reason) = error else {
@@ -296,8 +296,8 @@ pub(crate) struct RecordedPauses(pub(crate) std::sync::Mutex<Vec<(String, String
 impl CreditPauseRecorder for RecordedPauses {
     fn out_of_credits<'a>(
         &'a self,
-        agent: &'a MacroUserIdStr<'static>,
-        payer: &'a MacroUserIdStr<'static>,
+        agent: &'a QuewdUserIdStr<'static>,
+        payer: &'a QuewdUserIdStr<'static>,
         reason: DenyReason,
     ) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
         self.0.lock().unwrap().push((

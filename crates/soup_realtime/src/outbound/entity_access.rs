@@ -4,7 +4,7 @@
 mod test;
 
 use entity_access::domain::ports::EntityAudienceLookup;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use rootcause::prelude::{Report, ResultExt as _};
 
@@ -82,7 +82,7 @@ where
     async fn current_accessors(
         &self,
         entity: &Entity<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.service
             .get_current_entity_users(entity.entity_type, entity.entity_id.as_ref())
             .await

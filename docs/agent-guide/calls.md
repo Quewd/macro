@@ -364,9 +364,9 @@ Cards sit below the macOS title bar, take no focus, and put the buttons below
 the caller in a narrow window. Phones and tablets (touch) don't show the stack:
 they answer channel calls from Chat and the native call screens, and meeting
 invitations keep their own card at the bottom left.
-Ring one locally with `window.macroDebugIncomingCall({ channelId, createdBy })`
-in a dev build (`macroClearDebugIncomingCalls()` clears them), and a meeting
-invitation with `window.macroDebugMeetingInvitation({ createdBy })`. A new call
+Ring one locally with `window.quewdDebugIncomingCall({ channelId, createdBy })`
+in a dev build (`quewdClearDebugIncomingCalls()` clears them), and a meeting
+invitation with `window.quewdDebugMeetingInvitation({ createdBy })`. A new call
 is announced to screen readers; an open stack taller than the screen scrolls.
 
 Only the current call's desktop Chat sidebar row, channel-header duration pill

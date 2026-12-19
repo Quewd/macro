@@ -22,7 +22,7 @@ pub(crate) async fn fixture_parts(
     let job = repo
         .create(
             team,
-            &MacroUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
+            &QuewdUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
             &CreateImport {
                 idempotency_token: Uuid::now_v7().try_into().unwrap(),
                 source: SourceIdentity::ConfirmedUnknown,
@@ -346,7 +346,7 @@ async fn expiry_precedes_s3_lifecycle_and_empty_jobs_settle(pool: PgPool) {
     let empty = repo
         .create(
             team,
-            &MacroUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
+            &QuewdUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
             &CreateImport {
                 idempotency_token: Uuid::now_v7().try_into().unwrap(),
                 source: SourceIdentity::ConfirmedUnknown,

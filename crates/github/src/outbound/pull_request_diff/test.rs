@@ -10,7 +10,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 #[tokio::test]
 async fn reads_diff_with_repository_scoped_contents_and_pull_request_permissions() {
     let server = MockServer::start().await;
-    let user = MacroUserIdStr::try_from_email("user@example.com").unwrap();
+    let user = QuewdUserIdStr::try_from_email("user@example.com").unwrap();
     let mut installations = MockGithubSyncRepo::new();
     installations
         .expect_get_installation_sources()

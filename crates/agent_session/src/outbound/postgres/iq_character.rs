@@ -6,7 +6,7 @@ use crate::domain::iq_character::IqCharacterRepo;
 impl<B: BotFacts + 'static> IqCharacterRepo for PgAgentSessionRepo<B> {
     async fn user_iq_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<serde_json::Value>> {
         let character = sqlx::query_scalar!(
             r#"
@@ -24,7 +24,7 @@ impl<B: BotFacts + 'static> IqCharacterRepo for PgAgentSessionRepo<B> {
 
     async fn set_user_iq_character(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         character: &serde_json::Value,
     ) -> Result<()> {
         sqlx::query!(

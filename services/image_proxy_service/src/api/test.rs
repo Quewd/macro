@@ -6,10 +6,10 @@ use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
+use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, QuewdAccessToken};
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState,
 };
 use quewd_env::Environment;
 use serde_json::{Value, json};
@@ -23,8 +23,8 @@ const TEST_INTERNAL_API_KEY: &str = "test-internal-key";
 const TEST_USER_ID: &str = "macro|image-proxy-test@example.com";
 
 fn test_context() -> ApiContext {
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(JwtValidationArgs::new_testing()),
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(JwtValidationArgs::new_testing()),
         InternalAuthConfig {
             api_key: TEST_INTERNAL_API_KEY.to_string(),
             default_user_id: None,
@@ -37,7 +37,7 @@ fn test_context() -> ApiContext {
         logo_service: crate::domain::LogoService::new(crate::outbound::FaviconProvider(
             crate::outbound::remote_image::build_http_client().expect("test favicon client"),
         )),
-        authorization_state: MacroAuthorizationState::new(Arc::new(authorization_service)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(authorization_service)),
         environment: Environment::Production,
         http_client: proxy::build_http_client().expect("test HTTP client should build"),
         jwt_validation_args: JwtValidationArgs::new_testing(),
@@ -46,7 +46,7 @@ fn test_context() -> ApiContext {
 }
 
 fn access_token(expiration: usize) -> String {
-    let claims = MacroAccessToken {
+    let claims = QuewdAccessToken {
         aud: String::new(),
         exp: expiration,
         tid: "test-tenant".to_string(),
@@ -437,7 +437,7 @@ async fn generic_proxy_http_success_and_ua_retries_preserve_deployed_contract() 
                 if attempt == 0 {
                     assert_eq!(
                         headers[USER_AGENT],
-                        "Mozilla/5.0 (compatible; MacroImageProxy/1.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+                        "Mozilla/5.0 (compatible; QuewdImageProxy/1.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
                     );
                 } else {
                     assert!(!headers.contains_key(USER_AGENT));
@@ -453,22 +453,22 @@ async fn generic_proxy_http_success_and_ua_retries_preserve_deployed_contract() 
     server.await.unwrap();
 }
 
-const MACRO_API_PRIVATE_KEY: &str = include_str!(
+const QUEWD_API_PRIVATE_KEY: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
-const MACRO_API_PUBLIC_KEY: &str = include_str!(
+const QUEWD_API_PUBLIC_KEY: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 /// An agent run's Quewd API credential, signing `scope` if any.
 fn agent_credential(scope: Option<&str>) -> String {
-    quewd_auth::quewd_api_token::encode_macro_api_token(
-        quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
+    quewd_auth::quewd_api_token::encode_quewd_api_token(
+        quewd_auth::quewd_api_token::EncodeQuewdApiTokenArgs {
             fusionauth_id: "fixture".into(),
             macro_user_id: TEST_USER_ID.into(),
             organization_id: None,
             issuer: "fixture".into(),
-            private_key: MACRO_API_PRIVATE_KEY.into(),
+            private_key: QUEWD_API_PRIVATE_KEY.into(),
             expiry_seconds: 60,
             agent_id: Some(uuid::Uuid::from_u128(3)),
             agent_via: None,
@@ -487,11 +487,11 @@ fn agent_credential(scope: Option<&str>) -> String {
 /// carries; one with no scope reaches the routes as before.
 #[tokio::test]
 async fn a_scoped_credential_is_refused_every_fetch() {
-    let validation = JwtValidationArgs::testing_macro_token("fixture", MACRO_API_PUBLIC_KEY);
+    let validation = JwtValidationArgs::testing_quewd_token("fixture", QUEWD_API_PUBLIC_KEY);
     let context = ApiContext {
-        authorization_state: MacroAuthorizationState::new(Arc::new(
-            MacroAuthorizationServiceImpl::new(
-                MacroAuthJwtValidator::new(validation.clone()),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(
+            QuewdAuthorizationServiceImpl::new(
+                QuewdAuthJwtValidator::new(validation.clone()),
                 InternalAuthConfig {
                     api_key: TEST_INTERNAL_API_KEY.to_string(),
                     default_user_id: None,

@@ -27,7 +27,7 @@ use item_filters::ast::EntityFilterAst;
 use item_filters::ast::database_row::DatabaseRowLiteral;
 use item_filters::ast::properties::{PropertiesLiteral, PropertyMatchValue};
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use model_owner::Owner;
 use models_databases::{DatabaseOp, OpResult};
 use models_grouping::GroupByField;
@@ -52,8 +52,8 @@ pub(crate) const OWNER: &str = "macro|owner@quewd.com";
 pub(crate) const VIEWER: &str = "macro|viewer@quewd.com";
 pub(crate) const STRANGER: &str = "macro|stranger@quewd.com";
 
-pub(crate) fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+pub(crate) fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 /// `id` acting through the Quewd AI bot, as the agent tools act.
@@ -374,12 +374,12 @@ impl FakeAccess {
 impl EntityAccessService for FakeAccess {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<EntityAccessReceipt<T>, AccessError> {
-        let user = MacroUserIdStr::try_from(user_id.as_ref().to_string()).expect("valid user id");
+        let user = QuewdUserIdStr::try_from(user_id.as_ref().to_string()).expect("valid user id");
         let access_level = self
             .level(user.as_ref(), entity_id)
             .ok_or(AccessError::Unauthorized)?;
@@ -417,7 +417,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn get_access_level(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -425,7 +425,7 @@ impl EntityAccessService for FakeAccess {
     }
     async fn check_access(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
         _: AccessLevel,
@@ -442,7 +442,7 @@ impl EntityAccessService for FakeAccess {
     }
     async fn get_entity_permission(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
         _: Option<i64>,
@@ -451,7 +451,7 @@ impl EntityAccessService for FakeAccess {
     }
     async fn get_crm_entity_permission_with_team(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -461,7 +461,7 @@ impl EntityAccessService for FakeAccess {
         &self,
         _: &str,
         _: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         unimplemented!("SQL only mints receipts")
     }
     async fn get_call_channel(&self, _: &Uuid) -> Result<Option<CallChannelInfo>, AccessError> {
@@ -475,7 +475,7 @@ impl EntityAccessService for FakeAccess {
     }
     async fn get_user_team(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!("SQL never touches teams")
     }
@@ -721,7 +721,7 @@ impl SoupService for FakeSoup {
     }
     async fn group_labels<'a>(
         &'a self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
         _group_by: &'a soup::domain::models::grouping::GroupByField,
         _keys: &'a [String],
     ) -> Result<soup::domain::models::grouping::GroupLabels, SoupErr> {
@@ -730,7 +730,7 @@ impl SoupService for FakeSoup {
 
     async fn caller_tag_sets<'a>(
         &self,
-        _: MacroUserIdStr<'a>,
+        _: QuewdUserIdStr<'a>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, SoupErr> {
         unimplemented!("SQL never reads tag sets")
     }
@@ -742,8 +742,8 @@ pub(crate) struct FakeContacts(pub(crate) Shared);
 impl ContactsService for FakeContacts {
     async fn query_contacts(
         &self,
-        _: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(self
             .0
             .lock()
@@ -760,8 +760,8 @@ impl ContactsService for FakeContacts {
 
     async fn invite_contact(
         &self,
-        _: MacroUserIdStr<'static>,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
     ) -> Result<(), rootcause::Report> {
         unimplemented!("SQL never adds contacts")
     }

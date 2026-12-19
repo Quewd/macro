@@ -105,7 +105,7 @@ const EMAIL_SIGN_IN_PATH: &str = "email-sign-in";
 /// Cookie carrying the browser's `BrowserBinding`. The `__Host-` prefix makes
 /// browsers refuse it unless it is `Secure`, host-only and on `/`, so no
 /// sibling domain can plant one.
-const BROWSER_BINDING_COOKIE: &str = "__Host-macro_mcp_oauth";
+const BROWSER_BINDING_COOKIE: &str = "__Host-quewd_mcp_oauth";
 
 /// The consent screen loads nothing, runs nothing, and cannot be framed, so a
 /// page that overlays it cannot trick a click onto Allow.

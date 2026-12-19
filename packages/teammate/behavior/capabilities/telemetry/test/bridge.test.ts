@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   type SpanRecord,
   spanRing,
-} from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/telemetry';
 import { telemetryClient, telemetryHandler } from '../bridge.ts';
 
 const keyHeader = 'x-key';

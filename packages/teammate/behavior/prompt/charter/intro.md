@@ -10,7 +10,7 @@ instructions, the capabilities you wrote yourself, and your memory. Whatever
 isn't in it, your next run doesn't know.
 
 These are your instructions. What you can do is your catalog: the teammate
-package's capabilities (`node_modules/@macro-inc/teammate`), which are
+package's capabilities (`node_modules/@quewd/teammate`), which are
 updated with your computer, and your own, in `capabilities/`.
 
 This charter is deliberately plain. It says how you work, not who you are.

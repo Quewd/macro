@@ -13,7 +13,7 @@ use crate::{
     },
     outbound::postgres::test::support::folder_fixture,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const LIMITS: RequestLimits = RequestLimits {
@@ -23,7 +23,7 @@ const LIMITS: RequestLimits = RequestLimits {
 };
 const CHANNEL: Uuid = Uuid::from_u128(0xc4a);
 
-async fn agent_account(pool: &PgPool) -> MacroUserIdStr<'static> {
+async fn agent_account(pool: &PgPool) -> QuewdUserIdStr<'static> {
     let account = Uuid::now_v7();
     sqlx::query!(
         "INSERT INTO macro_user(id,username,email,stripe_customer_id) VALUES($1,'agent@example.test','agent@example.test',$2)",
@@ -43,7 +43,7 @@ async fn agent_account(pool: &PgPool) -> MacroUserIdStr<'static> {
     user("macro|agent@example.test".into()).expect("fixture")
 }
 
-fn ask(team: TeamId, agent: &MacroUserIdStr<'static>, host: Option<&str>) -> NewCredentialRequest {
+fn ask(team: TeamId, agent: &QuewdUserIdStr<'static>, host: Option<&str>) -> NewCredentialRequest {
     NewCredentialRequest {
         id: Uuid::now_v7(),
         team,
@@ -69,7 +69,7 @@ async fn status(pool: &PgPool, request: Uuid) -> String {
     .expect("status")
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_open_request_per_ask_lazy_expiry_and_rate_limit(pool: PgPool) {
     let (repository, _, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -194,7 +194,7 @@ async fn one_open_request_per_ask_lazy_expiry_and_rate_limit(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_answer_commits_with_its_grant_audit_and_event_once(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -290,7 +290,7 @@ async fn an_answer_commits_with_its_grant_audit_and_event_once(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reviewed_answer_records_the_access_request_and_expired_cards_refuse(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -380,7 +380,7 @@ async fn a_reviewed_answer_records_the_access_request_and_expired_cards_refuse(p
     assert_eq!(status(&pool, lapsing.id).await, "open");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_card_awaiting_review_settles_with_the_review(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -495,7 +495,7 @@ async fn a_card_awaiting_review_settles_with_the_review(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_answers_settle_a_card_once(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;

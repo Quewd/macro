@@ -5,7 +5,7 @@ use std::future::Future;
 
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole, TeamRole};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -49,7 +49,7 @@ pub trait VoiceProvider: Send + Sync + 'static {
     /// on `team`.
     fn sample(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         team: Uuid,
         model: &VoiceModel,
     ) -> impl Future<Output = Result<Vec<u8>, TeamAgentError>> + Send;
@@ -87,7 +87,7 @@ where
     async fn admit<'receipt>(
         &self,
         receipt: &'receipt EntityAccessReceipt<MemberTeamRole>,
-    ) -> Result<&'receipt MacroUserIdStr<'static>, TeamAgentError> {
+    ) -> Result<&'receipt QuewdUserIdStr<'static>, TeamAgentError> {
         let actor = receipt.acting_user_id().ok_or(TeamAgentError::NotEnabled)?;
         let admin = receipt
             .entity_permission()

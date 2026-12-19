@@ -11,9 +11,9 @@ use axum::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use model_error_response::ErrorResponse;
 
 use crate::domain::models::TeamAgentError;
@@ -26,7 +26,7 @@ pub struct TeamAgentOwnCostsRouterState<Reads, Eas, Auth> {
     /// The entity access service, for team role checks.
     pub entity_access_service: Arc<Eas>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Reads, Eas, Auth> Clone for TeamAgentOwnCostsRouterState<Reads, Eas, Auth> {
@@ -46,7 +46,7 @@ impl<Reads, Eas, Auth> FromRef<TeamAgentOwnCostsRouterState<Reads, Eas, Auth>> f
 }
 
 impl<Reads, Eas, Auth> FromRef<TeamAgentOwnCostsRouterState<Reads, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &TeamAgentOwnCostsRouterState<Reads, Eas, Auth>) -> Self {
         state.authorization_state.clone()
@@ -60,7 +60,7 @@ pub fn team_agent_own_costs_router<Reads, Eas, Auth, T>(
 where
     Reads: TeamAgentOwnCostReads,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -91,13 +91,13 @@ where
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_own_team_agent_costs_handler<Reads, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamAgentOwnCostsRouterState<Reads, Eas, Auth>>,
 ) -> Result<Json<TeamAgentOwnCosts>, TeamAgentError>
 where
     Reads: TeamAgentOwnCostReads,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state

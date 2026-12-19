@@ -4,12 +4,12 @@
  * document_storage_service
  * OpenAPI spec version: 0.1.0
  */
-import type { MacroUserIdStr } from './macroUserIdStr';
+import type { QuewdUserIdStr } from './quewdUserIdStr';
 
 /**
  * The people outside the caller's team who can open an entity.
  */
 export interface OutsideTeamPeopleResponse {
   /** Their user ids, the people it is shared with by name first. */
-  user_ids: MacroUserIdStr[];
+  user_ids: QuewdUserIdStr[];
 }

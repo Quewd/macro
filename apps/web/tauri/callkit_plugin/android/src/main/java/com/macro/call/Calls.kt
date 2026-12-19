@@ -115,12 +115,12 @@ internal object Calls {
     fun outputState(ctx: Context): JSObject? {
         val call = offer?.takeIf { accepted } ?: return null
         val endpoints = if (Build.VERSION.SDK_INT >= 34)
-            (connection as? TelecomService.MacroConnection)?.availableEndpoints().orEmpty()
+            (connection as? TelecomService.QuewdConnection)?.availableEndpoints().orEmpty()
         else emptyList()
         val outputs = JSONArray()
         var selectedId: String? = null
         if (endpoints.isNotEmpty()) {
-            val currentEndpoint = (connection as? TelecomService.MacroConnection)?.currentEndpointId()
+            val currentEndpoint = (connection as? TelecomService.QuewdConnection)?.currentEndpointId()
             for (endpoint in endpoints) {
                 val id = endpoint.identifier.toString()
                 outputs.put(JSONObject().put("id", id).put("label", endpoint.endpointName.toString()))
@@ -164,7 +164,7 @@ internal object Calls {
 
     fun outputRequiresBluetooth(ctx: Context, id: String): Boolean {
         if (Build.VERSION.SDK_INT >= 34) {
-            val endpoint = (connection as? TelecomService.MacroConnection)?.availableEndpoints()?.firstOrNull { it.identifier.toString() == id }
+            val endpoint = (connection as? TelecomService.QuewdConnection)?.availableEndpoints()?.firstOrNull { it.identifier.toString() == id }
             if (endpoint != null) return endpoint.endpointType == CallEndpoint.TYPE_BLUETOOTH
         }
         if (Build.VERSION.SDK_INT >= 31) {
@@ -177,7 +177,7 @@ internal object Calls {
     fun selectOutput(ctx: Context, callId: String, id: String): Boolean {
         if (!AudioOutputSelection.allowed(offer?.callId, callId, accepted && room != null)) return false
         if (Build.VERSION.SDK_INT >= 34) {
-            val connection = connection as? TelecomService.MacroConnection
+            val connection = connection as? TelecomService.QuewdConnection
             if (connection?.availableEndpoints()?.isNotEmpty() == true) return connection.selectEndpoint(id)
         }
         if (Build.VERSION.SDK_INT >= 31) {
@@ -341,7 +341,7 @@ internal object Calls {
         if (ignored != null || next == null) {
             val outcome = ignored ?: "invalid_payload"
             receipt?.end(outcome); incomingTrace?.finish(outcome)
-            android.util.Log.i("MacroCall", "Ignored call push: $outcome"); return
+            android.util.Log.i("QuewdCall", "Ignored call push: $outcome"); return
         }
         receipt?.end("accepted")
         trace = incomingTrace
@@ -367,7 +367,7 @@ internal object Calls {
                 }
             }
         } catch (error: Exception) {
-            android.util.Log.w("MacroCall", "Incoming call failed: ${error.javaClass.simpleName}")
+            android.util.Log.w("QuewdCall", "Incoming call failed: ${error.javaClass.simpleName}")
             end(ctx, next.callId, outcome = "telecom_error", failed = true)
         }
     }
@@ -427,7 +427,7 @@ internal object Calls {
         try { CallService.start(ctx); publish() }
         catch (error: Exception) {
             // Background starts can be denied, e.g. when FCM delivered the push without high priority.
-            android.util.Log.w("MacroCall", "Incoming call UI failed: ${error.javaClass.simpleName}")
+            android.util.Log.w("QuewdCall", "Incoming call UI failed: ${error.javaClass.simpleName}")
             end(ctx, outcome = "notification_error", failed = true)
         }
     }
@@ -541,7 +541,7 @@ internal object Calls {
             } catch (error: Exception) {
                 connecting?.end("connection_error", failed = true, error = error)
                 // Exception messages can contain the signaling URL/token; log types only.
-                android.util.Log.w("MacroCall", "Native media failed: ${error.javaClass.simpleName}; cause=${error.cause?.javaClass?.simpleName}")
+                android.util.Log.w("QuewdCall", "Native media failed: ${error.javaClass.simpleName}; cause=${error.cause?.javaClass?.simpleName}")
                 if (offer === next) {
                     android.widget.Toast.makeText(ctx, "Could not connect the call. Please try again.", android.widget.Toast.LENGTH_LONG).show()
                     end(ctx, next.callId, outcome = "connection_error", failed = true)
@@ -615,7 +615,7 @@ internal object Calls {
             else -> "Earpiece"
         })
     }
-    fun route(route: Int) { (connection as? TelecomService.MacroConnection)?.route(route) }
+    fun route(route: Int) { (connection as? TelecomService.QuewdConnection)?.route(route) }
     fun end(ctx: Context, id: String? = offer?.callId, outcome: String = "ended", failed: Boolean = false,
         disconnectConnection: (Connection) -> Unit = { it.setDisconnected(DisconnectCause(DisconnectCause.LOCAL)) }) {
         val next = offer ?: return

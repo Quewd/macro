@@ -8,12 +8,12 @@ use crate::domain::{
 };
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::{sync::Arc, time::Duration};
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn population_defers_when_scanned_message_evidence_is_deleted(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -109,7 +109,7 @@ async fn population_defers_when_scanned_message_evidence_is_deleted(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn history_scan_rejects_a_regranted_policy_generation(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     let owner = "macro|owner@example.com";
@@ -178,7 +178,7 @@ async fn history_scan_rejects_a_regranted_policy_generation(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn population_rechecks_authority_after_the_unlocked_scan(pool: PgPool) -> anyhow::Result<()> {
     for (index, change) in [
         "primary",

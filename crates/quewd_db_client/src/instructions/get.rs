@@ -1,11 +1,11 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::instrument;
 
 /// Gets the instructions document ID for a user
 #[instrument(skip(db))]
 pub async fn get_instructions_document(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
 ) -> anyhow::Result<Option<String>> {
     tracing::trace!("getting instructions document");
 
@@ -38,7 +38,7 @@ mod tests {
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("basic_user_with_documents")))]
     async fn test_get_instructions_document_exists(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
 
         // First create an instructions document
         let created_document_id = create_instructions_document(&pool, user_id.clone())
@@ -56,7 +56,7 @@ mod tests {
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("basic_user_with_documents")))]
     async fn test_get_instructions_document_not_exists(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
 
         // Try to get instructions document without creating one first
         let result = get_instructions_document(&pool, user_id).await?;
@@ -70,14 +70,14 @@ mod tests {
     async fn test_get_instructions_document_different_users(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
-        let user1 = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
-        let user2 = MacroUserIdStr::parse_from_str("macro|user2@user.com").unwrap();
+        let user1 = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
+        let user2 = QuewdUserIdStr::parse_from_str("macro|user2@user.example.com").unwrap();
 
         // Add second user to the database (only if it doesn't exist)
         let _ = sqlx::query!(
             r#"INSERT INTO "User" (id, email) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING"#,
             user2.as_ref(),
-            "user2@user.com"
+            "user2@user.example.com"
         )
         .execute(&pool)
         .await;
@@ -103,7 +103,7 @@ mod tests {
     async fn test_get_instructions_document_nonexistent_user(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
-        let nonexistent_user = MacroUserIdStr::parse_from_str("macro|user@fake.com").unwrap();
+        let nonexistent_user = QuewdUserIdStr::parse_from_str("macro|user@fake.example.com").unwrap();
 
         // Should return None for non-existent user
         let result = get_instructions_document(&pool, nonexistent_user).await?;

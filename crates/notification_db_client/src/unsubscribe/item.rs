@@ -68,10 +68,10 @@ pub async fn remove_unsubscribed_item_user(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("user_unsubscribed_item"))
     )]
     async fn test_get_unsubscribed_item_users(
@@ -82,8 +82,8 @@ mod tests {
         assert_eq!(
             result,
             vec![
-                "macro|user@user.com".to_string(),
-                "macro|user2@user.com".to_string()
+                "macro|user@user.example.com".to_string(),
+                "macro|user2@user.example.com".to_string()
             ]
         );
 
@@ -91,18 +91,18 @@ mod tests {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("user_unsubscribed_item"))
     )]
     async fn test_upsert_unsubscribed_item_user(
         pool: sqlx::Pool<sqlx::Postgres>,
     ) -> anyhow::Result<()> {
-        upsert_unsubscribed_item_user(&pool, "macro|user@user.com", "document-one", "document")
+        upsert_unsubscribed_item_user(&pool, "macro|user@user.example.com", "document-one", "document")
             .await?;
 
         let result = sqlx::query!(
             r#"
-            SELECT user_id, item_id, item_type FROM user_notification_item_unsubscribe WHERE item_id = 'document-one' AND user_id = 'macro|user@user.com'
+            SELECT user_id, item_id, item_type FROM user_notification_item_unsubscribe WHERE item_id = 'document-one' AND user_id = 'macro|user@user.example.com'
             "#,
         )
         .fetch_optional(&pool)
@@ -114,17 +114,17 @@ mod tests {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("user_unsubscribed_item"))
     )]
     async fn test_remove_unsubscribed_item_user(
         pool: sqlx::Pool<sqlx::Postgres>,
     ) -> anyhow::Result<()> {
-        remove_unsubscribed_item_user(&pool, "macro|user@user.com", "document-one").await?;
+        remove_unsubscribed_item_user(&pool, "macro|user@user.example.com", "document-one").await?;
 
         let result = sqlx::query!(
             r#"
-            SELECT user_id, item_id, item_type FROM user_notification_item_unsubscribe WHERE item_id = 'document-one' AND user_id = 'macro|user@user.com'
+            SELECT user_id, item_id, item_type FROM user_notification_item_unsubscribe WHERE item_id = 'document-one' AND user_id = 'macro|user@user.example.com'
             "#,
         )
         .fetch_optional(&pool)

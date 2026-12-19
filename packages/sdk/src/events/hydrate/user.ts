@@ -1,13 +1,13 @@
 import { match } from 'ts-pattern';
 import { StaticImage } from '../../entities/images/image';
 import { User } from '../../entities/users/user';
-import type { MacroClient } from '../../utils/client';
-import type { MacroEvent } from '../types';
+import type { QuewdClient } from '../../utils/client';
+import type { QuewdEvent } from '../types';
 
-export type UserEvent = Extract<MacroEvent, { event_type: `user.${string}` }>;
+export type UserEvent = Extract<QuewdEvent, { event_type: `user.${string}` }>;
 
 /** Attach SDK entity handles to a user webhook event. */
-export function hydrateUserEvent(client: MacroClient, event: UserEvent) {
+export function hydrateUserEvent(client: QuewdClient, event: UserEvent) {
   return match(event)
     .with({ event_type: 'user.picture_changed' }, ({ metadata }) => ({
       event_type: 'user.picture_changed' as const,

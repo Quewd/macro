@@ -1,5 +1,5 @@
 /** Public repository metadata; never send Quewd credentials to GitHub. */
-export async function getMacroGithubStars(
+export async function getQuewdGithubStars(
   signal?: AbortSignal
 ): Promise<number> {
   const response = await fetch('https://api.github.com/repos/Quewd/macro', {

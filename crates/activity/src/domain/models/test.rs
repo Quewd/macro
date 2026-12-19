@@ -1,10 +1,10 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 
 use super::*;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 #[test]

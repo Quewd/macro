@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::get_user_name::get_user_names;
 
 use crate::api::context::{ApiContext, AuthorizationService};
@@ -31,7 +31,7 @@ pub struct PostGetNamesRequestBody {
 #[tracing::instrument(skip(ctx, _authorization))]
 pub async fn handler_external(
     State(ctx): State<ApiContext>,
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<PostGetNamesRequestBody>,
 ) -> Result<Response, Response> {
     lookup_names(&ctx, req).await
@@ -39,7 +39,7 @@ pub async fn handler_external(
 
 pub async fn handler_internal(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Json(req): extract::Json<PostGetNamesRequestBody>,
 ) -> Result<Response, Response> {
     lookup_names(&ctx, req).await

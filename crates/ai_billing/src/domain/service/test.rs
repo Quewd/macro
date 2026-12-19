@@ -16,15 +16,15 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use teams::domain::open_seat_release::OpenSeatRelease;
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{email}")).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{email}")).unwrap()
 }
 
 #[derive(Clone, Default)]
 struct FakeEntitlements {
     by_user: Arc<Mutex<HashMap<String, Entitlement>>>,
     customers: Arc<Mutex<HashMap<String, String>>>,
-    payers: Arc<Mutex<HashMap<Uuid, MacroUserIdStr<'static>>>>,
+    payers: Arc<Mutex<HashMap<Uuid, QuewdUserIdStr<'static>>>>,
     fail_entitlement: Arc<Mutex<bool>>,
 }
 
@@ -51,21 +51,21 @@ impl FakeEntitlements {
             by_user.insert(user.to_string(), resolved);
         }
     }
-    fn with_customer(self, u: &MacroUserIdStr<'_>, customer: &str) -> Self {
+    fn with_customer(self, u: &QuewdUserIdStr<'_>, customer: &str) -> Self {
         self.customers
             .lock()
             .unwrap()
             .insert(u.to_string(), customer.to_string());
         self
     }
-    fn payer_for_team(self, team_id: Uuid, payer: MacroUserIdStr<'static>) -> Self {
+    fn payer_for_team(self, team_id: Uuid, payer: QuewdUserIdStr<'static>) -> Self {
         self.payers.lock().unwrap().insert(team_id, payer);
         self
     }
 }
 
 impl EntitlementSource for FakeEntitlements {
-    async fn entitlement(&self, user: &MacroUserIdStr<'_>) -> Result<Entitlement> {
+    async fn entitlement(&self, user: &QuewdUserIdStr<'_>) -> Result<Entitlement> {
         if *self.fail_entitlement.lock().unwrap() {
             return Err(BillingError::Entitlement(anyhow::anyhow!(
                 "roles unavailable"
@@ -79,10 +79,10 @@ impl EntitlementSource for FakeEntitlements {
             .cloned()
             .unwrap_or_else(|| Entitlement::personal(user.clone().into_owned(), PlanTier::Free)))
     }
-    async fn stripe_customer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<String>> {
+    async fn stripe_customer_id(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<String>> {
         Ok(self.customers.lock().unwrap().get(user.as_ref()).cloned())
     }
-    async fn team_payer(&self, team_id: Uuid) -> Result<Option<MacroUserIdStr<'static>>> {
+    async fn team_payer(&self, team_id: Uuid) -> Result<Option<QuewdUserIdStr<'static>>> {
         Ok(self.payers.lock().unwrap().get(&team_id).cloned())
     }
 }
@@ -101,7 +101,7 @@ struct UsageEntry {
 }
 
 impl FakeUsage {
-    fn add(&self, user: &MacroUserIdStr<'_>, at: DateTime<Utc>, cents: i64) {
+    fn add(&self, user: &QuewdUserIdStr<'_>, at: DateTime<Utc>, cents: i64) {
         self.entries.lock().unwrap().push(UsageEntry {
             user: user.to_string(),
             at,
@@ -115,7 +115,7 @@ impl UsageReader for FakeUsage {
     /// `entries` are summed when their timestamp falls in the requested period.
     async fn usage_cost_cents_by_user(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         period: BillingPeriod,
     ) -> Result<Vec<SeatUsage>> {
         let now = Utc::now();
@@ -137,7 +137,7 @@ impl UsageReader for FakeUsage {
             .into_iter()
             .map(|(user, used_cents)| {
                 Ok(SeatUsage {
-                    user: MacroUserIdStr::try_from(user)
+                    user: QuewdUserIdStr::try_from(user)
                         .map_err(|error| BillingError::Storage(error.into()))?,
                     used_cents,
                     chargeable_cost_cents: None,
@@ -266,7 +266,7 @@ impl FakeRepo {
 impl BillingRepo for FakeRepo {
     async fn credit_reload_committed_cents(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         month: BillingPeriod,
     ) -> Result<i64> {
         let mut state = self.state.lock().unwrap();
@@ -276,7 +276,7 @@ impl BillingRepo for FakeRepo {
 
     async fn legacy_seats(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         _period: BillingPeriod,
         mut seats: Vec<SeatAllowance>,
     ) -> Result<Vec<SeatAllowance>> {
@@ -292,7 +292,7 @@ impl BillingRepo for FakeRepo {
 
     async fn record_plan_change(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         record: crate::domain::plan_change::RecordedPlanChange,
     ) -> Result<()> {
         self.state.lock().unwrap().usage_resets.push((
@@ -303,7 +303,7 @@ impl BillingRepo for FakeRepo {
         Ok(())
     }
 
-    async fn settings(&self, _payer: &MacroUserIdStr<'_>) -> Result<BillingSettings> {
+    async fn settings(&self, _payer: &QuewdUserIdStr<'_>) -> Result<BillingSettings> {
         let s = self.state.lock().unwrap();
         let mut settings = s.settings.clone();
         settings.overage_suspended_at = s.suspended.then(Utc::now);
@@ -312,7 +312,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn update_overage(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         limit_cents: i64,
     ) -> Result<()> {
@@ -324,7 +324,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn set_period(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<()> {
@@ -345,30 +345,30 @@ impl BillingRepo for FakeRepo {
             .push((payer.as_ref().to_string(), start, end));
         Ok(())
     }
-    async fn suspend_overage(&self, _payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn suspend_overage(&self, _payer: &QuewdUserIdStr<'_>) -> Result<()> {
         self.state.lock().unwrap().suspended = true;
         Ok(())
     }
-    async fn clear_overage_suspension(&self, _payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn clear_overage_suspension(&self, _payer: &QuewdUserIdStr<'_>) -> Result<()> {
         self.state.lock().unwrap().suspended = false;
         Ok(())
     }
-    async fn free_allowance_bonus_cents(&self, _user: &MacroUserIdStr<'_>) -> Result<i64> {
+    async fn free_allowance_bonus_cents(&self, _user: &QuewdUserIdStr<'_>) -> Result<i64> {
         Ok(self.state.lock().unwrap().free_bonus_cents)
     }
-    async fn credit_balance_cents(&self, _payer: &MacroUserIdStr<'_>) -> Result<i64> {
+    async fn credit_balance_cents(&self, _payer: &QuewdUserIdStr<'_>) -> Result<i64> {
         Ok(self.state.lock().unwrap().balance)
     }
     async fn period_ledger(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> Result<PeriodLedger> {
         Ok(self.state.lock().unwrap().ledger(period_start))
     }
     async fn period_allowance(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> Result<Option<PeriodAllowance>> {
         Ok(self
@@ -381,7 +381,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn frozen_period_starts(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
         before: DateTime<Utc>,
     ) -> Result<Vec<DateTime<Utc>>> {
@@ -399,7 +399,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn store_open_allowance(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
         seats: &[SeatAllowance],
         observed: SeatGeneration,
@@ -418,9 +418,9 @@ impl BillingRepo for FakeRepo {
     }
     async fn release_open_seat(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
-        member: &MacroUserIdStr<'_>,
+        member: &QuewdUserIdStr<'_>,
     ) -> Result<()> {
         let mut state = self.state.lock().unwrap();
         let next = state.settings.seat_generation.raw().saturating_add(1);
@@ -439,7 +439,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn record_credit_purchase(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_reference: &str,
     ) -> Result<bool> {
@@ -457,7 +457,7 @@ impl BillingRepo for FakeRepo {
     /// new charge plan.
     async fn apply_settlement(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         policy: SettlementPolicy,
@@ -541,7 +541,7 @@ impl BillingRepo for FakeRepo {
         &self,
         stripe_invoice_id: &str,
         status: OverageChargeStatus,
-    ) -> Result<Option<MacroUserIdStr<'static>>> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>> {
         let mut s = self.state.lock().unwrap();
         let found = s.charges.iter_mut().find(|c| {
             c.invoice.as_deref() == Some(stripe_invoice_id)
@@ -555,13 +555,13 @@ impl BillingRepo for FakeRepo {
     }
     async fn latest_charge_status(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
     ) -> Result<Option<OverageChargeStatus>> {
         Ok(self.state.lock().unwrap().charges.last().map(|c| c.status))
     }
     async fn update_auto_reload(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         overage_limit_cents: i64,
         thresholds: Option<&AutoReloadThresholds>,
@@ -580,7 +580,7 @@ impl BillingRepo for FakeRepo {
     /// back, any other pending reload blocks, otherwise plan a new one.
     async fn reserve_credit_reload(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         now: DateTime<Utc>,
@@ -645,8 +645,8 @@ impl BillingRepo for FakeRepo {
     }
     async fn reserve_credit_purchase(
         &self,
-        _payer: &MacroUserIdStr<'_>,
-        purchased_by: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
+        purchased_by: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         monthly_limit_cents: Option<i64>,
         now: DateTime<Utc>,
@@ -703,7 +703,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn declined_credit_purchases(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<PendingReload>> {
         Ok(self
             .state
@@ -748,7 +748,7 @@ impl BillingRepo for FakeRepo {
     }
     async fn record_credit_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_invoice_id: &str,
         _kind: CreditReloadKind,
@@ -788,7 +788,7 @@ impl BillingRepo for FakeRepo {
         }
         Ok(resolved)
     }
-    async fn suspend_auto_reload(&self, _payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn suspend_auto_reload(&self, _payer: &QuewdUserIdStr<'_>) -> Result<()> {
         self.state.lock().unwrap().auto_reload_suspended = true;
         Ok(())
     }
@@ -963,7 +963,7 @@ struct FakePeriodSync(Mutex<Vec<SubscriptionPeriod>>);
 impl PeriodSync for FakePeriodSync {
     fn sync<'a>(
         &'a self,
-        _payer: MacroUserIdStr<'static>,
+        _payer: QuewdUserIdStr<'static>,
         observation: SubscriptionPeriod,
     ) -> std::pin::Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
         Box::pin(async move {
@@ -1129,7 +1129,7 @@ async fn policy_activation_during_analytics_read_cannot_double_bill() {
     impl UsageReader for ActivatingUsage {
         async fn usage_cost_cents_by_user(
             &self,
-            users: &[MacroUserIdStr<'static>],
+            users: &[QuewdUserIdStr<'static>],
             _period: BillingPeriod,
         ) -> Result<Vec<SeatUsage>> {
             self.0.state.lock().unwrap().activated_seats =
@@ -1243,13 +1243,13 @@ async fn enabled_enforces_allowances_under_either_settlement_policy_without_sett
 async fn default_disabled_gate_and_disabled_settlement_do_not_read_entitlements() {
     struct PanicEntitlements;
     impl EntitlementSource for PanicEntitlements {
-        async fn entitlement(&self, _: &MacroUserIdStr<'_>) -> Result<Entitlement> {
+        async fn entitlement(&self, _: &QuewdUserIdStr<'_>) -> Result<Entitlement> {
             panic!("must not read entitlements")
         }
-        async fn stripe_customer_id(&self, _: &MacroUserIdStr<'_>) -> Result<Option<String>> {
+        async fn stripe_customer_id(&self, _: &QuewdUserIdStr<'_>) -> Result<Option<String>> {
             panic!("must not resolve a payment customer")
         }
-        async fn team_payer(&self, _: Uuid) -> Result<Option<MacroUserIdStr<'static>>> {
+        async fn team_payer(&self, _: Uuid) -> Result<Option<QuewdUserIdStr<'static>>> {
             panic!("must not resolve a team payer")
         }
     }
@@ -2263,7 +2263,7 @@ fn anchored_premium(
     FakePayments,
     FakeUsage,
     FakeEntitlements,
-    MacroUserIdStr<'static>,
+    QuewdUserIdStr<'static>,
     BillingPeriod,
     BillingPeriod,
 ) {
@@ -2430,7 +2430,7 @@ async fn previous_period_usage_never_triggers_a_reload() {
     assert_eq!(repo.state.lock().unwrap().balance, 10_000);
 }
 
-fn one_seat(payer: &MacroUserIdStr<'static>, included_cents: i64) -> PeriodAllowance {
+fn one_seat(payer: &QuewdUserIdStr<'static>, included_cents: i64) -> PeriodAllowance {
     PeriodAllowance {
         seats: vec![SeatAllowance {
             user: payer.clone(),
@@ -2897,11 +2897,11 @@ struct ReleaseOnSecondRead {
     after: Entitlement,
     repo: FakeRepo,
     open: OpenPeriodStart,
-    member: MacroUserIdStr<'static>,
+    member: QuewdUserIdStr<'static>,
 }
 
 impl EntitlementSource for ReleaseOnSecondRead {
-    async fn entitlement(&self, _user: &MacroUserIdStr<'_>) -> Result<Entitlement> {
+    async fn entitlement(&self, _user: &QuewdUserIdStr<'_>) -> Result<Entitlement> {
         let first_read = {
             let mut calls = self.calls.lock().unwrap();
             *calls += 1;
@@ -2917,11 +2917,11 @@ impl EntitlementSource for ReleaseOnSecondRead {
         }
     }
 
-    async fn stripe_customer_id(&self, _user: &MacroUserIdStr<'_>) -> Result<Option<String>> {
+    async fn stripe_customer_id(&self, _user: &QuewdUserIdStr<'_>) -> Result<Option<String>> {
         Ok(None)
     }
 
-    async fn team_payer(&self, _team_id: Uuid) -> Result<Option<MacroUserIdStr<'static>>> {
+    async fn team_payer(&self, _team_id: Uuid) -> Result<Option<QuewdUserIdStr<'static>>> {
         Ok(None)
     }
 }
@@ -2935,8 +2935,8 @@ fn apr_18_noon() -> DateTime<Utc> {
 }
 
 fn premium_team(
-    owner: &MacroUserIdStr<'static>,
-    member: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
+    member: &QuewdUserIdStr<'static>,
     team_id: Uuid,
 ) -> Entitlement {
     Entitlement {
@@ -3662,7 +3662,7 @@ fn prior_overage_remains_covered_separately_from_the_reset_max_allowance() {
     assert_eq!(chargeable_cost_cents(&seats, &usage), 700);
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn all_plan_upgrades_reset_the_real_snapshot_and_gate(pool: sqlx::PgPool) {
     for (from, to) in [
         (PlanTier::Free, PlanTier::Premium),

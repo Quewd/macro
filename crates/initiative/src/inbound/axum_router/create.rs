@@ -2,7 +2,7 @@
 
 use axum::{Json, extract::State};
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use model_error_response::ErrorResponse;
 
 use super::InitiativeRouterState;
@@ -30,13 +30,13 @@ use crate::domain::{
 #[tracing::instrument(err, skip_all)]
 pub async fn create_initiative_handler<S, Eas, Auth>(
     State(state): State<InitiativeRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<CreateInitiativeRequest>,
 ) -> Result<Json<InitiativeDetail>, InitiativeError>
 where
     S: InitiativeService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let detail = state
         .service

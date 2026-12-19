@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use model_entity::EntityType;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -48,7 +48,7 @@ async fn favorites(pool: &PgPool) -> Vec<(String, String, String, f64)> {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn favorites_of_merged_records_follow_the_survivor_once_per_user(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;

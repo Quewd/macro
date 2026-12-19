@@ -1,5 +1,5 @@
 import { usePending } from '@app/observability/flow';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useUserInfo } from '@queries/auth';
 import { queryReadyGate } from '@queries/gate';
@@ -247,7 +247,7 @@ function InviteDetails(props: {
   };
   const isDisabled = () => props.isJoining || props.isDeclining;
 
-  const invitedBy = () => getDisplayName(tryMacroId(props.invitedBy));
+  const invitedBy = () => getDisplayName(tryQuewdId(props.invitedBy));
 
   return (
     <InviteMessage

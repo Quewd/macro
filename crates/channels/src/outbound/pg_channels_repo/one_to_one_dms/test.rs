@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -11,7 +11,7 @@ const BOT_LEFT: Uuid = Uuid::from_u128(0xd5);
 const PRIVATE: Uuid = Uuid::from_u128(0xd6);
 const BETWEEN_OTHERS: Uuid = Uuid::from_u128(0xd7);
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_direct_messages_the_user_is_in_with_one_other_active_member_count(pool: PgPool) {
     sqlx::query!(
         r#"
@@ -65,7 +65,7 @@ async fn only_direct_messages_the_user_is_in_with_one_other_active_member_count(
     .execute(&pool)
     .await
     .unwrap();
-    let bot = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid").unwrap();
+    let bot = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid").unwrap();
     let repo = PgChannelsRepo::new(pool);
 
     assert_eq!(

@@ -6,12 +6,12 @@ use std::sync::Arc;
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::pull_request::SessionPullRequests;
 use cursor_cloud_agents::inbound::acp::PullRequestReporter;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 pub(super) struct CursorPullRequestReporter {
     pub service: Arc<dyn SessionPullRequests>,
     pub session: AgentSessionId,
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
 }
 
 impl PullRequestReporter for CursorPullRequestReporter {

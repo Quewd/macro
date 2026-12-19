@@ -1,5 +1,5 @@
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
+import { isoText } from '@quewd/muppet/utilities/time';
 import {
   type Needs,
   owner,

@@ -1,7 +1,7 @@
 //! Finished import generations deduplicate only physical, live Quewd copies.
 
 use futures::{StreamExt, TryStreamExt, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{ImportEntity, ImportSource, ImportStatus, TeamClaim};
@@ -34,7 +34,7 @@ async fn read_live<T: ImportedTargetReader>(reader: &T, row: &ImportEntity) -> R
 async fn keep_or_renew<R: NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     row: &ImportEntity,
     live: bool,
     reason: Option<&str>,
@@ -66,7 +66,7 @@ async fn keep_or_renew<R: NotionPlanRepo, T: ImportedTargetReader>(
 pub(crate) async fn live<R: NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     row: &ImportEntity,
 ) -> Result<bool> {
     keep_or_renew(
@@ -86,7 +86,7 @@ pub(crate) async fn live<R: NotionPlanRepo, T: ImportedTargetReader>(
 pub(crate) async fn live_for_write<R: NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     row: &ImportEntity,
 ) -> Result<bool> {
     keep_or_renew(
@@ -107,7 +107,7 @@ pub(crate) async fn live_for_write<R: NotionPlanRepo, T: ImportedTargetReader>(
 pub(crate) async fn replace_plan<R: ImportRepo + NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     source: ImportSource,
     rows: &[PlanRow],
 ) -> Result<Vec<ImportEntity>> {
@@ -124,7 +124,7 @@ pub(crate) async fn replace_plan<R: ImportRepo + NotionPlanRepo, T: ImportedTarg
 pub(crate) async fn prepare_replace<R: ImportRepo + NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     source: ImportSource,
     rows: &[PlanRow],
     fence: Option<RunAttempt>,
@@ -159,7 +159,7 @@ pub(crate) async fn prepare_replace<R: ImportRepo + NotionPlanRepo, T: ImportedT
 pub(crate) async fn team_copies<R: NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     foreign_ids: &[String],
 ) -> Result<Vec<ImportEntity>> {
     let checks: Vec<_> = stream::iter(repo.team_copies(user, foreign_ids).await?)
@@ -184,7 +184,7 @@ pub(crate) async fn team_copies<R: NotionPlanRepo, T: ImportedTargetReader>(
 pub(crate) async fn claim_team_object<R: ImportRepo + NotionPlanRepo, T: ImportedTargetReader>(
     repo: &R,
     reader: &T,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     import_id: Uuid,
     team: Uuid,
     claim: bool,

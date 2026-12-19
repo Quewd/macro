@@ -5,10 +5,10 @@ use axum::http::{Request, StatusCode};
 use hosted_runtimes::domain::operator::AgentWake;
 use hosted_runtimes::domain::service::ComputerError;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+    InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::Notify;
 use tower::ServiceExt as _;
 
@@ -26,16 +26,16 @@ impl quewd_authorization::JwtValidator for NoSessions {
         _: &str,
     ) -> Result<
         quewd_authorization::ValidatedCredential,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         Err(rootcause::Report::new(
-            quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+            quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
         ))
     }
 }
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(ADA.to_owned()).unwrap()
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(ADA.to_owned()).unwrap()
 }
 
 /// Answers its outcomes in turn and says when each call finished; when
@@ -78,7 +78,7 @@ impl FakeWaker {
 impl AgentWaker for FakeWaker {
     async fn wake_agent(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<AgentWake, ComputerError> {
         assert_eq!(agent.as_ref(), ADA);
         *self.calls.lock().unwrap() += 1;
@@ -154,7 +154,7 @@ async fn a_failed_wake_is_tried_again() {
 }
 
 fn app(waker: Arc<FakeWaker>) -> axum::Router {
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         NoSessions,
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
@@ -165,7 +165,7 @@ fn app(waker: Arc<FakeWaker>) -> axum::Router {
     );
     router(
         Arc::new(CoalescedWaker::new(waker)),
-        MacroAuthorizationState::new(Arc::new(authorization)),
+        QuewdAuthorizationState::new(Arc::new(authorization)),
     )
 }
 

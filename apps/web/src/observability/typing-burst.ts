@@ -1,5 +1,5 @@
 import { debounce } from '@core/util/debounce';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   eventTimingCursor,
   readEventTimings,

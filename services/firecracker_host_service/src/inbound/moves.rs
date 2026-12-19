@@ -46,7 +46,7 @@ where
         )
         .route("/v1/moves/{computer_id}/adopt", post(adopt::<Operations>))
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_secs(5))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_secs(5))
                 .into_inner(),
         )
         .with_state(service)

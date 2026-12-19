@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { portraitSvg } from '@macro-inc/agent-portrait';
-import { Quewd } from '@macro-inc/sdk';
+import { portraitSvg } from '@quewd/agent-portrait';
+import { Quewd } from '@quewd/sdk';
 import { passthrough } from '../../../agent/trace.ts';
 import type { OwnProfileChange, ProfilePorts } from '../context.ts';
 import {

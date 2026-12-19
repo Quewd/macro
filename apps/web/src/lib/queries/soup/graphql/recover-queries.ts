@@ -1,5 +1,5 @@
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   type ActiveGraphqlSoupQuery,
   refreshActiveGraphqlSoupQueries,

@@ -1,6 +1,6 @@
 use super::*;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{EventBrokerError, QuewdEvent};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 
 #[derive(Clone, Copy, Debug, thiserror::Error)]
@@ -130,7 +130,7 @@ impl MessageLabelRepository for Repository {
     async fn enqueue_mailbox_action(
         &self,
         link_id: Uuid,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         action: &MailboxAction,
         targets: &[MailboxActionTarget],
     ) -> Result<Uuid, Self::Err> {
@@ -210,8 +210,8 @@ struct Broker {
     events: Mutex<Vec<serde_json::Value>>,
 }
 
-impl MacroEventBroker for Broker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for Broker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -232,7 +232,7 @@ fn service() -> MessageLabelService<Repository, Enqueuer, Broker> {
             calls: calls.clone(),
             inbox: Some(MessageLabelInbox {
                 id: Uuid::from_u128(1),
-                macro_id: MacroUserIdStr::try_from("macro|owner@example.com").unwrap(),
+                macro_id: QuewdUserIdStr::try_from("macro|owner@example.com").unwrap(),
                 provider: UserProvider::Gmail,
             }),
             label: Some(MessageLabelDefinition {
@@ -272,7 +272,7 @@ fn message(id: u128, thread: u128) -> MessageLabelTarget {
 
 fn request(message_ids: Vec<Uuid>) -> MessageLabelChange {
     MessageLabelChange {
-        caller: MacroUserIdStr::try_from("macro|caller@example.com").unwrap(),
+        caller: QuewdUserIdStr::try_from("macro|caller@example.com").unwrap(),
         caller_fusionauth_user_id: "caller-auth".into(),
         message_ids,
         label_id: Uuid::from_u128(2),

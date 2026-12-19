@@ -1,4 +1,4 @@
-import { MacroVideoReview } from '@block-video/quewd-video-review';
+import { QuewdVideoReview } from '@block-video/quewd-video-review';
 import {
   getPermissions,
   hasPermissions,
@@ -63,7 +63,7 @@ export function VideoDetailDocument(props: {
         operations,
         download,
       })}
-      <MacroVideoReview
+      <QuewdVideoReview
         documentId={props.documentId}
         versionId={props.data.documentMetadata.documentVersionId}
         videoUrl={props.data.videoUrl}

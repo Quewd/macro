@@ -2,7 +2,7 @@ use super::*;
 use channel_sender::ChannelSender;
 use chrono::Utc;
 use quewd_event_broker::MessageParts;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;
 
@@ -24,7 +24,7 @@ impl MessageParts for Record {
     }
 }
 
-fn record<E: quewd_event_broker::MacroEvent>(event: &E) -> Record
+fn record<E: quewd_event_broker::QuewdEvent>(event: &E) -> Record
 where
     E::EventPayload: serde::Serialize,
 {
@@ -36,7 +36,7 @@ where
 }
 
 fn sender() -> ChannelSender<'static> {
-    ChannelSender::new_from_user(MacroUserIdStr::try_from_email("asker@example.com").unwrap())
+    ChannelSender::new_from_user(QuewdUserIdStr::try_from_email("asker@example.com").unwrap())
 }
 
 #[test]
@@ -53,7 +53,7 @@ fn the_message_source_carries_the_persisted_parent_through() {
         attachments: vec![],
         created_at: Utc::now(),
     };
-    let event = MessageMacroEvent::posted(posted.clone());
+    let event = MessageQuewdEvent::posted(posted.clone());
     let trigger = MessageTriggerEvents::decode(&record(&event))
         .unwrap()
         .into_trigger();
@@ -66,7 +66,7 @@ fn the_message_source_carries_the_persisted_parent_through() {
         })
     );
 
-    let patched = MessageMacroEvent::patched(messages::domain::events::MessagePatchedMetadata {
+    let patched = MessageQuewdEvent::patched(messages::domain::events::MessagePatchedMetadata {
         completed_reply: None,
         parent: MessageParent::parse("document", "doc-1").unwrap(),
         message_id: Uuid::from_u128(2),
@@ -102,8 +102,8 @@ fn a_task_joining_a_project_decodes_as_a_project_addition() {
     use system_properties::SystemPropertyKey;
 
     let project = InitiativeId::generate();
-    let user = MacroUserIdStr::try_from_email("asker@example.com").unwrap();
-    let event = PropertyMacroEvent::entity_property_updated(EntityPropertyUpdatedMetadata {
+    let user = QuewdUserIdStr::try_from_email("asker@example.com").unwrap();
+    let event = PropertyQuewdEvent::entity_property_updated(EntityPropertyUpdatedMetadata {
         inherited_from_project: None,
         entity_property_id: Uuid::now_v7(),
         entity_id: "task-a".to_owned(),
@@ -150,7 +150,7 @@ fn completed_bot_reply_mentions_reach_the_existing_trigger_path() {
         attachments: vec![],
         created_at: Utc::now(),
     };
-    let patched = MessageMacroEvent::patched(messages::domain::events::MessagePatchedMetadata {
+    let patched = MessageQuewdEvent::patched(messages::domain::events::MessagePatchedMetadata {
         completed_reply: Some(posted.clone()),
         parent: posted.parent.clone(),
         message_id: posted.message_id,

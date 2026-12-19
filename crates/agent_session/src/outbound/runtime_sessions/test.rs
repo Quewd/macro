@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const BUSY: &str = "00000000-0000-0000-0000-00000000b001";
 const QUEUED: &str = "00000000-0000-0000-0000-00000000b002";
@@ -10,7 +10,7 @@ fn bot(id: &str) -> BotId {
     BotId::new_from_uuid(id.parse().unwrap())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bots_with_live_work_are_those_with_a_turn_under_way_or_prompts_queued(pool: sqlx::PgPool) {
     sqlx::raw_sql(&format!(
         r#"

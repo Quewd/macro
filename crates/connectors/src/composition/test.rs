@@ -4,8 +4,8 @@
 use super::*;
 use crate::domain::models::{AddedBy, ConnectorKey, ServerUrl, Status};
 use crate::domain::service::{ConnectionManagementService, McpConnectionsService};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 const OWNER: &str = "macro|owner@example.com";
 const WIKI: &str = "https://wiki.example.com/mcp";
@@ -39,12 +39,12 @@ fn setup() -> (ConnectorsConfig, Arc<redis::Client>, AuthServiceClient) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn a_server_added_through_the_composed_services_is_usable(pool: PgPool) {
     let connectors = connectors(pool);
-    let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER).unwrap();
     let wiki = ServerUrl::parse(WIKI).unwrap();
 
     let added = connectors
@@ -67,7 +67,7 @@ async fn a_server_added_through_the_composed_services_is_usable(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn the_routes_get_a_catalog_and_sign_ins_over_the_same_services(pool: PgPool) {
@@ -76,7 +76,7 @@ async fn the_routes_get_a_catalog_and_sign_ins_over_the_same_services(pool: PgPo
 
     let (config, redis, auth_service) = setup();
     let composed = compose(config, pool, redis, auth_service).unwrap();
-    let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER).unwrap();
 
     // Without Pipedream the catalog is the apps that connect to their
     // vendor's MCP server directly.

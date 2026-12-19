@@ -133,7 +133,7 @@ fn a_step_sees_an_entity_knob_as_the_sdk_handle_for_its_kinds() {
     let files = with("c1").check_files();
     assert_eq!(
         files[0].source.lines().rev().nth(1).unwrap(),
-        "type StepContext = RoutineStepContext<{  }, { bugs: ReturnType<import('@macro-inc/sdk').Macro['channels']['byId']>; target: ReturnType<import('@macro-inc/sdk').Macro['documents']['byId']> | ReturnType<import('@macro-inc/sdk').Macro['projects']['byId']> | ReturnType<import('@macro-inc/sdk').Macro['databases']['byId']> | ReturnType<import('@macro-inc/sdk').Macro['users']['byId']> }, {  }, {  }>;"
+        "type StepContext = RoutineStepContext<{  }, { bugs: ReturnType<import('@quewd/sdk').Macro['channels']['byId']>; target: ReturnType<import('@quewd/sdk').Macro['documents']['byId']> | ReturnType<import('@quewd/sdk').Macro['projects']['byId']> | ReturnType<import('@quewd/sdk').Macro['databases']['byId']> | ReturnType<import('@quewd/sdk').Macro['users']['byId']> }, {  }, {  }>;"
     );
     // Picking another item changes nothing the checker sees.
     assert_eq!(with("c2").check_files(), files);

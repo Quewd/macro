@@ -1,9 +1,9 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use ::quewd_auth::{
-    error::MacroAuthError,
-    quewd_api_token::MacroApiToken,
-    middleware::decode_jwt::{JwtToken, JwtValidationArgs, MacroAccessToken},
+    error::QuewdAuthError,
+    quewd_api_token::QuewdApiToken,
+    middleware::decode_jwt::{JwtToken, JwtValidationArgs, QuewdAccessToken},
 };
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
 use rootcause::Report;
@@ -26,7 +26,7 @@ fn access_token(
     root_macro_id: Option<&str>,
     organization_id: Option<i32>,
 ) -> String {
-    let claims = MacroAccessToken {
+    let claims = QuewdAccessToken {
         aud: String::new(),
         exp: expiration,
         tid: "tenant-id".to_string(),
@@ -48,14 +48,14 @@ fn access_token(
     .expect("test JWT should encode")
 }
 
-fn validator() -> MacroAuthJwtValidator {
-    MacroAuthJwtValidator::new(JwtValidationArgs::new_testing())
+fn validator() -> QuewdAuthJwtValidator {
+    QuewdAuthJwtValidator::new(JwtValidationArgs::new_testing())
 }
 
-fn macro_auth_cause(report: &Report<MacroAuthorizationError>) -> &MacroAuthError {
+fn quewd_auth_cause(report: &Report<QuewdAuthorizationError>) -> &QuewdAuthError {
     report
         .iter_sub_reports()
-        .find_map(|cause| cause.downcast_current_context::<MacroAuthError>())
+        .find_map(|cause| cause.downcast_current_context::<QuewdAuthError>())
         .expect("validation report should retain its macro_auth cause")
 }
 
@@ -82,11 +82,11 @@ fn maps_expired_access_token_to_typed_error() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::CredentialsExpired
+        &QuewdAuthorizationError::CredentialsExpired
     );
     assert!(matches!(
-        macro_auth_cause(&error),
-        MacroAuthError::JwtExpired
+        quewd_auth_cause(&error),
+        QuewdAuthError::JwtExpired
     ));
 }
 
@@ -96,11 +96,11 @@ fn maps_malformed_token_to_invalid_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
     assert!(matches!(
-        macro_auth_cause(&error),
-        MacroAuthError::Generic(_)
+        quewd_auth_cause(&error),
+        QuewdAuthError::Generic(_)
     ));
 }
 
@@ -112,16 +112,16 @@ fn maps_wrong_signature_to_invalid_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
     assert!(matches!(
-        macro_auth_cause(&error),
-        MacroAuthError::JwtValidationFailed { .. }
+        quewd_auth_cause(&error),
+        QuewdAuthError::JwtValidationFailed { .. }
     ));
 }
 
 #[test]
-fn maps_root_macro_id_to_fusion_identity_field() {
+fn maps_root_quewd_id_to_fusion_identity_field() {
     let token = access_token("", unix_timestamp() + 3_600, Some("root-macro-id"), None);
 
     let identity = validator().validate(&token).unwrap();
@@ -140,8 +140,8 @@ fn preserves_access_token_organization_id() {
 }
 
 #[test]
-fn maps_macro_api_token_claims() {
-    let credential = identity_from_token(JwtToken::MacroApiToken(MacroApiToken {
+fn maps_quewd_api_token_claims() {
+    let credential = identity_from_token(JwtToken::QuewdApiToken(QuewdApiToken {
         agent_correlation_id: None,
         agent_session_id: None,
         routine_id: None,
@@ -158,7 +158,7 @@ fn maps_macro_api_token_claims() {
         macro_organization_id: Some(84),
     }));
 
-    assert_eq!(credential.origin, CredentialOrigin::MacroApiJwt);
+    assert_eq!(credential.origin, CredentialOrigin::QuewdApiJwt);
     let identity = credential.identity;
     assert_eq!(identity.user_id, MACRO_USER_ID);
     assert_eq!(identity.fusion_user_id, FUSION_USER_ID);
@@ -170,7 +170,7 @@ fn maps_macro_api_token_claims() {
 #[test]
 fn maps_signed_agent_without_changing_owner_identity() {
     let agent = bot_id::MACRO_NEW_BOT_ID;
-    let credential = identity_from_token(JwtToken::MacroApiToken(MacroApiToken {
+    let credential = identity_from_token(JwtToken::QuewdApiToken(QuewdApiToken {
         agent_correlation_id: None,
         agent_session_id: None,
         routine_id: None,
@@ -186,7 +186,7 @@ fn maps_signed_agent_without_changing_owner_identity() {
         macro_user_id: MACRO_USER_ID.into(),
         macro_organization_id: Some(42),
     }));
-    assert_eq!(credential.origin, CredentialOrigin::MacroApiJwt);
+    assert_eq!(credential.origin, CredentialOrigin::QuewdApiJwt);
     let identity = credential.identity;
     assert_eq!(identity.agent_id, Some(agent));
     assert_eq!(identity.agent_via.as_deref(), Some("Claude Code"));
@@ -196,7 +196,7 @@ fn maps_signed_agent_without_changing_owner_identity() {
 
 #[test]
 fn ignores_a_client_label_without_a_signed_agent() {
-    let credential = identity_from_token(JwtToken::MacroApiToken(MacroApiToken {
+    let credential = identity_from_token(JwtToken::QuewdApiToken(QuewdApiToken {
         agent_correlation_id: None,
         agent_session_id: None,
         routine_id: None,
@@ -217,8 +217,8 @@ fn ignores_a_client_label_without_a_signed_agent() {
 }
 
 #[test]
-fn a_token_that_signs_a_scope_is_a_scoped_macro_api_jwt() {
-    let credential = identity_from_token(JwtToken::MacroApiToken(MacroApiToken {
+fn a_token_that_signs_a_scope_is_a_scoped_quewd_api_jwt() {
+    let credential = identity_from_token(JwtToken::QuewdApiToken(QuewdApiToken {
         agent_correlation_id: Some(uuid::Uuid::nil()),
         agent_session_id: None,
         routine_id: None,
@@ -234,14 +234,14 @@ fn a_token_that_signs_a_scope_is_a_scoped_macro_api_jwt() {
         macro_user_id: MACRO_USER_ID.into(),
         macro_organization_id: None,
     }));
-    assert_eq!(credential.origin, CredentialOrigin::ScopedMacroApiJwt);
+    assert_eq!(credential.origin, CredentialOrigin::ScopedQuewdApiJwt);
     assert_eq!(credential.identity.user_id, MACRO_USER_ID);
 }
 
 #[test]
 fn maps_a_signed_routine_with_no_agent() {
     let routine = uuid::Uuid::from_u128(0x7001);
-    let credential = identity_from_token(JwtToken::MacroApiToken(MacroApiToken {
+    let credential = identity_from_token(JwtToken::QuewdApiToken(QuewdApiToken {
         agent_correlation_id: None,
         agent_session_id: None,
         routine_id: Some(routine),

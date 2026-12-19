@@ -1,5 +1,5 @@
 use ::activity::Action;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -10,8 +10,8 @@ use crate::domain::events::{ProjectDeletedMetadata, ProjectPermanentlyDeletedMet
 
 use model_owner::Owner;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn owner(id: &str) -> Owner {

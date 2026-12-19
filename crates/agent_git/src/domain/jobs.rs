@@ -2,7 +2,7 @@
 //! them.
 //!
 //! A teammate keeps each job it hands itself as a page,
-//! `.jobs/<job id>.md` on `main`, written by `@macro-inc/teammate`
+//! `.jobs/<job id>.md` on `main`, written by `@quewd/teammate`
 //! (`behavior/capabilities/jobs/file.ts`): a YAML header with the job's
 //! state, then a body with the brief and one `## Milestone|Blocker|Final ·
 //! <at>` section per report. After every accepted push the service re-reads

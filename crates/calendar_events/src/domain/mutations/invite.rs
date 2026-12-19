@@ -13,7 +13,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// The stored guest list a mutation of `scope` addresses: the
@@ -166,7 +166,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// Store the guest policy Google reported when it refused an invite.

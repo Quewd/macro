@@ -23,7 +23,7 @@ const CHANNEL_KEY: &str = "release_channel_pkey";
 /// `hosted_runtime.runtime_channel`'s foreign key.
 const COMPUTER_CHANNEL_KEY: &str = "hosted_runtime_runtime_channel_fkey";
 
-/// [`ReleaseChannels`] over MacroDB, for the rollout pass and the operator's
+/// [`ReleaseChannels`] over QuewdDB, for the rollout pass and the operator's
 /// channel routes.
 #[derive(Debug, Clone)]
 pub struct PgReleaseChannels {

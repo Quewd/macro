@@ -26,9 +26,9 @@ describe('quewdEnv', () => {
 
   it('keeps a local stack configured under the old names working', () => {
     const server = localDevServer({
-      MACRO_LOCAL_BACKEND_PROXY: 'https://localhost:8090',
-      MACRO_LOCAL_BACKEND_ROUTES: '/auth',
-      MACRO_LOCAL_HOSTNAME: 'Old-Name',
+      QUEWD_LOCAL_BACKEND_PROXY: 'https://localhost:8090',
+      QUEWD_LOCAL_BACKEND_ROUTES: '/auth',
+      QUEWD_LOCAL_HOSTNAME: 'Old-Name',
     });
     expect(server.allowedHosts).toContain('old-name');
     expect(Object.keys(server.proxy ?? {})).toHaveLength(1);

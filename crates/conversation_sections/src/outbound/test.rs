@@ -1,5 +1,5 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -10,8 +10,8 @@ use crate::domain::{SectionsError, SectionsRepo};
 const USER_A: &str = "macro|sections-a@quewd.com";
 const USER_B: &str = "macro|sections-b@quewd.com";
 
-fn user(id: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 async fn insert_user(pool: &PgPool, id: &str) {
@@ -32,7 +32,7 @@ async fn insert_user(pool: &PgPool, id: &str) {
         .expect("user should insert");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_user_reads_back_what_they_wrote_and_nobody_else_sees_it(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -49,7 +49,7 @@ async fn a_user_reads_back_what_they_wrote_and_nobody_else_sees_it(pool: PgPool)
     assert_eq!(repo.get(&user(USER_B)).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_from_a_stale_read_is_a_conflict(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgSectionsRepo::new(pool);
@@ -67,7 +67,7 @@ async fn a_write_from_a_stale_read_is_a_conflict(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_the_user_deletes_their_sections(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgSectionsRepo::new(pool.clone());

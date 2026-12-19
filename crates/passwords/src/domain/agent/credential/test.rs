@@ -46,7 +46,7 @@ fn hosts_are_one_to_five_lower_cased_names_with_at_most_a_leading_wildcard() {
 }
 
 #[test]
-fn header_schemes_name_a_plain_header_that_neither_routes_nor_belongs_to_macro() {
+fn header_schemes_name_a_plain_header_that_neither_routes_nor_belongs_to_quewd() {
     for header in ["X-Api-Key", "Authorization", "X-Service-Token"] {
         let parsed = parse(serde_json::json!({
             "hosts": ["example.com"],

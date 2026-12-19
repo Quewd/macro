@@ -26,8 +26,8 @@ import type {
   EventContext,
   WakeContext,
   Woke,
-} from '@macro-inc/muppet/core/agent';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+} from '@quewd/muppet/core/agent';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { match } from 'ts-pattern';
 import { Type } from 'typebox';
 import { z } from 'zod';

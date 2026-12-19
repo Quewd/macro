@@ -23,12 +23,12 @@ mod process;
 mod upload;
 
 use anyhow::Context;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sqlx_core::types::chrono;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     println!("Loading configuration...");
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let config = config::Config::from_env().context("Failed to load configuration")?;
 
     println!("Connecting to the database...");
@@ -61,7 +61,7 @@ async fn main() -> anyhow::Result<()> {
             chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
         );
 
-        match process::process_macro_id(
+        match process::process_quewd_id(
             &config,
             &db_pool,
             &sfs_client,

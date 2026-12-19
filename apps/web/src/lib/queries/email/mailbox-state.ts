@@ -12,7 +12,7 @@ import {
 } from '@graphql-cache/exchange/record-selection';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { onEmailTrashAcknowledged } from '@service-storage/email-mailbox-effects-exchange';
 import { leaveEmailTrashRereadsToRestore } from '@service-storage/email-restore-deletions';
 import {

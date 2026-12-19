@@ -1,7 +1,7 @@
 //! The team-facing computer service: buy, list, power, retry and release.
 //! Computers are free; buying one is for paying teams only ([`PaidPlan`]).
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
@@ -225,7 +225,7 @@ where
     /// Whether the caller sees and may buy computers: the check purchases
     /// and offers make, so the web follows the same rollout (flag and dev
     /// allowlist).
-    pub async fn rollout_enabled(&self, user_id: &MacroUserIdStr<'static>) -> bool {
+    pub async fn rollout_enabled(&self, user_id: &QuewdUserIdStr<'static>) -> bool {
         self.rollout.enabled(user_id).await
     }
 
@@ -234,7 +234,7 @@ where
     /// teammate's account) ask first, so a refusal leaves nothing to undo.
     pub async fn require_rollout(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<(), ComputerError> {
         if !self.rollout.enabled(user_id).await {
             return Err(ComputerError::RolloutDisabled);
@@ -261,7 +261,7 @@ where
     pub async fn offer_for(
         &self,
         team_id: Uuid,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<ComputerOffer, ComputerError> {
         self.require_rollout(&user_id).await?;
         self.require_attached().await?;

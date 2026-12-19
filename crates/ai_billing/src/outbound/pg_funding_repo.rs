@@ -5,7 +5,7 @@ use ai_usage::domain::financial::*;
 use ai_usage::domain::financial_service::validate_final_record;
 use ai_usage::domain::ports::FinancialFuture;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -127,9 +127,9 @@ async fn read_period(
     ).fetch_optional(conn).await?;
     row.map(|r| {
         Ok(FundingPeriod {
-            seat: MacroUserIdStr::try_from(r.user_id)
+            seat: QuewdUserIdStr::try_from(r.user_id)
                 .map_err(|_| FinancialError::InvalidIdentifier)?,
-            payer: MacroUserIdStr::try_from(r.payer_id)
+            payer: QuewdUserIdStr::try_from(r.payer_id)
                 .map_err(|_| FinancialError::InvalidIdentifier)?,
             subscription: FundingSubscription::new(r.subscription_id)?,
             period: BillingPeriod {
@@ -255,7 +255,7 @@ impl PgFundingRepo {
 impl FundingRepo for PgFundingRepo {
     fn period(
         &self,
-        seat: MacroUserIdStr<'static>,
+        seat: QuewdUserIdStr<'static>,
         at: DateTime<Utc>,
     ) -> FinancialFuture<'_, Option<FundingPeriod>> {
         Box::pin(
@@ -501,7 +501,7 @@ impl FundingRepo for PgFundingRepo {
         })
     }
 
-    fn reconcile(&self, payer: MacroUserIdStr<'static>) -> FinancialFuture<'_, ()> {
+    fn reconcile(&self, payer: QuewdUserIdStr<'static>) -> FinancialFuture<'_, ()> {
         Box::pin(async move {
             let mut tx = self.pool.begin().await?;
             lock_payer(&mut tx, payer.as_ref()).await?;
@@ -748,9 +748,9 @@ impl AdmissionData {
             AuthorizationSnapshot {
                 id: self.id.try_into()?,
                 invocation_id: self.invocation_id.try_into()?,
-                payer: MacroUserIdStr::try_from(self.payer.clone())
+                payer: QuewdUserIdStr::try_from(self.payer.clone())
                     .map_err(|_| FinancialError::InvalidIdentifier)?,
-                seat: MacroUserIdStr::try_from(self.seat.clone())
+                seat: QuewdUserIdStr::try_from(self.seat.clone())
                     .map_err(|_| FinancialError::InvalidIdentifier)?,
                 period: BillingPeriod {
                     start: self.start,

@@ -18,7 +18,7 @@ import {
   QuewdQuewOutlineIcon,
 } from '../../../components/app/sidebar-next/quewd-icons';
 import { QuewdBackdrop } from '../../agents-view/components/quewd-backdrop/QuewdBackdrop';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
 import { ExplorePanel } from '../views/explore-panel';
 
 /**
@@ -76,7 +76,7 @@ function ExploreInSplit() {
 }
 
 document.documentElement.dataset.themeLight = 'false';
-for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdDarkTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 

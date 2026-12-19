@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::{Uuid, uuid};
@@ -48,7 +48,7 @@ async fn view(pool: &PgPool, id: Uuid) -> (Value, i64) {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crm_lists_name_the_survivor_once_in_their_order(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     insert_user(&pool, OTHER).await;

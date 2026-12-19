@@ -6,7 +6,7 @@
  * or written.
  */
 
-import type { VaultItemKind, VaultRefusalCode } from '@macro-inc/sdk';
+import type { VaultItemKind, VaultRefusalCode } from '@quewd/sdk';
 import { z } from 'zod';
 import type {
   CredentialScheme as CredentialSchemeType,

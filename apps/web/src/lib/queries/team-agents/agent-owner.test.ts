@@ -35,7 +35,7 @@ vi.mock('@app/lib/analytics/posthog', () => ({
   useFeatureFlag: () => () => ({ loading: false, enabled: true }),
 }));
 vi.mock('@core/user', () => ({
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
   isAgentAccount: (id: string) => id.startsWith('macro|'),
 }));
 vi.mock('../team/teams', () => ({

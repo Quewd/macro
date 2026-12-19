@@ -16,7 +16,7 @@
  * waits 60s and then leaves its change in the tree for the next commit, so
  * nothing is lost.
  */
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import type { Trace } from '../../agent/trace.ts';
 import type { Ran } from '../../context/shell.ts';
 import type { TestLine } from '../jobs/tests.ts';

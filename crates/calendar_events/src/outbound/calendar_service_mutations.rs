@@ -21,13 +21,13 @@ use uuid::Uuid;
 
 use crate::domain::{
     calendar_color::CalendarColor,
-    meeting_links::{MacroCallEventError, MeetingLinkError},
+    meeting_links::{QuewdCallEventError, MeetingLinkError},
     models::{
         AttendeeResponseStatus, CalendarAttendeeInput, CalendarEvent, CalendarEventDraft,
         CalendarEventPatch, VisibleCalendar,
     },
     ports::{
-        CalendarDeletionScope, CalendarMacroCallService, CalendarMutationError,
+        CalendarDeletionScope, CalendarQuewdCallService, CalendarMutationError,
         CalendarMutationService, CalendarRsvpScope, CalendarUpdateScope,
     },
 };
@@ -35,7 +35,7 @@ use crate::domain::{
 /// Header carrying the shared key for internal service authorization.
 const INTERNAL_API_KEY_HEADER: &str = "x-internal-auth-key";
 /// Header carrying the acting Quewd user for internal authorization.
-const INTERNAL_MACRO_USER_ID_HEADER: &str = "x-internal-macro-user-id";
+const INTERNAL_QUEWD_USER_ID_HEADER: &str = "x-internal-macro-user-id";
 
 /// Calendar mutation client calling the calendar service with internal
 /// authorization on behalf of the requesting user.
@@ -67,7 +67,7 @@ impl CalendarServiceMutations {
         self.http
             .request(method, format!("{}{path}", self.base_url))
             .header(INTERNAL_API_KEY_HEADER, &self.internal_api_key)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, requester_id)
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, requester_id)
     }
 
     /// Send the request, keeping an error response's status and body for
@@ -198,15 +198,15 @@ fn fallback_error(status: StatusCode, message: String) -> CalendarMutationError 
 /// Map an error response of a create carrying a Quewd call. The calendar
 /// service reports a meeting it could not mint under its own code; every
 /// other failure is the calendar write's.
-fn macro_call_error_from_response(status: StatusCode, body: Option<String>) -> MacroCallEventError {
+fn quewd_call_error_from_response(status: StatusCode, body: Option<String>) -> QuewdCallEventError {
     let parsed = body
         .as_deref()
         .and_then(|body| serde_json::from_str::<MutationErrorWire>(body).ok());
     match parsed {
         Some(error) if error.code == "macro_call_failed" => {
-            MacroCallEventError::MeetingLink(MeetingLinkError::Failed(error.message))
+            QuewdCallEventError::MeetingLink(MeetingLinkError::Failed(error.message))
         }
-        _ => MacroCallEventError::Calendar(error_from_response(status, body)),
+        _ => QuewdCallEventError::Calendar(error_from_response(status, body)),
     }
 }
 
@@ -360,15 +360,15 @@ fn rsvp_body(
     }
 }
 
-impl CalendarMacroCallService for CalendarServiceMutations {
+impl CalendarQuewdCallService for CalendarServiceMutations {
     #[tracing::instrument(skip(self, requester_id, draft), err)]
-    async fn create_event_with_macro_call(
+    async fn create_event_with_quewd_call(
         &self,
         requester_id: &str,
         email_link_id: Option<Uuid>,
         calendar_id: Option<Uuid>,
         draft: CalendarEventDraft,
-    ) -> Result<CalendarEvent, MacroCallEventError> {
+    ) -> Result<CalendarEvent, QuewdCallEventError> {
         let response = self
             .send_raw(
                 self.request(reqwest::Method::POST, "/events", requester_id)
@@ -380,21 +380,21 @@ impl CalendarMacroCallService for CalendarServiceMutations {
                     CalendarMutationError::Retryable(message).into()
                 }
                 ResponseFailure::Status(status, body) => {
-                    macro_call_error_from_response(status, body)
+                    quewd_call_error_from_response(status, body)
                 }
             })?;
         parse_event(response).await.map_err(Into::into)
     }
 
     #[tracing::instrument(skip(self, requester_id, patch), err)]
-    async fn update_event_with_macro_call(
+    async fn update_event_with_quewd_call(
         &self,
         requester_id: &str,
         event_id: Uuid,
         calendar_id: Option<Uuid>,
         patch: CalendarEventPatch,
         scope: CalendarUpdateScope,
-    ) -> Result<CalendarEvent, MacroCallEventError> {
+    ) -> Result<CalendarEvent, QuewdCallEventError> {
         let response = self
             .send_raw(
                 self.request(
@@ -410,7 +410,7 @@ impl CalendarMacroCallService for CalendarServiceMutations {
                     CalendarMutationError::Retryable(message).into()
                 }
                 ResponseFailure::Status(status, body) => {
-                    macro_call_error_from_response(status, body)
+                    quewd_call_error_from_response(status, body)
                 }
             })?;
         parse_event(response).await.map_err(Into::into)

@@ -9,9 +9,9 @@ use entity_access::domain::models::{
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
 };
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -29,14 +29,14 @@ impl RemindersService for FakeRemindersService {
     }
     async fn get_email_followup(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<Option<crate::domain::email_followup::EmailFollowup>, ReminderError> {
         unreachable!()
     }
     async fn execute_email_followup(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: Uuid,
         _: crate::domain::email_followup::EmailFollowupCommand,
     ) -> Result<crate::domain::email_followup::EmailFollowup, ReminderError> {
@@ -44,7 +44,7 @@ impl RemindersService for FakeRemindersService {
     }
 }
 use entity_access::domain::models::EntityAccessReceipt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 
 #[cfg(feature = "postgres")]
@@ -75,10 +75,10 @@ fn user_context() -> UserContext {
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != VALID_JWT {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(user_context())
     }
@@ -86,7 +86,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -96,8 +96,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -122,7 +122,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -143,7 +143,7 @@ impl EntityAccessService for FakeEntityAccessService {
         }
 
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr::parse_from_str(USER_ID)
+            QuewdUserIdStr::parse_from_str(USER_ID)
                 .expect("valid user id")
                 .clone(),
             AccessEntity {
@@ -169,7 +169,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -183,7 +183,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -202,7 +202,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -212,7 +212,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -223,7 +223,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Err(AccessError::internal("test access failure"))
     }
 
@@ -243,7 +243,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Err(AccessError::internal("test access failure"))
     }
@@ -253,7 +253,7 @@ fn build_router(access: FakeEntityAccessService) -> axum::Router {
     reminders_router(RemindersRouterState::new(
         Arc::new(FakeRemindersService),
         Arc::new(access),
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 

@@ -18,7 +18,7 @@ use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use quewd_env_var::env_vars;
 use quewd_service_urls::DeadSimpleApiUrl;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 
@@ -79,7 +79,7 @@ pub async fn run(command: MailCommand) -> Result<(), rootcause::Report> {
     match command {
         MailCommand::List => list(&admin, owner.environment()).await,
         MailCommand::Release { agent } => {
-            let agent = MacroUserIdStr::parse_from_str(&agent)
+            let agent = QuewdUserIdStr::parse_from_str(&agent)
                 .map(CowLike::into_owned)
                 .map_err(|_| rootcause::report!("not an agent user id: macro|<email>"))?;
             release(&admin, mailboxes(pool, provider, vendor_mode), &agent).await
@@ -173,7 +173,7 @@ async fn list(admin: &Admin, environment: &str) -> Result<(), rootcause::Report>
 async fn release(
     admin: &Admin,
     mailboxes: Mailboxes,
-    agent: &MacroUserIdStr<'static>,
+    agent: &QuewdUserIdStr<'static>,
 ) -> Result<(), rootcause::Report> {
     let Some(mailbox) = admin.recorded(agent).await? else {
         println!(

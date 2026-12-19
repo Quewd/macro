@@ -436,7 +436,7 @@ in
         errors=$(${lib.getExe' pkgs.coreutils "timeout"} 60 \
           ${lib.getExe' pkgs.util-linux "setpriv"} --reuid=nobody --regid=nogroup --clear-groups -- \
           env -i BUN_RUNTIME_TRANSPILER_CACHE_PATH=${agentRuntime}/transpiler-cache \
-          ${lib.getExe agentBun} ${agentRuntime}/node_modules/@macro-inc/teammate/cli.ts run \
+          ${lib.getExe agentBun} ${agentRuntime}/node_modules/@quewd/teammate/cli.ts run \
           2>&1 >/dev/null) || status=$?
         if [[ $status != 78 ]]; then
           echo "macro-prewarm: loading the agent runtime exited $status, not 78" >&2

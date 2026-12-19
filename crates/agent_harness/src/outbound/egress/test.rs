@@ -6,8 +6,8 @@ fn slug(name: &str) -> McpServerSlug {
     McpServerSlug::parse(name).expect("a valid app slug")
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
 }
 
 const WIKI: &str = "https://wiki.example.com/mcp";
@@ -323,7 +323,7 @@ fn points_every_acp_server_at_the_proxy() {
 
 /// An owner with no connected apps still gets Quewd's own server.
 #[test]
-fn an_owner_with_no_connected_apps_still_gets_the_macro_server() {
+fn an_owner_with_no_connected_apps_still_gets_the_quewd_server() {
     let entries: Vec<(String, String)> = egress(&[]).server_entries().collect();
 
     assert_eq!(

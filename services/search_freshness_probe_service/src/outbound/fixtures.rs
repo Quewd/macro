@@ -12,7 +12,7 @@ use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::quewd_api::{ApiError, Call, MacroApi};
+use super::quewd_api::{ApiError, Call, QuewdApi};
 use super::search::UnifiedSearch;
 use crate::domain::model::{EntityId, EntityType, Token};
 use crate::domain::ports::FixtureWrites;
@@ -51,7 +51,7 @@ struct RenameCall {
 
 /// The probe user's agent session titled with the marker.
 pub struct AgentSessions {
-    api: MacroApi,
+    api: QuewdApi,
     search: UnifiedSearch,
     /// The session this process created, which search may not show yet.
     created: Option<EntityId>,
@@ -59,7 +59,7 @@ pub struct AgentSessions {
 
 impl AgentSessions {
     /// Sessions renamed through `api` and found through `search`.
-    pub fn new(api: MacroApi, search: UnifiedSearch) -> Self {
+    pub fn new(api: QuewdApi, search: UnifiedSearch) -> Self {
         Self {
             api,
             search,
@@ -136,13 +136,13 @@ impl FixtureWrites for AgentSessions {
 
 /// The probe user's call record titled with the marker.
 pub struct Calls {
-    api: MacroApi,
+    api: QuewdApi,
     search: UnifiedSearch,
 }
 
 impl Calls {
     /// Call records renamed through `api` and found through `search`.
-    pub fn new(api: MacroApi, search: UnifiedSearch) -> Self {
+    pub fn new(api: QuewdApi, search: UnifiedSearch) -> Self {
         Self { api, search }
     }
 }

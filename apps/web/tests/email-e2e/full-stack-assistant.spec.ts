@@ -36,7 +36,7 @@ async function openThread(page: Page, mailbox: Mailbox) {
  * Asks the assistant about the open thread. The model is the stack's
  * stand-in (`harness/model.ts`): the message names the script that answers.
  */
-async function askMacro(page: Page, message: string) {
+async function askQuewd(page: Page, message: string) {
   await page.getByRole('button', { name: 'Ask Quewd' }).click();
   const composer = page.getByRole('textbox', { name: 'Message Q' });
   await expect(composer.getByRole('link', { name: 'Lunch?' })).toBeVisible();
@@ -153,7 +153,7 @@ for (const provider of PROVIDERS) {
         ],
       });
       await openThread(page, mailbox);
-      await askMacro(page, `${scriptMarker(script)} draft an email to Linus`);
+      await askQuewd(page, `${scriptMarker(script)} draft an email to Linus`);
 
       const card = page.getByRole('region', { name: 'Lunch with Linus' });
       await expect(card.getByText(linus)).toBeVisible();
@@ -225,7 +225,7 @@ for (const provider of PROVIDERS) {
           { text: 'I archived the thread.' },
         ],
       });
-      await askMacro(page, `${scriptMarker(script)} archive this`);
+      await askQuewd(page, `${scriptMarker(script)} archive this`);
       await expect(page.getByText('I archived the thread.')).toBeVisible({
         timeout: 60_000,
       });

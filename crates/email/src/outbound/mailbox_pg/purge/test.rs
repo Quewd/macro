@@ -6,9 +6,9 @@ use email_db_client::links::delete::mark_link_deleting;
 use email_db_client::links::insert::upsert_link;
 use email_db_client::links::update::update_link_sync_status;
 use models_email::email::service::link::{Link, UserProvider};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::email::EmailStr;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{Pool, Postgres};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -149,7 +149,7 @@ fn tiny_batches() -> PurgePacing {
 fn gmail_link(email: &str) -> anyhow::Result<Link> {
     Ok(Link {
         id: quewd_uuid::generate_uuid_v7(),
-        macro_id: MacroUserIdStr::try_from(format!("macro|{email}"))?,
+        macro_id: QuewdUserIdStr::try_from(format!("macro|{email}"))?,
         fusionauth_user_id: "33333333-3333-3333-3333-333333333333".to_string(),
         email_address: EmailStr::try_from(email.to_string())?,
         provider: UserProvider::Gmail,
@@ -163,7 +163,7 @@ fn gmail_link(email: &str) -> anyhow::Result<Link> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -192,7 +192,7 @@ async fn purge_removes_all_link_data_in_batches(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -266,7 +266,7 @@ impl Visit for IntegerFields<'_> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -321,7 +321,7 @@ async fn purge_phases_record_their_batches_and_pauses(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -370,7 +370,7 @@ async fn purge_resumes_after_an_interrupted_run(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -401,7 +401,7 @@ async fn message_batches_keep_a_thread_until_its_last_message_is_gone(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -424,7 +424,7 @@ async fn concurrent_purges_of_one_link_both_succeed(pool: Pool<Postgres>) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sync_does_not_resume_on_a_link_being_deleted(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let mut conn = pool.acquire().await?;
     let link = upsert_link(&mut conn, gmail_link("resume@purge.test")?).await?;
@@ -466,7 +466,7 @@ async fn sync_does_not_resume_on_a_link_being_deleted(pool: Pool<Postgres>) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn purge_of_a_missing_link_is_a_no_op(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let missing = quewd_uuid::generate_uuid_v7();
 
@@ -496,7 +496,7 @@ async fn plain_owned_documents(pool: &Pool<Postgres>, owner: &str) -> anyhow::Re
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -613,7 +613,7 @@ async fn kept_text(pool: &Pool<Postgres>, owner: &str) -> anyhow::Result<Vec<Str
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")
@@ -643,7 +643,7 @@ async fn purge_removes_memory_and_suggestions_made_from_the_mail(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../email_db_client/fixtures",
         scripts("purge_link")

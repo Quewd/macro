@@ -4,8 +4,8 @@
  * for a fresh check, and an owner's explicit "try again" starts the count
  * over. Kept on disk, so every script's process sees the same count.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { Disk } from '../../context/disk.ts';
 

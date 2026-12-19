@@ -7,7 +7,7 @@ use crate::domain::{
     AiFeature, CompletionUsage, ModelPricing, Price, Result, Usage, UsageAmount, UsageApiParams,
     UsageError, UsageRepo, normalize_model_id,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 /// Postgres-backed [`UsageRepo`].
@@ -332,7 +332,7 @@ impl UsageRepo for PgUsageRepo {
                     .feature
                     .parse()
                     .map_err(|e| UsageError::Other(anyhow::anyhow!("invalid feature: {e}")))?;
-                let user = MacroUserIdStr::try_from(r.user_id)
+                let user = QuewdUserIdStr::try_from(r.user_id)
                     .map_err(|e| UsageError::Other(anyhow::anyhow!("invalid user id: {e}")))?;
 
                 let price = match (r.price_per_million_in, r.price_per_million_out, r.total) {
@@ -360,7 +360,7 @@ impl UsageRepo for PgUsageRepo {
                     agent_session_id: r.agent_session_id,
                     agent_user_id: r
                         .agent_user_id
-                        .map(MacroUserIdStr::try_from)
+                        .map(QuewdUserIdStr::try_from)
                         .transpose()
                         .map_err(|e| UsageError::Other(anyhow::anyhow!("invalid agent id: {e}")))?,
                     // The admin report doesn't show it; routine usage is read

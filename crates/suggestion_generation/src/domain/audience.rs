@@ -6,7 +6,7 @@ use std::sync::Arc;
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use suggestions::domain::ports::SuggestionAudience;
 
 use super::night;
@@ -29,7 +29,7 @@ impl<Repo> PaidAudience<Repo> {
 impl<Repo: GenerationRepo> SuggestionAudience for PaidAudience<Repo> {
     async fn seen(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         timezone: &str,
         now: DateTime<Utc>,
     ) -> Result<(), rootcause::Report> {

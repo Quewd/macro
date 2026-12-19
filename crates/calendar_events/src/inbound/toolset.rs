@@ -32,13 +32,13 @@ use uuid::Uuid;
 use crate::domain::{
     copies::{CopyChange, check_copy},
     labels::{CalendarLabels, EventRole},
-    meeting_links::{EventWithMacroCall, MacroCallEventError, MeetingLinkError},
+    meeting_links::{EventWithQuewdCall, QuewdCallEventError, MeetingLinkError},
     models::{
         CalendarAttendeeInput, CalendarEvent, EventReminderOverride, EventReminders, EventTime,
         OutOfOfficeAutoDeclineMode, OutOfOfficeProperties,
     },
     ports::{
-        CalendarMacroCallService, CalendarMutationError, CalendarMutationService,
+        CalendarQuewdCallService, CalendarMutationError, CalendarMutationService,
         CalendarOccurrenceService, MeetingLinkProvider,
     },
 };
@@ -121,7 +121,7 @@ where
 
 fn shared_calendar_toolset<M, O, L>() -> AsyncToolCollection<CalendarToolContext<M, O, L>>
 where
-    M: CalendarMutationService + CalendarMacroCallService,
+    M: CalendarMutationService + CalendarQuewdCallService,
     O: CalendarOccurrenceService,
     L: MeetingLinkProvider,
 {
@@ -142,7 +142,7 @@ where
 /// deletions, and copies of shared events execute in the agent loop.
 pub fn calendar_toolset<M, O, L>() -> AsyncToolCollection<CalendarToolContext<M, O, L>>
 where
-    M: CalendarMutationService + CalendarMacroCallService,
+    M: CalendarMutationService + CalendarQuewdCallService,
     O: CalendarOccurrenceService,
     L: MeetingLinkProvider,
 {
@@ -161,7 +161,7 @@ where
 /// here the plain tool already creates directly.
 pub fn mcp_toolset<M, O, L>() -> AsyncToolCollection<CalendarToolContext<M, O, L>>
 where
-    M: CalendarMutationService + CalendarMacroCallService,
+    M: CalendarMutationService + CalendarQuewdCallService,
     O: CalendarOccurrenceService,
     L: MeetingLinkProvider,
 {
@@ -592,7 +592,7 @@ impl ToolCalendarEvent {
         }
     }
 
-    fn from_event_with_macro_call(created: &EventWithMacroCall, labels: &CalendarLabels) -> Self {
+    fn from_event_with_quewd_call(created: &EventWithQuewdCall, labels: &CalendarLabels) -> Self {
         Self {
             macro_call_url: Some(created.meeting_link.url.clone()),
             ..Self::from_event(&created.event, labels)
@@ -698,12 +698,12 @@ fn mutation_tool_error(action: &str, error: CalendarMutationError) -> ToolCallEr
 /// Map a failure creating an event with a Quewd call to an agent-readable
 /// tool error. Calendar failures read exactly like a plain create; meeting
 /// failures say that nothing reached the calendar.
-fn macro_call_create_tool_error(error: MacroCallEventError) -> ToolCallError {
+fn quewd_call_create_tool_error(error: QuewdCallEventError) -> ToolCallError {
     match error {
-        MacroCallEventError::Calendar(error) => {
+        QuewdCallEventError::Calendar(error) => {
             mutation_tool_error("create the calendar event", error)
         }
-        MacroCallEventError::MeetingLink(error) => {
+        QuewdCallEventError::MeetingLink(error) => {
             let description = match &error {
                 MeetingLinkError::InvalidInput(message) => {
                     format!("The Quewd call could not be created: {message}")
@@ -730,12 +730,12 @@ fn macro_call_create_tool_error(error: MacroCallEventError) -> ToolCallError {
 /// Map a failure switching an event to a Quewd call to an agent-readable
 /// tool error. Calendar failures read exactly like a plain update; meeting
 /// failures say that the event was left as it was.
-fn macro_call_update_tool_error(error: MacroCallEventError) -> ToolCallError {
+fn quewd_call_update_tool_error(error: QuewdCallEventError) -> ToolCallError {
     match error {
-        MacroCallEventError::Calendar(error) => {
+        QuewdCallEventError::Calendar(error) => {
             mutation_tool_error("update the calendar event", error)
         }
-        MacroCallEventError::MeetingLink(error) => {
+        QuewdCallEventError::MeetingLink(error) => {
             let description = match &error {
                 MeetingLinkError::InvalidInput(message) => {
                     format!("The Quewd call could not be created: {message}")

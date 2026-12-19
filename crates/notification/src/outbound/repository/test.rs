@@ -6,7 +6,7 @@ use crate::domain::models::{Notification, request::NotificationCategory};
 
 use super::*;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use model_entity::EntityType;
 use models_pagination::CreatedAt;
 use serde::{Deserialize, Serialize};
@@ -66,13 +66,13 @@ impl Notification for TestGithubCheckRunNotification {
     const TYPE_NAME: &'static str = "github_pr_check_run";
 }
 
-fn test_user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn test_user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 async fn create_message_notification(
     pool: &Pool<Postgres>,
-    recipient: &MacroUserIdStr<'static>,
+    recipient: &QuewdUserIdStr<'static>,
     notification_id: Uuid,
     message_id: &str,
     thread_id: Option<&str>,
@@ -94,12 +94,12 @@ async fn create_message_notification(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("muted_users"))
 )]
 async fn test_get_muted_users(pool: Pool<Postgres>) {
     let muted = test_user("muted@test.com");
-    let not_muted = test_user("other@test.com");
+    let not_muted = test_user("other@test.example.com");
 
     let result = pool
         .get_muted_users(&[muted.clone(), not_muted])
@@ -110,9 +110,9 @@ async fn test_get_muted_users(pool: Pool<Postgres>) {
     assert!(result.contains(&muted));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_muted_users_empty(pool: Pool<Postgres>) {
-    let user = test_user("nobody@test.com");
+    let user = test_user("nobody@test.example.com");
 
     let result = pool.get_muted_users(&[user]).await.unwrap();
 
@@ -120,12 +120,12 @@ async fn test_get_muted_users_empty(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("unsubscribed_users"))
 )]
 async fn test_get_unsubscribed_users(pool: Pool<Postgres>) {
     let unsub = test_user("unsub@test.com");
-    let other = test_user("other@test.com");
+    let other = test_user("other@test.example.com");
 
     let result = pool
         .get_unsubscribed_users("item-123", false, &[unsub.clone(), other])
@@ -137,7 +137,7 @@ async fn test_get_unsubscribed_users(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("unsubscribed_users"))
 )]
 async fn test_get_unsubscribed_users_different_item(pool: Pool<Postgres>) {
@@ -152,11 +152,11 @@ async fn test_get_unsubscribed_users_different_item(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_devices"))
 )]
 async fn test_get_device_endpoints(pool: Pool<Postgres>) {
-    let user = test_user("user1@test.com");
+    let user = test_user("user1@test.example.com");
 
     let result = pool
         .get_device_endpoints(std::slice::from_ref(&user))
@@ -177,16 +177,16 @@ async fn test_get_device_endpoints(pool: Pool<Postgres>) {
     assert!(has_android, "should have Android endpoint");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_device_endpoints_no_devices(pool: Pool<Postgres>) {
-    let user = test_user("nobody@test.com");
+    let user = test_user("nobody@test.example.com");
 
     let result = pool.get_device_endpoints(&[user]).await.unwrap();
 
     assert!(result.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_create_notification(pool: Pool<Postgres>) {
     let recipient = test_user("recipient@test.com");
     let notification_id = uuid::Uuid::new_v4();
@@ -226,7 +226,7 @@ async fn test_create_notification(pool: Pool<Postgres>) {
     assert_eq!(user_row.user_id, recipient.to_string());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_join_request_for_an_event_that_has_gone_is_nothing_to_deliver(pool: Pool<Postgres>) {
     let request = SendNotificationRequestBuilder {
         notification_entity: EntityType::CalendarEvent
@@ -245,7 +245,7 @@ async fn a_join_request_for_an_event_that_has_gone_is_nothing_to_deliver(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_record_notification_whose_id_is_not_a_uuid_goes_in_as_it_is(pool: Pool<Postgres>) {
     let request = SendNotificationRequestBuilder {
         notification_entity: EntityType::CrmCompany.with_entity_str("not-a-uuid"),
@@ -265,7 +265,7 @@ async fn a_record_notification_whose_id_is_not_a_uuid_goes_in_as_it_is(pool: Poo
     assert_eq!(rows[0].entity.entity_id, "not-a-uuid");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_create_notification_stores_secondary_entity(pool: Pool<Postgres>) {
     let recipient = test_user("recipient@test.com");
     let notification_id = uuid::Uuid::new_v4();
@@ -306,7 +306,7 @@ async fn test_create_notification_stores_secondary_entity(pool: Pool<Postgres>) 
     assert_eq!(row.secondary_event_item_type.as_deref(), Some("channel"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_create_notification_returns_timestamps(pool: Pool<Postgres>) {
     let recipient = test_user("recipient@test.com");
     let notification_id = uuid::Uuid::new_v4();
@@ -333,12 +333,12 @@ async fn test_create_notification_returns_timestamps(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_update_sent_status(pool: Pool<Postgres>) {
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
 
     pool.update_sent_status(notification_id, &[user])
         .await
@@ -356,14 +356,14 @@ async fn test_update_sent_status(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("notifications_with_collapse_keys")
     )
 )]
 async fn test_mark_notifications_seen(pool: Pool<Postgres>) {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
 
     let updated = pool
@@ -390,15 +390,15 @@ async fn test_mark_notifications_seen(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("notifications_with_collapse_keys")
     )
 )]
 async fn test_mark_notifications_seen_does_not_affect_other_users(pool: Pool<Postgres>) {
-    let user = test_user("user@test.com");
-    let other_user = test_user("other@test.com");
+    let user = test_user("user@test.example.com");
+    let other_user = test_user("other@test.example.com");
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
 
     // Insert a user_notification for the other user
@@ -433,7 +433,7 @@ async fn test_mark_notifications_seen_does_not_affect_other_users(pool: Pool<Pos
     assert!(row.seen_at.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_notification_ids_for_entities_matches_multiple_primary_and_secondary_for_user(
     pool: Pool<Postgres>,
 ) {
@@ -521,7 +521,7 @@ async fn test_get_notification_ids_for_entities_matches_multiple_primary_and_sec
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_notification_ids_for_entities_matches_task_entity(pool: Pool<Postgres>) {
     let user = test_user("task-entity-user@test.com");
     let task_id = Uuid::new_v4();
@@ -556,7 +556,7 @@ async fn test_get_notification_ids_for_entities_matches_task_entity(pool: Pool<P
     assert_eq!(notification_ids, vec![task_id]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_notification_ids_for_entities_matches_message_entity(pool: Pool<Postgres>) {
     let user = test_user("message-entity-user@test.com");
     let message_id = Uuid::new_v4().to_string();
@@ -585,7 +585,7 @@ async fn test_get_notification_ids_for_entities_matches_message_entity(pool: Poo
     assert_eq!(notification_ids, vec![direct_id, thread_reply_id]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_notification_ids_for_entities_matches_foreign_entities_including_github(
     pool: Pool<Postgres>,
 ) {
@@ -643,15 +643,15 @@ async fn test_get_notification_ids_for_entities_matches_foreign_entities_includi
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("notifications_with_collapse_keys")
     )
 )]
 async fn test_mark_notifications_done_returns_owned_rows_in_requested_order(pool: Pool<Postgres>) {
-    let user = test_user("user@test.com");
-    let other_user = test_user("other@test.com");
+    let user = test_user("user@test.example.com");
+    let other_user = test_user("other@test.example.com");
     let first = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
     let second = uuid::Uuid::parse_str("0193b1ea-b642-7589-893b-2b4a509c1e76").unwrap();
     let other_only = uuid::Uuid::new_v4();
@@ -710,7 +710,7 @@ async fn test_mark_notifications_done_returns_owned_rows_in_requested_order(pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("notifications_with_collapse_keys")
@@ -731,7 +731,7 @@ async fn test_get_basic_notifications(pool: Pool<Postgres>) {
     assert_eq!(result[0].apns_collapse_key, "collapse-key-1");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_basic_notifications_empty(pool: Pool<Postgres>) {
     let id = uuid::Uuid::new_v4();
 
@@ -741,7 +741,7 @@ async fn test_get_basic_notifications_empty(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("notifications_with_collapse_keys")
@@ -750,8 +750,8 @@ async fn test_get_basic_notifications_empty(pool: Pool<Postgres>) {
 async fn test_get_digest_eligible_notification_ids_filters_seen_deleted_missing_and_other_users(
     pool: Pool<Postgres>,
 ) {
-    let user = test_user("user@test.com");
-    let other_user = test_user("other@test.com");
+    let user = test_user("user@test.example.com");
+    let other_user = test_user("other@test.example.com");
     let eligible_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
     let seen_id = uuid::Uuid::parse_str("0193b1ea-b642-7589-893b-2b4a509c1e76").unwrap();
     let deleted_id = uuid::Uuid::parse_str("0193b1ea-c742-7589-893b-2b4a509c1e76").unwrap();
@@ -812,9 +812,9 @@ async fn test_get_digest_eligible_notification_ids_filters_seen_deleted_missing_
     assert!(result.contains(&eligible_id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_digest_eligible_notification_ids_empty_input(pool: Pool<Postgres>) {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
 
     let result = pool
         .get_digest_eligible_notification_ids(&user, &[])
@@ -825,13 +825,13 @@ async fn test_get_digest_eligible_notification_ids_empty_input(pool: Pool<Postgr
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_get_user_notifications(pool: Pool<Postgres>) {
     let result: Vec<UserNotificationRow<TestNotification>> = pool
         .get_user_notifications(
-            MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap(),
             10,
             Query::Sort(CreatedAt, ()),
             NotificationListFilters::active(),
@@ -843,7 +843,7 @@ async fn test_get_user_notifications(pool: Pool<Postgres>) {
     let row = &result[0];
     assert_eq!(
         row.owner_id,
-        MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap()
+        QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap()
     );
     assert_eq!(
         row.notification_id,
@@ -856,11 +856,11 @@ async fn test_get_user_notifications(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_get_user_notifications_filters_exact_states(pool: Pool<Postgres>) {
-    let user = MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap();
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
 
     pool.mark_notifications_seen(&user, &[notification_id])
@@ -913,11 +913,11 @@ async fn test_get_user_notifications_filters_exact_states(pool: Pool<Postgres>) 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_get_user_notifications_filters_type_and_entity(pool: Pool<Postgres>) {
-    let user = MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap();
 
     let document_results: Vec<UserNotificationRow<TestNotification>> = pool
         .get_user_notifications(
@@ -980,7 +980,7 @@ async fn test_get_user_notifications_filters_type_and_entity(pool: Pool<Postgres
     assert!(wrong_entity_results.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_entity_notifications_batch_matches_channel_thread_secondary_entity(
     pool: Pool<Postgres>,
 ) {
@@ -1039,7 +1039,7 @@ async fn test_get_entity_notifications_batch_matches_channel_thread_secondary_en
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_entity_notifications_batch_preserves_canonical_entity_identity(
     pool: Pool<Postgres>,
 ) {
@@ -1126,7 +1126,7 @@ async fn test_get_entity_notifications_batch_preserves_canonical_entity_identity
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_user_notifications_filters_github_type_and_entity(pool: Pool<Postgres>) {
     let user = test_user("github-recipient@test.com");
     let foreign_entity_id = uuid::Uuid::new_v4().to_string();
@@ -1308,13 +1308,13 @@ async fn test_get_user_notifications_filters_github_type_and_entity(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications_with_invalid"))
 )]
 async fn test_get_user_notifications_skips_invalid_entity_type(pool: Pool<Postgres>) {
     let result: Vec<UserNotificationRow<TestNotification>> = pool
         .get_user_notifications(
-            MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap(),
             10,
             Query::Sort(CreatedAt, ()),
             NotificationListFilters::active(),
@@ -1335,7 +1335,7 @@ async fn test_get_user_notifications_skips_invalid_entity_type(pool: Pool<Postgr
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications_with_invalid"))
 )]
 async fn test_get_user_notifications_by_event_item_ids_skips_invalid(pool: Pool<Postgres>) {
@@ -1347,7 +1347,7 @@ async fn test_get_user_notifications_by_event_item_ids_skips_invalid(pool: Pool<
 
     let result: Vec<UserNotificationRow<TestNotification>> = pool
         .get_user_notifications_by_event_item_ids(
-            MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap(),
             &[valid_item, invalid_entity_item, invalid_metadata_item],
             10,
             Query::Sort(CreatedAt, ()),
@@ -1366,11 +1366,11 @@ async fn test_get_user_notifications_by_event_item_ids_skips_invalid(pool: Pool<
     assert_eq!(result[0].notification_metadata.message, "hello");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_get_user_notifications_empty(pool: Pool<Postgres>) {
     let result: Vec<UserNotificationRow<TestNotification>> = pool
         .get_user_notifications(
-            MacroUserIdStr::parse_from_str("macro|nobody@test.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|nobody@test.example.com").unwrap(),
             10,
             Query::Sort(CreatedAt, ()),
             NotificationListFilters::active(),
@@ -1381,7 +1381,7 @@ async fn test_get_user_notifications_empty(pool: Pool<Postgres>) {
     assert!(result.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_create_notification_returns_none_on_conflict(pool: Pool<Postgres>) {
     let recipient = test_user("recipient@test.com");
     let notification_id = uuid::Uuid::new_v4();
@@ -1447,7 +1447,7 @@ async fn test_create_notification_returns_none_on_conflict(pool: Pool<Postgres>)
     assert_eq!(user_count, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_create_notification_stores_bare_metadata(pool: Pool<Postgres>) {
     let recipient = test_user("recipient@test.com");
     let notification_id = uuid::Uuid::new_v4();
@@ -1502,11 +1502,11 @@ async fn test_create_notification_stores_bare_metadata(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_delete_all_user_notifications(pool: Pool<Postgres>) {
-    let user = MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap();
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
 
     // Verify the notification exists before deletion
@@ -1548,12 +1548,12 @@ async fn test_delete_all_user_notifications(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_delete_all_user_notifications_does_not_affect_other_users(pool: Pool<Postgres>) {
-    let user = MacroUserIdStr::parse_from_str("macro|user@test.com").unwrap();
-    let other_user = test_user("other@test.com");
+    let user = QuewdUserIdStr::parse_from_str("macro|user@test.example.com").unwrap();
+    let other_user = test_user("other@test.example.com");
     let notification_id = uuid::Uuid::parse_str("0193b1ea-a542-7589-893b-2b4a509c1e76").unwrap();
 
     // Add a user_notification for the other user
@@ -1582,13 +1582,13 @@ async fn test_delete_all_user_notifications_does_not_affect_other_users(pool: Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_devices"))
 )]
 async fn android_native_call_capability_round_trips_and_can_be_cleared(pool: Pool<Postgres>) {
     use crate::domain::models::device::DeviceType;
     use crate::outbound::device_registration::DeviceRegistrationDbOps;
-    let user = test_user("user1@test.com");
+    let user = test_user("user1@test.example.com");
     for capable in [true, false] {
         pool.upsert_device(
             user.clone(),

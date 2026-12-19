@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const LIMIT: u8 = 10;
 
@@ -34,7 +34,7 @@ fn due(link_id: Uuid, register: bool) -> Vec<DueGmailInbox> {
     vec![DueGmailInbox { link_id, register }]
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_inbox_is_polled_between_hourly_registrations(db: PgPool) {
     let (repo, link) = setup(&db).await;
     assert_eq!(claim(&repo).await, due(link, true));
@@ -57,7 +57,7 @@ async fn a_refused_inbox_is_polled_between_hourly_registrations(db: PgPool) {
     assert_eq!(row.last_error.as_deref(), Some("Invalid topicName"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_watched_inbox_is_polled_less_and_renewed_daily(db: PgPool) {
     let (repo, link) = setup(&db).await;
     claim(&repo).await;
@@ -86,7 +86,7 @@ async fn a_watched_inbox_is_polled_less_and_renewed_daily(db: PgPool) {
     assert_eq!(claim(&repo).await, due(link, true));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_workers_never_take_the_same_inbox(db: PgPool) {
     let (repo, link) = setup(&db).await;
     for _ in 0..5 {
@@ -97,7 +97,7 @@ async fn two_workers_never_take_the_same_inbox(db: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_connected_gmail_inboxes_are_taken(db: PgPool) {
     let (repo, link) = setup(&db).await;
     for leave in [

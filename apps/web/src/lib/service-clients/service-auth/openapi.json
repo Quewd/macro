@@ -2609,7 +2609,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MacroApiTokenResponse"
+                  "$ref": "#/components/schemas/QuewdApiTokenResponse"
                 }
               }
             }
@@ -8764,7 +8764,7 @@
       },
       "post": {
         "tags": ["user::put_profile_picture_file"],
-        "summary": "Reserves storage for a new profile picture. Static file storage has no\nMacroDB, so it cannot check API keys; this route lets key holders upload.",
+        "summary": "Reserves storage for a new profile picture. Static file storage has no\nQuewdDB, so it cannot check API keys; this route lets key holders upload.",
         "operationId": "create_profile_picture_upload",
         "requestBody": {
           "content": {
@@ -11972,7 +11972,7 @@
         "description": "Defines who can access an item through its share link.",
         "enum": ["PUBLIC", "TEAM"]
       },
-      "MacroApiTokenResponse": {
+      "QuewdApiTokenResponse": {
         "type": "object",
         "required": ["macro_api_token"],
         "properties": {

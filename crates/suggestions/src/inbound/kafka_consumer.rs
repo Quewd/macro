@@ -14,18 +14,18 @@ use std::future::Future;
 use std::str::FromStr as _;
 use std::time::Duration;
 
-use channels::domain::broker_events::{ChannelMacroEvent, ChannelTopicEvent};
-use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent};
-use email::domain::events::{EmailMacroEvent, EmailTopicEvent};
+use channels::domain::broker_events::{ChannelQuewdEvent, ChannelTopicEvent};
+use documents::domain::events::{DocumentQuewdEvent, DocumentTopicEvent};
+use email::domain::events::{EmailQuewdEvent, EmailTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _,
-    MacroEventConsumerService, MessageWrapper,
+    EventConsumer, KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _,
+    QuewdEventConsumerService, MessageWrapper,
 };
 use messages::domain::models::MessageParent;
-use messages::outbound::broker::{MessageMacroEvent, MessageTopicEvent};
+use messages::outbound::broker::{MessageQuewdEvent, MessageTopicEvent};
 use model_entity::EntityType;
-use projects::domain::events::{ProjectMacroEvent, ProjectTopicEvent};
+use projects::domain::events::{ProjectQuewdEvent, ProjectTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message};
 use rootcause::Report;
@@ -35,11 +35,11 @@ use crate::domain::ports::ResolveSuggestions;
 use crate::domain::resolution::{Item, ResolutionEvent};
 
 quewd_event_broker::declare_topics!(
-    SuggestionEvent: DocumentMacroEvent,
-    ChannelMacroEvent,
-    MessageMacroEvent,
-    EmailMacroEvent,
-    ProjectMacroEvent
+    SuggestionEvent: DocumentQuewdEvent,
+    ChannelQuewdEvent,
+    MessageQuewdEvent,
+    EmailQuewdEvent,
+    ProjectQuewdEvent
 );
 
 struct SuggestionResolutionGroup;
@@ -85,7 +85,7 @@ fn parent_item(parent: &MessageParent) -> Option<Item> {
 /// What a decoded record means for suggestions, if anything.
 fn resolution_event(event: &SuggestionEvent) -> Option<ResolutionEvent> {
     match event {
-        SuggestionEvent::EmailMacroEvent(event) => match &event.event().event {
+        SuggestionEvent::EmailQuewdEvent(event) => match &event.event().event {
             // Sent by the inbox's owner, through Quewd or (no actor) from
             // another client.
             EmailTopicEvent::MessageSent(sent) => Some(ResolutionEvent::Replied {
@@ -96,7 +96,7 @@ fn resolution_event(event: &SuggestionEvent) -> Option<ResolutionEvent> {
             }),
             _ => None,
         },
-        SuggestionEvent::MessageMacroEvent(event) => match &event.event().event {
+        SuggestionEvent::MessageQuewdEvent(event) => match &event.event().event {
             MessageTopicEvent::Posted(posted) => Some(ResolutionEvent::Replied {
                 // A bot's post never answers for the person.
                 user: posted.sender.as_user()?.clone(),
@@ -110,7 +110,7 @@ fn resolution_event(event: &SuggestionEvent) -> Option<ResolutionEvent> {
             }),
             _ => None,
         },
-        SuggestionEvent::ChannelMacroEvent(event) => match &event.event().event {
+        SuggestionEvent::ChannelQuewdEvent(event) => match &event.event().event {
             ChannelTopicEvent::Deleted(deleted) => Some(ResolutionEvent::Deleted {
                 item: item(EntityType::Channel, deleted.channel_id.to_string()),
                 part: None,
@@ -123,7 +123,7 @@ fn resolution_event(event: &SuggestionEvent) -> Option<ResolutionEvent> {
             }
             _ => None,
         },
-        SuggestionEvent::DocumentMacroEvent(event) => match &event.event().event {
+        SuggestionEvent::DocumentQuewdEvent(event) => match &event.event().event {
             DocumentTopicEvent::Deleted(deleted) => Some(ResolutionEvent::Deleted {
                 item: item(EntityType::Document, deleted.document_id.clone()),
                 part: None,
@@ -140,7 +140,7 @@ fn resolution_event(event: &SuggestionEvent) -> Option<ResolutionEvent> {
             }
             _ => None,
         },
-        SuggestionEvent::ProjectMacroEvent(event) => match &event.event().event {
+        SuggestionEvent::ProjectQuewdEvent(event) => match &event.event().event {
             ProjectTopicEvent::Deleted(deleted) => Some(ResolutionEvent::Deleted {
                 item: item(EntityType::Project, deleted.project_id.clone()),
                 part: None,
@@ -207,7 +207,7 @@ where
     C: CommittingConsumer,
     for<'a> C::MessageType<'a>: Message,
 {
-    let consumer = MacroEventConsumerService::new(consumer);
+    let consumer = QuewdEventConsumerService::new(consumer);
     let mut shutdown = std::pin::pin!(shutdown);
     loop {
         let message = tokio::select! {

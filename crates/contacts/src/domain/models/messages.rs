@@ -1,5 +1,5 @@
 use super::list::InboxSource;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -12,21 +12,21 @@ mod test;
 #[serde(deny_unknown_fields)]
 pub struct ContactsNodes {
     /// User IDs whose pairwise connections should be upserted.
-    pub users: HashSet<MacroUserIdStr<'static>>,
+    pub users: HashSet<QuewdUserIdStr<'static>>,
 }
 
 /// An explicit undirected relationship between two contacts users.
 #[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
 pub struct ContactConnection {
     /// One endpoint of the relationship.
-    pub first: MacroUserIdStr<'static>,
+    pub first: QuewdUserIdStr<'static>,
     /// The other endpoint of the relationship.
-    pub second: MacroUserIdStr<'static>,
+    pub second: QuewdUserIdStr<'static>,
 }
 
 impl ContactConnection {
     /// Creates an explicit relationship between two users.
-    pub fn new(first: MacroUserIdStr<'static>, second: MacroUserIdStr<'static>) -> Self {
+    pub fn new(first: QuewdUserIdStr<'static>, second: QuewdUserIdStr<'static>) -> Self {
         Self { first, second }
     }
 }
@@ -55,9 +55,9 @@ pub enum DirectoryChange {
     /// their `interacted` list. Self-pairs are skipped.
     Interacted {
         /// One side of every pair.
-        users: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
         /// The other side of every pair.
-        peers: Vec<MacroUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     },
     /// The inbox owner knows these contacts through that inbox. Owner to
     /// contact only.
@@ -65,21 +65,21 @@ pub enum DirectoryChange {
         /// The inbox the contacts were found in.
         inbox: InboxSource,
         /// People known through the inbox.
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     },
     /// Something outside the stored lists, such as a team roster, changed
     /// these users' directories. Notify only; nothing is written.
     Changed {
         /// Users whose clients re-read their directory.
-        users: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
         /// Contacts each user re-reads. Empty means unknown: the clients fall
         /// back to their periodic scan.
-        changed: Vec<MacroUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     },
     /// The account is gone: drop its directory and remove it from every other.
     UserDeleted {
         /// The deleted user.
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     },
 }
 

@@ -25,10 +25,10 @@ fn notification_state_query_parameters_are_exact_and_support_unions() {
 use hmac::{Hmac, Mac};
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use model_user::UserContext;
 use models_pagination::{CreatedAt, Paginated, Query};
@@ -62,10 +62,10 @@ const VALID_USER_ID: &str = "macro|user@example.com";
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, token: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, token: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if token != VALID_BEARER_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(UserContext {
@@ -79,7 +79,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -89,9 +89,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         let Some(user_id) = claims.user_id else {
@@ -135,7 +135,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn get_user_notifications<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _limit: Option<u32>,
         _cursor: Query<Uuid, CreatedAt, ()>,
         _filters: crate::domain::models::request::NotificationListFilters,
@@ -154,7 +154,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn get_entity_notifications_batch<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _entity_refs: Vec<Entity<'static>>,
         _query: crate::domain::models::entity_query::EntityNotificationQuery,
     ) -> impl Future<Output = Result<HashMap<Entity<'static>, Vec<UserNotificationRow<T>>>, Report>> + Send
@@ -164,7 +164,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn get_user_notification_by_id<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> impl Future<Output = Result<Option<UserNotificationRow<T>>, Report>> + Send {
         async { unreachable!("should not be called") }
@@ -172,7 +172,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn delete_user_notification(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!("should not be called") }
@@ -180,7 +180,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn bulk_delete_user_notifications(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_ids: &[Uuid],
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!("should not be called") }
@@ -188,7 +188,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn register_device(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_type: &DeviceType,
         _native_call_capable: bool,
@@ -198,7 +198,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn unregister_device(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_type: &DeviceType,
     ) -> impl Future<Output = Result<(), Report>> + Send {
@@ -207,7 +207,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn get_disabled_notification_types(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<DisabledNotificationType>, Report>> + Send {
         async move {
             assert_eq!(user_id.to_string(), VALID_USER_ID);
@@ -217,7 +217,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn disable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _type_name: &str,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!("should not be called") }
@@ -225,7 +225,7 @@ impl NotificationReader for AuthenticationTestService {
 
     fn enable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _type_name: &str,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!("should not be called") }
@@ -237,7 +237,7 @@ static BLOCKABLE: std::sync::LazyLock<HashSet<&'static str>> =
 
 fn test_router() -> Router {
     let hmac_key = Hmac::<Sha256>::new_from_slice(b"test-key").unwrap();
-    let authorization_state = MacroAuthorizationState::new(Arc::new(FakeAuthorizationService));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService));
     let state = NotificationRouterState::new(
         AuthenticationTestService,
         &BLOCKABLE,
@@ -567,7 +567,7 @@ async fn valid_internal_key_and_acting_user_reach_per_user_handler() {
             None,
             &[
                 (INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY),
-                (INTERNAL_MACRO_USER_ID_HEADER, VALID_USER_ID),
+                (INTERNAL_QUEWD_USER_ID_HEADER, VALID_USER_ID),
             ],
         )
         .await,
@@ -621,7 +621,7 @@ impl NotificationReader for PresignedTestService {
 
     fn get_user_notifications<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _limit: Option<u32>,
         _cursor: Query<Uuid, CreatedAt, ()>,
         _filters: crate::domain::models::request::NotificationListFilters,
@@ -640,7 +640,7 @@ impl NotificationReader for PresignedTestService {
 
     fn get_entity_notifications_batch<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _entity_refs: Vec<Entity<'static>>,
         _query: crate::domain::models::entity_query::EntityNotificationQuery,
     ) -> impl Future<Output = Result<HashMap<Entity<'static>, Vec<UserNotificationRow<T>>>, Report>> + Send
@@ -650,7 +650,7 @@ impl NotificationReader for PresignedTestService {
 
     fn get_user_notification_by_id<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> impl Future<Output = Result<Option<UserNotificationRow<T>>, Report>> + Send {
         async { unreachable!() }
@@ -658,7 +658,7 @@ impl NotificationReader for PresignedTestService {
 
     fn delete_user_notification(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!() }
@@ -666,7 +666,7 @@ impl NotificationReader for PresignedTestService {
 
     fn bulk_delete_user_notifications(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_ids: &[Uuid],
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!() }
@@ -674,7 +674,7 @@ impl NotificationReader for PresignedTestService {
 
     fn register_device(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_type: &DeviceType,
         _native_call_capable: bool,
@@ -684,7 +684,7 @@ impl NotificationReader for PresignedTestService {
 
     fn unregister_device(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_type: &DeviceType,
     ) -> impl Future<Output = Result<(), Report>> + Send {
@@ -693,14 +693,14 @@ impl NotificationReader for PresignedTestService {
 
     fn get_disabled_notification_types(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<DisabledNotificationType>, Report>> + Send {
         async { unreachable!() }
     }
 
     fn disable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _type_name: &str,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { Ok(()) }
@@ -708,7 +708,7 @@ impl NotificationReader for PresignedTestService {
 
     fn enable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _type_name: &str,
     ) -> impl Future<Output = Result<(), Report>> + Send {
         async { unreachable!() }
@@ -721,7 +721,7 @@ const LEGACY_NOTIFICATION_ORIGIN: &str = "https://notifications.quewd.com";
 
 fn presigned_router() -> Router {
     let hmac_key = Hmac::<Sha256>::new_from_slice(HMAC_KEY).unwrap();
-    let authorization_state = MacroAuthorizationState::new(Arc::new(FakeAuthorizationService));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService));
     let state = NotificationRouterState::new(
         PresignedTestService,
         &BLOCKABLE,

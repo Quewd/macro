@@ -1,5 +1,5 @@
 use chrono::{DateTime, Duration, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -15,7 +15,7 @@ use crate::domain::{
 
 const USER: &str = "macro|historical@example.com";
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn read_targets_validate_live_roots_and_preserve_orphan_structure(pool: PgPool) {
     use crate::domain::ports::HistoricalMessageReader;
     let channel_id = channel(&pool).await;
@@ -69,7 +69,7 @@ async fn read_targets_validate_live_roots_and_preserve_orphan_structure(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn body_patch_is_guarded_silent_and_transactional(pool: PgPool) {
     use crate::domain::historical::HistoricalBodyPatch;
     let channel_id = channel(&pool).await;
@@ -204,7 +204,7 @@ async fn channel(pool: &PgPool) -> Uuid {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn roots_replies_attribution_and_order_across_batches(pool: PgPool) {
     let channel_id = channel(&pool).await;
     let parent = MessageParent::Channel(channel_id);
@@ -253,7 +253,7 @@ async fn roots_replies_attribution_and_order_across_batches(pool: PgPool) {
     assert_eq!(stored.import_order, Some(0));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reactions_mentions_are_unique_and_have_no_live_effects(pool: PgPool) {
     let channel_id = channel(&pool).await;
     let before = sqlx::query!(
@@ -339,7 +339,7 @@ async fn reactions_mentions_are_unique_and_have_no_live_effects(pool: PgPool) {
     // is implemented directly, never through MessageCommands or live services.
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rejects_foreign_missing_reply_and_deleted_roots(pool: PgPool) {
     let first_channel = channel(&pool).await;
     let second_channel = channel(&pool).await;
@@ -385,7 +385,7 @@ async fn rejects_foreign_missing_reply_and_deleted_roots(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reaction_failure_rolls_back_savepoint_and_outer_transaction_stays_usable(pool: PgPool) {
     let channel_id = channel(&pool).await;
     let mut root = message(None, 0);
@@ -450,7 +450,7 @@ async fn reaction_failure_rolls_back_savepoint_and_outer_transaction_stays_usabl
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn existing_id_is_a_conflict_without_partial_writes_or_overwrite(pool: PgPool) {
     let channel_id = channel(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());

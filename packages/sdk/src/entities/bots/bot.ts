@@ -4,9 +4,9 @@ import type {
   PatchBotRequest,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { Channel } from '../channels/channel';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import { Team } from '../teams/team';
 import { User } from '../users/user';
 import { BotToken } from './token';
@@ -55,20 +55,20 @@ export type BotOwner =
   | { type: 'team'; team: Team };
 
 /** A user- or team-owned bot: an identity that posts to channels through webhooks or the SDK. */
-export class Bot extends MacroEntity<BotRecord> {
+export class Bot extends QuewdEntity<BotRecord> {
   /** A handle to a bot by id. */
-  static byId(client: MacroClient, id: string): Bot {
+  static byId(client: QuewdClient, id: string): Bot {
     return new Bot(client, id);
   }
 
   /** Seed from a listed or created bot. */
-  static from(client: MacroClient, record: BotRecord): Bot {
+  static from(client: QuewdClient, record: BotRecord): Bot {
     return new Bot(client, record.id, record);
   }
 
   /** Create a bot owned by the caller or by a team. */
   static async create(
-    client: MacroClient,
+    client: QuewdClient,
     options: CreateBotOptions,
   ): Promise<Bot> {
     const body: CreateBotRequest = {
@@ -83,7 +83,7 @@ export class Bot extends MacroEntity<BotRecord> {
   }
 
   /** The bots the caller can manage: their own and their teams'. */
-  static async list(client: MacroClient): Promise<Bot[]> {
+  static async list(client: QuewdClient): Promise<Bot[]> {
     return unwrap(await client.storage.listBots()).map((record) =>
       Bot.from(client, record),
     );

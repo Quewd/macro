@@ -11,8 +11,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import type { CodeMode } from '@macro-inc/muppet/core/code';
+import type { Agent } from '@quewd/muppet/core/agent';
+import type { CodeMode } from '@quewd/muppet/core/code';
 import type { Arm } from '../eval/arms.ts';
 import type { Fixture } from '../eval/fixture.ts';
 import { fixtures } from '../eval/fixtures/index.ts';

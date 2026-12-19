@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use notification::domain::ports::RealtimeSender;
 use rootcause::Report;
 use serde::Serialize;
@@ -12,9 +12,9 @@ pub struct LoggingRealtimeSender;
 impl RealtimeSender for LoggingRealtimeSender {
     async fn send_notifications<'a, T: Serialize + Send + Sync>(
         &self,
-        recipients: &[MacroUserIdStr<'a>],
+        recipients: &[QuewdUserIdStr<'a>],
         _notification: &T,
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         println!(
             "  [egress] Realtime: delivered to {} recipient(s)",
             recipients.len()

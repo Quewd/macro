@@ -23,7 +23,7 @@ mod test_support;
 mod test;
 
 use crate::domain::models::ConnectorKey;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::pin::Pin;
 use std::sync::Arc;
 
@@ -32,7 +32,7 @@ use std::sync::Arc;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ConnectorChange {
     /// Whose connection it is.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The app or server.
     pub key: ConnectorKey,
 }
@@ -57,7 +57,7 @@ pub fn each_of(hooks: Vec<ConnectorHook>) -> ConnectorHook {
 }
 
 /// Run `hook`, if any, for each of `keys`.
-async fn fire(hook: Option<&ConnectorHook>, user: &MacroUserIdStr<'static>, keys: &[ConnectorKey]) {
+async fn fire(hook: Option<&ConnectorHook>, user: &QuewdUserIdStr<'static>, keys: &[ConnectorKey]) {
     let Some(hook) = hook else {
         return;
     };

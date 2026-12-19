@@ -15,7 +15,7 @@ struct Store {
 }
 
 impl AppWebhookStore for Store {
-    async fn registered(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<bool, Report> {
+    async fn registered(&self, _: &QuewdUserIdStr<'static>, _: &str) -> Result<bool, Report> {
         Ok(false)
     }
     async fn reserve(&self, _: &WebhookEndpoint) -> Result<bool, Report> {
@@ -82,7 +82,7 @@ fn delivery(id: &str, kind: &str) -> PendingDelivery {
     PendingDelivery {
         endpoint_id: Uuid::from_u128(1),
         event_id: quewd_uuid::generate_uuid_v7(),
-        owner: MacroUserIdStr::parse_from_str("macro|push@example.com")
+        owner: QuewdUserIdStr::parse_from_str("macro|push@example.com")
             .unwrap()
             .into_owned(),
         app: "stripe".to_owned(),

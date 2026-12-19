@@ -74,7 +74,7 @@ fn live_activity_finds_the_timeline_its_reads_would_show() {
 fn a_channel_timeline_shows_an_agents_request_inline() {
     let request = activity::Action::AgentRequested(activity::AgentRequest {
         request_id: uuid::Uuid::from_u128(1),
-        agent_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
+        agent_user_id: quewd_user_id::user_id::QuewdUserIdStr::try_from(
             "macro|agent@example.com".to_string(),
         )
         .expect("valid user id"),

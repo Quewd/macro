@@ -904,11 +904,11 @@ export default {
     personal: 'निजी',
   },
   bookingPage: {
-    backToMacro: 'Quewd पर वापस जाएं',
+    backToQuewd: 'Quewd पर वापस जाएं',
     brandLabel: 'Quewd शेड्यूलिंग',
     brandProduct: 'शेड्यूलिंग',
     language: 'भाषा',
-    schedulingByMacro: 'Quewd द्वारा शेड्यूलिंग',
+    schedulingByQuewd: 'Quewd द्वारा शेड्यूलिंग',
     pageLoading: 'बुकिंग पेज लोड हो रहा है…',
     pageUnavailable: 'यह बुकिंग पेज उपलब्ध नहीं है।',
     pageUnreachable: 'यह बुकिंग पेज लोड नहीं हो सका।',
@@ -1530,7 +1530,7 @@ export default {
     outOfOfficeDeclinesNone:
       'इस समय के लिए आपका कैलेंडर आपको अनुपस्थित दिखाएगा; टकराने वाले न्योते जैसे हैं वैसे ही रहेंगे।',
     guestEditsRestricted: 'सिर्फ़ आयोजक ही इस इवेंट में बदलाव कर सकते हैं।',
-    macroCallNeedsDuration: 'Quewd कॉल जोड़ने से पहले इस इवेंट की अवधि तय करें।',
+    quewdCallNeedsDuration: 'Quewd कॉल जोड़ने से पहले इस इवेंट की अवधि तय करें।',
     callDetailsNotUpdated: 'इवेंट सेव हो गया, लेकिन कॉल का विवरण अपडेट नहीं हो सका',
     callLinkNotAdded:
       'आपका इवेंट सेव हो गया है, लेकिन उसका कॉल लिंक नहीं जोड़ा जा सका। फिर से कोशिश करने के लिए दोबारा सेव करें।',
@@ -1698,7 +1698,7 @@ export default {
     detailsOutOfOffice: 'ऑफ़िस से बाहर',
     detailsSnapshot:
       'शेयर किए गए इवेंट की आपकी कॉपी। आयोजक के बदलाव करने पर यह अपडेट नहीं होती।',
-    joinMacroCall: 'Quewd कॉल में शामिल हों',
+    joinQuewdCall: 'Quewd कॉल में शामिल हों',
     joinGoogleMeet: 'Google Meet में शामिल हों',
     joinMicrosoftTeams: 'Microsoft Teams में शामिल हों',
     joinMeeting: 'मीटिंग में शामिल हों',

@@ -4,7 +4,7 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { match } from 'ts-pattern';
 import type { CacheAuthority } from '../authority';
 import {

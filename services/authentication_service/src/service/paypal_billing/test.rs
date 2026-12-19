@@ -300,7 +300,7 @@ struct FakeAccess {
 impl SubscriberAccess for Arc<FakeAccess> {
     type Error = FakeError;
 
-    async fn grant(&self, user: &MacroUserIdStr<'_>, tier: ProductTier) -> Result<(), FakeError> {
+    async fn grant(&self, user: &QuewdUserIdStr<'_>, tier: ProductTier) -> Result<(), FakeError> {
         self.effects
             .lock()
             .unwrap()
@@ -309,7 +309,7 @@ impl SubscriberAccess for Arc<FakeAccess> {
     }
     async fn revoke(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         status: RoleStatus,
         tier: ProductTier,
     ) -> Result<(), FakeError> {
@@ -333,7 +333,7 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .push(Effect::RevokeTeam(*team_id));
         Ok(())
     }
-    async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn mark_trialed(&self, user: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         self.trialed.lock().unwrap().push(user.as_ref().to_owned());
         self.effects
             .lock()
@@ -341,7 +341,7 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .push(Effect::Trialed(user.as_ref().to_owned()));
         Ok(())
     }
-    async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, FakeError> {
+    async fn has_trialed(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, FakeError> {
         Ok(self
             .trialed
             .lock()
@@ -349,12 +349,12 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .iter()
             .any(|u| u == user.as_ref()))
     }
-    async fn payer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<uuid::Uuid>, FakeError> {
+    async fn payer_id(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<uuid::Uuid>, FakeError> {
         Ok(Some(payer(user.as_ref())))
     }
     async fn stripe_history(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<SubscriptionHistory, FakeError> {
         Ok(self.stripe.lock().unwrap().clone())
     }
@@ -399,8 +399,8 @@ fn harness(signature_valid: bool) -> Harness {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::parse_from_str(id).unwrap()
+fn user(id: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::parse_from_str(id).unwrap()
 }
 
 fn now() -> DateTime<Utc> {
@@ -409,7 +409,7 @@ fn now() -> DateTime<Utc> {
 
 fn checkout(plan: SeatPlan, trial: bool) -> CheckoutRequest<'static> {
     CheckoutRequest {
-        user_id: MacroUserIdStr::parse_from_str(USER).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(USER).unwrap(),
         plan,
         interval: BillingCadence::Month,
         seats: NonZeroU64::MIN,

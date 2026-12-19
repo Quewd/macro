@@ -46,7 +46,7 @@ export function CallRecordingHeader(props: { record: CallRecord }) {
 
       <BlockToolbar
         trailing={<ShareTrigger onClick={openShare} />}
-        menuTools={[actions.askMacro, actions.share]}
+        menuTools={[actions.askQuewd, actions.share]}
         ops={ops()}
         id={blockId}
         itemType="call"

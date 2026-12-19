@@ -7,12 +7,12 @@
  * asks the committer for a commit, so the job's state reaches the
  * repository's remote within seconds.
  */
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
-import type { Fired, Schedules } from '@macro-inc/muppet/utilities/schedules';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Woke } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Started } from '@quewd/muppet/utilities/boot';
+import type { Fired, Schedules } from '@quewd/muppet/utilities/schedules';
+import { isoText } from '@quewd/muppet/utilities/time';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';
 import type { Conversation, Incoming } from '../../capabilities/chat/entry.ts';
 import type { History } from '../../capabilities/chat/history.ts';

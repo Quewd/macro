@@ -131,7 +131,7 @@ fn mock_group_overrides(var_name: &'static str) -> Result<String, std::env::VarE
 }
 
 #[test]
-fn grouped_macro_resolves_all_queues() {
+fn grouped_quewd_resolves_all_queues() {
     let queues = with_mock_override_env(mock_group_overrides, || {
         TestQueues::new_for_environment(Environment::Develop)
     });

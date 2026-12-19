@@ -4,9 +4,9 @@ use axum::{
     extract::{self, State},
     http::StatusCode,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::get_user_name::get_user_names_with_email;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase};
 
 use model::response::ErrorResponse;
@@ -33,14 +33,14 @@ pub struct GetNamesWithEmailRequestBody {
 #[tracing::instrument(skip_all, fields(user_count = req.user_ids.len()))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<GetNamesWithEmailRequestBody>,
 ) -> Result<Json<UserNames>, (StatusCode, String)> {
-    let user_profile_ids: NonEmpty<Vec<MacroUserId<Lowercase>>> = NonEmpty::new(
+    let user_profile_ids: NonEmpty<Vec<QuewdUserId<Lowercase>>> = NonEmpty::new(
         req.user_ids
             .into_iter()
             .filter_map(|id| {
-                MacroUserId::parse_from_str(&id)
+                QuewdUserId::parse_from_str(&id)
                     .map(|i| i.into_owned().lowercase())
                     .ok()
             })

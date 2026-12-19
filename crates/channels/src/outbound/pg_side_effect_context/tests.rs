@@ -1,18 +1,18 @@
 use crate::domain::ports::ChannelSideEffectContext;
 use crate::outbound::pg_side_effect_context::PgChannelSideEffectContext;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
-const USER_A: &str = "macro|user-a@test.com";
-const USER_B: &str = "macro|user-b@test.com";
-const USER_C: &str = "macro|user-c@test.com";
+const USER_A: &str = "macro|user-a@test.example.com";
+const USER_B: &str = "macro|user-b@test.example.com";
+const USER_C: &str = "macro|user-c@test.example.com";
 const USER_E: &str = "macro|user-e@test.com";
-const LEFT_USER: &str = "macro|left-user@test.com";
+const LEFT_USER: &str = "macro|left-user@test.example.com";
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_notification_context_excludes_departed_senders(
     pool: Pool<Postgres>,
@@ -37,7 +37,7 @@ async fn thread_notification_context_excludes_departed_senders(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_notification_context_excludes_deleted_messages(
     pool: Pool<Postgres>,
@@ -66,7 +66,7 @@ async fn thread_notification_context_excludes_deleted_messages(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_direct_agent_conversation_is_an_agent_dm(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {

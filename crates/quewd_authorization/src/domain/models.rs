@@ -5,14 +5,14 @@ use std::{collections::HashSet, fmt};
 
 use bot_id::BotId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use thiserror::Error;
 use uuid::Uuid;
 
 /// A user identity that has been authenticated or verified for a bot.
 #[derive(Clone, Debug)]
-pub struct MacroUserAuthentication {
+pub struct QuewdUserAuthentication {
     /// The kind of credential that established this user.
     pub origin: CredentialOrigin,
     /// Signed agent attribution for user-authorized SDK messages, not a bot credential.
@@ -23,12 +23,12 @@ pub struct MacroUserAuthentication {
     /// `agent_id` (a routine code step running as its owner).
     pub routine_id: Option<Uuid>,
     /// The user's parsed Quewd identifier.
-    pub macro_user_id: MacroUserIdStr<'static>,
+    pub macro_user_id: QuewdUserIdStr<'static>,
     /// The authenticated user context.
     pub user_context: UserContext,
 }
 
-impl MacroUserAuthentication {
+impl QuewdUserAuthentication {
     /// Whether a person is acting through their own session, rather than an API
     /// token or an agent acting for them.
     #[must_use]
@@ -71,11 +71,11 @@ pub enum CredentialOrigin {
     /// A personal session JWT.
     Session,
     /// A verified Quewd API JWT (SDK, MCP), with or without agent attribution.
-    MacroApiJwt,
+    QuewdApiJwt,
     /// A verified Quewd API JWT that signs an agent session's scope
     /// (`agent_scope`): a code-mode run held to that scope, which may not
     /// create credentials or change who controls the account.
-    ScopedMacroApiJwt,
+    ScopedQuewdApiJwt,
     /// A user API key.
     UserApiKey,
     /// A manager's credential for this account, held by another account.
@@ -94,7 +94,7 @@ pub struct AccountManagerCredential {
     /// The grant that issued the credential.
     pub grant_id: Uuid,
     /// The agent account holding the credential.
-    pub manager_user_id: MacroUserIdStr<'static>,
+    pub manager_user_id: QuewdUserIdStr<'static>,
 }
 
 /// The access scope selected for a bot-authorized request.
@@ -137,7 +137,7 @@ pub struct BotAuthentication {
     /// The bot's owning team for team-owned bots, regardless of the requested scope.
     pub team_id: Option<Uuid>,
     /// The verified acting user, when one was requested and authorized.
-    pub acting_user: Option<MacroUserAuthentication>,
+    pub acting_user: Option<QuewdUserAuthentication>,
 }
 
 /// A harness principal whose token has been validated.
@@ -159,7 +159,7 @@ pub struct HarnessAuthentication {
     /// the harness owner for private harnesses or its creator for team
     /// harnesses. A guaranteed acting user lets acting-user-gated endpoints
     /// (webhook feed registration) admit harness callers unchanged.
-    pub acting_user: MacroUserAuthentication,
+    pub acting_user: QuewdUserAuthentication,
 }
 
 /// How the caller authenticated.
@@ -167,20 +167,20 @@ pub struct HarnessAuthentication {
 /// This enum is exhaustive so adding an authentication source requires every
 /// authorization decision to account for it explicitly.
 #[derive(Clone, Debug)]
-pub enum MacroAuthorization {
+pub enum QuewdAuthorization {
     /// A caller authenticated directly with user credentials.
-    User(MacroUserAuthentication),
+    User(QuewdUserAuthentication),
     /// A caller authenticated with a bot token.
     Bot(BotAuthentication),
     /// A caller authenticated with a harness token.
     Harness(HarnessAuthentication),
     /// An internally authenticated service, optionally acting for a user.
-    Internal(Option<MacroUserAuthentication>),
+    Internal(Option<QuewdUserAuthentication>),
 }
 
-impl MacroAuthorization {
+impl QuewdAuthorization {
     /// Return the authenticated or verified user the caller is acting for.
-    pub fn acting_user(&self) -> Option<&MacroUserAuthentication> {
+    pub fn acting_user(&self) -> Option<&QuewdUserAuthentication> {
         match self {
             Self::User(user) => Some(user),
             Self::Bot(bot) => bot.acting_user.as_ref(),
@@ -271,7 +271,7 @@ pub struct BotTokenAuthorization {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedBotActingUser {
     /// The user's parsed Quewd identifier.
-    pub macro_user_id: MacroUserIdStr<'static>,
+    pub macro_user_id: QuewdUserIdStr<'static>,
     /// The user's FusionAuth identifier.
     pub fusion_user_id: String,
     /// The user's organization, when present.
@@ -282,7 +282,7 @@ pub struct ResolvedBotActingUser {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ResolvedApiKeyUser {
     /// The user's parsed Quewd identifier.
-    pub macro_user_id: MacroUserIdStr<'static>,
+    pub macro_user_id: QuewdUserIdStr<'static>,
     /// The user's FusionAuth identifier.
     pub fusion_user_id: String,
     /// The user's organization, when present.
@@ -385,7 +385,7 @@ impl ValidatedCredential {
 /// The variants deliberately omit validation implementation details so callers
 /// can handle authorization failures without exposing sensitive information.
 #[derive(Clone, Copy, Debug, Eq, Error, PartialEq)]
-pub enum MacroAuthorizationError {
+pub enum QuewdAuthorizationError {
     /// The supplied credential was valid but has expired.
     #[error("credentials expired")]
     CredentialsExpired,

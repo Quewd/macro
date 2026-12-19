@@ -9,7 +9,7 @@ use crate::domain::{
 };
 use anyhow::Context;
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_file_type::FileType;
 use models_permissions::share_permission::{
     access_level::AccessLevel,
@@ -48,7 +48,7 @@ where
 
     async fn update_channel_share_permissions_for_referenced_items(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         items: Vec<ReferencedShareItem>,
     ) -> Result<Vec<ReferenceShareResult>, Self::Err> {

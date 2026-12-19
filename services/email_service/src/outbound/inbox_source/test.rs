@@ -1,10 +1,10 @@
 use super::*;
 use contacts::domain::models::list::ContactList;
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 fn link(provider: UserProvider) -> Link {
-    let macro_id = MacroUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap();
+    let macro_id = QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap();
     let email_address = EmailStr::try_from("owner@example.com".to_string()).unwrap();
     Link {
         id: Uuid::from_u128(7),

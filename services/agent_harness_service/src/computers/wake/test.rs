@@ -42,7 +42,7 @@ impl RuntimeConnections for Offline {
     async fn access_facts(
         &self,
         _bot: BotId,
-        _actor: Option<&MacroUserIdStr<'static>>,
+        _actor: Option<&QuewdUserIdStr<'static>>,
     ) -> anyhow::Result<Option<RuntimeAccessFacts>> {
         Ok(None)
     }

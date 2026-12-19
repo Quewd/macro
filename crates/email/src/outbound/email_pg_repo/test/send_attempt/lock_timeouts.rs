@@ -65,7 +65,7 @@ async fn attempts(pool: &Pool<Postgres>) -> anyhow::Result<i64> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_draft_save_runs_beside_a_population_and_gives_up_behind_a_worker(
@@ -102,7 +102,7 @@ async fn a_draft_save_runs_beside_a_population_and_gives_up_behind_a_worker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_send_admission_runs_beside_a_population_and_gives_up_behind_a_worker(
@@ -130,7 +130,7 @@ async fn a_send_admission_runs_beside_a_population_and_gives_up_behind_a_worker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn concurrent_admissions_of_one_draft_still_send_it_once(
@@ -193,7 +193,7 @@ async fn wait_for_lock_waiters(pool: &Pool<Postgres>, count: i64) -> anyhow::Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn undo_send_runs_beside_a_population_and_gives_up_behind_a_worker(
@@ -223,7 +223,7 @@ async fn undo_send_runs_beside_a_population_and_gives_up_behind_a_worker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn scheduling_runs_beside_a_population_and_gives_up_behind_a_worker(
@@ -269,7 +269,7 @@ async fn scheduling_runs_beside_a_population_and_gives_up_behind_a_worker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_discard_runs_beside_a_population_and_gives_up_behind_a_worker(
@@ -300,7 +300,7 @@ async fn a_discard_runs_beside_a_population_and_gives_up_behind_a_worker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_sender_block_gives_up_behind_a_population(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -330,7 +330,7 @@ async fn a_sender_block_gives_up_behind_a_population(pool: Pool<Postgres>) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_draft_save_recomputes_its_thread_after_another_write_to_it(
@@ -382,7 +382,7 @@ async fn a_draft_save_recomputes_its_thread_after_another_write_to_it(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn new_drafts_saved_together_in_one_thread_both_commit(

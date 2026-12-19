@@ -5,11 +5,11 @@ use super::*;
 /// one-time notice that names who set the team up rather than announcing a sign-up.
 #[derive(Debug, Clone, Serialize, Deserialize, Template)]
 #[template(path = "colleague_joined_macro.html")]
-pub struct ColleagueJoinedMacro {
+pub struct ColleagueJoinedQuewd {
     /// The team the recipient joins automatically when they sign up.
     pub team_name: String,
     /// The colleague who joined Quewd.
-    pub joined_by: MacroUserIdStr<'static>,
+    pub joined_by: QuewdUserIdStr<'static>,
     /// The colleague's display name from an untrusted source. It is shown on one line, capped,
     /// and escaped.
     pub joined_name: Option<String>,
@@ -17,7 +17,7 @@ pub struct ColleagueJoinedMacro {
     pub recipient_email: EmailStr<'static>,
 }
 
-impl ColleagueJoinedMacro {
+impl ColleagueJoinedQuewd {
     fn display_name(&self) -> Option<String> {
         single_line_name(self.joined_name.as_deref())
     }
@@ -40,16 +40,16 @@ impl ColleagueJoinedMacro {
     }
 }
 
-impl Notification for ColleagueJoinedMacro {
+impl Notification for ColleagueJoinedQuewd {
     const TYPE_NAME: &'static str = "colleague_joined_macro";
 }
 
-impl NotificationExtEmail for ColleagueJoinedMacro {
+impl NotificationExtEmail for ColleagueJoinedQuewd {
     fn format_email(&self) -> EmailContent {
         EmailContent::new(
             "A team has been created for your organization".to_string(),
             self.render()
-                .expect("ColleagueJoinedMacro template render failed in format_email"),
+                .expect("ColleagueJoinedQuewd template render failed in format_email"),
         )
     }
 

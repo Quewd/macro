@@ -15,9 +15,9 @@ use axum::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{AnyPrincipal, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 
 /// Select the lightweight mailbox-consent projection for thread controls.
 #[derive(serde::Deserialize, utoipa::IntoParams)]
@@ -52,9 +52,9 @@ pub async fn excluded_threads_handler<
     C: CrmService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
     Query(query): Query<ExcludedThreadsQuery>,
 ) -> Result<Json<ExcludedEmailThreads>, CrmError> {
@@ -73,9 +73,9 @@ pub async fn get_handler<
     C: CrmService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
     Query(query): Query<EmailPrivacyQuery>,
 ) -> Result<Json<EmailPrivacyResponse>, CrmError> {
@@ -93,10 +93,10 @@ pub async fn update_handler<
     C: CrmService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
-    authorization: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    authorization: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
     Json(change): Json<EmailPrivacyChange>,
 ) -> Result<Json<EmailPrivacySettings>, CrmError> {

@@ -23,28 +23,28 @@ impl MessageParts for TestMessage<'_> {
 
 fn picture_changed() -> UserTopicEvent {
     UserTopicEvent::PictureChanged(UserPictureChangedMetadata {
-        user_id: MacroUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap(),
+        user_id: QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap(),
         file_id: Some("file".to_string()),
         url: None,
     })
 }
 
 #[test]
-fn subscribes_to_macro_users() {
-    assert_eq!(DeclaredMacroEvent::topics(), ["macro.users"]);
+fn subscribes_to_quewd_users() {
+    assert_eq!(DeclaredQuewdEvent::topics(), ["macro.users"]);
 }
 
 #[test]
 fn decodes_picture_changed_events() {
     let payload = serde_json::to_vec(&Event::new(picture_changed())).expect("serializable");
-    let decoded = DeclaredMacroEvent::decode(&TestMessage {
+    let decoded = DeclaredQuewdEvent::decode(&TestMessage {
         topic: "macro.users",
         payload: &payload,
     })
     .expect("decodable");
 
     match decoded {
-        DeclaredMacroEvent::UserMacroEvent(event) => {
+        DeclaredQuewdEvent::UserQuewdEvent(event) => {
             let user = picture_changed_user(&event.event().event).expect("picture event");
             assert_eq!(user.as_ref() as &str, "macro|owner@example.com");
         }
@@ -54,7 +54,7 @@ fn decodes_picture_changed_events() {
 #[test]
 fn rejects_undecodable_payloads() {
     assert!(
-        DeclaredMacroEvent::decode(&TestMessage {
+        DeclaredQuewdEvent::decode(&TestMessage {
             topic: "macro.users",
             payload: b"not json",
         })

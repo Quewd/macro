@@ -1,5 +1,5 @@
 import { analytics } from '@app/lib/analytics';
-import { type Attributes, Telemetry } from '@macro-inc/observability';
+import { type Attributes, Telemetry } from '@quewd/observability';
 import { match } from 'ts-pattern';
 import type { Failure, Outcome, Report } from './generated/native-update';
 

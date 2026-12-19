@@ -14,7 +14,7 @@ where
     Access: FormAccessDirectory,
     Events: FormEventPublisher,
     Now: Clock,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
     Drafts: FormDraftStore,
     Images: FormImageFiles,
 {

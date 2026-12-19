@@ -1,4 +1,4 @@
-import { emailToMacroId, tryMacroId } from '@core/user/quewdId';
+import { emailToMacroId, tryQuewdId } from '@core/user/quewdId';
 import type { IUser } from '@core/user/types';
 import {
   readRecordsByKeys,
@@ -11,7 +11,7 @@ import {
   isStaleHydrationScopeError,
 } from '@graphql-cache/protocol';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   ContactDirectoryByUserIdsDocument,
   ContactDirectoryByUserIdsWithListsDocument,
@@ -72,7 +72,7 @@ export function contactLookupIds(lookup: ContactLookup): string[] {
     if (value.length > 1024) throw new Error('Invalid contact lookup');
     const canonical = value.trim().toLowerCase();
     const id =
-      lookup.kind === 'ids' ? tryMacroId(canonical) : emailToMacroId(canonical);
+      lookup.kind === 'ids' ? tryQuewdId(canonical) : emailToMacroId(canonical);
     if (!id || id.includes('\0') || id.length > 1024)
       throw new Error('Invalid contact lookup');
     return id;

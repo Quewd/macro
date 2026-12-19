@@ -43,15 +43,15 @@ use entity_access::domain::models::{
     TeamRole, UserTeamInfo,
 };
 use model_user::UserContext;
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError, ValidatedCredential};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use rootcause::Report;
 use tower::ServiceExt;
 
 #[derive(Clone)]
 struct Authorization;
-impl MacroAuthorizationService for Authorization {
-    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for Authorization {
+    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         Ok(UserContext {
             user_id: "macro|admin@example.com".to_owned(),
             fusion_user_id: Uuid::from_u128(1).to_string(),
@@ -62,18 +62,18 @@ impl MacroAuthorizationService for Authorization {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
     async fn authorize_internal(
         &self,
         provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key == "test-internal-key" {
             Ok(None)
         } else {
-            Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+            Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
         }
     }
 }
@@ -84,7 +84,7 @@ struct TeamAccess(Option<TeamRole>);
 impl EntityAccessService for TeamAccess {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -104,7 +104,7 @@ impl EntityAccessService for TeamAccess {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -113,7 +113,7 @@ impl EntityAccessService for TeamAccess {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -132,7 +132,7 @@ impl EntityAccessService for TeamAccess {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -142,7 +142,7 @@ impl EntityAccessService for TeamAccess {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -153,7 +153,7 @@ impl EntityAccessService for TeamAccess {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(Vec::new())
     }
 
@@ -173,7 +173,7 @@ impl EntityAccessService for TeamAccess {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(self.0.map(|role| UserTeamInfo {
             team_id: TEAM,
@@ -189,7 +189,7 @@ async fn registered_routes_reject_detached_fleet_without_side_effects() {
         let state = ComputerRouterState {
             service: service.clone(),
             entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
-            authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
         };
         let router: Router = team_router(state);
         for (method, path, body) in [
@@ -255,7 +255,7 @@ async fn registered_routes_preserve_rollout_denials() {
     let state = ComputerRouterState {
         service: service.clone(),
         entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
     };
     let router: Router = team_router(state);
     for (method, path, body) in [
@@ -291,7 +291,7 @@ async fn rollout_reports_the_callers_rollout_even_while_the_fleet_is_detached() 
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
             entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Member))),
-            authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
             .oneshot(
@@ -324,7 +324,7 @@ async fn rollout_answers_a_signed_in_user_without_a_team() {
     let router: Router = team_router(ComputerRouterState {
         service: service.clone(),
         entity_access_service: Arc::new(TeamAccess(None)),
-        authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
     });
     let response = router
         .oneshot(
@@ -364,7 +364,7 @@ async fn listing_answers_with_the_teams_rows_while_the_fleet_is_detached() {
         let state = ComputerRouterState {
             service,
             entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
-            authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
         };
         let router: Router = team_router(state);
         let response = router
@@ -419,7 +419,7 @@ async fn the_offer_is_for_every_member() {
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
             entity_access_service: Arc::new(TeamAccess(Some(role))),
-            authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
             .oneshot(
@@ -464,7 +464,7 @@ async fn finishing_setup_follows_the_team_admin_role_not_the_buyer() {
         repo.computers.lock().unwrap().insert(
             id,
             crate::domain::models::Computer {
-                created_by: quewd_user_id::user_id::MacroUserIdStr::try_from(buyer.to_owned())
+                created_by: quewd_user_id::user_id::QuewdUserIdStr::try_from(buyer.to_owned())
                     .unwrap(),
                 ..crate::domain::service::test::computer(
                     id,
@@ -483,7 +483,7 @@ async fn finishing_setup_follows_the_team_admin_role_not_the_buyer() {
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
             entity_access_service: Arc::new(TeamAccess(Some(role))),
-            authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
             .oneshot(
@@ -538,7 +538,7 @@ async fn usage_answers_a_member_with_each_computers_latest_reading_and_day() {
     let router: Router = team_router(ComputerRouterState {
         service,
         entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Member))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
     });
 
     let response = router
@@ -588,7 +588,7 @@ fn attached_router() -> Router {
     team_router(ComputerRouterState {
         service,
         entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(Authorization)),
     })
 }
 

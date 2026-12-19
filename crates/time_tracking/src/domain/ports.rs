@@ -3,7 +3,7 @@
 use std::future::Future;
 
 use chrono::{DateTime, SubsecRound, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 #[cfg(test)]
@@ -42,7 +42,7 @@ impl Clock for SystemClock {
 #[async_trait::async_trait]
 pub trait TimeTrackingRollout: Send + Sync {
     /// True when the person may write time; any failure to decide is false.
-    async fn enabled_for(&self, user_id: &MacroUserIdStr<'_>) -> bool;
+    async fn enabled_for(&self, user_id: &QuewdUserIdStr<'_>) -> bool;
 }
 
 /// What changed in a person's time tracking. Their open sessions read it
@@ -64,7 +64,7 @@ pub trait TimeTrackingUpdates: Send + Sync + 'static {
     /// Best effort, after the change committed: a failure is logged by the
     /// adapter, never returned, and a session that misses it reads again when
     /// it reconnects.
-    fn changed(&self, user_id: &MacroUserIdStr<'static>, change: TimeTrackingChange);
+    fn changed(&self, user_id: &QuewdUserIdStr<'static>, change: TimeTrackingChange);
 }
 
 /// What the domain needs to know about a repository failure.
@@ -219,7 +219,7 @@ pub trait TimeTrackingRepository: Send + Sync + 'static {
     fn update_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         values: &EntryValues,
         read_updated_at: DateTime<Utc>,
     ) -> impl Future<Output = Result<UpdateEntryOutcome, Self::Err>> + Send;
@@ -229,13 +229,13 @@ pub trait TimeTrackingRepository: Send + Sync + 'static {
     fn delete_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<DeleteEntryOutcome, Self::Err>> + Send;
 
     /// The person's running timer.
     fn timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<RunningTimer>, Self::Err>> + Send;
 
     /// In one transaction: end the person's running timer `previous` (saving
@@ -246,7 +246,7 @@ pub trait TimeTrackingRepository: Send + Sync + 'static {
     /// over that span first, under its id, when no session has that id.
     fn start_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer: &RunningTimer,
         previous: Option<PreviousTimer<'_>>,
         restore: Option<SessionSpan>,
@@ -263,7 +263,7 @@ pub trait TimeTrackingRepository: Send + Sync + 'static {
     /// when it was no longer running.
     fn discard_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer_id: Uuid,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
@@ -336,7 +336,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
     fn task_sessions(
         &self,
         task_id: &str,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: u16,
         after: Option<PlannedSessionCursor>,
         from: Option<DateTime<Utc>>,
@@ -346,7 +346,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
     /// tasks, earliest start first.
     fn sessions_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         range: SessionRange,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<PlannedSession>, Self::Err>> + Send;
@@ -355,7 +355,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
     /// oldest day first.
     fn entries_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         days: DayRange,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<TimeEntry>, Self::Err>> + Send;
@@ -371,7 +371,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
     fn move_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         span: SessionSpan,
     ) -> impl Future<Output = Result<MoveSessionOutcome, Self::Err>> + Send;
 
@@ -379,7 +379,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
     fn remove_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<RemoveSessionOutcome, Self::Err>> + Send;
 
     /// In one transaction: remove the session `session` names, unless it moved
@@ -399,7 +399,7 @@ pub trait PlannedSessionRepository: Send + Sync + 'static {
         &self,
         task_id: &str,
         after: DateTime<Utc>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 }
 
 /// Which copy of the data a report reads.
@@ -433,7 +433,7 @@ pub struct ReportFilter<'a> {
     /// Live tasks the caller can see.
     pub task_ids: &'a [String],
     /// Only these people's entries; everyone's when absent.
-    pub people: Option<&'a [MacroUserIdStr<'static>]>,
+    pub people: Option<&'a [QuewdUserIdStr<'static>]>,
     /// The days.
     pub period: TimePeriod,
 }
@@ -448,15 +448,15 @@ pub trait TimeReportRepository: Send + Sync + 'static {
     /// order; only the person when they have no team.
     fn team_members(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         read: ReportRead,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 
     /// The first `limit` tasks, in id order, that any of `people` logged time
     /// on in the period.
     fn people_task_ids(
         &self,
-        people: &[MacroUserIdStr<'static>],
+        people: &[QuewdUserIdStr<'static>],
         period: TimePeriod,
         limit: u16,
         read: ReportRead,

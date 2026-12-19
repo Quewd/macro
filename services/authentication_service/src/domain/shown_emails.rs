@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use agent_mailbox::domain::ports::MailboxAddresses;
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::email::ReadEmailParts;
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use model::user::UserName;
 
 #[cfg(test)]
@@ -47,7 +47,7 @@ impl<Addresses: MailboxAddresses> ShownEmails<Addresses> {
     pub async fn emails(&self, ids: &[&str]) -> Vec<Option<String>> {
         let accounts: Vec<Option<Account>> = ids.iter().map(|id| Account::parse(id)).collect();
 
-        let agents: Vec<MacroUserIdStr<'static>> = accounts
+        let agents: Vec<QuewdUserIdStr<'static>> = accounts
             .iter()
             .flatten()
             .filter_map(|account| match account {
@@ -72,8 +72,8 @@ impl<Addresses: MailboxAddresses> ShownEmails<Addresses> {
     /// agent's address rather than failing the names around it.
     async fn addresses_of(
         &self,
-        agents: &[MacroUserIdStr<'static>],
-    ) -> HashMap<MacroUserIdStr<'static>, String> {
+        agents: &[QuewdUserIdStr<'static>],
+    ) -> HashMap<QuewdUserIdStr<'static>, String> {
         if agents.is_empty() {
             return HashMap::new();
         }
@@ -96,13 +96,13 @@ enum Account {
     /// An account with a real email: shown as is.
     Person(String),
     /// An agent teammate's account, made with a placeholder address.
-    Agent(MacroUserIdStr<'static>),
+    Agent(QuewdUserIdStr<'static>),
 }
 
 impl Account {
     /// The account `id` names, or `None` when it is not a `macro|` id.
     fn parse(id: &str) -> Option<Self> {
-        let parsed = MacroUserId::parse_from_str(id).ok()?;
+        let parsed = QuewdUserId::parse_from_str(id).ok()?;
         let domain = parsed.email_part().domain_part().to_owned();
         let is_placeholder = domain
             .rsplit('.')
@@ -113,7 +113,7 @@ impl Account {
             return Some(Self::Person(parsed.email_str().to_owned()));
         }
 
-        let agent = MacroUserIdStr::parse_from_str(id).ok()?.into_owned();
+        let agent = QuewdUserIdStr::parse_from_str(id).ok()?.into_owned();
         Some(Self::Agent(agent))
     }
 }

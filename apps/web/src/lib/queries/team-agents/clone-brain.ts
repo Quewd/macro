@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { agentGitClient } from '@service-agent-harness/agent-git';
 import { recordAgentTelemetryId } from './telemetry-id';
 

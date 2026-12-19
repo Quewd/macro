@@ -3,8 +3,8 @@
  * Commit your own changes frequently and often, with Conventional Commit
  * messages, and push.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { limits } from '../heartbeat/config.ts';
 
 /** The agent's own commit and push: one span each, with the outcome as a class and ids only. */

@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 
 /// Version of the document format this server understands.
@@ -86,14 +86,14 @@ pub trait SectionsRepo: Send + Sync + 'static {
     /// The user's document, if they have saved one.
     fn get(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<StoredSections>, SectionsError>> + Send;
 
     /// Store `document` when the stored version is still `base_version`
     /// (`0` meaning nothing is stored yet); returns the new version.
     fn put(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         document: &Value,
         base_version: i64,
     ) -> impl Future<Output = Result<i64, SectionsError>> + Send;

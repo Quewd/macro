@@ -2,9 +2,9 @@
 
 use std::collections::HashSet;
 
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroSoupRealtimeTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdSoupRealtimeTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use serde::{Deserialize, Serialize};
 
@@ -48,7 +48,7 @@ pub struct SoupRealtimePatch {
     /// Users who also receive the patch: those the source event names because
     /// their access ended with the change, as when an entity is hard-deleted
     /// before its event is consumed.
-    pub named_recipients: Vec<MacroUserIdStr<'static>>,
+    pub named_recipients: Vec<QuewdUserIdStr<'static>>,
     /// Entity whose current accessors are kept out of `named_recipients`. A
     /// channel's roster is read at delivery, past the audience cache, and also
     /// answers for patches that use the channel as their access source; any
@@ -77,7 +77,7 @@ impl SoupRealtimePatch {
     /// Creates a patch for `users` alone, whatever anyone's current access:
     /// for people the source event names because the change ended theirs,
     /// while everyone else who can see the entity hears something else.
-    pub fn only_for(patch: Patch<Entity<'static>>, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    pub fn only_for(patch: Patch<Entity<'static>>, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         Self {
             patch,
             access_source: None,
@@ -93,7 +93,7 @@ impl SoupRealtimePatch {
     /// consumed, so the patches for its current accessors reach them instead.
     pub fn only_for_former_accessors(
         patch: Patch<Entity<'static>>,
-        users: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
     ) -> Self {
         let entity = patch.value().clone();
         Self {
@@ -113,7 +113,7 @@ impl SoupRealtimePatch {
 
     /// Also delivers the patch to `users`, whatever their current access.
     #[must_use]
-    pub fn with_named_recipients(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    pub fn with_named_recipients(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.named_recipients = users;
         self
     }
@@ -125,7 +125,7 @@ pub struct SharedAccess {
     /// Entities each of these users can currently access.
     pub entities: Vec<Entity<'static>>,
     /// Current accessors of every one of the entities.
-    pub users: Vec<MacroUserIdStr<'static>>,
+    pub users: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// What publishing one batch of patches reached.
@@ -133,7 +133,7 @@ pub struct SharedAccess {
 pub struct Delivery {
     /// Each distinct, non-empty set of recipients among the batch's patches,
     /// with its users sorted.
-    pub recipient_sets: HashSet<Vec<MacroUserIdStr<'static>>>,
+    pub recipient_sets: HashSet<Vec<QuewdUserIdStr<'static>>>,
     /// Number of recipient-targeted patches published.
     pub publish_count: usize,
 }
@@ -142,37 +142,37 @@ pub struct Delivery {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SoupRealtimeMessage {
     /// User to whom the patch is addressed.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Entity patch addressed to the user.
     pub patch: Patch<Entity<'static>>,
 }
 
 impl SoupRealtimeMessage {
     /// Creates a patch addressed to a recipient.
-    pub fn new(user_id: MacroUserIdStr<'static>, patch: Patch<Entity<'static>>) -> Self {
+    pub fn new(user_id: QuewdUserIdStr<'static>, patch: Patch<Entity<'static>>) -> Self {
         Self { user_id, patch }
     }
 }
 
-/// Wire payload for [`MacroSoupRealtimeTopic`].
+/// Wire payload for [`QuewdSoupRealtimeTopic`].
 ///
 /// The recipient is included in the patch payload and repeated as the Kafka
 /// key so consumers can route without hydrating a Soup item.
-pub type SoupTopicEvent = Patch<(MacroUserIdStr<'static>, Entity<'static>)>;
+pub type SoupTopicEvent = Patch<(QuewdUserIdStr<'static>, Entity<'static>)>;
 
 impl TopicEvent for SoupTopicEvent {
-    type Topic = MacroSoupRealtimeTopic;
+    type Topic = QuewdSoupRealtimeTopic;
 
     const SCHEMA_VERSION: u8 = 2;
 }
 
 /// Publishable realtime Soup event keyed by recipient user ID.
-pub struct SoupMacroEvent {
+pub struct SoupQuewdEvent {
     key: String,
     event: Event<SoupTopicEvent>,
 }
 
-impl SoupMacroEvent {
+impl SoupQuewdEvent {
     /// Creates a recipient-keyed patch event.
     pub fn from_message(message: SoupRealtimeMessage) -> Self {
         let SoupRealtimeMessage { user_id, patch } = message;
@@ -202,7 +202,7 @@ impl SoupMacroEvent {
     }
 }
 
-impl MacroEvent for SoupMacroEvent {
+impl QuewdEvent for SoupQuewdEvent {
     type EventPayload = SoupTopicEvent;
 
     fn key(&self) -> &str {

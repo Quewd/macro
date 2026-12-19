@@ -1,4 +1,4 @@
-use crate::MacroCache;
+use crate::QuewdCache;
 
 macro_rules! mobile_welcome_email_rate_limit {
     ($ip:expr) => {
@@ -6,7 +6,7 @@ macro_rules! mobile_welcome_email_rate_limit {
     };
 }
 
-impl MacroCache {
+impl QuewdCache {
     /// Gets the mobile welcome email rate limit count for a given IP.
     pub async fn get_mobile_welcome_email_rate_limit(
         &self,

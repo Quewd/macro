@@ -6,7 +6,7 @@ use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use crate::domain::mailbox::{MailboxSyncRepository, StreamLease};
 use crate::outbound::mailbox_pg::PgMailboxSync;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -64,7 +64,7 @@ async fn poll_interval_seconds(db: &PgPool, stream: Uuid) -> f64 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_with_a_working_subscription_is_polled_every_ten_minutes(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     subscribe(&db, link, 1, Some("graph-subscription"), 3.0 * 86_400.0, 0).await;
@@ -79,7 +79,7 @@ async fn a_mailbox_with_a_working_subscription_is_polled_every_ten_minutes(db: P
     assert_eq!(poll_interval_seconds(&db, lease.id).await, 600.0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_without_a_working_subscription_is_polled_every_two_minutes(db: PgPool) {
     // Each mailbox lacks one part of a working subscription.
     let cases: [(&str, i64, Option<&str>, f64, i32); 5] = [
@@ -131,7 +131,7 @@ async fn a_mailbox_without_a_working_subscription_is_polled_every_two_minutes(db
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notification_during_the_read_leaves_a_subscribed_folder_due(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     subscribe(&db, link, 1, Some("graph-subscription"), 3.0 * 86_400.0, 0).await;
@@ -153,7 +153,7 @@ async fn a_notification_during_the_read_leaves_a_subscribed_folder_due(db: PgPoo
     assert_eq!(poll_interval_seconds(&db, lease.id).await, 0.0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_reports_when_its_stream_came_due(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let due_at = sqlx::query_scalar!(

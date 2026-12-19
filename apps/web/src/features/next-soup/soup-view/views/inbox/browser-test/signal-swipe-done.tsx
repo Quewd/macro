@@ -6,7 +6,7 @@
 import '@app/index.css';
 import type { ListController } from '@app/components/list';
 import { MobileSettingsProvider } from '@app/features/settings/context/mobile-settings';
-import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
+import { quewdLightTheme } from '@app/features/theme/themes/quewd-light';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { SwipableRowProvider } from '@components/app/mobile/SwipableRow';
@@ -51,7 +51,7 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
 
 document.documentElement.dataset.touchDevice = 'true';
 document.documentElement.dataset.themeLight = 'true';
-for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 

@@ -10,13 +10,13 @@ use entity_access::domain::models::{
 use entity_access::domain::ports::EntityAccessService;
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model_user::UserContext;
 use models_permissions::share_permission::SharePermissionV2;
@@ -50,8 +50,8 @@ fn now() -> DateTime<Utc> {
         .expect("unambiguous instant")
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(USER_ID)
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(USER_ID)
         .expect("valid user id")
         .into_owned()
 }
@@ -127,10 +127,10 @@ fn sample_page() -> crate::domain::reads::InitiativePage {
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != VALID_JWT {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(user_context())
     }
@@ -138,7 +138,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -148,8 +148,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -177,7 +177,7 @@ impl Default for FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -186,7 +186,7 @@ impl EntityAccessService for FakeEntityAccessService {
             return Err(AccessError::internal("test access failure"));
         }
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr::parse_from_str(USER_ID)
+            QuewdUserIdStr::parse_from_str(USER_ID)
                 .expect("valid user id")
                 .clone(),
             Entity {
@@ -212,7 +212,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -224,7 +224,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -243,7 +243,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -253,7 +253,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -264,7 +264,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Err(AccessError::internal("test access failure"))
     }
 
@@ -284,7 +284,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Err(AccessError::internal("test access failure"))
     }
@@ -357,7 +357,7 @@ impl InitiativeService for FakeInitiativeService {
 
     async fn create_attributed(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
         _attribution: ::activity::Attribution,
     ) -> Result<InitiativeDetail, InitiativeError> {
@@ -365,7 +365,7 @@ impl InitiativeService for FakeInitiativeService {
     }
     async fn page(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
         request: crate::domain::reads::InitiativePageRequest,
     ) -> Result<crate::domain::reads::InitiativePage, InitiativeError> {
         self.record(ServiceCall::Page(request));
@@ -386,7 +386,7 @@ impl InitiativeService for FakeInitiativeService {
 
     async fn create(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
+        _user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
     ) -> Result<InitiativeDetail, InitiativeError> {
         reject_name(&request.name)?;
@@ -414,7 +414,7 @@ impl InitiativeService for FakeInitiativeService {
         Ok(sample_detail())
     }
 
-    async fn list(&self, _user_id: &MacroUserIdStr<'_>) -> Result<InitiativeList, InitiativeError> {
+    async fn list(&self, _user_id: &QuewdUserIdStr<'_>) -> Result<InitiativeList, InitiativeError> {
         self.record(ServiceCall::List);
         Ok(sample_list())
     }
@@ -449,7 +449,7 @@ impl InitiativeService for FakeInitiativeService {
     async fn grant_assignees(
         &self,
         _receipt: EntityAccessReceipt<EditAccessLevel>,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), InitiativeError> {
         Ok(())
     }
@@ -467,7 +467,7 @@ fn build_router(service: FakeInitiativeService, access: FakeEntityAccessService)
     initiative_router(InitiativeRouterState::new(
         Arc::new(service),
         Arc::new(access),
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 
@@ -989,7 +989,7 @@ fn build_activity_router() -> axum::Router {
             Arc::new(::activity::domain::property_visibility::NoActivityPropertyVisibility),
         )),
         access,
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 

@@ -8,7 +8,7 @@
 //! fallback policy for it.
 
 use crate::{FeatureFlags, FlagSnapshot};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::{
     collections::HashMap,
@@ -72,7 +72,7 @@ impl<F: FeatureFlags> CachedFeatureFlags<F> {
 }
 
 impl<F: FeatureFlags> FeatureFlags for CachedFeatureFlags<F> {
-    async fn load(&self, user_id: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         let user = user_id.as_ref().to_owned();
         let cached = {
             let entries = self.entries.lock().unwrap_or_else(PoisonError::into_inner);

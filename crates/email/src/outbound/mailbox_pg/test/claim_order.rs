@@ -10,7 +10,7 @@ use crate::domain::mailbox::{MailboxSyncRepository, StreamLease};
 use crate::outbound::mailbox_pg::PgMailboxSync;
 use email_api_client::domain::models::{FolderRole, MailFolder, ProviderId};
 use email_api_client::domain::models::{MailboxChangePage, StreamPosition, StreamToken};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -45,7 +45,7 @@ async fn claim(repo: &PgMailboxSync, claim: StreamClaim) -> StreamLease {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_first_claim_takes_rounds_ahead_of_polls_due_long_before_them(db: PgPool) {
     let polled = mailbox(&db, "polled@example.com", true, 1800.0).await;
     let first = mailbox(&db, "first@example.com", false, 10.0).await;
@@ -64,7 +64,7 @@ async fn an_import_first_claim_takes_rounds_ahead_of_polls_due_long_before_them(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_longest_due_claim_takes_whichever_folder_came_due_first(db: PgPool) {
     let early_round = mailbox(&db, "early@example.com", false, 300.0).await;
     let polled = mailbox(&db, "polled@example.com", true, 120.0).await;
@@ -100,7 +100,7 @@ fn checkpoint() -> MailboxChangePage {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_sync_loop_reads_an_import_round_first_every_other_turn(db: PgPool) {
     // The round has always just come due; both polls are long overdue.
     let importing = mailbox(&db, "importing@example.com", false, 0.0).await;
@@ -139,7 +139,7 @@ async fn folder_stream(db: &PgPool, link: Uuid) -> Uuid {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_live_pass_claim_leaves_the_import_first_turn_to_the_next_folder_claim(db: PgPool) {
     let importing = mailbox(&db, "importing@example.com", false, 0.0).await;
     let polled = mailbox(&db, "polled@example.com", true, 1800.0).await;
@@ -183,7 +183,7 @@ async fn a_live_pass_claim_leaves_the_import_first_turn_to_the_next_folder_claim
     assert_eq!(read, [live, round, poll]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_import_reads_its_inbox_then_sent_before_folders_listed_ahead_of_them(db: PgPool) {
     let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"

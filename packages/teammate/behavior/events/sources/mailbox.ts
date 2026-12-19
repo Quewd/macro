@@ -1,5 +1,5 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
 import type { MailboxArea } from '../../capabilities/mailbox/context.ts';
 import { maintenanceSource } from '../../context/runtime-maintenance.ts';
 

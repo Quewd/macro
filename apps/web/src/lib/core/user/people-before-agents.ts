@@ -1,5 +1,5 @@
-import { isBotPrincipalId, isMacroAgentId } from '@core/constant/quewdAgent';
-import { isMacroNewId } from '@core/constant/quewdNew';
+import { isBotPrincipalId, isQuewdAgentId } from '@core/constant/quewdAgent';
+import { isQuewdNewId } from '@core/constant/quewdNew';
 import {
   type FreshSortResult,
   NAME_STARTS_WITH_QUERY_RANK,
@@ -16,8 +16,8 @@ export type MenuOrder = {
   mention?: boolean;
 };
 
-function isMacro(id: string): boolean {
-  return isMacroAgentId(id) || isMacroNewId(id);
+function isQuewd(id: string): boolean {
+  return isQuewdAgentId(id) || isQuewdNewId(id);
 }
 
 /**
@@ -30,7 +30,7 @@ export function leadsPeople(
   order: MenuOrder,
   rank?: number
 ): boolean {
-  if (!order.mention || !isMacro(id)) return false;
+  if (!order.mention || !isQuewd(id)) return false;
   return rank === undefined || rank >= NAME_STARTS_WITH_QUERY_RANK;
 }
 
@@ -38,7 +38,7 @@ function browseGroup(id: string, order: MenuOrder): number {
   if (leadsPeople(id, order)) return 0;
   if (id === order.viewerId) return 1;
   if (!isBotPrincipalId(id)) return 2;
-  if (isMacro(id)) return 3;
+  if (isQuewd(id)) return 3;
   return 4;
 }
 

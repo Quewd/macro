@@ -8,7 +8,7 @@ import {
   safeFetch,
   type TextResponse,
 } from '@core/util/safeFetch';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { err, ok, type Result } from 'neverthrow';
 import { authServiceClient, getExpiresAt } from './client';
 
@@ -17,19 +17,19 @@ function isExpired(token: string) {
   return expiresAt <= 0 || Date.now() >= expiresAt;
 }
 
-let macroApiTokenPromise: Promise<string> | null = null;
+let quewdApiTokenPromise: Promise<string> | null = null;
 let tokenGeneration = 0;
 
 /** Login/account replacement must not reuse the previous viewer's bearer token. */
-export function resetMacroApiToken() {
+export function resetQuewdApiToken() {
   tokenGeneration++;
-  macroApiTokenPromise = null;
+  quewdApiTokenPromise = null;
 }
 function assertTokenGeneration(generation: number) {
   if (generation !== tokenGeneration)
     throw new DOMException('Authentication session changed', 'AbortError');
 }
-async function readMacroApiToken(generation: number) {
+async function readQuewdApiToken(generation: number) {
   const result = await authServiceClient.macroApiToken();
   assertTokenGeneration(generation);
   if (result.isErr()) throw result.error;
@@ -39,12 +39,12 @@ async function releaseFailedToken(promise: Promise<string>) {
   try {
     await promise;
   } catch {
-    if (macroApiTokenPromise === promise) macroApiTokenPromise = null;
+    if (quewdApiTokenPromise === promise) quewdApiTokenPromise = null;
   }
 }
-function requestMacroApiToken() {
-  const promise = readMacroApiToken(tokenGeneration);
-  macroApiTokenPromise = promise;
+function requestQuewdApiToken() {
+  const promise = readQuewdApiToken(tokenGeneration);
+  quewdApiTokenPromise = promise;
   fireAndForget(releaseFailedToken(promise), 'auth-token');
   return promise;
 }
@@ -59,9 +59,9 @@ export async function getMacroApiToken(): Promise<string> {
     }
   }
 
-  const cachedPromise = macroApiTokenPromise;
+  const cachedPromise = quewdApiTokenPromise;
   if (!cachedPromise) {
-    return parent.run(requestMacroApiToken);
+    return parent.run(requestQuewdApiToken);
   }
 
   const apiToken = await cachedPromise;
@@ -73,11 +73,11 @@ export async function getMacroApiToken(): Promise<string> {
   // Another caller may already have replaced the expired entry while this
   // caller was suspended awaiting it. Reuse that replacement instead of
   // issuing a duplicate request.
-  if (macroApiTokenPromise !== cachedPromise) {
+  if (quewdApiTokenPromise !== cachedPromise) {
     return parent.run(getMacroApiToken);
   }
 
-  return parent.run(requestMacroApiToken);
+  return parent.run(requestQuewdApiToken);
 }
 
 type TextContentType = `text/${string}`;

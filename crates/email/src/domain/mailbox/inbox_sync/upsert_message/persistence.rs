@@ -12,7 +12,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     let link_id = link.id;
     let messages: Vec<_> = match ctx.gmail.thread(link_id, provider_thread_id).await {

@@ -3,7 +3,7 @@
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::PgComputerRepo;
@@ -95,7 +95,7 @@ impl TryFrom<ComputerRow> for Computer {
             state: serde_json::from_value(row.state)
                 .map_err(|_| invalid_row("state must satisfy lifecycle field rules"))?,
             harness_id: row.harness_id.map(HarnessId::new_from_uuid),
-            created_by: MacroUserIdStr::try_from(row.created_by)
+            created_by: QuewdUserIdStr::try_from(row.created_by)
                 .map_err(|_| invalid_row("created_by must be a valid Quewd user identifier"))?,
             created_at: row.created_at,
             enrolled_at: row.enrolled_at,
@@ -131,14 +131,14 @@ impl TryFrom<ReservationRow> for Reservation {
             resources: resources(row.vcpus, row.memory_gib, row.disk_gib)?,
             catalog_entry: CatalogEntryId::try_new(row.catalog_entry)
                 .map_err(|_| invalid_row("catalog_entry must be a versioned catalog identifier"))?,
-            created_by: MacroUserIdStr::try_from(row.created_by)
+            created_by: QuewdUserIdStr::try_from(row.created_by)
                 .map_err(|_| invalid_row("created_by must be a valid Quewd user identifier"))?,
             provision_traceparent: row.provision_traceparent,
             expires_at: row.expires_at,
             created_at: row.created_at,
             agent: row
                 .agent_user_id
-                .map(MacroUserIdStr::try_from)
+                .map(QuewdUserIdStr::try_from)
                 .transpose()
                 .map_err(|_| invalid_row("agent_user_id must be a valid Quewd user identifier"))?,
         })

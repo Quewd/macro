@@ -1,4 +1,4 @@
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import { until } from '@solid-primitives/promise';
 import type { OperationResult } from '@urql/core';
 import {

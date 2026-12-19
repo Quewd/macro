@@ -5,7 +5,7 @@
 //! changed which contacts to re-read, without depending on a particular queue
 //! or contacts service implementation.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::convert::Infallible;
 
 /// Enqueues the contacts changes a team membership change causes.
@@ -16,7 +16,7 @@ pub trait ContactsEnqueuer: Clone + Send + Sync + 'static {
     /// Enqueues owned pairs of users that should be connected.
     fn enqueue_contact_connections(
         &self,
-        connections: Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>,
+        connections: Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Tells each user's clients to re-read `changed`. Teammates are computed
@@ -24,8 +24,8 @@ pub trait ContactsEnqueuer: Clone + Send + Sync + 'static {
     /// clients fall back to their periodic scan.
     fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 }
 
@@ -38,15 +38,15 @@ impl ContactsEnqueuer for NoOpContactsEnqueuer {
 
     async fn enqueue_contact_connections(
         &self,
-        _connections: Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>,
+        _connections: Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>,
     ) -> Result<(), Self::Err> {
         Ok(())
     }
 
     async fn directory_changed(
         &self,
-        _users: Vec<MacroUserIdStr<'static>>,
-        _changed: Vec<MacroUserIdStr<'static>>,
+        _users: Vec<QuewdUserIdStr<'static>>,
+        _changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         Ok(())
     }

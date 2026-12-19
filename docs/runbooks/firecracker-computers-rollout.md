@@ -236,7 +236,7 @@ catalog from `TEAMMATE_RUNTIME_BUCKET`
 #### Release channels
 
 Teammates will update by release channel. A channel is a row in each
-environment's MacroDB `release_channel` table, never code or Doppler: it
+environment's QuewdDB `release_channel` table, never code or Doppler: it
 tracks one runtime major and holds a target release, a candidate waiting
 to become the target, its batch percents, whether a rollback pauses it,
 and a pause. With `follow_newest`, the rollout pass makes the newest

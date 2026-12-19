@@ -1,7 +1,7 @@
 use crate::api::context::AuthorizationService;
 use axum::extract::{Query, State};
 use axum::{http::StatusCode, response::IntoResponse};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::recents::deleted::{MAX_TRASH_PAGE_SIZE, TrashPosition};
 use model::item::Item;
 use model::response::{GenericErrorResponse, GenericResponse, TypedSuccessResponse};
@@ -49,7 +49,7 @@ pub type RecentlyDeletedResponse = TypedSuccessResponse<RecentlyDeletedResponseD
 #[tracing::instrument(skip_all)]
 pub async fn handler(
     State(db): State<PgPool>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(params): Query<RecentlyDeletedParams>,
     cursor: Option<CursorWithValAndFilter<String, DeletedAt, ()>>,
 ) -> impl IntoResponse {

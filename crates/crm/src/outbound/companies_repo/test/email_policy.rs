@@ -17,7 +17,7 @@ use crate::{
     },
     outbound::companies_repo::CompaniesRepositoryImpl,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -37,7 +37,7 @@ async fn setup(pool: &PgPool) -> anyhow::Result<(Uuid, Uuid, CompaniesRepository
     Ok((team, link, CompaniesRepositoryImpl::new(pool.clone())))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn legacy_initialization_preserves_grant_version_and_private_access(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -100,7 +100,7 @@ async fn legacy_initialization_preserves_grant_version_and_private_access(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn absent_consent_requires_a_current_member_and_exact_connected_primary(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -217,7 +217,7 @@ async fn absent_consent_requires_a_current_member_and_exact_connected_primary(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_recreate_and_leave_rejoin_never_reuse_a_consent_token(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -341,7 +341,7 @@ async fn delete_recreate_and_leave_rejoin_never_reuse_a_consent_token(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn incarnation_initialization_is_atomic_and_immutable(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, repo) = setup(&pool).await?;
     consent_to_mailbox(&pool, team, link).await?;
@@ -411,7 +411,7 @@ async fn incarnation_initialization_is_atomic_and_immutable(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_initializers_share_one_identity(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, repo) = setup(&pool).await?;
     let first = async {

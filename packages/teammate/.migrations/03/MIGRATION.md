@@ -30,7 +30,7 @@ there:
    `tsconfig.json`, `test/mailbox.test.ts` and `test/subprocess.test.ts` take
    the starter's current text, but only when yours is exactly a text the
    starter seeded since it became a thin repository over
-   `@macro-inc/teammate`. The README now says how library patches
+   `@quewd/teammate`. The README now says how library patches
    (`patches/`) are laid over the image's packages at boot; `AGENTS.md` and
    the tests follow the runtime as it is now. A file you edited is left as
    it is: to compare it, stage this migration (`stageMigration`) and read the

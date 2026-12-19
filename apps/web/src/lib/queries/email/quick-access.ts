@@ -8,7 +8,7 @@ import {
   type SearchDocumentWire,
   selectRecords,
 } from '@graphql-cache/index';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import {
   type EmailQuickAccessFieldsFragment,
   EmailQuickAccessFieldsFragmentDoc,

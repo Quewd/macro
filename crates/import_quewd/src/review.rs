@@ -9,7 +9,7 @@ use axum::{
     http::StatusCode,
 };
 use connectors::McpConnectionsService;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -67,9 +67,9 @@ async fn owns<S, Auth>(
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn list_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn list_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ListQuery>,
 ) -> Result<Json<Vec<Comment>>, Error> {
     let owner = user_key(&authorization);
@@ -87,9 +87,9 @@ pub(crate) async fn list_handler<S: McpConnectionsService, Auth: MacroAuthorizat
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn add_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn add_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<NewComment>,
 ) -> Result<Json<Comment>, Error> {
     let body = request.body.trim();
@@ -135,9 +135,9 @@ pub(crate) async fn add_handler<S: McpConnectionsService, Auth: MacroAuthorizati
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn delete_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn delete_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, Error> {
     let owner = user_key(&authorization);
@@ -182,10 +182,10 @@ pub struct CreatedShare {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn share_create_handler<
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<NewShare>,
 ) -> Result<Json<CreatedShare>, Error> {
     use sha2::{Digest, Sha256};
@@ -284,7 +284,7 @@ pub(crate) async fn guest_link<S, Auth>(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn guest_list_handler<
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,
@@ -322,7 +322,7 @@ fn clean_name(name: &str) -> Result<&str, Error> {
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn guest_add_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn guest_add_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,
     Json(request): Json<GuestComment>,
@@ -379,7 +379,7 @@ pub struct Approval {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn guest_approve_handler<
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,

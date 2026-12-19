@@ -890,11 +890,11 @@ export default {
     personal: '개인',
   },
   bookingPage: {
-    backToMacro: 'Quewd로 돌아가기',
+    backToQuewd: 'Quewd로 돌아가기',
     brandLabel: 'Quewd 일정 예약',
     brandProduct: '일정 예약',
     language: '언어',
-    schedulingByMacro: 'Quewd 제공 일정 예약',
+    schedulingByQuewd: 'Quewd 제공 일정 예약',
     pageLoading: '예약 페이지 로드 중…',
     pageUnavailable: '이 예약 페이지를 사용할 수 없습니다.',
     pageUnreachable: '이 예약 페이지를 불러오지 못했습니다.',
@@ -1510,7 +1510,7 @@ export default {
     outOfOfficeDeclinesNone:
       '이 시간 동안 캘린더에 부재중으로 표시되며, 시간이 겹치는 초대는 그대로 유지됩니다.',
     guestEditsRestricted: '주최자만 이 일정을 변경할 수 있습니다.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Quewd 통화를 추가하기 전에 이 일정의 소요 시간을 설정하세요.',
     callDetailsNotUpdated:
       '일정은 저장되었지만 통화 세부정보를 업데이트하지 못했습니다',
@@ -1660,7 +1660,7 @@ export default {
     detailsOutOfOffice: '부재중',
     detailsSnapshot:
       '공유된 일정의 내 사본입니다. 주최자가 일정을 변경해도 업데이트되지 않습니다.',
-    joinMacroCall: 'Quewd 통화 참여',
+    joinQuewdCall: 'Quewd 통화 참여',
     joinGoogleMeet: 'Google Meet 참여',
     joinMicrosoftTeams: 'Microsoft Teams 참여',
     joinMeeting: '회의 참여',

@@ -111,7 +111,7 @@ pub fn appearance(
         Some(AppearanceIcon::Macro { name }) if appearance.validate().is_err() => {
             problems.push(format!(
                 "`appearance.icon` {name:?} is not a Quewd icon; use one of: {}",
-                model_entity::macro_icon_names().join(", ")
+                model_entity::quewd_icon_names().join(", ")
             ));
             None
         }

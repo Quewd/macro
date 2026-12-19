@@ -9,7 +9,7 @@ use connectors::ApiConnectionsService;
 use http::{Method, StatusCode};
 use import_tracker::domain::model::{ForbiddenReason, TrackerError};
 use import_tracker::outbound::connection::{Connections, Session};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::de::DeserializeOwned;
 use tracing::Instrument;
 
@@ -164,7 +164,7 @@ impl<S: ApiConnectionsService> DriveApi<S> {
     /// The user's Drive session. A connection that cannot download file
     /// contents (Quewd Connect's) is not connected: a plan through it could
     /// be approved but never copy a file.
-    async fn session(&self, user: &MacroUserIdStr<'static>) -> Result<Session<S>, DriveError> {
+    async fn session(&self, user: &QuewdUserIdStr<'static>) -> Result<Session<S>, DriveError> {
         let session = self.0.open(user).await.map_err(map_error)?;
         if !session.downloads_bytes() {
             return Err(DriveError::NotConnected);
@@ -176,7 +176,7 @@ impl<S: ApiConnectionsService> DriveApi<S> {
 #[async_trait]
 impl<S: ApiConnectionsService> DriveConnections for DriveApi<S> {
     #[tracing::instrument(name = "import.drive.connected", skip_all, err)]
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, DriveError> {
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, DriveError> {
         match self.session(user).await {
             Ok(_) => Ok(true),
             Err(DriveError::NotConnected) => Ok(false),
@@ -192,7 +192,7 @@ impl<S: ApiConnectionsService> DriveConnections for DriveApi<S> {
     )]
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Inventory, DriveError> {
         let session = self.session(user).await?;
@@ -232,7 +232,7 @@ impl<S: ApiConnectionsService> DriveConnections for DriveApi<S> {
     #[tracing::instrument(name = "import.drive.export", skip_all, fields(format = format.as_ref(), bytes), err)]
     async fn export(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         file: &FileId,
         format: ExportFormat,
         limit: u64,
@@ -259,7 +259,7 @@ impl<S: ApiConnectionsService> DriveConnections for DriveApi<S> {
     #[tracing::instrument(name = "import.drive.download", skip_all, fields(bytes), err)]
     async fn download(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         file: &FileId,
         limit: u64,
     ) -> Result<Vec<u8>, DriveError> {

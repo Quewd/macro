@@ -40,7 +40,7 @@ export function PdfHeader() {
       </SplitHeaderRight>
       <BlockToolbar
         trailing={<ShareTrigger onClick={openShare} copyLink={copyLink} />}
-        menuTools={[actions.askMacro, actions.share]}
+        menuTools={[actions.askQuewd, actions.share]}
         ops={ops}
         id={documentId}
         itemType={itemType}

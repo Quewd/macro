@@ -19,7 +19,7 @@ use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use tower::ServiceBuilder;
 
 /// Requires an authenticated acting user before the request proceeds.
@@ -33,7 +33,7 @@ use tower::ServiceBuilder;
 /// enabled, and that route's own `ChatAccessLevelExtractor` already grants
 /// anonymous callers `ViewAccessLevel` access in that case.
 async fn require_authenticated_user(
-    _user: MacroAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
+    _user: QuewdAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
     req: Request,
     next: Next,
 ) -> Response {

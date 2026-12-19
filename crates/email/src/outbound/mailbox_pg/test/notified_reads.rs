@@ -11,7 +11,7 @@ use crate::domain::mailbox::*;
 use crate::outbound::mailbox_pg::PgMailboxSync;
 use chrono::Utc;
 use email_api_client::domain::models::ProviderId;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use outlook_emulator::{NewMessage, OutlookEmulator, Seed};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
@@ -102,7 +102,7 @@ async fn stored(db: &PgPool, link: Uuid, provider_id: &str) -> bool {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notified_message_is_stored_on_the_next_message_read_before_any_folder_page(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let (repo, link, attempt) = imported(&db, &emulator).await;
@@ -131,7 +131,7 @@ async fn a_notified_message_is_stored_on_the_next_message_read_before_any_folder
     assert!(stored(&db, link, &arrived).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_notified_reads_off_a_notification_only_wakes_the_folders(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let (repo, link, attempt) = imported(&db, &emulator).await;
@@ -176,7 +176,7 @@ async fn with_notified_reads_off_a_notification_only_wakes_the_folders(db: PgPoo
     assert!(stored(&db, link, &arrived).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notified_message_in_a_folder_the_catalog_does_not_list_is_not_stored(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let (repo, link, attempt) = imported(&db, &emulator).await;

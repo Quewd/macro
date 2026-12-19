@@ -49,7 +49,7 @@ use connection_gateway_client::ConnectionGatewayClient;
 use email::{domain::focus::FocusService, outbound::FocusPgRepository};
 use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
 use jev::{domain::JevClassifier, outbound::SystemOneJev};
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_service_urls::{
     AgentHarnessServiceUrl, ConnectionGatewayUrl, EmailServiceUrl, TypesafeApiUrl,
 };
@@ -90,7 +90,7 @@ const MAX_WINDOW_DAYS: u16 = 90;
 #[tokio::main]
 async fn main() -> Result<(), Report> {
     let config = Config::from_env()?;
-    MacroEntrypoint::new(config.environment).init();
+    QuewdEntrypoint::new(config.environment).init();
     let enforcement = ai_usage::config::load_ai_usage_enforcement()?;
 
     // Evaluated locally: PostHog bills each remote flag read, and the worker
@@ -124,7 +124,7 @@ async fn main() -> Result<(), Report> {
     let db = PgPoolOptions::new()
         .min_connections(1)
         .max_connections(5)
-        .connect(config.macro_db_url.as_ref())
+        .connect(config.quewd_db_url.as_ref())
         .await?;
     let shutdown = CancellationToken::new();
     let metrics = FocusMetrics::new(shutdown.clone());

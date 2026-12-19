@@ -1,7 +1,7 @@
 import { normalizedCacheExchange } from '@graphql-cache/exchange/normalized-cache-exchange';
 import { createNoopCacheHost } from '@graphql-cache/host/noop-host';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createClient, type Exchange, subscriptionExchange } from '@urql/core';
 import { afterEach, expect, it, vi } from 'vitest';
 import {

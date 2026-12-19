@@ -5,8 +5,8 @@ use crate::outbound::pg_soup_repo::expanded::dynamic::{
 };
 use filter_ast::Expr;
 use item_filters::ast::form::FormLiteral;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Identify, Query, SimpleSortMethod};
 
 const ROADMAP: Uuid = Uuid::from_u128(0xdb100000_0000_0000_0000_000000000001);
@@ -21,7 +21,7 @@ const FEEDBACK: Uuid = Uuid::from_u128(0xf0000000_0000_0000_0000_000000000008);
 
 async fn forms(
     pool: &PgPool,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     filter: Expr<FormLiteral>,
 ) -> Vec<Uuid> {
     page_ids(
@@ -39,7 +39,7 @@ fn include() -> Expr<FormLiteral> {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_viewer_lists_the_forms_they_hold_a_grant_on(pool: PgPool) {
     let items = expanded_dynamic_cursor_soup(
@@ -89,7 +89,7 @@ async fn a_viewer_lists_the_forms_they_hold_a_grant_on(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn forms_stay_out_of_queries_that_do_not_ask_for_them(pool: PgPool) {
     assert!(
@@ -101,7 +101,7 @@ async fn forms_stay_out_of_queries_that_do_not_ask_for_them(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_poll_is_listed_only_when_the_filter_asks_for_hidden_forms(pool: PgPool) {
     assert_eq!(
@@ -112,7 +112,7 @@ async fn a_poll_is_listed_only_when_the_filter_asks_for_hidden_forms(pool: PgPoo
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn trashed_forms_are_listed_only_when_the_filter_asks_for_them(pool: PgPool) {
     assert_eq!(
@@ -123,7 +123,7 @@ async fn trashed_forms_are_listed_only_when_the_filter_asks_for_them(pool: PgPoo
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_folder_lists_the_forms_filed_in_it(pool: PgPool) {
     assert_eq!(
@@ -134,7 +134,7 @@ async fn a_folder_lists_the_forms_filed_in_it(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn owned_and_shared_forms_split_on_the_owner(pool: PgPool) {
     let owner = Expr::val(FormLiteral::Owner(
@@ -152,7 +152,7 @@ async fn owned_and_shared_forms_split_on_the_owner(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_public_form_without_a_grant_is_not_listed_even_by_id(pool: PgPool) {
     assert!(
@@ -186,7 +186,7 @@ async fn a_public_form_without_a_grant_is_not_listed_even_by_id(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn hydrating_by_id_keeps_the_grant_and_trash_rules(pool: PgPool) {
     let entities = [FEATURE_REQUESTS, LUNCH_POLL, OLD_FORM, OPEN_CALL]
@@ -216,7 +216,7 @@ async fn hydrating_by_id_keeps_the_grant_and_trash_rules(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn detail_joins_accept_mixed_soup_ids(pool: PgPool) {
     for detail in [
@@ -239,7 +239,7 @@ async fn detail_joins_accept_mixed_soup_ids(pool: PgPool) {
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_form_named_by_its_database_lists_and_sorts_under_that_name(pool: PgPool) {
     sqlx::query!(
@@ -294,7 +294,7 @@ async fn a_form_named_by_its_database_lists_and_sorts_under_that_name(pool: PgPo
 
 #[sqlx::test(
     fixtures("../database/test/drive.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_forms_bin_pages_by_name_under_the_database_name_it_follows(pool: PgPool) {
     use crate::domain::models::{DynamicSort, SoupSortDirection};

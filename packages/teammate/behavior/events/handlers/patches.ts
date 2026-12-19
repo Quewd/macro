@@ -4,10 +4,10 @@
  * only), and, on an update boot with patches, a wake asking the agent to
  * check they still work on the new version.
  */
-import type { Wake } from '@macro-inc/muppet/core/behavior';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
+import type { Wake } from '@quewd/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Started } from '@quewd/muppet/utilities/boot';
 import {
   statusCounts,
   verifyRequest,

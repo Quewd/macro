@@ -1984,7 +1984,7 @@ export function SummaryGraphic() {
 
 // Inline @Quewd mention — matches the agent-mention style used across the app
 // (amber spark + amber label, no avatar chrome) rather than a faux avatar chip.
-function MacroMention() {
+function QuewdMention() {
   return (
     <span
       style={{
@@ -2059,7 +2059,7 @@ export function AgentContextGraphic() {
                 'line-height': 1.5,
               }}
             >
-              <MacroMention /> there's a base64 bug in the email client. Assign
+              <QuewdMention /> there's a base64 bug in the email client. Assign
               it to whoever's on email this week.
             </span>
             <span

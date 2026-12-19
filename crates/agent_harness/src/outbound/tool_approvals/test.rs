@@ -28,7 +28,7 @@ impl ToolApprovalAnswers for RecordingReleases {
         _session: AgentSessionId,
         _id: ToolApprovalId,
         _answer: ApprovalAnswer,
-        _by: &MacroUserIdStr<'static>,
+        _by: &QuewdUserIdStr<'static>,
     ) -> Result<ToolApproval, ToolApprovalError> {
         unimplemented!("releases only")
     }
@@ -45,7 +45,7 @@ fn identity(session: AgentSessionId) -> SessionIdentity {
         session_name: "Session".to_owned(),
         bot_id: BotId::new_from_uuid(Uuid::from_u128(1)),
         bot_name: "Quewd".to_owned(),
-        owner_id: MacroUserIdStr::try_from_email("owner@quewd.com").unwrap(),
+        owner_id: QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap(),
         origin: None,
         audience: Vec::new(),
         source: agent_session::domain::model::SessionSource::User,
@@ -117,8 +117,8 @@ fn approval(session: AgentSessionId, status: ToolApprovalStatus) -> ToolApproval
         session,
         turn_action_id: AgentActionId::mint(),
         request_id: serde_json::json!(1),
-        owner: MacroUserIdStr::try_from_email("owner@quewd.com").unwrap(),
-        requested_by: Some(MacroUserIdStr::try_from_email("asker@quewd.com").unwrap()),
+        owner: QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap(),
+        requested_by: Some(QuewdUserIdStr::try_from_email("asker@quewd.com").unwrap()),
         server_slug: "macro".to_owned(),
         server_name: "Quewd".to_owned(),
         tool_name: "ListEmails".to_owned(),

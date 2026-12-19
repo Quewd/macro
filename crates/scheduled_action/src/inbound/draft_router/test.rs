@@ -3,8 +3,8 @@ use std::sync::Arc;
 use anyhow::Result;
 use axum::Router;
 use axum::http::StatusCode;
-use quewd_authorization::MacroAuthorizationState;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::QuewdAuthorizationState;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 
 use super::{RoutineDraftRouterState, routine_draft_router};
@@ -18,7 +18,7 @@ struct Drafts;
 impl RoutineDraftService for Drafts {
     async fn draft(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: DraftRequest,
         _: DraftContext,
     ) -> Result<Draft> {
@@ -37,7 +37,7 @@ impl RoutineDraftService for Drafts {
 fn router() -> Router {
     routine_draft_router(RoutineDraftRouterState {
         service: Arc::new(Drafts),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
     })
 }
 

@@ -3,7 +3,7 @@
 
 use crate::domain::{self, AiFeature, ModelPricing, UsageAmount};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::Serialize;
 use utoipa::ToSchema;
@@ -117,7 +117,7 @@ pub struct CompletionUsage {
     /// Feature that performed the invocation.
     pub feature: AiFeature,
     /// User the invocation was performed for.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// Related entity, if any.
     pub entity: Option<Uuid>,
     /// Measured usage and resolved cost.

@@ -115,7 +115,7 @@ async fn gmail_a_sync_keeps_an_archive_that_is_still_pending() -> Result<(), Rep
 /// and stays in the Starred list, in Quewd.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "known bug: labels-starred-removed-flag-kept"]
-async fn gmail_a_star_removed_at_gmail_is_removed_in_macro() -> Result<(), Report> {
+async fn gmail_a_star_removed_at_gmail_is_removed_in_quewd() -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let inbox = ada.link_gmail().await?;
@@ -171,7 +171,7 @@ async fn gmail_a_star_removed_at_gmail_is_removed_in_macro() -> Result<(), Repor
 ///
 /// When it fails: a star set in Quewd is missing in Gmail or Outlook, or a
 /// thread unstarred in Quewd stays starred there.
-async fn a_star_set_in_macro_reaches_the_provider(provider: Provider) -> Result<(), Report> {
+async fn a_star_set_in_quewd_reaches_the_provider(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let inbox = ada.link(provider, ada.email()).await?;
@@ -232,13 +232,13 @@ async fn a_star_set_in_macro_reaches_the_provider(provider: Provider) -> Result<
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn gmail_a_star_set_in_macro_reaches_gmail() -> Result<(), Report> {
-    a_star_set_in_macro_reaches_the_provider(Provider::Gmail).await
+async fn gmail_a_star_set_in_quewd_reaches_gmail() -> Result<(), Report> {
+    a_star_set_in_quewd_reaches_the_provider(Provider::Gmail).await
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn outlook_a_star_set_in_macro_reaches_outlook() -> Result<(), Report> {
-    a_star_set_in_macro_reaches_the_provider(Provider::Outlook).await
+async fn outlook_a_star_set_in_quewd_reaches_outlook() -> Result<(), Report> {
+    a_star_set_in_quewd_reaches_the_provider(Provider::Outlook).await
 }
 
 /// Creates a label in the inbox and returns its id.
@@ -442,7 +442,7 @@ async fn gmail_a_label_is_not_applied_across_inboxes() -> Result<(), Report> {
 /// and not in the Starred list, in Quewd.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "known bug: labels-starred-removed-flag-kept"]
-async fn gmail_a_star_set_at_gmail_shows_in_macro() -> Result<(), Report> {
+async fn gmail_a_star_set_at_gmail_shows_in_quewd() -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let inbox = ada.link_gmail().await?;
@@ -708,7 +708,7 @@ async fn outlook_a_label_on_one_message_reaches_outlook() -> Result<(), Report> 
 /// spends the mailbox's Gmail quota and holds back the owner's own changes,
 /// or a label made in Gmail never shows on the mail it is on.
 #[tokio::test(flavor = "multi_thread")]
-async fn gmail_pushes_read_the_labels_only_for_a_label_macro_lacks() -> Result<(), Report> {
+async fn gmail_pushes_read_the_labels_only_for_a_label_quewd_lacks() -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let inbox = ada.link_gmail().await?;

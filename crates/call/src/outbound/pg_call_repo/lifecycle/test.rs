@@ -7,13 +7,13 @@ use std::ops::Deref;
 
 use chrono::{DateTime, TimeDelta, Utc};
 use item_filters::CallStatus;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
 use super::super::test::{
-    MACRO_USER_B, MACRO_USER_C, USER_B, USER_C, USER_D, insert_user_mapping, repo,
+    QUEWD_USER_B, QUEWD_USER_C, USER_B, USER_C, USER_D, insert_user_mapping, repo,
 };
 use crate::domain::meetings::{Meeting, MeetingCallAllocation, MeetingToken};
 use crate::domain::models::{
@@ -23,15 +23,15 @@ use crate::domain::models::{
 use crate::domain::ports::CallRepository;
 use crate::outbound::pg_call_repo::PgCallRepo;
 
-const MACRO_USER_D: Uuid = Uuid::from_u128(0xdddddddd_dddd_dddd_dddd_ddddddddddd4);
+const QUEWD_USER_D: Uuid = Uuid::from_u128(0xdddddddd_dddd_dddd_dddd_ddddddddddd4);
 const MINUTE_MS: i64 = 60_000;
 
 /// A scheduled meeting owned by user B that started 30 minutes ago and ends
 /// in 30, with users C and D able to attend.
 async fn scheduled_meeting(pool: &Pool<Postgres>, repo: &PgCallRepo) -> anyhow::Result<Meeting> {
-    insert_user_mapping(pool, USER_B.deref(), MACRO_USER_B).await?;
-    insert_user_mapping(pool, USER_C.deref(), MACRO_USER_C).await?;
-    insert_user_mapping(pool, USER_D.deref(), MACRO_USER_D).await?;
+    insert_user_mapping(pool, USER_B.deref(), QUEWD_USER_B).await?;
+    insert_user_mapping(pool, USER_C.deref(), QUEWD_USER_C).await?;
+    insert_user_mapping(pool, USER_D.deref(), QUEWD_USER_D).await?;
     let now = Utc::now();
     Ok(repo
         .create_meeting(Meeting {
@@ -60,7 +60,7 @@ async fn join(repo: &PgCallRepo, meeting: &Meeting) -> anyhow::Result<MeetingCal
 
 fn segment(
     segment_id: &str,
-    speaker: &MacroUserIdStr<'_>,
+    speaker: &QuewdUserIdStr<'_>,
     at: DateTime<Utc>,
 ) -> TranscriptSegmentRequest {
     TranscriptSegmentRequest {
@@ -83,7 +83,7 @@ async fn hold_session(
     repo: &PgCallRepo,
     call: &Call,
     started_at: DateTime<Utc>,
-    attendee: &MacroUserIdStr<'_>,
+    attendee: &QuewdUserIdStr<'_>,
     lines: &[(&str, DateTime<Utc>)],
 ) -> anyhow::Result<ArchivedCall> {
     move_session_start(pool, call, started_at).await?;
@@ -203,7 +203,7 @@ async fn resumed_meeting(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_rejoined_scheduled_meeting_is_one_record_with_two_sessions(
     pool: Pool<Postgres>,
@@ -287,7 +287,7 @@ async fn a_rejoined_scheduled_meeting_is_one_record_with_two_sessions(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn someone_in_both_sessions_is_one_participant(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -325,7 +325,7 @@ async fn someone_in_both_sessions_is_one_participant(pool: Pool<Postgres>) -> an
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_join_after_the_scheduled_end_starts_a_new_call(
     pool: Pool<Postgres>,
@@ -352,7 +352,7 @@ async fn a_join_after_the_scheduled_end_starts_a_new_call(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_call_that_ended_before_the_slot_opened_is_not_resumed(
     pool: Pool<Postgres>,
@@ -379,7 +379,7 @@ async fn a_call_that_ended_before_the_slot_opened_is_not_resumed(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn instant_meetings_never_resume(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -400,7 +400,7 @@ async fn instant_meetings_never_resume(pool: Pool<Postgres>) -> anyhow::Result<(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn two_rejoins_at_once_resume_one_session(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -427,7 +427,7 @@ async fn two_rejoins_at_once_resume_one_session(pool: Pool<Postgres>) -> anyhow:
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn archiving_an_earlier_session_leaves_the_resumed_one_alone(
     pool: Pool<Postgres>,
@@ -450,7 +450,7 @@ async fn archiving_an_earlier_session_leaves_the_resumed_one_alone(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn late_recording_writers_find_their_own_session(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -539,7 +539,7 @@ async fn late_recording_writers_find_their_own_session(pool: Pool<Postgres>) -> 
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn rooms_of_ended_sessions_belong_to_their_call(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -563,7 +563,7 @@ async fn rooms_of_ended_sessions_belong_to_their_call(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_resumed_call_reads_as_live_then_as_one_call_of_two_parts(
     pool: Pool<Postgres>,
@@ -650,7 +650,7 @@ async fn a_resumed_call_reads_as_live_then_as_one_call_of_two_parts(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn deleting_a_resumed_call_waits_for_it_to_end_then_removes_every_part(
     pool: Pool<Postgres>,
@@ -701,7 +701,7 @@ async fn deleting_a_resumed_call_waits_for_it_to_end_then_removes_every_part(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_summary_of_earlier_sessions_is_not_written_after_a_merge(
     pool: Pool<Postgres>,
@@ -738,7 +738,7 @@ async fn a_summary_of_earlier_sessions_is_not_written_after_a_merge(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_resumed_session_records_into_its_own_part_and_stops_like_any_part(
     pool: Pool<Postgres>,
@@ -803,7 +803,7 @@ async fn a_resumed_session_records_into_its_own_part_and_stops_like_any_part(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_resumed_session_keeps_the_calls_recording_choices(
     pool: Pool<Postgres>,

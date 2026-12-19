@@ -12,7 +12,7 @@ use email::domain::models::mailbox_action::{
 use email::domain::ports::EmailRepo;
 use email::outbound::label_state_pg::PgLabelState;
 use email_db_client::labels::thread_gain;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service;
 use uuid::Uuid;
 
@@ -294,7 +294,7 @@ where
     async fn enqueue_mailbox_action(
         &self,
         link_id: Uuid,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         action: &MailboxAction,
         targets: &[MailboxActionTarget],
     ) -> Result<Uuid, Self::Err> {

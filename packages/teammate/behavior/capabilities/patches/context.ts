@@ -3,7 +3,7 @@
  * patch status are, read through the agent's disk. `patches.ts` (the
  * launcher's) writes the status; this only reads it.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import { readJson } from '../../context/disk.ts';
 import type { Base } from '../../context/index.ts';
 import { owner, patchesDirectory, recordsFile, statusFile } from './config.ts';

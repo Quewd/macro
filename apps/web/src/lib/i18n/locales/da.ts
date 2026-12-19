@@ -917,11 +917,11 @@ export default {
     personal: 'Personligt',
   },
   bookingPage: {
-    backToMacro: 'Tilbage til Quewd',
+    backToQuewd: 'Tilbage til Quewd',
     brandLabel: 'Quewd Planlægning',
     brandProduct: 'Planlægning',
     language: 'Sprog',
-    schedulingByMacro: 'Planlægning fra Quewd',
+    schedulingByQuewd: 'Planlægning fra Quewd',
     pageLoading: 'Indlæser bookingside…',
     pageUnavailable: 'Denne bookingside er ikke tilgængelig.',
     pageUnreachable: 'Bookingsiden kunne ikke indlæses.',
@@ -1567,7 +1567,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Din kalender viser dig som fraværende i dette tidsrum; overlappende invitationer forbliver uændrede.',
     guestEditsRestricted: 'Kun arrangøren kan ændre denne begivenhed.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Giv denne begivenhed en varighed, før du tilføjer et Quewd-opkald.',
     callDetailsNotUpdated:
       'Begivenheden er gemt, men opkaldsoplysningerne kunne ikke opdateres',
@@ -1751,7 +1751,7 @@ export default {
     detailsOutOfOffice: 'Ikke på kontoret',
     detailsSnapshot:
       'Din kopi af en delt begivenhed. Den opdateres ikke, når arrangøren ændrer den.',
-    joinMacroCall: 'Deltag i Quewd-opkald',
+    joinQuewdCall: 'Deltag i Quewd-opkald',
     joinGoogleMeet: 'Deltag i Google Meet',
     joinMicrosoftTeams: 'Deltag i Microsoft Teams',
     joinMeeting: 'Deltag i møde',

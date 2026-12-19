@@ -14,16 +14,16 @@ import {
   inSubprocess,
   resultLine,
   typeErrors,
-} from '@macro-inc/muppet/core/code';
-import type { Scripts } from '@macro-inc/muppet/runtimes/pieces';
+} from '@quewd/muppet/core/code';
+import type { Scripts } from '@quewd/muppet/runtimes/pieces';
 import {
   checker,
   loader,
   type RemoteChecker,
   scriptCheck,
   sourceHash,
-} from '@macro-inc/muppet/utilities/scripts';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+} from '@quewd/muppet/utilities/scripts';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { authorized } from './behavior/agent/authority.ts';
 import { finishWake } from './behavior/agent/billing.ts';
 import {

@@ -294,7 +294,7 @@ const recorded = (count: number): readonly Recorded[] =>
   }));
 
 /** Quewd's arrivals over `all`, 50 a page, recording each `after` asked for. */
-const macroArrivals = (all: readonly Recorded[]) => {
+const quewdArrivals = (all: readonly Recorded[]) => {
   const asked: (string | undefined)[] = [];
   const arrivals: MailArrivals = async (after) => {
     asked.push(after);
@@ -315,7 +315,7 @@ test('catching up wakes exactly the arrivals after the cursor not yet handled, a
     [ledgerFile]: JSON.stringify({ ids: ['m2'], cursor: 'e1' }),
   });
   const ledger = mailLedger({ file: ledgerFile, disk });
-  const { arrivals, asked } = macroArrivals(recorded(4));
+  const { arrivals, asked } = quewdArrivals(recorded(4));
 
   expect(ids(await catchUp({ arrivals, ledger }))).toEqual(['m3', 'm4']);
   expect(asked).toEqual(['e1']);
@@ -337,7 +337,7 @@ test('catching up pages through every arrival until a short page', async () => {
     [ledgerFile]: JSON.stringify({ ids: [], cursor: 'e1' }),
   });
   const ledger = mailLedger({ file: ledgerFile, disk });
-  const { arrivals, asked } = macroArrivals(recorded(61));
+  const { arrivals, asked } = quewdArrivals(recorded(61));
   const found = await catchUp({ arrivals, ledger });
   expect(found).toHaveLength(60);
   expect(found.at(0)?.messageId).toBe('m2');
@@ -349,7 +349,7 @@ test('the first catch-up ever wakes for none of what Quewd kept, and resumes aft
   const disk = memoryDisk();
   const ledger = mailLedger({ file: ledgerFile, disk });
   const all = recorded(3);
-  const { arrivals, asked } = macroArrivals(all);
+  const { arrivals, asked } = quewdArrivals(all);
   expect(await catchUp({ arrivals, ledger })).toEqual([]);
   expect(asked).toEqual([undefined]);
   expect(JSON.parse(disk.files.get(ledgerFile) ?? '{}')).toEqual({
@@ -362,7 +362,7 @@ test('after an empty first catch-up, mail recorded while the stream was down wak
   const disk = memoryDisk();
   const ledger = mailLedger({ file: ledgerFile, disk });
   const all: Recorded[] = [];
-  const { arrivals } = macroArrivals(all);
+  const { arrivals } = quewdArrivals(all);
   expect(await catchUp({ arrivals, ledger })).toEqual([]);
 
   // The stream drops; two messages arrive before it reopens.
@@ -375,7 +375,7 @@ test('mail Quewd recorded wakes once from the catch-up on a reopen, and its even
     [ledgerFile]: JSON.stringify({ ids: ['m1'], cursor: 'e1' }),
   });
   const ledger = mailLedger({ file: ledgerFile, disk });
-  const { arrivals } = macroArrivals(recorded(2));
+  const { arrivals } = quewdArrivals(recorded(2));
   let listener: Parameters<MailEvents>[0] | undefined;
   const events: MailEvents = async (given) => {
     listener = given;

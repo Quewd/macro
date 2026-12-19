@@ -1,11 +1,11 @@
 use super::PgMemoryRepo;
 use crate::domain::{models::*, ports::*};
 use chrono::NaiveDate;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn explicit_edits_compare_revisions_and_cascade(pool: PgPool) {
     sqlx::query!(
         r#"WITH created AS (
@@ -19,7 +19,7 @@ async fn explicit_edits_compare_revisions_and_cascade(pool: PgPool) {
     .await
     .unwrap();
     let repo = PgMemoryRepo::new(pool.clone());
-    let user = MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
     assert_eq!(repo.explicit(&user).await.unwrap().revision, 0);
     let first = repo.save_explicit(&user, 0, "Be concise").await.unwrap();
     assert_eq!(first.revision, 1);
@@ -43,7 +43,7 @@ async fn explicit_edits_compare_revisions_and_cascade(pool: PgPool) {
     assert_eq!(repo.explicit(&user).await.unwrap().revision, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn generation_is_atomic_and_daily_rows_are_immutable(pool: PgPool) {
     sqlx::query!(
         r#"WITH created AS (
@@ -57,7 +57,7 @@ async fn generation_is_atomic_and_daily_rows_are_immutable(pool: PgPool) {
     .await
     .unwrap();
     let repo = PgMemoryRepo::new(pool);
-    let user = MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
     let date = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
     let mut daily = Activity {
         granularity: Granularity::Day,
@@ -83,7 +83,7 @@ async fn generation_is_atomic_and_daily_rows_are_immutable(pool: PgPool) {
     assert_eq!(snapshot.revision, 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn leases_preserve_first_failed_day_and_catch_up_sequentially(pool: PgPool) {
     sqlx::query!(
         r#"WITH created AS (
@@ -97,7 +97,7 @@ async fn leases_preserve_first_failed_day_and_catch_up_sequentially(pool: PgPool
     .await
     .unwrap();
     let repo = PgMemoryRepo::new(pool.clone());
-    let user = MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
     repo.enroll(&user).await.unwrap();
     sqlx::query!(
         "UPDATE memory_refresh_job SET created_at = '2026-06-18 12:00:00+00' WHERE user_id = $1",
@@ -146,7 +146,7 @@ async fn leases_preserve_first_failed_day_and_catch_up_sequentially(pool: PgPool
     assert_eq!(next.date, NaiveDate::from_ymd_opt(2026, 6, 18).unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn claims_count_attempts_per_day_and_retries_wait(pool: PgPool) {
     sqlx::query!(
         r#"WITH created AS (
@@ -160,7 +160,7 @@ async fn claims_count_attempts_per_day_and_retries_wait(pool: PgPool) {
     .await
     .unwrap();
     let repo = PgMemoryRepo::new(pool.clone());
-    let user = MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
     repo.enroll(&user).await.unwrap();
     sqlx::query!(
         "UPDATE memory_refresh_job SET created_at = '2026-06-18 12:00:00+00' WHERE user_id = $1",
@@ -205,7 +205,7 @@ async fn claims_count_attempts_per_day_and_retries_wait(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
     sqlx::query!(
         r#"WITH created AS (
@@ -219,7 +219,7 @@ async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
     .await
     .unwrap();
     let repo = PgMemoryRepo::new(pool);
-    let user = MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap();
     let date = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
     let daily = Activity {
         granularity: Granularity::Day,
@@ -286,7 +286,7 @@ async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
 }
 
 /// Memory written before its research stopped reading mail.
-async fn memory_from_before(pool: &PgPool) -> (PgMemoryRepo, MacroUserIdStr<'static>, NaiveDate) {
+async fn memory_from_before(pool: &PgPool) -> (PgMemoryRepo, QuewdUserIdStr<'static>, NaiveDate) {
     sqlx::query!(
         r#"WITH created AS (
         INSERT INTO macro_user (id, username, email, stripe_customer_id)
@@ -325,15 +325,15 @@ async fn memory_from_before(pool: &PgPool) -> (PgMemoryRepo, MacroUserIdStr<'sta
     .unwrap();
     (
         PgMemoryRepo::new(pool.clone()),
-        MacroUserIdStr::parse_from_str("macro|memory@example.com").unwrap(),
+        QuewdUserIdStr::parse_from_str("macro|memory@example.com").unwrap(),
         date,
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn memory_that_may_hold_mail_is_shown_to_its_owner_only(pool: PgPool) {
     let (repo, owner, date) = memory_from_before(&pool).await;
-    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let teammate = QuewdUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
     let users = [owner.as_ref().to_owned()];
 
     assert_eq!(repo.profiles(&owner, &users).await.unwrap().len(), 1);
@@ -353,10 +353,10 @@ async fn memory_that_may_hold_mail_is_shown_to_its_owner_only(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn memory_that_may_hold_mail_is_not_used_to_make_new_memory(pool: PgPool) {
     let (repo, owner, date) = memory_from_before(&pool).await;
-    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let teammate = QuewdUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
     let next = date + chrono::Duration::days(1);
 
     let snapshot = repo.snapshot(&owner, date).await.unwrap();
@@ -396,10 +396,10 @@ async fn memory_that_may_hold_mail_is_not_used_to_make_new_memory(pool: PgPool) 
 
 /// During a rollout, or after going back, the release before the mail rule
 /// still writes memory and does not know the mark.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn memory_the_old_release_writes_over_is_marked_again(pool: PgPool) {
     let (repo, owner, date) = memory_from_before(&pool).await;
-    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let teammate = QuewdUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
     let users = [owner.as_ref().to_owned()];
     let next = date + chrono::Duration::days(1);
     let month = Activity {

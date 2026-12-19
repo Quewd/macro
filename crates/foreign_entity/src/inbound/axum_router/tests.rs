@@ -17,12 +17,12 @@ use entity_access::domain::{
 };
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -201,7 +201,7 @@ impl StubEntityAccessService {
 impl EntityAccessService for StubEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -221,7 +221,7 @@ impl EntityAccessService for StubEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -230,7 +230,7 @@ impl EntityAccessService for StubEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -249,7 +249,7 @@ impl EntityAccessService for StubEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -271,7 +271,7 @@ impl EntityAccessService for StubEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, uuid::Uuid, TeamRole), AccessError> {
@@ -282,7 +282,7 @@ impl EntityAccessService for StubEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         unreachable!("foreign entity router does not list entity users")
     }
 
@@ -302,7 +302,7 @@ impl EntityAccessService for StubEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unreachable!("foreign entity router does not resolve user teams")
     }
@@ -313,15 +313,15 @@ const VALID_INTERNAL_KEY: &str = "valid-internal-key";
 #[derive(Clone, Debug, Default)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         unreachable!("internal requests should not authorize user credentials")
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -331,9 +331,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.map(|user_id| UserContext {
@@ -356,7 +356,7 @@ fn router_with_access(
     foreign_entity_router(ForeignEntityRouterState::new(
         service,
         Arc::new(access_service),
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 
@@ -365,7 +365,7 @@ fn internal_get_as_user(uri: impl Into<String>, user_id: &str) -> Request<Body> 
         .method(Method::GET)
         .uri(uri.into())
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, user_id)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, user_id)
         .body(Body::empty())
         .expect("test request should be built")
 }

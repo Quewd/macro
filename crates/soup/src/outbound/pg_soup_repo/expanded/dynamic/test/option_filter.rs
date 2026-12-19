@@ -117,14 +117,14 @@ fn filter(properties: Expr<DocumentLiteral>) -> EntityFilterAst {
     }
 }
 
-async fn user_id(pool: &PgPool) -> anyhow::Result<MacroUserIdStr<'static>> {
+async fn user_id(pool: &PgPool) -> anyhow::Result<QuewdUserIdStr<'static>> {
     let owner = sqlx::query_scalar!(
         r#"SELECT owner FROM "Document" WHERE id = $1"#,
         A.to_string()
     )
     .fetch_one(pool)
     .await?;
-    Ok(MacroUserIdStr::parse_from_str(&owner)?.into_owned())
+    Ok(QuewdUserIdStr::parse_from_str(&owner)?.into_owned())
 }
 
 fn first_page(properties: Expr<DocumentLiteral>) -> Query<Uuid, DynamicSort, EntityFilterAst> {
@@ -161,7 +161,7 @@ fn set(ids: &[Uuid]) -> BTreeSet<Uuid> {
         path = "../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn ored_options_match_like_one_exists_per_option(pool: PgPool) -> anyhow::Result<()> {
     let multi = seed(&pool).await?;
@@ -206,7 +206,7 @@ async fn ored_options_match_like_one_exists_per_option(pool: PgPool) -> anyhow::
         path = "../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn grouped_totals_count_each_match_of_ored_options_once(pool: PgPool) -> anyhow::Result<()> {
     let multi = seed(&pool).await?;
@@ -258,7 +258,7 @@ fn property_probes(node: &Value, in_subplan: bool, probes: &mut Vec<bool>) {
         path = "../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn ored_statuses_probe_each_task_of_a_broad_list(pool: PgPool) -> anyhow::Result<()> {
     seed(&pool).await?;

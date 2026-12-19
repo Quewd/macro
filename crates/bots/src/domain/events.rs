@@ -7,9 +7,9 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroBotsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdBotsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -33,7 +33,7 @@ pub struct BotCreatedMetadata {
     /// Optional bot avatar URL.
     pub avatar_url: Option<String>,
     /// Authenticated user who created the bot.
-    pub created_by_user_id: MacroUserIdStr<'static>,
+    pub created_by_user_id: QuewdUserIdStr<'static>,
     /// Channel for a channel-scoped creation, if any.
     pub channel_id: Option<Uuid>,
     /// Creation timestamp reported by the repository.
@@ -48,7 +48,7 @@ pub struct BotUpdatedMetadata {
     /// User or team that owns the bot.
     pub owner: BotOwner,
     /// Authenticated user who updated the bot.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
     /// Requested display name, or `None` when the PATCH omitted it.
     pub name: Option<String>,
     /// Requested stable handle, or `None` when the PATCH omitted it.
@@ -69,10 +69,10 @@ pub struct BotDeletedMetadata {
     /// User or team that owned the bot.
     pub owner: BotOwner,
     /// Authenticated user who deleted the bot.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
 }
 
-/// Lifecycle events published to [`MacroBotsTopic`].
+/// Lifecycle events published to [`QuewdBotsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum BotTopicEvent {
@@ -88,18 +88,18 @@ pub enum BotTopicEvent {
 }
 
 impl TopicEvent for BotTopicEvent {
-    type Topic = MacroBotsTopic;
+    type Topic = QuewdBotsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable lifecycle event for [`MacroBotsTopic`], keyed by bot id.
-pub struct BotMacroEvent {
+/// Publishable lifecycle event for [`QuewdBotsTopic`], keyed by bot id.
+pub struct BotQuewdEvent {
     key: String,
     event: Event<BotTopicEvent>,
 }
 
-impl BotMacroEvent {
+impl BotQuewdEvent {
     /// Build a created event keyed by the created bot id.
     pub fn created(metadata: BotCreatedMetadata) -> Self {
         let key = metadata.bot_id.to_string();
@@ -127,7 +127,7 @@ impl BotMacroEvent {
     }
 }
 
-impl MacroEvent for BotMacroEvent {
+impl QuewdEvent for BotQuewdEvent {
     type EventPayload = BotTopicEvent;
 
     fn key(&self) -> &str {

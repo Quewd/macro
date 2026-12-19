@@ -1,9 +1,9 @@
 use axum::{Json, extract::Query, extract::State};
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -55,9 +55,9 @@ pub async fn handler<
     C: CrmService,
     St,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
     Query(params): Query<GetCompanyByDomainParams>,
 ) -> Result<Json<GetCompanyByDomainResponse>, CrmError> {

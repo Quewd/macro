@@ -1098,13 +1098,13 @@ fn library_link(m: &MsgRef) -> Option<LibraryLink> {
 }
 
 /// Quewd's `pluginData` entries (other plugins' are left in the record).
-fn macro_data(m: &MsgRef) -> Option<library::MacroData> {
+fn macro_data(m: &MsgRef) -> Option<library::QuewdData> {
     if !m.has("pluginData") {
         return None;
     }
-    let entries: library::MacroData = m
+    let entries: library::QuewdData = m
         .msgs("pluginData")
-        .filter(|d| d.str("pluginID") == Some(library::MACRO_PLUGIN))
+        .filter(|d| d.str("pluginID") == Some(library::QUEWD_PLUGIN))
         .filter_map(|d| Some((d.str("key")?.into(), d.str("value").unwrap_or("").into())))
         .collect();
     (!entries.is_empty()).then_some(entries)

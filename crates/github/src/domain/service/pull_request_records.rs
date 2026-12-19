@@ -10,7 +10,7 @@ use foreign_entity::domain::models::{ForeignEntity, SourceId};
 use github_pull_requests::domain::{
     models::UpsertGithubPullRequest, ports::GithubPullRequestService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::{
     models::{EnrichedGithubPullRequest, GithubAppInstallationSource, GithubPullRequestStatus},
@@ -119,11 +119,11 @@ async fn publish_pull_request<R: GithubSyncRepo, P: GithubSyncRealtime>(
 pub(crate) async fn source_member_ids<R: GithubSyncRepo>(
     repo: &R,
     source: &GithubAppInstallationSource,
-) -> HashSet<MacroUserIdStr<'static>> {
+) -> HashSet<QuewdUserIdStr<'static>> {
     match source {
         GithubAppInstallationSource::Team(team_id) => team_member_ids(repo, *team_id).await,
         GithubAppInstallationSource::User(user_id) => {
-            match MacroUserIdStr::try_from(user_id.clone()) {
+            match QuewdUserIdStr::try_from(user_id.clone()) {
                 Ok(user_id) => HashSet::from([user_id]),
                 Err(error) => {
                     tracing::warn!(
@@ -141,7 +141,7 @@ pub(crate) async fn source_member_ids<R: GithubSyncRepo>(
 async fn team_member_ids<R: GithubSyncRepo>(
     repo: &R,
     team_id: uuid::Uuid,
-) -> HashSet<MacroUserIdStr<'static>> {
+) -> HashSet<QuewdUserIdStr<'static>> {
     match repo.get_team_member_ids(team_id).await {
         Ok(member_ids) => member_ids.into_iter().collect(),
         Err(error) => {

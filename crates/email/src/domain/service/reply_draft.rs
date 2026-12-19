@@ -4,10 +4,10 @@
 use super::EmailServiceImpl;
 use super::draft::apply_reply_target;
 use crate::domain::draft_reply::{
-    MacroDraftInsert, MacroDraftOrigin, MacroReplyDraft, ReplyAddress, ReplyDraftSaver,
+    QuewdDraftInsert, QuewdDraftOrigin, QuewdReplyDraft, ReplyAddress, ReplyDraftSaver,
     SaveReplyDraftError, SavedReplyDraft,
 };
-use crate::domain::events::EmailMacroEvent;
+use crate::domain::events::EmailQuewdEvent;
 use crate::domain::models::{ContactInfo, CreateDraftInput, EmailErr};
 use crate::domain::ports::{EmailMessageEnqueuer, EmailRepo};
 use base64::Engine;
@@ -15,8 +15,8 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use crm::domain::service::CrmService;
 use entity_access_management::domain::ports::EntityAccessManagementService;
 use frecency::domain::ports::FrecencyQueryService;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 fn contacts(addresses: Vec<ReplyAddress>) -> Vec<ContactInfo> {
     addresses
@@ -39,7 +39,7 @@ where
     U: FrecencyQueryService,
     E: EmailMessageEnqueuer,
     CS: CrmService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<T::Err>,
 {
     #[tracing::instrument(
@@ -48,14 +48,14 @@ where
         err,
         fields(link_id = %draft.link_id, replying_to_id = %draft.replying_to_id)
     )]
-    pub(crate) async fn save_macro_reply_draft(
+    pub(crate) async fn save_quewd_reply_draft(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        draft: MacroReplyDraft,
+        owner: &QuewdUserIdStr<'static>,
+        draft: QuewdReplyDraft,
     ) -> Result<SavedReplyDraft, SaveReplyDraftError> {
         let inboxes = self
             .email_repo
-            .inboxes_for_macro_id(owner.clone())
+            .inboxes_for_quewd_id(owner.clone())
             .await
             .map_err(|error| internal(anyhow::Error::from(error)))?;
         // The person's own inbox only: a delegated inbox is someone else's mail.
@@ -99,7 +99,7 @@ where
             .await
             .map_err(internal)?;
 
-        let origin = MacroDraftOrigin {
+        let origin = QuewdDraftOrigin {
             replying_to_id: target.db_id,
             user_id: owner.as_ref().to_owned(),
             trigger: draft.trigger,
@@ -107,14 +107,14 @@ where
         };
         let inserted = self
             .email_repo
-            .insert_macro_reply_draft(&resolved, &contacts, link.id, new_thread, &origin)
+            .insert_quewd_reply_draft(&resolved, &contacts, link.id, new_thread, &origin)
             .await
             .map_err(internal)?;
         match inserted {
-            MacroDraftInsert::Inserted(settled) => {
+            QuewdDraftInsert::Inserted(settled) => {
                 // A saved draft publishes nothing of its own: ask for the
                 // thread update Soup sends lists and open threads.
-                self.publish_email_event(&EmailMacroEvent::thread_reindex_requested(
+                self.publish_email_event(&EmailQuewdEvent::thread_reindex_requested(
                     link.id,
                     link.macro_id.clone(),
                     settled.thread_db_id,
@@ -124,9 +124,9 @@ where
                     thread_id: settled.thread_db_id,
                 })
             }
-            MacroDraftInsert::Existing(draft_id) => Err(SaveReplyDraftError::DraftExists(draft_id)),
-            MacroDraftInsert::ThreadHasDraft => Err(SaveReplyDraftError::ThreadHasDraft),
-            MacroDraftInsert::Rejected => Err(internal("the reply draft write was refused")),
+            QuewdDraftInsert::Existing(draft_id) => Err(SaveReplyDraftError::DraftExists(draft_id)),
+            QuewdDraftInsert::ThreadHasDraft => Err(SaveReplyDraftError::ThreadHasDraft),
+            QuewdDraftInsert::Rejected => Err(internal("the reply draft write was refused")),
         }
     }
 }
@@ -138,14 +138,14 @@ where
     E: EmailMessageEnqueuer,
     CS: CrmService,
     Eam: EntityAccessManagementService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<T::Err>,
 {
     async fn save_reply_draft(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        draft: MacroReplyDraft,
+        owner: &QuewdUserIdStr<'static>,
+        draft: QuewdReplyDraft,
     ) -> Result<SavedReplyDraft, SaveReplyDraftError> {
-        self.save_macro_reply_draft(owner, draft).await
+        self.save_quewd_reply_draft(owner, draft).await
     }
 }

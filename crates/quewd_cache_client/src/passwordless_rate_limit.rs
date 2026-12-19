@@ -1,18 +1,18 @@
 use anyhow::Context;
 
-use crate::MacroCache;
+use crate::QuewdCache;
 
-pub static MACRO_RATE_LIMIT_PASSWORDLESS: &str = "rtl_passwordless:";
-pub static MACRO_RATE_LIMIT_PASSWORDLESS_DAILY: &str = "rtl_passwordless_daily:";
-pub static MACRO_RATE_LIMIT_IP: &str = "rtl_ip:";
+pub static QUEWD_RATE_LIMIT_PASSWORDLESS: &str = "rtl_passwordless:";
+pub static QUEWD_RATE_LIMIT_PASSWORDLESS_DAILY: &str = "rtl_passwordless_daily:";
+pub static QUEWD_RATE_LIMIT_IP: &str = "rtl_ip:";
 
-impl MacroCache {
+impl QuewdCache {
     /// Gets the passwordless rate limit for a given email
     pub async fn get_passwordless_rate_limit(&self, email: &str) -> anyhow::Result<Option<u64>> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
 
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
         quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
@@ -24,7 +24,7 @@ impl MacroCache {
     ) -> anyhow::Result<()> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
         quewd_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
     }
 
@@ -32,7 +32,7 @@ impl MacroCache {
     pub async fn delete_passwordless_rate_limit(&self, email: &str) -> anyhow::Result<()> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS}{normalized_email}");
         quewd_redis::delete::delete(&self.inner, &key).await
     }
 
@@ -43,7 +43,7 @@ impl MacroCache {
     ) -> anyhow::Result<Option<u64>> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
         quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
@@ -55,7 +55,7 @@ impl MacroCache {
     ) -> anyhow::Result<()> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
         quewd_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
     }
 
@@ -63,7 +63,7 @@ impl MacroCache {
     pub async fn delete_passwordless_daily_rate_limit(&self, email: &str) -> anyhow::Result<()> {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
-        let key = format!("{MACRO_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
+        let key = format!("{QUEWD_RATE_LIMIT_PASSWORDLESS_DAILY}{normalized_email}");
         quewd_redis::delete::delete(&self.inner, &key).await
     }
 }

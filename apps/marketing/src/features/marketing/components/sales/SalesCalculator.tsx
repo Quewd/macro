@@ -140,7 +140,7 @@ export function SalesCalculator(props: {
             </p>
             <p>
               <span>Quewd</span>
-              <strong>{formatWholeUsd(result().macroCents)}/yr</strong>
+              <strong>{formatWholeUsd(result().quewdCents)}/yr</strong>
             </p>
           </div>
           <Show
@@ -148,7 +148,7 @@ export function SalesCalculator(props: {
             fallback={
               <p class="sales-calc-even">
                 Quewd replaces all of it for{' '}
-                {formatWholeUsd(result().macroCents / seats() / 12)} a person
+                {formatWholeUsd(result().quewdCents / seats() / 12)} a person
                 per month.
               </p>
             }

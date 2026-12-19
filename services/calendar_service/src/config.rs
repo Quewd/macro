@@ -31,7 +31,7 @@ env_vars! {
     pub struct AuthenticationServiceSecretKey;
 }
 
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Outlook sync can be paused without stopping Google Calendar.
@@ -46,7 +46,7 @@ pub struct Config {
 
     /// The connection URL for the macrodb instance this application should use.
     /// For deployed applications, this is a secret stored in AWS Secrets Manager.
-    pub macro_db_url: QuewdDbUrl,
+    pub quewd_db_url: QuewdDbUrl,
 
     /// The port to listen for HTTP requests on.
     #[macro_config_default(8080)]

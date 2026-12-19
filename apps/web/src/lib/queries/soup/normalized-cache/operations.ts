@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { UnifiedSearchResponseItem } from '@service-search/generated/models';
 import type { InfiniteData, QueryKey } from '@tanstack/solid-query';
 import { match } from 'ts-pattern';

@@ -8,11 +8,11 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::MemberTeamRole;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn finds_the_team_company_by_any_of_its_domains(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     let other_team = Uuid::now_v7();
@@ -56,7 +56,7 @@ async fn finds_the_team_company_by_any_of_its_domains(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_hidden_company_is_found_only_with_hidden_rows(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, "macro|owner@example.com").await?;
@@ -81,7 +81,7 @@ async fn a_hidden_company_is_found_only_with_hidden_rows(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_service_normalizes_the_domain_and_rejects_anything_else(
     pool: PgPool,
 ) -> anyhow::Result<()> {

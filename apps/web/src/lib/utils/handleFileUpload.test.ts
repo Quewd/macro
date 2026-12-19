@@ -26,7 +26,7 @@ vi.mock('@queries/soup/graphql/active-queries', () => ({
 vi.mock('@queries/storage/graphql-folders', () => ({
   refreshActiveGraphqlFoldersQueries: mocks.refreshFolders,
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { captureContext: () => ({}) },
 }));
 

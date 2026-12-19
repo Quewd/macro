@@ -30,7 +30,7 @@ vi.mock('@core/auth/session-refresh', () => ({
 }));
 const readSentWorkingCopy = vi.hoisted(() => vi.fn());
 vi.mock('@queries/email/send-queue', () => ({ readSentWorkingCopy }));
-vi.mock('@macro-inc/observability', () => ({ Telemetry: { error: vi.fn() } }));
+vi.mock('@quewd/observability', () => ({ Telemetry: { error: vi.fn() } }));
 const bus = vi.hoisted(() => new Set<(message: unknown) => void>());
 vi.mock('@core/cross-tab/cross-tab-bus', () => ({
   createCrossTabBus: () => ({

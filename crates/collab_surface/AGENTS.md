@@ -10,7 +10,7 @@ module doc.
 
 ## Checks
 
-- `cargo test -p collab_surface` (`SQLX_OFFLINE` unset; MacroDB).
+- `cargo test -p collab_surface` (`SQLX_OFFLINE` unset; QuewdDB).
 
 ## Gotchas
 

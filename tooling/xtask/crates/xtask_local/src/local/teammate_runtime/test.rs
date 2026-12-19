@@ -160,22 +160,22 @@ fn the_sources_are_laid_over_the_base_as_the_derivation_lays_them() {
         &base,
         &[
             ("node_modules/left-pad/index.js", "pad"),
-            ("node_modules/@macro-inc/sdk/package.json", "sdk"),
+            ("node_modules/@quewd/sdk/package.json", "sdk"),
         ],
     );
     store_dir(
         &first,
         &[
             ("bun.lock", "lock"),
-            ("node_modules/@macro-inc/teammate/a.ts", "a"),
-            ("node_modules/@macro-inc/teammate/old.ts", "old"),
+            ("node_modules/@quewd/teammate/a.ts", "a"),
+            ("node_modules/@quewd/teammate/old.ts", "old"),
         ],
     );
     store_dir(
         &second,
         &[
             ("bun.lock", "lock 2"),
-            ("node_modules/@macro-inc/teammate/a.ts", "a 2"),
+            ("node_modules/@quewd/teammate/a.ts", "a 2"),
         ],
     );
     assemble(&base, &first, &tree);
@@ -184,14 +184,14 @@ fn the_sources_are_laid_over_the_base_as_the_derivation_lays_them() {
         listing(&tree),
         vec![
             "444 ./bun.lock lock 2",
-            "444 ./node_modules/@macro-inc/sdk/package.json sdk",
-            "444 ./node_modules/@macro-inc/teammate/a.ts a 2",
+            "444 ./node_modules/@quewd/sdk/package.json sdk",
+            "444 ./node_modules/@quewd/teammate/a.ts a 2",
             "444 ./node_modules/left-pad/index.js pad",
             "555 .",
             "555 ./node_modules",
             "555 ./node_modules/@macro-inc",
-            "555 ./node_modules/@macro-inc/sdk",
-            "555 ./node_modules/@macro-inc/teammate",
+            "555 ./node_modules/@quewd/sdk",
+            "555 ./node_modules/@quewd/teammate",
             "555 ./node_modules/left-pad",
         ]
     );

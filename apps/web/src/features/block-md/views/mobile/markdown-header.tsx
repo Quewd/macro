@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import { useTaskTimerTool } from '@app/features/time-tracking/task-timer-tool';
 import type { BlockTool } from '@components/app/block-tool';
 import {
@@ -39,7 +39,7 @@ export function mobileMarkdownHeaderMenu(
   return [
     ...(isMobile() ? [] : [actions.history, actions.wideMode]),
     ...(timer ? [timer] : []),
-    actions.askMacro,
+    actions.askQuewd,
     actions.codeActions,
     actions.share,
   ];
@@ -107,7 +107,7 @@ export function MobileMarkdownHeader(props: {
               <Show when={ENABLE_MARKDOWN_SIDE_PANEL}>
                 <MobileHeader.Island>
                   <div class="flex shrink-0 items-center gap-1">
-                    <AskMacroButton
+                    <AskQuewdButton
                       grouped
                       entity={{
                         type: 'document',

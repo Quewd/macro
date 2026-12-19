@@ -1,5 +1,5 @@
 import { isCacheNavigationCancellation } from '@graphql-cache/host/navigation-error';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 
 /**
  * Starts `work` without waiting for it, reporting a rejection to Telemetry

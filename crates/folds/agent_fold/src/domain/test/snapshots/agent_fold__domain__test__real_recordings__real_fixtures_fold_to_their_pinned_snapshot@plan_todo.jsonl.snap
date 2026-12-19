@@ -48,7 +48,7 @@ input_file: crates/folds/agent_fold/fixtures/real/plan_todo.jsonl
                     detail: Other {
                         kind: "other",
                         output: Some(
-                            "Tool: TaskListTool: CronListTool: ListMcpResourcesToolTool: mcp__macro__ListEntitiesTool: mcp__macro__ListCompanies",
+                            "Tool: TaskListTool: CronListTool: ListMcpResourcesToolTool: mcp__quewd__ListEntitiesTool: mcp__macro__ListCompanies",
                         ),
                         input: Some(
                             Object {

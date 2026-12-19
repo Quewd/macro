@@ -8,7 +8,7 @@ fn classify_provider_init_error(error: EmailApiError) -> ConnectionError {
     email::domain::mailbox::connection::classify_provider_init_error(error)
 }
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 async fn insert_email_link(pool: &PgPool) -> Uuid {
@@ -38,7 +38,7 @@ async fn body_json(response: Response) -> serde_json::Value {
     serde_json::from_slice(&bytes).unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn zero_grant_is_unrecorded(pool: PgPool) {
     let link_id = insert_email_link(&pool).await;
     sqlx::query!(
@@ -52,14 +52,14 @@ async fn zero_grant_is_unrecorded(pool: PgPool) {
     assert!(has_unrecorded_google_grant(&pool, link_id).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn missing_side_table_state_is_unrecorded(pool: PgPool) {
     let link_id = insert_email_link(&pool).await;
 
     assert!(has_unrecorded_google_grant(&pool, link_id).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recorded_side_table_grant_is_not_unrecorded(pool: PgPool) {
     let link_id = insert_email_link(&pool).await;
     sqlx::query!(
@@ -73,7 +73,7 @@ async fn recorded_side_table_grant_is_not_unrecorded(pool: PgPool) {
     assert!(!has_unrecorded_google_grant(&pool, link_id).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn missing_email_link_is_not_unrecorded(pool: PgPool) {
     assert!(!has_unrecorded_google_grant(&pool, Uuid::now_v7()).await);
 }

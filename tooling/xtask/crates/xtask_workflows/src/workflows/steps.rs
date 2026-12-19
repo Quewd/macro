@@ -13,7 +13,7 @@ use xtask_paths::RuntimePath;
 
 use crate::workflows::actions::{
     ActionsCheckout, ActionsDownloadArtifact, ActionsUploadArtifact, GoogleGithubActionsAuth,
-    LocalCheckMacroDbMigrations, LocalSetupNix, LocalSetupNixDevShell, LocalSetupReqsWeb,
+    LocalCheckQuewdDbMigrations, LocalSetupNix, LocalSetupNixDevShell, LocalSetupReqsWeb,
     LocalSetupRust, LocalTeardownNix, NamespacelabsNscloudCacheAction,
     NamespacelabsNscloudSetupBuildxAction, OvenShSetupBun, SoftpropsActionGhRelease,
 };
@@ -586,23 +586,23 @@ pub fn node_script_calling(source: &str, function: &str) -> String {
 }
 
 /// Post to the Macro Alerts channel through its webhook
-/// ([`vars::MACRO_BUILD_ALERT_WEBHOOK_URL`], with
+/// ([`vars::QUEWD_BUILD_ALERT_WEBHOOK_URL`], with
 /// [`vars::MACRO_BUILD_ALERT_BOT_TOKEN`]). `set_message` is bash that sets
 /// `message`, which the channel renders as markdown. Needs `jq` and `curl`,
 /// which [`runners::Runner::Small`] and [`runners::GITHUB_LINUX`] have.
 pub fn post_to_macro_alerts(name: &str, set_message: &str) -> Step<Run> {
-    post_to_macro_channel(
+    post_to_quewd_channel(
         name,
         set_message,
         "Macro Alerts",
-        vars::MACRO_BUILD_ALERT_WEBHOOK_URL,
+        vars::QUEWD_BUILD_ALERT_WEBHOOK_URL,
         vars::MACRO_BUILD_ALERT_BOT_TOKEN,
     )
 }
 
 /// [`post_to_macro_alerts`], to the Quewd channel `channel` whose webhook is
 /// `webhook` (a repo variable), posting with the bot token `token`.
-pub fn post_to_macro_channel(
+pub fn post_to_quewd_channel(
     name: &str,
     set_message: &str,
     channel: &str,
@@ -668,7 +668,7 @@ pub fn checkout_v4_action() -> ActionsCheckout {
 /// ahead of fails at runtime. `ships_code` is the `setup` job's expression for
 /// whether the deploy carries binaries or Lambdas; the deploy job must list
 /// this job in its `needs`.
-pub fn check_macro_db_migrations_job<SetupOutputs>(
+pub fn check_quewd_db_migrations_job<SetupOutputs>(
     name: &str,
     setup: &JobHandle<SetupOutputs>,
     ships_code: Expr<Bool>,
@@ -680,7 +680,7 @@ pub fn check_macro_db_migrations_job<SetupOutputs>(
         .runs_on(runners::DB_MIGRATOR)
         .add_step(checkout_v4_action().sparse_checkout(".github/").step())
         .add_step(
-            LocalCheckMacroDbMigrations::new("Check migrations", input::<Str>("environment"))
+            LocalCheckQuewdDbMigrations::new("Check migrations", input::<Str>("environment"))
                 .step(),
         )
 }

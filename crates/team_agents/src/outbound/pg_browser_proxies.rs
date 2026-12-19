@@ -14,7 +14,7 @@
 
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -74,7 +74,7 @@ pub enum PgBrowserProxiesError {
     Malformed(StoredColumn),
 }
 
-/// The residential proxy pool in MacroDB.
+/// The residential proxy pool in QuewdDB.
 #[derive(Clone)]
 pub struct PgBrowserProxyStore {
     pool: PgPool,
@@ -127,7 +127,7 @@ impl PgBrowserProxyStore {
     /// teammate). A sweep racing it is fenced by `lease_renewed_at`.
     async fn renew_fresh(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<HeldLease>, PgBrowserProxiesError> {
         let row = sqlx::query!(
             r#"
@@ -272,7 +272,7 @@ impl Change {
     /// it and put the agent in line.
     async fn end_lease(
         &mut self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         proxy_id: Uuid,
         reason: BrowserNetworkEventReason,
     ) -> Result<(), PgBrowserProxiesError> {
@@ -284,7 +284,7 @@ impl Change {
     /// proxy.
     async fn get_in_line(
         &mut self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), PgBrowserProxiesError> {
         let entered = sqlx::query!(
             r#"
@@ -383,7 +383,7 @@ impl Change {
     /// `leased`).
     async fn take_lease(
         &mut self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         proxy_id: Uuid,
         moved_for: Option<BrowserNetworkEventReason>,
     ) -> Result<(), PgBrowserProxiesError> {
@@ -478,9 +478,9 @@ async fn read_pool(connection: &mut PgConnection) -> Result<Vec<PoolProxy>, PgBr
         .collect()
 }
 
-fn user_id(raw: String) -> Result<MacroUserIdStr<'static>, PgBrowserProxiesError> {
-    MacroUserIdStr::parse_from_str(&raw)
-        .map(MacroUserIdStr::into_owned)
+fn user_id(raw: String) -> Result<QuewdUserIdStr<'static>, PgBrowserProxiesError> {
+    QuewdUserIdStr::parse_from_str(&raw)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| PgBrowserProxiesError::Malformed(StoredColumn::UserId))
 }
 
@@ -704,7 +704,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
     }
 
     #[tracing::instrument(skip_all, fields(kept = tracing::field::Empty), err)]
-    async fn renew_kept(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<HeldLease>, Self::Err> {
+    async fn renew_kept(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<HeldLease>, Self::Err> {
         let kept = self.renew_fresh(agent).await?;
         tracing::Span::current().record("kept", kept.is_some());
         Ok(kept)
@@ -712,7 +712,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
 
     async fn settle(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         pause: ComputerPause,
     ) -> Result<Option<HeldLease>, Self::Err> {
         let mut change = self.begin_change().await?;
@@ -838,7 +838,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
     #[tracing::instrument(skip_all, fields(?observation, written = tracing::field::Empty), err)]
     async fn record_observation(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         on: Option<(Uuid, i64)>,
         observation: Observation,
     ) -> Result<Option<NewestEvent>, Self::Err> {
@@ -941,7 +941,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
     #[tracing::instrument(skip_all, err)]
     async fn lease_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProxyAtGeneration>, Self::Err> {
         let row = sqlx::query_as!(
             ProxyRow,
@@ -1176,7 +1176,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
         &self,
         proxy_id: Uuid,
         generation: i64,
-        holder: Option<&MacroUserIdStr<'_>>,
+        holder: Option<&QuewdUserIdStr<'_>>,
         passed: bool,
         weight: CheckWeight,
     ) -> Result<CheckRecorded, Self::Err> {
@@ -1314,7 +1314,7 @@ impl BrowserProxyStore for PgBrowserProxyStore {
     #[tracing::instrument(skip_all, fields(limit), err)]
     async fn events(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<EventCursor>,
         limit: u16,
     ) -> Result<Vec<BrowserNetworkEvent>, Self::Err> {

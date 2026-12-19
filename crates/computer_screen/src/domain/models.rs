@@ -4,7 +4,7 @@
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -82,9 +82,9 @@ pub struct ScreenGrant {
     pub computer_id: ComputerId,
     /// The agent teammate the computer runs, if any; it is held while a
     /// person drives.
-    pub agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// Who watches.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// How the screen reaches them.
     pub transport: Transport,
     /// What they see first.
@@ -173,7 +173,7 @@ impl std::fmt::Display for SessionId {
 #[serde(rename_all = "camelCase")]
 pub struct Driver {
     /// Their Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Their name, when their profile has one.
     pub name: Option<String>,
 }
@@ -188,7 +188,7 @@ pub struct Lease {
     /// Who drives.
     pub driver: Driver,
     /// The agent held while it lasts, if the computer runs one.
-    pub agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// When this driver took over.
     pub started_at: DateTime<Utc>,
     /// When it lapses without input.
@@ -257,7 +257,7 @@ pub struct TicketRequest {
     /// The harness whose computer to show.
     pub harness_id: HarnessId,
     /// Who asks.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// A person, or a program run with their credentials (an agent's or a
     /// routine's run).
     pub caller: Caller,
@@ -357,7 +357,7 @@ pub enum Release {
     /// sockets (the lease may have moved to another tab of theirs).
     HandBack {
         /// The user who drives.
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         /// The note for the agent.
         note: Option<String>,
         /// The drive the hand-back is for, when the driver's tab named one:

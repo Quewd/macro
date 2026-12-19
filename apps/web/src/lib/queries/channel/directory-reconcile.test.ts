@@ -35,7 +35,7 @@ const telemetry = vi.hoisted(() => ({
   error: vi.fn(),
   active: [] as string[],
 }));
-vi.mock('@macro-inc/observability', async (importOriginal) => {
+vi.mock('@quewd/observability', async (importOriginal) => {
   const within = <T>(name: string, work: () => T): T => {
     telemetry.active.push(name);
     try {

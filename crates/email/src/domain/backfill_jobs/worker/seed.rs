@@ -1,6 +1,6 @@
 use super::email_api_error::map_email_api_error;
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{
     backfill::*,
     link,
@@ -60,7 +60,7 @@ where
             continue;
         }
 
-        let recipient = match MacroUserIdStr::try_from_email(&email) {
+        let recipient = match QuewdUserIdStr::try_from_email(&email) {
             Ok(id) => id,
             // A single malformed address shouldn't fail the whole message. The
             // parse error quotes its input, an address, so it stays out of the log.

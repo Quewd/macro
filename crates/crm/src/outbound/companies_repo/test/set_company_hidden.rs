@@ -5,14 +5,14 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::*;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::EditAccessLevel;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_hidden_toggles_flag(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
 
     assert_eq!(fetch_company_hidden(&pool, company_id).await?, Some(false));
@@ -27,12 +27,12 @@ async fn set_company_hidden_toggles_flag(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_hidden_returns_not_found_for_unknown_company(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
     let result = repo
@@ -46,7 +46,7 @@ async fn set_company_hidden_returns_not_found_for_unknown_company(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_hidden_isolates_companies_across_teams(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -64,7 +64,7 @@ async fn set_company_hidden_isolates_companies_across_teams(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn service_set_company_hidden_true_soft_hides_contacts_and_disables_email_sync(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -72,12 +72,12 @@ async fn service_set_company_hidden_true_soft_hides_contacts_and_disables_email_
     // cascades hidden = TRUE onto every contact. Contact rows AND
     // contact_sources are preserved so un-hide can restore them.
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
-    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.com", link_id).await?;
+    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
+    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.example.com", link_id).await?;
 
     let service = CrmServiceImpl::new(
         CompaniesRepositoryImpl::new(pool.clone()),
@@ -96,18 +96,18 @@ async fn service_set_company_hidden_true_soft_hides_contacts_and_disables_email_
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_hidden_false_cascades_contacts_visible(pool: PgPool) -> anyhow::Result<()> {
     // After un-hide, every contact under the company becomes visible —
     // including ones an admin previously hid individually. Cascade
     // overwrites individual hide state by design.
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
-    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.com", link_id).await?;
+    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
+    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.example.com", link_id).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool.clone());
     // Individually hide `alice` before any company-level toggling.
@@ -130,7 +130,7 @@ async fn set_company_hidden_false_cascades_contacts_visible(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn service_restore_enables_email_sync_and_schedules_consented_history(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -178,7 +178,7 @@ async fn service_restore_enables_email_sync_and_schedules_consented_history(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn restore_preserves_team_domain_blocks_without_scheduling_history(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -229,7 +229,7 @@ async fn restore_preserves_team_domain_blocks_without_scheduling_history(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn restore_does_not_grant_consent_or_use_another_teams_blocks(
     pool: PgPool,
 ) -> anyhow::Result<()> {

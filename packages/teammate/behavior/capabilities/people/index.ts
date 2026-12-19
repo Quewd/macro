@@ -3,9 +3,9 @@
  * next to this file. Everything here stays on this machine: nothing these
  * return goes in notes, tasks, issues, PRs, commits, or Quewd docs.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { parseUserId } from '../../context/user-id.ts';
 import { card } from './card.ts';

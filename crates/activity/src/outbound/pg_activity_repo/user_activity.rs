@@ -2,7 +2,7 @@
 //! (`user_last_seen`, written through `SeenLog`).
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::PgActivityRepo;
 use crate::domain::ports::{SeenLog, UserActivity};
@@ -32,7 +32,7 @@ impl UserActivity for PgActivityRepo {
     )]
     async fn is_active(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
     ) -> Result<bool, Self::Err> {
         let active = sqlx::query_scalar!(
@@ -73,7 +73,7 @@ impl SeenLog for PgActivityRepo {
     )]
     async fn record_seen(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         at: DateTime<Utc>,
     ) -> Result<(), Self::Err> {
         for batch in users.chunks(SEEN_BATCH) {

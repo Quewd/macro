@@ -1,14 +1,14 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_task_without_a_total_reads_zero(pool: Pool<Postgres>) -> anyhow::Result<()> {
     assert_eq!(read_task_time_logged(&pool, "task-without-time").await?, 0);
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_last_write_is_the_stored_number(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let mut tx = pool.begin().await?;
     write_task_time_logged(&mut tx, "task-with-time", 90).await?;
@@ -33,7 +33,7 @@ async fn the_last_write_is_the_stored_number(pool: Pool<Postgres>) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rolled_back_write_leaves_nothing(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let mut tx = pool.begin().await?;
     write_task_time_logged(&mut tx, "task-rolled-back", 45).await?;

@@ -4,13 +4,13 @@ use crate::service::s3::client::S3Client;
 use aws_sdk_sqs::Client;
 use axum::extract::FromRef;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use quewd_service_urls::StaticFilePublicUrl;
 use std::sync::Arc;
 
-/// Concrete authorization service used by the `MacroAuthorizationExtractor` in handlers.
-pub(crate) type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+/// Concrete authorization service used by the `QuewdAuthorizationExtractor` in handlers.
+pub(crate) type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
 #[derive(Clone, FromRef)]
 pub struct AppState {
@@ -20,5 +20,5 @@ pub struct AppState {
     pub config: Arc<Config>,
     /// Base that permalinks are stamped with.
     pub public_url: Arc<StaticFilePublicUrl>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
 }

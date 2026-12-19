@@ -44,7 +44,7 @@ fn an_unused_data_definition_is_left_alone() {
 }
 
 #[test]
-fn a_long_name_is_cut_to_what_macro_takes_and_kept_whole_as_drive_s() {
+fn a_long_name_is_cut_to_what_quewd_takes_and_kept_whole_as_drive_s() {
     let ascii = "a".repeat(201);
     let (name, source) = title(&ascii, 200);
     assert_eq!(name.len(), 200);

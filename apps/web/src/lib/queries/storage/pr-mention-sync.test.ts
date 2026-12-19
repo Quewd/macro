@@ -10,7 +10,7 @@ import {
 } from '@graphql-cache/exchange/external-writes';
 import { createNoopCacheHost } from '@graphql-cache/host/noop-host';
 import type { CacheHost } from '@graphql-cache/host/types';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { authServiceClient } from '@service-auth/client';
 import type { GithubPullRequestMergeOptions } from '@service-auth/generated/schemas';
 import type { ForeignEntity } from '@service-storage/generated/schemas';

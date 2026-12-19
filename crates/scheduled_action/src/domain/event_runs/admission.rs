@@ -33,7 +33,7 @@ impl<R, A, D> EventAdmissionService<R, A, D> {
 /// the inbox's.
 struct Audience<'a> {
     incoming: &'a IncomingEvent,
-    delegates: Option<Vec<MacroUserIdStr<'static>>>,
+    delegates: Option<Vec<QuewdUserIdStr<'static>>>,
 }
 
 impl<'a> Audience<'a> {
@@ -46,7 +46,7 @@ impl<'a> Audience<'a> {
 
     async fn includes(
         &mut self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         port: &impl InboxDelegates,
     ) -> Result<bool, Report> {
         if self.incoming.is_for_owner(owner) {

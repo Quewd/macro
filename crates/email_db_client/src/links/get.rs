@@ -4,7 +4,7 @@
 //! the user's other inboxes. Lookups of one link by id stay unfiltered.
 use chrono::{DateTime, Utc};
 use doppleganger::Mirror;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::db;
 use models_email::email::service::link;
 use models_email::service;
@@ -82,7 +82,7 @@ pub async fn fetch_link_by_macro_id(
 /// case-insensitive: the macro_id email part is always lowercased, but
 /// `email_address` preserves its original casing.
 #[tracing::instrument(skip(pool, email_address, macro_id), err)]
-pub async fn fetch_link_by_macro_id_and_email_address(
+pub async fn fetch_link_by_quewd_id_and_email_address(
     pool: &PgPool,
     macro_id: &str,
     email_address: &str,
@@ -180,7 +180,7 @@ pub struct SearchInbox {
 
 /// The inboxes [`fetch_inboxes_for_macro_id`] returns, with only the link id
 /// email search scopes by and whether each is being disconnected.
-pub async fn fetch_search_inboxes_for_macro_id(
+pub async fn fetch_search_inboxes_for_quewd_id(
     pool: &PgPool,
     macro_id: &str,
 ) -> anyhow::Result<Vec<SearchInbox>> {
@@ -261,9 +261,9 @@ struct DbInboxDetailsRow {
 /// (the self-contact's SFS photo, synced from people/me). Inboxes without an
 /// `email_settings` row get default settings.
 #[tracing::instrument(skip(pool, macro_id), err)]
-pub async fn fetch_inbox_details_for_macro_id(
+pub async fn fetch_inbox_details_for_quewd_id(
     pool: &PgPool,
-    macro_id: &MacroUserIdStr<'_>,
+    macro_id: &QuewdUserIdStr<'_>,
 ) -> anyhow::Result<Vec<InboxDetails>> {
     let macro_id: &str = macro_id.as_ref();
 
@@ -516,7 +516,7 @@ pub struct ReadableInbox {
 #[tracing::instrument(skip_all, err)]
 pub async fn fetch_readable_owned_inboxes(
     pool: &PgPool,
-    macro_id: &MacroUserIdStr<'_>,
+    macro_id: &QuewdUserIdStr<'_>,
 ) -> anyhow::Result<Vec<ReadableInbox>> {
     let rows = sqlx::query!(
         r#"

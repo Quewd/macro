@@ -5,7 +5,7 @@ use std::sync::{
 };
 use std::time::Duration;
 
-use quewd_event_topics::{MacroExampleTopic, Topic};
+use quewd_event_topics::{QuewdExampleTopic, Topic};
 use opentelemetry::metrics::MeterProvider as _;
 use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
 use opentelemetry_sdk::metrics::{InMemoryMetricExporter, SdkMeterProvider};
@@ -15,9 +15,9 @@ use tokio_util::task::TaskTracker;
 use uuid::Uuid;
 
 use super::*;
-use crate::domain::models::{Event, EventBrokerError, MacroEvent, MessageWrapper, TopicEvent};
+use crate::domain::models::{Event, EventBrokerError, QuewdEvent, MessageWrapper, TopicEvent};
 use crate::domain::ports::{
-    EventConsumer, EventPublisher, MacroEventBroker, MessageParts, Spawner,
+    EventConsumer, EventPublisher, QuewdEventBroker, MessageParts, Spawner,
 };
 use crate::outbound::spawner::GlobalSpawner;
 
@@ -162,17 +162,17 @@ pub enum ExampleTopicEvent {
 }
 
 impl TopicEvent for ExampleTopicEvent {
-    type Topic = MacroExampleTopic;
+    type Topic = QuewdExampleTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-pub struct ExampleMacroEvent {
+pub struct ExampleQuewdEvent {
     key: String,
     event: Event<ExampleTopicEvent>,
 }
 
-impl ExampleMacroEvent {
+impl ExampleQuewdEvent {
     fn with_event(key: impl Into<String>, event: Event<ExampleTopicEvent>) -> Self {
         Self {
             key: key.into(),
@@ -181,7 +181,7 @@ impl ExampleMacroEvent {
     }
 }
 
-impl MacroEvent for ExampleMacroEvent {
+impl QuewdEvent for ExampleQuewdEvent {
     type EventPayload = ExampleTopicEvent;
 
     fn key(&self) -> &str {
@@ -197,7 +197,7 @@ impl MacroEvent for ExampleMacroEvent {
     }
 }
 
-crate::declare_topics!(DeclaredMacroEvent: ExampleMacroEvent);
+crate::declare_topics!(DeclaredQuewdEvent: ExampleQuewdEvent);
 
 struct TestMessage {
     topic: &'static str,
@@ -225,12 +225,12 @@ struct TestEventConsumer {
     payload: Vec<u8>,
 }
 
-impl EventConsumer<DeclaredMacroEvent> for TestEventConsumer {
+impl EventConsumer<DeclaredQuewdEvent> for TestEventConsumer {
     type MessageType<'a> = TestMessage;
 
     async fn recv<'a>(
         &'a self,
-    ) -> Result<MessageWrapper<Self::MessageType<'a>, DeclaredMacroEvent>, rootcause::Report> {
+    ) -> Result<MessageWrapper<Self::MessageType<'a>, DeclaredQuewdEvent>, rootcause::Report> {
         Ok(MessageWrapper::new(TestMessage {
             topic: self.topic,
             key: self.key,
@@ -239,8 +239,8 @@ impl EventConsumer<DeclaredMacroEvent> for TestEventConsumer {
     }
 }
 
-fn example_event() -> ExampleMacroEvent {
-    ExampleMacroEvent::with_event(
+fn example_event() -> ExampleQuewdEvent {
+    ExampleQuewdEvent::with_event(
         "msg-123",
         Event::with_event_id(
             Uuid::from_u128(1),
@@ -258,16 +258,16 @@ async fn consumer_service_receives_and_decodes_typed_event() {
     let mut event = example_event();
     event.event.agent_correlation_id = Some(correlation_id);
     let consumer = TestEventConsumer {
-        topic: MacroExampleTopic::TOPIC_STR,
+        topic: QuewdExampleTopic::TOPIC_STR,
         key: "msg-123",
         payload: serde_json::to_vec(event.event()).expect("event serializes"),
     };
-    let service = MacroEventConsumerService::<DeclaredMacroEvent, _>::new(consumer);
+    let service = QuewdEventConsumerService::<DeclaredQuewdEvent, _>::new(consumer);
 
     let message = service.recv().await.expect("message is received");
     let decoded = message.decode_payload().expect("associated topic decodes");
     assert_eq!(decoded.agent_correlation_id(), Some(correlation_id));
-    let DeclaredMacroEvent::ExampleMacroEvent(decoded) = decoded;
+    let DeclaredQuewdEvent::ExampleQuewdEvent(decoded) = decoded;
     assert_eq!(decoded.key(), "msg-123");
     assert_eq!(decoded.event(), event.event());
 }
@@ -285,16 +285,16 @@ impl Serialize for UnserializableTopicEvent {
 }
 
 impl TopicEvent for UnserializableTopicEvent {
-    type Topic = MacroExampleTopic;
+    type Topic = QuewdExampleTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-struct UnserializableMacroEvent {
+struct UnserializableQuewdEvent {
     event: Event<UnserializableTopicEvent>,
 }
 
-impl MacroEvent for UnserializableMacroEvent {
+impl QuewdEvent for UnserializableQuewdEvent {
     type EventPayload = UnserializableTopicEvent;
 
     fn key(&self) -> &str {
@@ -310,15 +310,15 @@ impl MacroEvent for UnserializableMacroEvent {
     }
 }
 
-fn unserializable_event() -> UnserializableMacroEvent {
-    UnserializableMacroEvent {
+fn unserializable_event() -> UnserializableQuewdEvent {
+    UnserializableQuewdEvent {
         event: Event::with_event_id(Uuid::from_u128(2), UnserializableTopicEvent),
     }
 }
 
 #[tokio::test]
 async fn dispatch_serializes_and_routes() {
-    let service = MacroEventBrokerService::new(RecordingPublisher::default(), GlobalSpawner);
+    let service = QuewdEventBrokerService::new(RecordingPublisher::default(), GlobalSpawner);
     let event = example_event();
     let expected_payload = serde_json::to_vec(event.event()).unwrap();
 
@@ -332,7 +332,7 @@ async fn dispatch_serializes_and_routes() {
     let calls = service.publisher.calls.lock().unwrap();
     assert_eq!(calls.len(), 1);
     let call = &calls[0];
-    assert_eq!(call.topic, MacroExampleTopic::TOPIC_STR);
+    assert_eq!(call.topic, QuewdExampleTopic::TOPIC_STR);
     assert_eq!(call.key, "msg-123");
     assert_eq!(call.event_type.as_deref(), Some("example.created"));
     assert_eq!(call.payload, expected_payload);
@@ -341,7 +341,7 @@ async fn dispatch_serializes_and_routes() {
 #[tokio::test]
 async fn dispatch_returns_before_publish_completes() {
     let started = Arc::new(AtomicBool::new(false));
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         PendingPublisher {
             started: Arc::clone(&started),
         },
@@ -363,7 +363,7 @@ async fn dispatch_returns_before_publish_completes() {
 async fn dispatch_cancels_publish_at_six_second_timeout() {
     let started = Arc::new(AtomicBool::new(false));
     let dropped = Arc::new(AtomicBool::new(false));
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         HangingPublisher {
             started: Arc::clone(&started),
             dropped: Arc::clone(&dropped),
@@ -396,7 +396,7 @@ async fn dispatch_cancels_publish_at_six_second_timeout() {
 #[tokio::test]
 async fn dispatch_returns_publisher_failure_from_task() {
     let attempted = Arc::new(AtomicBool::new(false));
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         FailingPublisher {
             attempted: Arc::clone(&attempted),
         },
@@ -417,7 +417,7 @@ async fn dispatch_returns_publisher_failure_from_task() {
 #[tokio::test]
 async fn dispatch_uses_injected_spawner_once() {
     let spawn_count = Arc::new(AtomicUsize::new(0));
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         RecordingPublisher::default(),
         RecordingSpawner {
             spawn_count: Arc::clone(&spawn_count),
@@ -439,7 +439,7 @@ async fn task_tracker_waits_for_unfinished_publish() {
     let started = Arc::new(AtomicBool::new(false));
     let release = Arc::new(Notify::new());
     let tracker = TaskTracker::new();
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         GatedPublisher {
             started: Arc::clone(&started),
             release: Arc::clone(&release),
@@ -474,7 +474,7 @@ async fn task_tracker_drains_hanging_publish_after_timeout() {
     let started = Arc::new(AtomicBool::new(false));
     let dropped = Arc::new(AtomicBool::new(false));
     let tracker = TaskTracker::new();
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         HangingPublisher {
             started: Arc::clone(&started),
             dropped: Arc::clone(&dropped),
@@ -509,7 +509,7 @@ async fn task_tracker_drains_hanging_publish_after_timeout() {
 
 #[tokio::test]
 async fn dispatch_returns_serialization_failure_without_publishing() {
-    let service = MacroEventBrokerService::new(RecordingPublisher::default(), GlobalSpawner);
+    let service = QuewdEventBrokerService::new(RecordingPublisher::default(), GlobalSpawner);
 
     let error = service.send_event(&unserializable_event()).unwrap_err();
 
@@ -521,7 +521,7 @@ async fn dispatch_returns_serialization_failure_without_publishing() {
 #[tokio::test]
 async fn serialization_failure_does_not_invoke_spawner_or_publisher() {
     let spawn_count = Arc::new(AtomicUsize::new(0));
-    let service = MacroEventBrokerService::new(
+    let service = QuewdEventBrokerService::new(
         RecordingPublisher::default(),
         RecordingSpawner {
             spawn_count: Arc::clone(&spawn_count),
@@ -590,8 +590,8 @@ async fn publishes_are_counted_by_topic_event_type_and_outcome() {
     let (provider, exporter) = recording_meter();
     let meter = provider.meter("test");
     let published =
-        MacroEventBrokerService::with_meter(RecordingPublisher::default(), GlobalSpawner, &meter);
-    let failing = MacroEventBrokerService::with_meter(
+        QuewdEventBrokerService::with_meter(RecordingPublisher::default(), GlobalSpawner, &meter);
+    let failing = QuewdEventBrokerService::with_meter(
         FailingPublisher {
             attempted: Arc::new(AtomicBool::new(false)),
         },
@@ -617,7 +617,7 @@ async fn publishes_are_counted_by_topic_event_type_and_outcome() {
         .send_event(&unserializable_event())
         .expect_err("serialization fails");
 
-    let topic = MacroExampleTopic::TOPIC_STR.to_owned();
+    let topic = QuewdExampleTopic::TOPIC_STR.to_owned();
     assert_eq!(
         publish_counts(&provider, &exporter),
         vec![
@@ -641,7 +641,7 @@ async fn publishes_are_counted_by_topic_event_type_and_outcome() {
 #[tokio::test(start_paused = true)]
 async fn a_publish_past_its_timeout_is_counted_timed_out() {
     let (provider, exporter) = recording_meter();
-    let service = MacroEventBrokerService::with_meter(
+    let service = QuewdEventBrokerService::with_meter(
         PendingPublisher {
             started: Arc::new(AtomicBool::new(false)),
         },
@@ -662,7 +662,7 @@ async fn a_publish_past_its_timeout_is_counted_timed_out() {
     assert_eq!(
         publish_counts(&provider, &exporter),
         vec![(
-            MacroExampleTopic::TOPIC_STR.to_owned(),
+            QuewdExampleTopic::TOPIC_STR.to_owned(),
             Some("example.created".to_owned()),
             "timed_out".to_owned(),
             1
@@ -686,7 +686,7 @@ fn wire_event_type_reads_the_envelope_tag() {
 async fn an_aborted_publish_is_counted_cancelled() {
     let (provider, exporter) = recording_meter();
     let started = Arc::new(AtomicBool::new(false));
-    let service = MacroEventBrokerService::with_meter(
+    let service = QuewdEventBrokerService::with_meter(
         PendingPublisher {
             started: Arc::clone(&started),
         },
@@ -703,7 +703,7 @@ async fn an_aborted_publish_is_counted_cancelled() {
     assert_eq!(
         publish_counts(&provider, &exporter),
         vec![(
-            MacroExampleTopic::TOPIC_STR.to_owned(),
+            QuewdExampleTopic::TOPIC_STR.to_owned(),
             Some("example.created".to_owned()),
             "cancelled".to_owned(),
             1
@@ -714,7 +714,7 @@ async fn an_aborted_publish_is_counted_cancelled() {
 #[tokio::test]
 async fn a_publish_aborted_before_it_starts_is_counted_cancelled() {
     let (provider, exporter) = recording_meter();
-    let service = MacroEventBrokerService::with_meter(
+    let service = QuewdEventBrokerService::with_meter(
         PendingPublisher {
             started: Arc::new(AtomicBool::new(false)),
         },

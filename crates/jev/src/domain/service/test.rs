@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use ai_usage::{AiFeature, UsageAmount, UsageEvent};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 
 use super::*;
@@ -66,7 +66,7 @@ impl UsageRecorder for FakeRecorder {
 fn usage() -> UsageContext {
     UsageContext::new(
         AiFeature::Automation,
-        MacroUserIdStr::try_from("macro|jev-test@example.com".to_owned()).unwrap(),
+        QuewdUserIdStr::try_from("macro|jev-test@example.com".to_owned()).unwrap(),
     )
 }
 

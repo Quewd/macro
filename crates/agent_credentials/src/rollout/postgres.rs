@@ -1,7 +1,7 @@
-//! Agents' creators from MacroDB's `team_agents` rows.
+//! Agents' creators from QuewdDB's `team_agents` rows.
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -27,7 +27,7 @@ impl PgAgentCreators {
     /// The agent's team and its creator, or `None` for an account with no
     /// `team_agents` row. The one place the creator rule lives: rollout and
     /// billing both answer to it.
-    pub async fn seat_of(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<AgentSeat>, Report> {
+    pub async fn seat_of(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<AgentSeat>, Report> {
         // A deleted creator clears `created_by`; the team's owner then decides.
         let Some(row) = sqlx::query!(
             r#"
@@ -45,7 +45,7 @@ impl PgAgentCreators {
             return Ok(None);
         };
 
-        let creator = MacroUserIdStr::parse_from_str(&row.creator)
+        let creator = QuewdUserIdStr::parse_from_str(&row.creator)
             .map_err(|_| rootcause::report!("a stored creator id is malformed"))?
             .into_owned();
         Ok(Some(AgentSeat {
@@ -61,14 +61,14 @@ pub struct AgentSeat {
     /// The agent's team.
     pub team_id: Uuid,
     /// Its creator, or the team's owner when the creator's account is gone.
-    pub creator: MacroUserIdStr<'static>,
+    pub creator: QuewdUserIdStr<'static>,
 }
 
 impl AgentCreators for PgAgentCreators {
     async fn creator_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Report> {
         Ok(self.seat_of(agent).await?.map(|seat| seat.creator))
     }
 }

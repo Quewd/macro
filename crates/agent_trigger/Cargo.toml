@@ -30,7 +30,7 @@ lexical_client = { path = "../lexical_client", optional = true }
 static_file = { path = "../static_file", optional = true, default-features = false }
 chrono = { workspace = true }
 trigger_context = { path = "../trigger_context" }
-# Only the domain vocabulary (`Event`, `MacroEvent`, `TopicEvent`). Asking for
+# Only the domain vocabulary (`Event`, `QuewdEvent`, `TopicEvent`). Asking for
 # `outbound` here would pull rdkafka — and so librdkafka and openssl — into
 # every consumer of this crate, including the self-hosted daemon, which
 # publishes nothing and has to link statically.

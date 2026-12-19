@@ -3,7 +3,7 @@ import { goToChannelMessage } from '@block-channel/utils/link';
 import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createSignal, onCleanup, untrack, useContext } from 'solid-js';
 import {
   type PreviewBlockTarget,

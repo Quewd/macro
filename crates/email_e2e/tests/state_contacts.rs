@@ -512,7 +512,7 @@ fn stored_files(stack: &Stack) -> usize {
 /// When it fails: the people of an Outlook address book never get their
 /// pictures in Quewd, or a picture lands on the wrong person.
 #[tokio::test(flavor = "multi_thread")]
-async fn outlook_a_contacts_photo_shows_in_macro() -> Result<(), Report> {
+async fn outlook_a_contacts_photo_shows_in_quewd() -> Result<(), Report> {
     use email_e2e::outlook_emulator::{Route, SeedContact, SeedPhoto};
 
     let stack = Stack::start().await?;

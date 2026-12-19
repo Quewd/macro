@@ -11,9 +11,9 @@ use agent_session::inbound::routine_sessions::{RoutineSessionsState, routine_ses
 use axum::Router;
 use bots::domain::models::AgentMcpServer;
 use connectors::{ConnectionManagementService, ConnectorId, ConnectorKey, McpConnectionsService};
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use scheduled_action::domain::ports::DraftApps;
 
 use crate::external_session_requests::BrokerExternalSessionRequests;
@@ -25,16 +25,16 @@ pub fn router<Bots, Harness, Sessions, Broker, Repo, S, Auth>(
     sessions: Sessions,
     external_requests: BrokerExternalSessionRequests<Broker, Repo>,
     apps: RoutineConnectedApps<S>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 ) -> Router
 where
     Bots: BotDirectory,
     Harness: SessionOpener + AgentSessionNotificationRecipient + Clone,
     Sessions: AgentSessionService,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
     Repo: AgentSessionRepo,
     S: McpConnectionsService + ConnectionManagementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let service = RoutineSessionsService::new(
         bots,
@@ -72,7 +72,7 @@ where
 
     /// `user`'s usable app connections, by app and display name. Servers
     /// added by URL are not apps a routine can name.
-    async fn usable(&self, user: &MacroUserIdStr<'static>) -> anyhow::Result<Vec<AgentMcpServer>> {
+    async fn usable(&self, user: &QuewdUserIdStr<'static>) -> anyhow::Result<Vec<AgentMcpServer>> {
         let connections = self
             .connectors
             .connections(user)
@@ -98,7 +98,7 @@ where
     /// The canonical slugs of `user`'s usable app connections.
     pub async fn connected_app_slugs(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> anyhow::Result<Vec<String>> {
         Ok(self
             .usable(user)
@@ -118,7 +118,7 @@ where
     /// A slug that names no app is never connected.
     async fn all_connected(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         apps: &[&str],
     ) -> anyhow::Result<bool> {
         let connected: Vec<ConnectorId> = self
@@ -142,7 +142,7 @@ where
 {
     async fn connected(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> anyhow::Result<Vec<AgentMcpServer>> {
         self.usable(owner).await
     }
@@ -152,7 +152,7 @@ where
     /// count as connected.
     async fn requirable(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         apps: Vec<AgentMcpServer>,
     ) -> anyhow::Result<Vec<AgentMcpServer>> {
         let mut requirable = Vec::with_capacity(apps.len());

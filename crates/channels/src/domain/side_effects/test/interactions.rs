@@ -105,8 +105,8 @@ async fn creating_a_channel_pairs_everyone_in_it() {
     }
 }
 
-fn macro_id(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).unwrap()
+fn macro_id(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).unwrap()
 }
 
 #[tokio::test]

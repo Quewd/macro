@@ -28,11 +28,11 @@ pub use upsert_message::notifications::build_notification_recipients;
 pub use upsert_message::{process_and_insert_message, resync_around, upload_claimed_attachments};
 
 use super::connection::ConnectionSourceError;
-use crate::domain::events::EmailMacroEvent;
+use crate::domain::events::EmailQuewdEvent;
 use crate::domain::message_labels::gmail_ops::GmailOpsLinks;
 use anyhow::anyhow;
 use delete_message::delete_message;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use models_email::gmail::inbox_sync::{InboxSyncOperation, InboxSyncPubsubMessage};
 use models_email::service::link::Link;
 use models_email::service::pubsub::{DetailedError, FailureReason, ProcessingError};
@@ -112,7 +112,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     /// Decide admission, processing, and the listener's acknowledgement action.
     pub async fn process(
@@ -153,7 +153,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     let link = ctx
         .links
@@ -253,7 +253,7 @@ pub fn record_retryable_error(data: &InboxSyncPubsubMessage, e: &DetailedError) 
     tracing::debug!(error = %format_args!("{}: {:#}", e.reason, e.source), payload = format!("{:?}", data.operation), "Retryable error processing inbox sync message.");
 }
 
-fn publish_email_event<B: MacroEventBroker>(broker: &B, event: &EmailMacroEvent) {
+fn publish_email_event<B: QuewdEventBroker>(broker: &B, event: &EmailQuewdEvent) {
     let _ = broker
         .send_event(event)
         .inspect_err(|e| tracing::error!(error=?e, "failed to publish email Quewd event"));

@@ -10,7 +10,7 @@ use super::profile_picture_change::{
 };
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::update_profile_picture;
 use model::response::{EmptyResponse, ErrorResponse};
 use serde::Deserialize;
@@ -38,7 +38,7 @@ pub struct ProfilePictureQueryParams {
 pub async fn handler(
     State(ctx): State<ApiContext>,
     Query(params): Query<ProfilePictureQueryParams>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     let macro_user_id = authorization.authorization.user.macro_user_id.clone();
     throttle_set(&ctx, macro_user_id.as_ref())

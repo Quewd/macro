@@ -5,8 +5,8 @@ use std::sync::{Arc, Mutex};
 const MODEL: &str = "anthropic/claude-sonnet-5-5";
 const AHEAD_MODEL: &str = "openai/gpt-6-luna";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|ada@example.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|ada@example.com")
         .unwrap()
         .into_owned()
 }
@@ -78,13 +78,13 @@ struct Store {
 }
 
 impl DraftReplyStore for Arc<Mutex<Store>> {
-    async fn settings(&self, _: &MacroUserIdStr<'_>) -> Result<DraftReplySettings, Report> {
+    async fn settings(&self, _: &QuewdUserIdStr<'_>) -> Result<DraftReplySettings, Report> {
         Ok(self.lock().unwrap().settings.clone())
     }
 
     async fn save_settings(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         settings: &DraftReplySettings,
     ) -> Result<(), Report> {
         self.lock().unwrap().settings = settings.clone();
@@ -93,7 +93,7 @@ impl DraftReplyStore for Arc<Mutex<Store>> {
 
     async fn owned_thread(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Option<ReplyThread>, Report> {
         let mut store = self.lock().unwrap();
@@ -106,7 +106,7 @@ impl DraftReplyStore for Arc<Mutex<Store>> {
 
     async fn claim_write(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         claim: WriteClaim,
     ) -> Result<ClaimedWrite, Report> {
         let mut store = self.lock().unwrap();
@@ -121,7 +121,7 @@ impl DraftReplyStore for Arc<Mutex<Store>> {
 
     async fn origins(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
     ) -> Result<Vec<DraftReplyOrigin>, Report> {
         Ok(Vec::new())
@@ -137,7 +137,7 @@ struct Writer {
 impl ReplyWriter for Arc<Writer> {
     async fn write(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         request: &ReplyRequest,
     ) -> Result<WrittenReply, ReplyWriteError> {
         self.requests.lock().unwrap().push(request.clone());
@@ -157,7 +157,7 @@ impl ReplyWriter for Arc<Writer> {
 
 #[derive(Default)]
 struct Saver {
-    saved: Mutex<Vec<MacroReplyDraft>>,
+    saved: Mutex<Vec<QuewdReplyDraft>>,
     already: Option<Uuid>,
     thread_has_draft: bool,
 }
@@ -165,8 +165,8 @@ struct Saver {
 impl ReplyDraftSaver for Arc<Saver> {
     async fn save_reply_draft(
         &self,
-        _: &MacroUserIdStr<'static>,
-        draft: MacroReplyDraft,
+        _: &QuewdUserIdStr<'static>,
+        draft: QuewdReplyDraft,
     ) -> Result<SavedReplyDraft, SaveReplyDraftError> {
         if let Some(existing) = self.already {
             return Err(SaveReplyDraftError::DraftExists(existing));
@@ -185,7 +185,7 @@ impl ReplyDraftSaver for Arc<Saver> {
 struct Rollout(bool);
 
 impl DraftReplyRollout for Rollout {
-    async fn enabled(&self, _: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, _: &QuewdUserIdStr<'_>) -> bool {
         self.0
     }
 }

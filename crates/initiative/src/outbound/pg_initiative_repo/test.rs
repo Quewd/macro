@@ -8,9 +8,9 @@ mod initial_properties;
 mod task_access;
 #[cfg(feature = "toolset")]
 mod toolset;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use models_permissions::share_permission::channel_share_permission::{
     ChannelSharePermission, UpdateChannelSharePermission, UpdateOperation,
@@ -40,8 +40,8 @@ const OTHER_OWNER: &str = "macro|initiative-repo-other-owner@corp.test";
 
 const INITIATIVE: &str = "initiative";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id)
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id)
         .expect("valid user id")
         .into_owned()
 }
@@ -313,7 +313,7 @@ fn ids(list: &crate::domain::models::InitiativeList) -> Vec<Uuid> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_grants_owner_member_and_team_access_as_tracked(pool: PgPool) -> anyhow::Result<()> {
     let team_id = seed_owner_with_team(&pool).await?;
     insert_user(&pool, MEMBER).await?;
@@ -373,7 +373,7 @@ async fn create_grants_owner_member_and_team_access_as_tracked(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_with_unshared_team_leaves_the_initiative_untracked_and_unshared(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -390,7 +390,7 @@ async fn create_with_unshared_team_leaves_the_initiative_untracked_and_unshared(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn get_detail_reports_each_channel_grant_once(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER).await?;
     insert_user(&pool, MEMBER).await?;
@@ -426,7 +426,7 @@ async fn get_detail_reports_each_channel_grant_once(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_share_with_team_without_owner_team_succeeds_unshared(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -445,7 +445,7 @@ async fn create_share_with_team_without_owner_team_succeeds_unshared(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_accessible_includes_owner_member_team_channel_and_team_link(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -505,7 +505,7 @@ async fn list_accessible_includes_owner_member_team_channel_and_team_link(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_accessible_excludes_public_only_and_unrelated(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER).await?;
     insert_user(&pool, STRANGER).await?;
@@ -533,7 +533,7 @@ async fn list_accessible_excludes_public_only_and_unrelated(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn update_member_diff_grants_and_revokes_initiative_access(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -577,7 +577,7 @@ async fn update_member_diff_grants_and_revokes_initiative_access(
 
 /// A session that may not share neither creates an initiative with members
 /// nor adds or removes one, and writes nothing when refused.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_scoped_session_gives_no_member_access(pool: PgPool) -> anyhow::Result<()> {
     use agent_correlation::context::{Attribution, scope_attribution};
     use agent_correlation::scope::SessionScope;
@@ -651,7 +651,7 @@ async fn a_scoped_session_gives_no_member_access(pool: PgPool) -> anyhow::Result
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn update_share_patch_sets_link_columns_and_channel_grants(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -720,7 +720,7 @@ async fn update_share_patch_sets_link_columns_and_channel_grants(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn update_team_share_applies_the_command_and_a_second_apply_is_not_untracked(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -782,7 +782,7 @@ async fn update_team_share_applies_the_command_and_a_second_apply_is_not_untrack
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn update_rejects_team_share_commands_naming_another_initiative(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -817,7 +817,7 @@ async fn update_rejects_team_share_commands_naming_another_initiative(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_share_facts_report_a_missing_initiative(pool: PgPool) -> anyhow::Result<()> {
     assert!(matches!(
         repo(pool)
@@ -828,7 +828,7 @@ async fn team_share_facts_report_a_missing_initiative(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_leaves_no_initiative_rows(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER).await?;
     insert_user(&pool, MEMBER).await?;
@@ -899,7 +899,7 @@ async fn delete_leaves_no_initiative_rows(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn appearance_survives_identity_reads_without_touching_timestamps(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -959,7 +959,7 @@ async fn appearance_survives_identity_reads_without_touching_timestamps(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn appearance_history_failure_rolls_back_and_retry_is_idempotent(
     pool: PgPool,
 ) -> anyhow::Result<()> {

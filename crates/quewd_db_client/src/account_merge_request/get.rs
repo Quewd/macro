@@ -35,7 +35,7 @@ pub async fn get_merge_request_info(
 
 /// Checks if there is an account merge request for the given quewd user id
 #[tracing::instrument(skip(db))]
-pub async fn check_merge_request_for_to_merge_macro_user_id(
+pub async fn check_merge_request_for_to_merge_quewd_user_id(
     db: &sqlx::Pool<sqlx::Postgres>,
     macro_user_id: &str,
 ) -> anyhow::Result<Option<Uuid>> {
@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("account_merge_request")))]
-    pub async fn test_check_merge_request_for_to_merge_macro_user_id(
+    pub async fn test_check_merge_request_for_to_merge_quewd_user_id(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
         let merge_request_id = quewd_uuid::generate_uuid_v7();
@@ -150,7 +150,7 @@ mod tests {
         .await?;
 
         // Exists
-        let merge_request = check_merge_request_for_to_merge_macro_user_id(
+        let merge_request = check_merge_request_for_to_merge_quewd_user_id(
             &pool,
             &to_merge_macro_user_id.to_string(),
         )
@@ -159,7 +159,7 @@ mod tests {
         assert_eq!(merge_request, Some(merge_request_id));
 
         // Does not exist
-        let merge_request = check_merge_request_for_to_merge_macro_user_id(
+        let merge_request = check_merge_request_for_to_merge_quewd_user_id(
             &pool,
             &quewd_uuid::generate_uuid_v7().to_string(),
         )

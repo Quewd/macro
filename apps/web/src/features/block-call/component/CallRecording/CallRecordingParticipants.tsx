@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
-import { getDisplayName, getShownEmailFor, tryMacroId } from '@core/user';
+import { getDisplayName, getShownEmailFor, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
 import type { CallRecord } from '@service-call/client';
@@ -47,7 +47,7 @@ export function CallRecordingParticipantsSection(props: {
               <UserIcon id={participant.userId} size="sm" isDeleted={false} />
               <span class="truncate max-w-48">
                 {getShownEmailFor(participant.userId) ??
-                  getDisplayName(tryMacroId(participant.userId))}
+                  getDisplayName(tryQuewdId(participant.userId))}
               </span>
             </button>
           )}

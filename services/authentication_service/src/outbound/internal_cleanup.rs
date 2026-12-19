@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, prelude::ResultExt};
 
 /// Asks one service to make or delete what it holds for a user.
@@ -44,16 +44,16 @@ impl InternalCleanup {
     }
 
     /// Delete what the service holds for `user`; anything but `204` fails.
-    pub(crate) async fn delete(&self, user: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    pub(crate) async fn delete(&self, user: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         self.call(reqwest::Method::DELETE, user).await
     }
 
     /// Ask the service to make the user's resource; `204` once it exists.
-    pub(crate) async fn put(&self, user: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    pub(crate) async fn put(&self, user: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         self.call(reqwest::Method::PUT, user).await
     }
 
-    async fn call(&self, method: reqwest::Method, user: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    async fn call(&self, method: reqwest::Method, user: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         let url = format!("{}/{}", self.route, urlencoding::encode(user.as_ref()));
         let mut trace_headers = reqwest::header::HeaderMap::new();
         quewd_tower_layers::inject_trace_headers(&mut trace_headers);

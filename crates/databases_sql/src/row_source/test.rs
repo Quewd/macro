@@ -96,7 +96,7 @@ fn soup_row(row: &Row) -> SoupItem<SoupPropertiesField> {
             .map(ToString::to_string)
             .unwrap_or_default(),
         owner_id: model_owner::Owner::User(
-            MacroUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap(),
         ),
         created_by: None,
         created_at: Utc::now(),
@@ -278,7 +278,7 @@ impl SoupService for ReplaySoup {
     }
     async fn group_labels<'a>(
         &'a self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
         _group_by: &'a soup::domain::models::grouping::GroupByField,
         _keys: &'a [String],
     ) -> Result<soup::domain::models::grouping::GroupLabels, SoupErr> {
@@ -287,7 +287,7 @@ impl SoupService for ReplaySoup {
 
     async fn caller_tag_sets<'a>(
         &self,
-        _: MacroUserIdStr<'a>,
+        _: QuewdUserIdStr<'a>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, SoupErr> {
         unimplemented!("rows never read tag sets")
     }
@@ -299,8 +299,8 @@ struct NoContacts;
 impl ContactsService for NoContacts {
     async fn query_contacts(
         &self,
-        _: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         unimplemented!("no transcript reads people")
     }
     async fn add_contact_nodes(&self, _: ContactsNodes) -> Result<(), rootcause::Report> {
@@ -309,8 +309,8 @@ impl ContactsService for NoContacts {
 
     async fn invite_contact(
         &self,
-        _: MacroUserIdStr<'static>,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
     ) -> Result<(), rootcause::Report> {
         unimplemented!("no transcript adds contacts")
     }
@@ -362,7 +362,7 @@ impl OpsSink for ReplaySink {
 async fn replay(name: &str) -> Vec<EntityFilterAst> {
     let transcript = transcript(name);
     let soup = ReplaySoup::new(&transcript);
-    let viewer = MacroUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
+    let viewer = QuewdUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
     let source = SoupRowSource {
         soup: &soup,
         contacts: &NoContacts,

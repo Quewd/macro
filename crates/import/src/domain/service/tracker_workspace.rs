@@ -5,7 +5,7 @@ use connectors::McpConnectionsService;
 use futures::StreamExt;
 use import_notion::domain::ports::NotionConnections;
 use import_tracker::domain::model::{Group, Inventory, Issue, TrackerError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use tracing::Instrument;
@@ -71,7 +71,7 @@ where
     #[tracing::instrument(skip_all, fields(source = self.workspace_source.as_ref()), err)]
     pub(super) async fn plan_tracker(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         sharing: NotionSharing,
         control: &JobControl,
     ) -> Result<()> {
@@ -175,7 +175,7 @@ where
     /// anything of it is read. Checked before a run starts and again before
     /// planning reads the source (tracker and CRM imports alike), so a run
     /// adopted after its flag went off reads nothing.
-    pub(super) async fn check_rolled_out(&self, user: &MacroUserIdStr<'static>) -> Result<()> {
+    pub(super) async fn check_rolled_out(&self, user: &QuewdUserIdStr<'static>) -> Result<()> {
         if self.rollout.enabled_for(user, self.workspace_source).await {
             Ok(())
         } else {
@@ -185,7 +185,7 @@ where
 
     pub(super) async fn start_tracker_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         choices: NotionWriteChoices,
     ) -> Result<NotionImportReport> {
@@ -266,7 +266,7 @@ where
     #[tracing::instrument(skip_all, fields(source = self.workspace_source.as_ref(), %review), err)]
     pub(super) async fn write_tracker(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         control: &JobControl,
     ) -> Result<usize> {
@@ -480,7 +480,7 @@ where
 
     async fn write_tracker_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: &ImportEntity,
         meta: &TrackerMeta,
         team: Option<Uuid>,

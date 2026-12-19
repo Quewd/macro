@@ -30,7 +30,7 @@ impl DomainActivity for TaskAdded {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn project_history_filters_task_events_until_task_access_is_granted(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -107,7 +107,7 @@ mod property_history {
     use activity::{Actor, PropertyChange};
     use chrono::{DateTime, Utc};
     use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use model_owner::Owner;
     use std::{num::NonZeroU32, sync::Arc};
     use uuid::Uuid;
@@ -128,7 +128,7 @@ mod property_history {
                 records: [101, 102]
                     .map(|property| ActivityRecord {
                         id: Uuid::from_u128(property),
-                        actor: Actor::new_from_user(MacroUserIdStr::parse_from_str(OWNER).unwrap()),
+                        actor: Actor::new_from_user(QuewdUserIdStr::parse_from_str(OWNER).unwrap()),
                         subject_id: OWNER.into(),
                         entity_type,
                         entity_id: entity_id.into(),
@@ -175,7 +175,7 @@ mod property_history {
         for (viewer, expected) in [(OWNER, 2), ("macro|teammate@example.com", 1)] {
             let receipt =
                 EntityAccessReceipt::<ViewAccessLevel>::dangerously_assert_authenticated_user(
-                    MacroUserIdStr::parse_from_str(viewer).unwrap(),
+                    QuewdUserIdStr::parse_from_str(viewer).unwrap(),
                     "project",
                     EntityType::Initiative,
                 );

@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::microsoft::token::MicrosoftRefreshToken;
 use chrono::{Duration, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 async fn owner(db: &PgPool) -> Uuid {
     let id = quewd_uuid::generate_uuid_v7();
@@ -42,7 +42,7 @@ fn envelope(seed: u8) -> EncryptedMicrosoftToken {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn credential_acquisition_fences_mailbox_custody_and_revocation_preserves_active_or_newer_grants(
     db: PgPool,
 ) {
@@ -127,7 +127,7 @@ async fn credential_acquisition_fences_mailbox_custody_and_revocation_preserves_
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn callback_claim_is_once_and_rejects_google_attempts(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let attempt = pending(owner(&db).await);
@@ -152,7 +152,7 @@ async fn callback_claim_is_once_and_rejects_google_attempts(db: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_stages_exact_attempt_and_fences_rotation_only_after_adoption(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -250,7 +250,7 @@ async fn reconnect_stages_exact_attempt_and_fences_rotation_only_after_adoption(
     assert_eq!(adopted.revision, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_cannot_replace_a_mailbox_identity_with_same_email(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -282,7 +282,7 @@ async fn reconnect_cannot_replace_a_mailbox_identity_with_same_email(db: PgPool)
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn expired_unadopted_grants_are_collected_without_deleting_custodian_credentials(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -322,7 +322,7 @@ async fn expired_unadopted_grants_are_collected_without_deleting_custodian_crede
     assert_eq!(retained, vec![grants[1], grants[2]]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleted_owner_grants_expire_without_another_sign_in_and_teardown_grants_survive(
     db: PgPool,
 ) {
@@ -367,7 +367,7 @@ async fn deleted_owner_grants_expire_without_another_sign_in_and_teardown_grants
     assert_eq!(retained, vec![grants[2], grants[3]]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grant_expiry_cannot_race_an_in_progress_mailbox_adoption(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -407,7 +407,7 @@ async fn grant_expiry_cannot_race_an_in_progress_mailbox_adoption(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_refresh_keeps_the_grant_until_a_refresh_works(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -473,7 +473,7 @@ async fn pending_attempts(db: &PgPool, owner: Uuid) -> Vec<Uuid> {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn abandoned_outlook_attempts_never_lock_the_owner_out(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -494,7 +494,7 @@ async fn abandoned_outlook_attempts_never_lock_the_owner_out(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_full_cap_counts_every_provider_and_says_when_a_place_frees(db: PgPool) {
     let repo = PgMicrosoftGrants::new(db.clone());
     let owner = owner(&db).await;

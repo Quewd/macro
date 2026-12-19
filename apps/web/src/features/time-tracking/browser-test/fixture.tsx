@@ -7,8 +7,8 @@ import type { Client } from '@urql/core';
 import { err, ok } from 'neverthrow';
 import { createSignal, type JSX, Match, Show, Switch } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { TimeTrackingContextProvider } from '../context/time-tracking-context';
 import type { RunningTimerState } from '../primitives/running-timer';
 import type { RunningTimer } from '../queries/timer';
@@ -33,7 +33,7 @@ const canEdit = !params.has('viewer');
 // `?row` puts the desktop pill after another property in a narrow wrapping
 // row, as a task's property row does, so a change in its width rewraps it.
 const row = params.has('row');
-const theme = light ? macroLightTheme : macroDarkTheme;
+const theme = light ? quewdLightTheme : quewdDarkTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

@@ -39,7 +39,7 @@ fn read(id: &str, paths: &[&str], status: ToolStatus) -> MessagePart {
     }
 }
 
-fn macro_tool(id: &str, name: &str, input: serde_json::Value, status: ToolStatus) -> MessagePart {
+fn quewd_tool(id: &str, name: &str, input: serde_json::Value, status: ToolStatus) -> MessagePart {
     MessagePart::ToolUse {
         id: ToolUseId(id.to_owned()),
         name: ToolName::native(name),
@@ -502,21 +502,21 @@ fn several_files_are_counted_rather_than_listed() {
 }
 
 #[test]
-fn macro_tools_read_as_their_name_with_what_they_acted_on() {
+fn quewd_tools_read_as_their_name_with_what_they_acted_on() {
     let parts = [
-        macro_tool(
+        quewd_tool(
             "a",
             "SearchDocuments",
             serde_json::json!({"query": "quarterly report", "limit": 5}),
             ToolStatus::Completed,
         ),
-        macro_tool(
+        quewd_tool(
             "b",
             "list_entities",
             serde_json::json!({"limit": 5}),
             ToolStatus::Failed,
         ),
-        macro_tool(
+        quewd_tool(
             "c",
             "CreateDocument",
             serde_json::json!({"documentName": "Launch FAQ", "fileContent": "..."}),
@@ -547,7 +547,7 @@ fn session_activity_retains_command_and_tool_input_details_for_authorized_live_v
     let query = "confidential acquisition";
     let parts = [
         run("terminal", command, ToolStatus::Completed),
-        macro_tool(
+        quewd_tool(
             "search",
             "search",
             serde_json::json!({"query": query}),

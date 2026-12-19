@@ -308,7 +308,7 @@ async fn local_effort_changes_are_observed_and_preserved_on_reload() {
 }
 
 #[tokio::test]
-async fn effort_rpc_selects_current_model_and_requested_effort_and_confirms_in_macro() {
+async fn effort_rpc_selects_current_model_and_requested_effort_and_confirms_in_quewd() {
     for text in ["/effort high", "/effort default"] {
         let (response, updates, calls) = run_command(text, false).await;
         assert_eq!(response.unwrap()["stopReason"], "end_turn");

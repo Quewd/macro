@@ -26,7 +26,7 @@ fn claim_of(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_is_granted_once_and_a_newer_generation_revokes_the_older(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -129,7 +129,7 @@ async fn a_claim_is_granted_once_and_a_newer_generation_revokes_the_older(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_during_an_enrollment_is_busy_and_changes_nothing(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -162,7 +162,7 @@ async fn a_claim_during_an_enrollment_is_busy_and_changes_nothing(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_newest_socket_is_the_computers_and_revocation_ends_everything(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

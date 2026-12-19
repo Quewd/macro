@@ -6,9 +6,9 @@ use axum::{
     http::{HeaderMap, StatusCode, header, uri::PathAndQuery},
     response::Html,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use quewd_service_urls::NotificationServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -47,10 +47,10 @@ pub struct GetNotificationTypePreferencesResponse {
 )]
 pub async fn get_notification_type_preferences<
     S: NotificationReader,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<NotificationRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<GetNotificationTypePreferencesResponse>, (StatusCode, Json<ErrorResponse<'static>>)>
 {
     let disabled = state
@@ -90,9 +90,9 @@ pub async fn get_notification_type_preferences<
         (status = 500, body = ErrorResponse),
     )
 )]
-pub async fn disable_notification_type<S: NotificationReader, Auth: MacroAuthorizationService>(
+pub async fn disable_notification_type<S: NotificationReader, Auth: QuewdAuthorizationService>(
     State(state): State<NotificationRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(NotificationEventTypePath {
         notification_event_type,
     }): Path<NotificationEventTypePath>,
@@ -109,14 +109,14 @@ pub async fn disable_notification_type<S: NotificationReader, Auth: MacroAuthori
 /// The query param value to extract the quewd user id
 #[derive(Deserialize)]
 pub struct PresignedQueryParams {
-    id: MacroUserIdStr<'static>,
+    id: QuewdUserIdStr<'static>,
 }
 
 /// Disable a notification type for the authenticated user via a GET request with a presigned url.
 /// This guarantees the signed url was produced in a trusted environment
 pub async fn presigned_disable_notification_type<
     S: NotificationReader,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<NotificationRouterState<S, Auth>>,
     Path(NotificationEventTypePath {
@@ -173,9 +173,9 @@ pub async fn presigned_disable_notification_type<
 }
 
 /// internal implementation of the GET/PUT methods to DRY up the code
-async fn disable_notification_type_inner<S: NotificationReader, Auth: MacroAuthorizationService>(
+async fn disable_notification_type_inner<S: NotificationReader, Auth: QuewdAuthorizationService>(
     state: &NotificationRouterState<S, Auth>,
-    calling_user: MacroUserIdStr<'_>,
+    calling_user: QuewdUserIdStr<'_>,
     notification_event_type: &str,
 ) -> Result<(), (StatusCode, Json<ErrorResponse<'static>>)> {
     // make sure the notification to block is one that matches the list
@@ -226,9 +226,9 @@ async fn disable_notification_type_inner<S: NotificationReader, Auth: MacroAutho
         (status = 500, body = ErrorResponse),
     )
 )]
-pub async fn enable_notification_type<S: NotificationReader, Auth: MacroAuthorizationService>(
+pub async fn enable_notification_type<S: NotificationReader, Auth: QuewdAuthorizationService>(
     State(state): State<NotificationRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(NotificationEventTypePath {
         notification_event_type,
     }): Path<NotificationEventTypePath>,

@@ -1,6 +1,6 @@
 import {
   MACRO_AGENT_NAME,
-  MACRO_HARNESS_NAME,
+  QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { describe, expect, it } from 'vitest';
 
@@ -31,6 +31,6 @@ describe('the assistant is called iQ', () => {
 
   it('as its display name', () => {
     expect(MACRO_AGENT_NAME).toBe('iQ');
-    expect(MACRO_HARNESS_NAME).toBe('iQ');
+    expect(QUEWD_HARNESS_NAME).toBe('iQ');
   });
 });

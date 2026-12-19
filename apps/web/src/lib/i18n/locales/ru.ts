@@ -961,11 +961,11 @@ export default {
     personal: 'Личное',
   },
   bookingPage: {
-    backToMacro: 'Вернуться в Quewd',
+    backToQuewd: 'Вернуться в Quewd',
     brandLabel: 'Запись на встречи Quewd',
     brandProduct: 'Запись на встречи',
     language: 'Язык',
-    schedulingByMacro: 'Запись на встречи от Quewd',
+    schedulingByQuewd: 'Запись на встречи от Quewd',
     pageLoading: 'Загрузка страницы записи…',
     pageUnavailable: 'Эта страница записи недоступна.',
     pageUnreachable: 'Не удалось загрузить эту страницу записи.',
@@ -1648,7 +1648,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Календарь покажет, что в это время вас нет на месте; пересекающиеся приглашения останутся без изменений.',
     guestEditsRestricted: 'Изменять это событие может только организатор.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Задайте продолжительность события, прежде чем добавлять звонок в Quewd.',
     callDetailsNotUpdated:
       'Событие сохранено, но не удалось обновить сведения о звонке',
@@ -1852,7 +1852,7 @@ export default {
     detailsOutOfOffice: 'Не в офисе',
     detailsSnapshot:
       'Ваша копия общего события. Она не обновляется, когда организатор вносит изменения.',
-    joinMacroCall: 'Присоединиться к звонку в Quewd',
+    joinQuewdCall: 'Присоединиться к звонку в Quewd',
     joinGoogleMeet: 'Присоединиться к Google Meet',
     joinMicrosoftTeams: 'Присоединиться к Microsoft Teams',
     joinMeeting: 'Присоединиться к встрече',

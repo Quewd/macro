@@ -11,9 +11,9 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::NoOpEntityAccessService;
 use entity_mutation::{DeleteEntityPermanently, UpdateEntitySharePolicy};
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::{
     TeamShareFacts, TeamShareGrant, TeamShareLevel,
@@ -58,10 +58,10 @@ use super::{
 };
 
 #[cfg(feature = "outbound")]
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
-fn user(email: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 struct MockRtcClient {
@@ -144,7 +144,7 @@ impl CallRtcClient for MockRtcClient {
     async fn generate_token<'a>(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'a>,
+        participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<String> {
         let key = participant_identity.as_ref().to_string();
         self.generate_calls
@@ -160,7 +160,7 @@ impl CallRtcClient for MockRtcClient {
     async fn generate_named_token(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'_>,
+        participant_identity: QuewdUserIdStr<'_>,
         _name: &str,
     ) -> anyhow::Result<String> {
         self.generate_token(room_name, participant_identity).await
@@ -169,7 +169,7 @@ impl CallRtcClient for MockRtcClient {
     async fn generate_program_token(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'_>,
+        participant_identity: QuewdUserIdStr<'_>,
         _program: &str,
         _name: Option<String>,
     ) -> anyhow::Result<String> {
@@ -188,7 +188,7 @@ impl CallRtcClient for MockRtcClient {
     async fn build_voip_push_payloads<'a>(
         &self,
         request: VoipPushPayloadRequest<'a>,
-    ) -> Vec<(MacroUserIdStr<'static>, VoipPushPayload)> {
+    ) -> Vec<(QuewdUserIdStr<'static>, VoipPushPayload)> {
         let mut payloads = Vec::new();
         for recipient_id in request.recipients {
             let livekit_token = match self
@@ -219,7 +219,7 @@ impl CallRtcClient for MockRtcClient {
     async fn remove_participant<'a>(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'a>,
+        participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<()> {
         self.removed.lock().unwrap().push((
             room_name.to_string(),
@@ -384,8 +384,8 @@ impl RecordingEventBroker {
     }
 }
 
-impl MacroEventBroker for RecordingEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -419,7 +419,7 @@ impl ConnectionService for StubConnectionService {
 
     async fn send_channel_message<'a>(
         &self,
-        _users: &[MacroUserIdStr<'a>],
+        _users: &[QuewdUserIdStr<'a>],
         _message_type: &str,
         _message: serde_json::Value,
     ) -> Result<(), ConnectionError> {
@@ -455,7 +455,7 @@ impl ConnectionService for RecordingConnectionService {
 
     async fn send_channel_message<'a>(
         &self,
-        users: &[MacroUserIdStr<'a>],
+        users: &[QuewdUserIdStr<'a>],
         message_type: &str,
         message: serde_json::Value,
     ) -> Result<(), ConnectionError> {
@@ -672,7 +672,7 @@ fn mock_get_or_create_repo_with_recording(
     repo
 }
 
-type BaseGetOrCreateCallService<Cn, B = quewd_event_broker::NoopMacroEventBroker> = CallServiceImpl<
+type BaseGetOrCreateCallService<Cn, B = quewd_event_broker::NoopQuewdEventBroker> = CallServiceImpl<
     MockCallRepository,
     MockRtcClient,
     Cn,
@@ -685,7 +685,7 @@ type BaseGetOrCreateCallService<Cn, B = quewd_event_broker::NoopMacroEventBroker
     B,
 >;
 
-fn build_get_or_create_service<B: MacroEventBroker + Clone, Cn: ConnectionService>(
+fn build_get_or_create_service<B: QuewdEventBroker + Clone, Cn: ConnectionService>(
     repo: MockCallRepository,
     connection_service: Cn,
     event_broker: B,
@@ -700,7 +700,7 @@ fn build_get_or_create_service<B: MacroEventBroker + Clone, Cn: ConnectionServic
     )
 }
 
-fn build_get_or_create_service_with_rtc<B: MacroEventBroker + Clone, Cn: ConnectionService>(
+fn build_get_or_create_service_with_rtc<B: QuewdEventBroker + Clone, Cn: ConnectionService>(
     mut repo: MockCallRepository,
     rtc_client: MockRtcClient,
     connection_service: Cn,
@@ -2042,7 +2042,7 @@ async fn get_active_calls_maps_repo_rows_into_response() {
     let summary = ActiveCallSummary {
         call_id: MUTATED_EVENT_CALL_ID,
         channel_id: MUTATED_EVENT_CHANNEL_ID,
-        created_by: "macro|user-a@test.com".to_string(),
+        created_by: "macro|user-a@test.example.com".to_string(),
         created_at: started_event_timestamp(),
         participant_count: 2,
     };
@@ -3251,7 +3251,7 @@ impl CallSummarizer for StubCallSummarizer {
     async fn generate_custom_speakers(
         &self,
         _transcript: Vec<crate::domain::models::EnrichedCallTranscript>,
-        _candidate_speakers: Vec<MacroUserIdStr<'static>>,
+        _candidate_speakers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<crate::domain::models::CallTranscriptCustomSpeakerResult>, Self::Err> {
         Ok(Vec::new())
     }
@@ -3381,7 +3381,7 @@ type SummarizationCallService<B> = CallServiceImpl<
     B,
 >;
 
-fn build_summarization_service<B: MacroEventBroker>(
+fn build_summarization_service<B: QuewdEventBroker>(
     repo: MockCallRepository,
     summarizer: StubCallSummarizer,
     event_broker: B,
@@ -3628,9 +3628,9 @@ const CALL1: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_0000000ca110);
 /// The RTC room of `CALL1`'s live session in the `call_repo` fixture.
 const CALL1_ROOM: &str = "00000000-0000-0000-0000-000000000c01";
 #[cfg(feature = "outbound")]
-const MACRO_USER_A: Uuid = Uuid::from_u128(0xaaaaaaaa_aaaa_aaaa_aaaa_aaaaaaaaaaa1);
+const QUEWD_USER_A: Uuid = Uuid::from_u128(0xaaaaaaaa_aaaa_aaaa_aaaa_aaaaaaaaaaa1);
 #[cfg(feature = "outbound")]
-const MACRO_USER_B: Uuid = Uuid::from_u128(0xbbbbbbbb_bbbb_bbbb_bbbb_bbbbbbbbbbb2);
+const QUEWD_USER_B: Uuid = Uuid::from_u128(0xbbbbbbbb_bbbb_bbbb_bbbb_bbbbbbbbbbb2);
 
 #[cfg(feature = "outbound")]
 fn axis_unit_vector(axis: usize) -> Vec<f32> {
@@ -3656,7 +3656,7 @@ async fn insert_voice(
 #[cfg(feature = "outbound")]
 async fn insert_user_mapping(
     pool: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
     macro_user_id: Uuid,
 ) -> anyhow::Result<()> {
     sqlx::query(
@@ -3930,7 +3930,7 @@ async fn build_voip_push_payloads_drops_recipients_whose_token_mint_fails() {
 #[tokio::test]
 async fn build_voip_push_payloads_returns_empty_for_no_recipients() {
     let mock = MockRtcClient::new();
-    let recipients: Vec<MacroUserIdStr<'static>> = Vec::new();
+    let recipients: Vec<QuewdUserIdStr<'static>> = Vec::new();
 
     let payloads = mock
         .build_voip_push_payloads(VoipPushPayloadRequest {
@@ -4265,7 +4265,7 @@ async fn get_ring_status_reports_declined_for_the_token_identity() {
 #[cfg(feature = "outbound")]
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn enroll_stable_speaker_voices_links_all_voices_for_consistent_diarized_speakers(
     pool: sqlx::Pool<sqlx::Postgres>,
@@ -4277,14 +4277,14 @@ async fn enroll_stable_speaker_voices_links_all_voices_for_consistent_diarized_s
 
     let call_repo = PgCallRepo::new(pool.clone());
     let voice_repo = PgVoiceRepo::new(pool.clone());
-    let user_a = MacroUserIdStr::parse_from_str("macro|user-a@test.com")?;
-    let user_b = MacroUserIdStr::parse_from_str("macro|user-b@test.com")?;
+    let user_a = QuewdUserIdStr::parse_from_str("macro|user-a@test.example.com")?;
+    let user_b = QuewdUserIdStr::parse_from_str("macro|user-b@test.example.com")?;
     let voice_a = quewd_uuid::generate_uuid_v7();
     let voice_b = quewd_uuid::generate_uuid_v7();
     let now = Utc::now();
 
-    insert_user_mapping(&pool, &user_a, MACRO_USER_A).await?;
-    insert_user_mapping(&pool, &user_b, MACRO_USER_B).await?;
+    insert_user_mapping(&pool, &user_a, QUEWD_USER_A).await?;
+    insert_user_mapping(&pool, &user_b, QUEWD_USER_B).await?;
     insert_voice(&pool, voice_a, 0).await?;
     insert_voice(&pool, voice_b, 1).await?;
 
@@ -4324,12 +4324,12 @@ async fn enroll_stable_speaker_voices_links_all_voices_for_consistent_diarized_s
     super::enroll_stable_speaker_voices_for_call_record(&call_repo, &voice_repo, archived.call_id)
         .await;
 
-    let mut user_a_voices = voice_repo.get_user_voices(&MACRO_USER_A).await?;
+    let mut user_a_voices = voice_repo.get_user_voices(&QUEWD_USER_A).await?;
     user_a_voices.sort();
     let mut expected = vec![voice_a, voice_b];
     expected.sort();
     assert_eq!(user_a_voices, expected);
-    assert!(voice_repo.get_user_voices(&MACRO_USER_B).await?.is_empty());
+    assert!(voice_repo.get_user_voices(&QUEWD_USER_B).await?.is_empty());
     Ok(())
 }
 
@@ -4931,7 +4931,7 @@ async fn call_record_query_service_reads_the_people_on_a_call() {
     use crate::domain::ports::CallRecordQueryService;
 
     let people = CallPeople {
-        user_ids: vec![user("rep@ours.com")],
+        user_ids: vec![user("rep@ours.example.com")],
         invitee_emails: vec!["buyer@acme.com".to_string()],
     };
     let mut repo = MockCallRepository::new();

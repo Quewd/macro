@@ -9,7 +9,7 @@ use connectors::ApiConnectionsService;
 use http::{Method, StatusCode};
 use import_tracker::domain::model::{ForbiddenReason, TrackerError};
 use import_tracker::outbound::connection::{Connections, Session};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::de::DeserializeOwned;
 use tracing::Instrument;
 
@@ -195,7 +195,7 @@ impl<S: ApiConnectionsService> HubspotApi<S> {
 #[async_trait]
 impl<S: ApiConnectionsService> HubspotConnections for HubspotApi<S> {
     #[tracing::instrument(name = "import.hubspot.connected", skip_all, err)]
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, HubspotError> {
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, HubspotError> {
         match self.0.open(user).await {
             Ok(_) => Ok(true),
             Err(TrackerError::NotConnected) => Ok(false),
@@ -211,7 +211,7 @@ impl<S: ApiConnectionsService> HubspotConnections for HubspotApi<S> {
     )]
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Inventory, HubspotError> {
         let session = self

@@ -5,8 +5,8 @@ use std::time::Duration;
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
@@ -135,7 +135,7 @@ impl ScreenRepo for ObservedRepo {
 
     async fn agent_lease(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Lease>, PgScreenError> {
         if self.agent_lease_stalls.load(Ordering::SeqCst) {
             std::future::pending::<()>().await;
@@ -151,7 +151,7 @@ impl ScreenRepo for ObservedRepo {
 
     async fn claim_notices(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         kept: Duration,
         claim_for: Duration,
     ) -> Result<Vec<PendingNotice>, PgScreenError> {
@@ -173,7 +173,7 @@ impl ScreenRepo for ObservedRepo {
     async fn open_sockets(
         &self,
         computer: ComputerId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         fresh: Duration,
     ) -> Result<(u32, u32), PgScreenError> {
         self.inner.open_sockets(computer, user, fresh).await
@@ -210,13 +210,13 @@ struct FixedAccess {
 impl ScreenAccess for FixedAccess {
     type Err = std::convert::Infallible;
 
-    async fn rollout(&self, _user: &MacroUserIdStr<'static>) -> bool {
+    async fn rollout(&self, _user: &QuewdUserIdStr<'static>) -> bool {
         self.rollout
     }
 
     async fn authorize(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _harness: HarnessId,
         _mode: Mode,
     ) -> Result<Access, Self::Err> {
@@ -226,7 +226,7 @@ impl ScreenAccess for FixedAccess {
     async fn agent_of(
         &self,
         _computer: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Self::Err> {
         Ok(Some(agent()))
     }
 }
@@ -239,7 +239,7 @@ struct FixedPeople {
 impl People for FixedPeople {
     type Err = std::convert::Infallible;
 
-    async fn person(&self, user: &MacroUserIdStr<'_>) -> Result<Option<Person>, Self::Err> {
+    async fn person(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<Person>, Self::Err> {
         Ok(Some(Person {
             name: Some("Alice".to_owned()),
             is_agent: self.agents.iter().any(|agent| agent == user.as_ref()),
@@ -260,7 +260,7 @@ fn granted() -> FixedAccess {
 fn request(mode: Mode) -> TicketRequest {
     TicketRequest {
         harness_id: HarnessId::TEST_A,
-        user_id: MacroUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
+        user_id: QuewdUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
         caller: Caller::Person,
         transport: Transport::Vnc,
         surface: Surface::Desktop,
@@ -268,8 +268,8 @@ fn request(mode: Mode) -> TicketRequest {
     }
 }
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap()
 }
 
 fn grant(mode: Mode) -> ScreenGrant {
@@ -277,7 +277,7 @@ fn grant(mode: Mode) -> ScreenGrant {
         harness_id: HarnessId::TEST_A,
         computer_id: COMPUTER,
         agent_user_id: Some(agent()),
-        user_id: MacroUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
+        user_id: QuewdUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap(),
         transport: Transport::Vnc,
         surface: Surface::Desktop,
         mode,
@@ -313,7 +313,7 @@ async fn service_with(
     (Arc::new(service), signal, agent_lease_read)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_ticket_is_stored_hashed_and_redeems_once(pool: PgPool) {
     let (service, _, _) = service(pool.clone()).await;
     let ticket = service
@@ -344,7 +344,7 @@ async fn a_ticket_is_stored_hashed_and_redeems_once(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_view_ticket_cannot_take_over(pool: PgPool) {
     let (service, signal, _) = service(pool).await;
     let viewer = grant(Mode::View);
@@ -356,7 +356,7 @@ async fn a_view_ticket_cannot_take_over(pool: PgPool) {
     assert!(signal.0.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_agent_goes_straight_through_when_nobody_drives(pool: PgPool) {
     let (service, _, _) = service(pool).await;
 
@@ -368,7 +368,7 @@ async fn the_agent_goes_straight_through_when_nobody_drives(pool: PgPool) {
     assert_eq!(hold, Hold::Free);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_agent_waits_for_the_hand_back(pool: PgPool) {
     let (service, signal, agent_lease_read) = service(pool).await;
     let driver = grant(Mode::Drive);
@@ -416,7 +416,7 @@ async fn the_agent_waits_for_the_hand_back(pool: PgPool) {
     assert!(service.claim_notices(&agent()).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_take_over_that_cannot_tell_the_agent_never_starts(pool: PgPool) {
     let (service, signal, _) = service(pool.clone()).await;
     signal.1.store(true, Ordering::SeqCst);
@@ -448,7 +448,7 @@ async fn a_take_over_that_cannot_tell_the_agent_never_starts(pool: PgPool) {
 
 /// A lease nobody read lapses and is released by the next round, which
 /// tells the guest.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reaping_releases_a_lapsed_lease(pool: PgPool) {
     let (service, signal, _) = service(pool.clone()).await;
     let driver = grant(Mode::Drive);
@@ -479,7 +479,7 @@ async fn reaping_releases_a_lapsed_lease(pool: PgPool) {
 }
 
 /// Driver input renews the lease and tells the guest nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renewal_keeps_the_lease(pool: PgPool) {
     let (service, signal, _) = service(pool).await;
     let driver = grant(Mode::Drive);
@@ -498,7 +498,7 @@ async fn a_renewal_keeps_the_lease(pool: PgPool) {
 /// The same driver moving to another tab keeps a drive the agent already
 /// heard of; if telling it fails then, the drive ends as a hand-back with
 /// its notice, never as a refusal.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_moved_drive_that_cannot_be_told_hands_back(pool: PgPool) {
     let (service, signal, _) = service(pool.clone()).await;
     let driver = grant(Mode::Drive);
@@ -528,7 +528,7 @@ async fn a_moved_drive_that_cannot_be_told_hands_back(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_hold_gives_up_at_its_bound(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     let driver = grant(Mode::Drive);
@@ -543,7 +543,7 @@ async fn the_hold_gives_up_at_its_bound(pool: PgPool) {
     assert_eq!(hold, Hold::TimedOut);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_hold_gives_up_at_its_bound_while_the_database_stalls(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     service
@@ -562,7 +562,7 @@ async fn the_hold_gives_up_at_its_bound_while_the_database_stalls(pool: PgPool) 
     assert_eq!(hold, Hold::TimedOut);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lapsed_lease_replaced_before_its_release_still_holds_the_agent(pool: PgPool) {
     let (service, _, _) = service(pool.clone()).await;
     let alice = grant(Mode::Drive);
@@ -579,7 +579,7 @@ async fn a_lapsed_lease_replaced_before_its_release_still_holds_the_agent(pool: 
     .unwrap();
     lapsed.expires_at = Utc::now() - chrono::Duration::seconds(1);
     let bob = ScreenGrant {
-        user_id: MacroUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap(),
+        user_id: QuewdUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap(),
         ..grant(Mode::Drive)
     };
     let bob_session = service.open_session(&bob).await.unwrap();
@@ -598,7 +598,7 @@ async fn a_lapsed_lease_replaced_before_its_release_still_holds_the_agent(pool: 
     assert_eq!(hold, Hold::TimedOut);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lapsed_lease_releases_the_agent_and_tells_the_guest(pool: PgPool) {
     let (service, signal, _) = service(pool.clone()).await;
     let driver = grant(Mode::Drive);
@@ -624,7 +624,7 @@ async fn a_lapsed_lease_releases_the_agent_and_tells_the_guest(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_program_never_gets_a_ticket_to_watch_or_drive(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     for mode in [Mode::View, Mode::Drive] {
@@ -638,7 +638,7 @@ async fn a_program_never_gets_a_ticket_to_watch_or_drive(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_account_never_gets_a_ticket(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     let mut asked = request(Mode::View);
@@ -650,7 +650,7 @@ async fn an_agent_account_never_gets_a_ticket(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_rollout_and_the_harness_decide_who_gets_a_ticket(pool: PgPool) {
     let (outside, _, _) = service_with(
         pool.clone(),
@@ -682,7 +682,7 @@ async fn the_rollout_and_the_harness_decide_who_gets_a_ticket(pool: PgPool) {
     assert!(!denied.reauthorize(&grant(Mode::Drive)).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_gets_only_so_many_tickets_a_minute(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     for _ in 0..MAX_TICKETS_PER_WINDOW {
@@ -698,7 +698,7 @@ async fn a_person_gets_only_so_many_tickets_a_minute(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_opens_only_so_many_sockets_on_a_computer(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     let viewer = grant(Mode::View);
@@ -712,16 +712,16 @@ async fn a_person_opens_only_so_many_sockets_on_a_computer(pool: PgPool) {
     ));
     // Someone else still gets in.
     let mut other = grant(Mode::View);
-    other.user_id = MacroUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap();
+    other.user_id = QuewdUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap();
     service.open_session(&other).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn watchers_never_lock_a_driver_out_of_a_full_computer(pool: PgPool) {
     let (service, _, _) = service(pool).await;
     let person = |name: &str, mode: Mode| {
         let mut grant = grant(mode);
-        grant.user_id = MacroUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap();
+        grant.user_id = QuewdUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap();
         grant
     };
     let full = super::MAX_SOCKETS_PER_COMPUTER / MAX_SOCKETS_PER_VIEWER;

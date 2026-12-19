@@ -21,7 +21,7 @@ struct Answering {
 impl FocusClassifier for Answering {
     async fn answer(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &Value,
         _: &[&'static str],
@@ -63,8 +63,8 @@ impl UsageRecorder for Nowhere {
     fn record(&self, _: UsageEvent) {}
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@acme.example").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@acme.example").unwrap()
 }
 
 struct Paced {

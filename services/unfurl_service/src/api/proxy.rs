@@ -4,7 +4,7 @@ use axum::extract::{Query, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Request, header};
 use axum::response::Response;
 use axum::routing::get;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::Deserialize;
 use tracing::Level;
 use utoipa::{self, ToSchema};
@@ -31,7 +31,7 @@ pub struct ProxyParams {
 #[tracing::instrument(err(Debug, level = Level::WARN), skip(_caller, http_client, request))]
 pub async fn proxy_request_handler(
     // First, so an anonymous request is refused before the URL is even parsed.
-    _caller: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    _caller: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(params): Query<ProxyParams>,
     State(http_client): State<SsrfSafeHttpClient>,
     request: Request<Body>,

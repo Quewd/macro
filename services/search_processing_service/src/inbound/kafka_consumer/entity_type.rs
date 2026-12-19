@@ -2,10 +2,10 @@
 //! the consumer's metrics, derived from the decoded event or its topic, never
 //! from an id.
 
-use quewd_event_broker::{MacroEvent, Topic as _, TopicEvent};
+use quewd_event_broker::{QuewdEvent, Topic as _, TopicEvent};
 use strum::IntoEnumIterator as _;
 
-use super::DeclaredMacroEvent;
+use super::DeclaredQuewdEvent;
 
 /// One per subscribed topic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, strum::IntoStaticStr, strum::EnumIter)]
@@ -24,23 +24,23 @@ pub(super) enum EntityType {
 }
 
 /// The topic events of type `E` arrive on.
-fn topic_of<E: MacroEvent>() -> &'static str {
-    <<E as MacroEvent>::EventPayload as TopicEvent>::Topic::TOPIC_STR
+fn topic_of<E: QuewdEvent>() -> &'static str {
+    <<E as QuewdEvent>::EventPayload as TopicEvent>::Topic::TOPIC_STR
 }
 
 impl EntityType {
-    pub(super) fn of(event: &DeclaredMacroEvent) -> Self {
+    pub(super) fn of(event: &DeclaredQuewdEvent) -> Self {
         match event {
-            DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(_) => Self::AgentSession,
-            DeclaredMacroEvent::CalendarMacroEvent(_) => Self::CalendarEvent,
-            DeclaredMacroEvent::CallMacroEvent(_) => Self::Call,
-            DeclaredMacroEvent::ChannelMacroEvent(_) => Self::Channel,
-            DeclaredMacroEvent::ChatMacroEvent(_) => Self::Chat,
-            DeclaredMacroEvent::DocumentMacroEvent(_) => Self::Document,
-            DeclaredMacroEvent::EmailMacroEvent(_) => Self::Email,
-            DeclaredMacroEvent::MessageMacroEvent(_) => Self::Message,
-            DeclaredMacroEvent::ProjectMacroEvent(_) => Self::Project,
-            DeclaredMacroEvent::PropertyMacroEvent(_) => Self::Property,
+            DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(_) => Self::AgentSession,
+            DeclaredQuewdEvent::CalendarQuewdEvent(_) => Self::CalendarEvent,
+            DeclaredQuewdEvent::CallQuewdEvent(_) => Self::Call,
+            DeclaredQuewdEvent::ChannelQuewdEvent(_) => Self::Channel,
+            DeclaredQuewdEvent::ChatQuewdEvent(_) => Self::Chat,
+            DeclaredQuewdEvent::DocumentQuewdEvent(_) => Self::Document,
+            DeclaredQuewdEvent::EmailQuewdEvent(_) => Self::Email,
+            DeclaredQuewdEvent::MessageQuewdEvent(_) => Self::Message,
+            DeclaredQuewdEvent::ProjectQuewdEvent(_) => Self::Project,
+            DeclaredQuewdEvent::PropertyQuewdEvent(_) => Self::Property,
         }
     }
 
@@ -50,28 +50,28 @@ impl EntityType {
     }
 
     fn topic(self) -> &'static str {
-        use ::agent_session::domain::events::AgentSessionLifecycleMacroEvent;
-        use ::call::domain::events::CallMacroEvent;
-        use ::chat::domain::events::ChatMacroEvent;
-        use ::email::domain::events::EmailMacroEvent;
-        use calendar_events::domain::events::CalendarMacroEvent;
-        use channels::domain::broker_events::ChannelMacroEvent;
-        use documents::domain::events::DocumentMacroEvent;
-        use messages::outbound::broker::MessageMacroEvent;
-        use projects::domain::events::ProjectMacroEvent;
-        use properties::domain::events::PropertyMacroEvent;
+        use ::agent_session::domain::events::AgentSessionLifecycleQuewdEvent;
+        use ::call::domain::events::CallQuewdEvent;
+        use ::chat::domain::events::ChatQuewdEvent;
+        use ::email::domain::events::EmailQuewdEvent;
+        use calendar_events::domain::events::CalendarQuewdEvent;
+        use channels::domain::broker_events::ChannelQuewdEvent;
+        use documents::domain::events::DocumentQuewdEvent;
+        use messages::outbound::broker::MessageQuewdEvent;
+        use projects::domain::events::ProjectQuewdEvent;
+        use properties::domain::events::PropertyQuewdEvent;
 
         match self {
-            Self::AgentSession => topic_of::<AgentSessionLifecycleMacroEvent>(),
-            Self::CalendarEvent => topic_of::<CalendarMacroEvent>(),
-            Self::Call => topic_of::<CallMacroEvent>(),
-            Self::Channel => topic_of::<ChannelMacroEvent>(),
-            Self::Chat => topic_of::<ChatMacroEvent>(),
-            Self::Document => topic_of::<DocumentMacroEvent>(),
-            Self::Email => topic_of::<EmailMacroEvent>(),
-            Self::Message => topic_of::<MessageMacroEvent>(),
-            Self::Project => topic_of::<ProjectMacroEvent>(),
-            Self::Property => topic_of::<PropertyMacroEvent>(),
+            Self::AgentSession => topic_of::<AgentSessionLifecycleQuewdEvent>(),
+            Self::CalendarEvent => topic_of::<CalendarQuewdEvent>(),
+            Self::Call => topic_of::<CallQuewdEvent>(),
+            Self::Channel => topic_of::<ChannelQuewdEvent>(),
+            Self::Chat => topic_of::<ChatQuewdEvent>(),
+            Self::Document => topic_of::<DocumentQuewdEvent>(),
+            Self::Email => topic_of::<EmailQuewdEvent>(),
+            Self::Message => topic_of::<MessageQuewdEvent>(),
+            Self::Project => topic_of::<ProjectQuewdEvent>(),
+            Self::Property => topic_of::<PropertyQuewdEvent>(),
         }
     }
 

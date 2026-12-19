@@ -137,7 +137,7 @@ fn unsubscribe_placeholders_become_signed_links_for_the_recipient() {
         unsubscribe_placeholder("colleague_joined_macro")
     );
 
-    let signed = sign_unsubscribe_placeholders(&body, &base, "macro|bob@acme.com", &secret)
+    let signed = sign_unsubscribe_placeholders(&body, &base, "macro|bob@acme.example.com", &secret)
         .expect("the body has a placeholder");
 
     assert!(!signed.contains(UNSUBSCRIBE_PLACEHOLDER_PREFIX));
@@ -153,7 +153,7 @@ fn unsubscribe_placeholders_become_signed_links_for_the_recipient() {
     );
     assert!(
         url.query_pairs()
-            .any(|(k, v)| k == "id" && v == "macro|bob@acme.com")
+            .any(|(k, v)| k == "id" && v == "macro|bob@acme.example.com")
     );
     assert!(SignedUrl::verify(url, secret).is_some());
 }

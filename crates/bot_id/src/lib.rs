@@ -60,10 +60,10 @@ pub const MACRO_AI_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_a1a1));
 
 /// Stable handle for the classic "Quewd" system bot (used for `@` mentions).
-pub const MACRO_AI_HANDLE: &str = "quewd";
+pub const QUEWD_AI_HANDLE: &str = "quewd";
 
 /// Display name for Quewd, shared by both of its bot ids.
-pub const MACRO_AI_NAME: &str = "Quewd";
+pub const QUEWD_AI_NAME: &str = "Quewd";
 
 /// Stable [`BotId`] for the agent-session half of Quewd.
 ///
@@ -78,17 +78,17 @@ pub const MACRO_NEW_BOT_ID: BotId =
 
 /// Stable handle for the agent-session Quewd bot.
 ///
-/// Distinct from [`MACRO_AI_HANDLE`] only because handles identify a bot;
+/// Distinct from [`QUEWD_AI_HANDLE`] only because handles identify a bot;
 /// nothing offers it as a second `@` entry. The display name is
-/// [`MACRO_AI_NAME`], the same as the classic bot's.
-pub const MACRO_NEW_HANDLE: &str = "quewd-new";
+/// [`QUEWD_AI_NAME`], the same as the classic bot's.
+pub const QUEWD_NEW_HANDLE: &str = "quewd-new";
 
 /// Stable [`BotId`] for autonomous Quewd platform operations.
 pub const MACRO_SYSTEM_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_5759));
 
 /// Display name for the autonomous Quewd platform principal.
-pub const MACRO_SYSTEM_NAME: &str = "Quewd System";
+pub const QUEWD_SYSTEM_NAME: &str = "Quewd System";
 
 /// Stable [`BotId`] for the "Quewd Coder" system bot, our coding-agent harness.
 ///
@@ -99,10 +99,10 @@ pub const MACRO_CODER_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_a9e7));
 
 /// Stable handle for the "Quewd Coder" system bot (used for `@` mentions).
-pub const MACRO_CODER_HANDLE: &str = "coder";
+pub const QUEWD_CODER_HANDLE: &str = "coder";
 
 /// Display name for the "Quewd Coder" system bot.
-pub const MACRO_CODER_NAME: &str = "Quewd Coder";
+pub const QUEWD_CODER_NAME: &str = "Quewd Coder";
 
 /// Stable [`BotId`] for the "Cursor" system bot.
 ///
@@ -126,14 +126,14 @@ pub const CODEX_HANDLE: &str = "codex";
 pub const CODEX_NAME: &str = "Codex";
 
 /// Stable handle for the autonomous Quewd platform principal.
-pub const MACRO_SYSTEM_HANDLE: &str = "quewd-system";
+pub const QUEWD_SYSTEM_HANDLE: &str = "quewd-system";
 
 /// Handles the first-party bots had before they were renamed, and the handle
 /// each now has. Old mentions and typed `@macro` still reach the same bot.
 pub const LEGACY_HANDLES: &[(&str, &str)] = &[
-    ("macro", MACRO_AI_HANDLE),
-    ("macro-new", MACRO_NEW_HANDLE),
-    ("macro-system", MACRO_SYSTEM_HANDLE),
+    ("macro", QUEWD_AI_HANDLE),
+    ("macro-new", QUEWD_NEW_HANDLE),
+    ("macro-system", QUEWD_SYSTEM_HANDLE),
 ];
 
 /// The current handle for `handle`, mapping a pre-rename handle to its new one.
@@ -171,22 +171,22 @@ pub const SYSTEM_BOTS: &[SystemBot] = &[
     // one whose mentions open sessions.
     SystemBot {
         id: MACRO_AI_BOT_ID,
-        name: MACRO_AI_NAME,
-        handle: MACRO_AI_HANDLE,
+        name: QUEWD_AI_NAME,
+        handle: QUEWD_AI_HANDLE,
         has_agent: false,
     },
     // The same persona as the bot above, under a second id because only this
     // one opens sessions. It carries the same name for the same reason.
     SystemBot {
         id: MACRO_NEW_BOT_ID,
-        name: MACRO_AI_NAME,
-        handle: MACRO_NEW_HANDLE,
+        name: QUEWD_AI_NAME,
+        handle: QUEWD_NEW_HANDLE,
         has_agent: true,
     },
     SystemBot {
         id: MACRO_CODER_BOT_ID,
-        name: MACRO_CODER_NAME,
-        handle: MACRO_CODER_HANDLE,
+        name: QUEWD_CODER_NAME,
+        handle: QUEWD_CODER_HANDLE,
         has_agent: true,
     },
     SystemBot {
@@ -205,8 +205,8 @@ pub const SYSTEM_BOTS: &[SystemBot] = &[
     // it and it opens no sessions.
     SystemBot {
         id: MACRO_SYSTEM_BOT_ID,
-        name: MACRO_SYSTEM_NAME,
-        handle: MACRO_SYSTEM_HANDLE,
+        name: QUEWD_SYSTEM_NAME,
+        handle: QUEWD_SYSTEM_HANDLE,
         has_agent: false,
     },
 ];
@@ -227,11 +227,11 @@ pub fn system_bot_by_handle(handle: &str) -> Option<&'static SystemBot> {
 /// The handle users type to reach the bot `id`, whose own handle is `handle`.
 ///
 /// Quewd's agent-session bot is reached through `@quewd`; its own handle,
-/// [`MACRO_NEW_HANDLE`], only tells it apart from the classic bot.
+/// [`QUEWD_NEW_HANDLE`], only tells it apart from the classic bot.
 #[must_use]
 pub fn mention_handle(id: BotId, handle: &str) -> &str {
     if id == MACRO_NEW_BOT_ID {
-        MACRO_AI_HANDLE
+        QUEWD_AI_HANDLE
     } else {
         handle
     }

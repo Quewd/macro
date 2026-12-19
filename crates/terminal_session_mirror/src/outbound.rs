@@ -1,7 +1,7 @@
 //! Postgres storage of mirrored sessions.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::models::{
@@ -68,7 +68,7 @@ impl MirrorRepo for PgMirrorRepo {
     #[tracing::instrument(skip_all, fields(sessions = sessions.len()), err)]
     async fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: &ComputerName,
         sessions: &[MirroredSession],
         limits: Limits,
@@ -142,7 +142,7 @@ impl MirrorRepo for PgMirrorRepo {
     #[tracing::instrument(skip_all, err)]
     async fn list(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: usize,
     ) -> Result<Vec<ComputerSession>, PgMirrorError> {
         let rows = sqlx::query_as!(

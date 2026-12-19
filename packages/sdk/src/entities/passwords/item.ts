@@ -12,7 +12,7 @@ import type {
   PasswordPermission,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Team } from '../teams/team';
 
 /**
@@ -138,7 +138,7 @@ export function credentialHeaders(attribution: AgentAttribution): {
  */
 export class PasswordItem<Attribution extends AgentAttribution = AgentWake> {
   private constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     /** The team that owns the item. */
     readonly team: Team,
     private readonly attribution: Attribution,
@@ -149,7 +149,7 @@ export class PasswordItem<Attribution extends AgentAttribution = AgentWake> {
 
   /** A handle to an item from a search hit or write result. */
   static fromHit<Attribution extends AgentAttribution>(
-    client: MacroClient,
+    client: QuewdClient,
     team: Team,
     attribution: Attribution,
     hit: PasswordAgentSearchHit,
@@ -163,7 +163,7 @@ export class PasswordItem<Attribution extends AgentAttribution = AgentWake> {
    * to `fetchCredential`.
    */
   static byId<Attribution extends AgentAttribution>(
-    client: MacroClient,
+    client: QuewdClient,
     team: Team,
     attribution: Attribution,
     id: string,

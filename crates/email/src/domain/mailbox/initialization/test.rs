@@ -5,7 +5,7 @@ fn fixtures() -> (
     VerifiedMailboxGrant,
     InitializationSnapshot,
 ) {
-    let actor = MacroUserIdStr::try_from("macro|actor@example.com".to_owned()).unwrap();
+    let actor = QuewdUserIdStr::try_from("macro|actor@example.com".to_owned()).unwrap();
     let owner = Uuid::now_v7();
     (
         InitializeMailbox {
@@ -37,7 +37,7 @@ fn fixtures() -> (
             },
             existing: Some(ExistingMailbox {
                 id: Uuid::now_v7(),
-                owner: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+                owner: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
                 grant_id: Some(Uuid::now_v7()),
                 grant_generation: 1,
                 sync_generation: 1,
@@ -91,7 +91,7 @@ fn existing_delegate_can_reconnect_without_promoting_the_owner() {
 fn verified_mailbox_account_uses_existing_scoped_delegation() {
     let (request, grant, mut snapshot) = fixtures();
     snapshot.existing.as_mut().unwrap().owner =
-        MacroUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
+        QuewdUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
     assert_eq!(
         decide(&request, &grant, &snapshot).unwrap(),
         InitializationDecision::Delegate
@@ -99,10 +99,10 @@ fn verified_mailbox_account_uses_existing_scoped_delegation() {
 }
 
 #[test]
-fn new_mailbox_uses_existing_macro_identity_without_moving_the_oauth_owner() {
+fn new_mailbox_uses_existing_quewd_identity_without_moving_the_oauth_owner() {
     let (request, grant, mut snapshot) = fixtures();
     snapshot.existing = None;
-    let owner = MacroUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
+    let owner = QuewdUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
     snapshot.account_for_email = Some(owner.clone());
     assert_eq!(
         decide(&request, &grant, &snapshot).unwrap(),
@@ -130,7 +130,7 @@ fn the_addresss_own_account_takes_its_inbox_over_instead_of_sharing_it() {
 #[test]
 fn another_connector_hands_the_inbox_to_the_addresss_account() {
     let (request, grant, mut snapshot) = fixtures();
-    let account = MacroUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
+    let account = QuewdUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
     snapshot.account_for_email = Some(account.clone());
     assert_eq!(
         decide(&request, &grant, &snapshot).unwrap(),
@@ -152,7 +152,7 @@ fn an_inbox_whose_owner_account_is_gone_has_no_one_to_share_with() {
         );
     }
     let existing = snapshot.existing.as_mut().unwrap();
-    existing.owner = MacroUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
+    existing.owner = QuewdUserIdStr::try_from("macro|mailbox@example.com".to_owned()).unwrap();
     assert_eq!(
         decide(&request, &grant, &snapshot).unwrap(),
         InitializationDecision::Rehome {

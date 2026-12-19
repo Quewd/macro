@@ -15,7 +15,7 @@ pub(in crate::outbound) async fn enqueue(
 
 pub(super) async fn commit(
     pool: &PgPool,
-    actor: &MacroUserIdStr<'_>,
+    actor: &QuewdUserIdStr<'_>,
     link: Uuid,
     sender: &str,
     blocked: bool,

@@ -6,8 +6,8 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
-    MacroAuthorizationError, MacroAuthorizationServiceImpl, ValidatedIdentity,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
+    QuewdAuthorizationError, QuewdAuthorizationServiceImpl, ValidatedIdentity,
 };
 use rate_limit::{
     RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitResult, RateLimitServiceImpl,
@@ -31,8 +31,8 @@ struct MockService;
 impl ContactsService for MockService {
     async fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         if user_id.as_ref() != FOUND_USER_ID {
             return Ok(Vec::new());
         }
@@ -43,7 +43,7 @@ impl ContactsService for MockService {
             "macro|contact3@test.com",
         ]
         .into_iter()
-        .map(|user_id| MacroUserIdStr::try_from(user_id.to_string()).unwrap())
+        .map(|user_id| QuewdUserIdStr::try_from(user_id.to_string()).unwrap())
         .collect())
     }
 
@@ -53,8 +53,8 @@ impl ContactsService for MockService {
 
     async fn invite_contact(
         &self,
-        _inviter: MacroUserIdStr<'static>,
-        _invitee: MacroUserIdStr<'static>,
+        _inviter: QuewdUserIdStr<'static>,
+        _invitee: QuewdUserIdStr<'static>,
     ) -> Result<(), Report> {
         Ok(())
     }
@@ -64,7 +64,7 @@ impl ContactsService for MockService {
 impl PeopleSearchService for MockService {
     async fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &PeopleSearchQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -74,7 +74,7 @@ impl PeopleSearchService for MockService {
         Ok((0..limit.get())
             .map(|index| {
                 let user_id =
-                    MacroUserIdStr::try_from(format!("macro|person{index}@example.com")).unwrap();
+                    QuewdUserIdStr::try_from(format!("macro|person{index}@example.com")).unwrap();
                 PersonMatch {
                     contact: crate::domain::models::contact::Contact {
                         id: crate::domain::models::contact::ContactId::for_viewer(
@@ -105,7 +105,7 @@ impl PeopleSearchService for MockService {
 impl ContactListMembersService for MockService {
     async fn list_members(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
@@ -146,14 +146,14 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.validation_count.fetch_add(1, Ordering::SeqCst);
 
         let user_id = match jwt {
             "found" => FOUND_USER_ID,
             "not-found" => NOT_FOUND_USER_ID,
             "sender" => SENDER_USER_ID,
-            _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         };
 
         Ok(quewd_authorization::ValidatedCredential {
@@ -206,7 +206,7 @@ fn rate_limiter(should_exceed: bool) -> RateLimitServiceImpl<MockRateLimitPort> 
 
 fn build_test_router(should_exceed: bool) -> (Router, FakeJwtValidator) {
     let validator = FakeJwtValidator::default();
-    let authorization_service = MacroAuthorizationServiceImpl::new(
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
         validator.clone(),
         InternalAuthConfig {
             api_key: VALID_INTERNAL_KEY.to_string(),
@@ -218,7 +218,7 @@ fn build_test_router(should_exceed: bool) -> (Router, FakeJwtValidator) {
     let state = ContactsRouterState {
         contacts_service: Arc::new(MockService),
         rate_limit_service: rate_limiter(should_exceed),
-        authorization_state: MacroAuthorizationState::new(Arc::new(authorization_service)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(authorization_service)),
     };
 
     (contacts_router::<_, _, _, ()>(state), validator)
@@ -329,7 +329,7 @@ async fn internal_acting_user_is_authenticated() {
     let (api, validator) = build_test_router(false);
     let request = Request::get("/contacts")
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, FOUND_USER_ID)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, FOUND_USER_ID)
         .body(Body::empty())
         .unwrap();
 

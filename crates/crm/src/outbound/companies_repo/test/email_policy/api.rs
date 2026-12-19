@@ -16,8 +16,8 @@ use axum::{
 };
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use quewd_authorization::{
-    CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
-    MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+    CredentialOrigin, InternalAuthConfig, JwtValidator, QuewdAuthorizationError,
+    QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,
 };
 use serde_json::{Value, json};
@@ -32,7 +32,7 @@ const AGENT: Uuid = Uuid::from_u128(42);
 struct Rollout(Arc<AtomicBool>);
 #[async_trait::async_trait]
 impl SelectiveEmailGate for Rollout {
-    async fn enabled_for(&self, _: quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _: quewd_user_id::user_id::QuewdUserIdStr<'_>) -> bool {
         self.0.load(Ordering::SeqCst)
     }
 }
@@ -42,15 +42,15 @@ impl JwtValidator for Credential {
     fn validate_credential(
         &self,
         token: &str,
-    ) -> Result<ValidatedCredential, rootcause::Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, rootcause::Report<QuewdAuthorizationError>> {
         if !matches!(token, "owner" | "agent") {
             return Err(rootcause::Report::new(
-                MacroAuthorizationError::InvalidCredentials,
+                QuewdAuthorizationError::InvalidCredentials,
             ));
         }
         Ok(ValidatedCredential {
             origin: if token == "agent" {
-                CredentialOrigin::MacroApiJwt
+                CredentialOrigin::QuewdApiJwt
             } else {
                 CredentialOrigin::Session
             },
@@ -79,8 +79,8 @@ fn app(pool: &PgPool, rollout: Arc<AtomicBool>) -> Router {
         entity_access_service: Arc::new(EntityAccessServiceImpl::new(PgAccessRepository::new(
             pool.clone(),
         ))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(
-            MacroAuthorizationServiceImpl::new(
+        authorization_state: QuewdAuthorizationState::new(Arc::new(
+            QuewdAuthorizationServiceImpl::new(
                 Credential,
                 InternalAuthConfig {
                     api_key: "fixture-only".into(),
@@ -169,7 +169,7 @@ async fn metadata(pool: &PgPool, team: Uuid) -> anyhow::Result<Value> {
     .await?)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn inspection_is_side_effect_free_with_both_flags_and_absent_or_legacy_consent(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -198,7 +198,7 @@ async fn inspection_is_side_effect_free_with_both_flags_and_absent_or_legacy_con
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn first_write_rejects_stale_legacy_state_and_transfers_inflight_history_once(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -266,7 +266,7 @@ async fn first_write_rejects_stale_legacy_state_and_transfers_inflight_history_o
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn direct_agent_activation_validation_flag_refusal_and_private_withdrawal(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -338,7 +338,7 @@ async fn direct_agent_activation_validation_flag_refusal_and_private_withdrawal(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn invalid_rules_and_scoped_credentials_never_initialize_or_share(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -385,7 +385,7 @@ async fn invalid_rules_and_scoped_credentials_never_initialize_or_share(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn first_activation_before_teardown_locks_its_person_keeps_them(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -443,7 +443,7 @@ async fn first_activation_before_teardown_locks_its_person_keeps_them(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleted_recreated_consent_and_membership_do_not_accept_an_old_legacy_observation(
     pool: PgPool,
 ) -> anyhow::Result<()> {

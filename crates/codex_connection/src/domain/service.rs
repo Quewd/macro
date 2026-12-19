@@ -18,7 +18,7 @@ impl<P: OAuth> ConnectionServiceImpl<P> {
         }
     }
     async fn lock(&self, owner: &str) -> Result<Box<dyn ConnectionTransaction>, ConnectionError> {
-        quewd_user_id::user_id::MacroUserIdStr::parse_from_str(owner)
+        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(owner)
             .map_err(|_| ConnectionError::InvalidInput)?;
         self.repository.lock(owner).await
     }

@@ -36,7 +36,7 @@ test("a script that connects to the agent's browser itself is refused, however i
 
 test('a script that drives the browser through the capability, withPage included, goes through', () => {
   for (const code of [
-    `import { type Script } from "/agent/script.ts";\nimport { openPage, click, withPage } from "@macro-inc/teammate/behavior/capabilities/browser/index.ts";\nexport async function main({ context }: Script) {\n  const s = await openPage(context, { url: "https://example.com" });\n  await click(context, { ref: "e3" });\n  return withPage(context, { run: async (page) => page.locator("tr").count() });\n}`,
+    `import { type Script } from "/agent/script.ts";\nimport { openPage, click, withPage } from "@quewd/teammate/behavior/capabilities/browser/index.ts";\nexport async function main({ context }: Script) {\n  const s = await openPage(context, { url: "https://example.com" });\n  await click(context, { ref: "e3" });\n  return withPage(context, { run: async (page) => page.locator("tr").count() });\n}`,
     'const rows = await withPage(context, { run: (page) => page.evaluate(() => document.title) });',
   ])
     expect(script(code)).toBeUndefined();
@@ -91,7 +91,7 @@ test("the captcha solver's page, the endpoint on the context, muppet's withTab a
   for (const code of [
     'await context.captcha.withTab(tab, async (page) => page.click("#delete"));',
     'await withTab(context.browserEndpoint, async (tab) => tab.goto(url));',
-    'import { withTab } from "@macro-inc/muppet/utilities/browser";',
+    'import { withTab } from "@quewd/muppet/utilities/browser";',
     'const { attach } = context.browser;',
   ])
     expect([code, script(code)]).toEqual([code, browserReason]);

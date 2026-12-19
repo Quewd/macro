@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::PropertyOwner;
 use models_properties::api::CreatePropertyScope;
 use uuid::Uuid;
@@ -45,7 +45,7 @@ impl ManagedTeamDefinitions {
         &self,
         service: &S,
         definition_id: Uuid,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         team: Option<&TeamReceipt>,
     ) -> Result<(), PropertiesErr> {
         let definition = match service

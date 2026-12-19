@@ -2,12 +2,12 @@ use crate::config::Config;
 use axum::extract::FromRef;
 use quewd_auth::InternalApiKey;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use sqlx::PgPool;
 use std::sync::Arc;
 
-pub(crate) type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub(crate) type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 pub(crate) type ItemPreferences =
     notification::domain::item_preferences::ItemNotificationPreferenceService<
         notification::outbound::item_preferences::PgItemNotificationPreferenceRepository,
@@ -41,6 +41,6 @@ pub struct ApiContext {
     pub db: PgPool,
     pub sns_client: Arc<sns_client::SNS>,
     pub config: Arc<Config>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     pub internal_api_key: InternalApiKey,
 }

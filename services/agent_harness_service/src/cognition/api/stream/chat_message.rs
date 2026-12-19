@@ -25,7 +25,7 @@ use axum::extract::{Extension, Request, State};
 use axum::http::StatusCode;
 use axum::middleware::Next;
 use axum::response::IntoResponse;
-use chat::domain::events::{ChatCreatedMetadata, ChatMacroEvent};
+use chat::domain::events::{ChatCreatedMetadata, ChatQuewdEvent};
 use chat::domain::ports::MessageService;
 use futures::StreamExt;
 use memory::domain::MemoryService;
@@ -33,10 +33,10 @@ use model_entity::{Entity, EntityType};
 use models_permissions::share_permission::SharePermissionV2;
 use models_permissions::share_permission::access_level::AccessLevel;
 use quewd_auth::headers::AccessTokenExtractor;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::dcs::create_chat;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::sync::Arc;
@@ -150,7 +150,7 @@ impl IntoResponse for ChatMessageError {
 pub async fn send_chat_message(
     State(state): State<ApiContext>,
     model_access: DcsChatModelAccess,
-    user: MacroAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<DcsAuthorizationService, UserOrInternal>,
     Extension(bearer): Extension<BearerToken>,
     Json(request): Json<HttpSendChatMessageRequest>,
 ) -> Result<Json<SendChatMessageResponse>, ChatMessageError> {
@@ -167,7 +167,7 @@ pub async fn send_chat_message(
 async fn send_chat_message_inner(
     state: ApiContext,
     model_access: DcsChatModelAccess,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     bearer: BearerToken,
     request: HttpSendChatMessageRequest,
 ) -> Result<Json<SendChatMessageResponse>, ChatMessageError> {
@@ -409,7 +409,7 @@ async fn send_chat_message_inner(
 /// Helper function to create a new chat
 async fn create_new_chat(
     ctx: &Arc<ApiContext>,
-    user_id: &Arc<MacroUserIdStr<'static>>,
+    user_id: &Arc<QuewdUserIdStr<'static>>,
     model: &str,
     stream_id: &str,
 ) -> Result<(crate::cognition::model::chats::ChatResponse, String), ChatMessageError> {
@@ -452,7 +452,7 @@ async fn create_new_chat(
 
     // Fire-and-forget publish of the chat-created event; never fail or delay
     // the stream on publish errors.
-    let event = ChatMacroEvent::created(ChatCreatedMetadata {
+    let event = ChatQuewdEvent::created(ChatCreatedMetadata {
         chat_id: new_chat_id.clone(),
         owner: model_owner::Owner::User((**user_id).clone()),
         name: DEFAULT_CHAT_NAME.to_string(),
@@ -541,7 +541,7 @@ fn stream_and_save_message(
     request: Vec<ChatMessage>,
     system_prompt: String,
     tool_selection: ToolSet,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     jwt_token: String,
     chat_id: String,
     message_id: String,

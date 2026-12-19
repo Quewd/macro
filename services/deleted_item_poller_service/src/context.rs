@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use quewd_event_broker::{GlobalSpawner, KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{GlobalSpawner, KafkaEventPublisher, QuewdEventBrokerService};
 
-pub type PollerEventBroker = MacroEventBrokerService<KafkaEventPublisher, GlobalSpawner>;
+pub type PollerEventBroker = QuewdEventBrokerService<KafkaEventPublisher, GlobalSpawner>;
 
 #[derive(Clone)]
 pub struct Context {

@@ -4,34 +4,34 @@ use std::{
 };
 
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use uuid::Uuid;
 
-use super::MacroAuthorizationServiceImpl;
+use super::QuewdAuthorizationServiceImpl;
 use crate::domain::{
     models::{
         AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication, BotScope, CredentialOrigin,
-        InternalAuthConfig, InternalIdentityClaims, MacroAuthorizationError,
-        MacroUserAuthentication, ValidatedCredential, ValidatedIdentity,
+        InternalAuthConfig, InternalIdentityClaims, QuewdAuthorizationError,
+        QuewdUserAuthentication, ValidatedCredential, ValidatedIdentity,
     },
     ports::{
-        BotAuthorizer, JwtValidator, MacroAuthorizationService, NoBotAuthorizer,
+        BotAuthorizer, JwtValidator, QuewdAuthorizationService, NoBotAuthorizer,
         NoUserApiKeyAuthorizer, UserApiKeyAuthorizer,
     },
 };
 
 #[derive(Clone)]
 struct FakeJwtValidator {
-    result: Result<ValidatedCredential, MacroAuthorizationError>,
+    result: Result<ValidatedCredential, QuewdAuthorizationError>,
 }
 
 impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         _jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.result.clone().map_err(Report::new)
     }
 }
@@ -46,11 +46,11 @@ struct BotAuthorizationCall {
 #[derive(Clone)]
 struct FakeBotAuthorizer {
     calls: Arc<Mutex<Vec<BotAuthorizationCall>>>,
-    result: Result<BotAuthentication, MacroAuthorizationError>,
+    result: Result<BotAuthentication, QuewdAuthorizationError>,
 }
 
 impl FakeBotAuthorizer {
-    fn new(result: Result<BotAuthentication, MacroAuthorizationError>) -> Self {
+    fn new(result: Result<BotAuthentication, QuewdAuthorizationError>) -> Self {
         Self {
             calls: Arc::new(Mutex::new(Vec::new())),
             result,
@@ -65,11 +65,11 @@ impl FakeBotAuthorizer {
 #[derive(Clone)]
 struct FakeUserApiKeyAuthorizer {
     calls: Arc<Mutex<Vec<String>>>,
-    result: Result<UserContext, MacroAuthorizationError>,
+    result: Result<UserContext, QuewdAuthorizationError>,
 }
 
 impl FakeUserApiKeyAuthorizer {
-    fn new(result: Result<UserContext, MacroAuthorizationError>) -> Self {
+    fn new(result: Result<UserContext, QuewdAuthorizationError>) -> Self {
         Self {
             calls: Arc::new(Mutex::new(Vec::new())),
             result,
@@ -85,7 +85,7 @@ impl UserApiKeyAuthorizer for FakeUserApiKeyAuthorizer {
     async fn authorize_user_api_key(
         &self,
         api_key: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -107,7 +107,7 @@ impl BotAuthorizer for FakeBotAuthorizer {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -124,15 +124,15 @@ impl BotAuthorizer for FakeBotAuthorizer {
 #[derive(Clone)]
 struct DefaultRejectingAuthorizationService;
 
-impl MacroAuthorizationService for DefaultRejectingAuthorizationService {
-    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+impl QuewdAuthorizationService for DefaultRejectingAuthorizationService {
+    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(crate::ValidatedCredential::session)
@@ -142,8 +142,8 @@ impl MacroAuthorizationService for DefaultRejectingAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -161,10 +161,10 @@ fn internal_auth_config(default_user_id: Option<&str>) -> InternalAuthConfig {
 
 fn service_with_internal_auth(
     default_user_id: Option<&str>,
-) -> MacroAuthorizationServiceImpl<FakeJwtValidator> {
-    MacroAuthorizationServiceImpl::new(
+) -> QuewdAuthorizationServiceImpl<FakeJwtValidator> {
+    QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
-            result: Err(MacroAuthorizationError::InvalidCredentials),
+            result: Err(QuewdAuthorizationError::InvalidCredentials),
         },
         internal_auth_config(default_user_id),
         NoBotAuthorizer,
@@ -178,12 +178,12 @@ fn bot_authentication() -> BotAuthentication {
         token_id: TOKEN_ID,
         bot_scope: BotScope::Team,
         team_id: Some(TEAM_ID),
-        acting_user: Some(MacroUserAuthentication {
+        acting_user: Some(QuewdUserAuthentication {
             origin: crate::CredentialOrigin::Bot,
             agent_id: None,
             agent_via: None,
             routine_id: None,
-            macro_user_id: MacroUserIdStr::try_from("macro|acting@example.com".to_string())
+            macro_user_id: QuewdUserIdStr::try_from("macro|acting@example.com".to_string())
                 .expect("valid Quewd user id"),
             user_context: UserContext {
                 user_id: "macro|acting@example.com".to_string(),
@@ -235,7 +235,7 @@ async fn no_bot_authorizer_rejects_bot_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -248,7 +248,7 @@ async fn authorization_service_trait_rejects_bots_by_default() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -261,7 +261,7 @@ async fn authorization_service_impl_rejects_bots_with_explicit_no_bot_authorizer
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -273,9 +273,9 @@ async fn authorize_bot_delegates_token_and_exact_acting_user_claims() {
         organization_id: Some(42),
     };
     let authorizer = FakeBotAuthorizer::new(Ok(bot_authentication()));
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
-            result: Err(MacroAuthorizationError::InvalidCredentials),
+            result: Err(QuewdAuthorizationError::InvalidCredentials),
         },
         internal_auth_config(None),
         authorizer.clone(),
@@ -301,14 +301,14 @@ async fn authorize_bot_delegates_token_and_exact_acting_user_claims() {
 #[tokio::test]
 async fn authorize_bot_passes_through_authorizer_errors() {
     for expected in [
-        MacroAuthorizationError::InvalidCredentials,
-        MacroAuthorizationError::ActingUserNotAuthorized,
-        MacroAuthorizationError::BotScopeNotAuthorized,
-        MacroAuthorizationError::Unavailable,
+        QuewdAuthorizationError::InvalidCredentials,
+        QuewdAuthorizationError::ActingUserNotAuthorized,
+        QuewdAuthorizationError::BotScopeNotAuthorized,
+        QuewdAuthorizationError::Unavailable,
     ] {
-        let service = MacroAuthorizationServiceImpl::new(
+        let service = QuewdAuthorizationServiceImpl::new(
             FakeJwtValidator {
-                result: Err(MacroAuthorizationError::InvalidCredentials),
+                result: Err(QuewdAuthorizationError::InvalidCredentials),
             },
             internal_auth_config(None),
             FakeBotAuthorizer::new(Err(expected)),
@@ -327,7 +327,7 @@ async fn authorize_bot_passes_through_authorizer_errors() {
 #[tokio::test]
 async fn authorize_constructs_user_context_from_validated_identity() {
     let permissions = HashSet::from(["documents:read".to_string(), "documents:write".to_string()]);
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
             result: Ok(ValidatedCredential {
                 origin: CredentialOrigin::Session,
@@ -366,7 +366,7 @@ async fn authorize_internal_rejects_an_incorrect_key() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -423,9 +423,9 @@ async fn authorize_internal_returns_none_without_an_identity() {
 
 #[tokio::test]
 async fn authorize_propagates_expired_credentials() {
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
-            result: Err(MacroAuthorizationError::CredentialsExpired),
+            result: Err(QuewdAuthorizationError::CredentialsExpired),
         },
         internal_auth_config(None),
         NoBotAuthorizer,
@@ -436,15 +436,15 @@ async fn authorize_propagates_expired_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::CredentialsExpired
+        &QuewdAuthorizationError::CredentialsExpired
     );
 }
 
 #[tokio::test]
 async fn authorize_propagates_invalid_credentials() {
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
-            result: Err(MacroAuthorizationError::InvalidCredentials),
+            result: Err(QuewdAuthorizationError::InvalidCredentials),
         },
         internal_auth_config(None),
         NoBotAuthorizer,
@@ -455,7 +455,7 @@ async fn authorize_propagates_invalid_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -468,7 +468,7 @@ async fn no_user_api_key_authorizer_rejects_user_api_keys() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -481,7 +481,7 @@ async fn authorization_service_trait_rejects_user_api_keys_by_default() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -494,7 +494,7 @@ async fn authorization_service_impl_rejects_user_api_keys_with_explicit_no_autho
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -510,9 +510,9 @@ fn api_key_user_context() -> UserContext {
 #[tokio::test]
 async fn authorize_user_api_key_delegates_the_exact_key() {
     let authorizer = FakeUserApiKeyAuthorizer::new(Ok(api_key_user_context()));
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
-            result: Err(MacroAuthorizationError::InvalidCredentials),
+            result: Err(QuewdAuthorizationError::InvalidCredentials),
         },
         internal_auth_config(None),
         NoBotAuthorizer,
@@ -532,12 +532,12 @@ async fn authorize_user_api_key_delegates_the_exact_key() {
 #[tokio::test]
 async fn authorize_user_api_key_passes_through_authorizer_errors() {
     for expected in [
-        MacroAuthorizationError::InvalidCredentials,
-        MacroAuthorizationError::Unavailable,
+        QuewdAuthorizationError::InvalidCredentials,
+        QuewdAuthorizationError::Unavailable,
     ] {
-        let service = MacroAuthorizationServiceImpl::new(
+        let service = QuewdAuthorizationServiceImpl::new(
             FakeJwtValidator {
-                result: Err(MacroAuthorizationError::InvalidCredentials),
+                result: Err(QuewdAuthorizationError::InvalidCredentials),
             },
             internal_auth_config(None),
             NoBotAuthorizer,
@@ -555,10 +555,10 @@ async fn authorize_user_api_key_passes_through_authorizer_errors() {
 
 #[tokio::test]
 async fn authorize_identity_keeps_verified_agent_and_owner() {
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator {
             result: Ok(ValidatedCredential {
-                origin: CredentialOrigin::MacroApiJwt,
+                origin: CredentialOrigin::QuewdApiJwt,
                 identity: ValidatedIdentity {
                     agent_id: Some(bot_id::MACRO_NEW_BOT_ID),
                     agent_via: None,
@@ -575,7 +575,7 @@ async fn authorize_identity_keeps_verified_agent_and_owner() {
         NoUserApiKeyAuthorizer,
     );
     let credential = service.authorize_identity("signed-token").await.unwrap();
-    assert_eq!(credential.origin, CredentialOrigin::MacroApiJwt);
+    assert_eq!(credential.origin, CredentialOrigin::QuewdApiJwt);
     let identity = credential.identity;
     assert_eq!(identity.agent_id, Some(bot_id::MACRO_NEW_BOT_ID));
     assert_eq!(identity.user_id, "macro|owner@example.com");

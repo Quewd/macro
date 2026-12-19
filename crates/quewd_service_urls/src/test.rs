@@ -484,7 +484,7 @@ fn mock_group_overrides(var_name: &'static str) -> Result<String, std::env::VarE
 }
 
 #[test]
-fn grouped_macro_resolves_all_service_urls() {
+fn grouped_quewd_resolves_all_service_urls() {
     let service_urls = with_mock_override_env(mock_group_overrides, || {
         TestServiceUrls::new_for_environment(quewd_env::Environment::Develop).unwrap()
     });

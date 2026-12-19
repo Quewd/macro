@@ -6,7 +6,7 @@
  * MCP tool result (Claude Code) and pi-ai's `ImageContent` (a Pi brain), so
  * any brain hands `toolContent` its tool's result. Pure.
  */
-import type { Executed } from '@macro-inc/muppet/core/code';
+import type { Executed } from '@quewd/muppet/core/code';
 
 /** The media types every brain's model can see. */
 export const viewableImageTypes = [

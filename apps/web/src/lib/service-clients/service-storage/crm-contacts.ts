@@ -1,5 +1,5 @@
 import type { SearchCursor } from '@graphql-cache/index';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   CrmContactsDocument,
   type GraphqlCrmContactExpr,

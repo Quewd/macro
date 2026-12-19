@@ -16,7 +16,7 @@ const KEY_USER: &str = "macro|synthetic@example.test";
 
 /// The directory's record of the key's user as an agent of `team`.
 fn key_user_agent(team: u128) -> DirectoryAgent {
-    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
+    let user = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(KEY_USER)
         .unwrap()
         .into_owned();
     DirectoryAgent {
@@ -57,7 +57,7 @@ async fn send(
 fn app(vault: crate::domain::agent::test::Vault) -> Router {
     agent_router(AgentRouterState {
         service: Arc::new(vault.service),
-        authorization: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization: QuewdAuthorizationState::new(Arc::new(Authorization)),
     })
 }
 
@@ -228,7 +228,7 @@ const CHANNEL: &str = "00000000-0000-0000-0000-000000000c4a";
 fn review_app(vault: crate::domain::agent::test::Vault) -> Router {
     review_router(AgentRouterState {
         service: Arc::new(vault.service),
-        authorization: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization: QuewdAuthorizationState::new(Arc::new(Authorization)),
     })
 }
 
@@ -261,7 +261,7 @@ async fn asked() -> (crate::domain::agent::test::Vault, Uuid) {
         .service
         .request_credential(
             crate::domain::agent::service::AgentCall {
-                key_user: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
+                key_user: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(KEY_USER)
                     .unwrap()
                     .into_owned(),
                 team: TeamId(Uuid::from_u128(0x7e)),
@@ -292,7 +292,7 @@ async fn an_agent_asks_with_csrf_and_reads_only_its_own_request() {
         let mut other = requests[&own].clone();
         other.id = foreign;
         other.agent =
-            quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|agent@example.test")
+            quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|agent@example.test")
                 .unwrap()
                 .into_owned();
         requests.insert(foreign, other);

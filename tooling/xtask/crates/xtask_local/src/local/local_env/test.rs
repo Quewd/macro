@@ -13,7 +13,7 @@ fn local_env() -> BTreeMap<String, String> {
 }
 
 #[test]
-fn local_macro_api_tokens_can_be_signed_and_verified() {
+fn local_quewd_api_tokens_can_be_signed_and_verified() {
     use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -613,7 +613,7 @@ fn the_mcp_service_override_is_an_in_network_base_url() {
         env.get("OVERRIDE_MCP_SERVICE_URL").map(String::as_str),
         Some("http://agent-harness-service:8080")
     );
-    assert!(!env.contains_key("MACRO_MCP_URL"));
+    assert!(!env.contains_key("QUEWD_MCP_URL"));
 }
 
 #[test]

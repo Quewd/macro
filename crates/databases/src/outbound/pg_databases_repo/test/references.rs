@@ -1,8 +1,8 @@
 //! What a project lists as Referenced by, read from real cells: the rows of
 //! databases the viewer can read whose Projects cell names it.
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, ColumnKind, DatabaseOp, EntityKind, EntityRef,
     NewColumn, OpResult, RowChanges, RowsChange, RowsResult,
@@ -32,7 +32,7 @@ async fn referencing(pool: &PgPool, viewer: &Viewer, id: &str) -> Vec<Referencin
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_project_lists_the_rows_whose_projects_cell_names_it(pool: PgPool) {
     let guests = guests(&pool).await;
     let service = service(&pool);
@@ -166,7 +166,7 @@ async fn a_project_lists_the_rows_whose_projects_cell_names_it(pool: PgPool) {
     let outsider = "macro|references-outsider@quewd.com";
     insert_named_user(&pool, outsider).await;
     let outsider = Viewer {
-        user_id: MacroUserIdStr::parse_from_str(outsider)
+        user_id: QuewdUserIdStr::parse_from_str(outsider)
             .unwrap()
             .into_owned(),
         acting_bot: None,
@@ -175,7 +175,7 @@ async fn a_project_lists_the_rows_whose_projects_cell_names_it(pool: PgPool) {
     assert_eq!(referencing(&pool, &viewer(), AUTUMN).await.len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_untitled_row_is_listed_until_its_database_is_trashed(pool: PgPool) {
     let guests = guests(&pool).await;
     let service = service(&pool);

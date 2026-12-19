@@ -21,7 +21,7 @@ import {
   buildDueDateDefaultProperty,
   buildStartDateDefaultProperty,
 } from '@entity/extractors-property';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { hasTimeAt, startDueOf } from '@property/utils/start-due';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';

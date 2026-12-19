@@ -3,7 +3,7 @@ import {
   useRegisterPriorityCollapseItem,
 } from '@app/components/priority-collapse/createPriorityCollapser';
 import { t } from '@app/lib/i18n';
-import { getDisplayName, isDeactivatedAccount, tryMacroId } from '@core/user';
+import { getDisplayName, isDeactivatedAccount, tryQuewdId } from '@core/user';
 import { createBefore } from '@core/util/before';
 import { fireAndForget } from '@core/util/fireAndForget';
 import Microphone from '@icon/system/regular/microphone.svg';
@@ -71,7 +71,7 @@ export type DmAgentState = NotRunning | 'removed';
 
 /** Whether the agent account `userId` was removed from its team. */
 function isRemovedAgent(userId: string | undefined): userId is string {
-  return !!userId && isDeactivatedAccount(tryMacroId(userId));
+  return !!userId && isDeactivatedAccount(tryQuewdId(userId));
 }
 
 /**
@@ -228,7 +228,7 @@ export function RemovedTeamAgentGate(
           class="macro-message-width w-full min-w-0 rounded-2xl border border-edge-muted bg-panel px-3 py-2.5 text-center text-sm text-ink-muted"
         >
           {t('teamAgents.dmRemoved', {
-            name: getDisplayName(tryMacroId(userId())),
+            name: getDisplayName(tryQuewdId(userId())),
           })}
         </p>
       )}

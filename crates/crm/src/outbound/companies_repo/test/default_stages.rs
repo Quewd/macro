@@ -9,8 +9,8 @@ use crate::outbound::companies_repo::*;
 use entity_access::domain::models::{
     Entity, EntityAccessReceipt, EntityPermission, EntityType, MemberTeamRole, TeamRole,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -28,7 +28,7 @@ async fn owner_receipt(pool: &PgPool) -> CrmTeamReceipt<MemberTeamRole> {
     .execute(pool)
     .await
     .unwrap();
-    let user = MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned();
+    let user = QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned();
     CrmTeamReceipt::from_team_receipt(
         EntityAccessReceipt::<MemberTeamRole>::try_new_authenticated_user(
             user,
@@ -55,7 +55,7 @@ fn stages(labels: &[&str]) -> Vec<TeamStage> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn default_stages_round_trip_and_clear(pool: PgPool) -> anyhow::Result<()> {
     let access = owner_receipt(&pool).await;
     let team_id = access.team_id();
@@ -94,7 +94,7 @@ async fn default_stages_round_trip_and_clear(pool: PgPool) -> anyhow::Result<()>
 /// Before the default stages moved to team settings, Reset deleted the
 /// team's stage definition and a removed stage stripped its value from every
 /// company. Neither now reaches the definition or the companies.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn editing_and_resetting_stages_keep_company_values(pool: PgPool) -> anyhow::Result<()> {
     let access = owner_receipt(&pool).await;
     let team_id = access.team_id();

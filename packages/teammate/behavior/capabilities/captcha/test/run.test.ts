@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Running } from '@macro-inc/muppet/utilities/browser';
+import { chromium, type Running } from '@quewd/muppet/utilities/browser';
 import { chromium as playwright } from 'playwright-core';
 import { passthrough, type Trace } from '../../../agent/trace.ts';
 import { fixedClock, memoryDisk } from '../../../context/test/fakes.ts';

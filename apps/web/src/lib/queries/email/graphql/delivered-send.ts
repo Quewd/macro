@@ -1,6 +1,6 @@
 import { firstOrAborted, untilAborted } from '@core/util/abort-signal';
 import { normalizedCacheResultMetadata } from '@graphql-cache/exchange/normalized-cache-exchange';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   EmailSendAttemptDocument,
   type EmailSendAttemptInput,

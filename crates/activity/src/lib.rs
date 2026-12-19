@@ -27,7 +27,7 @@ pub mod inbound;
 #[cfg(any(feature = "outbound", feature = "consumer"))]
 pub mod outbound;
 
-pub use domain::events::{ActivityMacroEvent, ActivityTopicEvent, ActivityWireRow, PurgeRecipient};
+pub use domain::events::{ActivityQuewdEvent, ActivityTopicEvent, ActivityWireRow, PurgeRecipient};
 pub use domain::models::{
     AccessRequest, Action, ActionDecodeError, ActionTag, Activity, ActivityRecord, ActivitySource,
     Actor, AgentCredentialNeed, AgentRequest, AgentRequestKind, AppearanceChange, AppearanceUpdate,

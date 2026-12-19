@@ -42,8 +42,8 @@ import { QueryClientProvider } from '@tanstack/solid-query';
 import { type JSX, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { agentDraftChatHost } from '../../channels-view/components/agent-draft-chat-host';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { currentCostMonth } from '../core/costs';
 import { parseTeammatePane } from '../core/panes';
@@ -74,7 +74,7 @@ import { answerGraphql } from './stubs/graphql-soup';
  */
 const dark = params.has('dark');
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

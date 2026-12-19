@@ -20,8 +20,8 @@ use crm::domain::{
     model::{CrmError, DepopulateContactOutcome},
     service::CrmService,
 };
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::api::refresh::{BackfillStatus, RefreshEmailEvent};
 use models_email::service::{backfill::*, link::Link};
 use std::collections::HashSet;
@@ -67,7 +67,7 @@ impl BackfillEffects for BackfillWorkerEffects {
     async fn connect(
         &self,
         link: &Link,
-        recipients: Vec<MacroUserIdStr<'static>>,
+        recipients: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), rootcause::Report> {
         // The legacy message pairs the owner with one recipient at a time, so
         // the recipients are not connected to each other.
@@ -111,8 +111,8 @@ impl BackfillWritePermit for crate::util::redis::backfill_write_slots::BackfillW
     }
 }
 
-impl MacroEventBroker for BackfillWorkerEffects {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for BackfillWorkerEffects {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -312,7 +312,7 @@ impl BackfillLifecycleEffects for BackfillWorkerEffects {
     }
     async fn refresh_progress(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         link_id: Uuid,
         progress: BackfillProgress,
     ) {
@@ -335,7 +335,7 @@ impl BackfillLifecycleEffects for BackfillWorkerEffects {
     async fn connect_contacts(
         &self,
         link: &Link,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), rootcause::Report> {
         self.contacts_ingress
             .enqueue_contact_connections(

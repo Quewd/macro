@@ -21,7 +21,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn load(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> Result<Option<McpServerRecord>, Self::Err> {
         Ok(self
@@ -35,7 +35,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn delete(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unimplemented!()
@@ -43,7 +43,7 @@ impl McpServerStore for FakeServerStore {
 
     async fn clear_credentials(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unimplemented!()
@@ -51,14 +51,14 @@ impl McpServerStore for FakeServerStore {
 
     async fn list(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<McpServerRecord>, Self::Err> {
         unimplemented!()
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned()
 }

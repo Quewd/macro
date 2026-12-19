@@ -1,13 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
 import { Macro, Quewd } from '../src/macro';
 
-const originalMacroEnv = process.env.MACRO_ENV;
+const originalQuewdEnv = process.env.MACRO_ENV;
 
 afterEach(() => {
-  if (originalMacroEnv === undefined) {
+  if (originalQuewdEnv === undefined) {
     delete process.env.MACRO_ENV;
   } else {
-    process.env.MACRO_ENV = originalMacroEnv;
+    process.env.MACRO_ENV = originalQuewdEnv;
   }
 });
 

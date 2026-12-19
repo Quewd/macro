@@ -1,4 +1,4 @@
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 
 export type FixedClock = Clock & {
   /** Moves time forward. */

@@ -423,7 +423,7 @@ function page(
         runtimes,
         cursorConnected: connected,
         cursorNeedsConnection: !connected,
-        macroDefaultModel: 'chat-default',
+        quewdDefaultModel: 'chat-default',
         cursorDefaultModel: 'cursor-default',
       })}
       rosterLoading={false}
@@ -524,7 +524,7 @@ describe('agent-led new conversation', () => {
             runtimes: [],
             cursorConnected: true,
             cursorNeedsConnection: false,
-            macroDefaultModel: 'chat-default',
+            quewdDefaultModel: 'chat-default',
             cursorDefaultModel: 'cursor-default',
           })}
           rosterLoading={false}
@@ -1072,7 +1072,7 @@ describe('agent-led new conversation', () => {
                 runtimes: [],
                 cursorConnected: true,
                 cursorNeedsConnection: false,
-                macroDefaultModel: 'chat-default',
+                quewdDefaultModel: 'chat-default',
                 cursorDefaultModel: 'cursor-default',
               })
             : []
@@ -1138,7 +1138,7 @@ describe('agent-led new conversation', () => {
                   runtimes: mac(true),
                   cursorConnected: false,
                   cursorNeedsConnection: true,
-                  macroDefaultModel: 'chat-default',
+                  quewdDefaultModel: 'chat-default',
                   cursorDefaultModel: 'cursor-default',
                 })
           }
@@ -1210,7 +1210,7 @@ describe('agent-led new conversation', () => {
             runtimes: [{ id: 'computer', name: 'Agent Box', connected: true }],
             cursorConnected: true,
             cursorNeedsConnection: false,
-            macroDefaultModel: 'chat-default',
+            quewdDefaultModel: 'chat-default',
           })}
           rosterLoading={loading()}
           onStart={send}
@@ -1344,7 +1344,7 @@ describe('agent-led new conversation', () => {
             runtimes: [],
             cursorConnected: true,
             cursorNeedsConnection: false,
-            macroDefaultModel: 'chat-default',
+            quewdDefaultModel: 'chat-default',
             cursorDefaultModel: 'cursor-default',
           })}
           rosterLoading={false}
@@ -1375,7 +1375,7 @@ describe('agent-led new conversation', () => {
       runtimes: [],
       cursorConnected: true,
       cursorNeedsConnection: false,
-      macroDefaultModel: 'chat-default',
+      quewdDefaultModel: 'chat-default',
       cursorDefaultModel: 'cursor-default',
     });
     render(() => {
@@ -1453,7 +1453,7 @@ describe('agent-led new conversation', () => {
             runtimes: [],
             cursorConnected: true,
             cursorNeedsConnection: false,
-            macroDefaultModel: 'chat-default',
+            quewdDefaultModel: 'chat-default',
             cursorDefaultModel: 'cursor-default',
           })}
           rosterLoading={false}
@@ -2048,7 +2048,7 @@ describe('agent-led new conversation', () => {
             runtimes: [],
             cursorConnected: true,
             cursorNeedsConnection: false,
-            macroDefaultModel: 'chat-default',
+            quewdDefaultModel: 'chat-default',
             cursorDefaultModel: 'cursor-default',
           })}
           rosterLoading={false}

@@ -8,7 +8,7 @@ use crate::domain::mailbox::*;
 use email_api_client::domain::models::{
     MailboxChangePage, MailboxState, ProviderId, StreamPosition, StreamToken,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::email::service::address::ContactInfo;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -31,7 +31,7 @@ async fn candidates(db: &PgPool, link: Uuid) -> Vec<String> {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_deleted_at_outlook_leaves_its_correspondents_to_the_crm_cleanup(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     // A folder past its import queues live reads, so all three messages can

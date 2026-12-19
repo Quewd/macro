@@ -8,7 +8,7 @@
 //! disagree. It describes a session; it grants nothing.
 
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -30,7 +30,7 @@ pub enum TriggerOrigin {
     /// A person wrote in their private conversation with the agent.
     Conversation {
         /// Who wrote.
-        by: MacroUserIdStr<'static>,
+        by: QuewdUserIdStr<'static>,
         /// The message.
         message_id: Uuid,
     },
@@ -53,13 +53,13 @@ pub enum TriggerOrigin {
     /// A person opened the session directly: from the composer, or by asking for a routine draft.
     Requested {
         /// Who opened it.
-        by: MacroUserIdStr<'static>,
+        by: QuewdUserIdStr<'static>,
     },
     /// A tool handed the agent work. The tool knows only whose authority it
     /// runs under, not which agent called it.
     Dispatched {
         /// The user whose authority the work runs under.
-        on_behalf_of: MacroUserIdStr<'static>,
+        on_behalf_of: QuewdUserIdStr<'static>,
     },
     /// A routine fired. Its owner owns the session, so the owner is not repeated.
     Routine {
@@ -177,7 +177,7 @@ pub enum Caller {
     /// A person.
     Person {
         /// Who.
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     },
     /// An agent, which always acts for a person on a path that opens a session.
     Agent(AgentActor),
@@ -190,7 +190,7 @@ pub struct AgentActor {
     /// The agent.
     pub bot: BotId,
     /// The person it acts for.
-    pub on_behalf_of: MacroUserIdStr<'static>,
+    pub on_behalf_of: QuewdUserIdStr<'static>,
     /// Where the agent's own work came from.
     pub lineage: Lineage,
 }
@@ -220,7 +220,7 @@ pub enum Root {
     /// A person.
     Person {
         /// Who.
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     },
     /// A routine.
     Routine {

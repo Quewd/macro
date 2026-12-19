@@ -1,6 +1,6 @@
 import { LoadErrors } from '@core/block';
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { ok } from 'neverthrow';
 import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
 

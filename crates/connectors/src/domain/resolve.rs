@@ -20,7 +20,7 @@ use crate::domain::models::{
     Surfaces,
 };
 use crate::domain::ports::{GrantState, SourceConnection, SourceKind};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::BTreeMap;
 
 #[cfg(test)]
@@ -28,12 +28,12 @@ mod test;
 
 /// The Quewd Connect rollout flag, as the rules see it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum MacroConnectEnabledFlag {
+pub(crate) enum QuewdConnectEnabledFlag {
     On,
     Off,
 }
 
-impl MacroConnectEnabledFlag {
+impl QuewdConnectEnabledFlag {
     /// The flag from a read of it. A failed read is off (rule 9): nobody is
     /// moved onto Connect by an outage.
     pub(crate) fn from_read(read: Result<bool, rootcause::Report>) -> Self {
@@ -60,8 +60,8 @@ pub(crate) struct Resolution {
 /// `connect` must cover every app among `connections`: an app missing from
 /// it is one Connect does not serve.
 pub(crate) fn resolve(
-    user: &MacroUserIdStr<'static>,
-    macro_connect_enabled: MacroConnectEnabledFlag,
+    user: &QuewdUserIdStr<'static>,
+    quewd_connect_enabled: QuewdConnectEnabledFlag,
     overlays: &Overlays,
     connect: &ConnectSupport,
     connections: Vec<SourceConnection>,
@@ -74,7 +74,7 @@ pub(crate) fn resolve(
             let counts = match &key {
                 ConnectorKey::App(app) => {
                     connection.source
-                        == counted_source(app, macro_connect_enabled, overlays, connect)
+                        == counted_source(app, quewd_connect_enabled, overlays, connect)
                 }
                 ConnectorKey::Server(_) => connection.source == SourceKind::Native,
             };
@@ -172,11 +172,11 @@ pub(crate) fn identify(connection: &SourceConnection, overlays: &Overlays) -> Ve
 /// The one source whose connection counts for `app` (the table above).
 pub(crate) fn counted_source(
     app: &ConnectorId,
-    macro_connect_enabled: MacroConnectEnabledFlag,
+    quewd_connect_enabled: QuewdConnectEnabledFlag,
     overlays: &Overlays,
     connect: &ConnectSupport,
 ) -> SourceKind {
-    if macro_connect_enabled == MacroConnectEnabledFlag::On && connect.surfaces(app).is_some() {
+    if quewd_connect_enabled == QuewdConnectEnabledFlag::On && connect.surfaces(app).is_some() {
         return SourceKind::Connect;
     }
 

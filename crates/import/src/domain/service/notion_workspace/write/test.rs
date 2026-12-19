@@ -73,7 +73,7 @@ fn initial_notion_links_resolve_known_people_only() {
             Person {
                 email: Some("teo@acme.test".to_string()),
                 macro_user: Some(
-                    MacroUserIdStr::parse_from_str("macro|teo@acme.test")
+                    QuewdUserIdStr::parse_from_str("macro|teo@acme.test")
                         .unwrap()
                         .into_owned(),
                 ),

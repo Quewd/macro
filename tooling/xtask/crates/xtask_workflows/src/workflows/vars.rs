@@ -48,7 +48,7 @@ secret!(SEGMENT_WRITE_KEY_PRODUCTION);
 /// `scripts/publish_quewd_desktop_downloads.sh`.
 pub const QUEWD_DOWNLOADS_HOST: Var = Var("QUEWD_DOWNLOADS_HOST");
 pub const QUEWD_DOWNLOADS_KNOWN_HOSTS: Var = Var("QUEWD_DOWNLOADS_KNOWN_HOSTS");
-pub const MACRO_BUILD_ALERT_WEBHOOK_URL: Var = Var("MACRO_BUILD_ALERT_WEBHOOK_URL");
+pub const QUEWD_BUILD_ALERT_WEBHOOK_URL: Var = Var("QUEWD_BUILD_ALERT_WEBHOOK_URL");
 
 /// Webhook of the Quewd channel the connectors end-to-end suite reports its
 /// failures to, a repo *variable*; it takes [`CONNECTORS_E2E_ALERT_BOT_TOKEN`]

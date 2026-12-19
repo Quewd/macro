@@ -9,12 +9,12 @@ import { createHash } from 'node:crypto';
 import type {
   SpanRecord,
   SpanRing,
-} from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/telemetry';
 import {
   type Span,
   Telemetry,
   type TelemetryTracingProviderFactory,
-} from '@macro-inc/observability/core';
+} from '@quewd/observability/core';
 import {
   context,
   trace as otelTrace,

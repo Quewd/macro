@@ -102,7 +102,7 @@ maybe_env_vars! {
 }
 
 /// The configuration parameters for the application.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     pub openbao_address: OpenbaoAddress,

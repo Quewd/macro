@@ -1,7 +1,7 @@
 //! Handler for `GET /system-status/history`.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 
 use super::{SystemStatusHistory, SystemStatusRouterState};
 use crate::domain::models::SystemStatusError;
@@ -21,9 +21,9 @@ use crate::domain::ports::SystemStatusService;
     )
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn handler<T: SystemStatusService, Auth: MacroAuthorizationService>(
+pub async fn handler<T: SystemStatusService, Auth: QuewdAuthorizationService>(
     State(state): State<SystemStatusRouterState<T, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<SystemStatusHistory>, SystemStatusError> {
     let caller = &authorization.authorization.user.macro_user_id;
     let updates = state.service.history(caller).await?;

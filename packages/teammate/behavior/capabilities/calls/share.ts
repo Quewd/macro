@@ -16,7 +16,7 @@
  */
 
 import type { Room } from '@livekit/rtc-node';
-import type { ScreenFrame, ScreenShare } from '@macro-inc/sdk/calls/node';
+import type { ScreenFrame, ScreenShare } from '@quewd/sdk/calls/node';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';
 import { fill } from '../../prompt/fill.ts';
 import { hostOf } from '../browser/browse.ts';

@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{Pool, Postgres};
 
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("document_preview")))]
@@ -54,12 +54,12 @@ async fn test_batch_get_document_preview_v2(pool: Pool<Postgres>) -> anyhow::Res
 async fn test_trashed_document_previews_only_for_its_owner(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let owner = MacroUserIdStr::try_from(
+    let owner = QuewdUserIdStr::try_from(
         sqlx::query_scalar!(r#"SELECT owner FROM "Document" WHERE id = 'document-trashed'"#)
             .fetch_one(&pool)
             .await?,
     )?;
-    let other = MacroUserIdStr::try_from(
+    let other = QuewdUserIdStr::try_from(
         sqlx::query_scalar!(r#"SELECT owner FROM "Document" WHERE id = 'document-two'"#)
             .fetch_one(&pool)
             .await?,

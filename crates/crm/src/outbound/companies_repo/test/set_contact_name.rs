@@ -6,14 +6,14 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::ViewAccessLevel;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_contact_name_writes_and_overwrites_name(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     // Populate-style contact: no name yet, display falls back to email.
     let contact_id = insert_contact(&pool, company_id, "jane@acme.com").await?;
@@ -43,12 +43,12 @@ async fn set_contact_name_writes_and_overwrites_name(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_contact_name_returns_not_found_for_unknown_contact(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
     let result = repo
@@ -59,7 +59,7 @@ async fn set_contact_name_returns_not_found_for_unknown_contact(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_contact_name_isolates_contacts_across_teams(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -78,10 +78,10 @@ async fn set_contact_name_isolates_contacts_across_teams(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_contact_name_respects_hidden_contact_gate(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let contact_id = insert_contact(&pool, company_id, "jane@acme.com").await?;
     let repo = CompaniesRepositoryImpl::new(pool.clone());
@@ -104,10 +104,10 @@ async fn set_contact_name_respects_hidden_contact_gate(pool: PgPool) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_contact_name_respects_hidden_company_gate(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let contact_id = insert_contact(&pool, company_id, "jane@acme.com").await?;
     let repo = CompaniesRepositoryImpl::new(pool.clone());
@@ -129,10 +129,10 @@ async fn set_contact_name_respects_hidden_company_gate(pool: PgPool) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn service_set_contact_name_trims_and_persists(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let contact_id = insert_contact(&pool, company_id, "jane@acme.com").await?;
 

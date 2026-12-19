@@ -7,22 +7,22 @@ import {
   CURSOR_BOT_PRINCIPAL_ID,
 } from '@core/constant/cursorAgent';
 import {
-  LEGACY_MACRO_AGENT_HANDLE,
+  LEGACY_QUEWD_AGENT_HANDLE,
   MACRO_AGENT_NAME,
 } from '@core/constant/quewdAgent';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
+import { QUEWD_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { IUser } from '@core/user/types';
 
 // Re-export the shared Quewd identity under the names used in this package.
 export {
-  isMacroAgentId as isMacroAiId,
+  isQuewdAgentId as isQuewdAiId,
   MACRO_AGENT_BOT_ID as MACRO_AI_BOT_ID,
-  MACRO_AGENT_HANDLE as MACRO_AI_HANDLE,
-  MACRO_AGENT_NAME as MACRO_AI_NAME,
-  MACRO_AGENT_PRINCIPAL_ID as MACRO_AI_PRINCIPAL_ID,
+  QUEWD_AGENT_HANDLE as QUEWD_AI_HANDLE,
+  MACRO_AGENT_NAME as QUEWD_AI_NAME,
+  QUEWD_AGENT_PRINCIPAL_ID as QUEWD_AI_PRINCIPAL_ID,
 } from '@core/constant/quewdAgent';
-export { isMacroCoderId } from '@core/constant/quewdCoder';
-export { isMacroNewId } from '@core/constant/quewdNew';
+export { isQuewdCoderId } from '@core/constant/quewdCoder';
+export { isQuewdNewId } from '@core/constant/quewdNew';
 
 /**
  * The single synthetic [`IUser`] entry for Quewd in the channel `@`-mention
@@ -36,10 +36,10 @@ export { isMacroNewId } from '@core/constant/quewdNew';
  */
 export function macroMentionUser(): IUser {
   return {
-    id: MACRO_NEW_PRINCIPAL_ID,
+    id: QUEWD_NEW_PRINCIPAL_ID,
     name: MACRO_AGENT_NAME,
     email: MACRO_AGENT_NAME,
-    searchAliases: [LEGACY_MACRO_AGENT_HANDLE, 'quewd'],
+    searchAliases: [LEGACY_QUEWD_AGENT_HANDLE, 'quewd'],
   };
 }
 

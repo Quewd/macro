@@ -9,8 +9,8 @@ use axum::{
 use chrono::NaiveDate;
 use jev::domain::{JevError, Probability, YesNoQuestion};
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, ValidatedCredential,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, ValidatedCredential,
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -19,17 +19,17 @@ use tower::ServiceExt;
 
 #[derive(Clone)]
 struct Identity;
-impl MacroAuthorizationService for Identity {
+impl QuewdAuthorizationService for Identity {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: "macro|router@quewd.com".into(),
@@ -42,9 +42,9 @@ impl MacroAuthorizationService for Identity {
         &self,
         key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key != INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(claims.user_id.map(|user_id| UserContext {
             user_id,
@@ -88,7 +88,7 @@ fn router() -> Router {
                 Extractor,
                 Arc::new(DisabledAiAdmissionService),
             )),
-            MacroAuthorizationState::new(Arc::new(Identity)),
+            QuewdAuthorizationState::new(Arc::new(Identity)),
         )),
     )
 }
@@ -159,7 +159,7 @@ fn due_date_router(facts: Facts) -> Router {
                 facts,
                 Arc::new(DisabledAiAdmissionService),
             )),
-            MacroAuthorizationState::new(Arc::new(Identity)),
+            QuewdAuthorizationState::new(Arc::new(Identity)),
         )),
     )
 }
@@ -213,7 +213,7 @@ async fn a_due_date_is_metered_against_the_owner_as_background_focus_usage() {
             Request::post("/universal_input/thread-due-date")
                 .header("content-type", "application/json")
                 .header(INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(INTERNAL_MACRO_USER_ID_HEADER, "macro|owner@quewd.com")
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, "macro|owner@quewd.com")
                 .body(due_date_body())
                 .unwrap(),
         )

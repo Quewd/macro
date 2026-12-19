@@ -8,7 +8,7 @@ Each wake uses the agent's saved identity (`state/memory/identity/identity.md`)
 when present. With a name-only invite, the agent already knows its name from
 `agent.json` and DMs its owner to ask what to take on first.
 
-- What it does is the teammate package (`@macro-inc/teammate`, in
+- What it does is the teammate package (`@quewd/teammate`, in
   `node_modules`): its capabilities, prompts and charter, with their own
   `ARCHITECTURE.md` and `ENGINEERING.md`.
 - `AGENT.md` is its owner's standing instructions, inside that charter. It
@@ -22,7 +22,7 @@ Inviting an agent teammate in Quewd makes its account, buys it a computer and
 creates this repository for it on Quewd's agent git server, rendered from
 `packages/starter-agent` in the Quewd monorepo: `agent.json` names its owner
 (the admin who invited it) and itself. The computer's image clones the
-repository, provides `@macro-inc/muppet`, `@macro-inc/sdk`, Claude Code and
+repository, provides `@quewd/muppet`, `@quewd/sdk`, Claude Code and
 the programs the capabilities use, and runs `bin/agent run` as a system
 service.
 
@@ -58,7 +58,7 @@ lists them.
 A hosted agent's credentials are its enrollment's `agent.env` (`KEY=value`
 lines, given as a systemd credential at `MUPPET_CREDENTIALS_FILE`): its Quewd
 key and where Quewd is (`MACRO_GATEWAY`, the `OVERRIDE_*` service URLs and
-`MACRO_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
+`QUEWD_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
 `…/tts` under),
 its repository's, and, in Quewd-credits mode, `ANTHROPIC_BASE_URL`,
 `ANTHROPIC_AUTH_TOKEN` and `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, the
@@ -139,8 +139,8 @@ the same messages.
 ## The runtime contract (with the computer's image)
 
 The image's launcher clones this repository into `AGENT_WORKSPACE`, places
-`@macro-inc/teammate`, `@macro-inc/muppet`, `@macro-inc/sdk`,
-`@macro-inc/observability` and the packages the teammate package's
+`@quewd/teammate`, `@quewd/muppet`, `@quewd/sdk`,
+`@quewd/observability` and the packages the teammate package's
 `bun.lock` locks in `node_modules`, and runs `bun cli.ts run` as the
 agent's service.
 

@@ -8,13 +8,13 @@ use crate::domain::routines::{
 #[derive(Clone, Default)]
 struct Directory {
     candidates: Arc<Mutex<Vec<CodingAgentCandidate>>>,
-    callers: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    callers: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
 }
 
 impl CodingAgentDirectory for Directory {
     async fn candidates(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Vec<CodingAgentCandidate>, CodingAgentError> {
         self.callers.lock().unwrap().push(user_id);
         Ok(self.candidates.lock().unwrap().clone())
@@ -88,8 +88,8 @@ impl RoutineSessions for Sessions {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|coder@example.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|coder@example.com".to_owned()).unwrap()
 }
 
 fn candidate(is_coding: bool, available: bool) -> CodingAgentCandidate {

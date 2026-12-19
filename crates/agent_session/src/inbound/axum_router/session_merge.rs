@@ -9,7 +9,7 @@ use entity_access::{
     },
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -23,7 +23,7 @@ pub fn agent_session_merge_router<T, Access, Auth, S>(
 where
     T: SessionMerging,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -129,7 +129,7 @@ impl SessionMergesResponse {
 pub async fn get_session_merges<
     T: SessionMerging,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -168,7 +168,7 @@ async fn current_merges<T: SessionMerging>(
 pub async fn answer_session_merge<
     T: SessionMerging,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -201,7 +201,7 @@ pub async fn answer_session_merge<
 pub async fn undo_session_merges<
     T: SessionMerging,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,

@@ -19,8 +19,8 @@ use item_filters::ast::{
     project::ProjectLiteral,
     properties::WholeDayZone,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_grouping::{GroupByField, GroupingConfig};
 use models_pagination::Identify;
 use models_pagination::{CursorWithValAndFilter, Query, SimpleSortMethod, SortOn};
@@ -41,8 +41,8 @@ fn due(at: &str) -> anyhow::Result<DueBound> {
     Ok(at.parse::<chrono::DateTime<chrono::Utc>>()?.into())
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user-1@test.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user-1@test.example.com").unwrap()
 }
 
 #[sqlx::test(
@@ -51,7 +51,7 @@ fn user() -> MacroUserIdStr<'static> {
         scripts("mixed_items_expanded")
     ),
     fixtures("test/initiatives.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn initiatives_access_cursor_and_hydration(pool: PgPool) -> anyhow::Result<()> {
     let mut without_initiatives = filters();
@@ -146,7 +146,7 @@ async fn initiatives_access_cursor_and_hydration(pool: PgPool) -> anyhow::Result
         scripts("mixed_items_expanded")
     ),
     fixtures("test/initiatives.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn initiative_listing_and_candidate_gate_share_access_rules(
     pool: PgPool,
@@ -221,7 +221,7 @@ async fn initiative_listing_and_candidate_gate_share_access_rules(
         scripts("mixed_items_expanded")
     ),
     fixtures("test/initiatives.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn initiatives_grouping_and_property_enrichment(pool: PgPool) -> anyhow::Result<()> {
     let rows = expanded_dynamic_cursor_soup_grouped(
@@ -346,7 +346,7 @@ async fn initiatives_grouping_and_property_enrichment(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(fixtures("test/access_paths.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/access_paths.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn listings_and_per_row_gates_agree_on_every_access_path(pool: PgPool) -> anyhow::Result<()> {
     // See the fixture for each initiative's path. In descending update order:
     // the viewer sees direct, owner, folder, joined-channel and team grants
@@ -397,7 +397,7 @@ async fn listings_and_per_row_gates_agree_on_every_access_path(pool: PgPool) -> 
     assert_eq!(all_ids.len(), 18);
 
     for (viewer, expected) in cases {
-        let user_id = MacroUserIdStr::parse_from_str(viewer)?;
+        let user_id = QuewdUserIdStr::parse_from_str(viewer)?;
         let listed = expanded_dynamic_cursor_soup(
             &pool,
             ExpandedDynamicCursorArgs {

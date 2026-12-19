@@ -25,7 +25,7 @@ use agent_git::outbound::push_rate_limiter::PgPushRateLimiter;
 use agent_git::outbound::repo_directories::RepoDirectories;
 use agent_git::outbound::team_admins::TeamRepositoryAdmins;
 use axum::Router;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use quewd_service_urls::AgentGitServiceUrl;
 use sqlx::PgPool;
 use tokio_util::task::TaskTracker;
@@ -54,12 +54,12 @@ pub(crate) struct AgentGitSettings<'config> {
 pub(crate) async fn router<Auth>(
     settings: AgentGitSettings<'_>,
     pool: PgPool,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
     git_tasks: TaskTracker,
     feature_flags: Option<feature_flags::outbound::posthog::PostHogFeatureFlags>,
 ) -> anyhow::Result<Router>
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     check_git(Path::new("git"))?;
     // Fail at startup, not on the first clone, when the volume is missing.

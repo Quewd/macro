@@ -7,7 +7,7 @@ use std::sync::Arc;
 use tokio_util::task::TaskTracker;
 
 use chrono::Utc;
-use firecracker_host_api::mmds::{Document, Identity, MacroData, Network};
+use firecracker_host_api::mmds::{Document, Identity, QuewdData, Network};
 use firecracker_host_api::{
     Action, Computer, ComputerId, CreateComputer, ErrorCode, GoldenKey, GuestImage, HostLimits,
     LaunchSource, LaunchTimings, PowerState,
@@ -142,7 +142,7 @@ pub enum GuestFailure {
 #[strum(serialize_all = "kebab-case")]
 pub enum GuestCommand {
     /// `systemctl start macro-restore.service`.
-    MacroRestore,
+    QuewdRestore,
     /// Restarting the guest's enrollment.
     Enrollment,
 }
@@ -407,7 +407,7 @@ impl<S: Store, D: Disks, G: Goldens, M: Machines, P: HostProbe> HostService<S, D
 
     fn document(&self, record: &ComputerRecord) -> Document {
         Document {
-            macro_data: MacroData {
+            macro_data: QuewdData {
                 identity: Identity {
                     id: record.computer_id,
                     role: record.role,
@@ -709,7 +709,7 @@ impl<S: Store, D: Disks, G: Goldens, M: Machines, P: HostProbe> HostService<S, D
                             resume_ms: phases.resume_ms,
                             guest_agent_ms: None,
                             macro_restore_ms: None,
-                            macro_restore_attempts: None,
+                            quewd_restore_attempts: None,
                             total_ms: elapsed_ms(started),
                             lock_wait_ms: None,
                             create_disks_ms: None,
@@ -835,7 +835,7 @@ impl<S: Store, D: Disks, G: Goldens, M: Machines, P: HostProbe> HostService<S, D
             }
             if attempt == RESTORE_ATTEMPTS {
                 return Err(HostError::GuestUnreachable(GuestFailure::CommandFailed {
-                    command: GuestCommand::MacroRestore,
+                    command: GuestCommand::QuewdRestore,
                     exit_code: code,
                 }));
             }
@@ -847,7 +847,7 @@ impl<S: Store, D: Disks, G: Goldens, M: Machines, P: HostProbe> HostService<S, D
             let macro_restore_ms = elapsed_ms(restoring);
             timings.guest_agent_ms = Some(guest_agent_ms);
             timings.macro_restore_ms = Some(macro_restore_ms);
-            timings.macro_restore_attempts = Some(attempt);
+            timings.quewd_restore_attempts = Some(attempt);
             timings.total_ms += guest_agent_ms + macro_restore_ms;
             tracing::info!(computer_id = %record.computer_id, timings = ?timings, "launch finished");
         }

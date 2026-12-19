@@ -18,15 +18,15 @@ import type { BlockAlias, BlockName } from '@core/block';
 import { parseInternalAppLink } from '@core/util/quewdAppUrl';
 import { z } from 'zod';
 
-export type MacroMentionLink = {
+export type QuewdMentionLink = {
   id: string;
   block: BlockName | BlockAlias;
   params: Record<string, string>;
 };
 
-export type MacroMentionLinkResolver = (
+export type QuewdMentionLinkResolver = (
   url: string
-) => MacroMentionLink | undefined;
+) => QuewdMentionLink | undefined;
 
 const referenceSchema = z.object({
   id: z.string().min(1),
@@ -51,9 +51,9 @@ function isBlockRouteReference(
 }
 
 /** Interpret a matched app route as an entity without importing eager view routes. */
-export function createMacroMentionLinkResolver(
+export function createQuewdMentionLinkResolver(
   routes: SplitRoutesManifest
-): MacroMentionLinkResolver {
+): QuewdMentionLinkResolver {
   return (url) => {
     const link = parseInternalAppLink(url);
     if (!link) return;
@@ -79,7 +79,7 @@ export function createMacroMentionLinkResolver(
       .get(leaf.id)
       ?.definition.toReference?.(leaf.params, query);
     if (!isBlockRouteReference(reference)) return;
-    const mention: MacroMentionLink = {
+    const mention: QuewdMentionLink = {
       id: reference.id,
       block: reference.type,
       params: { ...reference.params },
@@ -97,9 +97,9 @@ export function createMacroMentionLinkResolver(
 }
 
 /** Capture an app-owned resolver at an editor host, then pass it to the editor. */
-export function useMacroMentionLinkResolver():
-  | MacroMentionLinkResolver
+export function useQuewdMentionLinkResolver():
+  | QuewdMentionLinkResolver
   | undefined {
   const router = useOptionalSplitRouter();
-  return router && createMacroMentionLinkResolver(router.routes);
+  return router && createQuewdMentionLinkResolver(router.routes);
 }

@@ -4,7 +4,7 @@ import { StaleCacheAuthorityError } from '@graphql-cache/authority';
 import { optimisticContextOf } from '@graphql-cache/exchange/optimistic';
 import type { MutationSettlement } from '@graphql-cache/protocol';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type {
   DeleteEmailDraftMutation,
   SaveEmailDraftMutation,
@@ -45,7 +45,7 @@ vi.mock('@service-storage/crm-access-authority', () => ({
   crmAccessAuthority: { hasCurrentProof: () => mocks.proofCurrent },
 }));
 vi.mock('@core/component/Toast/Toast', () => ({ toast: { failure: vi.fn() } }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: vi.fn(), info: vi.fn() },
 }));
 vi.mock('@service-storage/graphql-soup', () => ({

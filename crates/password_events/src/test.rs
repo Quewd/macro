@@ -3,11 +3,11 @@ use quewd_user_id::cowlike::CowLike;
 
 #[test]
 fn resolution_is_keyed_by_recipient_and_keeps_its_outbox_id() {
-    let recipient = MacroUserIdStr::parse_from_str("macro|agent@example.com")
+    let recipient = QuewdUserIdStr::parse_from_str("macro|agent@example.com")
         .unwrap()
         .into_owned();
     let outbox_id = Uuid::from_u128(7);
-    let event = PasswordMacroEvent::access_request_resolved(
+    let event = PasswordQuewdEvent::access_request_resolved(
         outbox_id,
         AccessRequestResolvedMetadata {
             recipient_user_id: recipient,
@@ -36,11 +36,11 @@ fn resolution_is_keyed_by_recipient_and_keeps_its_outbox_id() {
 
 #[test]
 fn a_credential_hint_is_keyed_by_recipient_and_keeps_its_outbox_id() {
-    let recipient = MacroUserIdStr::parse_from_str("macro|agent@example.com")
+    let recipient = QuewdUserIdStr::parse_from_str("macro|agent@example.com")
         .unwrap()
         .into_owned();
     let outbox_id = Uuid::from_u128(9);
-    let event = PasswordMacroEvent::credential_changed(
+    let event = PasswordQuewdEvent::credential_changed(
         outbox_id,
         CredentialChangedMetadata {
             recipient_user_id: recipient,
@@ -65,13 +65,13 @@ fn a_credential_hint_is_keyed_by_recipient_and_keeps_its_outbox_id() {
 
 #[test]
 fn a_credential_request_is_keyed_by_its_agent_and_carries_no_value() {
-    let agent = MacroUserIdStr::parse_from_str("macro|agent@example.com")
+    let agent = QuewdUserIdStr::parse_from_str("macro|agent@example.com")
         .unwrap()
         .into_owned();
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@example.com")
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned();
-    let event = PasswordMacroEvent::credential_requested(
+    let event = PasswordQuewdEvent::credential_requested(
         Uuid::from_u128(9),
         CredentialRequestedMetadata {
             agent_user_id: agent,
@@ -108,10 +108,10 @@ fn a_credential_request_is_keyed_by_its_agent_and_carries_no_value() {
 
 #[test]
 fn an_answer_hint_is_keyed_by_its_agent() {
-    let agent = MacroUserIdStr::parse_from_str("macro|agent@example.com")
+    let agent = QuewdUserIdStr::parse_from_str("macro|agent@example.com")
         .unwrap()
         .into_owned();
-    let event = PasswordMacroEvent::credential_request_answered(
+    let event = PasswordQuewdEvent::credential_request_answered(
         Uuid::from_u128(10),
         CredentialRequestAnsweredMetadata {
             recipient_user_id: agent,
@@ -134,7 +134,7 @@ fn an_answer_hint_is_keyed_by_its_agent() {
 
 #[test]
 fn a_vault_hint_is_keyed_by_vault_and_carries_only_ids() {
-    let event = vault::PasswordVaultMacroEvent::new(vault::PasswordVaultTopicEvent::ItemsChanged(
+    let event = vault::PasswordVaultQuewdEvent::new(vault::PasswordVaultTopicEvent::ItemsChanged(
         vault::ItemsChangedMetadata {
             vault_id: Uuid::from_u128(1),
             item_ids: vec![Uuid::from_u128(2)],

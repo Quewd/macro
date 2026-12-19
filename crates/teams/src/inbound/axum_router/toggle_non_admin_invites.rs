@@ -1,9 +1,9 @@
 use axum::{Json, extract::State};
 use entity_access::{
     domain::{models::AdminTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use model_error_response::ErrorResponse;
 
 use crate::domain::team_repo::TeamService;
@@ -35,8 +35,8 @@ pub struct ToggleNonAdminInvitesResponse {
     ),
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn handler<T: TeamService, Eas: EntityAccessService, Auth: MacroAuthorizationService>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+pub async fn handler<T: TeamService, Eas: EntityAccessService, Auth: QuewdAuthorizationService>(
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamRouterState<T, Eas, Auth>>,
 ) -> Result<Json<ToggleNonAdminInvitesResponse>, crate::domain::model::TeamError> {
     let allow_non_admin_invites = state

@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::{
-    events::{WebhookDeletedMetadata, WebhookMacroEvent, WebhookTopicEvent},
+    events::{WebhookDeletedMetadata, WebhookQuewdEvent, WebhookTopicEvent},
     ingestion::WebhookEventIngestionError,
 };
 use call::domain::notification_events::{CallNotificationEvent, CallNotificationMetadata};
@@ -8,9 +8,9 @@ use channel_sender::ChannelSender;
 use channels::domain::broker_events::{ChannelDeletedMetadata, ChannelTopicEvent};
 use documents::domain::events::{DocumentDeletedMetadata, DocumentTopicEvent};
 use quewd_event_broker::{
-    Event, EventBrokerError, MacroEvent as _, MacroEventCollection as _, MessageParts,
+    Event, EventBrokerError, QuewdEvent as _, QuewdEventCollection as _, MessageParts,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use uuid::Uuid;
@@ -34,8 +34,8 @@ impl MessageParts for TestMessage<'_> {
     }
 }
 
-fn decode_message(topic: &str, payload: &[u8]) -> Result<DeclaredMacroEvent, EventBrokerError> {
-    DeclaredMacroEvent::decode(&TestMessage { topic, payload })
+fn decode_message(topic: &str, payload: &[u8]) -> Result<DeclaredQuewdEvent, EventBrokerError> {
+    DeclaredQuewdEvent::decode(&TestMessage { topic, payload })
 }
 
 fn document_event() -> Event<DocumentTopicEvent> {
@@ -53,19 +53,19 @@ fn webhook_event() -> Event<WebhookTopicEvent> {
     Event::new(WebhookTopicEvent::Deleted(WebhookDeletedMetadata {
         webhook_id: "wh_1".to_string(),
         workspace_id: "macro|owner@example.com".to_string(),
-        actor_user_id: MacroUserIdStr::try_from("macro|owner@example.com".to_string())
+        actor_user_id: QuewdUserIdStr::try_from("macro|owner@example.com".to_string())
             .expect("valid user id"),
     }))
 }
 
-fn declared_webhook_event() -> DeclaredMacroEvent {
-    DeclaredMacroEvent::WebhookMacroEvent(WebhookMacroEvent::with_event("wh_1", webhook_event()))
+fn declared_webhook_event() -> DeclaredQuewdEvent {
+    DeclaredQuewdEvent::WebhookQuewdEvent(WebhookQuewdEvent::with_event("wh_1", webhook_event()))
 }
 
 #[test]
 fn subscribes_to_all_ingestion_topics() {
     assert_eq!(
-        DeclaredMacroEvent::topics(),
+        DeclaredQuewdEvent::topics(),
         [
             "macro.documents",
             "macro.channels",
@@ -91,7 +91,7 @@ fn decodes_call_notifications() {
 
     let decoded = decode_message("macro.call_notifications", &payload).expect("decodable");
     match decoded {
-        DeclaredMacroEvent::CallNotificationMacroEvent(decoded) => {
+        DeclaredQuewdEvent::CallNotificationQuewdEvent(decoded) => {
             assert_eq!(decoded.event(), &event);
         }
         _ => panic!("decoded into the wrong topic variant"),
@@ -106,7 +106,7 @@ fn decodes_document_events() {
     let decoded = decode_message("macro.documents", &payload).expect("decodable");
 
     match decoded {
-        DeclaredMacroEvent::DocumentMacroEvent(decoded) => assert_eq!(decoded.event(), &event),
+        DeclaredQuewdEvent::DocumentQuewdEvent(decoded) => assert_eq!(decoded.event(), &event),
         _ => panic!("decoded into the wrong topic variant"),
     }
 }
@@ -124,7 +124,7 @@ fn decodes_channel_events() {
     let decoded = decode_message("macro.channels", &payload).expect("decodable");
 
     match decoded {
-        DeclaredMacroEvent::ChannelMacroEvent(decoded) => assert_eq!(decoded.event(), &event),
+        DeclaredQuewdEvent::ChannelQuewdEvent(decoded) => assert_eq!(decoded.event(), &event),
         _ => panic!("decoded into the wrong topic variant"),
     }
 }
@@ -137,7 +137,7 @@ fn decodes_webhook_events() {
     let decoded = decode_message("macro.webhooks", &payload).expect("decodable");
 
     match decoded {
-        DeclaredMacroEvent::WebhookMacroEvent(decoded) => assert_eq!(decoded.event(), &event),
+        DeclaredQuewdEvent::WebhookQuewdEvent(decoded) => assert_eq!(decoded.event(), &event),
         _ => panic!("decoded into the wrong topic variant"),
     }
 }

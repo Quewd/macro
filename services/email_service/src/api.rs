@@ -5,7 +5,7 @@ pub(crate) mod read_receipts;
 use anyhow::Context;
 use axum::Router;
 use context::ApiContext;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use std::time::Duration;
 use tower::ServiceBuilder;
 use tower_http::compression::CompressionLayer;
@@ -72,7 +72,7 @@ pub(crate) fn app(state: ApiContext) -> Router {
 /// the code could sign in as the user. A person's responses pass unchanged.
 fn hide_sign_in_emails_from_programs<S: Clone + Send + Sync + 'static>(
     router: Router<S>,
-    authorization: quewd_authorization::MacroAuthorizationState<context::AuthorizationService>,
+    authorization: quewd_authorization::QuewdAuthorizationState<context::AuthorizationService>,
 ) -> Router<S> {
     router.layer(axum::middleware::from_fn(move |request, next| {
         quewd_authorization::rewrite_program_json(
@@ -94,7 +94,7 @@ mod sign_in_email_test;
 fn traced(api: Router) -> Router {
     api.layer(
         ServiceBuilder::new()
-            .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+            .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
             .layer(quewd_cors::cors_layer())
             .layer(CompressionLayer::new().gzip(true)),
     )

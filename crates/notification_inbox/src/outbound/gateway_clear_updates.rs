@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use connection_gateway_client::client::ConnectionGatewayClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use serde_json::json;
 
@@ -43,7 +43,7 @@ fn payload(action: &ClearAction) -> serde_json::Value {
 }
 
 impl ClearUpdates for GatewayClearUpdates {
-    async fn updated(&self, user: &MacroUserIdStr<'static>, action: &ClearAction) {
+    async fn updated(&self, user: &QuewdUserIdStr<'static>, action: &ClearAction) {
         let sent = self
             .gateway
             .send_message(

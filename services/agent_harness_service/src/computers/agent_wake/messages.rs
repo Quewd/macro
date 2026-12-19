@@ -16,12 +16,12 @@ use std::time::Duration;
 
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;
-use messages::outbound::broker::{MessageMacroEvent, MessageTopicEvent};
+use messages::outbound::broker::{MessageQuewdEvent, MessageTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::BorrowedMessage;
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
@@ -46,10 +46,10 @@ impl GroupName for AgentWakeConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: MessageMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: MessageQuewdEvent);
 
-type WakeKafkaAdapter = KafkaConsumerAdapter<AgentWakeConsumerGroup, DeclaredMacroEvent>;
-type WakeConsumer = MacroEventConsumerService<DeclaredMacroEvent, WakeKafkaAdapter>;
+type WakeKafkaAdapter = KafkaConsumerAdapter<AgentWakeConsumerGroup, DeclaredQuewdEvent>;
+type WakeConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, WakeKafkaAdapter>;
 
 /// The longest wait between two tries of a failed audience lookup.
 const LOOKUP_MAX_DELAY: Duration = Duration::from_secs(5);
@@ -62,7 +62,7 @@ pub trait TeammateAudience: Send + Sync + 'static {
     fn teammates_to_wake(
         &self,
         message: &PostedMessage,
-    ) -> impl Future<Output = anyhow::Result<Vec<(MacroUserIdStr<'static>, WakeCause)>>> + Send;
+    ) -> impl Future<Output = anyhow::Result<Vec<(QuewdUserIdStr<'static>, WakeCause)>>> + Send;
 }
 
 /// The `entity_type` of a mention of a user: the messages crate keeps it as
@@ -128,7 +128,7 @@ impl<Waker: AgentWaker> MessageWakes<Waker> {
     }
 
     /// Start waking `agent` once a slot is free; returns when it started.
-    async fn start(&self, agent: MacroUserIdStr<'static>, cause: WakeCause) {
+    async fn start(&self, agent: QuewdUserIdStr<'static>, cause: WakeCause) {
         let Ok(slot) = Arc::clone(&self.slots).acquire_owned().await else {
             return;
         };
@@ -236,12 +236,12 @@ pub async fn run<Waker: AgentWaker>(
 ) -> anyhow::Result<()> {
     let consumer = KafkaEventConsumer::<AgentWakeConsumerGroup>::from_env(brokers)?;
     let consumer = KafkaConsumerAdapter::<AgentWakeConsumerGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()
+        .subscribe::<DeclaredQuewdEvent>()
         .map_err(|error| anyhow::anyhow!("failed to subscribe to message events: {error:?}"))?;
     let consumer = WakeConsumer::new(consumer);
     let wakes = MessageWakes::new(waker);
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = AgentWakeConsumerGroup::GROUP_NAME,
         "agent teammate wake consumer listening"
     );
@@ -260,7 +260,7 @@ pub async fn run<Waker: AgentWaker>(
                 let span = consumer_span(kafka_message, AgentWakeConsumerGroup::GROUP_NAME);
                 let woke = async {
                     match message.decode_payload() {
-                        Ok(DeclaredMacroEvent::MessageMacroEvent(event)) => {
+                        Ok(DeclaredQuewdEvent::MessageQuewdEvent(event)) => {
                             tracing::Span::current()
                                 .record("macro.event.id", tracing::field::display(event.event().event_id));
                             if let MessageTopicEvent::Posted(posted) = &event.event().event {

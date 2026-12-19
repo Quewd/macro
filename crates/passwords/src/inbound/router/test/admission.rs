@@ -322,7 +322,7 @@ async fn import_enforces_body_and_batch_limits_without_echoing_payloads() {
         .unwrap()
         .insert("macro|synthetic@example.test".into(), vec![team]);
     let app = router(PasswordRouterState {
-        authorization: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization: QuewdAuthorizationState::new(Arc::new(Authorization)),
         service: Arc::new(PasswordService {
             setup: Arc::new(crate::outbound::vault_setup::NoVaultSetup),
             changes: Arc::new(crate::domain::ports::NoVaultChanges),
@@ -431,7 +431,7 @@ async fn import_accepts_and_audits_every_parser_format() {
         .unwrap()
         .insert("macro|synthetic@example.test".into(), vec![team]);
     let app = router(PasswordRouterState {
-        authorization: MacroAuthorizationState::new(Arc::new(Authorization)),
+        authorization: QuewdAuthorizationState::new(Arc::new(Authorization)),
         service: Arc::new(PasswordService {
             setup: Arc::new(crate::outbound::vault_setup::NoVaultSetup),
             changes: Arc::new(crate::domain::ports::NoVaultChanges),

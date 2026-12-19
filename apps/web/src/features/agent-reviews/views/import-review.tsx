@@ -127,7 +127,7 @@ export function ImportReview(props: {
         sharingSummary={review.sharingSummary()}
         totals={review.totals()}
         planningStatus={review.planningStatus()}
-        alreadyInMacroSummary={review.alreadyInMacroSummary()}
+        alreadyInQuewdSummary={review.alreadyInQuewdSummary()}
         alreadyInMacro={review.alreadyInMacro()}
         entityHref={(copy) => {
           const block = copyBlock(copy);

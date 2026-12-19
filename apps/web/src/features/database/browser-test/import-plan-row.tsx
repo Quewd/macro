@@ -4,7 +4,7 @@ import { For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { ImportPlanRow } from '../../agent-reviews/components/import-plan-row';
 import type { ImportPlanNode } from '../../agent-reviews/core/import-plan';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 
 // This agent-reviews fixture shares the existing database browser CI harness;
@@ -29,7 +29,7 @@ const node: ImportPlanNode = {
   childIds: ['child'],
   inlineOn: ['Project notes'],
 };
-for (const [key, token] of Object.entries(themeCssVars(macroLightTheme)))
+for (const [key, token] of Object.entries(themeCssVars(quewdLightTheme)))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.dataset.touchDevice = String(
   matchMedia('(pointer: coarse)').matches

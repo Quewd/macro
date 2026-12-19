@@ -1,6 +1,6 @@
 //! The screen's ports onto the rest of the harness: who may use a
 //! harness's screen ([`HarnessScreenAccess`], the same checks as Claude
-//! sign-in) and who people are ([`MacroPeople`], from the accounts the
+//! sign-in) and who people are ([`QuewdPeople`], from the accounts the
 //! user tables' crate reads).
 
 use std::sync::Arc;
@@ -16,7 +16,7 @@ use hosted_runtimes::domain::agent::ComputerAgents as _;
 use hosted_runtimes::domain::ids::ComputerId;
 use hosted_runtimes::domain::rollout::ComputerRollout;
 use hosted_runtimes::outbound::pg::PgComputerAgents;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 /// A lookup behind a screen port failed, and which one.
@@ -68,13 +68,13 @@ impl HarnessScreenAccess {
 impl ScreenAccess for HarnessScreenAccess {
     type Err = LookupError;
 
-    async fn rollout(&self, user: &MacroUserIdStr<'static>) -> bool {
+    async fn rollout(&self, user: &QuewdUserIdStr<'static>) -> bool {
         self.rollout.enabled(user).await
     }
 
     async fn authorize(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         harness: HarnessId,
         mode: Mode,
     ) -> Result<Access, LookupError> {
@@ -103,7 +103,7 @@ impl ScreenAccess for HarnessScreenAccess {
     async fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, LookupError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, LookupError> {
         self.agents
             .agent_of(computer)
             .await
@@ -113,21 +113,21 @@ impl ScreenAccess for HarnessScreenAccess {
 
 /// [`People`] from the `User` and `macro_user_info` rows, through
 /// `macro_db_client`'s user queries.
-pub struct MacroPeople {
+pub struct QuewdPeople {
     pool: PgPool,
 }
 
-impl MacroPeople {
+impl QuewdPeople {
     /// Read through `pool`.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
 }
 
-impl People for MacroPeople {
+impl People for QuewdPeople {
     type Err = LookupError;
 
-    async fn person(&self, user: &MacroUserIdStr<'_>) -> Result<Option<Person>, LookupError> {
+    async fn person(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<Person>, LookupError> {
         let account =
             match quewd_db_client::user::get::get_legacy_user_info(&self.pool, &user.0).await {
                 Ok(account) => account,

@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn records_made_before_a_stop_are_found_again_not_duplicated(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-crash", team).await;
@@ -25,7 +25,7 @@ async fn records_made_before_a_stop_are_found_again_not_duplicated(pool: PgPool)
     assert_eq!(crm.entries.lock().unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn records_without_a_natural_key_made_before_a_stop_are_not_made_again(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-keyless", team).await;
@@ -95,7 +95,7 @@ async fn records_without_a_natural_key_made_before_a_stop_are_not_made_again(poo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_record_a_stopped_write_recorded_is_reused(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-marker", team).await;
@@ -138,7 +138,7 @@ async fn a_record_a_stopped_write_recorded_is_reused(pool: PgPool) {
     assert!(entries.iter().all(|(_, p, _)| *p == pipeline));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_object_cut_short_by_shutdown_is_left_for_the_next_worker(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-handover", team).await;
@@ -178,7 +178,7 @@ async fn an_object_cut_short_by_shutdown_is_left_for_the_next_worker(pool: PgPoo
     assert_eq!(acme.status, ImportStatus::Importing, "{acme:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_record_the_ledger_did_not_take_is_not_linked_to(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-settled", team).await;
@@ -212,7 +212,7 @@ async fn a_record_the_ledger_did_not_take_is_not_linked_to(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_record_deleted_in_crm_after_a_stop_is_not_made_again(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-deleted", team).await;
@@ -247,7 +247,7 @@ async fn a_record_deleted_in_crm_after_a_stop_is_not_made_again(pool: PgPool) {
     assert_eq!(row.entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_whose_address_moved_to_another_contact_after_a_stop_is_still_its_own(
     pool: PgPool,
 ) {
@@ -293,7 +293,7 @@ async fn a_contact_whose_address_moved_to_another_contact_after_a_stop_is_still_
     assert_eq!(row.entity_id, Some(made.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 /// CRM refusing a write for a team change (detected when the write's
 /// request team no longer matches the user's) writes nothing. Binding the
 /// reviewed plan itself to its team is a separate follow-up.

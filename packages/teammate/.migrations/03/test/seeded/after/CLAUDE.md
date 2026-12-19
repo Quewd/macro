@@ -4,7 +4,7 @@ A template for a new agent on the muppet library: a model in a Pi session,
 woken by events, running from this repository. Each copy is one particular
 agent, with an owner (`agent.json`).
 
-Everything the agent does is the teammate package (`@macro-inc/teammate`,
+Everything the agent does is the teammate package (`@quewd/teammate`,
 `../teammate`, in `node_modules` on a computer): its capabilities, prompts,
 charter and guards. This repository is who it is.
 
@@ -47,7 +47,7 @@ runs: input a function doesn't take is refused with the compiler's error.
 - This checkout is live once the agent is running. Change code in a worktree
   (`.worktrees/`), never here, and bring it in with `bin/agent land`. Memory
   and `AGENT.md` are edited in place.
-- Never edit `node_modules/@macro-inc/muppet` or `node_modules/@macro-inc/teammate`:
+- Never edit `node_modules/@quewd/muppet` or `node_modules/@quewd/teammate`:
   both are dependencies, and your computer's image decides which you run on.
 - A service-only runtime update waits for `markHealthy` and the Muppet
   dispatcher to drain. Register detached work with the dispatcher and opt

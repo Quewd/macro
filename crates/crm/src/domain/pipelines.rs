@@ -41,7 +41,7 @@ use entity_access::domain::{
     ports::{AccessiblePipelines, EntityAccessService},
     telemetry::span_count,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::{
     SharePermissionV2, UpdateSharePermissionRequestV2,
     channel_share_permission::{
@@ -251,7 +251,7 @@ pub struct PipelineBlueprint {
     /// Pipeline-owned display name.
     pub name: String,
     /// Initial owner.
-    pub creator: MacroUserIdStr<'static>,
+    pub creator: QuewdUserIdStr<'static>,
     /// Protected company/contact reference, or a generic pipeline's Name.
     pub primary_column_id: ColumnId,
     /// The import request this pipeline is made for: its receipt is stamped
@@ -676,7 +676,7 @@ pub trait PipelineService: Send + Sync + 'static {
     /// boundary: the rows are what those pipelines already show the viewer.
     fn entries(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &[Uuid],
     ) -> impl Future<Output = Result<Vec<PipelineEntry>, PipelineError>> + Send;
@@ -686,7 +686,7 @@ pub trait PipelineService: Send + Sync + 'static {
     /// whole boundary, as for [`entries`](Self::entries).
     fn rows_referencing(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         kind: models_databases::EntityKind,
         entity_ids: &[String],
     ) -> impl Future<Output = Result<Vec<PipelineRowReference>, PipelineError>> + Send;
@@ -758,7 +758,7 @@ pub trait PipelineService: Send + Sync + 'static {
     /// the references and the viewer's grant on each pipeline holding them.
     fn entry_records(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         entries: &[PipelineEntry],
     ) -> impl Future<Output = Result<Vec<PipelineRecord>, PipelineError>> + Send;
@@ -848,7 +848,7 @@ fn storage(error: impl std::error::Error + Send + Sync + 'static) -> PipelineErr
 
 fn actor<T: RequiredPermission>(
     receipt: &EntityAccessReceipt<T>,
-) -> Result<MacroUserIdStr<'static>, PipelineError> {
+) -> Result<QuewdUserIdStr<'static>, PipelineError> {
     match receipt.auth() {
         EntityAccessAuth::Authenticated(user) => Ok(user.clone()),
         _ => Err(PipelineError::Invalid("An authenticated user is required")),
@@ -931,7 +931,7 @@ impl<R: PipelineRepo, D, A, S> PipelineServiceImpl<R, D, A, S> {
 /// `labels` are a tracked pipeline's stages.
 pub(crate) fn pipeline_blueprint(
     team_id: Uuid,
-    creator: MacroUserIdStr<'static>,
+    creator: QuewdUserIdStr<'static>,
     input: CreatePipeline,
     labels: Vec<String>,
 ) -> PipelineBlueprint {
@@ -984,7 +984,7 @@ fn check_request_team(
 /// pipeline takes).
 pub(crate) fn import_blueprint(
     team_id: Uuid,
-    creator: MacroUserIdStr<'static>,
+    creator: QuewdUserIdStr<'static>,
     input: CreatePipeline,
     stages: Vec<String>,
     fields: Vec<ProvisionedColumn>,
@@ -1077,7 +1077,7 @@ impl<R: PipelineRepo, D, A: AccessiblePipelines, S> PipelineServiceImpl<R, D, A,
     /// on it, or unavailable once deleted or trashed.
     async fn imported(
         &self,
-        creator: &MacroUserIdStr<'static>,
+        creator: &QuewdUserIdStr<'static>,
         team_id: Uuid,
         id: Uuid,
     ) -> Result<ImportedPipeline, PipelineError> {
@@ -1562,7 +1562,7 @@ where
     #[tracing::instrument(name = "crm.pipeline.entries", skip_all, fields(record_type = record_type.as_str(), records = span_count(records.len()), pipelines = tracing::field::Empty, entries = tracing::field::Empty), err)]
     async fn entries(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &[Uuid],
     ) -> Result<Vec<PipelineEntry>, PipelineError> {
@@ -1668,7 +1668,7 @@ where
     )]
     async fn rows_referencing(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         kind: models_databases::EntityKind,
         entity_ids: &[String],
     ) -> Result<Vec<PipelineRowReference>, PipelineError> {
@@ -2049,7 +2049,7 @@ where
     #[tracing::instrument(name = "crm.pipeline.entry_records", skip_all, fields(record_type = record_type.as_str(), entries = span_count(entries.len()), named = tracing::field::Empty), err)]
     async fn entry_records(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         entries: &[PipelineEntry],
     ) -> Result<Vec<PipelineRecord>, PipelineError> {

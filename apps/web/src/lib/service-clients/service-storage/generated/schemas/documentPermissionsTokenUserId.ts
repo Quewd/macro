@@ -4,6 +4,6 @@
  * document_storage_service
  * OpenAPI spec version: 0.1.0
  */
-import type { MacroUserIdStr } from './macroUserIdStr';
+import type { QuewdUserIdStr } from './quewdUserIdStr';
 
-export type DocumentPermissionsTokenUserId = null | MacroUserIdStr;
+export type DocumentPermissionsTokenUserId = null | QuewdUserIdStr;

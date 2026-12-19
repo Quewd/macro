@@ -79,15 +79,15 @@ export function useCodeHeaderTools() {
     fileType: 'code',
   });
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () => openChatWithAgent(chatEntity()),
     buttonComponent: (control) => (
       <ChatWithAgentButton
         grouped={control.grouped}
         entity={chatEntity()}
-        label={t('entityActions.askMacro')}
+        label={t('entityActions.askQuewd')}
       />
     ),
   };
@@ -100,5 +100,5 @@ export function useCodeHeaderTools() {
     focusTarget: getShareDrawerRecipientInput,
   };
 
-  return { ops, openShare, actions: { askMacro, share } };
+  return { ops, openShare, actions: { askQuewd, share } };
 }

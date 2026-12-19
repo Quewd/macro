@@ -128,11 +128,11 @@ export function ArtifactFrame(props: {
   // The frame's origin is opaque, so there is no origin to address it by.
   const sendStep = () => {
     if (props.step === undefined) return;
-    frame?.contentWindow?.postMessage({ macroSlideStep: props.step }, '*');
+    frame?.contentWindow?.postMessage({ quewdSlideStep: props.step }, '*');
   };
   createEffect(on(() => props.step, sendStep, { defer: true }));
   props.onCommands?.((command) =>
-    frame?.contentWindow?.postMessage({ macroEditCommand: command }, '*')
+    frame?.contentWindow?.postMessage({ quewdEditCommand: command }, '*')
   );
 
   onMount(() => {

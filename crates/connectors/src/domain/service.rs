@@ -11,12 +11,12 @@ use crate::domain::models::{
     UserMcpTools,
 };
 use crate::domain::ports::{
-    MacroConnectEnabledFlagReader, OverlayCatalog, ServerDirectory, Source, SourceConnection,
+    QuewdConnectEnabledFlagReader, OverlayCatalog, ServerDirectory, Source, SourceConnection,
     SourceKind, SourceRefusal,
 };
-use crate::domain::resolve::{self, MacroConnectEnabledFlag, Resolution};
+use crate::domain::resolve::{self, QuewdConnectEnabledFlag, Resolution};
 use mcp_toolset::{ConnectedServer, RemoteMcpToolSet};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
@@ -28,7 +28,7 @@ pub trait McpConnectionsService: Send + Sync + 'static {
     /// Everything this user has, already decided by the rules.
     fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<McpConnections>> + Send;
 
     /// [`Self::connections`] for a caller that wants one app or server and
@@ -37,7 +37,7 @@ pub trait McpConnectionsService: Send + Sync + 'static {
     /// may leave out anything else.
     fn connections_to(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         sought: Sought<'_>,
     ) -> impl Future<Output = Result<McpConnections>> + Send;
 
@@ -59,7 +59,7 @@ pub trait ApiConnectionsService: Send + Sync + 'static {
     /// This user's API access to one app, if their connection provides it.
     fn connection(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> impl Future<Output = Result<Option<ApiHandle>>> + Send;
 
@@ -97,7 +97,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// What the web shows: each app or URL server with its status.
     fn list(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<Connector>>> + Send;
 
     /// Whether an app exists in the catalog at all. Agent app pins use this.
@@ -106,7 +106,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// Begin connecting an app, or signing in to a server added by URL.
     fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         connecting: ConnectingFor,
     ) -> impl Future<Output = Result<ConnectStep>> + Send;
@@ -114,7 +114,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// Record the connection the user just finished making to an app.
     fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> impl Future<Output = Result<Connector>> + Send;
 
@@ -122,7 +122,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// already has is returned as it stands.
     fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -132,7 +132,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// place of a sign-in.
     fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: ServerUrl,
         api_key: &str,
         header: Option<&str>,
@@ -141,7 +141,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// Turn a connection on or off.
     fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -149,7 +149,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// Rename a connection.
     fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -157,7 +157,7 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
     /// Remove a connection. Removing GitHub unlinks the account.
     fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -184,21 +184,21 @@ struct Inner {
     sources: Vec<Arc<dyn Source>>,
     /// Where servers added by URL are kept; `None` without the native source.
     servers: Option<Arc<dyn ServerDirectory>>,
-    macro_connect_enabled: Box<dyn ReadMacroConnectEnabledFlag>,
+    quewd_connect_enabled: Box<dyn ReadQuewdConnectEnabledFlag>,
     overlays: Box<dyn ReadOverlays>,
 }
 
-/// [`MacroConnectEnabledFlagReader`], object-safe (`#[async_trait]`) so [`Connectors`] names no
+/// [`QuewdConnectEnabledFlagReader`], object-safe (`#[async_trait]`) so [`Connectors`] names no
 /// adapter type.
 #[async_trait::async_trait]
-trait ReadMacroConnectEnabledFlag: Send + Sync {
-    async fn read(&self, user: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report>;
+trait ReadQuewdConnectEnabledFlag: Send + Sync {
+    async fn read(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report>;
 }
 
 #[async_trait::async_trait]
-impl<F: MacroConnectEnabledFlagReader> ReadMacroConnectEnabledFlag for F {
-    async fn read(&self, user: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report> {
-        MacroConnectEnabledFlagReader::read(self, user).await
+impl<F: QuewdConnectEnabledFlagReader> ReadQuewdConnectEnabledFlag for F {
+    async fn read(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report> {
+        QuewdConnectEnabledFlagReader::read(self, user).await
     }
 }
 
@@ -252,17 +252,17 @@ impl SourceOutage<'_> {
 
 /// Everything the rules need for one user.
 struct Snapshot {
-    macro_connect_enabled: MacroConnectEnabledFlag,
+    quewd_connect_enabled: QuewdConnectEnabledFlag,
     overlays: Overlays,
     connect: ConnectSupport,
     connections: Vec<SourceConnection>,
 }
 
 impl Snapshot {
-    fn resolve(&self, user: &MacroUserIdStr<'static>) -> Resolution {
+    fn resolve(&self, user: &QuewdUserIdStr<'static>) -> Resolution {
         resolve::resolve(
             user,
-            self.macro_connect_enabled,
+            self.quewd_connect_enabled,
             &self.overlays,
             &self.connect,
             self.connections.clone(),
@@ -275,14 +275,14 @@ impl Connectors {
     pub(crate) fn new(
         sources: Vec<Arc<dyn Source>>,
         servers: Option<Arc<dyn ServerDirectory>>,
-        macro_connect_enabled: impl MacroConnectEnabledFlagReader,
+        quewd_connect_enabled: impl QuewdConnectEnabledFlagReader,
         overlays: impl OverlayCatalog,
     ) -> Self {
         Self {
             inner: Arc::new(Inner {
                 sources,
                 servers,
-                macro_connect_enabled: Box::new(macro_connect_enabled),
+                quewd_connect_enabled: Box::new(quewd_connect_enabled),
                 overlays: Box::new(overlays),
             }),
         }
@@ -299,7 +299,7 @@ impl Connectors {
     /// Connect serves among the apps they are to.
     async fn snapshot(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         outage: SourceOutage<'_>,
     ) -> Result<Snapshot> {
         self.snapshot_of(user, None, outage).await
@@ -309,23 +309,23 @@ impl Connectors {
     /// every source for `None`.
     async fn snapshot_of(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         sought: Option<Sought<'_>>,
         outage: SourceOutage<'_>,
     ) -> Result<Snapshot> {
-        let (macro_connect_enabled, overlays, connections) = futures::join!(
-            self.inner.macro_connect_enabled.read(user),
+        let (quewd_connect_enabled, overlays, connections) = futures::join!(
+            self.inner.quewd_connect_enabled.read(user),
             self.inner.overlays.read(),
             self.held(user, sought, outage),
         );
-        let macro_connect_enabled = match (macro_connect_enabled, outage) {
+        let quewd_connect_enabled = match (quewd_connect_enabled, outage) {
             (Err(error), SourceOutage::Candidate(_)) => return Err(error.into()),
-            (read, _) => MacroConnectEnabledFlag::from_read(read),
+            (read, _) => QuewdConnectEnabledFlag::from_read(read),
         };
         let overlays = overlays?;
         let mut connections = connections?;
         let connect = match self
-            .connect_support(macro_connect_enabled, &overlays, &connections)
+            .connect_support(quewd_connect_enabled, &overlays, &connections)
             .await
         {
             Ok(connect) => connect,
@@ -339,7 +339,7 @@ impl Connectors {
         };
 
         Ok(Snapshot {
-            macro_connect_enabled,
+            quewd_connect_enabled,
             overlays,
             connect,
             connections,
@@ -350,7 +350,7 @@ impl Connectors {
     /// `sought`; in every source for `None`.
     async fn held(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         sought: Option<Sought<'_>>,
         outage: SourceOutage<'_>,
     ) -> Result<Vec<SourceConnection>> {
@@ -383,12 +383,12 @@ impl Connectors {
     /// with the flag on: off, no Connect connection counts.
     async fn connect_support(
         &self,
-        macro_connect_enabled: MacroConnectEnabledFlag,
+        quewd_connect_enabled: QuewdConnectEnabledFlag,
         overlays: &Overlays,
         connections: &[SourceConnection],
     ) -> Result<ConnectSupport> {
-        let (MacroConnectEnabledFlag::On, Some(connect)) =
-            (macro_connect_enabled, self.source(SourceKind::Connect))
+        let (QuewdConnectEnabledFlag::On, Some(connect)) =
+            (quewd_connect_enabled, self.source(SourceKind::Connect))
         else {
             return Ok(ConnectSupport::default());
         };
@@ -420,25 +420,25 @@ impl Connectors {
     /// source, the app for every other.
     async fn designated(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<(&Arc<dyn Source>, ConnectorKey)> {
-        let (macro_connect_enabled, overlays) = futures::join!(
-            self.inner.macro_connect_enabled.read(user),
+        let (quewd_connect_enabled, overlays) = futures::join!(
+            self.inner.quewd_connect_enabled.read(user),
             self.inner.overlays.read()
         );
-        let macro_connect_enabled = MacroConnectEnabledFlag::from_read(macro_connect_enabled);
+        let quewd_connect_enabled = QuewdConnectEnabledFlag::from_read(quewd_connect_enabled);
         let overlays = overlays?;
 
         let mut connect = ConnectSupport::default();
-        if let (MacroConnectEnabledFlag::On, Some(source)) =
-            (macro_connect_enabled, self.source(SourceKind::Connect))
+        if let (QuewdConnectEnabledFlag::On, Some(source)) =
+            (quewd_connect_enabled, self.source(SourceKind::Connect))
             && let Some(surfaces) = source.supports(app).await?
         {
             connect = ConnectSupport::new([(app.clone(), surfaces)]);
         }
 
-        let kind = resolve::counted_source(app, macro_connect_enabled, &overlays, &connect);
+        let kind = resolve::counted_source(app, quewd_connect_enabled, &overlays, &connect);
         let source = self
             .source(kind)
             .ok_or_else(|| ConnectorsError::UnknownApp(app.clone()))?;
@@ -472,7 +472,7 @@ impl Connectors {
     /// overlaid there.
     async fn holding(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<Vec<(&Arc<dyn Source>, ConnectorKey)>> {
         let (overlays, connections) = futures::join!(
@@ -508,7 +508,7 @@ impl Connectors {
     /// go without a source.
     async fn api_handle(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
         outage: SourceOutage<'_>,
     ) -> Result<Option<ApiHandle>> {
@@ -527,7 +527,7 @@ impl Connectors {
     }
 
     /// The user's listing, as [`ConnectionManagementService::list`] answers.
-    fn listing(user: &MacroUserIdStr<'static>, snapshot: &Snapshot) -> Vec<Connector> {
+    fn listing(user: &QuewdUserIdStr<'static>, snapshot: &Snapshot) -> Vec<Connector> {
         let resolution = snapshot.resolve(user);
         let mut listed: BTreeMap<ConnectorKey, Connector> = BTreeMap::new();
         for resolved in resolution.mcp.resolved() {
@@ -557,7 +557,7 @@ impl Connectors {
 
                 let counted = resolve::counted_source(
                     app,
-                    snapshot.macro_connect_enabled,
+                    snapshot.quewd_connect_enabled,
                     &snapshot.overlays,
                     &snapshot.connect,
                 );
@@ -630,7 +630,7 @@ fn refusal_error(report: rootcause::Report) -> ConnectorsError {
 
 impl McpConnectionsService for Connectors {
     #[tracing::instrument(name = "connectors.mcp_connections", skip_all, err, fields(connections = tracing::field::Empty, connect_catalog_down = tracing::field::Empty))]
-    async fn connections(&self, user: &MacroUserIdStr<'static>) -> Result<McpConnections> {
+    async fn connections(&self, user: &QuewdUserIdStr<'static>) -> Result<McpConnections> {
         let snapshot = self.snapshot(user, SourceOutage::Skip).await?;
         let connections = snapshot.resolve(user).mcp;
         tracing::Span::current().record("connections", connections.handles().count());
@@ -641,7 +641,7 @@ impl McpConnectionsService for Connectors {
     #[tracing::instrument(name = "connectors.mcp_connections_to", skip_all, err, fields(?sought, connections = tracing::field::Empty, connect_catalog_down = tracing::field::Empty))]
     async fn connections_to(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         sought: Sought<'_>,
     ) -> Result<McpConnections> {
         let snapshot = self
@@ -692,7 +692,7 @@ impl ApiConnectionsService for Connectors {
     #[tracing::instrument(name = "connectors.api_connection", skip(self, user), err)]
     async fn connection(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<ApiHandle>> {
         self.api_handle(user, app, SourceOutage::Fail).await
@@ -710,8 +710,8 @@ impl ApiConnectionsService for Connectors {
         )
         .await;
         // Each candidate once, with every source that listed them.
-        let mut candidates: Vec<(MacroUserIdStr<'static>, Vec<SourceKind>)> = Vec::new();
-        let mut index: HashMap<MacroUserIdStr<'static>, usize> = HashMap::new();
+        let mut candidates: Vec<(QuewdUserIdStr<'static>, Vec<SourceKind>)> = Vec::new();
+        let mut index: HashMap<QuewdUserIdStr<'static>, usize> = HashMap::new();
         for (kind, listing) in listings {
             for user in listing? {
                 if let Some((_, sources)) = index.get(&user).and_then(|&at| candidates.get_mut(at))
@@ -771,7 +771,7 @@ impl ApiConnectionsService for Connectors {
 
 impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.list", skip_all, err, fields(connectors = tracing::field::Empty))]
-    async fn list(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<Connector>> {
+    async fn list(&self, user: &QuewdUserIdStr<'static>) -> Result<Vec<Connector>> {
         let snapshot = self.snapshot(user, SourceOutage::Fail).await?;
         let listing = Self::listing(user, &snapshot);
         tracing::Span::current().record("connectors", listing.len());
@@ -809,7 +809,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.start_connect", skip(self, user), err)]
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         connecting: ConnectingFor,
     ) -> Result<ConnectStep> {
@@ -843,7 +843,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.complete_connect", skip(self, user), err)]
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Connector> {
         let (source, _) = self.designated(user, app).await?;
@@ -869,7 +869,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.add_server", skip(self, user, name), err)]
     async fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -901,7 +901,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.set_api_key", skip_all, err)]
     async fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: ServerUrl,
         api_key: &str,
         header: Option<&str>,
@@ -929,7 +929,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.set_enabled", skip(self, user), err)]
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<()> {
@@ -946,7 +946,7 @@ impl ConnectionManagementService for Connectors {
     #[tracing::instrument(name = "connectors.rename", skip(self, user, name), err)]
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<()> {
@@ -964,7 +964,7 @@ impl ConnectionManagementService for Connectors {
     }
 
     #[tracing::instrument(name = "connectors.remove", skip(self, user), err)]
-    async fn remove(&self, user: &MacroUserIdStr<'static>, key: &ConnectorKey) -> Result<()> {
+    async fn remove(&self, user: &QuewdUserIdStr<'static>, key: &ConnectorKey) -> Result<()> {
         for (source, source_key) in self.holding(user, key).await? {
             source
                 .remove(user, &source_key)

@@ -431,7 +431,7 @@ impl<Service: AgentService, View: AgentView, Download: BundleDownload>
             };
             match (
                 read("template.json"),
-                read("node_modules/@macro-inc/muppet/package.json"),
+                read("node_modules/@quewd/muppet/package.json"),
             ) {
                 (Some(template), Some(muppet)) => compatible_package(&behavior, &template, &muppet),
                 _ => false,

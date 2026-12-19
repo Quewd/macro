@@ -1,6 +1,6 @@
 //! The direct messages a user is in with exactly one other member.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::PgChannelsRepo;
@@ -20,7 +20,7 @@ impl OneToOneDms for PgChannelsRepo {
     #[tracing::instrument(skip_all, fields(limit), err)]
     async fn one_to_one_dms(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         limit: u16,
     ) -> Result<Vec<Uuid>, sqlx::Error> {
         let mut transaction = self.pool.begin().await?;

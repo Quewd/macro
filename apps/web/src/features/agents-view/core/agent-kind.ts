@@ -21,7 +21,7 @@ const CHAT_HARNESSES: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether the harness is Quewd's own agent, whose config options Quewd defines. */
-export function isMacroHarness(harness: string | null | undefined): boolean {
+export function isQuewdHarness(harness: string | null | undefined): boolean {
   return !!harness && CHAT_HARNESSES.has(harness);
 }
 

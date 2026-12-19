@@ -1,5 +1,5 @@
 import { CacheNavigationError } from '@graphql-cache/host/navigation-error';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   type ChannelDirectoryState,
@@ -37,7 +37,7 @@ const trace = vi.hoisted(() => ({
   },
 }));
 const spans = trace.spans;
-vi.mock('@macro-inc/observability', async (importOriginal) => ({
+vi.mock('@quewd/observability', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   Telemetry: {
     error: vi.fn(),

@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -80,7 +80,7 @@ async fn mention(pool: &PgPool, entity_type: &str, entity_id: Uuid) -> Uuid {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discussions_and_mentions_move_to_the_survivor_with_their_ids(pool: PgPool) {
     let team = setup(&pool).await;
     let [survivor, source, other] = [

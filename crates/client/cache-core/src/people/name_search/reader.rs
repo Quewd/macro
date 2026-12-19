@@ -8,7 +8,7 @@ use crate::{
     },
     value::{CacheValue, EntityKey, Record},
 };
-use quewd_user_id::{cowlike::CowLike, email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, email::ReadEmailParts, user_id::QuewdUserIdStr};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;
@@ -39,7 +39,7 @@ struct Continuation {
 }
 
 struct Evaluated<'a> {
-    user: MacroUserIdStr<'a>,
+    user: QuewdUserIdStr<'a>,
     name: &'a str,
     email: &'a str,
     facts: PersonFacts,
@@ -202,7 +202,7 @@ impl<'a> NameSearchRead<'a> {
                 || after.priority > SELF_PRIORITY
                 || usize::from(after.group) > request.list_priority.len()
                 || after.user.len() > 1024
-                || !MacroUserIdStr::parse_from_str(&after.user)
+                || !QuewdUserIdStr::parse_from_str(&after.user)
                     .is_ok_and(|user| user.as_ref() == after.user)
             {
                 return Err(PeopleError::StaleCursor);
@@ -341,7 +341,7 @@ impl<'a> NameSearchRead<'a> {
             return ScanStart::First;
         }
         if messaged.is_eq() || unmessaged.is_eq() {
-            return MacroUserIdStr::parse_from_str(&after.user)
+            return QuewdUserIdStr::parse_from_str(&after.user)
                 .map(|user| {
                     ScanStart::After(
                         RecentKey::new(Some(after.timestamp), &user)
@@ -363,7 +363,7 @@ impl<'a> NameSearchRead<'a> {
         if raw.len() > 1024 {
             return None;
         }
-        let user = MacroUserIdStr::parse_from_str(raw).ok()?;
+        let user = QuewdUserIdStr::parse_from_str(raw).ok()?;
         if self.excluded.contains(user.as_ref()) {
             return None;
         }

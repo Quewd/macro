@@ -1,7 +1,7 @@
 //! Admission is identical for validation and activation, with atomic refusal.
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn resource_refusal_keeps_legacy_consent_history_and_identity_unchanged(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -67,7 +67,7 @@ async fn resource_refusal_keeps_legacy_consent_history_and_identity_unchanged(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn validation_is_not_a_reservation_and_growth_cannot_block_withdrawal(
     pool: PgPool,
 ) -> anyhow::Result<()> {

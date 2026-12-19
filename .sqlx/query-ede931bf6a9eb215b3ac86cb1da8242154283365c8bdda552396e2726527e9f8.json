@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                id, agent_session_id, turn_action_id, request_id,\n                owner_id AS \"owner_id: MacroUserIdStr<'static>\",\n                requested_by AS \"requested_by: MacroUserIdStr<'static>\",\n                server_slug, server_name, tool_name, arguments, status,\n                resolved_by AS \"resolved_by: MacroUserIdStr<'static>\",\n                remembered\n            FROM agent_session_tool_approval\n            WHERE id = $1\n            ",
+  "query": "\n            SELECT\n                id, agent_session_id, turn_action_id, request_id,\n                owner_id AS \"owner_id: QuewdUserIdStr<'static>\",\n                requested_by AS \"requested_by: QuewdUserIdStr<'static>\",\n                server_slug, server_name, tool_name, arguments, status,\n                resolved_by AS \"resolved_by: QuewdUserIdStr<'static>\",\n                remembered\n            FROM agent_session_tool_approval\n            WHERE id = $1\n            ",
   "describe": {
     "columns": [
       {
@@ -25,12 +25,12 @@
       },
       {
         "ordinal": 4,
-        "name": "owner_id: MacroUserIdStr<'static>",
+        "name": "owner_id: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "requested_by: MacroUserIdStr<'static>",
+        "name": "requested_by: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
@@ -60,7 +60,7 @@
       },
       {
         "ordinal": 11,
-        "name": "resolved_by: MacroUserIdStr<'static>",
+        "name": "resolved_by: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
@@ -90,5 +90,5 @@
       false
     ]
   },
-  "hash": "3c474ee081e2218363be0fe80f4a5c0032d77d1cf8f3c98d5c8c9d3b3b11f967"
+  "hash": "ede931bf6a9eb215b3ac86cb1da8242154283365c8bdda552396e2726527e9f8"
 }

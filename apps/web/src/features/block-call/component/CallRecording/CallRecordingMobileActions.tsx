@@ -32,7 +32,7 @@ export function CallRecordingMobileActions(props: {
           }
         >
           <ChatWithAgentIcon class="size-5" />
-          {t('channelComposer.askMacro')}
+          {t('channelComposer.askQuewd')}
         </Button>
       </div>
     </FloatRegion>

@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { formatRelativeDate } from '@core/util/time';
 import { formatDateAndTime } from '@entity';
@@ -225,7 +225,7 @@ export function RoutineDetailView(props: {
             runsAs: () =>
               routine().ownerId === props.userId()
                 ? 'You'
-                : getDisplayName(tryMacroId(routine().ownerId)) || 'Owner',
+                : getDisplayName(tryQuewdId(routine().ownerId)) || 'Owner',
             runsAsDescription: 'Steps and AI act with the owner’s access.',
             unusableItems: props.source.unusableItems,
             unsupported: (
@@ -363,7 +363,7 @@ export function RoutineDetailView(props: {
                 <span class="font-medium text-ink">
                   {routine().ownerId === props.userId()
                     ? 'You'
-                    : getDisplayName(tryMacroId(routine().ownerId)) ||
+                    : getDisplayName(tryQuewdId(routine().ownerId)) ||
                       'Someone'}
                 </span>
               </span>
@@ -518,7 +518,7 @@ export function RoutineDetailView(props: {
                     (id) =>
                       id === props.userId()
                         ? 'you'
-                        : getDisplayName(tryMacroId(id)) || 'someone',
+                        : getDisplayName(tryQuewdId(id)) || 'someone',
                     formatDateAndTime
                   )
                 }

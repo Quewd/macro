@@ -5,12 +5,12 @@ use crate::domain::model::{SessionPurpose, SessionVisibility};
 use crate::domain::ports::AgentSessionRepo;
 use crate::domain::warm::{WarmClaim, WarmMissReason, WarmSessionLifecycle};
 use crate::outbound::postgres::test::{OWNER, create_test_bot, new_session, test_repo};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::num::NonZeroUsize;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn dm_contexts_stay_hidden_and_cannot_be_claimed_or_expired(pool: PgPool) {
     let bot = create_test_bot(&pool).await;
     let repo =
@@ -68,7 +68,7 @@ async fn dm_contexts_stay_hidden_and_cannot_be_claimed_or_expired(pool: PgPool) 
     }
     let listed = repo
         .recent_for_owner(
-            &MacroUserIdStr::parse_from_str(OWNER).unwrap(),
+            &QuewdUserIdStr::parse_from_str(OWNER).unwrap(),
             NonZeroUsize::new(10).unwrap(),
         )
         .await
@@ -101,7 +101,7 @@ async fn dm_contexts_stay_hidden_and_cannot_be_claimed_or_expired(pool: PgPool) 
     assert_eq!(repo.sessions(conversation).await.unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn warm_creation_rejects_a_reserved_conversation(pool: PgPool) {
     let bot = create_test_bot(&pool).await;
     let repo = test_repo(&pool);
@@ -253,7 +253,7 @@ async fn migration_preserves_old_writers_and_stages_dm_visibility(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_old_claimant_cannot_leave_a_visible_session_eligible_for_cleanup(pool: PgPool) {
     let bot = create_test_bot(&pool).await;
     let repo = test_repo(&pool);
@@ -304,7 +304,7 @@ async fn an_old_claimant_cannot_leave_a_visible_session_eligible_for_cleanup(poo
 
 /// A warm row prepared before the owner's other sessions moves above them when claimed: the claim
 /// is when it becomes their newest session, and lists sort by `modified_at`.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_moves_the_session_to_the_top_of_its_owners_list(pool: PgPool) {
     let bot = create_test_bot(&pool).await;
     let repo = test_repo(&pool);

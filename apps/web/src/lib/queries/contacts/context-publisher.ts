@@ -5,7 +5,7 @@ import {
 import type { PeopleCache } from '@graphql-cache/people/host';
 import { PEOPLE_UNSUPPORTED } from '@graphql-cache/people/protocol';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   EMPTY_PERSON_FACTS,
   equalPersonFacts,

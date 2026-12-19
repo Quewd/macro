@@ -4,7 +4,7 @@ use super::{
 use agent_session::domain::model::AgentSessionId;
 use async_trait::async_trait;
 use code_execution::domain::RunEnvironment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio_util::sync::CancellationToken;
 
 /// Current session turn, read from shared state on every replica.
@@ -35,7 +35,7 @@ pub struct IssuedRun {
     /// What the program runs with.
     pub environment: RunEnvironment,
     /// The account the credential was minted for.
-    pub acting_user: MacroUserIdStr<'static>,
+    pub acting_user: QuewdUserIdStr<'static>,
 }
 
 /// Durable code execution records, always scoped by the owning session.
@@ -70,6 +70,6 @@ pub trait ModelImages: Send + Sync + 'static {
     async fn load_png(
         &self,
         file: &StaticFileId,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> anyhow::Result<ModelImage>;
 }

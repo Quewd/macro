@@ -17,7 +17,7 @@ use chrono::{DateTime, Utc};
 use entity_access::domain::models::EditAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::DatabaseAccessLevelExtractor;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use model_error_response::ErrorResponse;
 use models_databases::{DatabaseId, RowId, TableId};
 use serde::{Deserialize, Serialize};
@@ -33,7 +33,7 @@ use crate::domain::ports::DatabaseWebhooksService;
 pub struct DatabaseWebhooksRouterState<Service, EntityAccess, Authorization> {
     service: Arc<Service>,
     entity_access_service: Arc<EntityAccess>,
-    authorization_state: MacroAuthorizationState<Authorization>,
+    authorization_state: QuewdAuthorizationState<Authorization>,
 }
 
 impl<Service, EntityAccess, Authorization> Clone
@@ -56,7 +56,7 @@ impl<Service, EntityAccess, Authorization>
     pub fn new(
         service: Arc<Service>,
         entity_access_service: Arc<EntityAccess>,
-        authorization_state: MacroAuthorizationState<Authorization>,
+        authorization_state: QuewdAuthorizationState<Authorization>,
     ) -> Self {
         Self {
             service,
@@ -77,7 +77,7 @@ impl<Service, EntityAccess, Authorization>
 
 impl<Service, EntityAccess, Authorization>
     FromRef<DatabaseWebhooksRouterState<Service, EntityAccess, Authorization>>
-    for MacroAuthorizationState<Authorization>
+    for QuewdAuthorizationState<Authorization>
 {
     fn from_ref(state: &DatabaseWebhooksRouterState<Service, EntityAccess, Authorization>) -> Self {
         state.authorization_state.clone()
@@ -91,7 +91,7 @@ pub fn database_webhooks_router<Service, EntityAccess, Authorization, RouterStat
 where
     Service: DatabaseWebhooksService,
     EntityAccess: EntityAccessService,
-    Authorization: MacroAuthorizationService,
+    Authorization: QuewdAuthorizationService,
     RouterState: Send + Sync + 'static,
 {
     let people_only = axum::middleware::from_fn_with_state(
@@ -122,14 +122,14 @@ where
 /// the code-mode header) must not mint one it could return to the model, nor
 /// a bot acting for the user. A credential that does not verify is rejected
 /// here, so a failed check cannot let the request through.
-async fn refuse_programs<Authorization: MacroAuthorizationService>(
-    State(authorization): State<MacroAuthorizationState<Authorization>>,
+async fn refuse_programs<Authorization: QuewdAuthorizationService>(
+    State(authorization): State<QuewdAuthorizationState<Authorization>>,
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     use axum::extract::FromRequestParts as _;
     let (mut parts, body) = request.into_parts();
-    let principal = match quewd_authorization::OptionalMacroAuthorizationExtractor::<
+    let principal = match quewd_authorization::OptionalQuewdAuthorizationExtractor::<
         Authorization,
         quewd_authorization::AnyPrincipal,
     >::from_request_parts(&mut parts, &authorization)
@@ -139,10 +139,10 @@ async fn refuse_programs<Authorization: MacroAuthorizationService>(
         Err(rejection) => return rejection.into_response(),
     };
     let program = match &principal {
-        Some(quewd_authorization::MacroAuthorization::User(user)) => {
+        Some(quewd_authorization::QuewdAuthorization::User(user)) => {
             quewd_authorization::is_program_run(user.attribution(), &parts.headers)
         }
-        Some(quewd_authorization::MacroAuthorization::Bot(_)) => true,
+        Some(quewd_authorization::QuewdAuthorization::Bot(_)) => true,
         _ => parts
             .headers
             .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),
@@ -351,7 +351,7 @@ pub async fn create_webhook_handler<Service, EntityAccess, Authorization>(
 where
     Service: DatabaseWebhooksService,
     EntityAccess: EntityAccessService,
-    Authorization: MacroAuthorizationService,
+    Authorization: QuewdAuthorizationService,
 {
     let created = state
         .service
@@ -382,7 +382,7 @@ pub async fn list_webhooks_handler<Service, EntityAccess, Authorization>(
 where
     Service: DatabaseWebhooksService,
     EntityAccess: EntityAccessService,
-    Authorization: MacroAuthorizationService,
+    Authorization: QuewdAuthorizationService,
 {
     let webhooks = state
         .service
@@ -420,7 +420,7 @@ pub async fn delete_webhook_handler<Service, EntityAccess, Authorization>(
 where
     Service: DatabaseWebhooksService,
     EntityAccess: EntityAccessService,
-    Authorization: MacroAuthorizationService,
+    Authorization: QuewdAuthorizationService,
 {
     state
         .service

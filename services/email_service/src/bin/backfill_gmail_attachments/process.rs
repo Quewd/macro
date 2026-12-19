@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// Process attachments for a single Quewd ID
-pub async fn process_macro_id(
+pub async fn process_quewd_id(
     config: &config::Config,
     db_pool: &sqlx::PgPool,
     dss_client: &document_storage_service_client::DocumentStorageServiceClient,

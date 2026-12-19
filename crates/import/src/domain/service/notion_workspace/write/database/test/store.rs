@@ -14,14 +14,14 @@ pub(super) struct FakeStore {
 impl WrittenObjects for FakeStore {
     async fn confirmed_notion_writes(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Uuid],
     ) -> crate::domain::ports::Result<crate::domain::models::ConfirmedNotionWrites> {
         unreachable!("database write tests do not read workspace reports")
     }
     async fn replace_database_outage(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         _: Uuid,
         expected: Option<&str>,
@@ -69,7 +69,7 @@ impl WrittenObjects for FakeStore {
 
     async fn clear_database_reservation_failures(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> crate::domain::ports::Result<()> {
         self.written.lock().unwrap().retain(|fact| {
@@ -80,7 +80,7 @@ impl WrittenObjects for FakeStore {
 
     async fn replace_dependency_inclusions(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &[Uuid],
         _: &[Uuid],
@@ -92,7 +92,7 @@ impl WrittenObjects for FakeStore {
 
     async fn database_mapping(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &NotionId,
         _: Uuid,
         _: Option<&NotionId>,
@@ -102,7 +102,7 @@ impl WrittenObjects for FakeStore {
 
     async fn record_warnings(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         warnings: &[crate::domain::models::FidelityWarning],
     ) -> crate::domain::ports::Result<()> {
@@ -124,7 +124,7 @@ impl WrittenObjects for FakeStore {
 
     async fn record_task_notice(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         task_id: Uuid,
         reason: crate::domain::ports::TaskImportNoticeReason,
@@ -137,7 +137,7 @@ impl WrittenObjects for FakeStore {
     }
     async fn task_notice_counts(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> crate::domain::ports::Result<Vec<crate::domain::ports::TaskImportNoticeCount>> {
         Ok(self
@@ -157,7 +157,7 @@ impl WrittenObjects for FakeStore {
     }
     async fn clear_task_notices(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> crate::domain::ports::Result<()> {
         self.notices
@@ -168,7 +168,7 @@ impl WrittenObjects for FakeStore {
     }
     async fn written(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> crate::domain::ports::Result<Vec<WrittenObject>> {
         Ok(self
@@ -183,7 +183,7 @@ impl WrittenObjects for FakeStore {
 
     async fn record_written(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         objects: &[WrittenObject],
     ) -> crate::domain::ports::Result<Vec<WrittenObject>> {
         let mut stored = self.written.lock().unwrap();

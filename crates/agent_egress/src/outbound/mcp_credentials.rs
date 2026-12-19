@@ -16,7 +16,7 @@ use connectors::{
     ConnectorId, ConnectorKey, ConnectorsError, McpConnections, McpConnectionsService,
     PermitRefused, Permitted, Selection, Sought, Upstream,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 use crate::domain::error::EgressError;
@@ -53,7 +53,7 @@ where
     /// say.
     async fn find(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         destination: &McpDestination,
     ) -> Result<(McpConnections, ConnectorKey), EgressError> {
         match destination {
@@ -83,7 +83,7 @@ where
             McpDestination::Macro | McpDestination::Preview => {
                 Err(EgressError::Internal(rootcause::report!(
                     "the connectors resolver was asked for Quewd's own or a preview MCP server; \
-                     the composition root did not layer WithMacroMcp"
+                     the composition root did not layer WithQuewdMcp"
                 )))
             }
         }
@@ -91,7 +91,7 @@ where
 
     async fn read(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         sought: Sought<'_>,
     ) -> Result<McpConnections, EgressError> {
         self.connections
@@ -169,7 +169,7 @@ where
     /// permits it.
     async fn connected(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         selection: &Selection,
         destination: &McpDestination,
     ) -> Result<McpResolution, EgressError> {
@@ -220,7 +220,7 @@ where
     #[tracing::instrument(skip_all, fields(?destination))]
     async fn resolve(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         _caller: McpCaller,
         selection: &Selection,
         destination: &McpDestination,

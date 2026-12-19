@@ -1166,7 +1166,7 @@ async fn run_turn(
         .then(|| super::models::display_name(&model))
         .filter(|name| *name != model.as_str())
         .map(str::to_owned);
-    let on_macro_key = funding.agent_key().is_none();
+    let on_quewd_key = funding.agent_key().is_none();
     let awaiting = Arc::new(AwaitingUser::default());
     let requester = user_input_requester(state, connection, acp_session_id.clone(), &awaiting);
     let mut parts = state.engine.run_turn(TurnRequest {
@@ -1245,7 +1245,7 @@ async fn run_turn(
                 } else if error.was_cancelled() {
                     failure = Some("Gemini could not continue the turn's tool calls".into());
                 } else {
-                    if on_macro_key {
+                    if on_quewd_key {
                         notice = model_unavailable_notice(&error, model_name.as_deref());
                     }
                     failure = Some(if genai_telemetry::content_withheld() {

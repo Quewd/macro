@@ -17,7 +17,7 @@ use import_notion::domain::model::{
     SearchObject,
 };
 use import_notion::domain::ports::{NotionApi, NotionError};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::{PgConnection, PgPool};
 use tokio::sync::Notify;
@@ -184,7 +184,7 @@ impl NotionConnections for Connected {
 
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Pages>, NotionError> {
         Ok(Some(Pages::default()))
     }
@@ -198,7 +198,7 @@ impl NotionConnections for Upstream {
 
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Pages>, NotionError> {
         Err(NotionError::Upstream {
             status: 400,
@@ -215,7 +215,7 @@ impl NotionConnections for Revoked {
 
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Pages>, NotionError> {
         Err(NotionError::AccessLost)
     }
@@ -228,7 +228,7 @@ impl NotionConnections for AfterReplacement {
 
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Pages>, NotionError> {
         Ok(Some(Pages {
             after_replacement: Some(Arc::clone(&self.0)),
@@ -264,8 +264,8 @@ fn service(
     .with_job_shutdown(shutdown, tracker)
 }
 
-fn user(label: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{label}@example.com"))
+fn user(label: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{label}@example.com"))
         .unwrap()
         .into_owned()
 }
@@ -304,14 +304,14 @@ fn planned_page(hex: char, title: &str, shared: bool) -> PlanRow {
 }
 
 /// A user with an approved two-page plan.
-async fn approved_plan(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> (Uuid, Vec<Uuid>) {
+async fn approved_plan(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> (Uuid, Vec<Uuid>) {
     approved(pool, owner, &[page('a', "Roadmap"), page('b', "Spec")]).await
 }
 
 /// A user with an approved plan of `rows`.
 async fn approved(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     rows: &[PlanRow],
 ) -> (Uuid, Vec<Uuid>) {
     approved_source(pool, owner, rows, ImportSource::Notion).await
@@ -319,7 +319,7 @@ async fn approved(
 
 async fn approved_source(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     rows: &[PlanRow],
     source: ImportSource,
 ) -> (Uuid, Vec<Uuid>) {
@@ -370,7 +370,7 @@ async fn approved_source(
     (review, staged.iter().map(|row| row.id).collect())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_cut_off_by_shutdown_hands_its_run_over(pool: PgPool) {
     let owner = user("handover");
     let (review, rows) = approved_plan(&pool, &owner).await;
@@ -429,7 +429,7 @@ async fn a_write_cut_off_by_shutdown_hands_its_run_over(pool: PgPool) {
     assert_eq!(adopted[0].job, Some(NotionJob::Write { review_id: review }));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_database_keeps_confirmed_rows_without_counting_a_completed_copy(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
 
@@ -497,7 +497,7 @@ async fn a_failed_database_keeps_confirmed_rows_without_counting_a_completed_cop
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stalled_write_is_adopted_on_read_and_finishes_without_duplicates(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
 
@@ -621,7 +621,7 @@ async fn a_stalled_write_is_adopted_on_read_and_finishes_without_duplicates(pool
     assert_eq!(spec_row.entity_id, Some(spec.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_that_keeps_stopping_is_given_up_with_its_rows_back_in_staged(pool: PgPool) {
     let owner = user("give-up");
     let (review, rows) = approved_plan(&pool, &owner).await;
@@ -675,7 +675,7 @@ async fn a_run_that_keeps_stopping_is_given_up_with_its_rows_back_in_staged(pool
 }
 
 /// A Quewd user on `team`, which is made on first use.
-async fn teammate(pool: &PgPool, label: &str, team: Uuid) -> MacroUserIdStr<'static> {
+async fn teammate(pool: &PgPool, label: &str, team: Uuid) -> QuewdUserIdStr<'static> {
     let id = Uuid::now_v7();
     let email = format!("{label}@example.com");
     let user_id = format!("macro|{email}");
@@ -713,13 +713,13 @@ async fn teammate(pool: &PgPool, label: &str, team: Uuid) -> MacroUserIdStr<'sta
     .execute(pool)
     .await
     .unwrap();
-    MacroUserIdStr::parse_from_str(&user_id)
+    QuewdUserIdStr::parse_from_str(&user_id)
         .unwrap()
         .into_owned()
 }
 
 /// Move `owner`'s run to `ready`, as planning leaves it.
-async fn planned(repo: &PgImportRepo, owner: &MacroUserIdStr<'static>) {
+async fn planned(repo: &PgImportRepo, owner: &QuewdUserIdStr<'static>) {
     repo.start_run(owner, ImportSource::Notion, &[])
         .await
         .unwrap();
@@ -734,7 +734,7 @@ async fn planned(repo: &PgImportRepo, owner: &MacroUserIdStr<'static>) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_shares_what_the_plan_shares_and_keeps_the_rest_with_the_owner(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "share-owner", team).await;
@@ -808,7 +808,7 @@ async fn a_write_shares_what_the_plan_shares_and_keeps_the_rest_with_the_owner(p
     assert_eq!(writer.documents.lock().unwrap().len(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_writing_the_same_page_waits_and_links_to_the_first_copy(pool: PgPool) {
     let team = Uuid::now_v7();
     let ana = teammate(&pool, "first-ana", team).await;
@@ -884,7 +884,7 @@ async fn a_teammate_writing_the_same_page_waits_and_links_to_the_first_copy(pool
     assert_eq!(linked.entity_id, Some(wiki));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_page_a_teammate_already_shared_is_linked_without_writing(pool: PgPool) {
     let team = Uuid::now_v7();
     let ana = teammate(&pool, "done-ana", team).await;
@@ -941,7 +941,7 @@ async fn a_page_a_teammate_already_shared_is_linked_without_writing(pool: PgPool
     assert_eq!(linked.team_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_presented_while_planning_fills_in_batch_by_batch_and_restages_on_resume(
     pool: PgPool,
 ) {
@@ -1112,7 +1112,7 @@ mod tracker;
 mod dates;
 mod folders;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_approval_after_the_plan_failed_writes_nothing(pool: PgPool) {
     let owner = user("approved-after-failure");
     // The plan was presented while it was being made; the card still shows it.
@@ -1162,7 +1162,7 @@ async fn an_approval_after_the_plan_failed_writes_nothing(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_replan_leaves_the_old_card_unable_to_write(pool: PgPool) {
     let owner = user("failed-replan");
     let (review, _) = approved_plan(&pool, &owner).await;
@@ -1225,7 +1225,7 @@ async fn a_failed_replan_leaves_the_old_card_unable_to_write(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_that_loses_the_connection_records_why(pool: PgPool) {
     let owner = user("write-revoked");
     let (review, _) = approved_plan(&pool, &owner).await;
@@ -1285,7 +1285,7 @@ fn a_failure_reads_from_its_kind_never_the_providers_text() {
 
 /// A yes the chat sends while the plan is being made approves nothing, and
 /// the review it was said about can never start the plan that replaces it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_approval_before_the_plan_is_ready_never_reaches_it_or_a_replan(pool: PgPool) {
     let owner = user("approved-while-planning");
     let (review, rows) = approved_plan(&pool, &owner).await;
@@ -1383,7 +1383,7 @@ async fn an_approval_before_the_plan_is_ready_never_reaches_it_or_a_replan(pool:
 /// right after that fence leaves a run the stalled-run sweep gives up on: it
 /// creates and shares nothing, rather than writing a plan whose choices were
 /// never saved.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_legacy_notion_write_stopped_after_its_fence_writes_nothing(pool: PgPool) {
     let owner = user("legacy-notion-fence");
     let mut child = planned_page('b', "Spec", true);

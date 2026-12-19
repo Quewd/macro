@@ -10,13 +10,13 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 const CHANNEL_ID: Uuid = uuid::uuid!("00000000-0000-0000-0000-000000000c01");
 
-fn sorted(users: Vec<MacroUserIdStr<'static>>) -> Vec<String> {
+fn sorted(users: Vec<QuewdUserIdStr<'static>>) -> Vec<String> {
     let mut users = users
         .into_iter()
         .map(|user| user.to_string())
@@ -26,7 +26,7 @@ fn sorted(users: Vec<MacroUserIdStr<'static>>) -> Vec<String> {
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../call/fixtures", scripts("call_repo"))
 )]
 async fn the_current_roster_sees_a_member_leave_that_the_cached_roster_has_not(

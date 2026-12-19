@@ -40,7 +40,7 @@ fn a_retired_default_model_opens_on_its_replacement() {
     assert_eq!(FREE_MODEL, "google/gemini-4-hydrogen");
 }
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::model::{
     ProductTier, RoleId, SubscriptionStatus, UserRolesAndPermissionsError,
 };
@@ -52,7 +52,7 @@ struct Permissions(Option<bool>);
 impl UserRolesAndPermissionsService for Permissions {
     async fn get_user_permissions(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<PermissionId>, UserRolesAndPermissionsError> {
         match self.0 {
             Some(true) => Ok(HashSet::from([PermissionId::ReadProfessionalFeatures])),
@@ -62,13 +62,13 @@ impl UserRolesAndPermissionsService for Permissions {
     }
     async fn get_user_roles(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<RoleId>, UserRolesAndPermissionsError> {
         unreachable!()
     }
     async fn update_user_roles_and_permissions_for_subscription(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: SubscriptionStatus,
         _: ProductTier,
     ) -> Result<(), UserRolesAndPermissionsError> {
@@ -76,14 +76,14 @@ impl UserRolesAndPermissionsService for Permissions {
     }
     async fn dangerous_upsert_roles_for_user(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: non_empty::NonEmpty<&[RoleId]>,
     ) -> Result<(), UserRolesAndPermissionsError> {
         unreachable!()
     }
     async fn dangerous_remove_roles_from_user(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: &non_empty::NonEmpty<&[RoleId]>,
     ) -> Result<(), UserRolesAndPermissionsError> {
         unreachable!()
@@ -92,7 +92,7 @@ impl UserRolesAndPermissionsService for Permissions {
 
 #[tokio::test]
 async fn permissions_determine_access_and_lookup_errors_fail_closed() {
-    let owner = Owner::User(MacroUserIdStr::try_from_email("owner@quewd.com").unwrap());
+    let owner = Owner::User(QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap());
     for (paid, expected) in [(false, ModelAccess::Free), (true, ModelAccess::Paid)] {
         let policy = PermissionModelAccess::new(Permissions(Some(paid)));
         assert_eq!(policy.access(&owner).await.unwrap(), expected);
@@ -108,8 +108,8 @@ async fn permissions_determine_access_and_lookup_errors_fail_closed() {
 #[tokio::test]
 async fn a_listed_free_account_gets_every_model_and_an_unlisted_one_does_not() {
     let list = r#"["owner@quewd.com"]"#.to_owned();
-    let listed = Owner::User(MacroUserIdStr::try_from_email("Owner@Macro.com").unwrap());
-    let other = Owner::User(MacroUserIdStr::try_from_email("someone@quewd.com").unwrap());
+    let listed = Owner::User(QuewdUserIdStr::try_from_email("Owner@Quewd.com").unwrap());
+    let other = Owner::User(QuewdUserIdStr::try_from_email("someone@quewd.com").unwrap());
     let policy = PermissionModelAccess::with_full_access_list(Permissions(Some(false)), Some(list));
     assert_eq!(policy.access(&listed).await.unwrap(), ModelAccess::Paid);
     // The mistake that must not happen: a free account running paid models.

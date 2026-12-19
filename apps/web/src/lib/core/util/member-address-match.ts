@@ -1,4 +1,4 @@
-const MACRO_USER_PREFIX = 'macro|';
+const QUEWD_USER_PREFIX = 'macro|';
 const QUOTES = /^["“”„]+|["“”„]+$/g;
 
 /**
@@ -18,8 +18,8 @@ export function otherMemberAddresses(
   );
   if (!members.includes(viewer)) return [];
   return members.flatMap((id) => {
-    if (id === viewer || !id.startsWith(MACRO_USER_PREFIX)) return [];
-    return [id.slice(MACRO_USER_PREFIX.length)];
+    if (id === viewer || !id.startsWith(QUEWD_USER_PREFIX)) return [];
+    return [id.slice(QUEWD_USER_PREFIX.length)];
   });
 }
 

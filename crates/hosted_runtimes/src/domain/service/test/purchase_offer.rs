@@ -1,7 +1,7 @@
 use super::*;
 
-fn admin() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
+fn admin() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
 }
 
 #[tokio::test]

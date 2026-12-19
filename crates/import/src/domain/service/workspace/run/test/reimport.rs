@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_replacement_never_claims_or_shares_the_deleted_team_copy(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "snapshot-owner", team).await;
@@ -96,7 +96,7 @@ async fn a_personal_replacement_never_claims_or_shares_the_deleted_team_copy(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_page_links_to_a_replacement_without_linking_to_an_adopted_team_copy(
     pool: PgPool,
 ) {
@@ -230,7 +230,7 @@ async fn a_personal_page_links_to_a_replacement_without_linking_to_an_adopted_te
     assert_eq!(live.entity_id, Some(live_document.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_linked_task_folder_requires_a_fresh_plan_instead_of_a_database(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "shape-owner", team).await;
@@ -311,7 +311,7 @@ async fn a_deleted_linked_task_folder_requires_a_fresh_plan_instead_of_a_databas
     assert!(writer.documents.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_deleted_finished_page_is_reported_without_stopping_other_pages(pool: PgPool) {
     let owner = teammate(&pool, "resume-deleted", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone());
@@ -367,7 +367,7 @@ async fn one_deleted_finished_page_is_reported_without_stopping_other_pages(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_finished_link_is_reported_instead_of_staying_already_imported(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "finished-link-owner", team).await;
@@ -442,7 +442,7 @@ async fn a_deleted_finished_link_is_reported_instead_of_staying_already_imported
     assert_eq!(writer.documents.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teamless_shared_replacement_keeps_its_reviewed_verdict(pool: PgPool) {
     let owner = user("teamless-replacement");
     let repo = PgImportRepo::new(pool.clone());

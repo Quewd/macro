@@ -14,7 +14,7 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOnly};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOnly};
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 use tracing::Level;
@@ -115,13 +115,13 @@ pub struct LogPlannedSessionRequest {
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn list_planned_sessions_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Query(query): Query<ListPlannedSessionsQuery>,
 ) -> Result<Json<PlannedSessions>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let range = SessionRange::new(query.from, query.to)?;
     let sessions = state
@@ -148,13 +148,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn get_planned_session_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<PlannedSessionPathParams>,
 ) -> Result<Json<PlannedSession>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let session = state
         .service
@@ -183,14 +183,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn list_task_planned_sessions_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TaskPathParams>,
     Query(query): Query<ListTaskPlannedSessionsQuery>,
 ) -> Result<Json<PlannedSessionPage>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let after = match (query.cursor_starts_at, query.cursor_id) {
         (None, None) => None,
@@ -239,14 +239,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn plan_time_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TaskPathParams>,
     Json(request): Json<PlanTimeRequest>,
 ) -> Result<Json<PlannedSession>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let receipt = task_receipt(&*state.entity_access_service, &user, &params.task_id).await?;
     let session = state
@@ -283,14 +283,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn update_planned_session_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<PlannedSessionPathParams>,
     Json(request): Json<UpdatePlannedSessionRequest>,
 ) -> Result<Json<PlannedSession>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let session = state
         .service
@@ -322,13 +322,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn delete_planned_session_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<PlannedSessionPathParams>,
 ) -> Result<StatusCode, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service
@@ -360,14 +360,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn log_planned_session_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<PlannedSessionPathParams>,
     Json(request): Json<LogPlannedSessionRequest>,
 ) -> Result<Json<LoggedTime>, TimeTrackingApiError>
 where
     S: PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let log = LogPlannedSession {
         time_zone: parse_time_zone(request.time_zone.as_deref())?,

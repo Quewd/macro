@@ -1,11 +1,11 @@
 use super::helpers::*;
 use crate::domain::companies_repo::*;
 use crate::outbound::companies_repo::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_disable_preserves_contacts_and_sources(pool: PgPool) -> anyhow::Result<()> {
     // Disabling email_sync only affects read-side visibility /
     // permission checks — it must not touch existing contacts.
@@ -13,12 +13,12 @@ async fn set_email_sync_disable_preserves_contacts_and_sources(pool: PgPool) -> 
     // controlled by `hidden`. Teams that want to drop contacts should
     // hide the company.
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
-    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.com", link_id).await?;
+    let alice = insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
+    let bob = insert_contact_with_source(&pool, company_id, "bob@acme.example.com", link_id).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool.clone());
     repo.set_email_sync(&team_id, &company_id, false).await?;
@@ -32,15 +32,15 @@ async fn set_email_sync_disable_preserves_contacts_and_sources(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_enable_preserves_contacts(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     // Start disabled with a lingering contact — re-enabling must NOT touch it.
     let company_id = insert_company(&pool, team_id, false, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
+    insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool.clone());
     repo.set_email_sync(&team_id, &company_id, true).await?;
@@ -51,10 +51,10 @@ async fn set_email_sync_enable_preserves_contacts(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_returns_not_found_for_unknown_company(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
     let result = repo.set_email_sync(&team_id, &Uuid::now_v7(), false).await;
@@ -66,7 +66,7 @@ async fn set_email_sync_returns_not_found_for_unknown_company(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_isolates_companies_across_teams(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -76,7 +76,7 @@ async fn set_email_sync_isolates_companies_across_teams(pool: PgPool) -> anyhow:
     seed_team(&pool, team_b, owner_b).await?;
     let company_a = insert_company(&pool, team_a, true, &["acme.com"]).await?;
     let link_a = insert_email_link(&pool, owner_a, "a@macro.test").await?;
-    insert_contact_with_source(&pool, company_a, "alice@acme.com", link_a).await?;
+    insert_contact_with_source(&pool, company_a, "alice@acme.example.com", link_a).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool.clone());
     // team_b mutating team_a's company must fail without touching the row.
@@ -92,17 +92,17 @@ async fn set_email_sync_isolates_companies_across_teams(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_disable_handles_multi_domain_company(pool: PgPool) -> anyhow::Result<()> {
     // Multi-domain companies lock each (team, domain) on disable; the
     // flag flips but contacts/sources/domains are preserved.
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id =
         insert_company(&pool, team_id, true, &["acme.com", "acme.io", "acme.co"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
+    insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
     insert_contact_with_source(&pool, company_id, "bob@acme.io", link_id).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool.clone());
@@ -121,10 +121,10 @@ async fn set_email_sync_disable_handles_multi_domain_company(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_enable_refuses_hidden_company(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, false, &["acme.com"]).await?;
     sqlx::query(r#"UPDATE crm_companies SET hidden = TRUE WHERE id = $1"#)
@@ -145,13 +145,13 @@ async fn set_email_sync_enable_refuses_hidden_company(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_email_sync_disable_allowed_on_hidden_company(pool: PgPool) -> anyhow::Result<()> {
     // Disabling sync on an already-hidden, already-disabled company is
     // a no-op-shaped call but must not error — the hidden check only
     // fires on the enable path.
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, false, &["acme.com"]).await?;
     sqlx::query(r#"UPDATE crm_companies SET hidden = TRUE WHERE id = $1"#)
         .bind(company_id)

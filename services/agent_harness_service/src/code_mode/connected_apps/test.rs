@@ -69,9 +69,9 @@ use agent_session::testing::{InMemoryAgentSessionRepo, test_agent_session};
 use bots::domain::models::{AgentMcpServer, AgentMcpServers};
 use connectors::fake::{FakeConnection, FakeConnectors};
 
-fn owner() -> MacroUserIdStr<'static> {
+fn owner() -> QuewdUserIdStr<'static> {
     // `test_agent_session`'s owner.
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 /// The egress service as code mode sees it: the session's grant, naming
@@ -88,7 +88,7 @@ impl SessionMcpExchange for Egress {
     async fn exchange_as(
         &self,
         _grant: &SessionGrant,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _destination: &McpDestination,
         _request: Value,
     ) -> Result<Value, EgressError> {

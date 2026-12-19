@@ -18,7 +18,7 @@ export default {
   openInCurrentSplit: 'Open in current split',
   openFullscreen: 'Open fullscreen',
   rename: 'Rename',
-  askMacro: 'Ask iQ',
+  askQuewd: 'Ask iQ',
   setChannelPicture: 'Set channel picture',
   removeChannelPicture: 'Remove channel picture',
   findInChannel: 'Find in channel',

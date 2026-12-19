@@ -14,9 +14,9 @@ use super::MailboxError;
 use super::connection::ConnectionSourceError;
 use super::inbox_sync::build_notification_recipients;
 use super::lifecycle::InboxLifecycleError;
-use crate::domain::events::{EmailMacroEvent, LinkReauthRequiredMetadata};
+use crate::domain::events::{EmailQuewdEvent, LinkReauthRequiredMetadata};
 use anyhow::{Context, anyhow};
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use models_email::service::link::Link;
 use models_email::service::pubsub::LinkManagerMessage;
 use std::future::Future;
@@ -53,7 +53,7 @@ where
     H: LinkManagerHealth,
     L: LinkManagerLifecycle,
     N: LinkManagerNotifications,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     D: LinkDeletion,
 {
     /// Decide acknowledgement after decoding and processing one delivery.
@@ -154,7 +154,7 @@ where
         // transition, so the event stays edge-triggered.
         let _ = self
             .broker
-            .send_event(&EmailMacroEvent::link_reauth_required(
+            .send_event(&EmailQuewdEvent::link_reauth_required(
                 LinkReauthRequiredMetadata {
                     link_id: link.id,
                     owner: link.macro_id.clone(),

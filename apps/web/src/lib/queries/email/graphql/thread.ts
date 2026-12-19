@@ -10,7 +10,7 @@ import {
   readRecordsByKeys,
   selectRecords,
 } from '@graphql-cache/exchange/record-selection';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { ApiThread } from '@service-email/generated/schemas';
 import {
   EmailThreadIdentityFieldsFragmentDoc,

@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::Uuid;
 
 /// One stored bot with a profile; every other bot has none.
@@ -15,7 +15,7 @@ impl BotNames for ProfiledBot {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("people"))
 )]
 async fn names_each_id_in_order(pool: PgPool) {

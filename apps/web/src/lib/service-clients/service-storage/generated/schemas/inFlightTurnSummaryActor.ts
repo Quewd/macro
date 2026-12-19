@@ -4,6 +4,6 @@
  * document_storage_service
  * OpenAPI spec version: 0.1.0
  */
-import type { MacroUserIdStr } from './macroUserIdStr';
+import type { QuewdUserIdStr } from './quewdUserIdStr';
 
-export type InFlightTurnSummaryActor = null | MacroUserIdStr;
+export type InFlightTurnSummaryActor = null | QuewdUserIdStr;

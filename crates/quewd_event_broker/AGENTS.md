@@ -10,7 +10,7 @@ Typed publish and consume over Quewd's Kafka event topics, ports and adapters
 
 ## Gotchas
 
-- `MacroEventBrokerService` counts every `send_event` in the OTel counter
+- `QuewdEventBrokerService` counts every `send_event` in the OTel counter
   `event_broker.publishes` (`topic`, `event_type`, `outcome`), read by the
   Search freshness dashboard. `event_type` is the payload's `event_type` tag; an
   externally tagged enum (the calendar topic's) has none. Tests pass a meter to
@@ -19,7 +19,7 @@ Typed publish and consume over Quewd's Kafka event topics, ports and adapters
   `agent_verb` from `agent_correlation::context` (omitted when absent). Build
   events inside the request's task, or `agent_correlation::context::capture`
   the work you spawn; otherwise a routine's own writes can re-trigger it.
-- Use `NoopMacroEventBroker` in tests and configs without Kafka, never a
+- Use `NoopQuewdEventBroker` in tests and configs without Kafka, never a
   hand-rolled in-memory broker.
 - The default feature `outbound` brings the Kafka adapters; `schema`-only
   consumers of the models build without it.

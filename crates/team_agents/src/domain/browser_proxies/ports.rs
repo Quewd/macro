@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::lease::{Assignment, CheckWeight, ComputerPause, NewestEvent, Observation, StaleLease};
@@ -52,7 +52,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
     /// [`settle`](Self::settle).
     fn renew_kept(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<HeldLease>, Self::Err>> + Send;
 
     /// `agent`'s computer asks for its network: lapse expired proxies, note
@@ -64,7 +64,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
     /// waiter is owed that proxy). Its lease afterwards, renewed, if any.
     fn settle(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         pause: ComputerPause,
     ) -> impl Future<Output = Result<Option<HeldLease>, Self::Err>> + Send;
 
@@ -78,7 +78,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
     /// The event written, if any.
     fn record_observation(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         on: Option<(Uuid, i64)>,
         observation: Observation,
     ) -> impl Future<Output = Result<Option<NewestEvent>, Self::Err>> + Send;
@@ -87,7 +87,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
     /// anything.
     fn lease_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ProxyAtGeneration>, Self::Err>> + Send;
 
     /// Serve the whole line. Returns who got which proxy.
@@ -162,7 +162,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
         &self,
         proxy_id: Uuid,
         generation: i64,
-        holder: Option<&MacroUserIdStr<'_>>,
+        holder: Option<&QuewdUserIdStr<'_>>,
         passed: bool,
         weight: CheckWeight,
     ) -> impl Future<Output = Result<CheckRecorded, Self::Err>> + Send;
@@ -177,7 +177,7 @@ pub trait BrowserProxyStore: Send + Sync + 'static {
     /// `agent`'s events, newest first, before `before`, at most `limit`.
     fn events(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<EventCursor>,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<BrowserNetworkEvent>, Self::Err>> + Send;

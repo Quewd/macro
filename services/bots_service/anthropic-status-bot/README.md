@@ -14,7 +14,7 @@ lambda used.
 Statuspage webhook ──POST──> /webhook/{WEBHOOK_SECRET}
                                  │ parse + format (incident | component)
                                  ▼
-              @macro-inc/sdk → POST /channels/{CHANNEL_ID}/webhook
+              @quewd/sdk → POST /channels/{CHANNEL_ID}/webhook
               headers: x-quewd-bot-token: BOT_TOKEN, x-quewd-bot-scope: user
               body: {"content": "🟡 [Anthropic Status] ..."}
 ```

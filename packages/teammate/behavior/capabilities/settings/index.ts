@@ -3,8 +3,8 @@
  * can read and change yourself (`registry.ts`): the behavior settings in
  * `config/behavior.json`, and your call voice in `config/voice.json`.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { match, P } from 'ts-pattern';
 import { z } from 'zod';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';

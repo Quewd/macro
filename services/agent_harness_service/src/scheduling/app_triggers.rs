@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use connectors::app_webhooks::{AppToolAccess, AppWebhookStore, AppWebhooks};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use scheduled_action::domain::app_polling::{AppLister, AppPollStore, AppPoller};
 use scheduled_action::domain::event_runs::{EventIngestion, EventIngestionResult};
@@ -34,7 +34,7 @@ pub(super) struct WebhookLister<St, C>(pub Arc<AppWebhooks<St, C>>);
 impl<St: AppWebhookStore, C: AppToolAccess> AppLister for WebhookLister<St, C> {
     async fn list(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<Value>, Report> {
         self.0.poll(owner, app).await

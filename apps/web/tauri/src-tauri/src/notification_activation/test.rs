@@ -1,4 +1,4 @@
-use navigation_plugin::scheme::MacroScheme;
+use navigation_plugin::scheme::QuewdScheme;
 use url::Url;
 
 use super::{activation_url, notification_id};
@@ -8,7 +8,7 @@ use super::{activation_url, notification_id};
 #[test]
 fn a_clicked_notification_navigates_to_the_notification_it_names() {
     let url = activation_url("01a2-b&c=d e");
-    let scheme = MacroScheme::new(url).unwrap();
+    let scheme = QuewdScheme::new(url).unwrap();
 
     assert_eq!(scheme.0.path(), "/notification");
     assert_eq!(notification_id(&scheme.0).as_deref(), Some("01a2-b&c=d e"));

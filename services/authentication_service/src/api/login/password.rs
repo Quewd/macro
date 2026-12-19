@@ -20,7 +20,7 @@ use model::{
     authentication::login::request::PasswordRequest,
     response::{ErrorResponse, UserTokensResponse},
 };
-use quewd_cache_client::MacroCache;
+use quewd_cache_client::QuewdCache;
 use quewd_middleware::tracking::ClientIp;
 use sqlx::PgPool;
 use tokio::time::Instant;
@@ -68,7 +68,7 @@ pub async fn handler(
 /// What password sign-in needs, so it can be tested without the whole service.
 pub(crate) struct PasswordSignInDeps<'a> {
     pub auth_client: &'a FusionAuthClient,
-    pub cache: &'a MacroCache,
+    pub cache: &'a QuewdCache,
     pub db: &'a PgPool,
 }
 

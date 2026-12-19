@@ -4,7 +4,7 @@ import { createMemo, createSignal, For, Show } from 'solid-js';
 import { guestInviteRestrictionMessage } from '../../calendar/utils/event-guest-editing';
 
 export { sanitizeCalendarDescription } from '../../calendar/utils/calendar-description-sanitizer';
-export const parseMacroAppLink = () => undefined;
+export const parseQuewdAppLink = () => undefined;
 export const recipientEntityMapper =
   <K extends string>(kind: K) =>
   <T extends { id: string }>(data: T) => ({ kind, data, id: data.id });

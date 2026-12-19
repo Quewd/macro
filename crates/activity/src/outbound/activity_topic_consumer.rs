@@ -8,22 +8,22 @@ use std::time::Duration;
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    EventBrokerError, KafkaConsumerAdapter, MacroEventCollection, MacroEventConsumerService,
+    EventBrokerError, KafkaConsumerAdapter, QuewdEventCollection, QuewdEventConsumerService,
 };
 use rdkafka::message::Message as _;
 use rootcause::prelude::{Report, ResultExt as _};
 
-use crate::domain::events::{ActivityMacroEvent, ActivityTopicEvent};
+use crate::domain::events::{ActivityQuewdEvent, ActivityTopicEvent};
 use crate::domain::realtime::ActivityTopicEventConsumer;
 
 /// Maximum time to wait for topic metadata during partition assignment.
 const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 
-type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
+type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
 type ActivityEventConsumer =
-    MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
+    QuewdEventConsumerService<DeclaredQuewdEvent, IndependentKafkaConsumer>;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: ActivityMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: ActivityQuewdEvent);
 
 /// Independent consumer of activity topic events.
 ///
@@ -45,7 +45,7 @@ impl ActivityTopicConsumer {
                 .context("failed to assign activity topic partitions")?;
 
         tracing::info!(
-            topics = ?DeclaredMacroEvent::topics(),
+            topics = ?DeclaredQuewdEvent::topics(),
             "independent activity topic consumer listening"
         );
 
@@ -91,7 +91,7 @@ impl ActivityTopicConsumer {
             };
 
             return match event {
-                DeclaredMacroEvent::ActivityMacroEvent(event) => Ok(event.into_topic_event()),
+                DeclaredQuewdEvent::ActivityQuewdEvent(event) => Ok(event.into_topic_event()),
             };
         }
     }

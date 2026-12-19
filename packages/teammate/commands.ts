@@ -18,7 +18,7 @@
  * module for every command but `eval`, which needs none of that environment.
  */
 // Bun before 1.4.2 has no Temporal: drop the polyfill once the repo's Bun has it.
-import { Telemetry } from '@macro-inc/observability/core';
+import { Telemetry } from '@quewd/observability/core';
 import {
   exitFlushLimitMs,
   startTelemetry,
@@ -31,16 +31,16 @@ import {
   describe,
   moduleOf,
   summarize,
-} from '@macro-inc/muppet/core/capability';
+} from '@quewd/muppet/core/capability';
 import {
   calling,
   type Executed,
   execute,
   resultLine,
-} from '@macro-inc/muppet/core/code';
-import { describeError } from '@macro-inc/muppet/core/error';
-import { parallel } from '@macro-inc/muppet/runtimes/parallel';
-import { sourceHash } from '@macro-inc/muppet/utilities/scripts';
+} from '@quewd/muppet/core/code';
+import { describeError } from '@quewd/muppet/core/error';
+import { parallel } from '@quewd/muppet/runtimes/parallel';
+import { sourceHash } from '@quewd/muppet/utilities/scripts';
 import { checkDesktop } from './behavior/agent/desktop-doctor.ts';
 import {
   onlineRoute,
@@ -59,7 +59,7 @@ import {
 import { ensureSchedules } from './behavior/capabilities/heartbeat/schedules.ts';
 import { readPrinciples } from './behavior/capabilities/identity/principles.ts';
 import { resetSteer } from './behavior/capabilities/steer/context.ts';
-import { macroKey } from './behavior/context/index.ts';
+import { quewdKey } from './behavior/context/index.ts';
 import { reportRuntimeReady } from './behavior/context/runtime-maintenance.ts';
 import {
   configured,
@@ -207,7 +207,7 @@ const run = async (): Promise<void> => {
             configured(wiring.addresses)
           );
           const apiKey = await phase('agent.start.credentials', () =>
-            configured(() => base.credentials.get(macroKey))
+            configured(() => base.credentials.get(quewdKey))
           );
           process.on('SIGTERM', () => {
             // An orderly stop is on record first, so the next boot is a
@@ -293,7 +293,7 @@ const run = async (): Promise<void> => {
           // from this HEAD. One that can't hear in time while Quewd answers
           // exits, as a failed boot; while Quewd is down it waits.
           await phase('agent.start.healthy', async (span) => {
-            const { macroDownChecks } = await markHealthy({
+            const { quewdDownChecks } = await markHealthy({
               git: (args) => {
                 const { argv, env } = gitCommand(
                   'git',
@@ -306,7 +306,7 @@ const run = async (): Promise<void> => {
               disk: base.disk,
               file: files.lastGood,
               listening: assistant.decorations.chat.listening,
-              macroAnswers: answersHealth(
+              quewdAnswers: answersHealth(
                 [hosts.auth, hosts.connection].filter(
                   (host): host is string => host !== undefined
                 )
@@ -314,7 +314,7 @@ const run = async (): Promise<void> => {
               sleep: (milliseconds) => Bun.sleep(milliseconds),
               now: () => Date.now(),
             });
-            span.setAttr('agent.start.macro_down_checks', macroDownChecks);
+            span.setAttr('agent.start.quewd_down_checks', quewdDownChecks);
             await reportRuntimeReady();
           });
           // Warmed by now if presence opened; if not, from here.

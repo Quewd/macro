@@ -2,13 +2,13 @@ use anyhow::Context;
 use contacts::domain::service::ContactsDomainService;
 use contacts::inbound::worker::ContactsWorker;
 use contacts::outbound::repository::DbContactsRepository;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let notification_queue: &'static str = "http://localhost:4566/000000000000/my-test-queue";
     let notification_queue_max_messages = 10;
     let notification_queue_wait_time_seconds = 3;

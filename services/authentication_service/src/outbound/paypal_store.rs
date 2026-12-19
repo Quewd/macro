@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 use sqlx::PgPool;
@@ -57,7 +57,7 @@ impl Drop for AccountLock {
     }
 }
 
-/// `paypal_subscription` in MacroDB.
+/// `paypal_subscription` in QuewdDB.
 #[derive(Clone)]
 pub struct PgPayPalStore {
     pool: PgPool,
@@ -338,7 +338,7 @@ pub struct PgSubscriberAccess<Roles, Teams> {
     pub teams: Arc<Teams>,
     /// The used-trial flag.
     pub identity: PgStripeIdentity,
-    /// MacroDB, to read the used-trial flag.
+    /// QuewdDB, to read the used-trial flag.
     pub pool: PgPool,
     /// Stripe, for the account's Stripe subscription history.
     pub stripe: Arc<stripe::Client>,
@@ -351,7 +351,7 @@ where
 {
     type Error = AccessError;
 
-    async fn grant(&self, user: &MacroUserIdStr<'_>, tier: ProductTier) -> Result<(), AccessError> {
+    async fn grant(&self, user: &QuewdUserIdStr<'_>, tier: ProductTier) -> Result<(), AccessError> {
         self.roles
             .update_user_roles_and_permissions_for_subscription(user, RoleStatus::Active, tier)
             .await
@@ -360,7 +360,7 @@ where
 
     async fn revoke(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         status: RoleStatus,
         tier: ProductTier,
     ) -> Result<(), AccessError> {
@@ -405,14 +405,14 @@ where
             .map_err(|error| AccessError(anyhow::Error::new(error)))
     }
 
-    async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), AccessError> {
+    async fn mark_trialed(&self, user: &QuewdUserIdStr<'_>) -> Result<(), AccessError> {
         self.identity
             .mark_has_trialed(user)
             .await
             .map_err(AccessError)
     }
 
-    async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, AccessError> {
+    async fn has_trialed(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, AccessError> {
         let row = sqlx::query!(
             r#"
             SELECT m.has_trialed
@@ -427,7 +427,7 @@ where
         Ok(row.is_some_and(|row| row.has_trialed))
     }
 
-    async fn payer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<uuid::Uuid>, AccessError> {
+    async fn payer_id(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<uuid::Uuid>, AccessError> {
         let row = sqlx::query!(
             r#"SELECT macro_user_id FROM "User" WHERE id = $1"#,
             user.as_ref(),
@@ -440,7 +440,7 @@ where
 
     async fn stripe_history(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<SubscriptionHistory, AccessError> {
         let Some(customer) =
             quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.pool, user)

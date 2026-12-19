@@ -11,8 +11,8 @@
  * retry after a partial failure may say a line again, but a conversation
  * that heard it's back is forgotten, and a requeued job isn't paused.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
 import { match } from 'ts-pattern';
 import type { CreditsTold } from '../../agent/budget.ts';
 import {

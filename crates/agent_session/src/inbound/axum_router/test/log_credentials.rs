@@ -14,7 +14,7 @@ use entity_access::domain::models::{
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 
 const CREDENTIAL: &str = "Bearer placeholder-session-credential";
 
@@ -25,7 +25,7 @@ struct ViewerGrant;
 impl EntityAccessService for ViewerGrant {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -49,7 +49,7 @@ impl EntityAccessService for ViewerGrant {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -60,7 +60,7 @@ impl EntityAccessService for ViewerGrant {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -83,7 +83,7 @@ impl EntityAccessService for ViewerGrant {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -95,7 +95,7 @@ impl EntityAccessService for ViewerGrant {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -108,7 +108,7 @@ impl EntityAccessService for ViewerGrant {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Err(AccessError::internal(
             "entity access service not configured",
         ))
@@ -134,7 +134,7 @@ impl EntityAccessService for ViewerGrant {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(None)
     }
@@ -182,7 +182,7 @@ async fn router_for_viewer() -> Router {
         purpose: crate::domain::model::SessionPurpose::Standalone,
         repo_branch: None,
         id: AgentSessionId::TEST_A,
-        owner_id: Owner::User(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+        owner_id: Owner::User(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
         bot_id: BotId::TEST_A,
         thread_id: None,
         originating_message_id: None,
@@ -198,7 +198,7 @@ async fn router_for_viewer() -> Router {
     })
     .await
     .unwrap();
-    let auth = MacroAuthorizationServiceImpl::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-internal-key".into(),
@@ -218,7 +218,7 @@ async fn router_for_viewer() -> Router {
             ReplicaId::mint(),
         ),
         Arc::new(ViewerGrant),
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     ))
 }
 

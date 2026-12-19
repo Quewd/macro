@@ -7,7 +7,7 @@ use quewd_authorization::{InternalOnly, UserOrInternal};
 pub fn agent_session_tool_actions_router<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     state: AgentSessionControlState<R, Access, Auth>,
 ) -> Router {
@@ -23,10 +23,10 @@ pub fn agent_session_tool_actions_router<
 async fn delete_session<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
-    _user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
+    _user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     _access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
     Path(id): Path<Uuid>,
@@ -41,10 +41,10 @@ async fn delete_session<
 async fn control<
     R: AgentSessionNotificationRecipient,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     access: AgentSessionAccessLevelExtractor<EditAccessLevel, Access, Auth>,
     State(state): State<AgentSessionControlState<R, Access, Auth>>,
     Path(id): Path<Uuid>,

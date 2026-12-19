@@ -1,10 +1,10 @@
 /** Booking pages guests open from a booking link, and their receipt. */
 export default {
-  backToMacro: 'Back to Quewd',
+  backToQuewd: 'Back to Quewd',
   brandLabel: 'Quewd Scheduling',
   brandProduct: 'Scheduling',
   language: 'Language',
-  schedulingByMacro: 'Scheduling by Quewd',
+  schedulingByQuewd: 'Scheduling by Quewd',
   pageLoading: 'Loading booking page…',
   pageUnavailable: 'This booking page is unavailable.',
   pageUnreachable: 'We couldn’t load this booking page.',

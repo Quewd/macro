@@ -4,7 +4,7 @@
 use super::*;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_send_on_a_conflicted_draft_is_logged_and_reads_as_failed(
@@ -59,7 +59,7 @@ async fn a_send_on_a_conflicted_draft_is_logged_and_reads_as_failed(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_send_on_a_working_draft_logs_no_failure(pool: Pool<Postgres>) -> anyhow::Result<()> {

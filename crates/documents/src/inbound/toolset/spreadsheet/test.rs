@@ -24,7 +24,7 @@ fn edit_operations_reject_unknown_actions_and_style_properties() {
 #[tokio::test]
 async fn cancelled_request_never_starts_the_worker_operation() {
     let req = RequestContext::new(
-        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|test@example.com".to_owned())
+        quewd_user_id::user_id::QuewdUserIdStr::try_from("macro|test@example.com".to_owned())
             .unwrap(),
     );
     req.cancel.cancel();

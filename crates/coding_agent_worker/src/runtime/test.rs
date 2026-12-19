@@ -6,7 +6,7 @@ use tokio_tungstenite::accept_async;
 
 fn start_runtime(listener: &TcpListener) -> Runtime {
     Runtime::start(
-        &MacroApi {
+        &QuewdApi {
             egress_url: None,
             api_url: format!("http://{}", listener.local_addr().unwrap()),
             storage_url: "http://unused".to_owned(),
@@ -199,7 +199,7 @@ async fn the_agent_starts_while_the_runtime_dials() {
             .success()
     );
     let _runtime = Runtime::start(
-        &MacroApi {
+        &QuewdApi {
             egress_url: None,
             api_url: format!("http://{}", listener.local_addr().unwrap()),
             storage_url: "http://unused".to_owned(),

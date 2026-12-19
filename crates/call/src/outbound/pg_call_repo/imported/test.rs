@@ -6,8 +6,8 @@ use item_filters::{
     CallStatus,
     ast::{LiteralTree, call::CallLiteral},
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::json;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
@@ -24,8 +24,8 @@ const LATEST_FIRST: CallRecordPage = CallRecordPage {
     after: None,
 };
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
         .unwrap()
         .into_owned()
 }
@@ -90,7 +90,7 @@ fn status_filter(status: CallStatus) -> LiteralTree<CallLiteral> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("import_users"))
 )]
 async fn imported_calls_are_listed_for_their_owner(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -132,7 +132,7 @@ async fn imported_calls_are_listed_for_their_owner(pool: Pool<Postgres>) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("import_users"))
 )]
 async fn imported_call_record_reads_source_and_transcript(
@@ -180,7 +180,7 @@ async fn imported_call_record_reads_source_and_transcript(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("import_users"))
 )]
 async fn imported_call_record_carries_the_quewd_file_id_only_when_it_has_one(

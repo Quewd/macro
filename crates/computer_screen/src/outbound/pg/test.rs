@@ -3,8 +3,8 @@ use std::time::Duration;
 use chrono::Utc;
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -23,9 +23,9 @@ fn grant(user: &str, mode: Mode) -> ScreenGrant {
         harness_id: HarnessId::TEST_A,
         computer_id: COMPUTER,
         agent_user_id: Some(
-            MacroUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap(),
+            QuewdUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap(),
         ),
-        user_id: MacroUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
+        user_id: QuewdUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
         transport: Transport::Vnc,
         surface: Surface::Desktop,
         mode,
@@ -36,7 +36,7 @@ fn grant(user: &str, mode: Mode) -> ScreenGrant {
 /// request that succeeded does.
 async fn take_notices(
     repo: &PgScreenRepo,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
 ) -> Result<Vec<AgentNotice>, PgScreenError> {
     let pending = repo
         .claim_notices(agent, Duration::from_secs(3600), Duration::from_secs(60))
@@ -52,7 +52,7 @@ async fn session(repo: &PgScreenRepo, grant: &ScreenGrant) -> SessionId {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_ticket_works_once(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -76,7 +76,7 @@ async fn a_ticket_works_once(pool: PgPool) {
     assert_eq!(repo.redeem_ticket([8u8; 32]).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_expired_ticket_never_works(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let hash = [9u8; 32];
@@ -92,7 +92,7 @@ async fn an_expired_ticket_never_works(pool: PgPool) {
     assert_eq!(repo.redeem_ticket(hash).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_user_drives_until_hand_back(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let alice = grant("alice", Mode::Drive);
@@ -185,7 +185,7 @@ async fn one_user_drives_until_hand_back(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_same_user_moves_the_lease_to_a_new_tab(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let alice = grant("alice", Mode::Drive);
@@ -252,7 +252,7 @@ async fn the_same_user_moves_the_lease_to_a_new_tab(pool: PgPool) {
     assert_eq!(drive.end_reason.as_deref(), Some("handBack"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lapsed_lease_is_released_and_not_renewed(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -284,7 +284,7 @@ async fn a_lapsed_lease_is_released_and_not_renewed(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_live_lease_does_not_lapse(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -297,7 +297,7 @@ async fn a_live_lease_does_not_lapse(pool: PgPool) {
     assert!(repo.lease(COMPUTER).await.unwrap().is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_ends_once(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let alice = grant("alice", Mode::View);
@@ -320,7 +320,7 @@ async fn a_session_ends_once(pool: PgPool) {
     assert_eq!(row.bytes_from_viewer, 20);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_watched_or_driven_computer_is_in_use_until_its_socket_goes(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let other = ComputerId::new_from_uuid(Uuid::from_u128(0xC1));
@@ -394,7 +394,7 @@ async fn a_watched_or_driven_computer_is_in_use_until_its_socket_goes(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rows_a_gone_process_left_open_end_as_lost(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let watching = grant("alice", Mode::View);
@@ -436,7 +436,7 @@ async fn rows_a_gone_process_left_open_end_as_lost(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_people_taking_over_at_once_never_both_drive(pool: PgPool) {
     for round in 0..20u128 {
         let repo = PgScreenRepo::new(pool.clone());
@@ -479,7 +479,7 @@ async fn two_people_taking_over_at_once_never_both_drive(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notice_stays_pending_until_it_is_delivered(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -515,7 +515,7 @@ async fn a_notice_stays_pending_until_it_is_delivered(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_hand_back_for_an_older_drive_ends_nothing(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -556,7 +556,7 @@ async fn a_hand_back_for_an_older_drive_ends_nothing(pool: PgPool) {
     assert_eq!(current, Some(newer));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn open_sockets_count_the_person_and_the_computer(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::View);
@@ -577,7 +577,7 @@ async fn open_sockets_count_the_person_and_the_computer(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_tabs_of_one_person_taking_over_at_once_keep_one_drive(pool: PgPool) {
     for round in 0..20u128 {
         let repo = PgScreenRepo::new(pool.clone());
@@ -616,7 +616,7 @@ async fn two_tabs_of_one_person_taking_over_at_once_keep_one_drive(pool: PgPool)
 
 /// Two brain requests at once never both carry a notice, and one that
 /// failed gives its notices to the next.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notice_is_claimed_by_one_request_at_a_time(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let alice = grant("alice", Mode::Drive);
@@ -658,7 +658,7 @@ async fn a_notice_is_claimed_by_one_request_at_a_time(pool: PgPool) {
 
 /// A request whose claim ran out, and whose notice another request claimed
 /// since, gives back only its own claim: the notice stays with the other.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lapsed_claim_never_gives_back_a_later_one(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let alice = grant("alice", Mode::Drive);
@@ -705,7 +705,7 @@ async fn a_lapsed_claim_never_gives_back_a_later_one(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_touch_says_whether_the_socket_is_still_open(pool: PgPool) {
     let repo = PgScreenRepo::new(pool);
     let watching = session(&repo, &grant("alice", Mode::View)).await;
@@ -717,7 +717,7 @@ async fn a_touch_says_whether_the_socket_is_still_open(pool: PgPool) {
     assert!(!repo.touch_session(watching).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agents_take_overs_are_read_back_with_how_they_ended(pool: PgPool) {
     let repo = PgScreenRepo::new(pool.clone());
     let alice = grant("alice", Mode::Drive);

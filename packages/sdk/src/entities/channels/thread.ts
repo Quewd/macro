@@ -1,6 +1,6 @@
 import { type RichMessage, toBody } from '../../mentions';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { StaticAudio } from '../audio/audio';
 import type { Document } from '../documents/document';
 import type { StaticImage } from '../images/image';
@@ -14,14 +14,14 @@ import { postToChannel } from './post';
  */
 export class Thread {
   constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     readonly channelId: string,
     /** The id of the message this thread hangs off. */
     readonly rootId: string,
   ) {}
 
   /** A handle to the thread under the message `rootId` in `channel`. */
-  static byId(client: MacroClient, channel: Channel, rootId: string): Thread {
+  static byId(client: QuewdClient, channel: Channel, rootId: string): Thread {
     return new Thread(client, channel.id, rootId);
   }
 

@@ -3,7 +3,7 @@
 use super::pricing::AiPricing;
 pub use ai_usage::NON_BILLABLE_AI_FEATURES;
 use chrono::{DateTime, Datelike, Months, TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use roles_and_permissions::domain::model::RoleId;
 use serde::{Deserialize, Serialize};
@@ -420,7 +420,7 @@ pub enum PayerScope {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SeatAllowance {
     /// The user occupying the seat.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// Included AI for this seat, in cents at provider cost.
     pub included_cents: i64,
 }
@@ -429,7 +429,7 @@ pub struct SeatAllowance {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SeatUsage {
     /// The user occupying the seat.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// Usage in cents at provider cost.
     pub used_cents: i64,
     /// Total historical overage across paid allowance intervals, when plan
@@ -464,17 +464,17 @@ pub struct Entitlement {
     pub unlimited: bool,
     /// The account that owns credits, overage settings, and the Stripe
     /// customer. The user themself unless they are a team member.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// Every user whose usage can consume the payer's shared credits and
     /// overage. Contains at least the payer.
-    pub billed_users: Vec<MacroUserIdStr<'static>>,
+    pub billed_users: Vec<QuewdUserIdStr<'static>>,
     /// How the payer relates to the user.
     pub scope: PayerScope,
 }
 
 impl Entitlement {
     /// A user with no team, paying (or not) for themself.
-    pub fn personal(user: MacroUserIdStr<'static>, tier: PlanTier) -> Self {
+    pub fn personal(user: QuewdUserIdStr<'static>, tier: PlanTier) -> Self {
         Self {
             tier,
             seat_tiers: vec![tier],
@@ -512,7 +512,7 @@ impl Entitlement {
     }
 
     /// Whether `user` is the payer (and may change billing settings).
-    pub fn is_payer(&self, user: &MacroUserIdStr<'_>) -> bool {
+    pub fn is_payer(&self, user: &QuewdUserIdStr<'_>) -> bool {
         self.payer.as_ref() == user.as_ref()
     }
 
@@ -826,7 +826,7 @@ pub struct UsageSnapshot {
     pub unlimited: bool,
     /// The payer for this user's AI.
     #[schema(value_type = String)]
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// Whether the requesting user is the payer.
     pub can_manage_billing: bool,
     /// Seats billed to the payer.

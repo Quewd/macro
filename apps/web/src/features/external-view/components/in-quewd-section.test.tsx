@@ -8,7 +8,7 @@ import {
 import { createRoot } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createOpenSections } from '../../whatsapp-linked/primitives/open-sections';
-import { InMacroChats } from './in-quewd-section';
+import { InQuewdChats } from './in-quewd-section';
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -28,7 +28,7 @@ afterEach(() => {
 it('lists readable chats with unread counts and marks read-only ones', () => {
   const onOpenChat = vi.fn();
   render(() => (
-    <InMacroChats
+    <InQuewdChats
       label="WhatsApp"
       chats={[
         {
@@ -95,7 +95,7 @@ it('sorts chats into direct messages, groups and one section per community, like
   );
   const launch = { id: '120363000000000010@g.us', name: 'Launch' };
   render(() => (
-    <InMacroChats
+    <InQuewdChats
       label="WhatsApp"
       chats={[
         {

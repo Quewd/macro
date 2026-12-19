@@ -8,7 +8,7 @@ sessions and excludes legacy chats.
 
 ## Checks
 
-- `cargo test -p soup --features outbound` (local MacroDB).
+- `cargo test -p soup --features outbound` (local QuewdDB).
 - `cargo clippy -p soup --no-default-features` and `--features ports`: most
   dependents build without `outbound`, so gate helpers accordingly.
 - After query changes: `nix develop --command just prepare_db`.

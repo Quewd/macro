@@ -5,7 +5,7 @@ import type { ReferredFrom } from '@components/app/split-layout/layoutManager';
 import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import { refreshChannelDirectory } from '@queries/channel/directory';
 import {
   useGetOrCreateDirectMessageMutation,

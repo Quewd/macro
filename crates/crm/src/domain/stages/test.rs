@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 use entity_access::domain::models::{
     Entity, EntityAccessReceipt, EntityPermission, EntityType, TeamRole,
 };
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 use super::*;
 use crate::domain::model::CrmPermissionRole;
@@ -94,7 +94,7 @@ impl crate::domain::auth::CrmMemberAccess for StubSettings {
 }
 
 fn receipt_with_role(role: TeamRole) -> CrmTeamReceipt<MemberTeamRole> {
-    let user = MacroUserIdStr::parse_from_str("macro|user@example.com")
+    let user = QuewdUserIdStr::parse_from_str("macro|user@example.com")
         .unwrap()
         .into_owned();
     CrmTeamReceipt::from_team_receipt(

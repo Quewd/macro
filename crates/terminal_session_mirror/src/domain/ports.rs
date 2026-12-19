@@ -1,6 +1,6 @@
 //! Ports of the mirrored session list.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{ComputerName, ComputerSession, MirroredSession, MirrorError};
 
@@ -31,7 +31,7 @@ pub trait MirrorRepo: Send + Sync + 'static {
     /// dropping their stale computers. Replaces for one user run one at a time.
     fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: &ComputerName,
         sessions: &[MirroredSession],
         limits: Limits,
@@ -41,7 +41,7 @@ pub trait MirrorRepo: Send + Sync + 'static {
     /// stale, most recent first.
     fn list(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: usize,
     ) -> impl Future<Output = Result<Vec<ComputerSession>, Self::Err>> + Send;
 }
@@ -51,7 +51,7 @@ pub trait SessionMirror: Send + Sync + 'static {
     /// Replace the caller's list for one computer.
     fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: ComputerName,
         sessions: Vec<MirroredSession>,
     ) -> impl Future<Output = Result<(), MirrorError>> + Send;
@@ -59,6 +59,6 @@ pub trait SessionMirror: Send + Sync + 'static {
     /// The caller's sessions on every computer, most recent first.
     fn list(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<ComputerSession>, MirrorError>> + Send;
 }

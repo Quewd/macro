@@ -4,7 +4,7 @@ use axum::{
     Json,
     extract::{Path, State},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use models_email::service::attachment;
 use utoipa::ToSchema;
@@ -39,7 +39,7 @@ pub struct GetAttachmentResponse {
 #[tracing::instrument(skip(ctx, authorization), err)]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<GetAttachmentResponse>, AttachmentApiError> {
     let attachment = ctx

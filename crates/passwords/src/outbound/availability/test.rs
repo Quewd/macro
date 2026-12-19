@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 // Deliberately implements only the per-user port: no service identity is needed.
@@ -8,7 +8,7 @@ struct UserFlags {
     loads: AtomicUsize,
 }
 impl FeatureFlags for UserFlags {
-    async fn load(&self, user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
+    async fn load(&self, user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
         assert_eq!(user.as_ref(), "macro|human@example.test");
         self.loads.fetch_add(1, Ordering::SeqCst);
         self.result
@@ -48,7 +48,7 @@ async fn per_user_rollout_fails_closed_without_service_evaluation() {
                 provider_configured: configured,
             };
             let actor = Actor {
-                user_id: MacroUserIdStr::parse_from_str("macro|human@example.test")
+                user_id: QuewdUserIdStr::parse_from_str("macro|human@example.test")
                     .unwrap()
                     .into_owned(),
             };
@@ -113,7 +113,7 @@ async fn agent_vault_requires_both_keys_of_the_given_user_and_fails_closed() {
             },
             provider_configured: true,
         };
-        let human = MacroUserIdStr::parse_from_str("macro|human@example.test")
+        let human = QuewdUserIdStr::parse_from_str("macro|human@example.test")
             .unwrap()
             .into_owned();
         assert_eq!(availability.agent_vault_enabled(&human).await, expected);

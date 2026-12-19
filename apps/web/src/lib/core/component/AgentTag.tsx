@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { useAgentOwnerId } from '@queries/team-agents/agent-owner';
 import { cn, Tooltip } from '@ui';
 import { Show } from 'solid-js';
@@ -13,7 +13,7 @@ export function AgentTag(props: { userId?: string; class?: string }) {
   const ownerName = () => {
     const id = ownerId();
     if (!id) return '';
-    const parts = getDisplayNameParts(tryMacroId(id));
+    const parts = getDisplayNameParts(tryQuewdId(id));
     // Someone who never set a name shows as their address: use its name part.
     return parts.firstName || parts.fullName.split('@')[0] || '';
   };

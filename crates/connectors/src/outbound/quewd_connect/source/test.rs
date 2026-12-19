@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::ports::GrantState;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::PgPool;
 use std::sync::Mutex;
@@ -8,8 +8,8 @@ use url::Url;
 
 const USER: &str = "macro|owner@example.com";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(USER).unwrap().into_owned()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned()
 }
 
 fn app(slug: &str) -> ConnectorId {
@@ -69,7 +69,7 @@ impl FakeConnect {
 impl RevokeGrant for FakeConnect {
     async fn revoke(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         account_id: &str,
     ) -> Result<(), Report> {
         self.revoked.lock().unwrap().push(account_id.to_owned());
@@ -85,7 +85,7 @@ impl ConnectVendor for FakeConnect {
 
     async fn connect_url(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app_id: &str,
         app_slug: &str,
     ) -> Result<Url, Report> {
@@ -97,20 +97,20 @@ impl ConnectVendor for FakeConnect {
 
     async fn connections(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<wire::Connection>, Report> {
         Ok(self.connections.clone())
     }
 
     async fn dial(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app_id: &str,
     ) -> Result<McpServer, Report> {
         Err(rootcause::report!("not dialed in source tests"))
     }
 
-    fn upstream(&self, _user: &MacroUserIdStr<'static>, _app_id: &str) -> Upstream {
+    fn upstream(&self, _user: &QuewdUserIdStr<'static>, _app_id: &str) -> Upstream {
         Upstream::new(
             Url::parse("https://connect.example/mcp").unwrap(),
             None,
@@ -120,7 +120,7 @@ impl ConnectVendor for FakeConnect {
 
     async fn call(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app_id: &str,
         _request: ApiRequest,
     ) -> Result<ApiResponse, Report> {
@@ -138,7 +138,7 @@ struct FakePipedreamGrants {
 impl RevokeGrant for FakePipedreamGrants {
     async fn revoke(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         account_id: &str,
     ) -> Result<(), Report> {
         self.revoked.lock().unwrap().push(account_id.to_owned());
@@ -176,7 +176,7 @@ fn source(
 /// Connect reports it active, and provides the API only where Connect's
 /// catalog lists API access.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn connections_are_the_connect_rows_only(pool: PgPool) {
@@ -229,7 +229,7 @@ async fn connections_are_the_connect_rows_only(pool: PgPool) {
 
 /// Apps are keyed by the Pipedream slugs they replace, folded, or by
 /// Connect's id when they replace none; surfaces are the catalog's.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn supports_reads_the_catalog(pool: PgPool) {
     let connect = source(pool, Arc::new(FakeConnect::new(Vec::new())), Arc::default());
 
@@ -251,7 +251,7 @@ async fn supports_reads_the_catalog(pool: PgPool) {
 /// Completing records Connect's active connection, takes the row Pipedream
 /// held for the app and revokes Pipedream's grant.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn completing_replaces_the_pipedream_row_and_revokes_its_grant(pool: PgPool) {
@@ -290,7 +290,7 @@ async fn completing_replaces_the_pipedream_row_and_revokes_its_grant(pool: PgPoo
 /// Nothing is recorded until Connect lists an active connection, and an app
 /// outside its catalog is not Connect's to start.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn completing_without_an_active_connection_is_refused(pool: PgPool) {
@@ -340,7 +340,7 @@ async fn completing_without_an_active_connection_is_refused(pool: PgPool) {
 }
 
 /// Connect's consent page opens on Connect's id for the app.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn start_connect_opens_connects_consent_page(pool: PgPool) {
     let connect = source(pool, Arc::new(FakeConnect::new(Vec::new())), Arc::default());
 
@@ -358,7 +358,7 @@ async fn start_connect_opens_connects_consent_page(pool: PgPool) {
 /// An API call whose grant Connect can no longer export is a reauth
 /// refusal for the app.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn an_unexportable_grant_needs_reauth(pool: PgPool) {

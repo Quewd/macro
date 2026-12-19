@@ -15,7 +15,7 @@ import { shownSessionModel } from '@app/features/block-agent/state/session-model
 import { describeToolCall } from '@app/features/block-agent/state/tool-approval-wording';
 import { AgentSession } from '@core/agent-session/AgentSession';
 import { toast } from '@core/component/Toast/Toast';
-import { MACRO_HARNESS_NAME } from '@core/constant/quewdAgent';
+import { QUEWD_HARNESS_NAME } from '@core/constant/quewdAgent';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useAgentSessionQuery } from '@queries/agent-session/session';
@@ -66,7 +66,7 @@ function agentName(session: {
   if (!harness) return undefined;
   const known = harnessDisplayName(harness);
   const base = known === harness ? harnessTitle(harness) : known;
-  return base === MACRO_HARNESS_NAME || base.endsWith(' Agent')
+  return base === QUEWD_HARNESS_NAME || base.endsWith(' Agent')
     ? base
     : `${base} Agent`;
 }

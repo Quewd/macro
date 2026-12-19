@@ -8,8 +8,8 @@
 mod test;
 
 use bot_id::{
-    MACRO_AI_HANDLE, MACRO_AI_NAME, MACRO_CODER_NAME, MACRO_NEW_HANDLE, MACRO_SYSTEM_HANDLE,
-    MACRO_SYSTEM_NAME,
+    QUEWD_AI_HANDLE, QUEWD_AI_NAME, QUEWD_CODER_NAME, QUEWD_NEW_HANDLE, QUEWD_SYSTEM_HANDLE,
+    QUEWD_SYSTEM_NAME,
 };
 
 /// The longest name a client keeps.
@@ -25,12 +25,12 @@ const ALLOWED_PUNCTUATION: &[char] = &['-', '_', '.', ',', ':', '(', ')', '&', '
 /// Cursor and Codex are first-party bots too, but are also the real names of
 /// MCP clients, so they are not reserved.
 const RESERVED_NAMES: &[&str] = &[
-    MACRO_AI_NAME,
-    MACRO_AI_HANDLE,
-    MACRO_NEW_HANDLE,
-    MACRO_CODER_NAME,
-    MACRO_SYSTEM_NAME,
-    MACRO_SYSTEM_HANDLE,
+    QUEWD_AI_NAME,
+    QUEWD_AI_HANDLE,
+    QUEWD_NEW_HANDLE,
+    QUEWD_CODER_NAME,
+    QUEWD_SYSTEM_NAME,
+    QUEWD_SYSTEM_HANDLE,
     "Quewd AI",
     "Quewd Agent",
     "Quewd Team",

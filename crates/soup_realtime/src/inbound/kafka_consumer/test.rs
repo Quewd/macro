@@ -30,8 +30,8 @@ use email::domain::events::{
     ThreadReadMetadata, ThreadSpamChangedMetadata, ThreadTrashedMetadata, ThreadsReindexReason,
     ThreadsReindexRequestedMetadata,
 };
-use quewd_event_broker::{Event, EventBrokerError, MacroEventCollection as _, MessageParts};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, EventBrokerError, QuewdEventCollection as _, MessageParts};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::events::{
     MessageAttachmentCreatedMetadata, MessageDeletedMetadata, MessageEventAttachment,
     MessagePostedMetadata,
@@ -67,14 +67,14 @@ impl MessageParts for TestMessage {
     }
 }
 
-fn decode_payload(payload: Vec<u8>) -> Result<DeclaredMacroEvent, EventBrokerError> {
-    DeclaredMacroEvent::decode(&TestMessage { payload })
+fn decode_payload(payload: Vec<u8>) -> Result<DeclaredQuewdEvent, EventBrokerError> {
+    DeclaredQuewdEvent::decode(&TestMessage { payload })
 }
 
 const DOCUMENT_ID: &str = "00000000-0000-0000-0000-000000000001";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid user id")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid user id")
 }
 
 fn updated_event() -> Event<DocumentTopicEvent> {
@@ -135,7 +135,7 @@ fn flaky_service(failures: usize) -> FlakyService {
 #[test]
 fn subscribes_to_all_existing_soup_source_topics() {
     assert_eq!(
-        DeclaredMacroEvent::topics(),
+        DeclaredQuewdEvent::topics(),
         [
             "macro.github_pull_requests",
             "macro.documents",
@@ -184,7 +184,7 @@ fn every_time_entry_event_refreshes_its_task() {
 #[tokio::test]
 async fn logged_time_reaches_the_task_viewers_and_commits() {
     let event =
-        DeclaredMacroEvent::TimeEntryMacroEvent(TimeEntryMacroEvent::logged(time_entry_change()));
+        DeclaredQuewdEvent::TimeEntryQuewdEvent(TimeEntryQuewdEvent::logged(time_entry_change()));
     let service = flaky_service(0);
     let commits = AtomicUsize::new(0);
 
@@ -285,7 +285,7 @@ fn moving_a_document_out_of_a_project_updates_the_previous_project() {
 #[test]
 fn unsharing_a_document_removes_it_for_the_viewers_left_out() {
     let left_out = vec![
-        MacroUserIdStr::try_from("macro|viewer@example.com".to_string()).expect("valid user id"),
+        QuewdUserIdStr::try_from("macro|viewer@example.com".to_string()).expect("valid user id"),
     ];
     let event = DocumentTopicEvent::Updated(DocumentUpdatedMetadata {
         appearance_change: None,
@@ -827,7 +827,7 @@ fn deleting_a_channel_reaches_the_members_it_had() {
     let channel_id = Uuid::now_v7();
     let members = vec![
         user(),
-        MacroUserIdStr::try_from("macro|member@example.com".to_string()).expect("valid user id"),
+        QuewdUserIdStr::try_from("macro|member@example.com".to_string()).expect("valid user id"),
     ];
     let event = ChannelTopicEvent::Deleted(ChannelDeletedMetadata {
         channel_id,
@@ -853,7 +853,7 @@ fn removed_participants_lose_a_private_channel_and_keep_a_team_or_public_one() {
     let channel_id = Uuid::now_v7();
     let channel = EntityType::Channel.with_entity_string(channel_id.to_string());
     let removed = vec![
-        MacroUserIdStr::try_from("macro|member@example.com".to_string()).expect("valid user id"),
+        QuewdUserIdStr::try_from("macro|member@example.com".to_string()).expect("valid user id"),
     ];
     for (channel_type, for_removed) in [
         (ChannelType::Private, Patch::Deleted(channel.clone())),
@@ -1004,7 +1004,7 @@ fn deleting_a_root_channel_message_deletes_its_thread_patch() {
 
 #[tokio::test]
 async fn updated_payload_maps_to_document_patch_and_commits() {
-    let event = DeclaredMacroEvent::DocumentMacroEvent(DocumentMacroEvent::with_event(
+    let event = DeclaredQuewdEvent::DocumentQuewdEvent(DocumentQuewdEvent::with_event(
         DOCUMENT_ID,
         updated_event(),
     ));
@@ -1042,7 +1042,7 @@ fn malformed_and_unknown_events_are_rejected_by_the_declared_collection() {
 
 #[tokio::test(start_paused = true)]
 async fn transient_service_failures_are_retried_before_committing() {
-    let event = DeclaredMacroEvent::DocumentMacroEvent(DocumentMacroEvent::with_event(
+    let event = DeclaredQuewdEvent::DocumentQuewdEvent(DocumentQuewdEvent::with_event(
         DOCUMENT_ID,
         updated_event(),
     ));
@@ -1063,7 +1063,7 @@ async fn transient_service_failures_are_retried_before_committing() {
 
 #[tokio::test(start_paused = true)]
 async fn exhausted_service_retries_drop_and_commit_the_event() {
-    let event = DeclaredMacroEvent::DocumentMacroEvent(DocumentMacroEvent::with_event(
+    let event = DeclaredQuewdEvent::DocumentQuewdEvent(DocumentQuewdEvent::with_event(
         DOCUMENT_ID,
         updated_event(),
     ));
@@ -1108,8 +1108,8 @@ async fn dropped_event_does_not_prevent_later_events_from_being_processed() {
     assert_eq!(*committed_offsets.lock().expect("offsets lock"), vec![0, 1]);
 }
 
-fn reindex_event(thread_ids: Vec<Uuid>) -> DeclaredMacroEvent {
-    DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::threads_reindex_requested(
+fn reindex_event(thread_ids: Vec<Uuid>) -> DeclaredQuewdEvent {
+    DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::threads_reindex_requested(
         ThreadsReindexRequestedMetadata {
             link_id: Uuid::now_v7(),
             owner: user(),
@@ -1302,7 +1302,7 @@ fn an_initiative_update_that_ended_access_removes_it_for_those_left_out() {
 
     let id = InitiativeId::from_uuid(Uuid::from_u128(42));
     let removed = vec![
-        MacroUserIdStr::try_from("macro|removed@example.com".to_string()).expect("valid user id"),
+        QuewdUserIdStr::try_from("macro|removed@example.com".to_string()).expect("valid user id"),
     ];
     let event = InitiativeTopicEvent::Updated(InitiativeChange {
         initiative_id: id,

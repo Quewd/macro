@@ -10,10 +10,10 @@ use axum::{
 };
 use futures::stream::BoxStream;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::{Arc, Mutex};
@@ -30,7 +30,7 @@ struct RecordingStreams {
 impl WebhookEventStreamService for RecordingStreams {
     async fn open_stream(
         &self,
-        _subscriber: MacroUserIdStr<'static>,
+        _subscriber: QuewdUserIdStr<'static>,
         _scope: WebhookScope,
         _filters: WebhookFilters,
         after: Option<StreamCursor>,
@@ -47,7 +47,7 @@ struct FixedStream(Vec<StreamItem>);
 impl WebhookEventStreamService for FixedStream {
     async fn open_stream(
         &self,
-        _subscriber: MacroUserIdStr<'static>,
+        _subscriber: QuewdUserIdStr<'static>,
         _scope: WebhookScope,
         _filters: WebhookFilters,
         _after: Option<StreamCursor>,
@@ -85,7 +85,7 @@ async fn the_stream_advertises_and_encodes_heartbeats() {
             }),
             StreamItem::Heartbeat,
         ]),
-        MacroAuthorizationState::new(Arc::new(SignedIn)),
+        QuewdAuthorizationState::new(Arc::new(SignedIn)),
     ));
     let filters = "%5B%7B%22events%22%3A%5B%22document.updated%22%5D%7D%5D";
     let request = Request::builder()
@@ -145,7 +145,7 @@ async fn a_traced_delivery_carries_its_traceparent_beside_the_envelope() {
     };
     let router = webhook_stream_router::<_, _, ()>(WebhookStreamRouterState::new(
         FixedStream(vec![candidate(Some(traceparent)), candidate(None)]),
-        MacroAuthorizationState::new(Arc::new(SignedIn)),
+        QuewdAuthorizationState::new(Arc::new(SignedIn)),
     ));
     let filters = "%5B%7B%22events%22%3A%5B%22message.posted%22%5D%7D%5D";
     let request = Request::builder()
@@ -184,10 +184,10 @@ async fn a_traced_delivery_carries_its_traceparent_beside_the_envelope() {
 #[derive(Clone, Default)]
 struct SignedIn;
 
-impl MacroAuthorizationService for SignedIn {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for SignedIn {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: SUBSCRIBER_ID.to_string(),
@@ -198,7 +198,7 @@ impl MacroAuthorizationService for SignedIn {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -209,16 +209,16 @@ impl MacroAuthorizationService for SignedIn {
         _bot_token: &str,
         _bot_scope: quewd_authorization::BotScope,
         _acting_user: Option<quewd_authorization::BotActingUserClaims>,
-    ) -> Result<quewd_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<quewd_authorization::BotAuthentication, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_internal(
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -232,7 +232,7 @@ async fn open(last_event_id: &str, extra_query: &str) -> (StatusCode, Option<Str
     let streams = RecordingStreams::default();
     let router = webhook_stream_router::<_, _, ()>(WebhookStreamRouterState::new(
         streams.clone(),
-        MacroAuthorizationState::new(Arc::new(SignedIn)),
+        QuewdAuthorizationState::new(Arc::new(SignedIn)),
     ));
     // `[{"events":["document.updated"]}]`, percent-encoded.
     let filters = "%5B%7B%22events%22%3A%5B%22document.updated%22%5D%7D%5D";
@@ -298,7 +298,7 @@ struct QuietStream;
 impl WebhookEventStreamService for QuietStream {
     async fn open_stream(
         &self,
-        _subscriber: MacroUserIdStr<'static>,
+        _subscriber: QuewdUserIdStr<'static>,
         _scope: WebhookScope,
         _filters: WebhookFilters,
         _after: Option<StreamCursor>,
@@ -318,7 +318,7 @@ async fn a_quiet_stream_answers_at_once() {
 
     let router = webhook_stream_router::<_, _, ()>(WebhookStreamRouterState::new(
         QuietStream,
-        MacroAuthorizationState::new(Arc::new(SignedIn)),
+        QuewdAuthorizationState::new(Arc::new(SignedIn)),
     ));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();

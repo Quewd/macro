@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use entity_registry::CreationPrincipalExtractor;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -134,7 +134,7 @@ pub struct DeleteProjectTemplateQuery {
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn list_project_templates(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(query): Query<ListProjectTemplatesQuery>,
 ) -> Result<Json<Vec<ProjectTemplate>>, ApiError> {
     Ok(Json(
@@ -152,7 +152,7 @@ pub(crate) async fn list_project_templates(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub(crate) async fn get_project_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<ProjectTemplate>, ApiError> {
     Ok(Json(
@@ -166,7 +166,7 @@ pub(crate) async fn get_project_template(
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn create_project_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(input): Json<CreateProjectTemplateRequest>,
 ) -> Result<(StatusCode, Json<ProjectTemplate>), ApiError> {
     Ok((
@@ -183,7 +183,7 @@ pub(crate) async fn create_project_template(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub(crate) async fn update_project_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Json(input): Json<UpdateProjectTemplateRequest>,
 ) -> Result<Json<ProjectTemplate>, ApiError> {
@@ -198,7 +198,7 @@ pub(crate) async fn update_project_template(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub(crate) async fn delete_project_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Query(query): Query<DeleteProjectTemplateQuery>,
 ) -> Result<StatusCode, ApiError> {
@@ -224,7 +224,7 @@ pub struct CaptureProjectTemplateRequest {
 #[tracing::instrument(skip_all, fields(initiative_id = %initiative_id), err)]
 pub(crate) async fn capture_project_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(initiative_id): Path<Uuid>,
     Json(input): Json<CaptureProjectTemplateRequest>,
 ) -> Result<Json<::project_templates::domain::ProjectTemplateConfiguration>, ApiError> {

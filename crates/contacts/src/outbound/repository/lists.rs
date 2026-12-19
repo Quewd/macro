@@ -1,13 +1,13 @@
 use super::DbContactsRepository;
 use crate::domain::models::list::{ContactList, InboxSource};
 use crate::domain::ports::ContactListRepository;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]
 mod test;
 
-fn id_strings<'a>(ids: &'a [MacroUserIdStr<'static>]) -> Vec<&'a str> {
+fn id_strings<'a>(ids: &'a [QuewdUserIdStr<'static>]) -> Vec<&'a str> {
     ids.iter().map(|id| id.as_ref()).collect()
 }
 
@@ -20,9 +20,9 @@ impl ContactListRepository for DbContactsRepository {
     )]
     async fn record_interactions(
         &self,
-        users: &[MacroUserIdStr<'static>],
-        peers: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>, Report> {
+        users: &[QuewdUserIdStr<'static>],
+        peers: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>, Report> {
         if users.is_empty() || peers.is_empty() {
             return Ok(Vec::new());
         }
@@ -42,8 +42,8 @@ impl ContactListRepository for DbContactsRepository {
         rows.into_iter()
             .map(|row| {
                 Ok((
-                    MacroUserIdStr::try_from(row.user_id)?,
-                    MacroUserIdStr::try_from(row.contact_user_id)?,
+                    QuewdUserIdStr::try_from(row.user_id)?,
+                    QuewdUserIdStr::try_from(row.contact_user_id)?,
                 ))
             })
             .collect()
@@ -58,8 +58,8 @@ impl ContactListRepository for DbContactsRepository {
     async fn record_inbox_contacts(
         &self,
         inbox: &InboxSource,
-        contacts: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        contacts: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         if contacts.is_empty() {
             return Ok(Vec::new());
         }
@@ -78,7 +78,7 @@ impl ContactListRepository for DbContactsRepository {
 
         tracing::Span::current().record("added", rows.len() as i64);
         rows.into_iter()
-            .map(|row| Ok(MacroUserIdStr::try_from(row.contact_user_id)?))
+            .map(|row| Ok(QuewdUserIdStr::try_from(row.contact_user_id)?))
             .collect()
     }
 
@@ -90,8 +90,8 @@ impl ContactListRepository for DbContactsRepository {
     )]
     async fn record_invite(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        contact: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
+        contact: &QuewdUserIdStr<'static>,
     ) -> Result<bool, Report> {
         let added = sqlx::query_file_scalar!(
             "src/outbound/repository/lists/record_invite.sql",
@@ -115,8 +115,8 @@ impl ContactListRepository for DbContactsRepository {
     )]
     async fn missing_profiles(
         &self,
-        ids: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        ids: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let ids = id_strings(ids);
         let missing = sqlx::query_file_scalar!(
             "src/outbound/repository/lists/missing_profiles.sql",
@@ -128,7 +128,7 @@ impl ContactListRepository for DbContactsRepository {
         tracing::Span::current().record("missing", missing.len() as i64);
         missing
             .into_iter()
-            .map(|id| Ok(MacroUserIdStr::try_from(id)?))
+            .map(|id| Ok(QuewdUserIdStr::try_from(id)?))
             .collect()
     }
 
@@ -140,8 +140,8 @@ impl ContactListRepository for DbContactsRepository {
     )]
     async fn delete_user_lists(
         &self,
-        user: &MacroUserIdStr<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user: &QuewdUserIdStr<'static>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         // The work grows with the user's directory and how many directories
         // they are in, so bound it.
         let mut tx = self.db.begin().await?;
@@ -181,7 +181,7 @@ impl ContactListRepository for DbContactsRepository {
         tracing::Span::current().record("owners", owners.len() as i64);
         owners
             .into_iter()
-            .map(|owner| Ok(MacroUserIdStr::try_from(owner)?))
+            .map(|owner| Ok(QuewdUserIdStr::try_from(owner)?))
             .collect()
     }
 }

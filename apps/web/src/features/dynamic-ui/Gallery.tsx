@@ -27,7 +27,7 @@ const TASK_GROUP_TOOLS = '019e8f7f-283a-7d61-99c3-7f94033ec73e'; // "Group tool 
 const TASK_LINK_MSG = '019e84b9-b21a-724a-80c8-8e26374779f7'; // "should be able to link to specific message"
 const TASK_GEN_BUTTON = '019e839e-1d90-7731-92a8-bed4f25116ee'; // "add generate task button to messages"
 const TASK_REVIEW_PR = '019e8f72-7699-7a45-aa3c-c7d5c2a8e7f4'; // "review guys pr"
-const CH_MACRO = '0194671b-3624-747a-840e-69d944fe411a'; // "macro" channel
+const CH_QUEWD = '0194671b-3624-747a-840e-69d944fe411a'; // "macro" channel
 // A message in a channel the dev account is in, also shown by `channelMessage`.
 const CH_MESSAGE_CHANNEL = '019467c2-49d0-7d99-b0b9-d535811a337d';
 const CH_MESSAGE = '019eb2e2-c4f5-730e-8aee-70794417ddbd';
@@ -37,7 +37,7 @@ const SAMPLE_ENTITIES = [
   { id: TASK_LINK_MSG, type: 'document' as const },
   { id: TASK_GEN_BUTTON, type: 'document' as const },
   { id: DOC_SHOWCASE, type: 'document' as const },
-  { id: CH_MACRO, type: 'channel' as const },
+  { id: CH_QUEWD, type: 'channel' as const },
 ];
 
 // --- individual widget catalog: ONE section per widget ----------------------
@@ -70,7 +70,7 @@ const CATALOG: Array<{ label: string; widget: Widget }> = [
         {
           time: 'Tomorrow',
           title: 'Sync on the migration',
-          entity: { id: CH_MACRO, type: 'channel' },
+          entity: { id: CH_QUEWD, type: 'channel' },
           future: true,
         },
         {
@@ -144,7 +144,7 @@ const CATALOG: Array<{ label: string; widget: Widget }> = [
       items: [
         { type: 'document', id: DOC_SHOWCASE },
         { type: 'document', id: DOC_STABILIZE },
-        { type: 'channel', id: CH_MACRO },
+        { type: 'channel', id: CH_QUEWD },
       ],
     },
   },
@@ -354,7 +354,7 @@ const COMPOSED: View[] = [
           {
             time: '4:00pm',
             title: 'Send final notes to #macro',
-            entity: { id: CH_MACRO, type: 'channel' },
+            entity: { id: CH_QUEWD, type: 'channel' },
             future: true,
           },
         ],

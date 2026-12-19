@@ -23,7 +23,7 @@ fn notifying_repo(pool: &PgPool, sessions: &Arc<Sessions>) -> PgImportRepo {
 /// planned, and the run still `running`.
 async fn presented_while_planning(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> (Uuid, AgentSessionId, Vec<Uuid>) {
     let (review, rows) = approved_plan(pool, owner).await;
     let session = sqlx::query_scalar!(
@@ -53,7 +53,7 @@ fn settled_import(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_fresh_review_reopens_a_previously_discarded_explicit_root(pool: PgPool) {
     use crate::domain::service::notion_workspace::{plan::PlanTree, triage::Verdict};
     use import_notion::domain::model::{ImportScope, Inventory, NotionParent};
@@ -150,7 +150,7 @@ async fn a_fresh_review_reopens_a_previously_discarded_explicit_root(pool: PgPoo
     assert_eq!(imported.status, ImportStatus::Imported);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn approving_a_skipped_page_as_copy_writes_it_but_keeps_other_skips(pool: PgPool) {
     let owner = user("explicit-review-copy");
     let tracker = TaskTracker::new();
@@ -210,7 +210,7 @@ async fn approving_a_skipped_page_as_copy_writes_it_but_keeps_other_skips(pool: 
 /// Saving the reviewed Copy choices happens after the fence and before the
 /// run is held, so a failure there leaves the plan ready to approve again,
 /// with nothing claimed and no held write.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_copy_override_save_leaves_the_plan_approvable(pool: PgPool) {
     let owner = user("copy-override-fails");
     let tracker = TaskTracker::new();
@@ -266,7 +266,7 @@ async fn a_failed_copy_override_save_leaves_the_plan_approvable(pool: PgPool) {
     assert_eq!(row.metadata["plan"]["decision"], "skip");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn approval_keeps_discarded_by_hand_dependencies_in_the_settlement(pool: PgPool) {
     use crate::domain::models::NotionReviewOmissionKind;
 
@@ -336,7 +336,7 @@ async fn approval_keeps_discarded_by_hand_dependencies_in_the_settlement(pool: P
     assert_eq!(settlement.hand_items[0].reason.as_deref(), Some(REASON));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_presented_while_planning_tells_its_session_once_it_is_ready(pool: PgPool) {
     let owner = user("planned");
     let (review, session, _) = presented_while_planning(&pool, &owner).await;
@@ -375,7 +375,7 @@ async fn a_plan_presented_while_planning_tells_its_session_once_it_is_ready(pool
     assert_eq!(plan.copy, 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_linear_plan_tells_its_session_it_came_from_linear(pool: PgPool) {
     let owner = user("linear-planned");
     let issue = PlanRow {
@@ -424,7 +424,7 @@ async fn a_linear_plan_tells_its_session_it_came_from_linear(pool: PgPool) {
     assert_eq!(plan.task_lists, 1, "the issue becomes a task");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_that_fails_tells_no_session_it_is_ready(pool: PgPool) {
     let owner = user("plan-failed");
     let (review, _, _) = presented_while_planning(&pool, &owner).await;
@@ -457,7 +457,7 @@ async fn a_plan_that_fails_tells_no_session_it_is_ready(pool: PgPool) {
     assert_eq!(report.imported, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn cancellation_preserves_partial_rows_and_marks_sampled_settlement(pool: PgPool) {
     use crate::domain::models::{FidelityWarning, WrittenKind, WrittenObject};
     use agent_runtime_protocol::domain::notification::MAX_IMPORT_ITEMS;
@@ -531,7 +531,7 @@ async fn cancellation_preserves_partial_rows_and_marks_sampled_settlement(pool: 
     assert_eq!(payload["detailsTruncated"], true);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_finished_write_tells_its_session_once_with_the_final_report(pool: PgPool) {
     let owner = user("settled");
     let (review, session, rows) = presented_while_planning(&pool, &owner).await;
@@ -602,7 +602,7 @@ async fn a_finished_write_tells_its_session_once_with_the_final_report(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_adopted_write_tells_its_session_once_when_it_finishes(pool: PgPool) {
     let owner = user("adopted-settled");
     let (review, session, rows) = presented_while_planning(&pool, &owner).await;
@@ -650,7 +650,7 @@ async fn an_adopted_write_tells_its_session_once_when_it_finishes(pool: PgPool) 
     assert_eq!(settled.imported, 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_given_up_on_tells_its_session_it_failed(pool: PgPool) {
     let owner = user("given-up-settled");
     let (review, session, rows) = presented_while_planning(&pool, &owner).await;
@@ -711,7 +711,7 @@ async fn a_write_given_up_on_tells_its_session_it_failed(pool: PgPool) {
     assert_eq!(settled.not_written, 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_write_tells_its_session_why_without_the_providers_text(pool: PgPool) {
     let owner = user("write-upstream");
     let (review, _, _) = presented_while_planning(&pool, &owner).await;
@@ -762,7 +762,7 @@ async fn a_failed_write_tells_its_session_why_without_the_providers_text(pool: P
     assert_eq!(import.error.as_deref(), Some("Notion couldn't be reached"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_cancel_while_approval_claims_its_rows_settles_them(pool: PgPool) {
     let owner = user("cancelled-while-claiming");
     let (review, _, rows) = presented_while_planning(&pool, &owner).await;
@@ -882,7 +882,7 @@ async fn a_cancel_while_approval_claims_its_rows_settles_them(pool: PgPool) {
     assert_eq!(settled[0].outcome, ImportOutcome::Cancelled);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_approval_whose_rows_stay_busy_gives_up_and_leaves_the_plan(pool: PgPool) {
     let owner = user("approval-busy-claim");
     let (review, _, rows) = presented_while_planning(&pool, &owner).await;

@@ -348,7 +348,7 @@ def completed(stdout):
 
 class Reconstruct(unittest.TestCase):
     def test_a_part_is_verified_by_the_harness_hash(self):
-        text = "\n<macro_sdk>\ncatalog</macro_sdk>\n"
+        text = "\n<quewd_sdk>\ncatalog</quewd_sdk>\n"
         self.assertEqual(reconstruct.short_hash(text), __import__("hashlib").sha256(text.encode()).hexdigest()[:16])
         self.assertEqual(reconstruct.check("sdk_docs", text, len(text), reconstruct.short_hash(text))["status"],
                          "verified")
@@ -459,7 +459,7 @@ class Reconstruct(unittest.TestCase):
         commit = lookup(None, "2026-11-18T19:30:00Z", runs, releases)
         self.assertEqual(commit["sha"], "dce2afa890f")
 
-    def test_an_unseen_turn_checks_neither_the_session_preamble_nor_a_macro_prompt(self):
+    def test_an_unseen_turn_checks_neither_the_session_preamble_nor_a_quewd_prompt(self):
         output = {"preamble": "P", "macro_prompt": "inline", "routed_macro_prompt": "routed",
                   "identities": [], "integrations": [], "docs": []}
         call_row = {"start_ms": seconds(1) * 1000, "eager_tools": 4,
@@ -475,7 +475,7 @@ class Reconstruct(unittest.TestCase):
         self.assertEqual(reconstruct.inferred("identity", ["Ada", "Bo"], sizes, {}, "inferred")["status"], "verified")
 
     def test_parts_pick_the_routed_prompt_by_guidance_and_flag_a_docs_byte_mismatch(self):
-        docs = "\n<macro_sdk>\ncatalog</macro_sdk>\n"
+        docs = "\n<quewd_sdk>\ncatalog</quewd_sdk>\n"
         output = {"preamble": "P", "macro_prompt": "inline guides", "routed_macro_prompt": "routed",
                   "identities": [], "integrations": [], "docs": [docs]}
         call_row = {"start_ms": seconds(1) * 1000, "eager_tools": 4,

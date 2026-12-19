@@ -7,10 +7,10 @@ use axum::{
 use harness_id::HarnessId;
 use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotScope, HarnessAuthentication, HarnessAuthorizationOwner,
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorization,
-    MacroUserAuthentication,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, QuewdAuthorization,
+    QuewdUserAuthentication,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -83,13 +83,13 @@ async fn response_body(response: axum::response::Response) -> String {
     String::from_utf8(body.to_vec()).expect("response body should be UTF-8")
 }
 
-fn user_authentication(user_id: &str) -> MacroUserAuthentication {
-    MacroUserAuthentication {
+fn user_authentication(user_id: &str) -> QuewdUserAuthentication {
+    QuewdUserAuthentication {
         origin: quewd_authorization::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: MacroUserIdStr::try_from(user_id.to_string()).expect("valid user id"),
+        macro_user_id: QuewdUserIdStr::try_from(user_id.to_string()).expect("valid user id"),
         user_context: UserContext {
             user_id: user_id.to_string(),
             fusion_user_id: "fusion-user-id".to_string(),
@@ -122,18 +122,18 @@ fn caller_from_authorization_table() {
     };
 
     let cases = [
-        (Some(MacroAuthorization::Bot(bot)), ("bot", None)),
-        (Some(MacroAuthorization::Internal(None)), ("internal", None)),
+        (Some(QuewdAuthorization::Bot(bot)), ("bot", None)),
+        (Some(QuewdAuthorization::Internal(None)), ("internal", None)),
         (
-            Some(MacroAuthorization::Internal(Some(user.clone()))),
+            Some(QuewdAuthorization::Internal(Some(user.clone()))),
             ("person", Some(USER_ID.to_string())),
         ),
         (
-            Some(MacroAuthorization::User(user)),
+            Some(QuewdAuthorization::User(user)),
             ("person", Some(USER_ID.to_string())),
         ),
         (
-            Some(MacroAuthorization::Harness(harness)),
+            Some(QuewdAuthorization::Harness(harness)),
             ("person", Some(HARNESS_ACTING_USER_ID.to_string())),
         ),
         (None, ("person", None)),
@@ -250,7 +250,7 @@ async fn internal_act_as_uses_acl() {
         .oneshot(
             request()
                 .header(INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(INTERNAL_MACRO_USER_ID_HEADER, USER_ID)
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, USER_ID)
                 .body(Body::empty())
                 .unwrap(),
         )

@@ -6,7 +6,7 @@ use crate::domain::q_thread::QThreadRepo;
 impl<B: BotFacts + 'static> QThreadRepo for PgAgentSessionRepo<B> {
     async fn user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<AgentSessionId>> {
         let session = sqlx::query_scalar!(
             r#"
@@ -24,7 +24,7 @@ impl<B: BotFacts + 'static> QThreadRepo for PgAgentSessionRepo<B> {
 
     async fn set_user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> Result<()> {
         sqlx::query!(

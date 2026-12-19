@@ -1,26 +1,26 @@
 //! The Quewd API tokens the OAuth broker issues to MCP servers that hand their
 //! bearer straight to Quewd's APIs.
 
-use agent_egress::outbound::quewd_mcp::{MINTED_TOKEN_LIFETIME_SECONDS, MacroApiTokenSigner};
+use agent_egress::outbound::quewd_mcp::{MINTED_TOKEN_LIFETIME_SECONDS, QuewdApiTokenSigner};
 use ai_toolset::ToolCaller;
 use anyhow::Context;
 use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mcp_auth_proxy::domain::{
     models::AccessToken,
-    ports::{MacroApiTokenMinter, MintedAccessToken, MintedAccessTokenFuture},
+    ports::{QuewdApiTokenMinter, MintedAccessToken, MintedAccessTokenFuture},
 };
 use std::time::Duration;
 
 /// Signs, for the user a FusionAuth access token names, the attribution the
 /// public MCP gives an OAuth client: the Quewd bot, labelled with the client's
 /// name, as public `ExecuteCode` signs into its SDK token.
-pub struct SignedMacroApiTokens {
-    pub signer: MacroApiTokenSigner,
+pub struct SignedQuewdApiTokens {
+    pub signer: QuewdApiTokenSigner,
     pub jwt_args: JwtValidationArgs,
 }
 
-impl MacroApiTokenMinter for SignedMacroApiTokens {
+impl QuewdApiTokenMinter for SignedQuewdApiTokens {
     fn mint<'a>(
         &'a self,
         upstream: &'a AccessToken,
@@ -28,12 +28,12 @@ impl MacroApiTokenMinter for SignedMacroApiTokens {
         lifetime: Duration,
     ) -> MintedAccessTokenFuture<'a> {
         Box::pin(async move {
-            let JwtToken::MacroAccessToken(access) = handler(&self.jwt_args, upstream.as_str())
+            let JwtToken::QuewdAccessToken(access) = handler(&self.jwt_args, upstream.as_str())
                 .context("upstream access token failed validation")?
             else {
                 anyhow::bail!("upstream access token is not a FusionAuth access token");
             };
-            let user = MacroUserIdStr::try_from(access.macro_user_id)
+            let user = QuewdUserIdStr::try_from(access.macro_user_id)
                 .context("upstream access token names an invalid user")?;
             // The signer refuses lifetimes past its cap, so a long FusionAuth
             // token gets a shorter Quewd API token; the client refreshes.

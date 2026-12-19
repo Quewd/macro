@@ -11,11 +11,11 @@ use axum::{
 use chrono::{TimeZone, Utc};
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
-    MacroAuthorizationError, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
+    QuewdAuthorizationError, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
     ValidatedIdentity,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::Base64Str;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -79,7 +79,7 @@ impl ChannelListService for FakeChannelListService {
         Ok(self.channels.iter().take(limit).cloned().collect())
     }
 
-    async fn get_activities(&self, user_id: MacroUserIdStr<'_>) -> Result<Vec<Activity>, Report> {
+    async fn get_activities(&self, user_id: QuewdUserIdStr<'_>) -> Result<Vec<Activity>, Report> {
         self.tracker
             .record(ServiceCall::GetActivities(user_id.to_string()));
         Ok(Vec::new())
@@ -101,7 +101,7 @@ impl ChannelListService for FakeChannelListService {
 
     async fn get_names(
         &self,
-        _names: HashSet<MacroUserIdStr<'_>>,
+        _names: HashSet<QuewdUserIdStr<'_>>,
     ) -> Result<Vec<UserName>, Report> {
         Ok(Vec::new())
     }
@@ -114,7 +114,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         match jwt {
             VALID_BEARER_TOKEN => Ok(quewd_authorization::ValidatedCredential {
                 origin: quewd_authorization::CredentialOrigin::Session,
@@ -128,8 +128,8 @@ impl JwtValidator for FakeJwtValidator {
                     permissions: None,
                 },
             }),
-            EXPIRED_BEARER_TOKEN => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            EXPIRED_BEARER_TOKEN => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 }
@@ -143,7 +143,7 @@ fn test_router_with_channels(
         tracker: tracker.clone(),
         channels,
     };
-    let authorization_service = MacroAuthorizationServiceImpl::new(
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: VALID_INTERNAL_KEY.to_string(),
@@ -154,7 +154,7 @@ fn test_router_with_channels(
     );
     let state = ChannelListRouterState::new(
         list_service,
-        MacroAuthorizationState::new(Arc::new(authorization_service)),
+        QuewdAuthorizationState::new(Arc::new(authorization_service)),
     );
 
     (channel_list_router::<_, _, ()>(state), tracker)
@@ -196,7 +196,7 @@ async fn standard_internal_credentials_pass_acting_user_to_channel_list_service(
     let (router, tracker) = test_router(None);
     let request = Request::get("/channels")
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, ACTING_USER_ID)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, ACTING_USER_ID)
         .body(Body::empty())
         .unwrap();
 
@@ -227,7 +227,7 @@ fn list_channel(id: Uuid, updated_at_seconds: i64) -> ChannelWithLatest {
                 auto_join_team: false,
                 created_at: timestamp,
                 updated_at: timestamp,
-                owner_id: MacroUserIdStr::try_from(BEARER_USER_ID.to_string()).unwrap(),
+                owner_id: QuewdUserIdStr::try_from(BEARER_USER_ID.to_string()).unwrap(),
             },
             participants: Vec::new(),
             is_participant: true,

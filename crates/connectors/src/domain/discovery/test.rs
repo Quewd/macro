@@ -33,7 +33,7 @@ fn catalog_app(slug: &str) -> CatalogApp {
 impl AppDirectory for FakeDirectory {
     async fn search(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         _cursor: Option<&str>,
         limit: u32,
@@ -50,7 +50,7 @@ impl AppDirectory for FakeDirectory {
 
     async fn retrieve(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, rootcause::Report> {
         Ok(["linear", "notion"]
@@ -60,7 +60,7 @@ impl AppDirectory for FakeDirectory {
 
     async fn tools(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Vec<AppTool>, rootcause::Report> {
         Ok((0..self.tool_count)
@@ -72,8 +72,8 @@ impl AppDirectory for FakeDirectory {
     }
 }
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
         .unwrap()
         .into_owned()
 }

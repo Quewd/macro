@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 pub use agent_mail_events::InjectionRisk;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// The provider's id for a mailbox.
@@ -130,7 +130,7 @@ impl LocalPart {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AgentMailbox {
     /// The agent's own Quewd account, which alone may use the mailbox.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The provider idempotency key of this mailbox's create; every attempt
     /// to create it uses it, and the provider keys of its sends derive from it.
     pub create_key: Uuid,
@@ -153,7 +153,7 @@ pub struct ProvisionedMailbox {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MailboxAddress {
     /// The agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Its mailbox's address.
     pub address: String,
 }
@@ -482,7 +482,7 @@ pub enum QueuedMessage {
 #[derive(Clone, Debug)]
 pub struct DueSend {
     /// The agent whose mailbox sends it.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The provider's mailbox.
     pub mailbox: ProviderMailboxId,
     /// Its queued id.
@@ -616,7 +616,7 @@ pub struct ReceivedMail {
     /// The message.
     pub message: ProviderMessageId,
     /// The agent the mailbox belongs to.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The event's id, the same on every delivery attempt.
     pub event_id: Uuid,
     /// When the provider recorded it.
@@ -737,7 +737,7 @@ pub struct IndexPage {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MailboxWalk {
     /// The agent that owns it.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The provider mailbox to list.
     pub mailbox: ProviderMailboxId,
 }

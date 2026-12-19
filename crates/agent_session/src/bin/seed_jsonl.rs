@@ -39,7 +39,7 @@ use bots::outbound::pg_bots_repo::PgBotsRepo;
 use clap::Parser;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::Deserialize;
 use sqlx::postgres::PgPoolOptions;
@@ -195,7 +195,7 @@ fn parse_line(
     };
     let user_id = recorded
         .user_id
-        .map(MacroUserIdStr::try_from)
+        .map(QuewdUserIdStr::try_from)
         .transpose()
         .map_err(|_| SeedError::Frame {
             line: line_number,
@@ -225,7 +225,7 @@ async fn main() -> ExitCode {
 async fn seed(args: &Args) -> Result<(), SeedError> {
     let session_id = AgentSessionId::new();
     let log = read_recording(&args.recording, session_id)?;
-    let owner = MacroUserIdStr::try_from(args.owner.clone())
+    let owner = QuewdUserIdStr::try_from(args.owner.clone())
         .map_err(|error| SeedError::Owner(anyhow::anyhow!("{error}")))?;
 
     let pool = PgPoolOptions::new()

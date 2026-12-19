@@ -5,7 +5,7 @@ mod test;
 
 use roles_and_permissions::domain::port::{StaffDirectory, is_staff};
 use chrono::Utc;
-use quewd_user_id::{cowlike::CowLike, email::Email, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, email::Email, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 use crate::domain::{
@@ -37,7 +37,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     #[tracing::instrument(skip_all, fields(creator = %creator.as_ref()), err)]
     async fn create_link(
         &self,
-        creator: &MacroUserIdStr<'_>,
+        creator: &QuewdUserIdStr<'_>,
         request: CreateInviteLink,
     ) -> Result<InviteLink, GtmInviteError> {
         require_staff(&self.staff, creator).await?;
@@ -67,7 +67,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     #[tracing::instrument(skip_all, fields(caller = %caller.as_ref(), only_mine), err)]
     async fn list_links(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         only_mine: bool,
     ) -> Result<Vec<InviteLink>, GtmInviteError> {
         require_staff(&self.staff, caller).await?;
@@ -81,7 +81,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     #[tracing::instrument(skip_all, fields(caller = %caller.as_ref(), link_id = %id), err)]
     async fn revoke_link(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> Result<InviteLink, GtmInviteError> {
         require_staff(&self.staff, caller).await?;
@@ -139,7 +139,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     async fn redeem_link(
         &self,
         token: &InviteToken,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<InviteLink, GtmInviteError> {
         let link = self
             .repo
@@ -189,7 +189,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     #[tracing::instrument(skip_all, fields(user = %user.as_ref()), err)]
     async fn active_offer_for_user(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<InviteLink>, GtmInviteError> {
         let link = self
             .repo
@@ -206,7 +206,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
     #[tracing::instrument(skip_all, fields(user = %user.as_ref(), stripe_subscription_id), err)]
     async fn mark_converted(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         stripe_subscription_id: &str,
     ) -> Result<bool, GtmInviteError> {
         self.repo
@@ -218,7 +218,7 @@ impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInvi
 
 async fn require_staff(
     staff: &impl StaffDirectory,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
 ) -> Result<(), GtmInviteError> {
     if is_staff(staff, user).await.map_err(internal)? {
         Ok(())

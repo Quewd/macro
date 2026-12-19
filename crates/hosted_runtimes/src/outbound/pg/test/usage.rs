@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::ports::UsageHistory;
 use crate::domain::usage::{StoredSample, UsageSample};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_computer_keeps_one_reading_per_minute_and_old_ones_are_pruned(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::PgPool;
 
@@ -17,7 +17,7 @@ mod reimport_after_delete;
 
 const ROADMAP: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-async fn member(pool: &PgPool, label: &str, team: Uuid) -> MacroUserIdStr<'static> {
+async fn member(pool: &PgPool, label: &str, team: Uuid) -> QuewdUserIdStr<'static> {
     let id = Uuid::now_v7();
     let email = format!("{label}@example.com");
     let user_id = format!("macro|{email}");
@@ -55,13 +55,13 @@ async fn member(pool: &PgPool, label: &str, team: Uuid) -> MacroUserIdStr<'stati
     .execute(pool)
     .await
     .unwrap();
-    MacroUserIdStr::parse_from_str(&user_id)
+    QuewdUserIdStr::parse_from_str(&user_id)
         .unwrap()
         .into_owned()
 }
 
 /// `user`'s one-page plan of the Roadmap, staged.
-async fn roadmap_plan(repo: &PgImportRepo, user: &MacroUserIdStr<'static>) -> Uuid {
+async fn roadmap_plan(repo: &PgImportRepo, user: &QuewdUserIdStr<'static>) -> Uuid {
     let staged = repo
         .replace_plan(
             user,
@@ -82,7 +82,7 @@ async fn roadmap_plan(repo: &PgImportRepo, user: &MacroUserIdStr<'static>) -> Uu
 }
 
 /// `user`'s run, writing, held by a live process.
-async fn writing(repo: &PgImportRepo, user: &MacroUserIdStr<'static>, lease: Duration) {
+async fn writing(repo: &PgImportRepo, user: &QuewdUserIdStr<'static>, lease: Duration) {
     repo.start_run(user, ImportSource::Notion, &[])
         .await
         .unwrap();
@@ -107,7 +107,7 @@ async fn writing(repo: &PgImportRepo, user: &MacroUserIdStr<'static>, lease: Dur
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_first_teammate_to_start_writing_holds_the_teams_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -131,7 +131,7 @@ async fn only_the_first_teammate_to_start_writing_holds_the_teams_claim(pool: Pg
     assert_eq!(second[0].team_id, None, "Bo writes nothing for the team");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_private_object_takes_no_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -152,7 +152,7 @@ async fn a_private_object_takes_no_claim(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_waits_on_the_live_holder_and_is_linked_once_it_is_imported(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -192,7 +192,7 @@ async fn a_teammate_waits_on_the_live_holder_and_is_linked_once_it_is_imported(p
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_finished_copy_is_linked_and_a_stopped_holder_is_taken_over(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -236,7 +236,7 @@ async fn a_finished_copy_is_linked_and_a_stopped_holder_is_taken_over(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_linking_a_finished_copy_never_claims_it(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -267,7 +267,7 @@ async fn a_teammate_linking_a_finished_copy_never_claims_it(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_holder_that_fails_gives_up_its_claim_and_releases_its_waiters(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -298,7 +298,7 @@ async fn a_holder_that_fails_gives_up_its_claim_and_releases_its_waiters(pool: P
     assert_eq!(bos.last_error.as_deref(), Some(TEAMMATE_STOPPED));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_waiting_row_outlives_its_own_write_until_the_holder_settles(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -324,7 +324,7 @@ async fn a_waiting_row_outlives_its_own_write_until_the_holder_settles(pool: PgP
     assert_eq!(bos.last_error.as_deref(), Some(TEAMMATE_STOPPED));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owners_sharing_changes_are_recorded_on_their_staged_rows(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -341,7 +341,7 @@ async fn the_owners_sharing_changes_are_recorded_on_their_staged_rows(pool: PgPo
     assert_eq!(row.metadata["plan"]["shared"], true);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_claim_cleanup_preserves_a_newer_personal_verdict(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let user = member(&pool, "review-owner", Uuid::now_v7()).await;
@@ -357,7 +357,7 @@ async fn stale_claim_cleanup_preserves_a_newer_personal_verdict(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn siblings_staged_in_one_transaction_keep_their_order_across_phases(pool: PgPool) {
     let user = member(&pool, "ordered-owner", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool);
@@ -458,7 +458,7 @@ async fn siblings_staged_in_one_transaction_keep_their_order_across_phases(pool:
 /// A refused write gives its fence connection back before reading why, so
 /// on a one-connection pool the caller still gets the typed refusal, from
 /// the standalone fence and from the approval transaction alike.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_write_returns_its_connection_before_explaining(pool: PgPool) {
     let small = sqlx::postgres::PgPoolOptions::new()
         .max_connections(1)
@@ -467,7 +467,7 @@ async fn a_refused_write_returns_its_connection_before_explaining(pool: PgPool) 
         .await
         .unwrap();
     let repo = PgImportRepo::new(small);
-    let user = MacroUserIdStr::parse_from_str("macro|refused@example.com")
+    let user = QuewdUserIdStr::parse_from_str("macro|refused@example.com")
         .unwrap()
         .into_owned();
     let refused = repo

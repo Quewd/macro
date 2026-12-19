@@ -5,7 +5,7 @@ It talks in channels and DMs, joins calls, uses its computer's screen and a
 browser, keeps its memory in a git repository, and can change its own code.
 The runtime is muppet (`packages/muppet`, from Eric Hayes's agent-teammates
 work); what an agent does is the teammate package (`packages/teammate`,
-`@macro-inc/teammate`), and each agent's repository starts as a copy of the
+`@quewd/teammate`), and each agent's repository starts as a copy of the
 thin `packages/starter-agent` (who it is: settings, standing instructions,
 memory).
 
@@ -202,7 +202,7 @@ stores it, so a token a page shows never reaches the model.
 ## Telemetry
 
 The teammate's own tracer provider (`behavior/context/telemetry.ts`, under
-`@macro-inc/observability`'s `Telemetry` facade) exports OTLP when the
+`@quewd/observability`'s `Telemetry` facade) exports OTLP when the
 computer sets the standard `OTEL_EXPORTER_OTLP_*` variables (its own spans,
 and what the agent keeps of them, are below). The start is an `agent.start`
 span from the image's `start-agent` (its steps, which it times in

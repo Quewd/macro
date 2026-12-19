@@ -38,7 +38,7 @@ export function MobileSpreadsheetHeader(props: SpreadsheetHeaderProps) {
           <BetaBadge />
         </Show>
       }
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops}
       trailing={<BlockLiveIndicators />}
     />

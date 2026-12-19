@@ -8,8 +8,8 @@ use fusionauth::FusionAuthClient;
 use fusionauth::password::SetPasswordError;
 use model::response::UserTokensResponse;
 use model::response::{EmptyResponse, ErrorResponse};
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor, is_program_run};
-use quewd_cache_client::MacroCache;
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor, is_program_run};
+use quewd_cache_client::QuewdCache;
 use tokio::time::Instant;
 use tower_cookies::Cookies;
 
@@ -69,7 +69,7 @@ fn error(status: StatusCode, message: impl Into<String>) -> Response {
 #[tracing::instrument(skip_all)]
 pub async fn status_handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Response, Response> {
     let fusion_user_id = &authorization.authorization.user.user_context.fusion_user_id;
     let has_password = ctx
@@ -105,7 +105,7 @@ pub async fn status_handler(
 #[tracing::instrument(skip_all)]
 pub async fn put_handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
     headers: HeaderMap,
     cookies: Cookies,
     Json(req): Json<SetPasswordRequest>,
@@ -140,7 +140,7 @@ pub async fn put_handler(
 /// What changing a password needs, so it can be tested without the service.
 pub(crate) struct ChangePasswordDeps<'a> {
     pub auth_client: &'a FusionAuthClient,
-    pub cache: &'a MacroCache,
+    pub cache: &'a QuewdCache,
 }
 
 /// Sets the password after the proof (this device's fresh sign-in, or the

@@ -1,5 +1,5 @@
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { channel } from '@macro-inc/muppet/core/event';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { channel } from '@quewd/muppet/core/event';
 import { z } from 'zod';
 import type { Trace } from '../../agent/trace.ts';
 import type { Base } from '../../context/index.ts';

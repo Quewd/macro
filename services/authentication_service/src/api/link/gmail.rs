@@ -7,7 +7,7 @@ use axum::{
 };
 use calendar_events::domain::models::google_calendar_scope_parameter;
 use model::response::ErrorResponse;
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use roles_and_permissions::domain::model::PermissionId;
 use serde_utils::urlencode::UrlEncoded;
@@ -27,7 +27,7 @@ use crate::{
     service::gmail_access::GmailAccess,
 };
 use quewd_db_client::in_progress_user_link::BeginInboxLinkError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[cfg(test)]
 mod test;
@@ -245,7 +245,7 @@ pub async fn init_gmail_link_handler(
 /// Refuses an account Google connections are not open to, reconnects included.
 fn require_invitation(
     access: &GmailAccess,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
 ) -> Result<(), InitGmailLinkError> {
     if access.allows(user) {
         Ok(())
@@ -345,7 +345,7 @@ impl IntoResponse for GmailLinkStatusError {
 pub async fn check_gmail_link_status_handler(
     State(ctx): State<ApiContext>,
     ip_context: ClientIp,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<GmailLinkStatusResponse>, GmailLinkStatusError> {
     // Check if the user has an email link in db
     if quewd_db_client::email::check_user_email_link(

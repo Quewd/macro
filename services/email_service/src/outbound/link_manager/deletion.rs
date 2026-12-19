@@ -11,7 +11,7 @@ use email::domain::mailbox::link_manager::deletion::{
     PromotedMailboxCleanup,
 };
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::{
     api::refresh::RefreshEmailEvent,
     service::{cache::TokenCacheKey, link::Link},
@@ -90,7 +90,7 @@ impl<C: ContactListIngress> LinkDeletionRefresh for DeletionRefresh<C> {
         )
         .await;
     }
-    async fn directory_changed(&self, owner: &MacroUserIdStr<'static>) {
+    async fn directory_changed(&self, owner: &QuewdUserIdStr<'static>) {
         // Best effort, like the refresh: the clients' periodic scan drops the
         // contacts anyway.
         let _ = self

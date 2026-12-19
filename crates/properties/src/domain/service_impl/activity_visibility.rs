@@ -15,7 +15,7 @@ where
     R: PropertiesRepo,
     P: PermissionService,
     N: NotificationService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<R::Err>,
 {
     fn visible_properties<'a>(

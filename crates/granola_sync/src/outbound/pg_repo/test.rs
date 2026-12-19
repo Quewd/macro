@@ -1,11 +1,11 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 fn connection() -> Connection {
     Connection {
         id: quewd_uuid::generate_uuid_v7(),
         namespace: quewd_uuid::generate_uuid_v7(),
-        user_id: MacroUserIdStr::parse_from_str("macro|granola-a@test.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|granola-a@test.example.com")
             .unwrap()
             .into_owned(),
         scope: Scope::Personal,
@@ -27,7 +27,7 @@ fn event() -> Event {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn durable_deduplication_leases_and_stop(pool: PgPool) {
@@ -148,23 +148,23 @@ impl CallImportService for Calls {
     async fn ingest(&self, _: ImportedCall) -> Result<Uuid> {
         panic!("webhook receipt must only enqueue")
     }
-    async fn list(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
+    async fn list(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
         Ok(vec![])
     }
     async fn list_source_records(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: CallProvider,
     ) -> Result<Vec<ImportedCallRecord>> {
         Ok(vec![])
     }
-    async fn read(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> Result<Option<CallEntityRecord>> {
+    async fn read(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> Result<Option<CallEntityRecord>> {
         Ok(None)
     }
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn connecting_starts_sync_and_disconnecting_stops_it_without_leaking_deliveries(
@@ -251,14 +251,14 @@ async fn connecting_starts_sync_and_disconnecting_stops_it_without_leaking_deliv
 /// Quewd Connect holds Granola as tools only, so a user on it gets no sync:
 /// reconciling registers nothing and calls nothing.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
-async fn users_on_macro_connect_get_no_granola_sync(pool: PgPool) {
+async fn users_on_quewd_connect_get_no_granola_sync(pool: PgPool) {
     let user = connection().user_id;
     let fake = FakeConnectors::new()
         .with_connect_app("granola", false)
-        .with_macro_connect_enabled(&user)
+        .with_quewd_connect_enabled(&user)
         .with_connection(&user, FakeConnection::app("granola"));
     let service = service(pool, Arc::new(fake.build()));
 
@@ -269,7 +269,7 @@ async fn users_on_macro_connect_get_no_granola_sync(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn backfill_pages_are_leased_resumed_and_restarted_on_connect(pool: PgPool) {
@@ -403,7 +403,7 @@ async fn backfill_pages_are_leased_resumed_and_restarted_on_connect(pool: PgPool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn backfill_progress_losses_give_ups_and_deferrals_are_recorded(pool: PgPool) {
@@ -547,7 +547,7 @@ async fn assert_deferral(repo: &PgSyncRepository, pool: &PgPool, job: &BackfillJ
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn the_skipped_note_record_keeps_only_the_newest_entries(pool: PgPool) {
@@ -608,7 +608,7 @@ async fn the_skipped_note_record_keeps_only_the_newest_entries(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn only_known_give_up_reasons_are_stored(pool: PgPool) {
@@ -631,7 +631,7 @@ async fn only_known_give_up_reasons_are_stored(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn stopping_after_a_claim_rejects_progress_and_page_completion(pool: PgPool) {

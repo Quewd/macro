@@ -1,6 +1,6 @@
 use std::ops::Deref;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
@@ -23,7 +23,7 @@ const OFF_ASKING_CONSENT: CallRecordingSettings = CallRecordingSettings {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn settings_default_to_recording_without_consent_until_changed(
     pool: Pool<Postgres>,
@@ -58,7 +58,7 @@ async fn settings_default_to_recording_without_consent_until_changed(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_channel_call_keeps_the_choices_it_started_with(
     pool: Pool<Postgres>,
@@ -110,7 +110,7 @@ async fn a_channel_call_keeps_the_choices_it_started_with(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_meeting_call_keeps_the_choices_it_started_with(
     pool: Pool<Postgres>,
@@ -174,7 +174,7 @@ fn segment(id: &str, content: &str) -> TranscriptSegmentRequest {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn stopping_a_recording_keeps_its_first_time_and_returns_the_recorder(
     pool: Pool<Postgres>,
@@ -200,7 +200,7 @@ async fn stopping_a_recording_keeps_its_first_time_and_returns_the_recorder(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_recorder_started_after_the_stop_is_never_attached(
     pool: Pool<Postgres>,
@@ -236,7 +236,7 @@ async fn a_recorder_started_after_the_stop_is_never_attached(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn the_part_recorded_before_the_stop_reaches_the_archived_record(
     pool: Pool<Postgres>,
@@ -303,7 +303,7 @@ fn started(answer: Option<ResumedCallRecording>) -> RecordingPartStarted {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn each_stop_and_resume_records_a_part_with_its_times_and_recorder(
     pool: Pool<Postgres>,
@@ -395,7 +395,7 @@ async fn each_stop_and_resume_records_a_part_with_its_times_and_recorder(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_recorder_for_a_part_that_already_stopped_is_refused(
     pool: Pool<Postgres>,
@@ -436,7 +436,7 @@ async fn a_recorder_for_a_part_that_already_stopped_is_refused(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn the_parts_reach_the_archived_record_with_files_that_finish_late(
     pool: Pool<Postgres>,
@@ -521,7 +521,7 @@ async fn the_parts_reach_the_archived_record_with_files_that_finish_late(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn each_part_is_anchored_on_its_own_first_audio(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
@@ -558,7 +558,7 @@ async fn each_part_is_anchored_on_its_own_first_audio(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn one_stop_or_resume_holds_the_recording_at_a_time(
     pool: Pool<Postgres>,
@@ -580,7 +580,7 @@ async fn one_stop_or_resume_holds_the_recording_at_a_time(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn parts_go_with_their_call_however_it_is_deleted(
     pool: Pool<Postgres>,
@@ -620,7 +620,7 @@ async fn parts_go_with_their_call_however_it_is_deleted(
 /// stretch before that stop as part 0, from the call's own row.
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_call_stopped_without_parts_resumes_with_part_0_from_its_row(
     pool: Pool<Postgres>,

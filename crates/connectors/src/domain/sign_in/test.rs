@@ -13,14 +13,14 @@ impl ServerAuthorization for FakeAuthorization {
         &self,
         code: &str,
         _state: &str,
-    ) -> Result<(MacroUserIdStr<'static>, ServerUrl), rootcause::Report> {
+    ) -> Result<(QuewdUserIdStr<'static>, ServerUrl), rootcause::Report> {
         if code != "a-code" {
             return Err(rootcause::report!(
                 "the authorization server refused the code"
             ));
         }
         Ok((
-            MacroUserIdStr::parse_from_str("macro|signer@example.com")
+            QuewdUserIdStr::parse_from_str("macro|signer@example.com")
                 .unwrap()
                 .into_owned(),
             ServerUrl::parse(self.url).unwrap(),

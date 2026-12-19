@@ -456,7 +456,7 @@ macro_rules! maybe_env_vars {
 ///
 /// # Deserialization
 ///
-/// When deserialized (for example as a field of a `quewd_config::MacroConfig` struct), a missing
+/// When deserialized (for example as a field of a `quewd_config::QuewdConfig` struct), a missing
 /// or `null` value produces the `Unset` variant instead of an error, so the generated type can be
 /// used directly as a config field without wrapping it in `Option`. Use `value()` to read it:
 ///

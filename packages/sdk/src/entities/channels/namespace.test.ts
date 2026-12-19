@@ -5,7 +5,7 @@ import type {
   ApiChannelWithLatest,
   GetChannelsData,
 } from '../../../generated/storage/types.gen';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { ChannelNamespace } from './namespace';
 
 const NIL = '00000000-0000-0000-0000-000000000000';
@@ -48,7 +48,7 @@ function channelsClient() {
         return { data: pages[options?.query?.cursor ?? 'first'] };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { client, requests };
 }
 
@@ -104,7 +104,7 @@ describe('ChannelNamespace', () => {
           data: { items: [quiet, newest, replied, old], next_cursor: null },
         }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const ids = [];
     for await (const active of new ChannelNamespace(client).activeSince(
@@ -168,7 +168,7 @@ describe('ChannelNamespace', () => {
           return { data: listing[options?.query?.cursor ?? 'first'] };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const ids = [];
     for await (const active of new ChannelNamespace(client).activeSince(
@@ -188,7 +188,7 @@ describe('ChannelNamespace', () => {
       storage: {
         getChannels: async () => ({ data: { items: [], next_cursor: null } }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     expect(() =>
       new ChannelNamespace(client).activeSince('not a time'),
@@ -224,7 +224,7 @@ describe('ChannelNamespace', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const ids = [];
     for await (const channel of new ChannelNamespace(client).search('design')) {

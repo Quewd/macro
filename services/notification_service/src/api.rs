@@ -2,7 +2,7 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use ::notification::inbound::http::NotificationRouterState;
 use anyhow::Context;
 use axum::Router;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use model::version::{ServiceNameState, VersionedApiServiceName, validate_api_version};
 use std::time::Duration;
 use tower::ServiceBuilder;
@@ -39,7 +39,7 @@ pub async fn setup_and_serve<S: ::notification::domain::service::NotificationRea
         .merge(health::router())
         .layer(
             ServiceBuilder::new()
-                .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+                .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
                 .layer(axum::middleware::from_fn_with_state(
                     ServiceNameState {
                         service_name: VersionedApiServiceName::NotificationService,

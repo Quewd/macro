@@ -77,9 +77,9 @@ fn every_configured_sign_in_sender_is_recognised() {
     known.sort();
     assert_eq!(configured, known, "FusionAuth's from-addresses");
     for sender in &senders {
-        assert!(is_macro_sign_in_sender(sender), "{sender}");
+        assert!(is_quewd_sign_in_sender(sender), "{sender}");
         assert!(
-            is_macro_sign_in_sender(&format!("Quewd <{sender}>")),
+            is_quewd_sign_in_sender(&format!("Quewd <{sender}>")),
             "{sender}"
         );
     }
@@ -107,8 +107,8 @@ fn every_rendered_sign_in_template_is_hidden() {
 
 #[test]
 fn mail_from_anyone_else_is_not_a_sign_in() {
-    assert!(!is_macro_sign_in_sender("someone@example.com"));
-    assert!(!is_macro_sign_in_sender(
+    assert!(!is_quewd_sign_in_sender("someone@example.com"));
+    assert!(!is_quewd_sign_in_sender(
         "Quewd <auth@quewd.com.example.com>"
     ));
     let mut message =
@@ -182,6 +182,6 @@ fn a_raw_sign_in_message_is_recognised_by_its_headers() {
     let sign_in = b"From: Quewd <auth@quewd.com>\r\nSubject: Log into Quewd - 482913\r\n\r\nHere is your temporary login code: 482913";
     let other = b"From: Friend <friend@example.com>\r\nSubject: Log into Quewd - 482913\r\n\r\nhi";
 
-    assert!(is_macro_sign_in_eml(sign_in));
-    assert!(!is_macro_sign_in_eml(other));
+    assert!(is_quewd_sign_in_eml(sign_in));
+    assert!(!is_quewd_sign_in_eml(other));
 }

@@ -14,9 +14,9 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use utoipa::ToSchema;
@@ -105,7 +105,7 @@ pub struct AiUsageRouterState<T, Auth> {
     /// The usage service implementation.
     pub service: Arc<T>,
     /// The authorization state used by the request extractors.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 // Manual Clone impl so T doesn't need to be Clone (it's behind Arc).
@@ -124,7 +124,7 @@ impl<T, Auth> FromRef<AiUsageRouterState<T, Auth>> for Arc<T> {
     }
 }
 
-impl<T, Auth> FromRef<AiUsageRouterState<T, Auth>> for MacroAuthorizationState<Auth> {
+impl<T, Auth> FromRef<AiUsageRouterState<T, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AiUsageRouterState<T, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -134,7 +134,7 @@ impl<T, Auth> FromRef<AiUsageRouterState<T, Auth>> for MacroAuthorizationState<A
 pub fn ai_usage_router<T, Auth, S>(state: AiUsageRouterState<T, Auth>) -> Router<S>
 where
     T: UsageService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + Clone + 'static,
 {
     Router::new()
@@ -181,15 +181,15 @@ fn error_response(error: UsageError, context: &str) -> Response {
     skip(service, user),
     fields(actor = %user.acting_entity())
 )]
-pub async fn get_usage_handler<T: UsageService, Auth: MacroAuthorizationService>(
+pub async fn get_usage_handler<T: UsageService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(req): Json<UsageRequest>,
 ) -> Response {
-    let include_users: std::result::Result<Vec<MacroUserIdStr<'static>>, _> = req
+    let include_users: std::result::Result<Vec<QuewdUserIdStr<'static>>, _> = req
         .include_users
         .into_iter()
-        .map(MacroUserIdStr::try_from)
+        .map(QuewdUserIdStr::try_from)
         .collect();
     let include_users = match include_users {
         Ok(u) => u,
@@ -237,9 +237,9 @@ pub async fn get_usage_handler<T: UsageService, Auth: MacroAuthorizationService>
     skip(service, user),
     fields(actor = %user.acting_entity())
 )]
-pub async fn set_pricing_handler<T: UsageService, Auth: MacroAuthorizationService>(
+pub async fn set_pricing_handler<T: UsageService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(req): Json<SetPricingRequest>,
 ) -> Response {
     let pricing = match req.pricing() {

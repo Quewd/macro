@@ -8,8 +8,8 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use model_user::UserContext;
 use rate_limit::{
@@ -23,17 +23,17 @@ use crate::domain::models::{ReferralCode, ReferralError};
 use crate::domain::ports::ReferralService;
 use crate::inbound::axum_router::{ReferralRouterState, referral_router};
 
-const TEST_USER_ID: &str = "macro|test@test.com";
+const TEST_USER_ID: &str = "macro|test@test.example.com";
 const INTERNAL_ACTING_USER_ID: &str = "macro|internal@test.com";
 const VALID_INTERNAL_KEY: &str = "valid-internal-key";
 
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(test_user_context(TEST_USER_ID))
@@ -42,7 +42,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -52,9 +52,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.map(|user_id| test_user_context(&user_id)))
@@ -68,7 +68,7 @@ struct MockReferralService {
 impl ReferralService for MockReferralService {
     async fn get_referral_code_for_user<'a>(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
+        _user_id: &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     ) -> Result<ReferralCode, ReferralError> {
         match &self.result {
             Ok(code) => Ok(code.clone()),
@@ -78,7 +78,7 @@ impl ReferralService for MockReferralService {
 
     async fn track_referral<'a>(
         &self,
-        _referred_user_id: &quewd_user_id::user_id::MacroUserId<
+        _referred_user_id: &quewd_user_id::user_id::QuewdUserId<
             quewd_user_id::lowercased::Lowercase<'a>,
         >,
         _referral_code: &ReferralCode,
@@ -88,7 +88,7 @@ impl ReferralService for MockReferralService {
 
     async fn send_referral_invite(
         &self,
-        _sending_user: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _sending_user: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _recipient: quewd_user_id::email::EmailStr<'static>,
     ) -> Result<(), ReferralError> {
         Ok(())
@@ -154,7 +154,7 @@ fn build_router(
     let state = ReferralRouterState {
         service: Arc::new(service),
         rate_limiter,
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     };
     referral_router(state).layer(Extension(ConnectInfo(SocketAddr::from((
         [127, 0, 0, 1],
@@ -227,7 +227,7 @@ async fn test_get_referral_code_accepts_internal_acting_user() {
     let app = build_router(ok_service(), allowing_rate_limiter());
     let request = axum::http::Request::get("/code")
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, INTERNAL_ACTING_USER_ID)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, INTERNAL_ACTING_USER_ID)
         .body(axum::body::Body::empty())
         .unwrap();
 

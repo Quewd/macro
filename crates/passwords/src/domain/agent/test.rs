@@ -13,7 +13,7 @@ use crate::domain::{
 };
 use chrono::{DateTime, TimeDelta, Utc};
 use fakes::*;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use std::{
     collections::HashMap,
     sync::{
@@ -32,8 +32,8 @@ const AGENT: &str = "macro|agent@example.test";
 const HUMAN: &str = "macro|human@example.test";
 const ADMIN: &str = "macro|admin@example.test";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// One composed agent service over fakes, with the agent admitted, both
@@ -291,7 +291,7 @@ async fn a_failed_owner_flag_load_is_not_found() {
     impl feature_flags::FeatureFlags for FailingFlags {
         async fn load(
             &self,
-            _: &MacroUserIdStr<'_>,
+            _: &QuewdUserIdStr<'_>,
         ) -> Result<feature_flags::FlagSnapshot, rootcause::Report> {
             Err(rootcause::report!("synthetic flag load failure"))
         }

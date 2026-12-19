@@ -2,7 +2,7 @@
 //! every replica over one `LISTEN` connection per process.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use sqlx::postgres::PgListener;
 use tokio::sync::broadcast;
@@ -38,7 +38,7 @@ pub enum PgActivityError {
     Malformed,
 }
 
-/// Agents' lines in MacroDB.
+/// Agents' lines in QuewdDB.
 #[derive(Clone)]
 pub struct PgActivityStore {
     pool: PgPool,
@@ -71,7 +71,7 @@ impl ActivityStore for PgActivityStore {
     #[tracing::instrument(skip_all, err)]
     async fn write(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         line: &ActivityLine,
         kind: ActivityKind,
         listening_until: Option<DateTime<Utc>>,
@@ -129,7 +129,7 @@ impl ActivityStore for PgActivityStore {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn read(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<Activity>, Self::Err> {
+    async fn read(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<Activity>, Self::Err> {
         let row = sqlx::query!(
             r#"
             SELECT line, kind AS "kind: ActivityKind", updated_at, listening_until

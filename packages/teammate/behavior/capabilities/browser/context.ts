@@ -10,8 +10,8 @@
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { type Tab, withTab } from '@macro-inc/muppet/utilities/browser';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { type Tab, withTab } from '@quewd/muppet/utilities/browser';
 import { type Page, chromium as playwright } from 'playwright-core';
 import { waitForBrowser } from '../../context/desktop-ready.ts';
 import type { Base } from '../../context/index.ts';

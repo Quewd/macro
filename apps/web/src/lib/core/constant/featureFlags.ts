@@ -458,8 +458,8 @@ export const ENABLE_PR_DISCUSSION_INPUT = defineFlag({
   default: false,
 }).enabled;
 
-export const USE_MACRO_PR_SUMMARY_BLOCK = defineFlag({
-  env: 'USE_MACRO_PR_SUMMARY_BLOCK',
+export const USE_QUEWD_PR_SUMMARY_BLOCK = defineFlag({
+  env: 'USE_QUEWD_PR_SUMMARY_BLOCK',
   default: true,
 }).enabled;
 

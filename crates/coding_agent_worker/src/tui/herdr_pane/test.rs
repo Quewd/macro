@@ -141,7 +141,7 @@ fn ctrl_c_interrupts_a_turn_and_otherwise_closes() {
 }
 
 #[test]
-fn permission_requests_are_shown_but_left_to_macro() {
+fn permission_requests_are_shown_but_left_to_quewd() {
     let mut view = PaneView::new("s");
     view.apply(ToPane::Permission {
         request_id: json!("req-1"),

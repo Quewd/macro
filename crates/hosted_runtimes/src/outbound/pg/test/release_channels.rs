@@ -8,7 +8,7 @@ use crate::domain::release_channel::{
 };
 use crate::outbound::pg::PgReleaseChannels;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_channel_is_created_promoted_and_edited(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -167,7 +167,7 @@ async fn a_channel_is_created_promoted_and_edited(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn names_are_unique_and_only_one_channel_is_the_default(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -252,7 +252,7 @@ async fn names_are_unique_and_only_one_channel_is_the_default(pool: PgPool) {
     assert_eq!(names, vec![canary, stable]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pause_keeps_its_first_reason_and_pages_once(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -334,7 +334,7 @@ async fn a_pause_keeps_its_first_reason_and_pages_once(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_page_names_the_pause_it_was_about(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -378,7 +378,7 @@ async fn a_page_names_the_pause_it_was_about(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_version_with_build_metadata_is_refused(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -408,7 +408,7 @@ async fn a_version_with_build_metadata_is_refused(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_computer_is_pinned_to_a_channel_and_records_its_runtime(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -472,7 +472,7 @@ async fn a_computer_is_pinned_to_a_channel_and_records_its_runtime(pool: PgPool)
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rollout_pass_writes_only_while_the_channel_is_as_it_read_it(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -567,7 +567,7 @@ async fn a_rollout_pass_writes_only_while_the_channel_is_as_it_read_it(pool: PgP
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edit_based_on_a_stale_read_is_refused_and_writes_nothing(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();
@@ -614,7 +614,7 @@ async fn an_edit_based_on_a_stale_read_is_refused_and_writes_nothing(pool: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_target_is_set_only_while_it_is_the_one_read(pool: PgPool) {
     let channels = PgReleaseChannels::new(pool);
     let stable = ChannelName::try_new("stable").unwrap();

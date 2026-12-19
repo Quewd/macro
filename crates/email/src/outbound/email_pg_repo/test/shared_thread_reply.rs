@@ -11,7 +11,7 @@ use entity_access::domain::models::{
     ViewAccessLevel,
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopQuewdEventBroker;
 
 /// Grants a reply into `inbox` for any message, as an edit share would.
 struct GrantsInbox(Uuid);
@@ -19,7 +19,7 @@ struct GrantsInbox(Uuid);
 impl SharedThreadReplyAccess for GrantsInbox {
     fn reply_target_inbox<'a>(
         &'a self,
-        _actor: &'a MacroUserIdStr<'static>,
+        _actor: &'a QuewdUserIdStr<'static>,
         _message_id: Uuid,
     ) -> ReplyTargetInboxFuture<'a> {
         let inbox = self.0;
@@ -45,7 +45,7 @@ fn service(
         enqueuer: NoOpEnqueuer,
         crm_service: NoOpCrmService,
         entity_access_management_service: (),
-        macro_event_broker: NoopMacroEventBroker,
+        macro_event_broker: NoopQuewdEventBroker,
         sent_undo_delay_secs: 5,
     }
 }
@@ -63,8 +63,8 @@ async fn insert_recipient_inbox(pool: &Pool<Postgres>) -> anyhow::Result<Uuid> {
     Ok(inbox)
 }
 
-fn recipient() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user2@example.com").unwrap()
+fn recipient() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user2@example.com").unwrap()
 }
 
 fn reply_to(message: Uuid) -> CreateDraftInput {
@@ -94,7 +94,7 @@ fn reply_to(message: Uuid) -> CreateDraftInput {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn shared_thread_reply_starts_a_thread_in_the_recipients_inbox(
@@ -140,7 +140,7 @@ async fn shared_thread_reply_starts_a_thread_in_the_recipients_inbox(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn shared_thread_reads_only_the_viewers_reply_drafts(
@@ -171,12 +171,12 @@ async fn shared_thread_reads_only_the_viewers_reply_drafts(
         (recipient(), AccessLevel::Edit, vec![parent, reader_reply]),
         (recipient(), AccessLevel::View, vec![parent]),
         (
-            MacroUserIdStr::try_from_email("other@example.com")?,
+            QuewdUserIdStr::try_from_email("other@example.com")?,
             AccessLevel::Edit,
             vec![parent],
         ),
         (
-            MacroUserIdStr::try_from(owner)?,
+            QuewdUserIdStr::try_from(owner)?,
             AccessLevel::Owner,
             vec![parent, owner_draft, owner_moved_draft],
         ),
@@ -219,7 +219,7 @@ async fn shared_thread_reads_only_the_viewers_reply_drafts(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn reply_to_an_unshared_thread_is_not_found(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -236,7 +236,7 @@ async fn reply_to_an_unshared_thread_is_not_found(pool: Pool<Postgres>) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn reply_cannot_adopt_a_draft_planted_for_an_unshared_message(
@@ -263,7 +263,7 @@ async fn reply_cannot_adopt_a_draft_planted_for_an_unshared_message(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn revoked_share_keeps_the_reply_draft_when_switching_inboxes(

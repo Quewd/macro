@@ -9,7 +9,7 @@ where
     Cells: CellStore,
     Events: TableEventPublisher,
     Access: AccessDirectory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
 {
     pub(super) async fn store_query(
         &self,

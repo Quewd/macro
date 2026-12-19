@@ -2,7 +2,7 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use axum::extract::State;
 use axum::response::Response;
 use axum::{Extension, Json};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use models_email::service::link::Link;
 use utoipa::ToSchema;
@@ -33,7 +33,7 @@ pub struct ListBlockedResponse {
 #[tracing::instrument(skip(ctx, link, authorization), fields(link_id = %link.id))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     link: Extension<Link>,
 ) -> Result<Json<ListBlockedResponse>, Response> {
     let blocked_emails = ctx

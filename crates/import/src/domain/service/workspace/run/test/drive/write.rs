@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn writes_my_drive_into_folders_documents_and_files_and_reruns_add_nothing(pool: PgPool) {
     let owner = teammate(&pool, "drive-owner", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -97,7 +97,7 @@ async fn writes_my_drive_into_folders_documents_and_files_and_reruns_add_nothing
     assert_eq!(writer.documents.lock().unwrap().len(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_item_is_reported_and_the_next_run_writes_only_it(pool: PgPool) {
     let owner = teammate(&pool, "drive-retry", Uuid::now_v7()).await;
     let reader = reader();
@@ -130,7 +130,7 @@ async fn a_failed_item_is_reported_and_the_next_run_writes_only_it(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_doc_google_will_not_export_fails_with_a_reason_the_card_can_show(pool: PgPool) {
     let owner = teammate(&pool, "drive-big-doc", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -147,7 +147,7 @@ async fn a_doc_google_will_not_export_fails_with_a_reason_the_card_can_show(pool
     assert_eq!(writer.documents.lock().unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn what_drive_will_not_let_the_user_download_or_size_is_skipped_with_its_loss(pool: PgPool) {
     let owner = teammate(&pool, "drive-restricted", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -187,7 +187,7 @@ async fn what_drive_will_not_let_the_user_download_or_size_is_skipped_with_its_l
     assert_eq!(writer.documents.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_name_longer_than_folders_take_is_cut_and_its_items_follow(pool: PgPool) {
     let owner = teammate(&pool, "drive-long-folder", Uuid::now_v7()).await;
     let long = "Quarterly planning ".repeat(6);
@@ -214,7 +214,7 @@ async fn a_folder_name_longer_than_folders_take_is_cut_and_its_items_follow(pool
     assert_eq!(writer.made("Launch plan").folder, Some(folder.id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rerun_with_nothing_new_reports_this_drive_s_totals(pool: PgPool) {
     let owner = teammate(&pool, "drive-nothing-new", Uuid::now_v7()).await;
     // A Drive of one folder holding one Doc: nothing is skipped.
@@ -239,7 +239,7 @@ async fn a_rerun_with_nothing_new_reports_this_drive_s_totals(pool: PgPool) {
     assert_eq!(writer.documents.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_item_trashed_in_drive_after_planning_fails_with_that_reason(pool: PgPool) {
     let owner = teammate(&pool, "drive-trashed-later", Uuid::now_v7()).await;
     let reader = reader();
@@ -272,7 +272,7 @@ async fn an_item_trashed_in_drive_after_planning_fails_with_that_reason(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_replan_of_an_earlier_drive_reports_that_drives_totals(pool: PgPool) {
     let owner = teammate(&pool, "drive-two-drives", Uuid::now_v7()).await;
     // Two Google accounts' Drives, one folder each.
@@ -319,7 +319,7 @@ async fn a_replan_of_an_earlier_drive_reports_that_drives_totals(pool: PgPool) {
     assert_eq!(drive.outside_my_drive, 3, "{drive:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_plan_shows_no_totals_until_it_has_its_own(pool: PgPool) {
     let owner = teammate(&pool, "drive-totals-run", Uuid::now_v7()).await;
     let account = |root: &str, folder: &str, outside: usize| {

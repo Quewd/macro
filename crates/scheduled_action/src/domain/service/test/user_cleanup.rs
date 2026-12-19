@@ -3,7 +3,7 @@ use super::{configuration, user};
 use crate::domain::event_runs::ClaimToken;
 use crate::domain::models::ActionExecutionRecord;
 use entity_access::domain::{models::AccessError, ports::ScheduledActionGrants};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use quewd_uuid::Uuid;
 use model_owner::Owner;
 use std::sync::Mutex;
@@ -12,7 +12,7 @@ struct UnusedGrants;
 impl ScheduledActionGrants for UnusedGrants {
     async fn accessible_scheduled_action_ids(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<Uuid>, AccessError> {
         Ok(Vec::new())
     }
@@ -68,7 +68,7 @@ impl ScheduledActionRepo for FakeRepo {
 
     async fn get_owned_actions(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ScheduledAction>> {
         Ok(self
             .actions
@@ -183,7 +183,7 @@ async fn deletes_disabled_and_claimed_actions_not_other_owners_and_retries_empty
     claimed.claimed = Some(Utc::now());
     let event = action(Owner::User(user()), true);
     let other = action(
-        Owner::User(MacroUserIdStr::try_from_email("other@example.com").unwrap()),
+        Owner::User(QuewdUserIdStr::try_from_email("other@example.com").unwrap()),
         false,
     );
     *repo.actions.lock().unwrap() = vec![

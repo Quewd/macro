@@ -1,7 +1,7 @@
 # How the agent is built
 
 The agent is a model on Pi, woken by events, built on the muppet library
-(`@macro-inc/muppet`). What it does is this package, `@macro-inc/teammate`;
+(`@quewd/muppet`). What it does is this package, `@quewd/teammate`;
 both are in its repository's `node_modules`. Its charter is
 `behavior/prompt/charter.ts` around the owner's `AGENT.md`; this file is how
 the code is laid out and the rules it keeps.
@@ -208,7 +208,7 @@ internals:
   `wake.event.payload` with the owning area's zod schema to decide if the
   wake concerns it.
 - **Sources another area pushes to**, e.g. chat's `unanswered`.
-- **Schedules.** Anything on a clock is a schedule (`@macro-inc/muppet/utilities/schedules`,
+- **Schedules.** Anything on a clock is a schedule (`@quewd/muppet/utilities/schedules`,
   already wired): a handler on `sources.schedules` acts on the firing's
   `name`. Declare a standing schedule by ensuring it exists at startup
   (see lib's `examples/heartbeat/index.ts`), never by a timer of your own.
@@ -254,7 +254,7 @@ keep the same rules as this package's code.
   and returns actions, and is where the tests are. Tests sit in
   `capabilities/<area>/test/*.test.ts`, use `bun:test`, never touch the
   network, and never sleep: time is a `Clock` you move.
-- **Time goes through Temporal** (`@macro-inc/muppet/utilities/time`;
+- **Time goes through Temporal** (`@quewd/muppet/utilities/time`;
   `temporal-polyfill` installs it, since this Bun has none, with types from
   `temporal-spec`). No `Date`, no epoch
   arithmetic, no comparing ISO strings.

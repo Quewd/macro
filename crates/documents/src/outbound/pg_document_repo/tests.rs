@@ -1,6 +1,6 @@
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use model_entity::EntityType;
 use model_owner::Owner;
@@ -132,7 +132,7 @@ async fn team_edit_args(repo: &TestRepo, level: Option<AccessLevel>) -> EditDocu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn get_user_name_reads_the_name_a_user_set(pool: Pool<Postgres>) {
@@ -160,7 +160,7 @@ async fn get_user_name_reads_the_name_a_user_set(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn team_edit_exact_levels_omission_and_legacy_preservation(pool: Pool<Postgres>) {
@@ -246,7 +246,7 @@ async fn team_edit_exact_levels_omission_and_legacy_preservation(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn team_edit_stale_command_rolls_back_accompanying_changes(pool: Pool<Postgres>) {
@@ -282,7 +282,7 @@ async fn team_edit_stale_command_rolls_back_accompanying_changes(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn team_edit_channel_failure_rolls_back_metadata_permissions_and_grant(pool: Pool<Postgres>) {
@@ -333,7 +333,7 @@ async fn team_edit_channel_failure_rolls_back_metadata_permissions_and_grant(poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn inherited_team_grant_does_not_enable_explicit_toggle(pool: Pool<Postgres>) {
@@ -372,7 +372,7 @@ async fn inherited_team_grant_does_not_enable_explicit_toggle(pool: Pool<Postgre
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn creation_team_consent_is_explicit_and_uses_owner_membership(pool: Pool<Postgres>) {
@@ -431,7 +431,7 @@ async fn creation_team_consent_is_explicit_and_uses_owner_membership(pool: Pool<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn team_bot_task_does_not_manage_the_sponsor_owner_grant_as_a_share(pool: Pool<Postgres>) {
@@ -482,7 +482,7 @@ async fn team_bot_task_does_not_manage_the_sponsor_owner_grant_as_a_share(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn task_creation_failure_rolls_back_all_initialization(pool: Pool<Postgres>) {
@@ -585,11 +585,11 @@ async fn task_creation_failure_rolls_back_all_initialization(pool: Pool<Postgres
 const TEST_TEAM_ID: uuid::Uuid = uuid::uuid!("a0000000-0000-0000-0000-000000000001");
 const SECOND_TEAM_ID: uuid::Uuid = uuid::uuid!("a0000000-0000-0000-0000-000000000002");
 const TEST_DOCUMENT_ID: &str = "d0000000-0000-0000-0000-000000000001";
-const TEST_DOCUMENT_OWNER_ID: &str = "macro|user@user.com";
+const TEST_DOCUMENT_OWNER_ID: &str = "macro|user@user.example.com";
 const TEST_DOCUMENT_NON_OWNER_ID: &str = "macro|teammate1@user.com";
 
-fn user_id(user_id: &str) -> quewd_user_id::user_id::MacroUserIdStr<'static> {
-    quewd_user_id::user_id::MacroUserIdStr::parse_from_str(user_id)
+fn user_id(user_id: &str) -> quewd_user_id::user_id::QuewdUserIdStr<'static> {
+    quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(user_id)
         .unwrap()
         .into_owned()
 }
@@ -792,7 +792,7 @@ async fn insert_second_team(pool: &Pool<Postgres>) {
     sqlx::query(
         r#"
         INSERT INTO public."macro_user" ("id", "username", "email", "stripe_customer_id")
-        VALUES ($1, 'other', 'other@user.com', 'stripe_id_other')
+        VALUES ($1, 'other', 'other@user.example.com', 'stripe_id_other')
         ON CONFLICT DO NOTHING
         "#,
     )
@@ -804,7 +804,7 @@ async fn insert_second_team(pool: &Pool<Postgres>) {
     sqlx::query(
         r#"
         INSERT INTO public."User" ("id", "email", "stripeCustomerId", "organizationId", "macro_user_id")
-        VALUES ('macro|other@user.com', 'other@user.com', 'stripe_id_other', 1, $1)
+        VALUES ('macro|other@user.example.com', 'other@user.example.com', 'stripe_id_other', 1, $1)
         ON CONFLICT DO NOTHING
         "#,
     )
@@ -816,7 +816,7 @@ async fn insert_second_team(pool: &Pool<Postgres>) {
     sqlx::query(
         r#"
         INSERT INTO public."team" ("id", "name", "owner_id")
-        VALUES ($1, 'second-team', 'macro|other@user.com')
+        VALUES ($1, 'second-team', 'macro|other@user.example.com')
         ON CONFLICT DO NOTHING
         "#,
     )
@@ -828,7 +828,7 @@ async fn insert_second_team(pool: &Pool<Postgres>) {
     sqlx::query(
         r#"
         INSERT INTO public."team_user" ("user_id", "team_id", "team_role")
-        VALUES ('macro|other@user.com', $1, 'owner')
+        VALUES ('macro|other@user.example.com', $1, 'owner')
         ON CONFLICT DO NOTHING
         "#,
     )
@@ -839,7 +839,7 @@ async fn insert_second_team(pool: &Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_document_metadata(pool: Pool<Postgres>) {
@@ -854,7 +854,7 @@ async fn test_get_document_metadata(pool: Pool<Postgres>) {
     assert_eq!(metadata.document_name, "test_document_name");
     assert_eq!(
         metadata.owner,
-        Owner::from_principal_str("macro|user@user.com").unwrap()
+        Owner::from_principal_str("macro|user@user.example.com").unwrap()
     );
     assert_eq!(metadata.document_version_id, 1);
     assert_eq!(metadata.file_type, Some("txt".to_string()));
@@ -865,7 +865,7 @@ async fn test_get_document_metadata(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_basic_document(pool: Pool<Postgres>) {
@@ -879,7 +879,7 @@ async fn test_get_basic_document(pool: Pool<Postgres>) {
     assert_eq!(basic.document_name, "test_document_name");
     assert_eq!(
         basic.owner,
-        Owner::from_principal_str("macro|user@user.com").unwrap()
+        Owner::from_principal_str("macro|user@user.example.com").unwrap()
     );
     assert_eq!(basic.file_type, Some("txt".to_string()));
 
@@ -889,7 +889,7 @@ async fn test_get_basic_document(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn get_document_metadata_and_basic_document_decode_bot_and_team_owners(pool: Pool<Postgres>) {
@@ -946,7 +946,7 @@ async fn get_document_metadata_and_basic_document_decode_bot_and_team_owners(poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_soft_delete_document(pool: Pool<Postgres>) {
@@ -981,7 +981,7 @@ async fn test_soft_delete_document(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn create_document_keeps_the_dates_it_is_given(pool: Pool<Postgres>) {
@@ -1016,7 +1016,7 @@ async fn create_document_keeps_the_dates_it_is_given(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn extend_project_dates_widens_the_project_and_those_above_it(pool: Pool<Postgres>) {
@@ -1097,7 +1097,7 @@ async fn extend_project_dates_widens_the_project_and_those_above_it(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_update_document_modified(pool: Pool<Postgres>) {
@@ -1134,7 +1134,7 @@ async fn test_update_document_modified(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn initial_notion_ready_preserves_source_dates_and_ordinary_edit_advances_time(
@@ -1180,7 +1180,7 @@ async fn initial_notion_ready_preserves_source_dates_and_ordinary_edit_advances_
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn failed_content_keeps_its_reason_until_the_document_is_uploaded(pool: Pool<Postgres>) {
@@ -1224,7 +1224,7 @@ async fn failed_content_keeps_its_reason_until_the_document_is_uploaded(pool: Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn an_import_readies_a_failed_document_without_its_reason(pool: Pool<Postgres>) {
@@ -1252,7 +1252,7 @@ async fn an_import_readies_a_failed_document_without_its_reason(pool: Pool<Postg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_latest_document_version_id(pool: Pool<Postgres>) {
@@ -1266,7 +1266,7 @@ async fn test_get_latest_document_version_id(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_document_version_id(pool: Pool<Postgres>) {
@@ -1280,7 +1280,7 @@ async fn test_get_document_version_id(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_user_view_location(pool: Pool<Postgres>) {
@@ -1289,7 +1289,7 @@ async fn test_get_user_view_location(pool: Pool<Postgres>) {
     // No view location exists
     let location = repo
         .get_user_view_location(
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "d0000000-0000-0000-0000-000000000001",
         )
         .await
@@ -1298,7 +1298,7 @@ async fn test_get_user_view_location(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_document_writes_link_share_fields(pool: Pool<Postgres>) {
@@ -1318,7 +1318,7 @@ async fn test_create_document_writes_link_share_fields(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_document_persists_resolved_team_share_permission(pool: Pool<Postgres>) {
@@ -1341,7 +1341,7 @@ async fn test_create_document_persists_resolved_team_share_permission(pool: Pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_name(pool: Pool<Postgres>) {
@@ -1367,7 +1367,7 @@ async fn test_edit_document_name(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_set_file_type(pool: Pool<Postgres>) {
@@ -1393,7 +1393,7 @@ async fn test_edit_document_set_file_type(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_clear_file_type(pool: Pool<Postgres>) {
@@ -1419,7 +1419,7 @@ async fn test_edit_document_clear_file_type(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_project(pool: Pool<Postgres>) {
@@ -1448,7 +1448,7 @@ async fn test_edit_document_project(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_remove_project(pool: Pool<Postgres>) {
@@ -1497,7 +1497,7 @@ async fn test_edit_document_remove_project(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_public_to_null_revokes_non_owner_access(pool: Pool<Postgres>) {
@@ -1532,7 +1532,7 @@ async fn test_edit_document_public_to_null_revokes_non_owner_access(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_public_to_team_revokes_non_owner_access(pool: Pool<Postgres>) {
@@ -1567,7 +1567,7 @@ async fn test_edit_document_public_to_team_revokes_non_owner_access(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_omitted_link_share_does_not_revoke(pool: Pool<Postgres>) {
@@ -1626,7 +1626,7 @@ async fn test_edit_document_omitted_link_share_does_not_revoke(pool: Pool<Postgr
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_name_and_project(pool: Pool<Postgres>) {
@@ -1671,7 +1671,7 @@ async fn test_edit_document_name_and_project(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_share_with_team_creates_access_for_team_members(pool: Pool<Postgres>) {
@@ -1699,7 +1699,7 @@ async fn test_share_with_team_creates_access_for_team_members(pool: Pool<Postgre
     // Owner row should still be 'owner' (not downgraded)
     let owner_row = rows
         .iter()
-        .find(|r| r.source_id == "macro|user@user.com")
+        .find(|r| r.source_id == "macro|user@user.example.com")
         .unwrap();
     assert_eq!(owner_row.access_level, Some("owner".to_string()));
 
@@ -1712,7 +1712,7 @@ async fn test_share_with_team_creates_access_for_team_members(pool: Pool<Postgre
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_team_ids_for_user_returns_empty_when_user_not_on_team(pool: Pool<Postgres>) {
@@ -1727,7 +1727,7 @@ async fn test_get_team_ids_for_user_returns_empty_when_user_not_on_team(pool: Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_share_with_team_idempotent(pool: Pool<Postgres>) {
@@ -1761,7 +1761,7 @@ async fn test_share_with_team_idempotent(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_team_share_roundtrip(pool: Pool<Postgres>) {
@@ -1845,7 +1845,7 @@ async fn direct_team_grant_levels(pool: &Pool<Postgres>) -> Vec<Option<String>> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn historical_team_grant_is_adopted_as_explicit_consent(pool: Pool<Postgres>) {
@@ -1905,7 +1905,7 @@ async fn historical_team_grant_is_adopted_as_explicit_consent(pool: Pool<Postgre
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn untracked_grant_after_canonical_history_still_conflicts(pool: Pool<Postgres>) {
@@ -1939,7 +1939,7 @@ async fn untracked_grant_after_canonical_history_still_conflicts(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn owner_level_historical_grant_is_not_adopted(pool: Pool<Postgres>) {
@@ -1972,7 +1972,7 @@ async fn owner_level_historical_grant_is_not_adopted(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_team_share_no_team_owner(pool: Pool<Postgres>) {
@@ -2005,7 +2005,7 @@ async fn test_team_share_no_team_owner(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_share_with_team_skips_user_with_existing_direct_access(pool: Pool<Postgres>) {
@@ -2047,7 +2047,7 @@ async fn test_share_with_team_skips_user_with_existing_direct_access(pool: Pool<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_share_with_owner_team(pool: Pool<Postgres>) {
@@ -2074,7 +2074,7 @@ async fn test_share_with_owner_team(pool: Pool<Postgres>) {
 
     let owner = rows
         .iter()
-        .find(|r| r.source_id == "macro|user@user.com")
+        .find(|r| r.source_id == "macro|user@user.example.com")
         .unwrap();
     assert_eq!(owner.access_level, Some("owner".to_string()));
 
@@ -2086,13 +2086,13 @@ async fn test_share_with_owner_team(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_first_task_assigns_team_task_id_one(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
 
-    let metadata = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let metadata = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     let task_metadata = repo
         .get_team_task_metadata(&metadata.document_id)
         .await
@@ -2104,7 +2104,7 @@ async fn test_create_first_task_assigns_team_task_id_one(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_team_task_number_names_the_team_slug(pool: Pool<Postgres>) {
@@ -2113,7 +2113,7 @@ async fn test_get_team_task_number_names_the_team_slug(pool: Pool<Postgres>) {
         .await
         .unwrap();
     let repo = test_repo(pool);
-    let task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
 
     assert_eq!(
         repo.get_team_task_number(&task.document_id).await.unwrap(),
@@ -2129,16 +2129,16 @@ async fn test_get_team_task_number_names_the_team_slug(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_document_id_by_team_task_number(pool: Pool<Postgres>) {
     insert_second_team(&pool).await;
     let repo = test_repo(pool);
 
-    let first_team_task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let first_team_task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     let second_team_task =
-        create_task_for_team(&repo, "macro|other@user.com", SECOND_TEAM_ID).await;
+        create_task_for_team(&repo, "macro|other@user.example.com", SECOND_TEAM_ID).await;
 
     assert_eq!(
         repo.get_document_id_by_team_task_number(&TEST_TEAM_ID, 1)
@@ -2161,37 +2161,37 @@ async fn test_get_document_id_by_team_task_number(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_multiple_tasks_same_team_assigns_sequence(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
 
     for _ in 0..3 {
-        create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+        create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     }
 
     assert_eq!(team_task_numbers(&pool, TEST_TEAM_ID).await, vec![1, 2, 3]);
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_tasks_different_teams_have_independent_sequences(pool: Pool<Postgres>) {
     insert_second_team(&pool).await;
     let repo = test_repo(pool.clone());
 
-    create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
-    create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
-    create_task_for_team(&repo, "macro|other@user.com", SECOND_TEAM_ID).await;
+    create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
+    create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
+    create_task_for_team(&repo, "macro|other@user.example.com", SECOND_TEAM_ID).await;
 
     assert_eq!(team_task_numbers(&pool, TEST_TEAM_ID).await, vec![1, 2]);
     assert_eq!(team_task_numbers(&pool, SECOND_TEAM_ID).await, vec![1]);
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_concurrent_task_creates_same_team_get_unique_numbers(pool: Pool<Postgres>) {
@@ -2201,7 +2201,7 @@ async fn test_concurrent_task_creates_same_team_get_unique_numbers(pool: Pool<Po
     for _ in 0..8 {
         let repo = repo.clone();
         handles.push(tokio::spawn(async move {
-            create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+            create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
         }));
     }
 
@@ -2216,7 +2216,7 @@ async fn test_concurrent_task_creates_same_team_get_unique_numbers(pool: Pool<Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_non_task_document_does_not_create_team_task_row(pool: Pool<Postgres>) {
@@ -2224,7 +2224,7 @@ async fn test_non_task_document_does_not_create_team_task_row(pool: Pool<Postgre
 
     let metadata = repo
         .create_document(
-            create_document_args("macro|user@user.com", false, Some(TEST_TEAM_ID)),
+            create_document_args("macro|user@user.example.com", false, Some(TEST_TEAM_ID)),
             md_share_permission(),
         )
         .await
@@ -2239,7 +2239,7 @@ async fn test_non_task_document_does_not_create_team_task_row(pool: Pool<Postgre
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_task_without_team_id_does_not_create_team_task_row(pool: Pool<Postgres>) {
@@ -2247,7 +2247,7 @@ async fn test_task_without_team_id_does_not_create_team_task_row(pool: Pool<Post
 
     let metadata = repo
         .create_document(
-            create_document_args("macro|user@user.com", true, None),
+            create_document_args("macro|user@user.example.com", true, None),
             md_share_permission(),
         )
         .await
@@ -2262,12 +2262,12 @@ async fn test_task_without_team_id_does_not_create_team_task_row(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_deleting_document_cascades_team_task_row(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
-    let metadata = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let metadata = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
 
     repo.delete_document_by_id(&metadata.document_id)
         .await
@@ -2291,7 +2291,7 @@ async fn test_deleting_document_cascades_team_task_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_delete_document_by_id_removes_entity_row(pool: Pool<Postgres>) {
@@ -2316,18 +2316,18 @@ async fn test_delete_document_by_id_removes_entity_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_copying_task_allocates_new_team_task_number(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
-    let original = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let original = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
 
     let copied = repo
         .copy_document(
             CopyDocumentRepoArgs {
                 original_document: original,
-                owner: Owner::User(user_id("macro|user@user.com")),
+                owner: Owner::User(user_id("macro|user@user.example.com")),
                 document_name: "copied task".to_string(),
                 file_type: Some(model::document::FileType::Md),
                 team_id: Some(TEST_TEAM_ID),
@@ -2348,7 +2348,7 @@ async fn test_copying_task_allocates_new_team_task_number(pool: Pool<Postgres>) 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_branch_name_context_prefers_github_and_team_task(pool: Pool<Postgres>) {
@@ -2368,7 +2368,7 @@ async fn test_get_branch_name_context_prefers_github_and_team_task(pool: Pool<Po
     sqlx::query!(
         r#"
         INSERT INTO github_links (id, macro_id, fusionauth_user_id, github_username, github_user_id)
-        VALUES ($1, 'macro|user@user.com', $2, 'octocat', '12345')
+        VALUES ($1, 'macro|user@user.example.com', $2, 'octocat', '12345')
         "#,
         uuid::uuid!("b0000000-0000-0000-0000-000000000001"),
         uuid::uuid!("b0000000-0000-0000-0000-000000000002"),
@@ -2377,20 +2377,20 @@ async fn test_get_branch_name_context_prefers_github_and_team_task(pool: Pool<Po
     .await
     .unwrap();
 
-    let task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     let context = repo
-        .get_branch_name_context(&task.document_id, "macro|user@user.com")
+        .get_branch_name_context(&task.document_id, "macro|user@user.example.com")
         .await
         .unwrap();
 
-    assert_eq!(context.user_email, "user@user.com");
+    assert_eq!(context.user_email, "user@user.example.com");
     assert_eq!(context.github_username, Some("octocat".to_string()));
     assert_eq!(context.team_slug, Some("ENG".to_string()));
     assert_eq!(context.team_task_id, Some(1));
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_branch_name_context_falls_back_for_unknown_user(pool: Pool<Postgres>) {
@@ -2411,13 +2411,13 @@ async fn test_get_branch_name_context_falls_back_for_unknown_user(pool: Pool<Pos
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_github_pull_request_keys_orders_and_parses(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
-    let task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
-    let other_task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
+    let other_task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     let task_short_id = short_id_for_document_id(&task.document_id);
     let other_task_short_id = short_id_for_document_id(&other_task.document_id);
     let created_at = chrono::DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
@@ -2516,7 +2516,7 @@ async fn test_get_github_pull_request_keys_orders_and_parses(pool: Pool<Postgres
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_channel_share_creates_user_item_access(pool: Pool<Postgres>) {
@@ -2591,7 +2591,7 @@ async fn test_edit_document_channel_share_creates_user_item_access(pool: Pool<Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_edit_document_channel_share_idempotent(pool: Pool<Postgres>) {
@@ -2644,7 +2644,7 @@ async fn test_edit_document_channel_share_idempotent(pool: Pool<Postgres>) {
     );
 }
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_project_name(pool: Pool<Postgres>) {
@@ -2661,7 +2661,7 @@ async fn test_get_project_name(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_project_children(pool: Pool<Postgres>) {
@@ -2688,7 +2688,7 @@ async fn test_get_project_children(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_project_children_empty(pool: Pool<Postgres>) {
@@ -2707,7 +2707,7 @@ fn pdf_share_permission() -> SharePermissionV2 {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn email_import_does_not_initialize_team_consent(pool: Pool<Postgres>) {
@@ -2796,7 +2796,7 @@ async fn insert_email_attachments(pool: &Pool<Postgres>, count: usize) -> Vec<uu
     .bind(link_id)
     .bind(TEST_DOCUMENT_OWNER_ID)
     .bind(TEST_DOCUMENT_OWNER_ID)
-    .bind("user@user.com")
+    .bind("user@user.example.com")
     .execute(pool)
     .await
     .unwrap();
@@ -2877,7 +2877,7 @@ async fn document_email_rows(pool: &Pool<Postgres>, document_id: &str) -> Vec<uu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_import_email_attachment_reuses_document_by_sha(pool: Pool<Postgres>) {
@@ -2912,7 +2912,7 @@ async fn test_import_email_attachment_reuses_document_by_sha(pool: Pool<Postgres
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_import_email_attachment_same_attachment_id_reuses_document(pool: Pool<Postgres>) {
@@ -2951,7 +2951,7 @@ async fn test_import_email_attachment_same_attachment_id_reuses_document(pool: P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_import_email_attachment_does_not_reuse_non_email_document_by_sha(
@@ -2983,7 +2983,7 @@ async fn test_import_email_attachment_does_not_reuse_non_email_document_by_sha(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_import_email_attachment_does_not_reuse_other_owner_sha(pool: Pool<Postgres>) {
@@ -3015,7 +3015,7 @@ async fn test_import_email_attachment_does_not_reuse_other_owner_sha(pool: Pool<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_create_document_does_not_reuse_email_document_by_sha(pool: Pool<Postgres>) {
@@ -3046,7 +3046,7 @@ async fn test_create_document_does_not_reuse_email_document_by_sha(pool: Pool<Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_import_email_attachment_only_reuses_latest_instance_sha(pool: Pool<Postgres>) {
@@ -3099,7 +3099,7 @@ async fn test_import_email_attachment_only_reuses_latest_instance_sha(pool: Pool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn create_document_registers_entity_row(pool: Pool<Postgres>) {
@@ -3124,7 +3124,7 @@ async fn create_document_registers_entity_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn copy_document_registers_distinct_entity_row(pool: Pool<Postgres>) {
@@ -3168,7 +3168,7 @@ async fn copy_document_registers_distinct_entity_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn import_email_created_registers_one_entity_row(pool: Pool<Postgres>) {
@@ -3195,7 +3195,7 @@ async fn import_email_created_registers_one_entity_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn import_email_reuse_keeps_one_entity_row_on_original(pool: Pool<Postgres>) {
@@ -3235,7 +3235,7 @@ async fn import_email_reuse_keeps_one_entity_row_on_original(pool: Pool<Postgres
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn soft_delete_document_sets_entity_deleted_at(pool: Pool<Postgres>) {
@@ -3257,7 +3257,7 @@ async fn soft_delete_document_sets_entity_deleted_at(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn delete_document_by_id_removes_entity_row(pool: Pool<Postgres>) {
@@ -3281,7 +3281,7 @@ async fn delete_document_by_id_removes_entity_row(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn soft_delete_and_hard_delete_tolerate_missing_entity_row(pool: Pool<Postgres>) {
@@ -3316,7 +3316,7 @@ async fn soft_delete_and_hard_delete_tolerate_missing_entity_row(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn task_snippet_and_skill_register_one_document_entity_row(pool: Pool<Postgres>) {
@@ -3449,7 +3449,7 @@ fn ownership_cases() -> [(Owner, OwnershipRecords); 2] {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn create_records_the_owner_its_grants_and_user_only_history(pool: Pool<Postgres>) {
@@ -3467,7 +3467,7 @@ async fn create_records_the_owner_its_grants_and_user_only_history(pool: Pool<Po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn copy_records_the_copy_owner_its_grants_and_user_only_history(pool: Pool<Postgres>) {
@@ -3521,7 +3521,7 @@ async fn test_bot_rows(pool: &Pool<Postgres>) -> TestBotRows {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn failed_sponsor_grant_leaves_no_bot_owned_rows(pool: Pool<Postgres>) {
@@ -3586,15 +3586,15 @@ async fn failed_sponsor_grant_leaves_no_bot_owned_rows(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn test_get_github_pull_request_task_links_returns_requested_keys_oldest_first(
     pool: Pool<Postgres>,
 ) {
     let repo = test_repo(pool.clone());
-    let task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
-    let other_task = create_task_for_team(&repo, "macro|user@user.com", TEST_TEAM_ID).await;
+    let task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
+    let other_task = create_task_for_team(&repo, "macro|user@user.example.com", TEST_TEAM_ID).await;
     let task_short_id = short_id_for_document_id(&task.document_id);
     let other_task_short_id = short_id_for_document_id(&other_task.document_id);
     let created_at = chrono::DateTime::parse_from_rfc3339("2026-01-01T00:00:00Z")
@@ -3638,7 +3638,7 @@ async fn test_get_github_pull_request_task_links_returns_requested_keys_oldest_f
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn appearance_persists_copies_and_preserves_content_dates(pool: Pool<Postgres>) {
@@ -3729,7 +3729,7 @@ async fn appearance_persists_copies_and_preserves_content_dates(pool: Pool<Postg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn appearance_history_failure_rolls_back_and_retry_is_idempotent(pool: Pool<Postgres>) {
@@ -3822,7 +3822,7 @@ async fn appearance_history_failure_rolls_back_and_retry_is_idempotent(pool: Poo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn skill_descriptions_are_stored_replaced_and_read_by_id(pool: Pool<Postgres>) {
@@ -3877,7 +3877,7 @@ async fn document_count(pool: &Pool<Postgres>) -> i64 {
 /// someone new, and a refused write leaves nothing behind. A folder only the
 /// owner can open still takes new documents.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn a_scoped_session_cant_share_a_document_through_creation_or_a_folder(pool: Pool<Postgres>) {
@@ -3977,7 +3977,7 @@ fn move_args(document_id: &str, project_id: &str) -> EditDocumentRepoArgs {
 /// that reaches someone new; a folder only its owner reaches takes it, and an
 /// edit that keeps it where it is stays allowed once that folder is shared.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("documents_test_data"))
 )]
 async fn a_scoped_session_cant_file_an_unregistered_document_in_a_shared_folder(

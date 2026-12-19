@@ -13,8 +13,8 @@ use favorites::domain::models::FavoriteFilter;
 use favorites::domain::ports::FavoritesRepo;
 use favorites::outbound::pg_favorites_repo::PgFavoritesRepo;
 use item_filters::ast::email::AttachmentKind;
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::QuewdUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use model_entity::EntityType;
 use models_properties::service::tag_sets::CallerTagSets;
 use properties::outbound::property_definition_queries::get_caller_tag_definitions_with_options;
@@ -53,7 +53,7 @@ fn attachment_kind(kind: AttachmentKind) -> ThreadAttachmentKind {
 /// The tag options `user` can see, from every tag set they can use.
 pub(crate) async fn caller_tag_options(
     db: &ReadOnlyPool,
-    user: &MacroUserId<Lowercase<'_>>,
+    user: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<TagOption>, Report> {
     let definitions = get_caller_tag_definitions_with_options(db, user.as_ref())
         .await
@@ -71,7 +71,7 @@ pub(crate) async fn caller_tag_options(
 impl EmailSearchSource for EmailSearchPgSource {
     async fn shared_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         requested: &[Uuid],
         max: usize,
@@ -86,7 +86,7 @@ impl EmailSearchSource for EmailSearchPgSource {
 
     async fn project_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         project_ids: &[String],
         requested: &[Uuid],
@@ -113,7 +113,7 @@ impl EmailSearchSource for EmailSearchPgSource {
 
     async fn project_shared_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         thread_ids: &[Uuid],
     ) -> Result<Vec<SharedThread>, Report> {
@@ -141,7 +141,7 @@ impl EmailSearchSource for EmailSearchPgSource {
 
     async fn threads_in_states(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         thread_ids: &[Uuid],
         states: &ThreadStates,
     ) -> Result<HashSet<Uuid>, Report> {
@@ -175,10 +175,10 @@ impl EmailSearchSource for EmailSearchPgSource {
 
     async fn favorite_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         max: usize,
     ) -> Result<Vec<Uuid>, Report> {
-        let user = MacroUserIdStr::parse_from_str(user.as_ref())
+        let user = QuewdUserIdStr::parse_from_str(user.as_ref())
             .map_err(|error| rootcause::report!("{error:#}"))?;
         let filter = FavoriteFilter {
             entity_types: vec![EntityType::EmailThread],
@@ -198,7 +198,7 @@ impl EmailSearchSource for EmailSearchPgSource {
 
     async fn tag_options(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<TagOption>, Report> {
         caller_tag_options(&self.db, user).await
     }

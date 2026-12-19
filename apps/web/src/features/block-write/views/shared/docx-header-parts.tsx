@@ -35,8 +35,8 @@ export function docxHeaderTools(props: DocxHeaderProps) {
     { op: 'delete' },
   ];
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () => openChatWithAgent(chatEntity(props)),
   };
@@ -49,7 +49,7 @@ export function docxHeaderTools(props: DocxHeaderProps) {
     focusTarget: getShareDrawerRecipientInput,
   };
 
-  return { ops, actions: { askMacro, share } };
+  return { ops, actions: { askQuewd, share } };
 }
 
 /** The Word file as the entity Ask Quewd starts a chat about. */

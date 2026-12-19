@@ -13,7 +13,7 @@ async fn channel(pool: &PgPool) -> Uuid {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn channel_parent_fk_rejects_missing_channels_and_cascades(pool: PgPool) {
     setup(&pool).await;
     let channel = channel(&pool).await;
@@ -77,7 +77,7 @@ async fn channel_parent_fk_rejects_missing_channels_and_cascades(pool: PgPool) {
     assert!(repo.create(post).await.is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn soft_delete_cleans_only_matching_parent_message_notifications(pool: PgPool) {
     setup(&pool).await;
     let channel = channel(&pool).await;

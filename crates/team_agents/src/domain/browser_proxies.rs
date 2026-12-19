@@ -19,7 +19,7 @@ use std::future::Future;
 use chrono::Duration;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::global;
 use uuid::Uuid;
 
@@ -126,7 +126,7 @@ pub trait BrowserProxyService: Send + Sync + 'static {
     /// ended. The sign-in never reaches a span or a log.
     fn exit_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ProxyUpstream>, TeamAgentError>> + Send;
 
     /// Add or update proxies from a provider's list, then serve the line.
@@ -152,7 +152,7 @@ pub trait BrowserProxyService: Send + Sync + 'static {
     fn events(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<EventCursor>,
         limit: u16,
     ) -> impl Future<Output = Result<BrowserNetworkEvents, TeamAgentError>> + Send;
@@ -242,12 +242,12 @@ struct ImportContended;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ComputerCaller {
     /// The agent whose computer holds the key.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Its team.
     pub team: Uuid,
 }
 
-fn telemetry_id(agent: &MacroUserIdStr<'_>) -> String {
+fn telemetry_id(agent: &QuewdUserIdStr<'_>) -> String {
     agent_credentials::telemetry_id(agent.as_ref())
 }
 
@@ -263,7 +263,7 @@ fn count(items: usize) -> u32 {
 /// Say an agent's browser runs directly, and why: one log line
 /// (`agent browser runs direct`, which the monitors read) and the
 /// `agent_browser_proxy.direct` counter by reason.
-pub(crate) fn runs_direct(agent: &MacroUserIdStr<'_>, reason: BrowserNetworkEventReason) {
+pub(crate) fn runs_direct(agent: &QuewdUserIdStr<'_>, reason: BrowserNetworkEventReason) {
     tracing::warn!(
         agent_user_id = %telemetry_id(agent),
         %reason,
@@ -382,7 +382,7 @@ where
     /// The agent's record, checking it is an agent of `team`.
     async fn agent_of_team(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team: Uuid,
     ) -> Result<TeamAgentRecord, TeamAgentError> {
         self.agents
@@ -400,7 +400,7 @@ where
     /// asleep or waking now.
     async fn agent_with_computer(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team: Uuid,
     ) -> Result<ComputerPause, TeamAgentError> {
         self.agent_of_team(agent, team).await?;
@@ -425,7 +425,7 @@ where
     /// pool's lock when nothing can change, else settled under it.
     async fn hold(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         team: Uuid,
     ) -> Result<Option<HeldLease>, TeamAgentError> {
         let pause = self.agent_with_computer(agent, team).await?;
@@ -622,7 +622,7 @@ where
     /// names: recorded once per transition, for its current lease only.
     async fn observe(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         on: Option<(Uuid, i64)>,
         observation: Observation,
     ) -> Result<(), TeamAgentError> {
@@ -843,7 +843,7 @@ where
     )]
     async fn exit_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProxyUpstream>, TeamAgentError> {
         let span = tracing::Span::current();
         span.record("agent_user_id", telemetry_id(agent));
@@ -1149,7 +1149,7 @@ where
     async fn events(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<EventCursor>,
         limit: u16,
     ) -> Result<BrowserNetworkEvents, TeamAgentError> {
@@ -1183,7 +1183,7 @@ where
     /// Whether the agent's computer is asleep, stopped or waking, so its
     /// lease keeps the grace window. An agent with no record or computer
     /// isn't paused: its lease ends.
-    async fn paused(&self, agent: &MacroUserIdStr<'_>) -> Result<ComputerPause, TeamAgentError> {
+    async fn paused(&self, agent: &QuewdUserIdStr<'_>) -> Result<ComputerPause, TeamAgentError> {
         let Some(record) = self
             .agents
             .get(agent)

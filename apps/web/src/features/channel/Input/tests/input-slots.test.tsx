@@ -375,7 +375,7 @@ vi.mock('@queries/messages/typing', () => ({
   usePostTypingUpdateMutation: () => ({ mutate: vi.fn() }),
 }));
 
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
+import { QUEWD_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import { codexMentionUser, cursorMentionUser } from '../../quewdAi';
 import { ThreadReplyChannelInput } from '../../Thread/ThreadReplyChannelInput';
 import { createInputAttachmentTracker } from '../attachment-tracker';
@@ -551,7 +551,7 @@ describe('Input slots', () => {
     const users = editorMocks.mentionUsers?.() ?? [];
     expect(
       users.filter((user) => user.name === 'iQ').map((user) => user.id)
-    ).toEqual([MACRO_NEW_PRINCIPAL_ID]);
+    ).toEqual([QUEWD_NEW_PRINCIPAL_ID]);
     expect(users.map((user) => user.id)).toEqual(
       expect.arrayContaining(['bot|owned', 'bot|team'])
     );
@@ -563,7 +563,7 @@ describe('Input slots', () => {
       editorMocks.mentionUsers?.().filter((user) => user.name === 'iQ')
     ).toEqual([
       {
-        id: MACRO_NEW_PRINCIPAL_ID,
+        id: QUEWD_NEW_PRINCIPAL_ID,
         name: 'iQ',
         email: 'iQ',
         searchAliases: ['macro', 'quewd'],

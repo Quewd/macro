@@ -4,23 +4,23 @@ use super::properties_pg_repo::PropertiesPgRepo;
 use super::property_definition_queries;
 use crate::domain::model::{CreatePropertyDefinitionOutcome, PropertyDefinitionOwner};
 use crate::domain::ports::PropertiesRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_option::{PropertyOption, PropertyOptionValue};
 use models_properties::{DataType, EntityType};
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
-pub(super) fn user_1() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap()
+pub(super) fn user_1() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").unwrap()
 }
 
-pub(super) fn user_2() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user2@test.com").unwrap()
+pub(super) fn user_2() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user2@test.example.com").unwrap()
 }
 
-fn user_3() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user3@test.com").unwrap()
+fn user_3() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user3@test.example.com").unwrap()
 }
 
 fn team_1() -> Uuid {
@@ -44,7 +44,7 @@ fn new_option(display_order: i32, value: PropertyOptionValue) -> PropertyOption 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn option_batches_filter_requested_ids_and_caller_visibility(
@@ -94,7 +94,7 @@ async fn option_batches_filter_requested_ids_and_caller_visibility(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn list_property_definitions_by_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -122,7 +122,7 @@ async fn list_property_definitions_by_team(pool: Pool<Postgres>) -> anyhow::Resu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn list_property_definitions_by_user(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -140,7 +140,7 @@ async fn list_property_definitions_by_user(pool: Pool<Postgres>) -> anyhow::Resu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_property_definition_with_owner_checks_ownership(
@@ -199,7 +199,7 @@ async fn get_property_definition_with_owner_checks_ownership(
 /// for case, sits in the same place in each. A non-C database collation skips
 /// those characters when it sorts.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn listings_order_names_alike(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -267,7 +267,7 @@ async fn listings_order_names_alike(pool: Pool<Postgres>) -> anyhow::Result<()> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn list_property_definitions_with_options(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -337,7 +337,7 @@ async fn list_property_definitions_with_options(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_property_definition_simple(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -365,7 +365,7 @@ async fn create_property_definition_simple(pool: Pool<Postgres>) -> anyhow::Resu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_property_definition_user_owned(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -391,7 +391,7 @@ async fn create_property_definition_user_owned(pool: Pool<Postgres>) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_property_definition_duplicate_name_fails(
@@ -420,7 +420,7 @@ async fn create_property_definition_duplicate_name_fails(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_property_definition_with_options(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -456,7 +456,7 @@ async fn create_property_definition_with_options(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_property_definition_specific_entity(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -481,7 +481,7 @@ async fn create_property_definition_specific_entity(pool: Pool<Postgres>) -> any
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn delete_property_definition_removes_definition(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -504,7 +504,7 @@ async fn delete_property_definition_removes_definition(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn delete_property_definition_cascades(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -554,7 +554,7 @@ async fn delete_property_definition_cascades(pool: Pool<Postgres>) -> anyhow::Re
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn delete_nonexistent_property_definition_is_noop(
@@ -573,7 +573,7 @@ async fn delete_nonexistent_property_definition_is_noop(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties", "tags"))
 )]
 async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -585,7 +585,7 @@ async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow
     // options, never another user's personal set.
     let sets = property_definition_queries::get_caller_tag_definitions_with_options(
         &pool,
-        "macro|user1@test.com",
+        "macro|user1@test.example.com",
     )
     .await?;
     assert_eq!(sets.len(), 2);
@@ -605,7 +605,7 @@ async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow
     // A teammate without a personal set only gets the team set.
     let sets = property_definition_queries::get_caller_tag_definitions_with_options(
         &pool,
-        "macro|user3@test.com",
+        "macro|user3@test.example.com",
     )
     .await?;
     assert_eq!(sets.len(), 1);
@@ -614,7 +614,7 @@ async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow
     // user2 only gets their own personal set (Team 2 has no tag set).
     let sets = property_definition_queries::get_caller_tag_definitions_with_options(
         &pool,
-        "macro|user2@test.com",
+        "macro|user2@test.example.com",
     )
     .await?;
     assert_eq!(sets.len(), 1);
@@ -624,7 +624,7 @@ async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn create_database_property_definition_preserves_type_and_isolates_ownership(
@@ -668,7 +668,7 @@ async fn create_database_property_definition_preserves_type_and_isolates_ownersh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_database_property_definition_rejects_missing_database(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -687,7 +687,7 @@ async fn create_database_property_definition_rejects_missing_database(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_database_binds_system_own_team_and_its_own_definitions_only(
@@ -721,7 +721,7 @@ async fn a_database_binds_system_own_team_and_its_own_definitions_only(
     let bindable = |id: Uuid| {
         let repo = repo.clone();
         async move {
-            repo.get_bindable_property_definition(id, "macro|user1@test.com", database_id)
+            repo.get_bindable_property_definition(id, "macro|user1@test.example.com", database_id)
                 .await
                 .map(|definition| definition.map(|definition| definition.id))
         }
@@ -737,7 +737,7 @@ async fn a_database_binds_system_own_team_and_its_own_definitions_only(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn definitions_by_id_include_database_owned_ones_with_their_options(

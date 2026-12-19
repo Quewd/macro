@@ -4,7 +4,7 @@
  * launcher) restarts it on the marker or the exit, and rolls the repository
  * back to the last good HEAD when boots keep failing.
  */
-import { type Clock, isoText } from '@macro-inc/muppet/utilities/time';
+import { type Clock, isoText } from '@quewd/muppet/utilities/time';
 import type { Disk } from '../../context/disk.ts';
 import type { Git } from './repository.ts';
 
@@ -33,7 +33,7 @@ export const restarter =
 /** How long a boot may go unheard while Quewd answers before it counts as failed. */
 export const listeningDeadlineMs = 3 * 60_000;
 /** How often a boot that isn't listening yet asks whether Quewd answers. */
-export const macroCheckMs = 15_000;
+export const quewdCheckMs = 15_000;
 
 /**
  * Records that this boot was healthy: the HEAD it is running, as one line in
@@ -51,30 +51,30 @@ export const markHealthy = async ({
   disk,
   file,
   listening,
-  macroAnswers,
+  quewdAnswers,
   sleep,
   now,
   deadlineMs = listeningDeadlineMs,
-  checkMs = macroCheckMs,
+  checkMs = quewdCheckMs,
 }: {
   readonly git: (args: readonly string[]) => ReturnType<Git>;
   readonly disk: Pick<Disk, 'write'>;
   readonly file: string;
   readonly listening: () => Promise<void>;
   /** Whether Quewd's services answer at all, never throwing. */
-  readonly macroAnswers: () => Promise<boolean>;
+  readonly quewdAnswers: () => Promise<boolean>;
   readonly sleep: (ms: number) => Promise<void>;
   readonly now: () => number;
   readonly deadlineMs?: number;
   readonly checkMs?: number;
-}): Promise<{ readonly sha: string; readonly macroDownChecks: number }> => {
+}): Promise<{ readonly sha: string; readonly quewdDownChecks: number }> => {
   const heard = listening().then(() => true);
-  let macroDownChecks = 0;
+  let quewdDownChecks = 0;
   // Since when Quewd has answered, as far as the checks know.
   let answeringSince: number | undefined = now();
   while (!(await Promise.race([heard, sleep(checkMs).then(() => false)]))) {
-    if (!(await macroAnswers())) {
-      macroDownChecks += 1;
+    if (!(await quewdAnswers())) {
+      quewdDownChecks += 1;
       answeringSince = undefined;
       continue;
     }
@@ -91,7 +91,7 @@ export const markHealthy = async ({
       `can't read HEAD to mark this boot healthy: ${head.stderr.trim().slice(0, 300)}`
     );
   await disk.write(file, `${sha}\n`);
-  return { sha, macroDownChecks };
+  return { sha, quewdDownChecks };
 };
 
 /** How long one check of a service's health may take. */

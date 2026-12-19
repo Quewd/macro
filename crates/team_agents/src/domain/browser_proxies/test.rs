@@ -23,8 +23,8 @@ const TEAM: &str = "0193a1b2-0000-7000-8000-0000000000aa";
 const ADA: &str = "macro|ada@agents.macro.invalid";
 const BOB: &str = "macro|bob@agents.macro.invalid";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn at(minutes: i64) -> DateTime<Utc> {
@@ -126,17 +126,17 @@ impl TeamAgentRepository for World {
         Err(FakeError)
     }
 
-    async fn delete_account(&self, _: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn delete_account(&self, _: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         Err(FakeError)
     }
 
-    async fn remove_seat(&self, _: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn remove_seat(&self, _: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         Err(FakeError)
     }
 
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamAgentRecord>, FakeError> {
         if ![ADA, BOB].contains(&user_id.as_ref()) {
             return Ok(None);
@@ -174,13 +174,13 @@ impl TeamAgentRepository for World {
         Err(FakeError)
     }
 
-    async fn mark_online(&self, _: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn mark_online(&self, _: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         Err(FakeError)
     }
 
     async fn update_profile(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
         _: &crate::domain::models::TeamAgentProfileChange,
     ) -> Result<bool, FakeError> {
@@ -189,7 +189,7 @@ impl TeamAgentRepository for World {
 
     async fn set_browser_country(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         country: ProxyCountry,
     ) -> Result<(), FakeError> {
         let mut state = self.store.0.lock().unwrap();
@@ -204,7 +204,7 @@ impl TeamAgentRepository for World {
 
     async fn set_browser_network_key(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<crate::domain::browser_network::key::BrowserNetworkKeyHash>,
     ) -> Result<(), FakeError> {
         Err(FakeError)
@@ -219,7 +219,7 @@ impl Computers for World {
     async fn computer_for_agent(
         &self,
         _: Uuid,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, TeamAgentError> {
         Ok(Some(ComputerId::new_from_uuid(Uuid::from_u128(1))))
     }
@@ -227,7 +227,7 @@ impl Computers for World {
     async fn agent_of(
         &self,
         _: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, TeamAgentError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, TeamAgentError> {
         Err(TeamAgentError::NotFound)
     }
 
@@ -241,7 +241,7 @@ impl Computers for World {
 
     async fn require_purchase_rollout(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> Result<(), TeamAgentError> {
         Ok(())
     }

@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use quewd_service_urls::DocumentCognitionServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use team_agents::domain::{models::TeamAgentError, ports::AgentConnections};
 
@@ -42,13 +42,13 @@ impl CognitionAgentConnections {
     /// Remove and revoke every connection the agent holds. Safe to repeat;
     /// an agent holding none is success.
     #[tracing::instrument(name = "agent_connections.revoke_request", skip_all, err)]
-    pub async fn revoke_all(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    pub async fn revoke_all(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         self.0.delete(agent).await
     }
 }
 
 impl AgentConnections for CognitionAgentConnections {
-    async fn revoke_all(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn revoke_all(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         CognitionAgentConnections::revoke_all(self, agent)
             .await
             .map_err(TeamAgentError::Internal)

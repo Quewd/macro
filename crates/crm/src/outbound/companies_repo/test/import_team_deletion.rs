@@ -15,7 +15,7 @@ use crate::outbound::{
     companies_repo::CompaniesRepositoryImpl, no_op_resolver::NoOpCompanyMetadataResolver,
 };
 use entity_access::domain::models::MemberTeamRole;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -81,7 +81,7 @@ async fn delete_once_waited_on(
     deleting.commit().await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_finished_after_its_team_is_deleted_is_a_team_change(pool: PgPool) {
     let team = Uuid::now_v7();
     seed_team(&pool, team, OWNER).await.unwrap();
@@ -126,7 +126,7 @@ async fn a_contact_finished_after_its_team_is_deleted_is_a_team_change(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_further_address_added_after_its_team_is_deleted_finds_no_team(pool: PgPool) {
     let team = Uuid::now_v7();
     seed_team(&pool, team, OWNER).await.unwrap();

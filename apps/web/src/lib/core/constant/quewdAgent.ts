@@ -10,7 +10,7 @@ export const MACRO_AGENT_BOT_ID = '00000000-0000-0000-0000-00000000a1a1';
  * bot senders and participants everywhere else. New mentions must always use
  * this form; the bare UUID is only accepted for historical content.
  */
-export const MACRO_AGENT_PRINCIPAL_ID = `bot|${MACRO_AGENT_BOT_ID}`;
+export const QUEWD_AGENT_PRINCIPAL_ID = `bot|${MACRO_AGENT_BOT_ID}`;
 
 /** Display name for Quewd. */
 export const MACRO_AGENT_NAME = 'iQ';
@@ -19,19 +19,19 @@ export const MACRO_AGENT_NAME = 'iQ';
  * User-facing name for Quewd's built-in harness (`in-memory` / `macro-inmem`).
  * Wire slugs stay as they are; this is only what the UI prints.
  */
-export const MACRO_HARNESS_NAME = 'iQ';
+export const QUEWD_HARNESS_NAME = 'iQ';
 
 /** Handle used to find Quewd in the mention typeahead (`@q`). Old `@macro` mentions are stored by id, so they still resolve. */
-export const MACRO_AGENT_HANDLE = 'q';
+export const QUEWD_AGENT_HANDLE = 'q';
 
 /** The previous handle; typing `@macro` still finds Quewd in the mention menu. */
-export const LEGACY_MACRO_AGENT_HANDLE = 'macro';
+export const LEGACY_QUEWD_AGENT_HANDLE = 'macro';
 
 /**
  * Whether an id refers to the Quewd bot. Accepts both the bare UUID and
  * the `bot|<uuid>` participant/sender form.
  */
-export function isMacroAgentId(id: string | undefined): boolean {
+export function isQuewdAgentId(id: string | undefined): boolean {
   if (!id) return false;
   const bare = id.startsWith('bot|') ? id.slice('bot|'.length) : id;
   return bare === MACRO_AGENT_BOT_ID;
@@ -43,5 +43,5 @@ export function isMacroAgentId(id: string | undefined): boolean {
  * (accepted for historical content only).
  */
 export function isBotPrincipalId(id: string | undefined): boolean {
-  return id?.startsWith('bot|') === true || isMacroAgentId(id);
+  return id?.startsWith('bot|') === true || isQuewdAgentId(id);
 }

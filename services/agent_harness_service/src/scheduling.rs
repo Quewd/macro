@@ -13,11 +13,11 @@ use github::outbound::pg_installation_claims::PgGithubInstallationClaims;
 use jev::domain::JevClassifier;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_service_urls::{ConnectionGatewayUrl, EmailServiceUrl, LexicalServiceUrl};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 pub mod config;
 mod routine_analytics;
 mod routine_drafting;
@@ -206,7 +206,7 @@ pub(crate) struct EntitlementPlans(pub(crate) ai_billing::composition::PgEntitle
 impl EntitlementPlans {
     async fn is_paid(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         use ai_billing::domain::EntitlementSource as _;
         let entitlement = self
@@ -222,7 +222,7 @@ impl EntitlementPlans {
 impl email_reply_writer::domain::PaidPlans for EntitlementPlans {
     async fn paid(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         self.is_paid(user).await
     }
@@ -232,7 +232,7 @@ impl email_reply_writer::domain::PaidPlans for EntitlementPlans {
 impl suggestion_generation::domain::ports::Plans for EntitlementPlans {
     async fn paid(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         self.is_paid(user).await
     }
@@ -455,7 +455,7 @@ where
 {
     async fn dismiss_suggestion(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         suggestion: uuid::Uuid,
     ) -> Result<bool, rootcause::Report> {
         match self.0.dismiss(user, suggestion).await {
@@ -474,7 +474,7 @@ where
 
     async fn texts(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         suggestions: &[uuid::Uuid],
         timezone: chrono_tz::Tz,
     ) -> Result<Vec<(uuid::Uuid, suggestions::domain::model::RoutineText)>, rootcause::Report> {
@@ -489,7 +489,7 @@ where
 struct RoutinePeople(notification::outbound::user_existence_checker::DbUserExistenceChecker);
 
 impl KnownPeople for RoutinePeople {
-    async fn exists(&self, user: &MacroUserIdStr<'_>) -> Result<bool, rootcause::Report> {
+    async fn exists(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, rootcause::Report> {
         use notification::domain::models::email_notification_digest::ports::UserExistenceChecker as _;
         self.0.user_exists(user.clone()).await
     }
@@ -757,8 +757,8 @@ where
         .await
         .context("failed to build jwt validation args")?;
 
-    let authorization_service = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(jwt_args),
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(jwt_args),
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
@@ -766,7 +766,7 @@ where
         quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     );
-    let authorization_state = MacroAuthorizationState::new(Arc::new(authorization_service));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(authorization_service));
 
     // Finish fallible startup before launching intake or claiming any work.
 
@@ -1307,7 +1307,7 @@ where
     let router = mount_router(authed_routes)
         .layer(quewd_cors::cors_layer())
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         );
     Ok(SchedulingRuntime { router, lifecycle })

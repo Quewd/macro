@@ -1,6 +1,6 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { pollMs } from '../../capabilities/screen/config.ts';
 import type { ScreenPorts } from '../../capabilities/screen/context.ts';
 import {

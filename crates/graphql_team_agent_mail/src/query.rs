@@ -1,7 +1,7 @@
 //! Viewer-scoped reads, composed under `GraphqlUser` in `complete_graph`.
 
 use async_graphql::{Context, ID};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 use crate::{
     TeamAgentMailGraphqlContext, hidden_or_error,
@@ -14,10 +14,10 @@ use crate::{
 #[tracing::instrument(skip_all, err(Debug), name = "team_agent_mail.graphql.mailbox")]
 pub async fn resolve_team_agent_mailbox(
     ctx: &Context<'_>,
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
     agent_id: ID,
 ) -> async_graphql::Result<Option<GraphqlTeamAgentMailbox>> {
-    let Ok(agent) = MacroUserIdStr::parse_from_str(agent_id.as_str()) else {
+    let Ok(agent) = QuewdUserIdStr::parse_from_str(agent_id.as_str()) else {
         return Ok(None);
     };
     let reader = Reader {
@@ -39,7 +39,7 @@ pub async fn resolve_team_agent_mailbox(
 #[tracing::instrument(skip_all, err(Debug), name = "team_agent_mail.graphql.message")]
 pub async fn resolve_team_agent_mail_message(
     ctx: &Context<'_>,
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
     id: ID,
 ) -> async_graphql::Result<Option<GraphqlTeamAgentMailMessage>> {
     let Some((agent, message_id)) = parse_message_key(id.as_str()) else {

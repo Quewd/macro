@@ -2,7 +2,7 @@
 use super::*;
 use crate::outbound::postgres::PostgresRepository;
 use chrono::{DateTime, Duration, Utc};
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -37,10 +37,10 @@ async fn scheduling_schema(pool: &sqlx::PgPool) {
 
 #[derive(Clone)]
 struct Identity;
-impl MacroAuthorizationService for Identity {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for Identity {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if !matches!(jwt, "host" | "member" | "stranger") {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: format!("macro|{jwt}@example.test"),
@@ -52,7 +52,7 @@ impl MacroAuthorizationService for Identity {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -61,8 +61,8 @@ impl MacroAuthorizationService for Identity {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 struct People;
@@ -141,7 +141,7 @@ async fn http_booking_receipt_recovery_reschedule_cancel_and_team_auth(pool: sql
     ));
     let app: Router = router(RouterState::new(
         service.clone(),
-        MacroAuthorizationState::new(Arc::new(Identity)),
+        QuewdAuthorizationState::new(Arc::new(Identity)),
     ));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());
@@ -343,7 +343,7 @@ async fn http_booking_links_require_confirmation_and_revision(pool: sqlx::PgPool
             Calendar(AtomicBool::new(false)),
             People,
         )),
-        MacroAuthorizationState::new(Arc::new(Identity)),
+        QuewdAuthorizationState::new(Arc::new(Identity)),
     ));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());

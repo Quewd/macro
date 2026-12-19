@@ -8,7 +8,7 @@
 mod test;
 
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use quewd_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::{email::ReadEmailParts, user_id::QuewdUserIdStr};
 use rootcause::{Report, prelude::*};
 
 use super::join_announcement::{AnnounceJoin, AnnounceReport, JoinAnnouncementService};
@@ -29,8 +29,8 @@ pub trait ColleagueDirectory: Send + Sync + 'static {
     /// The user's contacts, in no particular order.
     fn contacts(
         &self,
-        user_id: &MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        user_id: &QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 /// Sends a team's domain notice.

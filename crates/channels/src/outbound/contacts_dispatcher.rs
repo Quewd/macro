@@ -2,7 +2,7 @@
 
 use crate::domain::ports::ChannelContactsDispatcher;
 use contacts::domain::ports::{ContactListIngress, ContactsIngress};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{collections::HashSet, sync::Arc};
 
 /// Contacts ingress adapter.
@@ -33,7 +33,7 @@ where
 
     async fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         self.ingress
             .enqueue_contacts(users)
@@ -43,8 +43,8 @@ where
 
     async fn record_interactions(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        peers: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         self.ingress
             .record_interactions(users, peers)

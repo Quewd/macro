@@ -1,7 +1,7 @@
 use crate::cognition::model::stream::ToolSet;
 use ai_tools::{AiToolSet, ToolServiceContext};
 use connectors::{McpConnectionsService, McpHandle, UserMcpTools};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::{Arc, LazyLock};
 
 #[cfg(test)]
@@ -74,7 +74,7 @@ pub(crate) async fn service_tools<S: McpConnectionsService>(
     selection: &ToolSet,
     static_tools: Arc<AiToolSet>,
     connectors: &S,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
 ) -> SelectedTools<ToolServiceContext> {
     select_tools(
         selection,
@@ -101,7 +101,7 @@ pub(crate) async fn service_tools<S: McpConnectionsService>(
 /// failed listing loads none: chat still answers, without connectors.
 pub(crate) async fn user_mcp_tools<S: McpConnectionsService>(
     connectors: &S,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
 ) -> UserMcpTools {
     let handles: Vec<McpHandle> = match connectors.connections(user_id).await {
         Ok(connections) => connections.handles().cloned().collect(),

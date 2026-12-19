@@ -7,7 +7,7 @@ use axum::{
 use axum_extra::extract::Cached;
 use email::inbound::axum::api_types::DraftEditPrecondition;
 use email::inbound::axum::axum_impls::EmailLinkExtractor;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use uuid::Uuid;
 
 /// Confirm an uploaded attachment before it becomes part of a sendable draft.
@@ -17,7 +17,7 @@ use uuid::Uuid;
 pub async fn handler(
     Query(precondition): Query<DraftEditPrecondition>,
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Cached(EmailLinkExtractor(link, _)): Cached<EmailLinkExtractor<EmailSvc, AuthorizationService>>,
     Path((draft, attachment)): Path<(Uuid, Uuid)>,
 ) -> Result<StatusCode, AttachmentApiError> {

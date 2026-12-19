@@ -1,10 +1,10 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const USER: &str = "macro|owner@example.com";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(USER).unwrap().into_owned()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned()
 }
 
 async fn insert(pool: &PgPool, slug: &str, account: &str, enabled: bool, provider: &str) {
@@ -41,7 +41,7 @@ fn slugs(rows: &[HostedRow]) -> Vec<&str> {
 
 /// Each hosted source reads and changes only its own provider's rows.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn each_provider_sees_and_changes_only_its_own_rows(pool: PgPool) {
@@ -121,7 +121,7 @@ async fn each_provider_sees_and_changes_only_its_own_rows(pool: PgPool) {
 /// app through Connect takes the row Pipedream held for it, under any of the
 /// app's slugs, keeps the user's name for it and turns it on.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn completing_through_connect_replaces_the_pipedream_row(pool: PgPool) {
@@ -163,7 +163,7 @@ async fn completing_through_connect_replaces_the_pipedream_row(pool: PgPool) {
 
 /// The other way round: completing through Pipedream takes Connect's row.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn completing_through_pipedream_replaces_the_connect_row(pool: PgPool) {
@@ -215,7 +215,7 @@ async fn completing_through_pipedream_replaces_the_connect_row(pool: PgPool) {
 
 /// A first connection stores the name it was given.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 async fn a_first_connection_is_stored_under_its_own_name(pool: PgPool) {

@@ -1,12 +1,12 @@
 use super::*;
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopQuewdEventBroker;
 use passwords::domain::models::{ItemId, TeamId};
 use uuid::Uuid;
 
 #[test]
 fn a_large_change_splits_into_bounded_id_only_events() {
     let items: Vec<_> = (0..1001).map(|id| ItemId(Uuid::from_u128(id))).collect();
-    let events = KafkaVaultChanges::<NoopMacroEventBroker>::events(VaultChange::Items {
+    let events = KafkaVaultChanges::<NoopQuewdEventBroker>::events(VaultChange::Items {
         team: TeamId(Uuid::from_u128(7)),
         items,
     });

@@ -15,7 +15,7 @@ use github::domain::models::GithubError;
 use github::domain::ports::{GithubSyncClient, GithubSyncRepo};
 use github::domain::service::InstallationTokenService;
 use lru::LruCache;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::num::NonZeroUsize;
 use std::sync::Mutex;
 use url::Url;
@@ -72,7 +72,7 @@ pub struct GithubAppTokens<Installations, Client> {
     /// an ownership check that did not happen for this user. Bounded, so the
     /// map cannot grow with every owner ever seen; freshness still comes from
     /// each token's own expiry, never from cache residency.
-    cached: Mutex<LruCache<(MacroUserIdStr<'static>, RepoSlug), CachedToken>>,
+    cached: Mutex<LruCache<(QuewdUserIdStr<'static>, RepoSlug), CachedToken>>,
 }
 
 #[derive(Clone)]
@@ -98,7 +98,7 @@ where
 
     async fn token(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         repo: &RepoSlug,
     ) -> Result<String, EgressError> {
         let key = (owner.clone(), repo.clone());
@@ -154,7 +154,7 @@ where
     #[tracing::instrument(skip_all, err, fields(%repo))]
     async fn resolve(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         repo: &RepoSlug,
     ) -> Result<UpstreamCall, EgressError> {
         let token = self.token(owner, repo).await?;

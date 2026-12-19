@@ -10,7 +10,7 @@ use entity_access::domain::models::{
     AccessLevel, EntityAccessReceipt, EntityPermission, EntityType, ViewAccessLevel,
 };
 use frecency::domain::ports::FrecencyQueryService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::HashMap;
 use uuid::Uuid;
 
@@ -37,12 +37,12 @@ where
     /// thread's alias requires independent access to its entire inbox.
     pub(crate) async fn resolve_thread_read_id_impl(
         &self,
-        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Uuid, EmailErr> {
         let inboxes = self
             .email_repo
-            .inboxes_for_macro_id(macro_id)
+            .inboxes_for_quewd_id(macro_id)
             .await
             .map_err(anyhow::Error::from)?;
         let link_ids: Vec<_> = inboxes.iter().map(|link| link.id).collect();
@@ -121,7 +121,7 @@ where
         {
             let accessible = self
                 .email_repo
-                .inboxes_for_macro_id(macro_id.clone())
+                .inboxes_for_quewd_id(macro_id.clone())
                 .await
                 .map_err(anyhow::Error::from)?;
             let link_ids: Vec<Uuid> = accessible.iter().map(|l| l.id).collect();
@@ -382,7 +382,7 @@ where
     /// Fetch Mail projection data for authorized threads in one repository batch.
     pub(crate) async fn get_email_thread_mail_projections_impl(
         &self,
-        viewer: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        viewer: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         receipts: Vec<EntityAccessReceipt<ViewAccessLevel>>,
     ) -> Result<HashMap<Uuid, EmailThreadMailProjection>, EmailErr> {
         let thread_ids = email_thread_ids_from_receipts(receipts)?;
@@ -509,7 +509,7 @@ where
 /// Who the labels of a receipt's thread are read for.
 fn label_reader(
     receipt: &EntityAccessReceipt<ViewAccessLevel>,
-) -> Option<&MacroUserIdStr<'static>> {
+) -> Option<&QuewdUserIdStr<'static>> {
     receipt.get_authenticated_user().ok()
 }
 
@@ -517,7 +517,7 @@ fn label_reader(
 /// or no one when the receipts are not all the same person's.
 fn batch_label_reader(
     receipts: &[EntityAccessReceipt<ViewAccessLevel>],
-) -> Option<MacroUserIdStr<'static>> {
+) -> Option<QuewdUserIdStr<'static>> {
     let reader = label_reader(receipts.first()?)?;
     receipts
         .iter()

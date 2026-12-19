@@ -2,8 +2,8 @@ use super::*;
 
 const ADMIN: &str = "macro|archive@example.com";
 
-fn admin() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(ADMIN).unwrap()
+fn admin() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(ADMIN).unwrap()
 }
 
 async fn fixture(pool: &PgPool) -> (PgSlackImportRepo, TeamId, TeamId) {

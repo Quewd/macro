@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import { MobileBlockHeader } from '@components/app/mobile-header/mobile-block-header';
 import { MobileHeader } from '@components/app/mobile-header/mobile-header';
 import { SplitPermissionsBadge } from '@components/app/split-layout/components/SplitLabel';
@@ -31,11 +31,11 @@ export function MobilePdfHeader() {
         name={fileName()}
         iconType="pdf"
         itemType={itemType}
-        menuTools={[actions.askMacro, actions.share]}
+        menuTools={[actions.askQuewd, actions.share]}
         ops={ops}
         trailing={
           <MobileHeader.Island>
-            <AskMacroButton
+            <AskQuewdButton
               grouped
               entity={{
                 type: 'document',

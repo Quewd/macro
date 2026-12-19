@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use gtm_invite::domain::{models::GtmInviteError, ports::GtmInviteService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use teams::domain::model::{CustomerError, SeatPlan, SeatPrices};
@@ -267,7 +267,7 @@ impl<I: GtmInviteService> CheckoutGateway for StripeCheckoutGateway<I> {
 
     async fn customer(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Self::Customer>, Self::Error> {
         quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
             .await?
@@ -281,7 +281,7 @@ impl<I: GtmInviteService> CheckoutGateway for StripeCheckoutGateway<I> {
 
     async fn invite_promotion(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<String>, Self::Error> {
         Ok(self
             .invites

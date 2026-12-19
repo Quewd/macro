@@ -62,7 +62,7 @@ async fn preserve_attempt(pool: Pool<Postgres>, unconfirmed: bool) -> anyhow::Re
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn trash_preserves_submitted_attempt(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -70,7 +70,7 @@ async fn trash_preserves_submitted_attempt(pool: Pool<Postgres>) -> anyhow::Resu
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn trash_preserves_unconfirmed_attempt(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -78,7 +78,7 @@ async fn trash_preserves_unconfirmed_attempt(pool: Pool<Postgres>) -> anyhow::Re
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn trash_rechecks_draft_state_after_admission(pool: Pool<Postgres>) -> anyhow::Result<()> {

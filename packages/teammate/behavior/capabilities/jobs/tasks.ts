@@ -6,7 +6,7 @@
  * or runs, completed or canceled when it ends, with the final word as a
  * comment. Pure mapping here; the port is the later area's context.
  */
-import type { TaskPriority, TaskStatus } from '@macro-inc/sdk';
+import type { TaskPriority, TaskStatus } from '@quewd/sdk';
 import { match } from 'ts-pattern';
 import { type Digest, finalOf, finished, type Priority } from './digest.ts';
 

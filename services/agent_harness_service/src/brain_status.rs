@@ -80,7 +80,7 @@ pub(crate) fn router<Store: ActivityStore, Audience: ActivityAudience>(
         .route("/brain/status", post(report::<Store, Audience>))
         .with_state(Arc::new(status))
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }

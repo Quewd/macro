@@ -22,13 +22,13 @@ use entity_access_management::domain::service::EntityAccessManagementServiceImpl
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use quewd_auth::InternalApiKey;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use std::sync::Arc;
 use tokio_util::task::TaskTracker;
 
-pub(crate) type AuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub(crate) type AuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 pub(crate) type CalendarGrantService = CalendarService<PgCalendarRepository>;
 pub(crate) type CalendarMutationSvc = CalendarMutationServiceImpl<
     PgCalendarRepository,
@@ -43,7 +43,7 @@ pub(crate) type CalendarMutationSvc = CalendarMutationServiceImpl<
 pub(crate) type EmailEntityAccessService = EntityAccessServiceImpl<PgAccessRepository>;
 pub(crate) type EmailEntityAccessManagementService =
     EntityAccessManagementServiceImpl<entity_access_management::outbound::PgRepository>;
-pub(crate) type EmailEventBroker = MacroEventBrokerService<KafkaEventPublisher, TaskTracker>;
+pub(crate) type EmailEventBroker = QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>;
 pub(crate) type MailboxInitializer =
     email::domain::mailbox::initialization::MailboxInitializationService<
         PgMailboxInitialization,
@@ -245,7 +245,7 @@ pub(crate) struct ApiContext {
     pub draft_replies: Arc<crate::composition::DraftReplies>,
     pub invitations: Arc<InvitationSvc>,
     pub correlation: agent_correlation::inbound::CorrelationState,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
     pub config: Arc<Config>,
     pub internal_api_key: InternalApiKey,
     pub email_service: EmailRouterState<EmailSvc>,

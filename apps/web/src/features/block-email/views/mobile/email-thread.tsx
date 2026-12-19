@@ -52,7 +52,7 @@ function MobileEmailThreadHeader(
           actions.markNotDone,
           actions.markUnread,
           actions.markRead,
-          actions.askMacro,
+          actions.askQuewd,
           actions.draftReply,
           actions.createTask,
           actions.createEvent,

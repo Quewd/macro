@@ -19,8 +19,8 @@ use axum::{
 };
 use config::Config;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_service_urls::ConnectionGatewayUrl;
@@ -58,8 +58,8 @@ pub async fn build(
             entity_access::outbound::PgAccessRepository::new(pool.clone()),
         ),
     );
-    let auth = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(
             quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_with_secret_manager(
                 config.environment,
                 &secrets,
@@ -94,7 +94,7 @@ pub async fn build(
             host_key: public_key,
             app_origin: app_url.to_string(),
         },
-        Arc::new(adapters::MacroAuthority {
+        Arc::new(adapters::QuewdAuthority {
             sessions: agent_session::outbound::postgres::PgAgentSessionRepo::new(
                 pool.clone(),
                 entity_registry_db_utils::OwnedEntityRegistrar::new(
@@ -119,7 +119,7 @@ pub async fn build(
     let control = control::router(ControlState::new(
         service.clone(),
         access,
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     ));
     tracing::info!(
         hosts = ?allowed_hosts,
@@ -170,7 +170,7 @@ pub async fn build(
         }
     });
     Ok(app.layer(
-        quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+        quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200))
             .into_inner(),
     ))
 }

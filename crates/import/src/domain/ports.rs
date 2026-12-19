@@ -10,7 +10,7 @@ use super::models::{
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::PendingNotification;
 use import_notion::domain::model::{NotionId, NotionPage};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::HashMap;
 use std::time::Duration;
 use thiserror::Error;
@@ -279,7 +279,7 @@ pub trait SlackWorkspaceSource: Send + Sync + 'static {
     /// lacks a needed capability.
     fn open(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = std::result::Result<Self::Session, SlackSourceError>> + Send;
 }
 
@@ -315,7 +315,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// The user's own row for `(source, foreign_id)`, regardless of status.
     fn get_own_by_foreign_id(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         foreign_id: &str,
     ) -> impl Future<Output = Result<Option<ImportEntity>>> + Send;
@@ -324,7 +324,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// user's team, if any.
     fn find_team_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         foreign_id: &str,
     ) -> impl Future<Output = Result<Option<ImportEntity>>> + Send;
@@ -335,7 +335,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// decides what that means.
     fn upsert_staged(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         kind: ImportKind,
         initiator: Initiator,
@@ -350,7 +350,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     #[allow(clippy::too_many_arguments)]
     fn upsert_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         kind: ImportKind,
         initiator: Initiator,
@@ -364,7 +364,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// The user's own row by ledger id.
     fn get(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = Result<Option<ImportEntity>>> + Send;
 
@@ -373,7 +373,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// foreign_id)`, own row winning). Newest first.
     fn list(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: Option<ImportSource>,
         status: Option<ImportStatus>,
     ) -> impl Future<Output = Result<Vec<ImportEntity>>> + Send;
@@ -382,7 +382,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// rows that flipped (missing / non-staged ids are skipped, not errors).
     fn mark_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<ImportEntity>>> + Send;
 
@@ -392,7 +392,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// the same entity.
     fn mark_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         entity_id: &str,
         entity_type: &str,
@@ -403,7 +403,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// dropping its team claim. Rows waiting on it go back to `staged` too.
     fn mark_import_failed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         error: &str,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -412,7 +412,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// running batch's heartbeat, proving a live process still owns them.
     fn touch_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
     ) -> impl Future<Output = Result<u64>> + Send;
 
@@ -423,7 +423,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// adopting process ([`NotionRunRepo`]). Returns how many were reaped.
     fn fail_stale_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         older_than_secs: i64,
     ) -> impl Future<Output = Result<u64>> + Send;
 
@@ -431,14 +431,14 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// whether it happened.
     fn discard(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = Result<bool>> + Send;
 
     /// The user's team, when they are on one.
     fn user_team_id(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>>> + Send;
 
     /// IDs of the team's members. Quewd user IDs encode emails, so this is
@@ -446,19 +446,19 @@ pub trait ImportRepo: Send + Sync + 'static {
     fn team_members(
         &self,
         team_id: Uuid,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>>> + Send;
 
     /// All discovery runs for the user.
     fn list_runs(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<ImportRun>>> + Send;
 
     /// CAS a discovery run to `running`. Wins when no run exists or the
     /// existing status is in `from`. Returns whether this call won.
     fn start_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         from: &[RunStatus],
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -470,7 +470,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// instead ([`NotionRunRepo`]). Returns how many were reaped.
     fn fail_stale_runs(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         older_than_secs: i64,
     ) -> impl Future<Output = Result<u64>> + Send;
 
@@ -478,7 +478,7 @@ pub trait ImportRepo: Send + Sync + 'static {
     /// `error` when there is one. Returns whether it happened.
     fn finish_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         to: RunStatus,
         error: Option<&str>,
@@ -519,7 +519,7 @@ pub trait CanonicalImportRepo: Send + Sync + 'static {
     /// or an earlier ready reservation in this namespace.
     fn reserve_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ImportTargetKey,
         kind: ImportTargetKind,
         existing_channel_id: Option<Uuid>,
@@ -758,7 +758,7 @@ pub struct NotionPageLink {
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotionUserLink {
     /// The Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Their email, lowercase.
     pub email: String,
 }
@@ -775,7 +775,7 @@ pub trait EntityCreator: Send + Sync + 'static {
     /// entity grants nothing, so an entity the user cannot see is refused.
     fn can_view(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         entity_id: &str,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
@@ -784,7 +784,7 @@ pub trait EntityCreator: Send + Sync + 'static {
     /// task exists. Returns the new entity id.
     fn create_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         markdown: &str,
         properties: &ImportedTaskProperties,
@@ -794,7 +794,7 @@ pub trait EntityCreator: Send + Sync + 'static {
     /// its references resolved through `links`. Returns the new entity id.
     fn create_notion_document(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         notion_markdown: &str,
         links: &NotionLinks,
@@ -808,7 +808,7 @@ pub trait EntityCreator: Send + Sync + 'static {
     /// Returns the persisted channel ID, never a discarded creation candidate.
     fn create_channel(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         target: &ImportTargetReservation,
         participant_emails: &[String],
@@ -864,7 +864,7 @@ pub enum SharedEntity {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TeamMember {
     /// The member's Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Their email, lowercase.
     pub email: String,
 }
@@ -917,8 +917,8 @@ impl ImportVisibility {
     /// Assignment grants are allowed only by a Shared verdict or to the owner.
     pub fn task_assignee_notice(
         self,
-        owner: &MacroUserIdStr<'_>,
-        assignee: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
+        assignee: &QuewdUserIdStr<'_>,
     ) -> Option<TaskImportNoticeReason> {
         match self {
             Self::Personal if owner != assignee => {
@@ -1031,7 +1031,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// stable id and the approved visibility, using attributed creation.
     fn create_tracker_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -1049,7 +1049,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     )]
     fn create_tracker_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -1062,7 +1062,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// exist. Safe to repeat; never points at a failed or excluded row.
     fn link_tracker_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         relations: &TrackerTaskRelations,
     ) -> impl Future<Output = anyhow::Result<()>> + Send;
@@ -1071,7 +1071,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// into it rather than by when it was made. Returns the folder id.
     fn create_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: ImportVisibility,
@@ -1081,21 +1081,21 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Link permissions alone do not grant access to descendants.
     fn folder_has_explicit_grant(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 
     /// Whether the owner's current team already has a direct explicit Edit grant.
     fn folder_has_team_edit_grant(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 
     /// Whether `folder` still exists and `user` can create inside it.
     fn folder_exists(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 
@@ -1108,7 +1108,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     #[allow(clippy::too_many_arguments)]
     fn create_document(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         notion_markdown: &str,
@@ -1123,14 +1123,14 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// ledger row can point at a teammate's copy the user adopted earlier.
     fn owns_notion_link_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         target: ImportedTarget,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 
     /// Read link candidates only if the owner and the import-produced revision still match.
     fn inspect_import_links(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         document: Uuid,
         receipt: Uuid,
     ) -> impl Future<Output = anyhow::Result<Option<ImportedLinkBody>>> + Send;
@@ -1138,7 +1138,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Apply only the resolved hyperlink replacements at the inspected revision.
     fn rewrite_import_links(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         document: Uuid,
         body: ImportedLinkBody,
         links: &[(NotionLinkReference, NotionLinkDestination)],
@@ -1148,7 +1148,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Preserve its content and other properties; return property-write failures.
     fn reapply_task_assignee(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         email: &str,
         visibility: ImportVisibility,
@@ -1164,7 +1164,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     )]
     fn create_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         notion_markdown: &str,
@@ -1178,14 +1178,14 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Check current view access before reading another holder's table marker.
     fn database_access(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 
     /// Verify the recorded table belongs to an accessible database and read its views.
     fn database(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         table: models_databases::TableId,
     ) -> impl Future<Output = anyhow::Result<ImportedDatabase>> + Send;
@@ -1193,7 +1193,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Create a deterministic saved view once, reusing it after a lost marker.
     fn ensure_database_view(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         database: Uuid,
         table: models_databases::TableId,
         id: models_databases::views::ViewId,
@@ -1203,7 +1203,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Create owner-only database `id` atomically in the reviewed folder.
     fn create_database(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         folder: Option<Uuid>,
@@ -1213,7 +1213,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// refer to ids minted earlier in the same batch.
     fn apply_database_ops(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         database_id: Uuid,
         ops: Vec<models_databases::DatabaseOp>,
     ) -> impl Future<Output = anyhow::Result<Vec<models_databases::OpResult>>> + Send;
@@ -1223,7 +1223,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// Safe to repeat.
     fn share_with_team(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         entity: SharedEntity,
     ) -> impl Future<Output = anyhow::Result<()>> + Send;
 
@@ -1231,7 +1231,7 @@ pub trait WorkspaceWriter: ImportedTargetReader {
     /// people by email. Empty when the user has no team.
     fn team_members(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = anyhow::Result<Vec<TeamMember>>> + Send;
 }
 
@@ -1278,7 +1278,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// shape. Leave it staged for a fresh plan, releasing its claim/waiters.
     fn require_replan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         reason: &str,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1287,7 +1287,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// without changing its reviewed verdict. CAS on the writing row.
     fn clear_stale_link(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> impl Future<Output = Result<bool>> + Send;
 
@@ -1304,7 +1304,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// attempt holds the run.
     fn renew_deleted_copy<F, Fut>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         entity_id: &str,
         reason: Option<&str>,
@@ -1322,7 +1322,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// imported keep their rows. Returns the rows now staged.
     fn replace_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         rows: &[PlanRow],
     ) -> impl Future<Output = Result<Vec<ImportEntity>>> + Send;
@@ -1332,7 +1332,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// Rows no longer staged are left alone. Returns how many changed.
     fn update_plan_rows(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         rows: &[PlanRow],
     ) -> impl Future<Output = Result<u64>> + Send;
@@ -1340,7 +1340,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// External dependency ids in this owner's exact staged Notion review.
     fn dependency_ids(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
     ) -> impl Future<Output = Result<Vec<Uuid>>> + Send;
 
@@ -1348,7 +1348,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// user's team's claim (`importing` or `imported`, shared with the team).
     fn team_copies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         foreign_ids: &[String],
     ) -> impl Future<Output = Result<Vec<ImportEntity>>> + Send;
 
@@ -1356,7 +1356,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// become shared with the team, `personal` not. Returns how many changed.
     fn set_plan_sharing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         shared: &[Uuid],
         personal: &[Uuid],
     ) -> impl Future<Output = Result<u64>> + Send;
@@ -1369,7 +1369,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// taken.
     fn claim_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
         shared: &[Uuid],
         team_id: Option<Uuid>,
@@ -1385,7 +1385,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// fenced write: [`ImportError::LedgerBusy`] when the rows stay locked.
     fn claim_reviewed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         ids: &[Uuid],
@@ -1400,7 +1400,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// write: [`ImportError::LedgerBusy`] when the rows stay locked.
     fn claim_team_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         team_id: Uuid,
         claim: bool,
@@ -1414,7 +1414,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// records nothing.
     fn record_held_written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         object: &WrittenObject,
         held: HeldClaim,
     ) -> impl Future<Output = Result<HeldWrite<()>>> + Send;
@@ -1427,7 +1427,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// and links the copy as its own user.
     fn mark_held_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         entity_id: &str,
         entity_type: &str,
@@ -1438,7 +1438,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// [`Self::record_held_written`] is.
     fn fail_held(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         error: &str,
         lease: RunLease,
@@ -1449,7 +1449,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// (and changes nothing) when `holder` is no longer being written.
     fn wait_on(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         holder: Uuid,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1464,7 +1464,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// or another review already holds it, changing nothing.
     fn attach_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         session_id: AgentSessionId,
@@ -1475,7 +1475,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// plan. Rows already being written and finished runs keep it.
     fn release_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -1493,7 +1493,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// status the write started from (`ready` or `failed`).
     fn start_reviewed_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
     ) -> impl Future<Output = Result<RunStatus>> + Send;
@@ -1508,7 +1508,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// status the write started from.
     fn approve_reviewed_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         approval: &ReviewedApproval,
@@ -1518,7 +1518,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// dropping any lease on it. Returns whether the run moved.
     fn transition_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         from: &[RunStatus],
         to: RunStatus,
@@ -1530,7 +1530,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// the run was still running (and held).
     fn record_scan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         scanned: ScanCounts,
         fence: Option<RunAttempt>,
@@ -1541,7 +1541,7 @@ pub trait NotionPlanRepo: Send + Sync + 'static {
     /// the run was still running.
     fn set_plan_warnings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         warnings: &[String],
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1566,7 +1566,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// new on every take, adoption and admitted retry).
     fn take_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         owner: Uuid,
         lease: Duration,
         job: &NotionJob,
@@ -1577,7 +1577,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// this one after adopting the run again) holds it.
     fn renew_lease(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         held: RunLease,
         lease: Duration,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1586,7 +1586,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// whether it was still held.
     fn release_lease(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         held: RunLease,
     ) -> impl Future<Output = Result<bool>> + Send;
 
@@ -1597,7 +1597,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// process is adopting at the same moment are skipped.
     fn adopt_stalled_runs(
         &self,
-        user: Option<&MacroUserIdStr<'static>>,
+        user: Option<&QuewdUserIdStr<'static>>,
         owner: Uuid,
         lease: Duration,
         stale_after: Duration,
@@ -1620,7 +1620,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     )]
     fn transition_reviewed_run<Event>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         from: &[RunStatus],
         to: RunStatus,
         error: Option<&str>,
@@ -1644,7 +1644,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// planning or writing.
     fn cancel_reviewed_run<Event>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         event: Event,
     ) -> impl Future<Output = Result<Option<CancelledRun>>> + Send
     where
@@ -1653,33 +1653,33 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// The user's "Notion" folder, once an import has made one.
     fn root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>>> + Send;
 
     /// The user's persistent owner-only mirror root.
     fn personal_root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>>> + Send;
 
     /// Replace the mirror root and clear its old path identities.
     fn set_personal_root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// The folder recorded for a source path in the current personal mirror.
     fn personal_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &[String],
     ) -> impl Future<Output = Result<Option<Uuid>>> + Send;
 
     /// Record a personal subfolder's path identity.
     fn set_personal_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &[String],
         folder: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -1690,7 +1690,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// whether it was marked.
     fn begin_plan_summary(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
         held: RunLease,
         plan: Uuid,
@@ -1703,7 +1703,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// nothing. Returns whether they were set.
     fn set_inventory_summary(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
         plan: Uuid,
         attempt: RunAttempt,
@@ -1720,7 +1720,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// staged.
     fn replace_drive_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
         plan: Uuid,
         attempt: RunAttempt,
@@ -1730,7 +1730,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Whether `attempt` still holds `source`'s run, `importing`.
     fn holds_attempt(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
         attempt: RunAttempt,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1743,7 +1743,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// the row is not `importing`; neither changes anything.
     fn fail_drive_row(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         error: &str,
@@ -1755,7 +1755,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// are the same: see [`StaleCopyOutcome`].
     fn discard_stale_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: Uuid,
         document: Uuid,
     ) -> impl Future<Output = Result<StaleCopyOutcome>> + Send;
@@ -1764,7 +1764,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// is left to resolve. Returns whether it was cleared.
     fn finish_stale_sweep(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<bool>> + Send;
 
     /// Unresolved stale Drive copies: earlier generations of imported rows
@@ -1773,7 +1773,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// write running, at most `limit`.
     fn stale_drive_copies(
         &self,
-        user: Option<&MacroUserIdStr<'static>>,
+        user: Option<&QuewdUserIdStr<'static>>,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<StaleCopy>>> + Send;
 
@@ -1793,7 +1793,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     )]
     fn reserve_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         generation: &str,
@@ -1812,7 +1812,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Returns whether it settled; `false` changed nothing (superseded).
     fn publish_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         copy: &DriveCopy,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -1822,7 +1822,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// (else [`StaleCopyOutcome::Waiting`], nothing changed).
     fn remove_superseded_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         document: Uuid,
@@ -1831,7 +1831,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Record a destination relocation for the item's import report.
     fn record_personal_relocation(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -1839,7 +1839,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Persist a newly created shared branch, replacing an unshared old branch's pointer.
     fn set_shared_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
@@ -1847,7 +1847,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Explain a new folder kept separate from an existing visibility branch.
     fn record_separate_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
         reason: FolderSeparation,
@@ -1856,7 +1856,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// Record `folder` as the user's "Notion" folder.
     fn set_root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -1866,7 +1866,7 @@ pub trait NotionRunRepo: Send + Sync + 'static {
     /// that stopped go back too. Returns how many moved.
     fn settle_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         reason: &str,
     ) -> impl Future<Output = Result<u64>> + Send;
 }
@@ -1877,14 +1877,14 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// Count durable output markers for completed, caller-owned Notion rows.
     fn confirmed_notion_writes(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> impl Future<Output = Result<crate::domain::models::ConfirmedNotionWrites>> + Send;
 
     /// Clear only this owned source's consecutive reservation failure receipts.
     fn clear_database_reservation_failures(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -1892,7 +1892,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// The expected payload fences stale reads; output/ordinary/terminal facts survive.
     fn replace_database_outage(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         review_id: Uuid,
         expected: Option<&str>,
@@ -1903,7 +1903,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// must be a subset of its staged source ids; created-object markers stay immutable.
     fn replace_dependency_inclusions(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         import_ids: &[Uuid],
         included: &[Uuid],
@@ -1912,7 +1912,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// Persist a task notice once by task id, so resumed writes do not inflate report counts.
     fn record_task_notice(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         task_id: Uuid,
         reason: TaskImportNoticeReason,
@@ -1921,14 +1921,14 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// Count valid typed notices only for these owned ledger items; malformed payloads fail.
     fn task_notice_counts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<TaskImportNoticeCount>>> + Send;
 
     /// Clear only this owned source's notice records after a Shared re-review.
     fn clear_task_notices(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -1936,7 +1936,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// or team. The caller must first verify current database view access.
     fn database_mapping(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: &NotionId,
         database: Uuid,
         view: Option<&NotionId>,
@@ -1945,7 +1945,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// Retain distinct fidelity losses on a plan row across attempts.
     fn record_warnings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         warnings: &[crate::domain::models::FidelityWarning],
     ) -> impl Future<Output = Result<()>> + Send;
@@ -1953,7 +1953,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// Everything recorded for the user's ledger rows `import_ids`.
     fn written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<WrittenObject>>> + Send;
 
@@ -1962,7 +1962,7 @@ pub trait WrittenObjects: Send + Sync + 'static {
     /// id. Returns what is recorded for each of `objects` afterwards.
     fn record_written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         objects: &[WrittenObject],
     ) -> impl Future<Output = Result<Vec<WrittenObject>>> + Send;
 }
@@ -1975,7 +1975,7 @@ pub trait ImportRollout: Send + Sync + 'static {
     /// Whether `user` may plan an import from `source`.
     async fn enabled_for(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
     ) -> bool;
 }
@@ -1991,7 +1991,7 @@ pub struct ImportsOff;
 impl ImportRollout for ImportsOff {
     async fn enabled_for(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         source: crate::domain::models::ImportSource,
     ) -> bool {
         source.rollout_flag().is_none()
@@ -2172,7 +2172,7 @@ pub struct CopyFingerprint {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaleCopy {
     /// Whose import it is.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The ledger row.
     pub row: Uuid,
     /// The copy.
@@ -2279,7 +2279,7 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     /// document anyone else owns is an error.
     async fn prepare_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> anyhow::Result<DriveTarget>;
 
@@ -2300,7 +2300,7 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     /// Create a folder, inside `parent` when given. Returns its id.
     async fn create_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: ImportVisibility,
@@ -2311,14 +2311,14 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     /// share the folder on), so a document filed there would reach them.
     async fn folder_is_shared(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool>;
 
     /// Whether `folder` still exists for the user.
     async fn folder_exists(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool>;
 
@@ -2331,7 +2331,7 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     #[allow(clippy::too_many_arguments)]
     async fn create_markdown(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -2347,7 +2347,7 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     #[allow(clippy::too_many_arguments)]
     async fn create_file(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         file_type: model_file_type::FileType,
@@ -2429,7 +2429,7 @@ pub struct NewDealEntry {
 #[async_trait::async_trait]
 pub trait CrmImportWriter: Send + Sync + 'static {
     /// The user's team, when they may use its CRM.
-    async fn crm_team(&self, user: &MacroUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>>;
+    async fn crm_team(&self, user: &QuewdUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>>;
     /// The domain CRM keys a company by, or `None` when CRM would not
     /// accept `raw` as a company domain (a personal email provider, not a domain).
     fn company_domain(&self, raw: &str) -> Option<String>;
@@ -2439,7 +2439,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// while `team` is still the user's.
     async fn company_by_domain(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         domain: &str,
     ) -> anyhow::Result<CrmMatch>;
@@ -2447,7 +2447,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// A repeated `request` returns the company the first one made.
     async fn create_company(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         domain: Option<&str>,
         request: CrmCreateRequest,
@@ -2456,7 +2456,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// only while `team` is still the user's.
     async fn contact_by_email(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         email: &str,
     ) -> anyhow::Result<CrmMatch>;
@@ -2464,7 +2464,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// returns the contact the first one made.
     async fn create_contact(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         contact: &NewCrmContact,
         request: CrmCreateRequest,
     ) -> anyhow::Result<CrmCreated>;
@@ -2473,7 +2473,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// the first one made, with what it did not get to set.
     async fn create_deal_pipeline(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         stages: &[String],
         request: CrmCreateRequest,
@@ -2483,7 +2483,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// and pipeline per write.
     async fn deal_entries(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         company: Uuid,
     ) -> anyhow::Result<HashMap<String, Uuid>>;
@@ -2491,7 +2491,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// the first one added.
     async fn add_deal_entry(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         deal: &NewDealEntry,
         request: CrmCreateRequest,
@@ -2500,7 +2500,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// `pipeline`); looked up before any natural key.
     async fn requested(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         kind: CrmRecordKind,
         request: CrmCreateRequest,
         pipeline: Option<Uuid>,
@@ -2511,7 +2511,7 @@ pub trait CrmImportWriter: Send + Sync + 'static {
     /// filed as live.
     async fn resolve(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         target: CrmTarget,
     ) -> anyhow::Result<CrmResolved>;

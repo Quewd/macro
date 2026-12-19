@@ -17,7 +17,7 @@ use crate::outbound::pipedream::api::{McpUpstreamCall, PipedreamClient};
 use crate::outbound::pipedream::models::{
     CatalogEntry, ConnectToken, PipedreamAccount, PipedreamConnection,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mcp_toolset::McpServer;
 use rootcause::Report;
 use rootcause::compat::IntoRootcause;
@@ -38,12 +38,12 @@ pub(crate) trait PipedreamVendor: RevokeGrant {
 
     /// A short-lived token that opens Pipedream's hosted connect dialog for
     /// the user.
-    async fn connect_token(&self, user: &MacroUserIdStr<'static>) -> Result<ConnectToken, Report>;
+    async fn connect_token(&self, user: &QuewdUserIdStr<'static>) -> Result<ConnectToken, Report>;
 
     /// The accounts Pipedream holds for the user to `slug`.
     async fn accounts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         slug: &str,
     ) -> Result<Vec<PipedreamAccount>, Report>;
 
@@ -74,7 +74,7 @@ pub(crate) trait PipedreamVendor: RevokeGrant {
 impl RevokeGrant for PipedreamClient {
     async fn revoke(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         account_id: &str,
     ) -> Result<(), Report> {
         self.delete_account(account_id).await.into_rootcause()
@@ -87,7 +87,7 @@ impl PipedreamVendor for PipedreamClient {
         self.retrieve_app(slug).await.into_rootcause()
     }
 
-    async fn connect_token(&self, user: &MacroUserIdStr<'static>) -> Result<ConnectToken, Report> {
+    async fn connect_token(&self, user: &QuewdUserIdStr<'static>) -> Result<ConnectToken, Report> {
         self.create_connect_token(user.as_ref())
             .await
             .into_rootcause()
@@ -95,7 +95,7 @@ impl PipedreamVendor for PipedreamClient {
 
     async fn accounts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         slug: &str,
     ) -> Result<Vec<PipedreamAccount>, Report> {
         self.list_accounts(user.as_ref(), slug)
@@ -214,7 +214,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip_all, err)]
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, Report> {
         let rows = self.repo.list(user).await?;
 
@@ -242,7 +242,7 @@ impl Source for PipedreamSource {
     }
 
     #[tracing::instrument(skip(self), fields(app = %app), err)]
-    async fn holders(&self, app: &ConnectorId) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    async fn holders(&self, app: &ConnectorId) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.repo.holders(&catalog::slugs_of(app)).await
     }
 
@@ -253,7 +253,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(app = %app), err)]
     async fn address_unconnected(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<Upstream>, Report> {
         let record = PipedreamConnection {
@@ -275,7 +275,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, Report> {
         let app = app_of(key)?;
@@ -301,7 +301,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(app = %app), err)]
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, Report> {
         let slugs = catalog::slugs_of(app);
@@ -348,7 +348,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), Report> {
@@ -367,7 +367,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user, name), fields(key = %key), err)]
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), Report> {
@@ -389,7 +389,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove_revoking(user, key, Revocation::BestEffort)
@@ -400,7 +400,7 @@ impl Source for PipedreamSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove_revoking(user, key, Revocation::Required).await
@@ -410,7 +410,7 @@ impl Source for PipedreamSource {
 impl PipedreamSource {
     async fn remove_revoking(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         revocation: Revocation,
     ) -> Result<(), Report> {

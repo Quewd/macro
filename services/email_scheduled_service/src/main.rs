@@ -12,13 +12,13 @@ use aws_lambda_events::event::eventbridge::EventBridgeEvent;
 use config::Config;
 use handler::handler;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn};
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let config = Config::from_env().context("all necessary env vars should be available")?;
 

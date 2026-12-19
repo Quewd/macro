@@ -13,7 +13,7 @@ use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_service_urls::StaticFilePublicUrl;
@@ -26,7 +26,7 @@ use utoipa_swagger_ui::SwaggerUi;
 static MAX_REQUEST_SIZE: usize = 4096;
 
 /// Identity assumed for internal service callers that don't forward an acting user.
-pub const MACRO_INTERNAL_USER_ID: &str = "macro|INTERNAL@quewd.com";
+pub const QUEWD_INTERNAL_USER_ID: &str = "macro|INTERNAL@quewd.com";
 
 pub async fn setup_and_serve(
     config: Config,
@@ -49,7 +49,7 @@ pub async fn setup_and_serve(
         config.static_storage_bucket.as_ref().to_owned(),
     );
 
-    // MacroDB only answers who a user API key belongs to (an agent teammate
+    // QuewdDB only answers who a user API key belongs to (an agent teammate
     // uploading a screenshot); the files stay in DynamoDB and S3.
     let db = PgPoolOptions::new()
         .min_connections(1)
@@ -58,11 +58,11 @@ pub async fn setup_and_serve(
         .await
         .context("could not connect to macrodb")?;
 
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(jwt_validation_args.clone()),
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(jwt_validation_args.clone()),
         InternalAuthConfig {
             api_key: config.internal_api_key.as_ref().to_string(),
-            default_user_id: Some(MACRO_INTERNAL_USER_ID.to_string()),
+            default_user_id: Some(QUEWD_INTERNAL_USER_ID.to_string()),
         },
         quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db)),
@@ -103,7 +103,7 @@ pub async fn setup_and_serve(
 }
 
 /// Every route the service serves. Authentication is enforced per handler by
-/// `MacroAuthorizationExtractor`, which accepts user credentials (JWT) as well
+/// `QuewdAuthorizationExtractor`, which accepts user credentials (JWT) as well
 /// as the internal service key. A code-mode credential is refused outside the
 /// session scope it signs before any handler runs: this service has no
 /// database to look its correlation up in, so it checks the signed claim.

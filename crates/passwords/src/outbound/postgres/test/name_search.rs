@@ -18,7 +18,7 @@ fn names(records: &[Record]) -> Vec<String> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_search_finds_a_name_it_misspells_or_holds_and_ranks_containing_first(pool: PgPool) {
     let (repository, actor, record) = folder_fixture(pool).await;
     let team = record.metadata.team_id;

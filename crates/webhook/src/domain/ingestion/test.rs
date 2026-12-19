@@ -29,7 +29,7 @@ use entity_access::domain::models::{
     AccessLevel, BotAccessScope, BotId, CallChannelInfo, EntityAccessReceipt, EntityPermission,
     RequiredPermission, TeamRole, UserTeamInfo,
 };
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use messages::domain::events::{
     MessageAttachmentCreatedMetadata, MessageAttachmentRemovedMetadata, MessageDeletedMetadata,
     MessageMentionedMetadata, MessagePatchedMetadata, MessagePostedMetadata,
@@ -146,8 +146,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().expect("test mutex is not poisoned")
 }
 
-fn user_id(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user_id(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn sender(id: &str) -> ChannelSender<'static> {
@@ -167,13 +167,13 @@ enum AccessFailure {
 
 #[derive(Clone)]
 struct MockAccessService {
-    users: Vec<MacroUserIdStr<'static>>,
+    users: Vec<QuewdUserIdStr<'static>>,
     failure: Option<AccessFailure>,
     calls: Arc<Mutex<Vec<(String, EntityType)>>>,
 }
 
 impl MockAccessService {
-    fn with_users(users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_users(users: Vec<QuewdUserIdStr<'static>>) -> Self {
         Self {
             users,
             failure: None,
@@ -185,7 +185,7 @@ impl MockAccessService {
 impl EntityAccessService for MockAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -205,7 +205,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -214,7 +214,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -233,7 +233,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -243,7 +243,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -254,7 +254,7 @@ impl EntityAccessService for MockAccessService {
         &self,
         entity_id: &str,
         entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         lock(&self.calls).push((entity_id.to_string(), entity_type));
         match self.failure {
             Some(AccessFailure::Internal) => Err(AccessError::internal("mock access failure")),
@@ -278,7 +278,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!("not used by webhook event ingestion")
     }
@@ -296,7 +296,7 @@ struct MockRepositoryState {
     matching_webhooks: Vec<Webhook>,
     fail_workspace_resolution: bool,
     fail_matching: bool,
-    workspace_calls: Vec<Vec<MacroUserIdStr<'static>>>,
+    workspace_calls: Vec<Vec<QuewdUserIdStr<'static>>>,
     match_calls: Vec<MatchCall>,
 }
 
@@ -325,7 +325,7 @@ impl WebhookWorkspaceResolver for MockRepository {
 
     async fn resolve_workspace_ids(
         &self,
-        people: Vec<MacroUserIdStr<'static>>,
+        people: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<String>, Self::Err> {
         let mut state = lock(&self.state);
         state.workspace_calls.push(people);
@@ -337,7 +337,7 @@ impl WebhookWorkspaceResolver for MockRepository {
 
     async fn get_user_team_workspace_id(
         &self,
-        _user_id: MacroUserIdStr<'static>,
+        _user_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         Ok(None)
     }
@@ -348,7 +348,7 @@ impl WebhookRepo for MockRepository {
 
     async fn create_webhook(
         &self,
-        _created_by_user_id: MacroUserIdStr<'static>,
+        _created_by_user_id: QuewdUserIdStr<'static>,
         _workspace_id: String,
         _request: CreateWebhookRequest,
         _signing_secret: String,
@@ -408,7 +408,7 @@ impl WebhookRepo for MockRepository {
 
     async fn get_user_team_workspace_id(
         &self,
-        _user_id: MacroUserIdStr<'static>,
+        _user_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         unimplemented!("not used by webhook event ingestion")
     }
@@ -1869,7 +1869,7 @@ fn agent_session_lifecycle_event(
         session_name: "Fix the flaky test".to_owned(),
         bot_id: bot_id::BotId::new_from_uuid(uuid::Uuid::from_u128(0xB07)),
         bot_name: "Quewd Coder".to_owned(),
-        owner_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|asker@example.com")
+        owner_id: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|asker@example.com")
             .expect("valid user id")
             .into_owned(),
         origin: Some(ThreadOrigin::new(

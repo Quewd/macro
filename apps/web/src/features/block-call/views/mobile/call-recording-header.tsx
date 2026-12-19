@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import { t } from '@app/lib/i18n';
 import { HeaderActionButton } from '@components/app/HeaderActionButton';
 import { MobileBlockHeader } from '@components/app/mobile-header/mobile-block-header';
@@ -48,7 +48,7 @@ export function MobileCallRecordingHeader(props: {
       icon={<PhoneCallIcon class="size-6 shrink-0 text-ink-muted" />}
       itemType="call"
       entity={entity()}
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops()}
       trailing={
         <>
@@ -63,7 +63,7 @@ export function MobileCallRecordingHeader(props: {
                 icon={<PhoneCallIcon class="size-4" />}
               />
             </Show>
-            <AskMacroButton
+            <AskQuewdButton
               grouped
               entity={{
                 type: 'document',

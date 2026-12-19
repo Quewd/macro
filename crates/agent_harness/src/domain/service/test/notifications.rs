@@ -1234,7 +1234,7 @@ async fn review_decided(
     outbox: &Outbox,
     session: AgentSessionId,
     review: Uuid,
-    by: &MacroUserIdStr<'static>,
+    by: &QuewdUserIdStr<'static>,
 ) {
     use agent_runtime_protocol::domain::notification::{
         DecisionOutcome, DecisionVia, ReviewOutcome, ReviewSettlement,

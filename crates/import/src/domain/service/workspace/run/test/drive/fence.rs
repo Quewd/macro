@@ -9,7 +9,7 @@ const BRIEF: &str = "1PdfBrief0000000001";
 
 /// Plan, present and approve `owner`'s Drive on `service`; its write runs
 /// on the service's job tracker.
-async fn begin_write(pool: &PgPool, service: &Service, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn begin_write(pool: &PgPool, service: &Service, owner: &QuewdUserIdStr<'static>) -> Uuid {
     service
         .prepare_workspace_import(
             owner,
@@ -33,7 +33,7 @@ async fn begin_write(pool: &PgPool, service: &Service, owner: &MacroUserIdStr<'s
 }
 
 /// Let `owner`'s run lease lapse, as a writer that stopped beating does.
-async fn expire_lease(pool: &PgPool, owner: &MacroUserIdStr<'static>) {
+async fn expire_lease(pool: &PgPool, owner: &QuewdUserIdStr<'static>) {
     sqlx::query!(
         "UPDATE import_run SET lease_expires_at = NOW() - interval '1 second' WHERE user_id = $1 AND source = 'google_drive'",
         owner.as_ref()
@@ -44,7 +44,7 @@ async fn expire_lease(pool: &PgPool, owner: &MacroUserIdStr<'static>) {
 }
 
 /// The attempt holding `owner`'s Drive run now.
-async fn current_attempt(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> RunAttempt {
+async fn current_attempt(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> RunAttempt {
     RunAttempt(
         sqlx::query_scalar!(
             "SELECT attempt_id FROM import_run WHERE user_id = $1 AND source = 'google_drive'",
@@ -60,7 +60,7 @@ async fn current_attempt(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> RunA
 /// The Doc's ledger row: its id, status and the document it points at.
 async fn plan_row(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> (Uuid, String, Option<String>) {
     ledger_row(pool, owner, PLAN_DOC).await
 }
@@ -69,7 +69,7 @@ async fn plan_row(
 /// points at.
 async fn ledger_row(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     file: &str,
 ) -> (Uuid, String, Option<String>) {
     let row = sqlx::query!(
@@ -113,7 +113,7 @@ async fn document_rows(pool: &PgPool, id: Uuid) -> i64 {
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_writer_whose_run_was_adopted_mid_upload_publishes_nothing_in_either_order(pool: PgPool) {
     for adopter_settles_first in [true, false] {
         let case = if adopter_settles_first {
@@ -195,7 +195,7 @@ async fn a_writer_whose_run_was_adopted_mid_upload_publishes_nothing_in_either_o
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_superseded_writer_whose_upload_fails_marks_and_removes_nothing(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-failure", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -242,7 +242,7 @@ async fn a_superseded_writer_whose_upload_fails_marks_and_removes_nothing(pool: 
     assert!(writer.documents.lock().unwrap()[&second].ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn adoption_never_overtakes_an_in_flight_publish_and_then_fences_the_old_attempt(
     pool: PgPool,
 ) {
@@ -338,7 +338,7 @@ async fn adoption_never_overtakes_an_in_flight_publish_and_then_fences_the_old_a
     assert!(writer.documents.lock().unwrap()[&copy].ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_another_plan_replaced_writes_no_totals(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-plan", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone());
@@ -427,7 +427,7 @@ async fn a_plan_another_plan_replaced_writes_no_totals(pool: PgPool) {
     assert_eq!(summary["items"], 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_retry_by_the_same_process_fences_the_writer_it_replaced(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-retry", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -504,7 +504,7 @@ async fn a_retry_by_the_same_process_fences_the_writer_it_replaced(pool: PgPool)
     assert!(in_trash(&pool, first).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failure_is_marked_only_by_the_attempt_holding_the_run(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-mark", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -562,7 +562,7 @@ async fn a_failure_is_marked_only_by_the_attempt_holding_the_run(pool: PgPool) {
     a_jobs.wait().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_adopter_never_creates_where_a_superseded_writer_still_can(pool: PgPool) {
     for a_reserved_first in [false, true] {
         let case = if a_reserved_first {
@@ -661,7 +661,7 @@ fn copies_named(writer: &Macro, name: &str) -> Vec<(Uuid, bool)> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_file_the_upload_finalizer_made_ready_first_is_still_imported(pool: PgPool) {
     let owner = teammate(&pool, "drive-finalized", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -685,7 +685,7 @@ async fn a_file_the_upload_finalizer_made_ready_first_is_still_imported(pool: Pg
     assert_eq!(copies_named(&writer, "Brief.pdf"), vec![(first, true)]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_copy_made_after_the_adopter_finished_is_trashed_by_its_own_writer(pool: PgPool) {
     let owner = teammate(&pool, "drive-late-copy", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -728,7 +728,7 @@ async fn a_copy_made_after_the_adopter_finished_is_trashed_by_its_own_writer(poo
     assert_eq!(copies_named(&writer, "Brief.pdf"), vec![(second, true)]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_doc_left_by_a_writer_that_died_after_creating_it_is_kept(pool: PgPool) {
     let owner = teammate(&pool, "drive-swept-copy", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -801,7 +801,7 @@ enum LateCleanup {
 async fn leave_a_late_copy(
     pool: &PgPool,
     label: &str,
-) -> (MacroUserIdStr<'static>, Arc<Reader>, Arc<Macro>, Service) {
+) -> (QuewdUserIdStr<'static>, Arc<Reader>, Arc<Macro>, Service) {
     let owner = teammate(pool, label, Uuid::now_v7()).await;
     let reader = Arc::new(reader());
     let writer = Arc::new(Macro::default());
@@ -831,7 +831,7 @@ async fn leave_a_late_copy(
     (owner, reader, writer, b)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_late_copy_after_its_review_finished_is_trashed_later(pool: PgPool) {
     for cleanup in [
         LateCleanup::LaterReview,
@@ -917,7 +917,7 @@ async fn a_late_copy_after_its_review_finished_is_trashed_later(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_copy_the_owner_renamed_or_moved_is_never_removed(pool: PgPool) {
     let (owner, _reader, writer, b) = leave_a_late_copy(&pool, "drive-late-touched").await;
     let (row, _, _) = ledger_row(&pool, &owner, BRIEF).await;
@@ -955,7 +955,7 @@ async fn a_copy_the_owner_renamed_or_moved_is_never_removed(pool: PgPool) {
     let _ = writer;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trashed_late_pdf_keeps_its_highlights_and_can_be_restored(pool: PgPool) {
     let (owner, _reader, writer, b) = leave_a_late_copy(&pool, "drive-late-highlight").await;
     let (row, _, _) = ledger_row(&pool, &owner, BRIEF).await;
@@ -993,7 +993,7 @@ async fn a_trashed_late_pdf_keeps_its_highlights_and_can_be_restored(pool: PgPoo
     let _ = writer;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_file_the_owner_saved_again_is_never_removed(pool: PgPool) {
     let (owner, _reader, writer, b) = leave_a_late_copy(&pool, "drive-late-saved").await;
     let (row, _, _) = ledger_row(&pool, &owner, BRIEF).await;
@@ -1028,7 +1028,7 @@ async fn a_file_the_owner_saved_again_is_never_removed(pool: PgPool) {
     let _ = writer;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reaper_round_reaches_a_stale_copy_behind_a_batch_of_copies_that_must_wait(pool: PgPool) {
     // Another owner, earlier in every order, has more recent reservations
     // than a batch holds whose copies were never created: each must wait
@@ -1062,7 +1062,7 @@ async fn a_reaper_round_reaches_a_stale_copy_behind_a_batch_of_copies_that_must_
     let _ = writer;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_writer_keeps_its_copy_while_the_adopter_has_only_reserved(pool: PgPool) {
     let owner = teammate(&pool, "drive-reserved-only", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -1116,7 +1116,7 @@ async fn a_writer_keeps_its_copy_while_the_adopter_has_only_reserved(pool: PgPoo
     assert_eq!(document_rows(&pool, first).await, 1, "A's copy stays");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_another_attempt_took_over_stages_nothing_and_leaves_the_run_to_it(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-plan-handover", Uuid::now_v7()).await;
     let listing = Arc::new(Pause::default());
@@ -1168,7 +1168,7 @@ async fn a_plan_another_attempt_took_over_stages_nothing_and_leaves_the_run_to_i
     assert_eq!(run.lease_owner, Some(adopter));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_another_plan_replaced_stages_nothing(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-stage", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1241,7 +1241,7 @@ async fn a_plan_another_plan_replaced_stages_nothing(pool: PgPool) {
     assert_eq!(staged, ["1DocNewer000000001"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_superseded_writer_never_ends_the_run_its_adopter_holds(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-end", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone()).for_source(ImportSource::GoogleDrive);
@@ -1317,7 +1317,7 @@ async fn a_superseded_writer_never_ends_the_run_its_adopter_holds(pool: PgPool) 
 
 /// What `owner`'s Drive run says now: status, plan marker and totals, scan
 /// progress, lease and attempt.
-async fn run_state(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> serde_json::Value {
+async fn run_state(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> serde_json::Value {
     sqlx::query_scalar!(
         r#"SELECT jsonb_build_object('status', status::text, 'summary', plan_summary,
                   'pages', scanned_pages, 'sources', scanned_data_sources,
@@ -1332,7 +1332,7 @@ async fn run_state(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> serde_json
 }
 
 /// How many Drive ledger rows `owner` has.
-async fn ledger_rows(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> i64 {
+async fn ledger_rows(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> i64 {
     sqlx::query_scalar!(
         r#"SELECT COUNT(*) AS "count!" FROM import_entity WHERE user_id = $1 AND source = 'google_drive'"#,
         owner.as_ref()
@@ -1391,7 +1391,7 @@ fn observed_drive_service(
 async fn adopt_while_planning(
     pool: &PgPool,
     writer: &Arc<Macro>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     produced: &Arc<Produced>,
 ) -> (Service, TaskTracker, Arc<Pause>) {
     expire_lease(pool, owner).await;
@@ -1413,7 +1413,7 @@ async fn adopt_while_planning(
     (b, b_jobs, b_start)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_planner_whose_run_was_adopted_changes_nothing_before_the_adopter_starts(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-plan-adopted", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -1462,7 +1462,7 @@ async fn a_planner_whose_run_was_adopted_changes_nothing_before_the_adopter_star
     assert!(ledger_rows(&pool, &owner).await > 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_planner_that_finished_after_adoption_never_ends_the_adopters_run(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-plan-end", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -1474,7 +1474,7 @@ async fn a_planner_that_finished_after_adoption_never_ends_the_adopters_run(pool
         let pool = pool.clone();
         let totals = totals.clone();
         let held = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        Arc::new(move |user: MacroUserIdStr<'static>| {
+        Arc::new(move |user: QuewdUserIdStr<'static>| {
             let pool = pool.clone();
             let totals = totals.clone();
             let held = held.clone();
@@ -1542,7 +1542,7 @@ async fn a_planner_that_finished_after_adoption_never_ends_the_adopters_run(pool
     assert_eq!(produced.0.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_planner_that_failed_after_adoption_never_fails_the_adopters_run(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-plan-fail", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -1589,7 +1589,7 @@ async fn a_planner_that_failed_after_adoption_never_fails_the_adopters_run(pool:
     assert_eq!(produced.0.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renewal_by_a_plan_whose_run_was_adopted_is_refused(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-renewal", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone()).for_source(ImportSource::GoogleDrive);
@@ -1648,7 +1648,7 @@ async fn a_renewal_by_a_plan_whose_run_was_adopted_is_refused(pool: PgPool) {
 /// A run held by `attempt` of `instance`, planning `plan`.
 async fn planning_run(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     instance: Uuid,
     attempt: Uuid,
     plan: Uuid,
@@ -1690,7 +1690,7 @@ async fn blocked_behind(pool: &PgPool, holder: i32) -> i32 {
     .expect("a statement waits behind the lock holder")
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renewal_carrying_a_stale_copy_holds_the_run_before_staging_can_reach_its_row(
     pool: PgPool,
 ) {
@@ -1820,7 +1820,7 @@ async fn a_renewal_carrying_a_stale_copy_holds_the_run_before_staging_can_reach_
     assert!(renewed_row.sweep);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_its_own_process_adopted_again_cannot_begin(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-begin", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone()).for_source(ImportSource::GoogleDrive);
@@ -1857,7 +1857,7 @@ async fn a_plan_its_own_process_adopted_again_cannot_begin(pool: PgPool) {
     assert_eq!(run_state(&pool, &owner).await, before);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_whose_run_was_adopted_writes_no_totals_under_its_own_marker(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-totals", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool.clone()).for_source(ImportSource::GoogleDrive);
@@ -1895,7 +1895,7 @@ async fn a_plan_whose_run_was_adopted_writes_no_totals_under_its_own_marker(pool
     assert_eq!(run_state(&pool, &owner).await, before);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_copy_whose_content_failed_after_it_was_inspected_is_never_published(pool: PgPool) {
     let owner = teammate(&pool, "drive-fence-failed", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());

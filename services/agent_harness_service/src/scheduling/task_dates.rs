@@ -9,7 +9,7 @@ use chrono_tz::Tz;
 use document_sub_type::DocumentSubType;
 use documents::domain::ports::DocumentRepo as _;
 use documents::outbound::pg_document_repo::PgDocumentRepo;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
 use properties::PropertiesRepo as _;
@@ -85,7 +85,7 @@ impl CurrentTasks for PgCurrentTasks {
 pub(crate) struct CalendarOwnerZones(pub(crate) Arc<dyn OwnerTimeZones>);
 
 impl OwnerZones for CalendarOwnerZones {
-    async fn zone(&self, owner: &MacroUserIdStr<'static>) -> Option<Tz> {
+    async fn zone(&self, owner: &QuewdUserIdStr<'static>) -> Option<Tz> {
         let zone = self.0.time_zone(owner).await?;
         zone.parse()
             .inspect_err(|_| tracing::warn!("owner's calendar zone is not an IANA zone"))

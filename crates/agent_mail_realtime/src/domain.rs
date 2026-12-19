@@ -7,7 +7,7 @@ use std::{future::Future, num::NonZeroUsize, time::Duration};
 
 use agent_mail_events::AgentMailTopicEvent;
 use broadcast::{BroadcastManager, BroadcastSubscription, GlobalSpawner};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
 
@@ -32,7 +32,7 @@ fn receive_retry_strategy() -> impl Iterator<Item = Duration> {
 #[derive(Clone, Debug, PartialEq)]
 pub struct MailHint {
     /// The agent whose mailbox changed.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The messages, as the mailbox names them.
     pub message_ids: Vec<String>,
     /// The publishing span, when the record carried a valid trace context.
@@ -67,14 +67,14 @@ pub trait MailHintConsumer: Send + Sync {
 pub trait MailHints: Send + Sync {
     /// Hints for `agent`'s mailbox from now on. The subscription closes with
     /// a reason when it falls behind; the reader then re-reads the mailbox.
-    fn subscribe(&self, agent: MacroUserIdStr<'static>) -> BroadcastSubscription<MailHint>;
+    fn subscribe(&self, agent: QuewdUserIdStr<'static>) -> BroadcastSubscription<MailHint>;
 }
 
 /// Distributes consumed hints to this process's subscribers. It holds no
 /// consumer, so it exists (and subscriptions open) even while the consumer
 /// cannot be built yet; `run` takes the consumer.
 pub struct AgentMailRealtime {
-    broadcasts: BroadcastManager<GlobalSpawner, MacroUserIdStr<'static>, MailHint>,
+    broadcasts: BroadcastManager<GlobalSpawner, QuewdUserIdStr<'static>, MailHint>,
 }
 
 impl Default for AgentMailRealtime {
@@ -115,7 +115,7 @@ impl AgentMailRealtime {
 }
 
 impl MailHints for AgentMailRealtime {
-    fn subscribe(&self, agent: MacroUserIdStr<'static>) -> BroadcastSubscription<MailHint> {
+    fn subscribe(&self, agent: QuewdUserIdStr<'static>) -> BroadcastSubscription<MailHint> {
         self.broadcasts.subscribe(agent, SUBSCRIBER_BUFFER_CAPACITY)
     }
 }

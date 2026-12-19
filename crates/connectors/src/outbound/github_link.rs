@@ -20,7 +20,7 @@ use crate::domain::ports::{
 };
 use crate::outbound::guarded_http::McpHttp;
 use crate::outbound::native::models::{
-    GITHUB_MCP_SERVER_URL, MacroUserIdStr, McpServer, McpServerRecord, dial_with_bearer,
+    GITHUB_MCP_SERVER_URL, QuewdUserIdStr, McpServer, McpServerRecord, dial_with_bearer,
 };
 use crate::outbound::native::ports::McpServerStore;
 use crate::outbound::native::source::is_github;
@@ -70,10 +70,10 @@ impl std::fmt::Debug for LinkToken {
 #[async_trait::async_trait]
 pub(crate) trait GithubAccountLink: Send + Sync {
     /// Where the user's link stands, with its token when it works.
-    async fn token(&self, user: &MacroUserIdStr<'static>) -> Result<LinkToken, Report>;
+    async fn token(&self, user: &QuewdUserIdStr<'static>) -> Result<LinkToken, Report>;
 
     /// Unlink the user's GitHub account. Succeeds when there is no link.
-    async fn unlink(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report>;
+    async fn unlink(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report>;
 }
 
 /// GitHub, connected by the account link.
@@ -119,7 +119,7 @@ where
     /// was stored.
     async fn toggle(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<McpServerRecord>, Report> {
         let rows = self
             .toggles
@@ -134,7 +134,7 @@ where
     /// The user's link as a connection, or `None` when they never linked.
     async fn connection(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<SourceConnection>, Report> {
         let token = match self.link.token(user).await? {
             LinkToken::NotLinked => return Ok(None),
@@ -178,7 +178,7 @@ where
     /// Change the toggle row of a user who holds the link.
     async fn update_toggle(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         update: impl FnOnce(&mut McpServerRecord),
     ) -> Result<(), Report> {
@@ -217,7 +217,7 @@ where
     #[tracing::instrument(skip_all, err)]
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, Report> {
         Ok(self.connection(user).await?.into_iter().collect())
     }
@@ -228,7 +228,7 @@ where
     }
 
     /// The link never provides an API, so no background sync reads it.
-    async fn holders(&self, _app: &ConnectorId) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    async fn holders(&self, _app: &ConnectorId) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(Vec::new())
     }
 
@@ -237,7 +237,7 @@ where
     /// minted by the page, in the signed-in user's browser.
     async fn start_connect(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, Report> {
         Self::github_key(key)?;
@@ -247,7 +247,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, Report> {
         let key = ConnectorKey::App(app.clone());
@@ -260,7 +260,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), Report> {
@@ -271,7 +271,7 @@ where
     #[tracing::instrument(skip(self, user, name), err)]
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), Report> {
@@ -288,7 +288,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         Self::github_key(key)?;
@@ -306,7 +306,7 @@ where
     /// so nothing stays linked behind a success.
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove(user, key).await

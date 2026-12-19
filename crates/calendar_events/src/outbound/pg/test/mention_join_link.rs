@@ -26,8 +26,8 @@ async fn preview(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn a_channel_share_previews_the_meeting_without_its_macro_call(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn a_channel_share_previews_the_meeting_without_its_quewd_call(pool: PgPool) {
     let organizer_id = "macro|call-organizer@example.com";
     let guest_id = "macro|call-guest@example.com";
     let member_id = "macro|call-member@example.com";
@@ -88,8 +88,8 @@ async fn a_channel_share_previews_the_meeting_without_its_macro_call(pool: PgPoo
     assert_eq!(guest.location, Some(location));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn a_channel_share_keeps_a_room_beside_the_macro_call(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn a_channel_share_keeps_a_room_beside_the_quewd_call(pool: PgPool) {
     let organizer_id = "macro|room-organizer@example.com";
     let member_id = "macro|room-member@example.com";
     let organizer_link = insert_link(&pool, organizer_id).await;
@@ -116,8 +116,8 @@ async fn a_channel_share_keeps_a_room_beside_the_macro_call(pool: PgPool) {
     assert_eq!(shared.location.as_deref(), Some("Room 4"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn a_channel_share_previews_an_occurrence_without_its_macro_call(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn a_channel_share_previews_an_occurrence_without_its_quewd_call(pool: PgPool) {
     let organizer_id = "macro|exception-organizer@example.com";
     let member_id = "macro|exception-member@example.com";
     let organizer_link = insert_link(&pool, organizer_id).await;
@@ -172,8 +172,8 @@ async fn a_channel_share_previews_an_occurrence_without_its_macro_call(pool: PgP
 
 /// The join line closes the description, so a long body puts the preview's
 /// cut inside it: past its link, inside its link, and before it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn the_macro_call_leaves_a_shared_description_whole_before_the_cap(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn the_quewd_call_leaves_a_shared_description_whole_before_the_cap(pool: PgPool) {
     let organizer_id = "macro|cap-organizer@example.com";
     let member_id = "macro|cap-member@example.com";
     let organizer_link = insert_link(&pool, organizer_id).await;

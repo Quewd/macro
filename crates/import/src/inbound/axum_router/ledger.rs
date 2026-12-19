@@ -10,7 +10,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
@@ -143,9 +143,9 @@ pub struct ImportNotionPageResponse {
     tag = "import"
 )]
 #[tracing::instrument(skip(service, user), fields(fusionauth_user_id = %user.authorization.user.user_context.fusion_user_id), err(Debug))]
-pub async fn list_entities_handler<T: ImportStager, Auth: MacroAuthorizationService>(
+pub async fn list_entities_handler<T: ImportStager, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(query): Query<ListImportEntitiesQuery>,
 ) -> Result<Json<ImportEntitiesResponse>, LedgerError> {
     let entities = service
@@ -175,9 +175,9 @@ pub async fn list_entities_handler<T: ImportStager, Auth: MacroAuthorizationServ
     tag = "import"
 )]
 #[tracing::instrument(skip(service, user, body), fields(fusionauth_user_id = %user.authorization.user.user_context.fusion_user_id, source = body.source.as_ref()), err(Debug))]
-pub async fn track_entity_handler<T: ImportStager, Auth: MacroAuthorizationService>(
+pub async fn track_entity_handler<T: ImportStager, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(body): Json<TrackImportEntityRequest>,
 ) -> Result<Json<TrackImportEntityResponse>, LedgerError> {
     let user = user.authorization.user.macro_user_id;
@@ -269,9 +269,9 @@ pub async fn track_entity_handler<T: ImportStager, Auth: MacroAuthorizationServi
     tag = "import"
 )]
 #[tracing::instrument(skip(service, user), fields(fusionauth_user_id = %user.authorization.user.user_context.fusion_user_id), err(Debug))]
-pub async fn decline_entity_handler<T: ImportStager, Auth: MacroAuthorizationService>(
+pub async fn decline_entity_handler<T: ImportStager, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, LedgerError> {
     match service
@@ -301,9 +301,9 @@ pub async fn decline_entity_handler<T: ImportStager, Auth: MacroAuthorizationSer
     tag = "import"
 )]
 #[tracing::instrument(skip(service, user, body), fields(fusionauth_user_id = %user.authorization.user.user_context.fusion_user_id), err(Debug))]
-pub async fn import_notion_page_handler<T: NotionPageImporter, Auth: MacroAuthorizationService>(
+pub async fn import_notion_page_handler<T: NotionPageImporter, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<T>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(body): Json<ImportNotionPageRequest>,
 ) -> Result<Json<ImportNotionPageResponse>, LedgerError> {
     let page = body.page.trim();

@@ -8,4 +8,4 @@
 /**
  * Quewd body format.
  */
-export type ApiDraftInputBodyMacro = string | null;
+export type ApiDraftInputBodyQuewd = string | null;

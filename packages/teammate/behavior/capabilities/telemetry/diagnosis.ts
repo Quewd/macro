@@ -4,8 +4,8 @@
  * failure, and never when the wake it happened in went on to recover. Its
  * request is our fixed words and the failure's typed fields only.
  */
-import type { SpanRecord } from '@macro-inc/muppet/utilities/telemetry';
-import { instant } from '@macro-inc/muppet/utilities/time';
+import type { SpanRecord } from '@quewd/muppet/utilities/telemetry';
+import { instant } from '@quewd/muppet/utilities/time';
 import { wakeIdAttribute, wakeSpan } from '../../agent/wake.ts';
 import { fill } from '../../prompt/fill.ts';
 import diagnosisText from './diagnosis.md' with { type: 'text' };

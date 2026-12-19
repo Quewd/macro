@@ -39,7 +39,7 @@ In one or two sentences, say when it runs and what each run does, and link the r
 "Whenever someone reports a bug in #customer-feedback, post it in #bug-triage."
 
 ```typescript
-import type { RoutineOptions } from '@macro-inc/sdk';
+import type { RoutineOptions } from '@quewd/sdk';
 export async function main({ macro }: CodeContext) {
   const plain = (name: string) => (name ?? '').replace(/^[#@]/, '').toLowerCase();
   const named = async (name: string) => {

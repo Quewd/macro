@@ -27,7 +27,7 @@ import {
 } from '@core/messages/scroll-to-rendered-target';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { onElementConnect } from '@core/util/onElementConnect';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   useMessageLink,
   useMessageRootsQuery,

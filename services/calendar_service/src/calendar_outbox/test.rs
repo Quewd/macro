@@ -8,7 +8,7 @@ use calendar_events::domain::models::{
 use calendar_events::domain::ports::CalendarRepository as _;
 use calendar_events::outbound::pg::PgCalendarRepository;
 use chrono::DateTime;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use opentelemetry::trace::{SpanId, TracerProvider as _};
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider, SpanData};
 use rootcause::Report;
@@ -67,7 +67,7 @@ fn attribute(span: &SpanData, key: &str) -> Option<String> {
 
 /// A span wrapping the whole loop never closes, so its rounds never formed a
 /// finished trace; each round must be its own root span.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn each_scheduler_round_is_its_own_finished_root_span(db: PgPool) {
     let exporter = InMemorySpanExporter::default();
     let provider = SdkTracerProvider::builder()
@@ -269,7 +269,7 @@ async fn published_jobs(db: &PgPool) -> HashSet<Uuid> {
 /// Routine re-syncs of older accounts re-arm faster than one round publishes.
 /// A newly connected inbox's first import still goes out in the next round,
 /// and every routine row within one cycle, however new its account.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rearmed_routine_syncs_never_starve_a_newer_row(db: PgPool) {
     let queue = accepting_queue().await;
     let scheduler = GoogleCalendarSyncScheduler::new(PgCalendarRepository::new(db.clone()));

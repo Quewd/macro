@@ -10,7 +10,7 @@ use entity_access::domain::models::OwnerAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use quewd_uuid::Uuid;
 use serde::Deserialize;
@@ -25,7 +25,7 @@ use crate::inbound::axum_router::ScheduledActionApiError;
 pub struct RoutineUsageRouterState<U, Svc, Auth> {
     pub service: Arc<U>,
     pub access_service: Arc<Svc>,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<U, Svc, Auth> Clone for RoutineUsageRouterState<U, Svc, Auth> {
@@ -45,7 +45,7 @@ impl<U, Svc, Auth> FromRef<RoutineUsageRouterState<U, Svc, Auth>> for Arc<Svc> {
 }
 
 impl<U, Svc, Auth> FromRef<RoutineUsageRouterState<U, Svc, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &RoutineUsageRouterState<U, Svc, Auth>) -> Self {
         state.authorization_state.clone()
@@ -58,7 +58,7 @@ pub fn routine_usage_router<U, Svc, Auth, St>(
 where
     U: RoutineUsageService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Send + Sync,
 {
     Router::new()
@@ -111,7 +111,7 @@ pub async fn run_usage<U, Svc, Auth>(
 where
     U: RoutineUsageService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(request) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     Ok(Json(
@@ -161,7 +161,7 @@ pub async fn routine_usage<U, Svc, Auth>(
 where
     U: RoutineUsageService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let time_zone = match query.time_zone.as_deref() {
         None => chrono_tz::UTC,
@@ -207,12 +207,12 @@ pub struct RoutinesUsageRequest {
 )]
 pub async fn routines_usage<U, Svc, Auth>(
     State(state): State<RoutineUsageRouterState<U, Svc, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     body: Result<Json<RoutinesUsageRequest>, JsonRejection>,
 ) -> Result<Json<RoutinesUsage>, ScheduledActionApiError>
 where
     U: RoutineUsageService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(request) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     Ok(Json(

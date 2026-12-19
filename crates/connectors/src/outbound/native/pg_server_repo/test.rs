@@ -8,7 +8,7 @@ use crate::outbound::native::ports::OAuthClient;
 use crate::outbound::native::source::NativeSource;
 use oauth2::basic::BasicTokenType;
 use oauth2::{AccessToken, StandardTokenResponse, TokenResponse as _};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use rmcp::transport::auth::VendorExtraTokenFields;
 use std::sync::Arc;
 
@@ -20,8 +20,8 @@ fn key(byte: u8) -> AesKey {
     AesKey::try_from(vec![byte; 32]).unwrap()
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn granted(token: &str) -> StoredCredentials {
@@ -73,7 +73,7 @@ async fn add_other_user(pool: &PgPool) {
 /// Credentials round-trip through encryption, and the column never holds
 /// them in the clear.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn credentials_are_stored_encrypted(pool: PgPool) {
@@ -107,7 +107,7 @@ async fn credentials_are_stored_encrypted(pool: PgPool) {
 /// Saving a row without credentials, as adding a server again or toggling
 /// it does, keeps the grant it holds.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn saving_without_credentials_keeps_the_grant(pool: PgPool) {
@@ -129,7 +129,7 @@ async fn saving_without_credentials_keeps_the_grant(pool: PgPool) {
 
 /// Reads and deletes are scoped to the user and the exact stored URL.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn rows_are_scoped_to_their_user(pool: PgPool) {
@@ -161,7 +161,7 @@ struct NoOAuth;
 impl OAuthClient for NoOAuth {
     async fn start_authorization(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
         _server_name: &str,
     ) -> anyhow::Result<String> {
@@ -181,7 +181,7 @@ impl OAuthClient for NoOAuth {
 /// address, GitHub's row is left to the link, and a change lands on the row
 /// in its stored spelling.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn the_native_source_reads_and_changes_the_table(pool: PgPool) {

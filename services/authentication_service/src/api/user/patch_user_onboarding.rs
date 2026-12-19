@@ -4,8 +4,8 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use quewd_user_id::user_id::MacroUserId;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_user_id::user_id::QuewdUserId;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
@@ -30,7 +30,7 @@ pub enum PatchUserOnboardingError {
     #[error("User not found")]
     UserNotFound,
     #[error("unable to parse user id")]
-    InvalidMacroUserId,
+    InvalidQuewdUserId,
     #[error("Internal error")]
     InternalError(#[from] anyhow::Error),
 }
@@ -44,7 +44,7 @@ impl IntoResponse for PatchUserOnboardingError {
                     message: "user not found".into(),
                 }),
             ),
-            PatchUserOnboardingError::InvalidMacroUserId => (
+            PatchUserOnboardingError::InvalidQuewdUserId => (
                 StatusCode::BAD_REQUEST,
                 Json(ErrorResponse {
                     message: "invalid user id".into(),
@@ -76,12 +76,12 @@ impl IntoResponse for PatchUserOnboardingError {
 #[tracing::instrument(skip(ctx, user_context), err, fields(user_id=user_context.authorization.user.user_context.user_id))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    user_context: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user_context: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<PatchUserOnboardingRequest>,
 ) -> Result<Json<EmptyResponse>, PatchUserOnboardingError> {
     let user_id =
-        MacroUserId::parse_from_str(&user_context.authorization.user.user_context.user_id)
-            .map_err(|_| PatchUserOnboardingError::InvalidMacroUserId)?
+        QuewdUserId::parse_from_str(&user_context.authorization.user.user_context.user_id)
+            .map_err(|_| PatchUserOnboardingError::InvalidQuewdUserId)?
             .lowercase();
 
     quewd_db_client::user::patch::patch_user_onboarding(

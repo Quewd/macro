@@ -2,13 +2,13 @@ use super::*;
 use crate::domain::agent_session_settings::AgentSessionNotificationKind::{
     Ping, TurnEnded, WaitingForInput,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const WORKER: Uuid = Uuid::from_u128(0x62000000_0000_0000_0000_000000000001);
 const MANAGER: Uuid = Uuid::from_u128(0x62000000_0000_0000_0000_000000000002);
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
         .unwrap()
         .into_owned()
 }
@@ -29,7 +29,7 @@ async fn rows(pool: &PgPool) -> i64 {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")
@@ -73,7 +73,7 @@ async fn stores_the_kinds_turned_off_and_drops_a_row_with_everything_on(pool: Pg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")
@@ -100,7 +100,7 @@ async fn settings_belong_to_one_user_and_one_session(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")
@@ -123,7 +123,7 @@ async fn an_unknown_session_is_refused(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")
@@ -148,7 +148,7 @@ async fn a_row_with_only_unknown_kinds_off_is_not_listed(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")
@@ -166,7 +166,7 @@ async fn an_unknown_user_is_an_error_not_an_unknown_session(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("agent_session_notification_settings")

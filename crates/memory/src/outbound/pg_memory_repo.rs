@@ -2,7 +2,7 @@
 mod test;
 
 use crate::domain::{Memory, MemoryRepo, Result, ports::MemoryRecord};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
@@ -18,7 +18,7 @@ impl PgMemoryRepo {
 }
 
 impl MemoryRepo for PgMemoryRepo {
-    async fn save_memory(&self, memory: &Memory, user: MacroUserIdStr<'_>) -> Result<Uuid> {
+    async fn save_memory(&self, memory: &Memory, user: QuewdUserIdStr<'_>) -> Result<Uuid> {
         let id = quewd_uuid::generate_uuid_v7();
         let row = sqlx::query!(
             r#"
@@ -39,7 +39,7 @@ impl MemoryRepo for PgMemoryRepo {
         Ok(row.id)
     }
 
-    async fn get_latest_memory(&self, user: MacroUserIdStr<'_>) -> Result<Option<MemoryRecord>> {
+    async fn get_latest_memory(&self, user: QuewdUserIdStr<'_>) -> Result<Option<MemoryRecord>> {
         let row = sqlx::query!(
             r#"
             SELECT memory, updated_at as "updated_at!"
@@ -59,7 +59,7 @@ impl MemoryRepo for PgMemoryRepo {
         }))
     }
 
-    async fn get_memory_by_id(&self, user: MacroUserIdStr<'_>, id: Uuid) -> Result<Memory> {
+    async fn get_memory_by_id(&self, user: QuewdUserIdStr<'_>, id: Uuid) -> Result<Memory> {
         let row = sqlx::query!(
             r#"
             SELECT memory

@@ -42,7 +42,7 @@ import {
   selectRecords,
   update,
 } from '@graphql-cache/index';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { AddPropertyOptionRequest } from '@service-properties/generated/schemas/addPropertyOptionRequest';
 import type { CreatePropertyDefinitionRequest } from '@service-properties/generated/schemas/createPropertyDefinitionRequest';
 import type { PropertyDefinition } from '@service-properties/generated/schemas/propertyDefinition';

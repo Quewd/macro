@@ -6,7 +6,7 @@ use ai_usage::{
 };
 use axum::body::Bytes;
 use futures::StreamExt;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -18,7 +18,7 @@ use crate::outbound::openai::OpenaiWire;
 const AGENT: &str = "macro|sam-rivera-abc123@agents.macro.invalid";
 const TEAM: uuid::Uuid = uuid::Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00aa);
 const KEY: &str = "mak_agent";
-const MACRO_KEY: &str = "sk-macro";
+const QUEWD_KEY: &str = "sk-macro";
 const INVOCATION: &str = "0193a1b2-0000-7000-8000-0000000000bb";
 
 const UPSTREAM_SSE: &str = "event: response.created\n\
@@ -33,8 +33,8 @@ data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_1\",\"status\
 
 const UPSTREAM_JSON: &str = r#"{"id":"resp_2","status":"completed","service_tier":"default","usage":{"input_tokens":30,"output_tokens":5,"total_tokens":35}}"#;
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned()
 }
 
 /// Knows one key; refuses the rest as `refusal` says.
@@ -75,7 +75,7 @@ impl ScreenNotices for Notices {
 
     async fn claim(
         &self,
-        _agent: &MacroUserIdStr<'static>,
+        _agent: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ClaimedNotice<u32>>, rootcause::Report> {
         *self.claimed.lock().unwrap() += 1;
         Ok(std::mem::take(&mut *self.pending.lock().unwrap())
@@ -107,7 +107,7 @@ impl Notices {
 
 /// Every wake stamp, with the agent and team it was for.
 type Stamped =
-    tokio::sync::mpsc::UnboundedSender<(agent_wake::WakeId, MacroUserIdStr<'static>, uuid::Uuid)>;
+    tokio::sync::mpsc::UnboundedSender<(agent_wake::WakeId, QuewdUserIdStr<'static>, uuid::Uuid)>;
 
 /// Reports each stamp.
 struct Wakes(Stamped);
@@ -326,7 +326,7 @@ struct Rig {
     settled: tokio::sync::mpsc::UnboundedReceiver<(bool, Vec<u32>)>,
     stamps: tokio::sync::mpsc::UnboundedReceiver<(
         agent_wake::WakeId,
-        MacroUserIdStr<'static>,
+        QuewdUserIdStr<'static>,
         uuid::Uuid,
     )>,
 }
@@ -347,7 +347,7 @@ async fn rig(answer: Answer, refusal: Option<CallerRefusal>, pending: Vec<u32>) 
     });
     let (stamped, stamps) = tokio::sync::mpsc::unbounded_channel();
     let gateway = BrainGateway::new(
-        OpenaiWire::new(&url, MACRO_KEY).unwrap(),
+        OpenaiWire::new(&url, QUEWD_KEY).unwrap(),
         Callers { refusal },
         notices.clone(),
         Arc::new(Recorder {
@@ -1163,7 +1163,7 @@ async fn usage_at_a_tier_with_no_price_is_journaled_but_never_billed_at_a_guess(
 }
 
 #[tokio::test]
-async fn neons_refusals_keep_googles_words_inside_macro() {
+async fn neons_refusals_keep_googles_words_inside_quewd() {
     let rig = gemini_rig(Some("gemini-4-key"), Vec::new()).await;
     let mut body = gemini_body();
     body["refuse"] = json!(true);

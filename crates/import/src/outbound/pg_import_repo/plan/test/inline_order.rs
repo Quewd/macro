@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn inline_database_and_page_siblings_keep_review_order_through_write_and_done(pool: PgPool) {
     let user = member(&pool, "inline-order-owner", Uuid::now_v7()).await;
     let repo = PgImportRepo::new(pool);

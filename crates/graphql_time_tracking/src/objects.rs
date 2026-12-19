@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 use async_graphql::{Context, Enum, ID, Object, SimpleObject};
 use graphql_common::require_authenticated_user;
 use graphql_soup::{GraphqlSoupDocument, GraphqlSoupEntity, SoupEntityEdges, resolve_soup_entity};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use time_tracking::domain::{
     models::{RunningTimer, TimeEntry, TimeEntrySource, TimerState, may_change_entry},
@@ -38,7 +38,7 @@ pub struct GraphqlTimeEntry {
 
 impl GraphqlTimeEntry {
     /// The entry as `viewer` sees it.
-    pub(crate) fn new(entry: TimeEntry, viewer: &MacroUserIdStr<'_>) -> Self {
+    pub(crate) fn new(entry: TimeEntry, viewer: &QuewdUserIdStr<'_>) -> Self {
         Self {
             can_edit: may_change_entry(&entry, viewer),
             entry,
@@ -178,13 +178,13 @@ impl<E: SoupEntityEdges> GraphqlRunningTimer<E> {
 /// The authenticated viewer's time tracking: their running timer and the
 /// server's clock. Its id is the viewer's id; only the viewer's own is served.
 pub struct GraphqlTimeTracking<E> {
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     state: TimerState,
     _edges: PhantomData<fn() -> E>,
 }
 
 impl<E> GraphqlTimeTracking<E> {
-    pub(crate) fn new(user_id: MacroUserIdStr<'static>, state: TimerState) -> Self {
+    pub(crate) fn new(user_id: QuewdUserIdStr<'static>, state: TimerState) -> Self {
         Self {
             user_id,
             state,

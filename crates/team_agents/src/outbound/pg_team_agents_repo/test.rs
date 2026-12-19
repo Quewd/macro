@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 use crate::domain::models::{
@@ -38,19 +38,19 @@ async fn insert_team(pool: &PgPool) {
 
 fn sam() -> NewAgentAccount {
     NewAgentAccount {
-        user_id: MacroUserIdStr::parse_from_str("macro|sam-rivera-abc123@agents.macro.invalid")
+        user_id: QuewdUserIdStr::parse_from_str("macro|sam-rivera-abc123@agents.macro.invalid")
             .unwrap()
             .into_owned(),
         email: "sam-rivera-abc123@agents.macro.invalid".to_owned(),
         team_id: TEAM,
-        created_by: MacroUserIdStr::parse_from_str("macro|admin@example.com")
+        created_by: QuewdUserIdStr::parse_from_str("macro|admin@example.com")
             .unwrap()
             .into_owned(),
         name: AgentName::try_new("Sam Rivera").unwrap(),
         avatar_url: None,
         persona_seed: PersonaSeed {
             creator_id: Some(
-                MacroUserIdStr::parse_from_str("macro|admin@example.com")
+                QuewdUserIdStr::parse_from_str("macro|admin@example.com")
                     .unwrap()
                     .into_owned(),
             ),
@@ -68,7 +68,7 @@ fn sam() -> NewAgentAccount {
 /// same purchase key.
 fn sam_again() -> NewAgentAccount {
     NewAgentAccount {
-        user_id: MacroUserIdStr::parse_from_str("macro|sam-rivera-def456@agents.macro.invalid")
+        user_id: QuewdUserIdStr::parse_from_str("macro|sam-rivera-def456@agents.macro.invalid")
             .unwrap()
             .into_owned(),
         email: "sam-rivera-def456@agents.macro.invalid".to_owned(),
@@ -85,7 +85,7 @@ async fn accounts(pool: &PgPool) -> i64 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_account_round_trips_and_is_marked_as_an_agent(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -114,7 +114,7 @@ async fn an_agent_account_round_trips_and_is_marked_as_an_agent(pool: PgPool) {
     assert!(is_agent);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_repeated_purchase_key_returns_the_first_agent_and_creates_no_account(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -138,7 +138,7 @@ async fn a_repeated_purchase_key_returns_the_first_agent_and_creates_no_account(
     assert_eq!(accounts(&pool).await, 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_double_click_creates_one_account(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -154,7 +154,7 @@ async fn a_double_click_creates_one_account(pool: PgPool) {
     assert_eq!(repo.list_for_team(TEAM).await.unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_first_online_report_is_stamped_and_kept(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool);
@@ -193,7 +193,7 @@ async fn the_first_online_report_is_stamped_and_kept(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_exits_in_the_united_states_until_its_country_is_changed(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool);
@@ -218,7 +218,7 @@ async fn an_agent_exits_in_the_united_states_until_its_country_is_changed(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_the_account_deletes_the_agent(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool);
@@ -231,7 +231,7 @@ async fn deleting_the_account_deletes_the_agent(pool: PgPool) {
     assert!(repo.list_for_team(TEAM).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admission_facts_read_the_row_the_agent_flag_membership_and_creator(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -280,11 +280,11 @@ async fn admission_facts_read_the_row_the_agent_flag_membership_and_creator(pool
             .created_by_is_agent
     );
 
-    let human = MacroUserIdStr::parse_from_str("macro|admin@example.com").unwrap();
+    let human = QuewdUserIdStr::parse_from_str("macro|admin@example.com").unwrap();
     assert_eq!(repo.account_facts(&human).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn removing_an_agent_keeps_what_it_owns_and_its_key_stops_working(pool: PgPool) {
     use std::sync::Arc;
 
@@ -377,8 +377,8 @@ async fn removing_an_agent_keeps_what_it_owns_and_its_key_stops_working(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn an_edit_changes_the_seed_and_the_names_and_picture_macro_shows(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn an_edit_changes_the_seed_and_the_names_and_picture_quewd_shows(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
     let account = sam();
@@ -459,7 +459,7 @@ async fn an_edit_changes_the_seed_and_the_names_and_picture_macro_shows(pool: Pg
     assert_eq!(shown.profile_picture, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_generated_picture_stores_its_portrait_until_the_picture_changes(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -536,7 +536,7 @@ async fn a_generated_picture_stores_its_portrait_until_the_picture_changes(pool:
     assert_eq!(stored_keys.get("portrait"), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_invite_seed_keeps_its_portrait(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -557,7 +557,7 @@ async fn an_invite_seed_keeps_its_portrait(pool: PgPool) {
     assert_eq!(stored.persona_seed, account.persona_seed);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_edit_of_another_teams_or_a_removed_agent_changes_nothing(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
@@ -594,12 +594,12 @@ async fn an_edit_of_another_teams_or_a_removed_agent_changes_nothing(pool: PgPoo
     assert_eq!(name.as_deref(), Some("Sam Rivera"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_is_managed_by_its_inviter_only_while_they_are_on_its_team(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());
     repo.create_account(&sam()).await.unwrap();
-    let admin = MacroUserIdStr::parse_from_str("macro|admin@example.com")
+    let admin = QuewdUserIdStr::parse_from_str("macro|admin@example.com")
         .unwrap()
         .into_owned();
     sqlx::query!(
@@ -630,7 +630,7 @@ async fn an_agent_is_managed_by_its_inviter_only_while_they_are_on_its_team(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_voice_edit_replaces_the_seeds_voice_only(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgTeamAgentsRepo::new(pool.clone());

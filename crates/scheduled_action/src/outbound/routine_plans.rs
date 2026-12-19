@@ -3,7 +3,7 @@
 use ai_billing::PlanTier;
 use ai_billing::domain::EntitlementSource;
 use anyhow::Result;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::ports::RoutinePlans;
 
@@ -25,7 +25,7 @@ impl<Entitlements> EntitlementRoutinePlans<Entitlements> {
 }
 
 impl<Entitlements: EntitlementSource> RoutinePlans for EntitlementRoutinePlans<Entitlements> {
-    async fn plan(&self, owner: &MacroUserIdStr<'static>) -> Result<PlanTier> {
+    async fn plan(&self, owner: &QuewdUserIdStr<'static>) -> Result<PlanTier> {
         let plan = self.entitlements.user_plan(owner).await?;
         Ok(if plan.unlimited {
             PlanTier::Max

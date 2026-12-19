@@ -10,7 +10,7 @@ use std::future::Future;
 use chrono::{DateTime, Datelike, Months, NaiveDate, NaiveTime, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 pub use agent_mail_events::InjectionRisk;
@@ -433,20 +433,20 @@ pub trait AgentMailboxReader: Send + Sync + 'static {
     /// The agent's mailbox; never makes one.
     fn mailbox(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<TeamAgentMailbox, TeamAgentError>> + Send;
 
     /// A page of its messages, newest first; empty without a mailbox.
     fn messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: &MailPageRequest,
     ) -> impl Future<Output = Result<MailList, TeamAgentError>> + Send;
 
     /// One message, or `None` when it is not in the agent's mailbox.
     fn message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> impl Future<Output = Result<Option<TeamAgentMail>, TeamAgentError>> + Send;
 
@@ -454,7 +454,7 @@ pub trait AgentMailboxReader: Send + Sync + 'static {
     /// without a mailbox.
     fn index(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&TeamAgentMailCursor>,
     ) -> impl Future<Output = Result<TeamAgentMailIndexPage, TeamAgentError>> + Send;
 
@@ -462,7 +462,7 @@ pub trait AgentMailboxReader: Send + Sync + 'static {
     /// it is not in the agent's mailbox.
     fn index_entry(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> impl Future<Output = Result<Option<TeamAgentMailEntry>, TeamAgentError>> + Send;
 }
@@ -472,7 +472,7 @@ pub trait AgentModelCosts: Send + Sync + 'static {
     /// The days in `[start, end)` with usage, oldest first.
     fn daily_model_cost(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> impl Future<Output = Result<Vec<DailyModelCost>, TeamAgentError>> + Send;
@@ -484,14 +484,14 @@ pub trait TeamAgentOversight: Send + Sync + 'static {
     fn mailbox(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<TeamAgentMailbox, TeamAgentError>> + Send;
 
     /// A page of the agent's messages, newest first.
     fn mail(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MailPageRequest,
     ) -> impl Future<Output = Result<TeamAgentMailPage, TeamAgentError>> + Send;
 
@@ -499,7 +499,7 @@ pub trait TeamAgentOversight: Send + Sync + 'static {
     fn mail_message(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> impl Future<Output = Result<TeamAgentMail, TeamAgentError>> + Send;
 
@@ -507,7 +507,7 @@ pub trait TeamAgentOversight: Send + Sync + 'static {
     fn mail_index(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<TeamAgentMailCursor>,
     ) -> impl Future<Output = Result<TeamAgentMailIndexPage, TeamAgentError>> + Send;
 
@@ -515,7 +515,7 @@ pub trait TeamAgentOversight: Send + Sync + 'static {
     fn mail_entry(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> impl Future<Output = Result<TeamAgentMailEntry, TeamAgentError>> + Send;
 
@@ -523,7 +523,7 @@ pub trait TeamAgentOversight: Send + Sync + 'static {
     fn costs(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         month: Option<CostMonth>,
     ) -> impl Future<Output = Result<TeamAgentCosts, TeamAgentError>> + Send;
 }
@@ -565,7 +565,7 @@ where
     async fn team_agent(
         &self,
         receipt: &EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentRecord, TeamAgentError> {
         ensure_enabled(self.flags.as_ref(), &acting_user(receipt)?).await?;
         let team_id = team_id(receipt)?;
@@ -595,7 +595,7 @@ where
     async fn mailbox(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentMailbox, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;
         self.mailboxes.mailbox(&record.user_id).await
@@ -610,7 +610,7 @@ where
     async fn mail(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MailPageRequest,
     ) -> Result<TeamAgentMailPage, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;
@@ -631,7 +631,7 @@ where
     async fn mail_message(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<TeamAgentMail, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;
@@ -650,7 +650,7 @@ where
     async fn mail_index(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<TeamAgentMailCursor>,
     ) -> Result<TeamAgentMailIndexPage, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;
@@ -671,7 +671,7 @@ where
     async fn mail_entry(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<TeamAgentMailEntry, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;
@@ -690,7 +690,7 @@ where
     async fn costs(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         month: Option<CostMonth>,
     ) -> Result<TeamAgentCosts, TeamAgentError> {
         let record = self.team_agent(&receipt, agent).await?;

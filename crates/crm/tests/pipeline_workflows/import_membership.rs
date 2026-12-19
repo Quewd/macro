@@ -216,42 +216,42 @@ const WRITE_GRANT: &[&str] = &["entity_access", "crm_import_requests", "entity_a
 // The write's tracked company, after the reservation.
 const WRITE_COMPANY: &[&str] = &["entity_access", "crm_import_requests", "crm_companies"];
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_before_the_deal_pipeline_grant_is_a_team_change(pool: PgPool) {
     deal_changed_at(pool, PIPELINE_GRANT, Change::Leave).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_loses_crm_before_the_deal_pipeline_grant_is_denied(pool: PgPool) {
     deal_changed_at(pool, PIPELINE_GRANT, Change::LoseCrm).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_before_the_deal_company_check_is_a_team_change(pool: PgPool) {
     deal_changed_at(pool, TRACKED_COMPANY, Change::Leave).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_loses_crm_before_the_deal_company_check_is_denied(pool: PgPool) {
     deal_changed_at(pool, TRACKED_COMPANY, Change::LoseCrm).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_before_the_deal_writes_pipeline_grant_is_a_team_change(pool: PgPool) {
     deal_changed_at(pool, WRITE_GRANT, Change::Leave).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_loses_crm_before_the_deal_writes_pipeline_grant_is_denied(pool: PgPool) {
     deal_changed_at(pool, WRITE_GRANT, Change::LoseCrm).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_before_the_deal_writes_company_check_is_a_team_change(pool: PgPool) {
     deal_changed_at(pool, WRITE_COMPANY, Change::Leave).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_loses_crm_before_the_deal_writes_company_check_is_denied(pool: PgPool) {
     deal_changed_at(pool, WRITE_COMPANY, Change::LoseCrm).await;
 }
@@ -298,17 +298,17 @@ async fn contact_changed_at_its_company(pool: PgPool, change: Change) {
     assert_eq!(made_receipts(&pool).await, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_before_a_contacts_company_check_is_a_team_change(pool: PgPool) {
     contact_changed_at_its_company(pool, Change::Leave).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_loses_crm_before_a_contacts_company_check_is_denied(pool: PgPool) {
     contact_changed_at_its_company(pool, Change::LoseCrm).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_cannot_see_the_entity_keeps_the_entity_refusal(pool: PgPool) {
     let fixture = fixture(&pool).await;
     let pipeline = deals(&fixture).await;

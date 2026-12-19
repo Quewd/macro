@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Running } from '@macro-inc/muppet/utilities/browser';
+import { chromium, type Running } from '@quewd/muppet/utilities/browser';
 import { passthrough } from '../../../agent/trace.ts';
 import { defaultSettings } from '../../settings/registry.ts';
 import { type Step, type Stepped, step } from '../browse.ts';

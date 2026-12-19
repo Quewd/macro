@@ -1,6 +1,6 @@
 use roles_and_permissions::domain::port::StaffList;
 use chrono::{Duration, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::{
@@ -30,26 +30,26 @@ fn service(repo: MockGtmInviteRepo) -> GtmInviteServiceImpl<MockGtmInviteRepo, S
     }
 }
 
-fn staff() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("staff.member@example.com").unwrap()
+fn staff() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("staff.member@example.com").unwrap()
 }
 
-fn outsider() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("mallory@example.com").unwrap()
+fn outsider() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("mallory@example.com").unwrap()
 }
 
-fn prospect() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("prospect@startup.io").unwrap()
+fn prospect() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("prospect@startup.example.com").unwrap()
 }
 
-fn other_prospect() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("someone-else@startup.io").unwrap()
+fn other_prospect() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("someone-else@startup.example.com").unwrap()
 }
 
 fn create_request() -> CreateInviteLink {
     CreateInviteLink {
         first_name: "Ada".into(),
-        recipient_email: Some("ada@startup.io".into()),
+        recipient_email: Some("ada@startup.example.com".into()),
         note: Some("Met at the conference".into()),
     }
 }
@@ -73,7 +73,7 @@ fn active_link() -> InviteLink {
     }
 }
 
-fn redeemed_by(link: InviteLink, user: MacroUserIdStr<'static>) -> InviteLink {
+fn redeemed_by(link: InviteLink, user: QuewdUserIdStr<'static>) -> InviteLink {
     InviteLink {
         redemption: Some(InviteRedemption {
             user_id: user,
@@ -110,7 +110,7 @@ async fn create_link_rejects_non_staff_without_touching_the_repo() {
 #[tokio::test]
 async fn an_old_domain_account_without_the_admin_role_is_refused() {
     let svc = service(MockGtmInviteRepo::new());
-    let old_domain = MacroUserIdStr::try_from_email("someone@quewd.com").unwrap();
+    let old_domain = QuewdUserIdStr::try_from_email("someone@quewd.com").unwrap();
 
     let result = svc.create_link(&old_domain, create_request()).await;
 
@@ -135,7 +135,7 @@ async fn create_link_generates_a_token_and_stamps_the_offer() {
     assert_eq!(link.promo_code.as_str(), "1MF");
     assert_eq!(link.created_by.as_ref(), staff().as_ref());
     assert_eq!(link.first_name, "Ada");
-    assert_eq!(link.recipient_email.as_deref(), Some("ada@startup.io"));
+    assert_eq!(link.recipient_email.as_deref(), Some("ada@startup.example.com"));
     assert_eq!(link.status(Utc::now()), InviteLinkStatus::Active);
 }
 
@@ -188,7 +188,7 @@ fn normalize_trims_and_lowercases_input() {
     assert_eq!(normalized.first_name, "Ada");
     assert_eq!(
         normalized.recipient_email.as_deref(),
-        Some("ada@startup.io")
+        Some("ada@startup.example.com")
     );
     assert_eq!(normalized.note, None);
 }

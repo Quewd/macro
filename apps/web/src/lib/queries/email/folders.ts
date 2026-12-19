@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useMutation } from '@tanstack/solid-query';
 import { queryClient } from '../client';
 import { invalidateAllSoup } from '../soup/normalized-cache';

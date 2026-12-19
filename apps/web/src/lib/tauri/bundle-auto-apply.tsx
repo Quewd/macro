@@ -6,8 +6,8 @@ import {
   isEditingText,
   onAutomaticReloadHoldsReleased,
 } from '@core/util/reloadForNewerBuild';
-import MacroLogo from '@icon/quewd-logo.svg';
-import { Telemetry } from '@macro-inc/observability';
+import QuewdLogo from '@icon/quewd-logo.svg';
+import { Telemetry } from '@quewd/observability';
 import { invoke } from '@tauri-apps/api/core';
 import { onCleanup } from 'solid-js';
 import type { BundleUpdateStatus } from './TauriProvider';
@@ -207,7 +207,7 @@ export function consumeBundleAutoApplied(landed: boolean): boolean {
 export function showBundleAppliedToast() {
   toast.custom({
     title: t('nav.updateApplied'),
-    icon: MacroLogo,
+    icon: QuewdLogo,
     color: 'var(--color-accent)',
   });
 }

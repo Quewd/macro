@@ -114,7 +114,7 @@ async fn main() -> Result<(), rootcause::Report> {
         host,
         state,
         harness_id: None,
-        created_by: quewd_user_id::user_id::MacroUserIdStr::try_from(
+        created_by: quewd_user_id::user_id::QuewdUserIdStr::try_from(
             "macro|smoke@example.com".to_owned(),
         )?,
         created_at: now,

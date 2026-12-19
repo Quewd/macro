@@ -1,8 +1,8 @@
 use super::*;
 use chrono::TimeZone;
 
-fn mid(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_owned()).unwrap()
+fn mid(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_owned()).unwrap()
 }
 
 fn at(day: u32) -> DateTime<Utc> {

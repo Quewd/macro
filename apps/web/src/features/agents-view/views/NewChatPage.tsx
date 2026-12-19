@@ -53,7 +53,7 @@ import { withLockedModels } from '../core/locked-models';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   ownMachineAgentId,
   type RosterAgent,
   rosterAgentForMention,
@@ -225,7 +225,7 @@ export function NewChatPage(props: {
     // Quewd: bring-your-own AI answers first. An agent on a paired,
     // connected machine is the default over the built-in ones, in Chat and Code.
     const own = ownMachineAgentId(options, kind === 'chat' ? 'agent' : 'coder');
-    for (const wanted of [picked, own, recent, MACRO_PERSONA_ID]) {
+    for (const wanted of [picked, own, recent, QUEWD_PERSONA_ID]) {
       const agent = options.find((option) => option.id === wanted);
       if (agent) return agent;
     }
@@ -233,8 +233,8 @@ export function NewChatPage(props: {
   };
   const selected = createMemo(() => preferredAgent(agentsMode(), agentId()));
   const selectedCatalog = createComposerModels(selected);
-  const macro = () => options().find((agent) => agent.id === MACRO_PERSONA_ID);
-  const macroCatalog = createComposerModels(macro);
+  const macro = () => options().find((agent) => agent.id === QUEWD_PERSONA_ID);
+  const quewdCatalog = createComposerModels(macro);
   /** Kept choices survive sends; only a successful catalog can retire one. */
   createEffect(
     on(
@@ -263,7 +263,7 @@ export function NewChatPage(props: {
   const composerModelOverride = () => {
     const agent = selected();
     if (!agent) return;
-    const custom = agent.id !== MACRO_PERSONA_ID;
+    const custom = agent.id !== QUEWD_PERSONA_ID;
     const kept = custom ? keptModels().model(agent.id) : undefined;
     const preferred = modelOverride() ?? kept;
     // A kept model was selected from a prior catalog. A pending discovery is
@@ -558,7 +558,7 @@ export function NewChatPage(props: {
     // The latest pick wins over a mention still waiting for the roster.
     setPendingMention(undefined);
     setAgentId(agent.id);
-    if (agent.id === MACRO_PERSONA_ID) {
+    if (agent.id === QUEWD_PERSONA_ID) {
       if (model) preferredInmem().remember(model);
       // Still set the override so the trigger updates when Quewd was
       // already selected (agent id unchanged would otherwise skip a render).
@@ -573,7 +573,7 @@ export function NewChatPage(props: {
   // setting for a previous visit. Reopening the card never resets a setting.
   const selectPickerModel = (agent: RosterAgent, model: string) => {
     selectAgent(agent, model);
-    if (agent.id !== MACRO_PERSONA_ID) {
+    if (agent.id !== QUEWD_PERSONA_ID) {
       if (model === agent.defaultModel) keptModels().forget(agent.id);
       else if (keptModels().model(agent.id)) keptModels().keep(agent.id, model);
     }
@@ -649,7 +649,7 @@ export function NewChatPage(props: {
   const { showPaywall } = usePaywallState();
   const suggestedModels = createMemo(() => {
     const options = (
-      macro() ? macroCatalog.models() : selectedCatalog.models()
+      macro() ? quewdCatalog.models() : selectedCatalog.models()
     ).map((option) => ({
       id: option.id,
       label: modelLabel(option.id, option.name, option.description),
@@ -663,7 +663,7 @@ export function NewChatPage(props: {
     <UnifiedModelSelector
       state={{
         agent: selected(),
-        agents: options().filter((agent) => agent.id !== MACRO_PERSONA_ID),
+        agents: options().filter((agent) => agent.id !== QUEWD_PERSONA_ID),
         model:
           composerModelOverride() ??
           selected()?.defaultModel ??
@@ -671,7 +671,7 @@ export function NewChatPage(props: {
         models: catalogModels(),
         suggestedModels: suggestedModels(),
         suggestedDisabled: Boolean((macro() ?? selected())?.unavailableReason),
-        suggestedSelected: selected()?.id === MACRO_PERSONA_ID,
+        suggestedSelected: selected()?.id === QUEWD_PERSONA_ID,
         loading: props.rosterLoading,
         effort: effort(),
         effortValue: effortOverride()?.value,
@@ -680,7 +680,7 @@ export function NewChatPage(props: {
         speedValue: speedOverride()?.value,
         suggestedHarness: macro()?.harness ?? selected()?.harness,
         suggestedSpeeds:
-          selected()?.id === MACRO_PERSONA_ID &&
+          selected()?.id === QUEWD_PERSONA_ID &&
           composerModelOverride() &&
           speedOption()
             ? { [composerModelOverride()!]: speedOption()!.offered }
@@ -693,7 +693,7 @@ export function NewChatPage(props: {
         onKeepModel: (keep) => {
           const agent = selected();
           const model = composerModelOverride();
-          if (!agent || agent.id === MACRO_PERSONA_ID) return;
+          if (!agent || agent.id === QUEWD_PERSONA_ID) return;
           if (keep && model && model !== agent.defaultModel)
             keptModels().keep(agent.id, model);
           else keptModels().forget(agent.id);
@@ -706,7 +706,7 @@ export function NewChatPage(props: {
         },
         onSuggestedModel: (model) => {
           const agent =
-            options().find((option) => option.id === MACRO_PERSONA_ID) ??
+            options().find((option) => option.id === QUEWD_PERSONA_ID) ??
             selected();
           if (!agent || agent.unavailableReason) return false;
           selectPickerModel(agent, model);

@@ -3,7 +3,7 @@
 //! and the event id each change was given (`app_poll_events`).
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
@@ -31,7 +31,7 @@ impl PgAppPollStore {
 }
 
 impl AppPollStore for PgAppPollStore {
-    async fn watched(&self) -> Result<Vec<(MacroUserIdStr<'static>, String)>, Report> {
+    async fn watched(&self) -> Result<Vec<(QuewdUserIdStr<'static>, String)>, Report> {
         // App events are a person's own: team-owned routines never take them.
         let rows = sqlx::query!(
             r#"
@@ -51,14 +51,14 @@ impl AppPollStore for PgAppPollStore {
         Ok(rows
             .into_iter()
             .filter_map(|row| {
-                MacroUserIdStr::parse_from_str(&row.owner)
+                QuewdUserIdStr::parse_from_str(&row.owner)
                     .ok()
                     .map(|owner| (owner.into_owned(), row.app))
             })
             .collect())
     }
 
-    async fn claim(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+    async fn claim(&self, owner: &QuewdUserIdStr<'static>, app: &str) -> Result<bool, Report> {
         Ok(sqlx::query_scalar!(
             r#"
             INSERT INTO app_poll_looks (owner, app, claimed_at) VALUES ($1, $2, NOW())
@@ -77,7 +77,7 @@ impl AppPollStore for PgAppPollStore {
 
     async fn seen(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
     ) -> Result<Option<SeenItems>, Report> {
         let looked = sqlx::query_scalar!(
@@ -107,7 +107,7 @@ impl AppPollStore for PgAppPollStore {
 
     async fn event_id(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         item_id: &str,
         kind: &str,
@@ -146,7 +146,7 @@ impl AppPollStore for PgAppPollStore {
 
     async fn record(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         app: &str,
         items: &[PolledItem],
     ) -> Result<(), Report> {

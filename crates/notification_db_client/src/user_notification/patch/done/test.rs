@@ -1,13 +1,13 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_bulk_patch_undone(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let user_id = "macro|user@user.com";
+    let user_id = "macro|user@user.example.com";
     let notification_ids = vec![
         quewd_uuid::string_to_uuid("0193b1ea-a542-7589-893b-2b4a509c1e76")?,
         quewd_uuid::string_to_uuid("0193b1ea-a542-7589-893b-2b4a509c1e75")?,
@@ -43,12 +43,12 @@ async fn test_bulk_patch_undone(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_patch_done(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let notification_id = "0193b1ea-a542-7589-893b-2b4a509c1e76";
-    let user_id = "macro|user@user.com";
+    let user_id = "macro|user@user.example.com";
 
     patch_done(&pool, notification_id, user_id).await?;
 
@@ -69,11 +69,11 @@ async fn test_patch_done(pool: Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn test_bulk_patch_done(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let user_id = "macro|user@user.com";
+    let user_id = "macro|user@user.example.com";
     let notification_ids = vec![
         quewd_uuid::string_to_uuid("0193b1ea-a542-7589-893b-2b4a509c1e76")?,
         quewd_uuid::string_to_uuid("0193b1ea-a542-7589-893b-2b4a509c1e75")?,

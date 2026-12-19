@@ -323,7 +323,7 @@ function ConferencePill() {
       <EventComposerConferencePill
         value={form.state().conference}
         provider={form.capabilities()?.conferenceProvider}
-        macroCallsEnabled={form.props.macroCallsEnabled}
+        quewdCallsEnabled={form.props.quewdCallsEnabled}
         canKeepExisting={
           form.controller.initialConferenceChoice() === 'existing'
         }

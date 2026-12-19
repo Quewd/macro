@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use notification::domain::agent_session_settings::{
     AgentSessionNotificationKind, AgentSessionNotificationSettings, AgentSessionSettingsWriteError,
@@ -75,7 +75,7 @@ pub struct UpdateAgentSessionNotificationSettingsRequest {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn list_agent_session_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     let settings = ctx
         .agent_session_settings
@@ -115,7 +115,7 @@ pub(crate) async fn list_agent_session_settings(
 #[tracing::instrument(skip_all, fields(session_id = %session_id))]
 pub(crate) async fn update_agent_session_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(AgentSessionPathParams { session_id }): Path<AgentSessionPathParams>,
     Json(request): Json<UpdateAgentSessionNotificationSettingsRequest>,
 ) -> Result<Response, Response> {

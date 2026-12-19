@@ -6,7 +6,7 @@ use axum::{
     response::IntoResponse,
 };
 use entity_access::inbound::axum_extractors::DocumentAccessExtractor;
-use quewd_authorization::{OptionalMacroAuthorizationExtractor, UserOrInternalService};
+use quewd_authorization::{OptionalQuewdAuthorizationExtractor, UserOrInternalService};
 use quewd_db_client::document::get_document_process_content_from_job_id;
 use model::response::GenericErrorResponse;
 use model::response::GenericResponse;
@@ -39,7 +39,7 @@ pub struct Params {
 pub async fn job_processing_result_handler(
     _access: DocumentAccessExtractor<ViewAccessLevel, EntityAccessService, AuthorizationService>,
     State(db): State<PgPool>,
-    user: OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+    user: OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     Path(Params {
         document_id,
         job_id,

@@ -10,7 +10,7 @@ use sqlx::Connection;
 use sqlx::postgres::{PgConnectOptions, PgConnection, PgPoolOptions};
 use std::time::Duration;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_page_commit_behind_a_share_locked_link_fails_fast_then_commits(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let lease = repo
@@ -69,7 +69,7 @@ async fn a_page_commit_behind_a_share_locked_link_fails_fast_then_commits(db: Pg
     assert_eq!(position.as_deref(), Some("opaque-checkpoint"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_whose_ingest_times_out_on_a_lock_is_backed_off_never_abandoned(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     // One claim short of the limit that abandons a message failing on its own.
@@ -143,7 +143,7 @@ async fn a_hard_close_over_tls_does_not_wait_for_the_server(
 /// on release then reads that error and closes the connection hard, and over
 /// TLS that close never ended, so the pool lost the connection's slot for good
 /// and a pool of one handed out nothing more.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_webhook_cancelled_during_its_lock_wait_gives_its_connection_back(
     pool: PgPoolOptions,
     database: PgConnectOptions,

@@ -3,7 +3,7 @@
 
 use agent_credentials::AgentCreators;
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::ports::TeammatesRollout;
 
@@ -26,7 +26,7 @@ where
     Creators: AgentCreators + 'static,
     Flags: FeatureFlags + 'static,
 {
-    async fn enabled(&self, agent: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, agent: &QuewdUserIdStr<'_>) -> bool {
         agent_credentials::agent_teammates_enabled(&self.creators, self.flags.as_ref(), agent).await
     }
 }

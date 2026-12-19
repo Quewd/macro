@@ -10,7 +10,7 @@ where
     C: CellStore,
     E: TableEventPublisher,
     A: AccessDirectory,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
     pub(super) async fn create_database_at(
         &self,
@@ -71,7 +71,7 @@ where
                 return Err(error);
             }
         };
-        self.emit(DatabaseMacroEvent::created(DatabaseCreatedMetadata {
+        self.emit(DatabaseQuewdEvent::created(DatabaseCreatedMetadata {
             database_id: database.id,
             owner: command.owner_id.clone(),
             name: database.name.clone(),
@@ -89,7 +89,7 @@ where
     C: CellStore,
     E: TableEventPublisher,
     A: AccessDirectory,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
     #[tracing::instrument(skip(self, command), fields(database_id = %id), err)]
     async fn create_database_with_id(

@@ -9,7 +9,7 @@ use rootcause::Report;
 use super::{
     models::{
         CredentialOrigin, HarnessAuthentication, HarnessAuthorizationOwner,
-        HarnessTokenAuthorization, MacroAuthorizationError, MacroUserAuthentication,
+        HarnessTokenAuthorization, QuewdAuthorizationError, QuewdUserAuthentication,
         ResolvedBotActingUser,
     },
     ports::{HarnessAuthorizationRepo, HarnessAuthorizer},
@@ -40,7 +40,7 @@ where
         &self,
         token: &HarnessTokenAuthorization,
         claim: Option<String>,
-    ) -> Result<ResolvedBotActingUser, Report<MacroAuthorizationError>> {
+    ) -> Result<ResolvedBotActingUser, Report<QuewdAuthorizationError>> {
         let HarnessAuthorizationOwner::User { user_id: owner } = &token.owner;
         let user_id = claim.unwrap_or_else(|| owner.clone());
 
@@ -49,7 +49,7 @@ where
             .find_user(&user_id)
             .await
             .map_err(|error| repository_error(error, "find harness acting user"))?
-            .ok_or_else(|| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
+            .ok_or_else(|| Report::new(QuewdAuthorizationError::ActingUserNotAuthorized))?;
 
         let authorized = owner == acting_user.macro_user_id.as_ref()
             || self
@@ -60,7 +60,7 @@ where
 
         if !authorized {
             return Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             ));
         }
 
@@ -76,13 +76,13 @@ where
         &self,
         harness_token: &str,
         acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<HarnessAuthentication, Report<QuewdAuthorizationError>> {
         let token = self
             .repo
             .find_valid_harness_token(harness_token)
             .await
             .map_err(|error| repository_error(error, "find valid harness token"))?
-            .ok_or_else(|| Report::new(MacroAuthorizationError::InvalidCredentials))?;
+            .ok_or_else(|| Report::new(QuewdAuthorizationError::InvalidCredentials))?;
 
         self.repo
             .mark_harness_token_used(token.token_id)
@@ -100,9 +100,9 @@ where
     }
 }
 
-fn user_authentication(acting_user: ResolvedBotActingUser) -> MacroUserAuthentication {
+fn user_authentication(acting_user: ResolvedBotActingUser) -> QuewdUserAuthentication {
     let user_id = acting_user.macro_user_id.as_ref().to_owned();
-    MacroUserAuthentication {
+    QuewdUserAuthentication {
         origin: CredentialOrigin::Harness,
         agent_id: None,
         agent_via: None,
@@ -120,7 +120,7 @@ fn user_authentication(acting_user: ResolvedBotActingUser) -> MacroUserAuthentic
 fn repository_error(
     error: impl std::fmt::Debug,
     operation: &'static str,
-) -> Report<MacroAuthorizationError> {
+) -> Report<QuewdAuthorizationError> {
     tracing::error!(error=?error, operation, "harness authorization repository failed");
-    Report::new(MacroAuthorizationError::Unavailable)
+    Report::new(QuewdAuthorizationError::Unavailable)
 }

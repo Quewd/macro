@@ -3,8 +3,8 @@ use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use crate::domain::{models::mailbox_action::MailboxAction, ports::EmailRepo};
 use crate::outbound::mailbox_pg::test::{fixture, page, snapshot};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 async fn setup(
     db: &PgPool,
@@ -49,11 +49,11 @@ async fn setup(
         thread,
     )
 }
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn newer_intent_survives_sync_and_ack_of_an_older_command(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let messages = repo
@@ -141,7 +141,7 @@ async fn newer_intent_survives_sync_and_ack_of_an_older_command(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn acceptance_rechecks_access_and_expired_worker_cannot_confirm(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let messages = repo
@@ -152,7 +152,7 @@ async fn acceptance_rechecks_access_and_expired_worker_cannot_confirm(db: PgPool
     assert!(
         repo.enqueue_mailbox_action(
             work.mailbox.link_id,
-            MacroUserIdStr::try_from_email("stranger@example.com").unwrap(),
+            QuewdUserIdStr::try_from_email("stranger@example.com").unwrap(),
             &MailboxAction::Flagged(true),
             &targets
         )
@@ -288,7 +288,7 @@ impl MailboxCommandGateway for UncertainProvider {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unknown_write_is_confirmed_before_retry_and_revoked_access_stops_execution(db: PgPool) {
     use std::sync::{
         Arc, Mutex,
@@ -386,7 +386,7 @@ async fn unknown_write_is_confirmed_before_retry_and_revoked_access_stops_execut
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn category_projection_keeps_latest_intent_across_sync_failure_and_deletion(db: PgPool) {
     use crate::domain::mailbox::settings::MailboxSettingsRepository;
     let (sync, repo, work, thread) = setup(&db).await;
@@ -518,7 +518,7 @@ async fn category_projection_keeps_latest_intent_across_sync_failure_and_deletio
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn acceptance_order_wins_over_transaction_start_order(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let messages = repo
@@ -579,7 +579,7 @@ async fn acceptance_order_wins_over_transaction_start_order(db: PgPool) {
     assert_eq!(operations[0].id, second);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reopening_a_read_thread_queues_no_command(db: PgPool) {
     let (_, repo, work, thread) = setup(&db).await;
     let link = work.mailbox.link_id;
@@ -597,7 +597,7 @@ async fn reopening_a_read_thread_queues_no_command(db: PgPool) {
     assert!(MailboxAction::Read(true).targets(&messages).is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unresumable_commands_are_not_reported_as_pending(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let link = work.mailbox.link_id;
@@ -638,7 +638,7 @@ async fn unresumable_commands_are_not_reported_as_pending(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_behind_a_stuck_claim_lock_fails_fast(db: PgPool) {
     let (sync, _) = fixture(&db).await;
 
@@ -671,7 +671,7 @@ async fn a_claim_behind_a_stuck_claim_lock_fails_fast(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mailbox_action_gives_up_behind_a_population(db: PgPool) {
     let (_, repo, work, thread) = setup(&db).await;
     let messages = repo
@@ -722,7 +722,7 @@ async fn a_mailbox_action_gives_up_behind_a_population(db: PgPool) {
     assert_eq!(commands().await, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn icloud_takes_flags_and_moves_but_no_categories_and_only_its_own_engine_runs_them(
     db: PgPool,
 ) {
@@ -769,7 +769,7 @@ async fn icloud_takes_flags_and_moves_but_no_categories_and_only_its_own_engine_
     assert_eq!(lease.id, queued);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_message_renamed_by_a_move_is_followed_to_its_new_id(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let link = work.mailbox.link_id;
@@ -822,7 +822,7 @@ async fn a_message_renamed_by_a_move_is_followed_to_its_new_id(db: PgPool) {
     assert_eq!(queued_old, 1, "the old id is read back and found gone");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_move_the_sync_already_saw_leaves_the_new_row_alone(db: PgPool) {
     let (sync, repo, work, thread) = setup(&db).await;
     let link = work.mailbox.link_id;

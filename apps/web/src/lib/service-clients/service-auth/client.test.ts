@@ -11,7 +11,7 @@ const { fetchCheckout } = vi.hoisted(() => ({ fetchCheckout: vi.fn() }));
 vi.mock('@core/util/fetchWithToken', () => ({ fetchWithToken: fetchCheckout }));
 vi.mock('./fetch', () => ({
   fetchWithAuth: fetchCheckout,
-  resetMacroApiToken: vi.fn(),
+  resetQuewdApiToken: vi.fn(),
 }));
 
 beforeEach(() => {

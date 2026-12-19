@@ -4,7 +4,7 @@
  * process builds the same, so a script can steer a job or read its notes.
  */
 import { createHash } from 'node:crypto';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import { type WakeStops, wakeStops } from '../../agent/wake.ts';
 import type { Base } from '../../context/index.ts';
 import { wakeVariable } from '../secrets/config.ts';

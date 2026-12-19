@@ -1,6 +1,6 @@
 import { type ResultError, ThrownResultError } from '@core/util/result';
 import type { BaseFetchErrorCode } from '@core/util/safeFetch';
-import { NOOP_SPAN, Telemetry } from '@macro-inc/observability';
+import { NOOP_SPAN, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { schedulingClient } from '@service-email/scheduling';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';

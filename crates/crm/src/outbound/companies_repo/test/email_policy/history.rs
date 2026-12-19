@@ -89,7 +89,7 @@ async fn selected(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bounded_raw_pages_keep_two_passes_and_duplicate_cursors_cannot_skip_history(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -134,7 +134,7 @@ async fn bounded_raw_pages_keep_two_passes_and_duplicate_cursors_cannot_skip_his
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_version_restarts_unfinished_history_but_never_finishes_a_replacement(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -164,7 +164,7 @@ async fn stale_version_restarts_unfinished_history_but_never_finishes_a_replacem
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delayed_jobs_cannot_adopt_a_recreated_consent_even_when_versions_repeat(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -224,7 +224,7 @@ async fn delayed_jobs_cannot_adopt_a_recreated_consent_even_when_versions_repeat
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn historical_effects_reauthorize_before_enrichment_and_after_withdrawal_during_it(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -318,7 +318,7 @@ async fn historical_effects_reauthorize_before_enrichment_and_after_withdrawal_d
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sent_pass_creates_companies_before_received_only_contacts_and_view_denial_is_irrelevant(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -366,7 +366,7 @@ async fn sent_pass_creates_companies_before_received_only_contacts_and_view_deni
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn selected_history_shares_other_thread_participants_and_private_exceptions_veto_later_effects(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -431,7 +431,7 @@ async fn selected_history_shares_other_thread_participants_and_private_exception
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reverse_worker_bounds_inactive_revisions_and_replays_do_not_restart_completed_work(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -503,7 +503,7 @@ async fn reverse_worker_bounds_inactive_revisions_and_replays_do_not_restart_com
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn raw_address_checkpoint_uses_the_page_collation_instead_of_rust_byte_order(
     pool: PgPool,
 ) -> anyhow::Result<()> {

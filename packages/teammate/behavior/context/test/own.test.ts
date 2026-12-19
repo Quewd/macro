@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import { ownCapabilities, unclaimed } from '../own.ts';
 
 const join = (...parts: readonly string[]) => parts.join('/');

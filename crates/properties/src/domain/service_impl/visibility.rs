@@ -22,7 +22,7 @@ where
     R: PropertiesRepo,
     P: PermissionService,
     N: NotificationService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<R::Err>,
 {
     /// Resolve ownership once for the definitions in a bounded value read.

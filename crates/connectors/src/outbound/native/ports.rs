@@ -1,5 +1,5 @@
 use crate::outbound::guarded_http::RefusedAddress;
-use crate::outbound::native::models::{MacroUserIdStr, McpServer, McpServerRecord};
+use crate::outbound::native::models::{QuewdUserIdStr, McpServer, McpServerRecord};
 use rmcp::transport::auth::{AuthError, AuthorizationManager};
 use rmcp::transport::streamable_http_client::StreamableHttpClient;
 use std::sync::Arc;
@@ -39,14 +39,14 @@ pub trait McpServerStore: Send + Sync + 'static {
     /// Load a server record for a user and server URL. Returns `None` if not stored.
     fn load(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> impl Future<Output = Result<Option<McpServerRecord>, Self::Err>> + Send;
 
     /// Delete a server record for a user and server URL.
     fn delete(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
@@ -54,14 +54,14 @@ pub trait McpServerStore: Send + Sync + 'static {
     /// keeping the row. Saving a record without credentials keeps them.
     fn clear_credentials(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// List all stored server records for a user.
     fn list(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<McpServerRecord>, Self::Err>> + Send;
 }
 
@@ -127,7 +127,7 @@ pub trait OAuthClient: Send + Sync + 'static {
     /// needed, and returns the authorization URL the user should be redirected to.
     fn start_authorization(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
         server_name: &str,
     ) -> impl Future<Output = anyhow::Result<String>> + Send;

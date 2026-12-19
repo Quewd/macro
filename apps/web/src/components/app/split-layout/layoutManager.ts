@@ -32,7 +32,7 @@ import type {
 } from '@core/orchestrator';
 import { useFocusLock } from '@core/util/createControlledOpenSignal';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { debounce } from '@solid-primitives/scheduled';
 import {
   type Accessor,

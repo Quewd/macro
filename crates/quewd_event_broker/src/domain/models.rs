@@ -6,7 +6,7 @@ use quewd_event_topics::Topic;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use uuid::Uuid;
 
-use crate::domain::ports::{MacroEventCollection, MessageParts};
+use crate::domain::ports::{QuewdEventCollection, MessageParts};
 
 /// Event payload enum for a single [`Topic`].
 ///
@@ -95,7 +95,7 @@ impl<E: TopicEvent> Event<E> {
 /// Application code should define concrete types implementing this trait. Those
 /// types own the broker key plus the typed [`Event`] envelope, keeping Kafka
 /// routing metadata separate from the serialized payload.
-pub trait MacroEvent: Send + Sync {
+pub trait QuewdEvent: Send + Sync {
     /// Topic-specific event enum carried by this quewd event.
     type EventPayload: TopicEvent;
 
@@ -195,21 +195,21 @@ impl<T, M> MessageWrapper<T, M> {
     }
 }
 
-impl<T: MessageParts, M: MacroEventCollection> MessageWrapper<T, M> {
+impl<T: MessageParts, M: QuewdEventCollection> MessageWrapper<T, M> {
     /// Decodes the message into one of the declared event types.
     pub fn decode_payload(&self) -> Result<M, EventBrokerError> {
         M::decode(&self.inner)
     }
 }
 
-/// Declares the [`MacroEvent`] types accepted by a consumer.
+/// Declares the [`QuewdEvent`] types accepted by a consumer.
 ///
 /// The first identifier names the generated event collection enum. Each
 /// identifier after the colon becomes a variant and must implement
-/// [`MacroEvent`]. The generated enum implements topic-based decoding.
+/// [`QuewdEvent`]. The generated enum implements topic-based decoding.
 ///
 /// ```text
-/// declare_topics!(ConsumerEvents: DocumentMacroEvent, ChannelMacroEvent);
+/// declare_topics!(ConsumerEvents: DocumentQuewdEvent, ChannelQuewdEvent);
 /// ```
 #[macro_export]
 macro_rules! declare_topics {
@@ -230,19 +230,19 @@ macro_rules! declare_topics {
             /// The originating code-mode invocation, if any.
             pub fn agent_correlation_id(&self) -> Option<$crate::EventUuid> {
                 match self {
-                    $(Self::$event(event) => $crate::MacroEvent::event(event).agent_correlation_id,)+
+                    $(Self::$event(event) => $crate::QuewdEvent::event(event).agent_correlation_id,)+
                 }
             }
 
             /// The display verb of the originating invocation, if any.
             pub fn agent_verb(&self) -> Option<$crate::AgentVerb> {
                 match self {
-                    $(Self::$event(event) => $crate::MacroEvent::event(event).agent_verb.as_deref().and_then(|verb| verb.parse().ok()),)+
+                    $(Self::$event(event) => $crate::QuewdEvent::event(event).agent_verb.as_deref().and_then(|verb| verb.parse().ok()),)+
                 }
             }
         }
 
-        impl $crate::MacroEventCollection for $collection {
+        impl $crate::QuewdEventCollection for $collection {
             fn agent_correlation_id(&self) -> Option<$crate::EventUuid> {
                 self.agent_correlation_id()
             }
@@ -256,7 +256,7 @@ macro_rules! declare_topics {
             ) -> Result<Self, $crate::EventBrokerError> {
                 $(
                     let expected_topic =
-                        <<<$event as $crate::MacroEvent>::EventPayload as $crate::TopicEvent>::Topic as $crate::Topic>::TOPIC_STR;
+                        <<<$event as $crate::QuewdEvent>::EventPayload as $crate::TopicEvent>::Topic as $crate::Topic>::TOPIC_STR;
                     if message.topic() == expected_topic {
                         let key = message
                             .key()
@@ -264,9 +264,9 @@ macro_rules! declare_topics {
                         let payload = message
                             .payload()
                             .ok_or($crate::EventBrokerError::MissingMessagePayload)?;
-                        let event = <$event as $crate::MacroEvent>::decode(key, payload)?;
-                        let envelope = <$event as $crate::MacroEvent>::event(&event);
-                        let expected = <<$event as $crate::MacroEvent>::EventPayload as $crate::TopicEvent>::SCHEMA_VERSION;
+                        let event = <$event as $crate::QuewdEvent>::decode(key, payload)?;
+                        let envelope = <$event as $crate::QuewdEvent>::event(&event);
+                        let expected = <<$event as $crate::QuewdEvent>::EventPayload as $crate::TopicEvent>::SCHEMA_VERSION;
                         let actual = envelope.schema_version;
                         if actual != expected {
                             return Err($crate::EventBrokerError::UnsupportedSchemaVersion {
@@ -285,7 +285,7 @@ macro_rules! declare_topics {
             fn topics() -> &'static [&'static str] {
                 &[
                     $(
-                        <<<$event as $crate::MacroEvent>::EventPayload as $crate::TopicEvent>::Topic as $crate::Topic>::TOPIC_STR,
+                        <<<$event as $crate::QuewdEvent>::EventPayload as $crate::TopicEvent>::Topic as $crate::Topic>::TOPIC_STR,
                     )+
                 ]
             }

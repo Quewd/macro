@@ -37,12 +37,12 @@ pub const ENROLLMENT_POINTER: &str = "/macro/enrollment";
 pub struct Document {
     /// Everything Quewd puts there.
     #[serde(rename = "macro")]
-    pub macro_data: MacroData,
+    pub macro_data: QuewdData,
 }
 
 /// `macro` in [`Document`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct MacroData {
+pub struct QuewdData {
     /// Who this guest is.
     pub identity: Identity,
     /// Until macrod has used it.

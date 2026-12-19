@@ -1,5 +1,5 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { useIsAuthenticated } from '@core/auth';
 import {
   type BlockAlias,
@@ -21,7 +21,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { chatRuleset, uploadFile } from '@core/util/upload';
 import CheckIcon from '@icon/system/regular/check.svg?component-solid';
 import PaperPlaneTilt from '@icon/system/regular/paper-plane-tilt.svg';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import {
   blockNameToItemType,
@@ -217,7 +217,7 @@ export function ForwardToChannel(props: ForwardToChannelProps) {
   const [triedToSubmit, setTriedToSubmit] = createSignal(false);
   const [isSubmitting, setIsSubmitting] = createSignal(false);
   const composer = createForwardMessageComposer({
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     isSending: isSubmitting,
     uploadFile: (file) =>
       uploadFile(file, chatRuleset, { hideProgressIndicator: true }),

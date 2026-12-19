@@ -74,12 +74,12 @@ impl Call {
 
 /// The API as the probe user.
 #[derive(Clone)]
-pub struct MacroApi {
+pub struct QuewdApi {
     http: reqwest::Client,
     gateway: String,
 }
 
-impl MacroApi {
+impl QuewdApi {
     /// A client of the gateway at `gateway` that sends `api_key` on every
     /// request.
     pub fn new(gateway: &str, api_key: &str) -> Result<Self, InvalidApiKey> {

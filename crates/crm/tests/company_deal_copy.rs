@@ -16,9 +16,9 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::{DatabaseId, position::Position};
 use models_properties::{EntityReference, EntityType, service::property_value::PropertyValue};
 use properties::{PropertiesPgRepo, TagColor, domain::database_cell_writer::DatabaseCellWriter};
@@ -53,13 +53,13 @@ const DEFAULT_STAGES: [&str; 7] = [
 ];
 
 async fn migrate(pool: &PgPool) -> Result<(), sqlx::migrate::MigrateError> {
-    MACRO_DB_MIGRATIONS.run(pool).await
+    QUEWD_DB_MIGRATIONS.run(pool).await
 }
 
 async fn migrate_below(pool: &PgPool, version: i64) {
     sqlx::migrate::Migrator {
         migrations: std::borrow::Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < version)
                 .cloned()
@@ -359,7 +359,7 @@ async fn copies_company_values_into_one_company_deals_pipeline(pool: PgPool) {
         pool.clone(),
         access.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     )
     .storage_tables(DatabaseId::from_uuid(database))
     .await
@@ -485,7 +485,7 @@ async fn copies_company_values_into_one_company_deals_pipeline(pool: PgPool) {
     );
 
     for actor in [OWNER, MEMBER, OUTSIDER] {
-        let user = MacroUserIdStr::parse_from_str(actor).unwrap().into_owned();
+        let user = QuewdUserIdStr::parse_from_str(actor).unwrap().into_owned();
         let result = access
             .generate_entity_access_receipt::<ViewAccessLevel>(
                 &user,

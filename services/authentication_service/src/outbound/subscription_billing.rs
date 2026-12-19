@@ -10,7 +10,7 @@ use crate::service::{
     },
 };
 use ai_billing::domain::SubscriptionScope;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use teams::domain::{
     model::{SeatPrices, TeamRole},
@@ -32,7 +32,7 @@ impl<Teams: TeamRepository> StripeBillingReader<Teams> {
     pub async fn access(
         &self,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<BillingAccess, PlanChangeError> {
         match scope {
             SubscriptionScope::Personal => Ok(BillingAccess::Personal),
@@ -66,7 +66,7 @@ impl<Teams: TeamRepository> StripeBillingReader<Teams> {
         stripe: &Arc<stripe::Client>,
         subscription: &stripe::Subscription,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<SubscriptionBillingFacts>, PlanChangeError> {
         let (access, seats) = self.directory(scope, user).await?;
         let provider_items = if subscription.items.has_more {
@@ -130,7 +130,7 @@ impl<Teams: TeamRepository> StripeBillingReader<Teams> {
     async fn directory(
         &self,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<(BillingAccess, Vec<BillingSeat>), PlanChangeError> {
         match scope {
             SubscriptionScope::Personal => {

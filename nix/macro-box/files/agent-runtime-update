@@ -206,7 +206,7 @@ verify_revision() {
   valid_oid "$revision" || return 1
   git_agent cat-file blob --end-of-options "$revision:package.json" |
     jq -e --slurpfile template "$runtime_root/template.json" \
-      --slurpfile muppet "$runtime_root/node_modules/@macro-inc/muppet/package.json" '
+      --slurpfile muppet "$runtime_root/node_modules/@quewd/muppet/package.json" '
       [ "dependencies", "devDependencies", "optionalDependencies",
         "peerDependencies", "workspaces", "overrides" ] as $keys |
       def level: type == "number" and floor == . and . >= 0 and . <= 9007199254740991;

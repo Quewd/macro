@@ -37,7 +37,7 @@ vi.mock('@core/constant/allBlocks', () => ({
 }));
 vi.mock('@core/constant/featureFlags', () => ({
   isFeatureEnabled: vi.fn(),
-  USE_MACRO_PR_SUMMARY_BLOCK: true,
+  USE_QUEWD_PR_SUMMARY_BLOCK: true,
 }));
 vi.mock('@core/mobile/isTouchDevice', () => ({
   isTouchDevice: () => fixture.touch,

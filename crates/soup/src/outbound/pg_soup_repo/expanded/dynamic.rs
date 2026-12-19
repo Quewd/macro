@@ -47,7 +47,7 @@ use item_filters::ast::{
     },
     share_source::ShareSource,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use models_pagination::{Query, SimpleSortMethod};
 use models_soup::{
@@ -3708,7 +3708,7 @@ impl SoupRow {
 #[derive(Debug, Clone)]
 pub(crate) struct ExpandedDynamicCursorArgs<'a> {
     /// the user for which we are performing the query
-    pub user_id: MacroUserIdStr<'a>,
+    pub user_id: QuewdUserIdStr<'a>,
     /// the limit of items we can return
     pub limit: u16,
     /// the Query that we are attempting to perform
@@ -3935,7 +3935,7 @@ pub(crate) async fn expanded_dynamic_cursor_soup(
 #[derive(Debug)]
 pub struct GroupedDynamicCursorArgs<'a> {
     /// The user for which we are performing the query
-    pub user_id: MacroUserIdStr<'a>,
+    pub user_id: QuewdUserIdStr<'a>,
     /// The limit of items we can return
     pub limit: u16,
     /// The Query that we are attempting to perform

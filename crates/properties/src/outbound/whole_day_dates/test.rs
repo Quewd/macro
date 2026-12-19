@@ -4,8 +4,8 @@ use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 
-fn person() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|planner@example.com")
+fn person() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|planner@example.com")
         .expect("a valid user id")
         .into_owned()
 }
@@ -75,7 +75,7 @@ impl CountedFlags {
 }
 
 impl FeatureFlags for CountedFlags {
-    async fn load(&self, user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
+    async fn load(&self, user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
         self.loads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         self.flags.load(user).await
     }

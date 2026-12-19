@@ -1,7 +1,7 @@
 //! Handler for `POST /gtm-invite/redeem`.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 
 use super::GtmInviteRouterState;
 use super::dto::{GtmInviteOffer, RedeemGtmInviteLinkRequest};
@@ -27,9 +27,9 @@ use crate::domain::ports::GtmInviteService;
     )
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn handler<T: GtmInviteService, R, Auth: MacroAuthorizationService>(
+pub async fn handler<T: GtmInviteService, R, Auth: QuewdAuthorizationService>(
     State(state): State<GtmInviteRouterState<T, R, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<RedeemGtmInviteLinkRequest>,
 ) -> Result<Json<GtmInviteOffer>, GtmInviteError> {
     let token: InviteToken = request.token.parse()?;

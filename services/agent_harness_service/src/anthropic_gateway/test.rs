@@ -255,7 +255,7 @@ async fn a_flag_off_teammate_on_a_team_computer_is_forwarded() {
 }
 
 #[tokio::test]
-async fn a_session_off_a_macro_computer_is_refused_before_anthropic_is_called() {
+async fn a_session_off_a_quewd_computer_is_refused_before_anthropic_is_called() {
     let (upstream_url, seen) = fake_anthropic().await;
     let (app, _session, usage) = gateway_with(&upstream_url, None).await;
 
@@ -572,7 +572,7 @@ mod brain_route {
         BrainAuthenticator, BrainCaller, BrainLookup, BrainRollout,
     };
     use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
     const AGENT: &str = "macro|sam-rivera-abc123@agents.macro.invalid";
     const CREATOR: &str = "macro|admin@quewd.com";
@@ -585,9 +585,9 @@ mod brain_route {
         fn authenticate<'a>(&'a self, key: &'a str) -> BrainLookup<'a> {
             Box::pin(async move {
                 Ok((key == "mak_agent").then(|| BrainCaller {
-                    user_id: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                    user_id: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
                     team_id: TEAM,
-                    payer: MacroUserIdStr::parse_from_str(CREATOR)
+                    payer: QuewdUserIdStr::parse_from_str(CREATOR)
                         .unwrap()
                         .into_owned(),
                 }))
@@ -631,7 +631,7 @@ mod brain_route {
     impl AiAdmissionService for OutOfCredits {
         fn admit<'a>(
             &'a self,
-            _user: &'a MacroUserIdStr<'_>,
+            _user: &'a QuewdUserIdStr<'_>,
             _feature: AiFeature,
         ) -> ai_billing::AdmissionFuture<'a> {
             Box::pin(async {
@@ -695,8 +695,8 @@ mod brain_route {
     /// Agent teammates on or off for [`CREATOR`], who invited [`AGENT`], and
     /// the other way round for the agent's own account.
     fn rollout_for_creator(on: bool) -> BrainRollout {
-        let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
-        let creator = MacroUserIdStr::parse_from_str(CREATOR)
+        let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+        let creator = QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned();
         let mut creators = agent_credentials::FakeAgentCreators::default();
@@ -949,8 +949,8 @@ mod brain_route {
         let grant = ScreenGrant {
             harness_id: harness_id::HarnessId::TEST_A,
             computer_id: COMPUTER,
-            agent_user_id: Some(MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned()),
-            user_id: MacroUserIdStr::parse_from_str(CREATOR)
+            agent_user_id: Some(QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned()),
+            user_id: QuewdUserIdStr::parse_from_str(CREATOR)
                 .unwrap()
                 .into_owned(),
             transport: Transport::Vnc,
@@ -1004,7 +1004,7 @@ mod brain_route {
     /// How many notices wait for the agent, without keeping them claimed.
     async fn waiting(
         screens: &crate::computers::screen::Screens,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> usize {
         let claimed = screens.claim_notices(agent).await.unwrap();
         let claims: Vec<_> = claimed.iter().map(|pending| pending.claim).collect();
@@ -1035,13 +1035,13 @@ mod brain_route {
         router(state)
     }
 
-    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
     async fn a_screen_notice_counts_as_delivered_only_when_the_model_accepted_it(
         pool: sqlx::PgPool,
     ) {
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;
-        let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+        let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
         let pending = waiting(&screens, &agent).await;
         assert_eq!(pending, 2);
 
@@ -1070,7 +1070,7 @@ mod brain_route {
 
     /// A stream that answers 200 and then fails, as an overloaded model
     /// does, never delivered the notices it carried; one that stops does.
-    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
     async fn a_screen_notice_waits_when_the_stream_ends_in_an_error(pool: sqlx::PgPool) {
         const OVERLOADED: &str = "event: message_start\n\
 data: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-haiku-4-5-20251001\",\"content\":[],\"usage\":{\"input_tokens\":25,\"output_tokens\":1}}}\n\
@@ -1080,7 +1080,7 @@ data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\
 \n";
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;
-        let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+        let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
 
         let (overloaded, bodies) =
             upstream_answering_with(StatusCode::OK, "text/event-stream", OVERLOADED).await;
@@ -1108,11 +1108,11 @@ data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\
     /// A caller that hangs up never had the answer, even when upstream
     /// finished it: the notices wait for its next request, whether it hung
     /// up mid-stream or with the rest of the answer still buffered.
-    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
     async fn a_screen_notice_waits_when_the_caller_hangs_up(pool: sqlx::PgPool) {
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;
-        let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+        let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
         let finished_answer = || -> UpstreamChunks {
             Box::pin(futures::stream::iter([Ok(axum::body::Bytes::from_static(
                 UPSTREAM_SSE.as_bytes(),
@@ -1176,11 +1176,11 @@ data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\
         assert_eq!(waiting(&screens, &agent).await, 2);
     }
 
-    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
     async fn side_queries_never_take_the_main_loops_notices(pool: sqlx::PgPool) {
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;
-        let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+        let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
         let (accepting, bodies) = upstream_answering(StatusCode::OK).await;
 
         for marked in [false, true] {

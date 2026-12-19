@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use serde_json::{Value, json};
 
 use super::*;
@@ -18,8 +18,8 @@ struct RecordingEventBroker {
     published: Mutex<Vec<PublishedEvent>>,
 }
 
-impl MacroEventBroker for RecordingEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -36,8 +36,8 @@ impl MacroEventBroker for RecordingEventBroker {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid owner")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid owner")
 }
 
 fn thread_ids(count: usize) -> Vec<Uuid> {
@@ -186,7 +186,7 @@ async fn publishes_ordered_bounded_batches_for_larger_inputs() {
 }
 
 fn link_for(macro_id: &str, email: &str) -> Link {
-    let macro_id = MacroUserIdStr::try_from(macro_id.to_string()).expect("valid macro id");
+    let macro_id = QuewdUserIdStr::try_from(macro_id.to_string()).expect("valid macro id");
     let email_address = quewd_user_id::email::EmailStr::try_from(email.to_string()).expect("email");
     Link {
         id: Uuid::nil(),
@@ -208,7 +208,7 @@ fn address_book_contacts_cover_saved_contacts_and_skip_noise() {
     let link = link_for("macro|owner@acme.com", "owner@acme.com");
     let contacts = vec![
         other_contact(Some("Alice@Acme.com"), Some("Alice")),
-        other_contact(Some("alice@acme.com"), Some("Alice again")),
+        other_contact(Some("alice@acme.example.com"), Some("Alice again")),
         other_contact(Some("owner@acme.com"), Some("Me")),
         other_contact(Some("noreply@acme.com"), None),
         other_contact(Some("   "), None),
@@ -242,7 +242,7 @@ async fn the_address_book_is_connected_and_joins_the_owners_list_for_this_inbox(
     .await
     .unwrap();
 
-    let friend = MacroUserIdStr::try_from_email("friend@example.com").unwrap();
+    let friend = QuewdUserIdStr::try_from_email("friend@example.com").unwrap();
     assert_eq!(
         ingress.calls(),
         [

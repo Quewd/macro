@@ -11,7 +11,7 @@ where
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 {
     #[tracing::instrument(skip(self), err)]

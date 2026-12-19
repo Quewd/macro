@@ -144,7 +144,7 @@ attempt, so a busy database never fails a computer or abandons an effect.
   drift checks compare the root disk only.
   `ComputerStatus` exposes `vcpus`, `memoryGib`, `diskGib`, `catalogEntry`.
   Read the offer through `ComputerService::offer()`.
-  The schema is one migration (`*_macro_computers.sql`, plus the concurrent
+  The schema is one migration (`*_quewd_computers.sql`, plus the concurrent
   harness index). The `price_id`, `comp_reason` and `extra_items` columns
   are left from billed computers: rows are written comped
   (`outbound/pg/rollout.rs`) until the follow-up migration drops them.
@@ -479,7 +479,7 @@ runtime lists read `useRunnableHarnessesQuery` /
 ## Typed boundaries
 
 - Use shared `computer_id::ComputerId`, `pairing_id::PairingId` (re-exported by `domain::ids`), `domain::ids::HostId` and `harness_id::HarnessId`; keep team IDs as UUIDs until a shared team identity exists. Convert only at external/storage boundaries.
-- Pass `MacroUserIdStr<'static>` through domain models, ports and services; parse inbound strings and stored buyers at their adapter boundaries. Keep wire fields as strings.
+- Pass `QuewdUserIdStr<'static>` through domain models, ports and services; parse inbound strings and stored buyers at their adapter boundaries. Keep wire fields as strings.
 - Construct `ComputerName` to trim and validate display names. `DeviceSecret` redacts Debug/Display and zeroizes on drop; expose only for pairing or enrollment transport. It deliberately has no Serialize implementation.
 - Keep serde newtypes transparent and validate string deserialization through `TryFrom<String>`; serde does not allow `transparent` together with its `try_from` container attribute.
 

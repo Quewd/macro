@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::inbox_sync::{
     InboxSyncAttachmentRecipients, LabelCatalogRepository, LabelledMessage,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::link::Link;
 use models_email::service::{attachment::AttachmentUploadMetadata, label::Label};
 use tokio::sync::oneshot;
@@ -25,7 +25,7 @@ pub(super) struct LifecycleState {
     pub media: Vec<AttachmentUploadMetadata>,
     pub recipients: InboxSyncAttachmentRecipients,
     pub emails: Vec<String>,
-    pub connections: Vec<MacroUserIdStr<'static>>,
+    pub connections: Vec<QuewdUserIdStr<'static>>,
     pub refreshes: Vec<(Uuid, BackfillProgress)>,
     pub contact_gate: Option<(oneshot::Sender<()>, oneshot::Receiver<()>)>,
 }
@@ -228,7 +228,7 @@ impl BackfillLifecycleEffects for Fake {
     }
     async fn refresh_progress(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         link_id: Uuid,
         progress: BackfillProgress,
     ) {
@@ -243,7 +243,7 @@ impl BackfillLifecycleEffects for Fake {
     async fn connect_contacts(
         &self,
         _: &Link,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), rootcause::Report> {
         self.lifecycle_call("connect_contacts")
             .map_err(|e| rootcause::report!("{e}"))?;

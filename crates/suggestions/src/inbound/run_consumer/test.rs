@@ -1,7 +1,7 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::Uuid;
 use rdkafka::message::{OwnedMessage, Timestamp};
 use serde_json::{Value, json};
@@ -70,7 +70,7 @@ fn settled(session: &str, action: &str, reason: &str) -> Value {
 
 fn decoded(payload: &Value) -> Option<SessionEvent> {
     let message = MessageWrapper::<_, SessionLifecycle>::new(record(0, payload));
-    let SessionLifecycle::AgentSessionLifecycleMacroEvent(event) =
+    let SessionLifecycle::AgentSessionLifecycleQuewdEvent(event) =
         message.decode_payload().unwrap();
     session_event(&event.event().event)
 }
@@ -277,7 +277,7 @@ async fn bad_records_never_stall_the_partition() {
 
 /// A run's session settling after its prompt's turn, as published, finishes
 /// the run and makes its suggestion done.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lifecycle_event_settles_a_run(pool: PgPool) {
     let (h, runs) = run_harness(pool.clone()).await;
     let suggestion = h.background("quotes:compare").await;

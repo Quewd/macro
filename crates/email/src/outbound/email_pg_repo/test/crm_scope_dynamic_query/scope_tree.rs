@@ -15,7 +15,7 @@ use entity_access::domain::models::{
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use item_filters::ast::{CrmScope, LiteralTree};
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopQuewdEventBroker;
 use models_pagination::{CursorVal, CursorWithValAndFilter};
 
 const ALICE: &str = "macro|alice@team.example.com";
@@ -55,14 +55,14 @@ async fn previews_in(
             NoOpCompanyMetadataResolver,
         ),
         entity_access_management_service: (),
-        macro_event_broker: NoopMacroEventBroker,
+        macro_event_broker: NoopQuewdEventBroker,
         sent_undo_delay_secs: 0,
         sender_provider: Arc::new(crate::domain::senders::UnavailableEmailSenderProvider),
         shared_thread_replies: Arc::new(
             crate::domain::shared_thread_replies::NoSharedThreadReplies,
         ),
     };
-    let user = MacroUserIdStr::parse_from_str(ALICE)?.into_owned();
+    let user = QuewdUserIdStr::parse_from_str(ALICE)?.into_owned();
     let team_receipt = EntityAccessReceipt::<MemberTeamRole>::try_new(
         EntityAccessAuth::Authenticated(user.clone()),
         Entity {
@@ -101,7 +101,7 @@ fn set(ids: &[&str]) -> Ids {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_dynamic_query_crm_scope", "email_crm_scope_company")
@@ -121,7 +121,7 @@ async fn a_scope_without_its_tree_reads_only_the_scopes_threads(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_dynamic_query_crm_scope", "email_crm_scope_company")
@@ -144,7 +144,7 @@ async fn a_scope_beside_another_tree_still_requires_the_scope(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_dynamic_query_crm_scope", "email_crm_scope_company")
@@ -168,7 +168,7 @@ async fn a_continuation_without_the_scopes_tree_reads_only_the_scopes_threads(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_dynamic_query_crm_scope", "email_crm_scope_company")
@@ -190,7 +190,7 @@ async fn a_scope_with_its_tree_reads_the_same_threads(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_dynamic_query_crm_scope", "email_crm_scope_company")

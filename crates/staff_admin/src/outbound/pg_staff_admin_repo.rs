@@ -8,14 +8,14 @@
 mod test;
 
 use futures::{StreamExt, TryStreamExt, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::{
     domain::{
         model::{PermissionId, UserRolesAndPermissionsError},
         port::UserRolesAndPermissionsService,
         service::UserRolesAndPermissionsServiceImpl,
     },
-    outbound::pgpool::MacroDB,
+    outbound::pgpool::QuewdDB,
 };
 use sqlx::PgPool;
 
@@ -31,13 +31,13 @@ const PER_PERSON_CONCURRENCY: usize = 8;
 #[derive(Debug, Clone)]
 pub struct PgStaffAdminRepo {
     pool: PgPool,
-    roles: UserRolesAndPermissionsServiceImpl<MacroDB>,
+    roles: UserRolesAndPermissionsServiceImpl<QuewdDB>,
 }
 
 impl PgStaffAdminRepo {
     /// Create a repository backed by the provided pool.
     pub fn new(pool: PgPool) -> Self {
-        let roles = UserRolesAndPermissionsServiceImpl::new(MacroDB::new(pool.clone()));
+        let roles = UserRolesAndPermissionsServiceImpl::new(QuewdDB::new(pool.clone()));
         Self { pool, roles }
     }
 
@@ -57,7 +57,7 @@ impl PgStaffAdminRepo {
         &self,
         user_id: &str,
     ) -> Result<(Vec<String>, Option<user_quota::UserQuota>), PgStaffAdminRepoErr> {
-        let Ok(id) = MacroUserIdStr::parse_from_str(user_id) else {
+        let Ok(id) = QuewdUserIdStr::parse_from_str(user_id) else {
             tracing::warn!("admin list skipped roles for an unparseable user id");
             return Ok((Vec::new(), None));
         };
@@ -112,7 +112,7 @@ impl StaffAdminRepo for PgStaffAdminRepo {
     #[tracing::instrument(skip_all, fields(permission = %permission), err)]
     async fn has_permission(&self, user_id: &str, permission: &str) -> Result<bool, Self::Err> {
         let (Ok(id), Ok(wanted)) = (
-            MacroUserIdStr::parse_from_str(user_id),
+            QuewdUserIdStr::parse_from_str(user_id),
             permission.parse::<PermissionId>(),
         ) else {
             return Ok(false);

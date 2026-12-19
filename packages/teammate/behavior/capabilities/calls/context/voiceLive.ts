@@ -26,7 +26,7 @@ import {
   TrackKind,
   type TrackPublication,
 } from '@livekit/rtc-node';
-import { Telemetry } from '@macro-inc/observability/core';
+import { Telemetry } from '@quewd/observability/core';
 import { context as otelContext } from '@opentelemetry/api';
 import type { Brain } from '../brain.ts';
 import type { CallKit, CallSession, SessionNeeds } from '../join.ts';

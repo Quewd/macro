@@ -5,8 +5,8 @@ use models_permissions::share_permission::access_level::AccessLevel;
 
 const DOCUMENT: &str = "019fd3b9-3c6c-7c05-89c2-a27f0121813b";
 const SECRET: &str = "local-spreadsheet-test-secret";
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|sheets@quewd.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|sheets@quewd.com".to_owned()).unwrap()
 }
 fn receipt<T: RequiredPermission>(access_level: AccessLevel) -> EntityAccessReceipt<T> {
     EntityAccessReceipt::try_new_authenticated_user(

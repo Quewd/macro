@@ -11,7 +11,7 @@ import { formatDate, formatTime } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
 import { getLegacyAppOrigin } from '@core/util/webOrigin';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useInitGmailLink } from '@queries/auth';
 import {
   fetchEmailConnectionProviders,

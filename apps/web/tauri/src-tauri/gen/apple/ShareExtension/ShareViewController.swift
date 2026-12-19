@@ -290,7 +290,7 @@ class ShareViewController: UIViewController {
         // Without an answer, Quewd still counts as opened when the host app
         // went to the background or Quewd already took the files: a card here
         // would sit over the share sheet saying the opposite.
-        let opened = reportedOpened || hostEnteredBackground || macroTookFiles()
+        let opened = reportedOpened || hostEnteredBackground || quewdTookFiles()
         log.info(
             "open macro opened=\(opened, privacy: .public) reported=\(reportedOpened, privacy: .public) via=\(route, privacy: .public)"
         )
@@ -628,7 +628,7 @@ class ShareViewController: UIViewController {
     }
 
     /// True once the app has moved every handed-off file out of the container.
-    private func macroTookFiles() -> Bool {
+    private func quewdTookFiles() -> Bool {
         guard let container = appGroupContainer(), !handedOffFilenames.isEmpty else {
             return false
         }

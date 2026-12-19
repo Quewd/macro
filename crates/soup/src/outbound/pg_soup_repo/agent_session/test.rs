@@ -1,7 +1,7 @@
 use super::*;
 use item_filters::ast::EntityFilterAst;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 const OWNER: &str = "macro|agent-owner@test.com";
@@ -178,7 +178,7 @@ fn request(
     SimpleSortRequest {
         limit: 10,
         cursor,
-        user_id: MacroUserIdStr::parse_from_str(user).expect("valid user id"),
+        user_id: QuewdUserIdStr::parse_from_str(user).expect("valid user id"),
     }
 }
 
@@ -192,7 +192,7 @@ fn ids(items: &[SoupItem<()>]) -> Vec<Uuid> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn runtime_branch_without_a_pr_is_listed_only_for_authorized_viewers(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -223,7 +223,7 @@ async fn runtime_branch_without_a_pr_is_listed_only_for_authorized_viewers(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sessions_are_opt_in(pool: PgPool) -> anyhow::Result<()> {
     seed(&pool).await?;
 
@@ -236,7 +236,7 @@ async fn sessions_are_opt_in(pool: PgPool) -> anyhow::Result<()> {
             SimpleSortMethod::UpdatedAt,
             EntityFilterAst::default(),
         )),
-        user_id: MacroUserIdStr::parse_from_str(OWNER)?,
+        user_id: QuewdUserIdStr::parse_from_str(OWNER)?,
     };
     assert!(
         cursor_soup(&pool, ast_without_sessions).await?.is_empty(),
@@ -245,7 +245,7 @@ async fn sessions_are_opt_in(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn include_lists_accessible_sessions_newest_first(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
 
@@ -283,7 +283,7 @@ async fn include_lists_accessible_sessions_newest_first(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn id_and_owner_literals_constrain_the_page(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
 
@@ -323,7 +323,7 @@ async fn id_and_owner_literals_constrain_the_page(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn cursor_pages_past_the_first_row(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
 
@@ -338,7 +338,7 @@ async fn cursor_pages_past_the_first_row(pool: PgPool) -> anyhow::Result<()> {
                     ..EntityFilterAst::default()
                 },
             )),
-            user_id: MacroUserIdStr::parse_from_str(OWNER)?,
+            user_id: QuewdUserIdStr::parse_from_str(OWNER)?,
         },
     )
     .await?;
@@ -367,7 +367,7 @@ async fn cursor_pages_past_the_first_row(pool: PgPool) -> anyhow::Result<()> {
                     },
                 },
             )),
-            user_id: MacroUserIdStr::parse_from_str(OWNER)?,
+            user_id: QuewdUserIdStr::parse_from_str(OWNER)?,
         },
     )
     .await?;
@@ -375,7 +375,7 @@ async fn cursor_pages_past_the_first_row(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn by_ids_respects_access(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     let entities = [
@@ -388,7 +388,7 @@ async fn by_ids_respects_access(pool: PgPool) -> anyhow::Result<()> {
         &pool,
         AdvancedSortParams {
             entities: &entities,
-            user_id: MacroUserIdStr::parse_from_str(OWNER)?,
+            user_id: QuewdUserIdStr::parse_from_str(OWNER)?,
         },
     )
     .await?;
@@ -398,7 +398,7 @@ async fn by_ids_respects_access(pool: PgPool) -> anyhow::Result<()> {
         &pool,
         AdvancedSortParams {
             entities: &entities,
-            user_id: MacroUserIdStr::parse_from_str(MEMBER)?,
+            user_id: QuewdUserIdStr::parse_from_str(MEMBER)?,
         },
     )
     .await?;
@@ -408,7 +408,7 @@ async fn by_ids_respects_access(pool: PgPool) -> anyhow::Result<()> {
 
 /// A hidden session (one started from a thread) is missing from broad lists for
 /// everyone, but a named id still finds it and hydrating by id still works.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn hidden_sessions_stay_out_of_broad_lists(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     sqlx::query!(
@@ -453,7 +453,7 @@ async fn hidden_sessions_stay_out_of_broad_lists(pool: PgPool) -> anyhow::Result
         &pool,
         AdvancedSortParams {
             entities: &entities,
-            user_id: MacroUserIdStr::parse_from_str(MEMBER)?,
+            user_id: QuewdUserIdStr::parse_from_str(MEMBER)?,
         },
     )
     .await?;
@@ -464,7 +464,7 @@ async fn hidden_sessions_stay_out_of_broad_lists(pool: PgPool) -> anyhow::Result
 
 /// Hidden unthreaded DM contexts use the same broad-list visibility boundary
 /// as inline mentions, without losing owner access by ID.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn hidden_dm_contexts_are_omitted_from_home_and_agents_but_open_by_id(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -511,7 +511,7 @@ async fn hidden_dm_contexts_are_omitted_from_home_and_agents_but_open_by_id(
         &pool,
         AdvancedSortParams {
             entities: &entities,
-            user_id: MacroUserIdStr::parse_from_str(OWNER)?,
+            user_id: QuewdUserIdStr::parse_from_str(OWNER)?,
         },
     )
     .await?;
@@ -526,7 +526,7 @@ async fn hidden_dm_contexts_are_omitted_from_home_and_agents_but_open_by_id(
 /// A routine's unlisted runs stay reachable for whoever asks for them, say a
 /// routine started them, and are what a list asks for by source or
 /// visibility: alone, or left out.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unlisted_runs_leave_lists_that_exclude_them(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     sqlx::query!(
@@ -597,7 +597,7 @@ async fn unlisted_runs_leave_lists_that_exclude_them(pool: PgPool) -> anyhow::Re
 /// viewers, as the session's REST read and its inline chip already do, so
 /// opening it by id works for someone who prompted it or saw it in the thread.
 /// Broad lists stay limited to grants on the session itself.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn by_ids_inherits_the_parent_thread_access(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     let entities = [EntityType::AgentSession.with_entity_string(fixture.private.to_string())];
@@ -627,7 +627,7 @@ async fn by_ids_inherits_the_parent_thread_access(pool: PgPool) -> anyhow::Resul
             &pool,
             AdvancedSortParams {
                 entities: &entities,
-                user_id: MacroUserIdStr::parse_from_str(STRANGER)?,
+                user_id: QuewdUserIdStr::parse_from_str(STRANGER)?,
             },
         )
         .await?;
@@ -651,7 +651,7 @@ async fn by_ids_inherits_the_parent_thread_access(pool: PgPool) -> anyhow::Resul
             &pool,
             AdvancedSortParams {
                 entities: &entities,
-                user_id: MacroUserIdStr::parse_from_str(STRANGER)?,
+                user_id: QuewdUserIdStr::parse_from_str(STRANGER)?,
             },
         )
         .await?;
@@ -685,7 +685,7 @@ async fn by_ids_inherits_the_parent_thread_access(pool: PgPool) -> anyhow::Resul
             &pool,
             AdvancedSortParams {
                 entities: &entities,
-                user_id: MacroUserIdStr::parse_from_str(STRANGER)?,
+                user_id: QuewdUserIdStr::parse_from_str(STRANGER)?,
             },
         )
         .await?;
@@ -701,7 +701,7 @@ async fn by_ids_inherits_the_parent_thread_access(pool: PgPool) -> anyhow::Resul
 /// agent there lists it for nobody, owner included. Prompting it from the
 /// session itself follows it: it then lists for that one person while they
 /// can still read it, through a session grant or the thread's parent.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_hidden_thread_session_lists_only_for_its_followers(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     let document = Uuid::now_v7();
@@ -796,7 +796,7 @@ async fn a_hidden_thread_session_lists_only_for_its_followers(pool: PgPool) -> a
 /// A link share admits whoever it names, as the session's REST read does: a
 /// public link anyone signed in, a team link the owner's teammates. Opening
 /// the session by id works; broad lists stay limited to session grants.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_link_share_opens_the_session_by_id(pool: PgPool) -> anyhow::Result<()> {
     let fixture = seed(&pool).await?;
     let entities = [EntityType::AgentSession.with_entity_string(fixture.private.to_string())];
@@ -805,7 +805,7 @@ async fn a_link_share_opens_the_session_by_id(pool: PgPool) -> anyhow::Result<()
             &pool,
             AdvancedSortParams {
                 entities: &entities,
-                user_id: MacroUserIdStr::parse_from_str(STRANGER)?,
+                user_id: QuewdUserIdStr::parse_from_str(STRANGER)?,
             },
         )
         .await?;
@@ -934,7 +934,7 @@ fn owner_follows(items: &[SoupItem<()>]) -> Vec<(Uuid, bool)> {
 /// every viewer and on every read: a list page, a cursor naming the id
 /// (GraphQL `agentSession`), and `by_ids` (Soup patch hydration). Someone
 /// else following it changes nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_follows_says_whether_the_owner_follows_on_every_read(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -959,7 +959,7 @@ async fn owner_follows_says_whether_the_owner_follows_on_every_read(
                 &pool,
                 AdvancedSortParams {
                     entities: &entities,
-                    user_id: MacroUserIdStr::parse_from_str(viewer)?,
+                    user_id: QuewdUserIdStr::parse_from_str(viewer)?,
                 },
             )
             .await?;

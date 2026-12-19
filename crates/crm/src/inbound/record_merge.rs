@@ -14,9 +14,9 @@ use axum::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -37,7 +37,7 @@ pub struct MergeRouterState<Merges, Eas, Auth> {
     /// Resolves the caller's team role.
     pub entity_access: Arc<Eas>,
     /// Authentication state.
-    pub authorization: MacroAuthorizationState<Auth>,
+    pub authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Merges, Eas, Auth> Clone for MergeRouterState<Merges, Eas, Auth> {
@@ -57,7 +57,7 @@ impl<Merges, Eas, Auth> FromRef<MergeRouterState<Merges, Eas, Auth>> for Arc<Eas
 }
 
 impl<Merges, Eas, Auth> FromRef<MergeRouterState<Merges, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &MergeRouterState<Merges, Eas, Auth>) -> Self {
         state.authorization.clone()
@@ -69,7 +69,7 @@ pub fn router<Merges, Eas, Auth, S>(state: MergeRouterState<Merges, Eas, Auth>) 
 where
     Merges: RecordMerges,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     Router::new()
@@ -256,10 +256,10 @@ impl IntoResponse for MergeError {
 }
 
 fn receipt(
-    access: MacroUserTeamExtractorV2<
+    access: QuewdUserTeamExtractorV2<
         MemberTeamRole,
         impl EntityAccessService,
-        impl MacroAuthorizationService,
+        impl QuewdAuthorizationService,
     >,
 ) -> Result<CrmTeamReceipt<MemberTeamRole>, MergeError> {
     Ok(CrmTeamReceipt::from_team_receipt(
@@ -290,9 +290,9 @@ fn receipt(
 pub async fn preview<
     Merges: RecordMerges,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<MergeRouterState<Merges, Eas, Auth>>,
     Json(request): Json<MergePreviewRequest>,
 ) -> Result<Json<MergePreview>, MergeError> {
@@ -328,9 +328,9 @@ pub async fn preview<
 pub async fn commit<
     Merges: RecordMerges,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<MergeRouterState<Merges, Eas, Auth>>,
     Json(request): Json<MergeCommitRequest>,
 ) -> Result<Json<MergeOutcome>, MergeError> {

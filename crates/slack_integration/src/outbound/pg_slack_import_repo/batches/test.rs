@@ -27,7 +27,7 @@ fn message(team: TeamId, channel: Uuid, seconds: u32) -> HistoricalMessage {
         parent_id: None,
         orphaned_thread_ts: None,
         sender: HistoricalSender::User(
-            MacroUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|lifecycle@example.com").unwrap(),
         ),
         imported_author: None,
         content: "historical".into(),

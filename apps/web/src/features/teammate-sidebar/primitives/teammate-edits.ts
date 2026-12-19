@@ -4,7 +4,7 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { useProfilePictureUrl } from '@core/signal/profilePicture';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import { useUpdateTeamAgentMutation } from '@queries/team-agents/team-agents';
 import type { TeamAgent, UpdateTeamAgent } from '@service-auth/team-agents';

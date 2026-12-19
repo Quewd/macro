@@ -1,4 +1,4 @@
-//! Implementation of [`CompaniesRepository`] backed by MacroDB.
+//! Implementation of [`CompaniesRepository`] backed by QuewdDB.
 
 #[cfg(test)]
 pub(crate) mod test;

@@ -22,7 +22,7 @@ const mocks = await vi.hoisted(async () => {
     warn: vi.fn(),
   };
 });
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { info: vi.fn(), warn: mocks.warn, error: vi.fn() },
 }));
 // Focus is elsewhere throughout: presence follows visibility alone.

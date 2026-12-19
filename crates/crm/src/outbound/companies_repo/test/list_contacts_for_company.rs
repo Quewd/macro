@@ -1,14 +1,14 @@
 use super::helpers::*;
 use crate::domain::companies_repo::*;
 use crate::outbound::companies_repo::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_returns_visible_ordered_alphabetically(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
@@ -17,7 +17,7 @@ async fn list_contacts_returns_visible_ordered_alphabetically(pool: PgPool) -> a
     // `anna smith` is lowercased to confirm the sort is case-insensitive.
     let zoe = insert_contact_with_source(&pool, company_id, "zoe@acme.com", link_id).await?;
     let mike = insert_contact_with_source(&pool, company_id, "mike@acme.com", link_id).await?;
-    let carol = insert_contact_with_source(&pool, company_id, "carol@acme.com", link_id).await?;
+    let carol = insert_contact_with_source(&pool, company_id, "carol@acme.example.com", link_id).await?;
     sqlx::query(r#"UPDATE crm_contacts SET name = 'Zoe Adams' WHERE id = $1"#)
         .bind(zoe)
         .execute(&pool)
@@ -37,15 +37,15 @@ async fn list_contacts_returns_visible_ordered_alphabetically(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_excludes_hidden(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    let visible = insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
-    let hidden = insert_contact_with_source(&pool, company_id, "bob@acme.com", link_id).await?;
+    let visible = insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
+    let hidden = insert_contact_with_source(&pool, company_id, "bob@acme.example.com", link_id).await?;
     sqlx::query(r#"UPDATE crm_contacts SET hidden = TRUE WHERE id = $1"#)
         .bind(hidden)
         .execute(&pool)
@@ -60,12 +60,12 @@ async fn list_contacts_excludes_hidden(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_owned_company_with_no_contacts_returns_empty(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
@@ -76,10 +76,10 @@ async fn list_contacts_owned_company_with_no_contacts_returns_empty(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_unknown_company_returns_not_found(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
     let result = repo
@@ -92,7 +92,7 @@ async fn list_contacts_unknown_company_returns_not_found(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_does_not_leak_across_teams(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -100,7 +100,7 @@ async fn list_contacts_does_not_leak_across_teams(pool: PgPool) -> anyhow::Resul
     seed_team(&pool, team_b, "macro|b@test.com").await?;
     let company_a = insert_company(&pool, team_a, true, &["acme.com"]).await?;
     let link_a = insert_email_link(&pool, "macro|a@test.com", "a@macro.test").await?;
-    insert_contact_with_source(&pool, company_a, "alice@acme.com", link_a).await?;
+    insert_contact_with_source(&pool, company_a, "alice@acme.example.com", link_a).await?;
 
     // Team B asking for team A's company must 404, not see an empty list.
     let repo = CompaniesRepositoryImpl::new(pool);
@@ -114,15 +114,15 @@ async fn list_contacts_does_not_leak_across_teams(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_admin_sees_hidden_contacts(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    let visible = insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
-    let hidden = insert_contact_with_source(&pool, company_id, "bob@acme.com", link_id).await?;
+    let visible = insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
+    let hidden = insert_contact_with_source(&pool, company_id, "bob@acme.example.com", link_id).await?;
     sqlx::query(r#"UPDATE crm_contacts SET hidden = TRUE WHERE id = $1"#)
         .bind(hidden)
         .execute(&pool)
@@ -151,14 +151,14 @@ async fn list_contacts_admin_sees_hidden_contacts(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_contacts_admin_reaches_hidden_company(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    let owner_id = "macro|owner@test.com";
+    let owner_id = "macro|owner@test.example.com";
     seed_team(&pool, team_id, owner_id).await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let link_id = insert_email_link(&pool, owner_id, "owner@macro.test").await?;
-    insert_contact_with_source(&pool, company_id, "alice@acme.com", link_id).await?;
+    insert_contact_with_source(&pool, company_id, "alice@acme.example.com", link_id).await?;
     sqlx::query(r#"UPDATE crm_companies SET hidden = TRUE WHERE id = $1"#)
         .bind(company_id)
         .execute(&pool)

@@ -7,7 +7,7 @@ Work in code mode, as the user. Don't call DescribeCodeTools. {docs}. Work in a 
 Every program has this shape, with the helpers inside `main`, as written. Programs are TypeScript, type-checked against the SDK before they run: give every value TypeScript can't infer a type, such as an empty array (`const ids: string[] = []`). Every field of a handle that loads from the server is a function to await (`await message.body()`, `await call.name()`); items of `macro.workspace.list` carry `id`, `name` and `entity`, the handle.
 
 ```typescript
-import type { SuggestionInput, WorkspaceItem, WorkspaceListOptions } from '@macro-inc/sdk';
+import type { SuggestionInput, WorkspaceItem, WorkspaceListOptions } from '@quewd/sdk';
 export async function main({ macro }: CodeContext) {
   const cut = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
   const day = (s: unknown) => String(s ?? '').slice(0, 10);

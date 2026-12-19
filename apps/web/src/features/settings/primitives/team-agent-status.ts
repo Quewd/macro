@@ -4,7 +4,7 @@ import { useChannelParticipants } from '@channel/use-channel-participants';
 import { toast } from '@core/component/Toast/Toast';
 import { useChannel } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
-import { isAgentAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, tryQuewdId } from '@core/user';
 import { throwOnErr } from '@core/util/result';
 import { queryClient } from '@queries/client';
 import { computerKeys } from '@queries/computers/keys';
@@ -32,7 +32,7 @@ export function useDmAgentAccount(channelId: () => string) {
     );
     // Only an agent account can be a team agent.
     if (!other) return undefined;
-    return isAgentAccount(tryMacroId(other)) ? other : undefined;
+    return isAgentAccount(tryQuewdId(other)) ? other : undefined;
   };
 }
 

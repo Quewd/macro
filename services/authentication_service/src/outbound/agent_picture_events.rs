@@ -2,11 +2,11 @@
 //! through the same `user.picture_changed` event a person's own change
 //! publishes, so the contacts fan-out refreshes it live.
 
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use team_agents::domain::ports::AgentPictureEvents;
-use user_events::{UserMacroEvent, UserPictureChangedMetadata};
+use user_events::{UserQuewdEvent, UserPictureChangedMetadata};
 
 use crate::api::context::AuthenticationEventBroker;
 
@@ -14,8 +14,8 @@ use crate::api::context::AuthenticationEventBroker;
 pub struct BrokerAgentPictureEvents(pub AuthenticationEventBroker);
 
 impl AgentPictureEvents for BrokerAgentPictureEvents {
-    fn picture_changed(&self, agent: &MacroUserIdStr<'_>, url: Option<&str>) {
-        let event = UserMacroEvent::picture_changed(UserPictureChangedMetadata {
+    fn picture_changed(&self, agent: &QuewdUserIdStr<'_>, url: Option<&str>) {
+        let event = UserQuewdEvent::picture_changed(UserPictureChangedMetadata {
             user_id: agent.clone().into_owned(),
             file_id: None,
             url: url.map(str::to_owned),

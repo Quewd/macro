@@ -129,7 +129,7 @@ describe('mentionsPlugin callbacks', () => {
 
     editor.dispatchCommand(INSERT_USER_MENTION_COMMAND, {
       userId: 'user-1',
-      email: 'user@test.com',
+      email: 'user@test.example.com',
       mentionUuid: 'uuid-user',
     });
     flush();

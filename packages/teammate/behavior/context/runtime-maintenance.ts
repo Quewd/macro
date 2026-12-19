@@ -1,4 +1,4 @@
-import type { Source } from '@macro-inc/muppet/core/event';
+import type { Source } from '@quewd/muppet/core/event';
 
 // The hosted supervisor preloads the bridge only when its Muppet supports
 // maintenance. Older images run and type-check the same behavior.

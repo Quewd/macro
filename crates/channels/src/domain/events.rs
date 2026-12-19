@@ -7,7 +7,7 @@ use crate::domain::{
     },
 };
 use channel_sender::ChannelSender;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::models::{PostMessageNotificationPolicy, SimpleMention};
 use uuid::Uuid;
 
@@ -32,11 +32,11 @@ pub enum ChannelEvent {
     /// A channel picture was set, replaced, or removed.
     PictureChanged {
         /// User who changed the picture.
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         /// Channel whose picture changed.
         channel_id: Uuid,
         /// Active participants whose sessions should refresh the picture.
-        recipients: Vec<MacroUserIdStr<'static>>,
+        recipients: Vec<QuewdUserIdStr<'static>>,
     },
     /// A channel was created.
     ChannelCreated {
@@ -45,13 +45,13 @@ pub enum ChannelEvent {
         /// Actor that created the channel.
         actor: ChannelSender<'static>,
         /// User the actor created the channel for, when the actor is a bot.
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         /// Type of channel that was created.
         channel_type: ChannelType,
         /// Stored channel name; `None` for direct message / unnamed channels.
         channel_name: Option<String>,
         /// Active participants after creation.
-        participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        participant_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// A channel was deleted.
     ChannelDeleted {
@@ -61,7 +61,7 @@ pub enum ChannelEvent {
         actor: ChannelSender<'static>,
         /// Active participants just before the delete, whose access to the
         /// channel ended with it.
-        participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        participant_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// A message was posted.
     MessagePosted {
@@ -98,11 +98,11 @@ pub enum ChannelEvent {
         /// Type of channel that received participants.
         channel_type: ChannelType,
         /// Active participants after the addition.
-        active_participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        active_participant_user_ids: Vec<QuewdUserIdStr<'static>>,
         /// Actor who initiated the add.
         invited_by: Sender,
         /// Newly added recipients.
-        recipient_user_ids: Vec<MacroUserIdStr<'static>>,
+        recipient_user_ids: Vec<QuewdUserIdStr<'static>>,
         /// Resolved channel metadata for notification copy.
         metadata: ChannelMetadata,
         /// Optional message content associated with the invite.
@@ -117,7 +117,7 @@ pub enum ChannelEvent {
         /// Actor that joined the channel.
         user_id: Sender,
         /// Active participants after the join.
-        active_participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        active_participant_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// Team auto-join added members to a channel: someone joined a team with
     /// auto-join channels, or a channel turned auto-join on. It only updates
@@ -126,9 +126,9 @@ pub enum ChannelEvent {
         /// Channel the members were added to.
         channel_id: Uuid,
         /// Members the auto-join added or reactivated.
-        added_user_ids: Vec<MacroUserIdStr<'static>>,
+        added_user_ids: Vec<QuewdUserIdStr<'static>>,
         /// Active participants after the auto-join.
-        active_participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        active_participant_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// Channel settings were patched: a rename, a conversion to or from a team
     /// channel, or an auto-join change. `channel_name` equals `previous_name`
@@ -137,7 +137,7 @@ pub enum ChannelEvent {
         /// Updated channel id.
         channel_id: Uuid,
         /// The user who updated the channel.
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         /// Stored channel name before the update.
         previous_name: Option<String>,
         /// Stored channel name after the update.
@@ -151,9 +151,9 @@ pub enum ChannelEvent {
         channel_type: ChannelType,
         /// The user who removed the participants; equals the sole removed
         /// user for a self-service leave.
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         /// Users removed by this mutation.
-        removed_user_ids: Vec<MacroUserIdStr<'static>>,
+        removed_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// Someone outside a channel asked to join it.
     AccessRequested {
@@ -162,7 +162,7 @@ pub enum ChannelEvent {
         /// The requester's profile name, if they have one, for the timeline.
         requester_name: Option<String>,
         /// Active participants, any of whom may answer it.
-        participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        participant_user_ids: Vec<QuewdUserIdStr<'static>>,
         /// Resolved channel metadata for notification copy.
         metadata: ChannelMetadata,
     },
@@ -171,7 +171,7 @@ pub enum ChannelEvent {
         /// The attempt after resolution.
         request: ChannelAccessRequest,
         /// Active participants, whose notifications about it are now done.
-        participant_user_ids: Vec<MacroUserIdStr<'static>>,
+        participant_user_ids: Vec<QuewdUserIdStr<'static>>,
     },
     /// A generic entity mention (e.g. a doc mentioning another entity) was recorded.
     EntityMentionCreated {

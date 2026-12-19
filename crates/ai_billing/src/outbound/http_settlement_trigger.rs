@@ -5,7 +5,7 @@ mod test;
 
 use crate::domain::SettlementTrigger;
 use authentication_service_client::AuthServiceClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -32,7 +32,7 @@ impl HttpSettlementTrigger {
 }
 
 impl SettlementTrigger for HttpSettlementTrigger {
-    fn request_settlement(&self, payer: MacroUserIdStr<'static>) {
+    fn request_settlement(&self, payer: QuewdUserIdStr<'static>) {
         let client = self.client.clone();
         tokio::spawn(async move {
             let mut backoff = RETRY_BACKOFF.iter();

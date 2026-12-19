@@ -19,7 +19,7 @@ use foreign_entity::domain::{
     ports::{ForeignEntityListQuery, ForeignEntityService},
 };
 use item_filters::ast::{LiteralTree, github_pull_request::GithubPullRequestLiteral};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::{
     events::GithubPullRequestUpdated,
@@ -66,7 +66,7 @@ impl<F: ForeignEntityService, R: GithubPullRequestRepository> GithubPullRequestS
         stack: &mut CodeReviewStack,
         github_key: &str,
         source: &SourceId,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
     ) -> Result<bool, GithubPullRequestError> {
         if stack.items.len() > 1000 {
             return Ok(false);
@@ -81,7 +81,7 @@ impl<F: ForeignEntityService, R: GithubPullRequestRepository> GithubPullRequestS
             .await
             .map_err(repository_error)?;
         let allowed = ids.contains_key(github_key);
-        stack.set_macro_ids(&keys, &ids);
+        stack.set_quewd_ids(&keys, &ids);
         Ok(allowed)
     }
 
@@ -566,7 +566,7 @@ where
     #[tracing::instrument(err, skip(self, team))]
     async fn github_pull_request_facets(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         team: Option<EntityAccessReceipt<MemberTeamRole>>,
     ) -> Result<GithubPullRequestFacets, GithubPullRequestError> {
         let mut source_ids = vec![SourceId::user(user.as_ref())];

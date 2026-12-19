@@ -28,7 +28,7 @@ use entity_access::{
         models::{EntityAccessReceipt, MemberTeamRole},
         ports::EntityAccessService,
     },
-    inbound::axum_extractors::OptionalMacroUserTeamExtractorV2,
+    inbound::axum_extractors::OptionalQuewdUserTeamExtractorV2,
 };
 use filter_ast::{Expr, ExprFrame};
 use item_filters::{
@@ -51,9 +51,9 @@ use item_filters::{
     },
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use model_error_response::ErrorResponse;
 use models_grouping::{GroupByField, GroupingConfig};
@@ -552,7 +552,7 @@ pub struct SoupRouterState<T, U, EAS, Auth> {
     service: Arc<T>,
     email: EmailRouterState<U>,
     entity_access_service: Arc<EAS>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
     favorites: Arc<dyn SoupFavoritesReader>,
 }
 
@@ -580,7 +580,7 @@ impl<T, U, EAS, Auth> FromRef<SoupRouterState<T, U, EAS, Auth>> for Arc<EAS> {
     }
 }
 
-impl<T, U, EAS, Auth> FromRef<SoupRouterState<T, U, EAS, Auth>> for MacroAuthorizationState<Auth> {
+impl<T, U, EAS, Auth> FromRef<SoupRouterState<T, U, EAS, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(input: &SoupRouterState<T, U, EAS, Auth>) -> Self {
         input.authorization.clone()
     }
@@ -591,14 +591,14 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     /// Creates router state from the soup service, email service, entity access service, and authorization state.
     pub fn new(
         service: T,
         email: U,
         entity_access_service: Arc<EAS>,
-        authorization: MacroAuthorizationState<Auth>,
+        authorization: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self::from_arc(
             Arc::new(service),
@@ -613,7 +613,7 @@ where
         service: Arc<T>,
         email: U,
         entity_access_service: Arc<EAS>,
-        authorization: MacroAuthorizationState<Auth>,
+        authorization: QuewdAuthorizationState<Auth>,
     ) -> Self {
         SoupRouterState {
             service,
@@ -643,7 +643,7 @@ where
 
     async fn handle<R>(
         &self,
-        macro_user_id: MacroUserIdStr<'static>,
+        macro_user_id: QuewdUserIdStr<'static>,
         link_ids: Vec<Uuid>,
         team_receipt_option: Option<EntityAccessReceipt<MemberTeamRole>>,
         ApiSoupRequestInner {
@@ -734,7 +734,7 @@ where
 
     async fn handle_grouped(
         &self,
-        macro_user_id: MacroUserIdStr<'static>,
+        macro_user_id: QuewdUserIdStr<'static>,
         filters: EntityFilterAst,
         params: GroupedParams,
         cursor: Option<String>,
@@ -814,7 +814,7 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync,
 {
     Router::new()
@@ -874,7 +874,7 @@ impl SoupApiItem {
 /// the soup query.
 async fn mark_favorited<'a>(
     favorites: &dyn SoupFavoritesReader,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
     items: impl Iterator<Item = &'a mut SoupApiItem>,
 ) {
     let items: Vec<&mut SoupApiItem> = items.collect();
@@ -1000,9 +1000,9 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let macro_id = MacroUserIdStr::parse_from_str(macro_user_id).map_err(|e| {
+    let macro_id = QuewdUserIdStr::parse_from_str(macro_user_id).map_err(|e| {
         SoupHandlerErr::Internal(SoupErr::SoupDbErr(anyhow::anyhow!(
             "invalid macro_user_id from extractor: {e}"
         )))
@@ -1010,7 +1010,7 @@ where
     let links = service
         .email
         .service()
-        .get_inboxes_for_macro_id(macro_id)
+        .get_inboxes_for_quewd_id(macro_id)
         .await?;
     Ok(links.into_iter().map(|l| l.id).collect())
 }
@@ -1033,8 +1033,8 @@ where
 )]
 pub async fn get_soup_handler<T, U, EAS, Auth>(
     State(service): State<SoupRouterState<T, U, EAS, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
-    team: OptionalMacroUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    team: OptionalQuewdUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
     Query(params): Query<Params>,
     cursor: SoupCursor<EntityFilters>,
 ) -> Result<Json<PaginatedOpaqueCursor<SoupApiItem>>, SoupHandlerErr>
@@ -1042,7 +1042,7 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let macro_user_id = authorization.authorization.user.macro_user_id;
     let link_ids = fetch_caller_link_ids(&service, macro_user_id.as_ref()).await?;
@@ -1114,8 +1114,8 @@ type SoupCursor<R> = Either5<
 #[tracing::instrument(err, skip_all)]
 pub async fn post_soup_handler<T, U, EAS, Auth>(
     State(service): State<SoupRouterState<T, U, EAS, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
-    team: OptionalMacroUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    team: OptionalQuewdUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
     cursor: SoupCursor<EntityFilters>,
     Json(PostSoupRequest {
         filters,
@@ -1127,7 +1127,7 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let macro_user_id = authorization.authorization.user.macro_user_id;
     let link_ids = fetch_caller_link_ids(&service, macro_user_id.as_ref()).await?;
@@ -1183,8 +1183,8 @@ pub struct PostSoupAstRequest {
 #[tracing::instrument(err, skip_all)]
 pub async fn post_soup_ast_handler<T, U, EAS, Auth>(
     State(service): State<SoupRouterState<T, U, EAS, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
-    team: OptionalMacroUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+    team: OptionalQuewdUserTeamExtractorV2<MemberTeamRole, EAS, Auth>,
     cursor: SoupCursor<ApiEntityFilterAst>,
     Json(PostSoupAstRequest {
         filters,
@@ -1196,7 +1196,7 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let macro_user_id = authorization.authorization.user.macro_user_id;
     let link_ids = fetch_caller_link_ids(&service, macro_user_id.as_ref()).await?;
@@ -1276,7 +1276,7 @@ enum GroupedSoupRequestMode {
 #[tracing::instrument(err, skip_all)]
 pub async fn post_grouped_soup_ast_handler<T, U, EAS, Auth>(
     State(service): State<SoupRouterState<T, U, EAS, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(GroupedSoupCursorParams { cursor }): Query<GroupedSoupCursorParams>,
     Json(request): Json<PostGroupedSoupAstRequest>,
 ) -> Result<Json<GroupedSoupPage>, SoupHandlerErr>
@@ -1284,7 +1284,7 @@ where
     T: SoupService,
     U: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let macro_user_id = authorization.authorization.user.macro_user_id;
     let (filters, params, mode): (ApiEntityFilterAst, GroupedParams, GroupedSoupRequestMode) =

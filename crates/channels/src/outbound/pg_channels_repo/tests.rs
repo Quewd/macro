@@ -11,8 +11,8 @@ use item_filters::ast::{
     LiteralTree,
     channel::{ChannelLiteral, ChannelThreadLiteral},
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{CreatedAt, Cursor, CursorVal, Query, SimpleSortMethod};
 use sqlx::{Pool, Postgres};
 use std::{
@@ -30,7 +30,7 @@ const TEAM_A_AUTO_ACTIVE: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_00000
 const TEAM_A_AUTO_LEFT: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000c12);
 const TEAM_A_MANUAL: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000c13);
 const TEAM_B_AUTO: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000c21);
-const TEAM_OWNER_A: &str = "macro|team-owner-a@test.com";
+const TEAM_OWNER_A: &str = "macro|team-owner-a@test.example.com";
 const MSG1: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000001);
 const MSG2: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000002);
 const MSG3: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000003);
@@ -42,12 +42,12 @@ const DELETED_MSG_ATTACHMENT: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_0
 const INITIATIVE_A: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_0000000000a1);
 const COMMENT_ON_INITIATIVE: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_00000000c0a1);
 const COMMENT_ON_DOCUMENT: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_00000000c0a2);
-const USER_A: &str = "macro|user-a@test.com";
-const USER_B: &str = "macro|user-b@test.com";
-const USER_C: &str = "macro|user-c@test.com";
-const NON_MEMBER: &str = "macro|user-d@test.com";
+const USER_A: &str = "macro|user-a@test.example.com";
+const USER_B: &str = "macro|user-b@test.example.com";
+const USER_C: &str = "macro|user-c@test.example.com";
+const NON_MEMBER: &str = "macro|user-d@test.example.com";
 const USER_E: &str = "macro|user-e@test.com";
-const LEFT_USER: &str = "macro|left-user@test.com";
+const LEFT_USER: &str = "macro|left-user@test.example.com";
 // Participant-filter fixture threads in ch4 (see channels_repo.sql).
 const T41: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000041);
 const T42: Uuid = Uuid::from_u128(0x00000000_0000_0000_0000_000000000042);
@@ -58,13 +58,13 @@ fn repo(pool: Pool<Postgres>) -> PgChannelsRepo {
     PgChannelsRepo::new(pool)
 }
 
-fn macro_user_id(user_id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(user_id.to_owned()).expect("valid macro user id")
+fn macro_user_id(user_id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(user_id.to_owned()).expect("valid macro user id")
 }
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn team_admin_authority_is_scoped_to_exact_membership(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -176,7 +176,7 @@ fn participant_roles(channel: &ChannelWithParticipants) -> Vec<(String, Particip
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_flags_active_participation(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -205,7 +205,7 @@ async fn channel_list_flags_active_participation(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_excludes_non_member_team_channels_by_default(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -222,7 +222,7 @@ async fn channel_list_excludes_non_member_team_channels_by_default(pool: Pool<Po
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn is_participant_filter_false_returns_non_member_team_channels(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -262,7 +262,7 @@ async fn is_participant_filter_false_returns_non_member_team_channels(pool: Pool
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn is_participant_filter_true_matches_default_membership(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -287,7 +287,7 @@ async fn is_participant_filter_true_matches_default_membership(pool: Pool<Postgr
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn is_participant_filter_inside_not_widens_candidates(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -311,7 +311,7 @@ async fn is_participant_filter_inside_not_widens_candidates(pool: Pool<Postgres>
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_by_id_read_that_mentions_participation_returns_every_channel_the_user_can_open(
     pool: Pool<Postgres>,
@@ -377,7 +377,7 @@ async fn a_by_id_read_that_mentions_participation_returns_every_channel_the_user
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_read_keyed_by_ids_or_team_keeps_joined_channels_only(
     pool: Pool<Postgres>,
@@ -637,7 +637,7 @@ fn channel_list_states_seek_the_viewer_entity_index() {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_filters_by_notification_state(pool: Pool<Postgres>) -> anyhow::Result<()> {
     use item_filters::NotificationState::{Done, Seen, Unseen};
@@ -668,7 +668,7 @@ async fn channel_list_filters_by_notification_state(pool: Pool<Postgres>) -> any
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_notification_state_boolean_semantics(
     pool: Pool<Postgres>,
@@ -720,7 +720,7 @@ async fn channel_list_notification_state_boolean_semantics(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_unseen_or_seen_stays_on_joined_channels(
     pool: Pool<Postgres>,
@@ -748,7 +748,7 @@ async fn channel_list_unseen_or_seen_stays_on_joined_channels(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_notification_state_with_participation(
     pool: Pool<Postgres>,
@@ -823,7 +823,7 @@ async fn channel_list_notification_state_with_participation(
         path = "../../../fixtures",
         scripts("channels_repo", "channel_list_pagination")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_list_cursor_pagination_matches_unpaginated_results(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -927,7 +927,7 @@ async fn channel_list_cursor_pagination_matches_unpaginated_results(pool: Pool<P
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn create_channel_persists_auto_join_team_and_adds_current_members(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1021,7 +1021,7 @@ async fn create_channel_persists_auto_join_team_and_adds_current_members(pool: P
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn maybe_get_dm_finds_channel_regardless_of_argument_order(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1055,7 +1055,7 @@ async fn maybe_get_dm_finds_channel_regardless_of_argument_order(pool: Pool<Post
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn get_viewed_at_reads_the_users_own_row_even_after_leaving(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1103,7 +1103,7 @@ async fn get_viewed_at_reads_the_users_own_row_even_after_leaving(pool: Pool<Pos
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn patch_channel_rename_advances_updated_at(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1142,7 +1142,7 @@ async fn patch_channel_rename_advances_updated_at(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn patch_channel_rename_allows_a_member(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1169,7 +1169,7 @@ async fn patch_channel_rename_allows_a_member(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn patch_channel_settings_reject_a_member(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -1196,7 +1196,7 @@ async fn patch_channel_settings_reject_a_member(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn patch_channel_converts_to_team_and_updates_auto_join_members(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1319,7 +1319,7 @@ async fn patch_channel_converts_to_team_and_updates_auto_join_members(pool: Pool
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn patch_team_channel_converts_to_private_and_clears_team_settings(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1374,7 +1374,7 @@ async fn patch_team_channel_converts_to_private_and_clears_team_settings(pool: P
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn auto_join_is_enabled_team_scoped_and_idempotent(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1407,7 +1407,7 @@ async fn auto_join_is_enabled_team_scoped_and_idempotent(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn auto_join_reactivates_left_members_without_changing_active_memberships(
     pool: Pool<Postgres>,
@@ -1477,7 +1477,7 @@ async fn auto_join_reactivates_left_members_without_changing_active_memberships(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn leave_soft_leaves_all_team_channels_and_returns_only_changes(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1551,7 +1551,7 @@ async fn leave_soft_leaves_all_team_channels_and_returns_only_changes(pool: Pool
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn rollback_restores_exact_channels_without_changing_role_or_joined_at(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
@@ -1614,7 +1614,7 @@ async fn rollback_restores_exact_channels_without_changing_role_or_joined_at(poo
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn add_participant_atomically_adds_or_reactivates(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -1645,7 +1645,7 @@ async fn add_participant_atomically_adds_or_reactivates(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_join_code_is_generated_once_and_reused(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -1658,7 +1658,7 @@ async fn channel_join_code_is_generated_once_and_reused(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_can_be_resolved_by_join_code(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -1675,7 +1675,7 @@ async fn channel_can_be_resolved_by_join_code(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn unknown_channel_join_code_resolves_to_none(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -1690,7 +1690,7 @@ async fn unknown_channel_join_code_resolves_to_none(pool: Pool<Postgres>) {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_are_visible_to_channel_members(
     pool: Pool<Postgres>,
@@ -1723,7 +1723,7 @@ async fn channel_thread_rows_are_visible_to_channel_members(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_are_scoped_to_active_channel_members(
     pool: Pool<Postgres>,
@@ -1742,7 +1742,7 @@ async fn channel_thread_rows_are_scoped_to_active_channel_members(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_thread_id(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -1774,7 +1774,7 @@ async fn channel_thread_rows_filter_by_thread_id(pool: Pool<Postgres>) -> anyhow
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_channel_id(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -1797,7 +1797,7 @@ async fn channel_thread_rows_filter_by_channel_id(pool: Pool<Postgres>) -> anyho
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_root_sender(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -1841,7 +1841,7 @@ async fn thread_ids_matching(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_has_replies(pool: Pool<Postgres>) -> anyhow::Result<()> {
     // user-a rooted msg1 (four replies), msg31 (one reply) and msg3 (none).
@@ -1872,7 +1872,7 @@ async fn channel_thread_rows_filter_by_has_replies(pool: Pool<Postgres>) -> anyh
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_hides_unanswered_own_roots(
     pool: Pool<Postgres>,
@@ -1927,7 +1927,7 @@ async fn threads_matching_participant(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_participant_reply_and_mention(
     pool: Pool<Postgres>,
@@ -1941,7 +1941,7 @@ async fn channel_thread_rows_filter_by_participant_reply_and_mention(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_participant_group_mention(
     pool: Pool<Postgres>,
@@ -1955,7 +1955,7 @@ async fn channel_thread_rows_filter_by_participant_group_mention(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_participant_root_sender(
     pool: Pool<Postgres>,
@@ -1969,7 +1969,7 @@ async fn channel_thread_rows_filter_by_participant_root_sender(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_participant_excludes_departed_users(
     pool: Pool<Postgres>,
@@ -2100,7 +2100,7 @@ async fn insert_channel_thread_notification(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_notification_done_secondary_entity(
     pool: Pool<Postgres>,
@@ -2132,7 +2132,7 @@ async fn channel_thread_rows_filter_by_notification_done_secondary_entity(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_filter_by_notification_seen_secondary_entity(
     pool: Pool<Postgres>,
@@ -2195,7 +2195,7 @@ fn channel_thread_rows_notification_plan_splits_and_keeps_or_on_the_scan() {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_notification_and_participant(
     pool: Pool<Postgres>,
@@ -2285,7 +2285,7 @@ async fn channel_thread_rows_notification_and_participant(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_thread_rows_apply_cursor(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2325,7 +2325,7 @@ async fn channel_thread_rows_apply_cursor(pool: Pool<Postgres>) -> anyhow::Resul
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_data_preview_count_limits_replies(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2350,7 +2350,7 @@ async fn thread_data_preview_count_limits_replies(pool: Pool<Postgres>) -> anyho
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_data_latest_reply_at_is_most_recent(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2365,7 +2365,7 @@ async fn thread_data_latest_reply_at_is_most_recent(pool: Pool<Postgres>) -> any
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_data_multiple_parents(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2381,7 +2381,7 @@ async fn thread_data_multiple_parents(pool: Pool<Postgres>) -> anyhow::Result<()
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn reactions_grouped_by_emoji(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2421,7 +2421,7 @@ async fn reactions_grouped_by_emoji(pool: Pool<Postgres>) -> anyhow::Result<()> 
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachments_batch_grouped_by_message(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2438,7 +2438,7 @@ async fn attachments_batch_grouped_by_message(pool: Pool<Postgres>) -> anyhow::R
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_attachments_cursor_pagination(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2471,7 +2471,7 @@ async fn channel_attachments_cursor_pagination(pool: Pool<Postgres>) -> anyhow::
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_attachments_include_dimensions(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2491,7 +2491,7 @@ async fn channel_attachments_include_dimensions(pool: Pool<Postgres>) -> anyhow:
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_attachments_exclude_deleted_messages(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2514,7 +2514,7 @@ async fn channel_attachments_exclude_deleted_messages(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn participants_excludes_left_users(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2522,13 +2522,13 @@ async fn participants_excludes_left_users(pool: Pool<Postgres>) -> anyhow::Resul
 
     let user_ids: Vec<&str> = participants.iter().map(|p| p.user_id.as_str()).collect();
     assert_eq!(participants.len(), 3);
-    assert!(!user_ids.contains(&"macro|left-user@test.com"));
+    assert!(!user_ids.contains(&"macro|left-user@test.example.com"));
     Ok(())
 }
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn participants_roles_parsed_correctly(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2536,19 +2536,19 @@ async fn participants_roles_parsed_correctly(pool: Pool<Postgres>) -> anyhow::Re
 
     let owner = participants
         .iter()
-        .find(|p| p.user_id == "macro|user-a@test.com")
+        .find(|p| p.user_id == "macro|user-a@test.example.com")
         .unwrap();
     assert_eq!(owner.role, ParticipantRole::Owner);
 
     let admin = participants
         .iter()
-        .find(|p| p.user_id == "macro|user-b@test.com")
+        .find(|p| p.user_id == "macro|user-b@test.example.com")
         .unwrap();
     assert_eq!(admin.role, ParticipantRole::Admin);
 
     let member = participants
         .iter()
-        .find(|p| p.user_id == "macro|user-c@test.com")
+        .find(|p| p.user_id == "macro|user-c@test.example.com")
         .unwrap();
     assert_eq!(member.role, ParticipantRole::Member);
     Ok(())
@@ -2556,7 +2556,7 @@ async fn participants_roles_parsed_correctly(pool: Pool<Postgres>) -> anyhow::Re
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_participant_readers_handle_bot_principals(
     pool: Pool<Postgres>,
@@ -2597,7 +2597,7 @@ async fn channel_participant_readers_handle_bot_principals(
 
     let repo = repo(pool);
     let metadata = repo
-        .get_channel_metadata(channel_id, MacroUserIdStr::try_from(USER_A.to_string())?)
+        .get_channel_metadata(channel_id, QuewdUserIdStr::try_from(USER_A.to_string())?)
         .await?;
     let participants = repo.get_participants(channel_id).await?;
 
@@ -2628,7 +2628,7 @@ async fn channel_participant_readers_handle_bot_principals(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_participants_exclude_departed_senders(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2651,7 +2651,7 @@ async fn thread_participants_exclude_departed_senders(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_participants_exclude_deleted_messages(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
@@ -2683,7 +2683,7 @@ async fn thread_participants_exclude_deleted_messages(pool: Pool<Postgres>) -> a
 // -- resolve_top_level_parent -------------------------------------------------
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels_repo"))
 )]
 async fn batch_preview_returns_existing_public_channel(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -2712,7 +2712,7 @@ fn mention_opts(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_entity_mention_persists_row(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
     let mention = repo
@@ -2734,7 +2734,7 @@ async fn create_entity_mention_persists_row(pool: Pool<Postgres>) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_entity_mention_allows_duplicates(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = repo(pool);
     let opts = mention_opts("doc-2", "user", "user-y", None);
@@ -2758,7 +2758,7 @@ async fn create_entity_mention_allows_duplicates(pool: Pool<Postgres>) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn get_entity_mention_by_id_returns_none_when_missing(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -2771,7 +2771,7 @@ async fn get_entity_mention_by_id_returns_none_when_missing(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_entity_mention_by_id_removes_only_targeted_row(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -2793,7 +2793,7 @@ async fn delete_entity_mention_by_id_removes_only_targeted_row(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_entity_mention_by_id_returns_none_when_missing(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -2825,7 +2825,7 @@ fn channel_refs(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_returns_channel_reference_for_participant(
     pool: Pool<Postgres>,
@@ -2844,7 +2844,7 @@ async fn attachment_references_returns_channel_reference_for_participant(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels_repo"))
 )]
 async fn batch_preview_omits_missing_channels(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -2880,7 +2880,7 @@ async fn batch_preview_omits_missing_channels(pool: Pool<Postgres>) -> anyhow::R
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_hidden_from_non_and_former_participants(
     pool: Pool<Postgres>,
@@ -2903,7 +2903,7 @@ async fn attachment_references_hidden_from_non_and_former_participants(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_excludes_deleted_message(
     pool: Pool<Postgres>,
@@ -2918,7 +2918,7 @@ async fn attachment_references_excludes_deleted_message(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_returns_message_mention(pool: Pool<Postgres>) -> anyhow::Result<()> {
     // doc-mention is mentioned inside msg3 (source_entity_type = 'message').
@@ -2936,7 +2936,7 @@ async fn attachment_references_returns_message_mention(pool: Pool<Postgres>) -> 
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_returns_generic_reference(
     pool: Pool<Postgres>,
@@ -2959,7 +2959,7 @@ async fn attachment_references_returns_generic_reference(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_collapse_repeat_mentions_from_one_source(
     pool: Pool<Postgres>,
@@ -2972,7 +2972,7 @@ async fn attachment_references_collapse_repeat_mentions_from_one_source(
             (id, source_entity_type, source_entity_id, entity_type, entity_id, user_id, created_at)
         VALUES
             ('00000000-0000-0000-0000-00000000e0a1'::uuid, 'doc', 'src-doc',
-             'document', 'doc-generic', 'macro|user-a@test.com', '2024-01-05 00:00:00+00')
+             'document', 'doc-generic', 'macro|user-a@test.example.com', '2024-01-05 00:00:00+00')
         "#,
     )
     .execute(&pool)
@@ -2993,7 +2993,7 @@ async fn attachment_references_collapse_repeat_mentions_from_one_source(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_collapse_alias_typed_mentions_from_one_source(
     pool: Pool<Postgres>,
@@ -3006,9 +3006,9 @@ async fn attachment_references_collapse_alias_typed_mentions_from_one_source(
             (id, source_entity_type, source_entity_id, entity_type, entity_id, user_id, created_at)
         VALUES
             ('00000000-0000-0000-0000-00000000e0b1'::uuid, 'document', 'task-1',
-             'thread', 'thread-9', 'macro|user-a@test.com', '2024-01-05 00:00:00+00'),
+             'thread', 'thread-9', 'macro|user-a@test.example.com', '2024-01-05 00:00:00+00'),
             ('00000000-0000-0000-0000-00000000e0b2'::uuid, 'document', 'task-1',
-             'email', 'thread-9', 'macro|user-a@test.com', '2024-01-06 00:00:00+00')
+             'email', 'thread-9', 'macro|user-a@test.example.com', '2024-01-06 00:00:00+00')
         "#,
     )
     .execute(&pool)
@@ -3029,7 +3029,7 @@ async fn attachment_references_collapse_alias_typed_mentions_from_one_source(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_merges_channel_and_generic_newest_first(
     pool: Pool<Postgres>,
@@ -3054,7 +3054,7 @@ async fn attachment_references_merges_channel_and_generic_newest_first(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_treats_email_alias_as_thread(
     pool: Pool<Postgres>,
@@ -3094,7 +3094,7 @@ async fn attachment_references_treats_email_alias_as_thread(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attachment_references_returns_comments_on_every_parent(
     pool: Pool<Postgres>,
@@ -3132,7 +3132,7 @@ async fn attachment_references_returns_comments_on_every_parent(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bot_profiles_includes_soft_deleted_bots(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let active = Uuid::new_v4();
     let deleted = Uuid::new_v4();
@@ -3178,7 +3178,7 @@ async fn bot_profiles_includes_soft_deleted_bots(pool: Pool<Postgres>) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_channel_cascades_contacts_backfill_outbox_rows(pool: Pool<Postgres>) {
     let repo = repo(pool.clone());
     let created = repo
@@ -3198,7 +3198,7 @@ async fn delete_channel_cascades_contacts_backfill_outbox_rows(pool: Pool<Postgr
 
     sqlx::query!(
         "INSERT INTO contacts_backfill_outbox (comms_channel_id, user_ids) \
-         VALUES ($1, '[\"macro|user-a@test.com\"]'::jsonb)",
+         VALUES ($1, '[\"macro|user-a@test.example.com\"]'::jsonb)",
         created.id,
     )
     .execute(&pool)
@@ -3232,7 +3232,7 @@ async fn delete_channel_cascades_contacts_backfill_outbox_rows(pool: Pool<Postgr
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn channel_picture_round_trips_through_batched_previews(pool: Pool<Postgres>) {
     let repo = repo(pool);
@@ -3359,7 +3359,7 @@ fn home_unread_thread_feed_reads_notifications_once() {
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn home_unread_channel_list_matches_unseen_participant_channels(
     pool: Pool<Postgres>,
@@ -3389,7 +3389,7 @@ async fn home_unread_channel_list_matches_unseen_participant_channels(
 
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn home_unread_thread_feed_matches_unseen_participant_threads(
     pool: Pool<Postgres>,
@@ -3440,7 +3440,7 @@ impl frecency::domain::ports::AggregateFrecencyStorage for NoFrecency {
 
     async fn get_aggregate_for_user_entities<'a>(
         &self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
         _entities: &'a [model_entity::Entity<'a>],
     ) -> Result<Vec<frecency::domain::models::AggregateFrecency>, Self::Err> {
         Ok(Vec::new())
@@ -3462,7 +3462,7 @@ fn walk_channel(i: u32) -> (Uuid, DateTime<Utc>) {
         path = "../../../fixtures",
         scripts("channels_repo", "channel_list_activity_walk")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_viewed_updated_walk_returns_every_channel_with_its_own_activity(pool: Pool<Postgres>) {
     use crate::domain::list_service::ChannelListServiceImpl;
@@ -3589,7 +3589,7 @@ async fn walk_returns_channel_moved_mid_walk(
         path = "../../../fixtures",
         scripts("channels_repo", "channel_list_activity_walk")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_created_at_walk_returns_a_channel_that_moves_during_it(pool: Pool<Postgres>) {
     // The web channel directory lane pages this way.
@@ -3601,7 +3601,7 @@ async fn a_created_at_walk_returns_a_channel_that_moves_during_it(pool: Pool<Pos
         path = "../../../fixtures",
         scripts("channels_repo", "channel_list_activity_walk")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_viewed_updated_walk_skips_a_channel_that_moves_during_it(pool: Pool<Postgres>) {
     // Why the lane does not page by viewed or updated time.

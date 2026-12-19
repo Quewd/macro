@@ -9,7 +9,7 @@ use async_graphql::{
 };
 use databases::domain::models::{DatabaseError, ReferencingRow, Viewer};
 use databases::domain::ports::DatabaseReferenceReads;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::EntityKind;
 use tracing::Instrument;
 use uuid::Uuid;
@@ -135,7 +135,7 @@ impl Loader<Uuid> for ProjectRowReferencesLoader {
 /// mutations or subscription events.
 pub fn project_row_references_loader(
     context: DatabaseReferencesGraphqlContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 ) -> DataLoader<ProjectRowReferencesLoader> {
     let viewer = Viewer {
         user_id: user,

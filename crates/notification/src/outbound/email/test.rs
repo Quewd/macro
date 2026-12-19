@@ -11,7 +11,7 @@ fn from_header_without_a_name_is_the_bare_address() {
 }
 
 #[test]
-fn from_header_quotes_an_ascii_name_marked_as_via_macro() {
+fn from_header_quotes_an_ascii_name_marked_as_via_quewd() {
     assert_eq!(
         from_header(FROM, Some("Alice Example")),
         r#""Alice Example (via Quewd)" <no-reply@quewd.com>"#
@@ -111,8 +111,8 @@ impl EmailServiceOps for RecordingEmailService {
     }
 }
 
-fn recipient() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("bob@example.com").unwrap()
+fn recipient() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("bob@example.com").unwrap()
 }
 
 #[tokio::test]
@@ -143,7 +143,7 @@ async fn sends_on_behalf_of_the_named_sender_with_a_text_part() {
 }
 
 #[tokio::test]
-async fn sends_html_only_emails_from_macro_and_tracks_them_when_configured() {
+async fn sends_html_only_emails_from_quewd_and_tracks_them_when_configured() {
     let adapter = EmailAdapter::new(
         RecordingEmailService::default(),
         FROM.to_string(),

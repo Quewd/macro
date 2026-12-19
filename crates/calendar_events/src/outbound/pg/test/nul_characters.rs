@@ -16,7 +16,7 @@ fn declining(message: &str) -> AutomaticDeclinePolicy {
 /// one in its text, its decline message or its raw payload would fail its
 /// write on every retry. It is written with the NUL characters removed, and a
 /// later sync of the same provider event finds it unchanged.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_event_with_nul_characters_is_written_without_them(pool: PgPool) {
     let owner_id = "macro|calendar-nul@example.com";
     let link_id = insert_link(&pool, owner_id).await;

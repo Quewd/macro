@@ -19,7 +19,7 @@ use super::{
 #[async_trait::async_trait]
 pub trait ThreadExclusionGate: std::fmt::Debug + Send + Sync {
     /// Missing or unavailable flag evaluation must return false.
-    async fn enabled_for(&self, caller: quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool;
+    async fn enabled_for(&self, caller: quewd_user_id::user_id::QuewdUserIdStr<'_>) -> bool;
 }
 
 /// The audience affected by a domain exclusion.

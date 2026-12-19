@@ -41,7 +41,7 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use model_error_response::ErrorResponse;
 use semver::Version;
@@ -68,7 +68,7 @@ pub struct ReleaseChannelsRouterState<Channels, Catalog, Time, Auth> {
     /// The operator's channel commands.
     pub admin: Arc<ChannelAdmin<Channels, Catalog, Time>>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Channels, Catalog, Time, Auth> Clone
@@ -84,7 +84,7 @@ impl<Channels, Catalog, Time, Auth> Clone
 
 impl<Channels, Catalog, Time, Auth>
     FromRef<ReleaseChannelsRouterState<Channels, Catalog, Time, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &ReleaseChannelsRouterState<Channels, Catalog, Time, Auth>) -> Self {
         state.authorization_state.clone()
@@ -96,7 +96,7 @@ pub struct RuntimeUpdatesRouterState<Updates, Auth> {
     /// The operator's runtime update commands.
     pub updates: Arc<Updates>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Updates, Auth> Clone for RuntimeUpdatesRouterState<Updates, Auth> {
@@ -109,7 +109,7 @@ impl<Updates, Auth> Clone for RuntimeUpdatesRouterState<Updates, Auth> {
 }
 
 impl<Updates, Auth> FromRef<RuntimeUpdatesRouterState<Updates, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &RuntimeUpdatesRouterState<Updates, Auth>) -> Self {
         state.authorization_state.clone()
@@ -124,7 +124,7 @@ where
     Channels: ReleaseChannels + 'static,
     Catalog: RuntimeReleaseCatalog + 'static,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -173,7 +173,7 @@ pub fn runtime_updates_router<Updates, Auth>(
 ) -> Router
 where
     Updates: RuntimeUpdateAdmin + 'static,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -462,7 +462,7 @@ fn version(text: &str) -> Result<Version, OperatorHttpError> {
 
 type ChannelsState<Channels, Catalog, Time, Auth> =
     State<ReleaseChannelsRouterState<Channels, Catalog, Time, Auth>>;
-type Internal<Auth> = MacroAuthorizationExtractor<Auth, InternalOnly>;
+type Internal<Auth> = QuewdAuthorizationExtractor<Auth, InternalOnly>;
 
 #[tracing::instrument(name = "release_channels.list_request", skip_all)]
 async fn list<Channels, Catalog, Time, Auth>(
@@ -473,7 +473,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channels = state.admin.list().await?;
     Ok(Json(channels.into_iter().map(ChannelView::from).collect()))
@@ -489,7 +489,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channel = state.admin.get(&channel_name(channel)?).await?;
     Ok(Json(channel.into()))
@@ -505,7 +505,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channel = NewReleaseChannel {
         name: channel_name(request.name)?,
@@ -527,7 +527,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let name = channel_name(channel)?;
     let stored = state.admin.get(&name).await?.settings;
@@ -554,7 +554,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channel = state
         .admin
@@ -574,7 +574,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channel = state
         .admin
@@ -594,7 +594,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let changed = state
         .admin
@@ -614,7 +614,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let reason = PauseReason::try_new(request.reason).map_err(bad_request)?;
     let changed = state.admin.pause(&channel_name(channel)?, &reason).await?;
@@ -631,7 +631,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let changed = state.admin.resume(&channel_name(channel)?).await?;
     Ok(Json(ChangedView { changed }))
@@ -648,7 +648,7 @@ where
     Channels: ReleaseChannels,
     Catalog: RuntimeReleaseCatalog,
     Time: Clock,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let channel = request.channel.map(channel_name).transpose()?;
     let previous = state.admin.pin(computer, channel.as_ref()).await?;
@@ -665,7 +665,7 @@ async fn request_update<Updates, Auth>(
 ) -> Result<(StatusCode, Json<UpdateView>), OperatorHttpError>
 where
     Updates: RuntimeUpdateAdmin,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     if !request.bundle.well_formed() {
         return Err(OperatorHttpError::BadRequest(
@@ -697,7 +697,7 @@ async fn update_outcome<Updates, Auth>(
 ) -> Result<Json<OutcomeView>, OperatorHttpError>
 where
     Updates: RuntimeUpdateAdmin,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let outcome = state.updates.outcome(id).await?;
     Ok(Json(OutcomeView { outcome }))

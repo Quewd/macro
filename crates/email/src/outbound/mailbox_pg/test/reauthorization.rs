@@ -16,7 +16,7 @@ use email_api_client::domain::models::{
 };
 use email_api_client::domain::ports::AlwaysAllowRateLimiter;
 use email_api_client::domain::service::mailbox::MailboxApiService;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_service_urls::MicrosoftGraphUrl;
 use outlook_emulator::{OutlookEmulator, Seed};
 use sqlx::PgPool;
@@ -90,7 +90,7 @@ async fn discovery_due_in(db: &PgPool, link: Uuid) -> i64 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_mailbox_is_probed_hourly_and_syncs_again_once_a_token_works(db: PgPool) {
     let seed = Seed::parse(&format!(
         "mailboxes:\n  - email: {ADA}\n    messages:\n      \

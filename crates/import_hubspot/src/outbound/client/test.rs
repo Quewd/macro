@@ -5,8 +5,8 @@ use http::{HeaderMap, StatusCode};
 use std::sync::Mutex;
 use strum::IntoEnumIterator;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 fn fixture(name: &str) -> ApiResponse {

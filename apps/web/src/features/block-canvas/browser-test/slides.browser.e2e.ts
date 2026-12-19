@@ -437,7 +437,7 @@ async function pickAgain(page: Page, element: Locator) {
     .locator('[data-slides-stage] iframe')
     .evaluate((frame: HTMLIFrameElement, path) => {
       frame.contentWindow?.postMessage(
-        { macroEditCommand: { select: { path, imported: false } } },
+        { quewdEditCommand: { select: { path, imported: false } } },
         '*'
       );
     }, at!.split('.').map(Number));

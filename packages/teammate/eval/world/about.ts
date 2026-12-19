@@ -6,7 +6,7 @@
  * usage is the real `usage` over a world that has spent nothing yet, and
  * its library the real `library` of a brain with no capabilities of its own.
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import packageRoles from '../../behavior/agent/roles.json' with {
   type: 'json',
 };

@@ -2,16 +2,16 @@ use super::*;
 use ai_usage::outbound::PgUsageRepo;
 use ai_usage::{AiFeature, CompletionUsage, ModelPricing, Price, Usage, UsageAmount, UsageRepo};
 use chrono::Duration;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{email}")).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{email}")).unwrap()
 }
 
 /// One counted (or not) completion for `user`, backdated to `at`.
 async fn usage_row(
     pool: &PgPool,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     at: DateTime<Utc>,
     counted: bool,
 ) {
@@ -62,7 +62,7 @@ async fn usage_row(
 
 async fn reservation(
     pool: &PgPool,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     status: &str,
     invoice: Option<&str>,
     updated_at: DateTime<Utc>,
@@ -86,7 +86,7 @@ async fn reservation(
 /// A retired direct usage charge, which settlement never retries.
 async fn abandoned_overage_charge(
     pool: &PgPool,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     updated_at: DateTime<Utc>,
 ) {
     sqlx::query!(
@@ -106,7 +106,7 @@ async fn abandoned_overage_charge(
 
 async fn anchor(
     pool: &PgPool,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     start: DateTime<Utc>,
     end: DateTime<Utc>,
 ) {
@@ -121,7 +121,7 @@ async fn anchor(
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lists_recent_counted_users_abandoned_reloads_and_period_boundaries(pool: PgPool) {
     let now = Utc::now();
     let since = now - Duration::hours(24);
@@ -192,7 +192,7 @@ async fn lists_recent_counted_users_abandoned_reloads_and_period_boundaries(pool
     assert_eq!(candidates, expected);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_empty_window_lists_nobody(pool: PgPool) {
     let now = Utc::now();
     let candidates = PgSettlementCandidates::new(pool)

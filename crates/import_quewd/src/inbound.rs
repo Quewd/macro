@@ -17,10 +17,10 @@ use axum::{
 };
 use connectors::McpConnectionsService;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgPool;
@@ -30,7 +30,7 @@ use std::sync::Arc;
 pub struct QuewdRouterState<S, Auth> {
     pub connections: Arc<S>,
     pub db: PgPool,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
     /// Signs imported files from R2; `None` when the R2 settings are unset.
     pub media: Option<crate::media::MediaSigner>,
 }
@@ -46,7 +46,7 @@ impl<S, Auth> Clone for QuewdRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<QuewdRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<QuewdRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &QuewdRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -56,7 +56,7 @@ impl<S, Auth> FromRef<QuewdRouterState<S, Auth>> for MacroAuthorizationState<Aut
 pub fn quewd_router<S, Auth, Global>(state: QuewdRouterState<S, Auth>) -> Router<Global>
 where
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Global: Send + Sync,
 {
     Router::new()
@@ -199,16 +199,16 @@ impl IntoResponse for Error {
     }
 }
 
-pub(crate) fn user_key<Auth: MacroAuthorizationService>(
-    a: &MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub(crate) fn user_key<Auth: QuewdAuthorizationService>(
+    a: &QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> String {
     a.authorization.user.macro_user_id.as_ref().to_owned()
 }
 
 #[tracing::instrument(skip_all)]
-async fn sync_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+async fn sync_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<SyncResponse>, Error> {
     let user = authorization.authorization.user.macro_user_id.clone();
     let owner = user_key(&authorization);
@@ -231,9 +231,9 @@ async fn sync_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>
 }
 
 #[tracing::instrument(skip_all)]
-async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+async fn items_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ItemsQuery>,
 ) -> Result<Json<ItemsResponse>, Error> {
     if !matches!(
@@ -301,9 +301,9 @@ pub struct FileUrlResponse {
 /// the person's own link row. Only the row's owner gets a URL. Without the R2
 /// settings, quewd.com signs it through the person's connection (the old path).
 #[tracing::instrument(skip_all)]
-async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+async fn file_url_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<FileUrlQuery>,
 ) -> Result<Json<FileUrlResponse>, Error> {
     let owner = user_key(&authorization);
@@ -359,9 +359,9 @@ pub struct OrderFileUrlQuery {
 /// without the R2 settings, through the seller's own Quewd connection. Anyone
 /// else, or a file that order never delivered, is a 404.
 #[tracing::instrument(skip_all, fields(order_id = %q.order_id))]
-async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+async fn order_file_url_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<OrderFileUrlQuery>,
 ) -> Response {
     let caller = user_key(&authorization);
@@ -412,7 +412,7 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
     }
     // Fallback while R2 is not configured: signed through the importer's
     // (the seller's) own Quewd connection.
-    let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+    let Ok(user) = QuewdUserIdStr::parse_from_str(&row.stored_for_id) else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let reader = QuewdReader::new(McpQuewdSource::new(
@@ -463,7 +463,7 @@ pub struct GuestInfo {
 /// own Quewd connection. Unknown, expired or not-imported links
 /// are a 404: the page says the link has moved.
 #[tracing::instrument(skip_all, fields(files = tracing::field::Empty))]
-async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
     Path(token): Path<String>,
 ) -> Response {
@@ -516,7 +516,7 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         } else {
             // Fallback while R2 is not configured: signed through the
             // importer's own Quewd connection.
-            let Ok(user) = MacroUserIdStr::parse_from_str(&stored_for_id) else {
+            let Ok(user) = QuewdUserIdStr::parse_from_str(&stored_for_id) else {
                 continue;
             };
             let reader = QuewdReader::new(McpQuewdSource::new(

@@ -5,8 +5,8 @@
  * that route. The only file of the area that touches the world.
  */
 
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { PasswordItem } from '@macro-inc/sdk';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { PasswordItem } from '@quewd/sdk';
 import type { Base } from '../../context/index.ts';
 import { errorClass } from '../../context/log.ts';
 import { keyHeader } from '../../context/relay.ts';

@@ -48,7 +48,7 @@ impl VaultReads for FakeReads {
         _: &Actor,
         _: TeamId,
         _: ItemId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> Result<AgentAccessRequestPage, AgentError> {
         if self.reviews_refused {
             return Err(AgentError::Forbidden);
@@ -62,7 +62,7 @@ impl VaultReads for FakeReads {
 
 fn actor() -> Actor {
     Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|member@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|member@example.test")
             .expect("valid fixture")
             .into_owned(),
     }

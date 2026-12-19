@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use quewd_auth::credential::INTERNAL_API_KEY_HEADER;
 use quewd_service_urls::AgentHarnessServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::header::{HeaderMap, HeaderValue};
 use serde::{Deserialize, Serialize};
 use url::Url;
@@ -122,7 +122,7 @@ impl ComputerWakeClient {
     #[tracing::instrument(name = "computer_wake_client.wake_agent", skip_all, fields(cause = <&'static str>::from(cause), outcome = tracing::field::Empty), err)]
     pub async fn wake_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         cause: WakeCause,
     ) -> Result<AgentWakeOutcome, WakeError> {
         let mut url = self.base_url.clone();

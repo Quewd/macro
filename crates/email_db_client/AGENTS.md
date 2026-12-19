@@ -1,13 +1,13 @@
 # email_db_client
 
-SQLx access to MacroDB's email tables, plus legacy ingestion and workflow
+SQLx access to QuewdDB's email tables, plus legacy ingestion and workflow
 helpers not yet moved into `crates/email`, which owns workflow policy. Check the
 [remaining boundaries](../../docs/architecture/email-backend.md#remaining-boundaries-to-review)
 before treating a helper as a statement-only port.
 
 ## Checks
 
-- `cargo test -p email_db_client` (local MacroDB: `just setup_macrodb`;
+- `cargo test -p email_db_client` (local QuewdDB: `just setup_macrodb`;
   [README](README.md)).
 
 ## Gotchas

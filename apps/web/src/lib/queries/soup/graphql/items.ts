@@ -1,5 +1,5 @@
 import type { ChannelEntity } from '@entity';
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import type { CombinedError } from '@urql/core';
 import { type Accessor, createMemo, untrack } from 'solid-js';
 import { arrayEquals } from '../../../core/util/compareUtils';

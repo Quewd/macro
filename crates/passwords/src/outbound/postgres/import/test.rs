@@ -4,12 +4,12 @@ use crate::{
     domain::service::{PasswordService, test::fakes::FakeAvailability},
     outbound::{openbao::OpenBaoProvider, postgres::test::folder_fixture},
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::process::Command;
 
 mod benchmark;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batch_excludes_other_writers_and_releases_after_completion_or_cancellation(pool: PgPool) {
     use crate::domain::service::test::fakes::{FakeProvider, WriteGate};
     let (repository, actor, record) = folder_fixture(pool.clone()).await;
@@ -71,7 +71,7 @@ async fn batch_excludes_other_writers_and_releases_after_completion_or_cancellat
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 #[ignore = "requires explicit disposable local OpenBao and bootstrap signing key"]
 #[expect(
     clippy::disallowed_methods,
@@ -211,7 +211,7 @@ fn synthetic_batch() -> ImportBatch {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn imports_progress_with_only_a_lease_and_one_query_connection(pool: PgPool) {
     let limited = sqlx::postgres::PgPoolOptions::new()
         .max_connections(2)
@@ -280,7 +280,7 @@ async fn format_check_widening_keeps_old_rows_valid_and_migrates_up_down_up(pool
         .unwrap();
     let before_widening = sqlx::migrate::Migrator {
         migrations: std::borrow::Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < WIDEN_FORMAT_CHECK)
                 .cloned()
@@ -304,7 +304,7 @@ async fn format_check_widening_keeps_old_rows_valid_and_migrates_up_down_up(pool
         .unwrap();
     assert!(insert_activity(&pool, team, "bitwarden_zip").await.is_err());
 
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     assert!(format_check_validated(&pool).await);
     insert_activity(&pool, team, "bitwarden_zip").await.unwrap();
     insert_activity(&pool, team, "one_password_pux")
@@ -313,7 +313,7 @@ async fn format_check_widening_keeps_old_rows_valid_and_migrates_up_down_up(pool
     assert!(insert_activity(&pool, team, "lastpass").await.is_err());
 
     // Down keeps the rows written meanwhile and checks only new ones.
-    MACRO_DB_MIGRATIONS
+    QUEWD_DB_MIGRATIONS
         .undo(&pool, WIDEN_FORMAT_CHECK - 1)
         .await
         .unwrap();
@@ -321,7 +321,7 @@ async fn format_check_widening_keeps_old_rows_valid_and_migrates_up_down_up(pool
     assert!(insert_activity(&pool, team, "bitwarden_zip").await.is_err());
     insert_activity(&pool, team, "bitwarden_csv").await.unwrap();
 
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     assert!(format_check_validated(&pool).await);
     insert_activity(&pool, team, "bitwarden_zip").await.unwrap();
     let formats = sqlx::query_scalar!(

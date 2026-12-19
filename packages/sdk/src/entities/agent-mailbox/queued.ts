@@ -1,11 +1,11 @@
-import type { MacroClient } from '../../utils/client';
-import { MacroApiError, unwrap } from '../../utils/unwrap';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdApiError, unwrap } from '../../utils/unwrap';
 
 /**
  * A 409 from cancelling a queued send: Quewd is sending it now, so it can no
  * longer be cancelled and goes out. Nothing to retry.
  */
-export class QueuedSendInProgressError extends MacroApiError {
+export class QueuedSendInProgressError extends QuewdApiError {
   constructor(data: unknown) {
     super(409, data);
     this.name = 'QueuedSendInProgressError';
@@ -20,13 +20,13 @@ export class QueuedSendInProgressError extends MacroApiError {
  */
 export class AgentMailQueued {
   private constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     /** The queued send's id (`queued-…`) until it goes out. */
     readonly id: string,
   ) {}
 
   /** A handle to one of the mailbox's queued sends by id. */
-  static byId(client: MacroClient, id: string): AgentMailQueued {
+  static byId(client: QuewdClient, id: string): AgentMailQueued {
     return new AgentMailQueued(client, id);
   }
 

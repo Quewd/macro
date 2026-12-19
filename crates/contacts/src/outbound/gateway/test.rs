@@ -47,8 +47,8 @@ async fn send_message(
     (gateway.status, Body::from_stream(body)).into_response()
 }
 
-fn user(user_id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(user_id.to_owned()).unwrap()
+fn user(user_id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(user_id.to_owned()).unwrap()
 }
 
 async fn spawn_gateway(

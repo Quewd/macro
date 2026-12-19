@@ -22,7 +22,7 @@ import { ModelSelectionSection } from '../../components/unified-model-selector/s
 import { agentPickerGroups } from '../../core/agent-picker-groups';
 import { localAgentSetupChoices } from '../../core/local-agent-kinds';
 import { modelSelection } from '../../core/model-selection';
-import { MACRO_PERSONA_ID, type RosterAgent } from '../../core/roster';
+import { QUEWD_PERSONA_ID, type RosterAgent } from '../../core/roster';
 import type { createModelSelectorNavigation } from '../../primitives/model-selector-navigation';
 import { ModelSelectorIdentity } from './model-selector-identity';
 
@@ -101,7 +101,7 @@ export function ModelSelectionList(props: {
     if (searching()) return filtered().agents;
     const ids = state.recentAgentIds ?? [];
     const ordered = [...agents()].filter(
-      (agent) => agent.id !== MACRO_PERSONA_ID
+      (agent) => agent.id !== QUEWD_PERSONA_ID
     );
     ordered.sort((a, b) => {
       const rank = (id: string) =>

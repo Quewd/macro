@@ -160,7 +160,7 @@ The document storage service (DSS) is the broker-aware production composition.
 Its shared `PropertiesServiceImpl` publishes for DSS REST and GraphQL writes,
 task-property adapter writes, and document-deletion cleanup.
 
-`PropertiesServiceImpl` defaults to `NoopMacroEventBroker` when a composition
+`PropertiesServiceImpl` defaults to `NoopQuewdEventBroker` when a composition
 does not call `with_event_broker`. The following composition sites retain that
 no-op default and do not publish property events:
 

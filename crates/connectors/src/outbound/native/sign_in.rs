@@ -5,7 +5,7 @@ use crate::domain::models::ServerUrl;
 use crate::domain::sign_in::ServerAuthorization;
 use crate::outbound::native::models::OAuthClientMetadata;
 use crate::outbound::native::ports::OAuthClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use rootcause::compat::IntoRootcause as _;
 use std::sync::Arc;
@@ -36,7 +36,7 @@ impl<O: OAuthClient> ServerAuthorization for OAuthSignIn<O> {
         &self,
         code: &str,
         state: &str,
-    ) -> Result<(MacroUserIdStr<'static>, ServerUrl), Report> {
+    ) -> Result<(QuewdUserIdStr<'static>, ServerUrl), Report> {
         let record = self
             .oauth
             .exchange_authorization_code(code, state)

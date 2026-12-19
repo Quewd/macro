@@ -7,7 +7,7 @@ use http::{Method, Uri};
 use http_body_util::{BodyExt, Full};
 
 use crate::domain::approval::{
-    HeldCall, MACRO_SERVER_SLUG, OwnerApprovals, RefuseHeldCalls, ToolsCall, spends_owner_access,
+    HeldCall, QUEWD_SERVER_SLUG, OwnerApprovals, RefuseHeldCalls, ToolsCall, spends_owner_access,
 };
 use crate::domain::error::EgressError;
 use crate::domain::model::{
@@ -53,7 +53,7 @@ pub trait SessionMcpExchange: Send + Sync {
     fn exchange_as(
         &self,
         grant: &crate::domain::model::SessionGrant,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         destination: &McpDestination,
         request: serde_json::Value,
     ) -> impl Future<Output = Result<serde_json::Value, EgressError>> + Send;
@@ -71,7 +71,7 @@ pub trait AccountMcpExchange: Send + Sync {
     /// which is [`EgressError::RateLimited`] for the caller to pace.
     fn exchange_own(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         destination: &McpDestination,
         request: serde_json::Value,
     ) -> impl Future<Output = Result<serde_json::Value, EgressError>> + Send;
@@ -230,7 +230,7 @@ where
                 let public = matches!(destination, McpDestination::Macro)
                     && rpc.method == "tools/call"
                     && !spends_owner_access(
-                        MACRO_SERVER_SLUG,
+                        QUEWD_SERVER_SLUG,
                         value["params"]["name"].as_str().unwrap_or_default(),
                     );
                 if public {
@@ -428,7 +428,7 @@ where
             let (server_slug, server_name) = match destination {
                 // Session-scoped previews spend nobody's access; exempt above.
                 McpDestination::Macro | McpDestination::Preview => {
-                    (MACRO_SERVER_SLUG.to_owned(), "Quewd".to_owned())
+                    (QUEWD_SERVER_SLUG.to_owned(), "Quewd".to_owned())
                 }
                 McpDestination::Connected(slug) => {
                     (slug.as_str().to_owned(), grant.display_name(slug))

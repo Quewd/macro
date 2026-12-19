@@ -10,7 +10,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{MessagePage, ProviderMailbox, ProviderMailboxId};
 use crate::domain::ports::{AgentMailboxRepository, MailProvider, MailboxInventory, ProviderError};
@@ -19,7 +19,7 @@ use crate::domain::ports::{AgentMailboxRepository, MailProvider, MailboxInventor
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ownership {
     /// This environment's database records it, for this agent.
-    Recorded(MacroUserIdStr<'static>),
+    Recorded(QuewdUserIdStr<'static>),
     /// Another environment made it.
     OtherEnvironment(String),
     /// This environment made it over [`ORPHAN_MIN_AGE`] ago and no row
@@ -151,7 +151,7 @@ where
     /// The provider mailbox this environment records for `agent`, if any.
     pub async fn recorded(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProviderMailboxId>, AdminError> {
         let recorded = self
             .repository
@@ -197,7 +197,7 @@ where
     fn place(
         &self,
         mailbox: &ProviderMailbox,
-        recorded: &[(ProviderMailboxId, MacroUserIdStr<'static>)],
+        recorded: &[(ProviderMailboxId, QuewdUserIdStr<'static>)],
     ) -> Ownership {
         place(mailbox, recorded, &self.environment, Utc::now())
     }
@@ -208,7 +208,7 @@ where
 /// create not recorded yet, so it is never an orphan.
 fn place(
     mailbox: &ProviderMailbox,
-    recorded: &[(ProviderMailboxId, MacroUserIdStr<'static>)],
+    recorded: &[(ProviderMailboxId, QuewdUserIdStr<'static>)],
     environment: &str,
     now: DateTime<Utc>,
 ) -> Ownership {

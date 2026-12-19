@@ -22,8 +22,8 @@ fn edit_receipt(
     }
 }
 
-fn outsider() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|freelancer@example.com".to_string()).unwrap()
+fn outsider() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|freelancer@example.com".to_string()).unwrap()
 }
 
 #[tokio::test]

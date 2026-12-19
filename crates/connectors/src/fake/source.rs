@@ -12,7 +12,7 @@ use crate::domain::ports::{
 };
 use crate::domain::resolve;
 use mcp_toolset::McpServer;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rmcp::ServiceExt as _;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, ErrorData,
@@ -34,7 +34,7 @@ pub(crate) const DEFAULT_ACCOUNT: &str = "fake";
 /// One stored connection.
 #[derive(Clone, Debug)]
 pub(crate) struct FakeRow {
-    pub(crate) user: MacroUserIdStr<'static>,
+    pub(crate) user: QuewdUserIdStr<'static>,
     pub(crate) source: SourceKind,
     pub(crate) key: ConnectorKey,
     pub(crate) name: String,
@@ -70,7 +70,7 @@ impl FakeRow {
     /// An enabled, authorized row with no tools and an API that answers
     /// `200 {}` where `api` is set.
     pub(crate) fn new(
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         source: SourceKind,
         key: ConnectorKey,
         api: bool,
@@ -113,7 +113,7 @@ pub(crate) struct FakeStore {
     pub(crate) rows: Vec<FakeRow>,
     pub(crate) api_calls: Vec<ApiCall>,
     /// Users whose connections no source can list, as when a store is down.
-    pub(crate) unreachable: Vec<MacroUserIdStr<'static>>,
+    pub(crate) unreachable: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// The shared table.
@@ -172,7 +172,7 @@ impl FakeSource {
         }
     }
 
-    fn is_mine(&self, row: &FakeRow, user: &MacroUserIdStr<'static>) -> bool {
+    fn is_mine(&self, row: &FakeRow, user: &QuewdUserIdStr<'static>) -> bool {
         row.source == self.kind && row.user == *user
     }
 
@@ -183,7 +183,7 @@ impl FakeSource {
     /// Change the user's row at `key` here.
     fn update(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         change: impl FnOnce(&mut FakeRow),
     ) -> Result<(), rootcause::Report> {
@@ -211,7 +211,7 @@ impl Source for FakeSource {
 
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, rootcause::Report> {
         let store = lock(&self.store);
         if store.unreachable.contains(user) {
@@ -233,7 +233,7 @@ impl Source for FakeSource {
     async fn holders(
         &self,
         app: &ConnectorId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         let key = ConnectorKey::App(app.clone());
         let store = lock(&self.store);
 
@@ -251,7 +251,7 @@ impl Source for FakeSource {
     /// connection.
     async fn address_unconnected(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<Upstream>, rootcause::Report> {
         if self.kind != SourceKind::Pipedream {
@@ -268,7 +268,7 @@ impl Source for FakeSource {
 
     async fn start_connect(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, rootcause::Report> {
         // The account link opens the app's link page, as the real source
@@ -289,7 +289,7 @@ impl Source for FakeSource {
 
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, rootcause::Report> {
         let key = ConnectorKey::App(app.clone());
@@ -317,7 +317,7 @@ impl Source for FakeSource {
 
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), rootcause::Report> {
@@ -326,7 +326,7 @@ impl Source for FakeSource {
 
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), rootcause::Report> {
@@ -335,7 +335,7 @@ impl Source for FakeSource {
 
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report> {
         let mut store = lock(&self.store);
@@ -353,7 +353,7 @@ impl Source for FakeSource {
     /// Closing is removing: the fake holds no provider grant.
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report> {
         self.remove(user, key).await
@@ -364,7 +364,7 @@ impl Source for FakeSource {
 impl ServerDirectory for FakeSource {
     async fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -395,7 +395,7 @@ impl ServerDirectory for FakeSource {
 
     async fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         _api_key: &str,
         _header: Option<&str>,
@@ -420,7 +420,7 @@ struct FakeMcp {
     tools: Vec<String>,
     /// For a Pipedream row, the user and app its upstream is scoped to,
     /// stamped as Pipedream's own scoping headers.
-    scope: Option<(MacroUserIdStr<'static>, ConnectorId)>,
+    scope: Option<(QuewdUserIdStr<'static>, ConnectorId)>,
 }
 
 /// Pipedream's header naming whose account a call spends.

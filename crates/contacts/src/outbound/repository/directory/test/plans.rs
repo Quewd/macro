@@ -304,7 +304,7 @@ fn requested() -> String {
     ids.join(",")
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn directory_reads_stay_bounded_at_100k_in_custom_and_generic_plans(pool: PgPool) {
     seed(&pool).await;
     let mut connection = pool.acquire().await.unwrap();

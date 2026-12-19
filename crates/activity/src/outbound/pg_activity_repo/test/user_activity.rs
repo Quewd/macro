@@ -47,14 +47,14 @@ fn ada_edits(source: u128, at: DateTime<Utc>) -> Activity {
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_who_did_nothing_and_was_not_seen_is_away(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool);
     assert!(!repo.is_active(&user(ADA), week_ago()).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_seen_in_the_window_is_active_and_one_seen_before_it_is_not(pool: PgPool) {
     insert_user(&pool, ADA).await;
     insert_user(&pool, BEA).await;
@@ -80,7 +80,7 @@ async fn a_person_seen_in_the_window_is_active_and_one_seen_before_it_is_not(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recording_keeps_the_latest_visit_and_passes_over_unknown_ids(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool.clone());
@@ -110,7 +110,7 @@ async fn recording_keeps_the_latest_visit_and_passes_over_unknown_ids(pool: PgPo
     repo.record_seen(&[], latest).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_person_who_changed_something_in_the_window_is_active(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool);
@@ -129,7 +129,7 @@ async fn a_person_who_changed_something_in_the_window_is_active(pool: PgPool) {
     assert!(!repo.is_active(&user(BEA), week_ago()).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn work_an_agent_does_for_a_person_does_not_make_them_active(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool);
@@ -158,7 +158,7 @@ async fn work_an_agent_does_for_a_person_does_not_make_them_active(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn views_and_appearance_changes_do_not_make_a_person_active(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool);
@@ -190,7 +190,7 @@ async fn views_and_appearance_changes_do_not_make_a_person_active(pool: PgPool) 
     assert!(!repo.is_active(&user(ADA), week_ago()).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_person_leaves_no_seen_time(pool: PgPool) {
     insert_user(&pool, ADA).await;
     let repo = PgActivityRepo::new(pool.clone());
@@ -208,7 +208,7 @@ async fn a_deleted_person_leaves_no_seen_time(pool: PgPool) {
     assert_eq!(left, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_list_longer_than_one_statement_takes_is_recorded_whole(pool: PgPool) {
     let ids: Vec<String> = (0..=super::super::user_activity::SEEN_BATCH)
         .map(|n| format!("macro|person{n}@example.com"))
@@ -232,7 +232,7 @@ async fn a_list_longer_than_one_statement_takes_is_recorded_whole(pool: PgPool) 
 /// are not changes, so the planner can match the query to the index. A tag
 /// added here without them would count as a change in neither, or leave the
 /// check reading a table the index no longer covers.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn non_touch_actions_are_the_ones_the_index_leaves_out(pool: PgPool) {
     assert_eq!(
         NON_TOUCH_ACTION_TAGS,

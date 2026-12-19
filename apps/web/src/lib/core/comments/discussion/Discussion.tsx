@@ -10,7 +10,7 @@ import { channelReplyInputOffsetX } from '@channel/Thread/utils/thread-rail-geom
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { toast } from '@core/component/Toast/Toast';
 import type { MessageActions } from '@core/messages/types';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { smoothScroll } from '@core/util/scrollBehavior';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
@@ -230,7 +230,7 @@ export function DiscussionThreadView(props: {
   const threadId = () => props.thread.id;
 
   const replyUserId = () => source.currentUserId() ?? root()?.authorId ?? '';
-  const macroId = () => tryMacroId(replyUserId());
+  const macroId = () => tryQuewdId(replyUserId());
   const displayName = () => getDisplayName(macroId());
 
   const isOwn = (comment: DiscussionComment) =>

@@ -6,9 +6,9 @@ use databases::domain::ports::{DatabaseRowReads, DatabasesService};
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, ViewAccessLevel};
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::domain::service::NoopMacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::domain::service::NoopQuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::{CellValue, CellWrite, DatabaseId, RowId};
 use serde_json::json;
 
@@ -38,7 +38,7 @@ impl databases::domain::ports::TableEventPublisher for Unheard {
     async fn awareness(
         &self,
         _: DatabaseId,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: bool,
         _: &databases::domain::models::Awareness,
     ) -> Result<(), Self::Error> {
@@ -48,8 +48,8 @@ impl databases::domain::ports::TableEventPublisher for Unheard {
 
 /// A user id no other test in this process shares: entity access caches
 /// answers process-wide.
-fn unique_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|webhooks-{}@quewd.com", uuid::Uuid::new_v4())).unwrap()
+fn unique_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|webhooks-{}@quewd.com", uuid::Uuid::new_v4())).unwrap()
 }
 
 async fn insert_user(pool: &PgPool, user_id: &str) {
@@ -72,7 +72,7 @@ async fn insert_user(pool: &PgPool, user_id: &str) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_webhook_call_inserts_a_row_the_owner_reads(pool: PgPool) {
     let owner = unique_user();
     insert_user(&pool, owner.as_ref()).await;
@@ -83,7 +83,7 @@ async fn a_webhook_call_inserts_a_row_the_owner_reads(pool: PgPool) {
         pool.clone(),
         entity_access.clone(),
         Unheard,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     ));
     let webhooks = build_service(pool.clone(), databases.clone(), entity_access);
     let database = databases

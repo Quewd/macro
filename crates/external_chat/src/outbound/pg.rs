@@ -14,7 +14,7 @@ mod timeline;
 
 pub use media::{fail_attachment_in, queue_publication_in};
 
-/// Repository over MacroDB.
+/// Repository over QuewdDB.
 #[derive(Clone)]
 pub struct PgExternalChatRepository {
     pool: PgPool,

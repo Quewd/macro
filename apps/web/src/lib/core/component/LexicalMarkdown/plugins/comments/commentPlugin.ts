@@ -5,7 +5,7 @@ import {
   $wrapSelectionInMarkNode,
 } from '@lexical/mark';
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   $addSharedPeer,
   $createCommentNode,

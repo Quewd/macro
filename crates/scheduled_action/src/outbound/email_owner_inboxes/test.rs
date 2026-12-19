@@ -1,10 +1,10 @@
 use super::*;
 use email::outbound::EmailPgRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
-async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
-    let id = MacroUserIdStr::try_from_email(email).unwrap();
+async fn user(pool: &PgPool, email: &str) -> QuewdUserIdStr<'static> {
+    let id = QuewdUserIdStr::try_from_email(email).unwrap();
     let macro_user_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)",
@@ -25,7 +25,7 @@ async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
     id
 }
 
-async fn inbox(pool: &PgPool, owner: &MacroUserIdStr<'static>, address: &str) -> Uuid {
+async fn inbox(pool: &PgPool, owner: &QuewdUserIdStr<'static>, address: &str) -> Uuid {
     let link_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
@@ -40,7 +40,7 @@ async fn inbox(pool: &PgPool, owner: &MacroUserIdStr<'static>, address: &str) ->
     link_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_owner_receives_mail_in_their_inboxes_and_those_delegated_to_them(pool: PgPool) {
     let owner = user(&pool, "owner@example.com").await;
     let team = user(&pool, "team@example.com").await;

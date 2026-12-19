@@ -4,7 +4,7 @@ async fn assert_membership(pool: &Pool<Postgres>) -> anyhow::Result<()> {
     let items = expanded_dynamic_cursor_soup_grouped(
         pool,
         GroupedDynamicCursorArgs {
-            user_id: MacroUserIdStr::parse_from_str("macro|user-1@test.com")?,
+            user_id: QuewdUserIdStr::parse_from_str("macro|user-1@test.example.com")?,
             limit: 2,
             cursor: Query::Sort(
                 SimpleSortMethod::UpdatedAt.into(),
@@ -75,7 +75,7 @@ async fn assert_membership(pool: &Pool<Postgres>) -> anyhow::Result<()> {
         path = "../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn inherited_and_direct_grants_without_owner_fallback(
     pool: Pool<Postgres>,
@@ -89,7 +89,7 @@ async fn inherited_and_direct_grants_without_owner_fallback(
         scripts("mixed_items_expanded")
     ),
     fixtures(path = ".", scripts("access")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn source_membership_deduplicates_grants(pool: Pool<Postgres>) -> anyhow::Result<()> {
     assert_membership(&pool).await?;
@@ -97,7 +97,7 @@ async fn source_membership_deduplicates_grants(pool: Pool<Postgres>) -> anyhow::
     let items = expanded_dynamic_cursor_soup_grouped(
         &pool,
         GroupedDynamicCursorArgs {
-            user_id: MacroUserIdStr::parse_from_str("macro|user-1@test.com")?,
+            user_id: QuewdUserIdStr::parse_from_str("macro|user-1@test.example.com")?,
             limit: 50,
             cursor: Query::Sort(
                 SimpleSortMethod::UpdatedAt.into(),
@@ -134,9 +134,9 @@ pub(super) fn calendar_filter() -> EntityFilterAst {
 pub(super) async fn seed_calendar_access(pool: &Pool<Postgres>) -> anyhow::Result<Vec<uuid::Uuid>> {
     let mut ids = Vec::new();
     for (index, owner) in [
-        "macro|user-1@test.com",
-        "macro|other@test.com",
-        "macro|other@test.com",
+        "macro|user-1@test.example.com",
+        "macro|other@test.example.com",
+        "macro|other@test.example.com",
     ]
     .into_iter()
     .enumerate()
@@ -153,7 +153,7 @@ pub(super) async fn seed_calendar_access(pool: &Pool<Postgres>) -> anyhow::Resul
         ).execute(pool).await?;
         if index == 1 {
             sqlx::query!(
-                "INSERT INTO macro_user_links (primary_macro_id, child_macro_id, link_id) VALUES ('macro|user-1@test.com', 'macro|other@test.com', $1) ON CONFLICT DO NOTHING",
+                "INSERT INTO macro_user_links (primary_macro_id, child_macro_id, link_id) VALUES ('macro|user-1@test.example.com', 'macro|other@test.example.com', $1) ON CONFLICT DO NOTHING",
                 link,
             ).execute(pool).await?;
         }
@@ -168,7 +168,7 @@ pub(super) async fn seed_calendar_access(pool: &Pool<Postgres>) -> anyhow::Resul
         scripts("mixed_items_expanded")
     ),
     fixtures(path = ".", scripts("access")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn calendar_owner_or_linked_account_only(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let ids = seed_calendar_access(&pool).await?;
@@ -176,7 +176,7 @@ async fn calendar_owner_or_linked_account_only(pool: Pool<Postgres>) -> anyhow::
         let items = expanded_dynamic_cursor_soup_grouped(
             &pool,
             GroupedDynamicCursorArgs {
-                user_id: MacroUserIdStr::parse_from_str("macro|user-1@test.com")?,
+                user_id: QuewdUserIdStr::parse_from_str("macro|user-1@test.example.com")?,
                 limit: 50,
                 cursor: Query::Sort(SimpleSortMethod::ViewedAt.into(), filter),
                 exclude_frecency: false,

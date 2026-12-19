@@ -6,14 +6,14 @@
  * model through the side calls (`context/side.ts`, the `quick` role). In a
  * script's process: `signal` posts to that route, and nothing else runs.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
 import { z } from 'zod';
 import { desktopAction } from '../../agent/computer.ts';
 import type { TraceSpan } from '../../agent/trace.ts';
 import { scriptTool } from '../../agent/guard.ts';
 import type { WakeStatus } from '../../agent/wake.ts';
-import { type AgentSide, type Base, macroKey } from '../../context/index.ts';
+import { type AgentSide, type Base, quewdKey } from '../../context/index.ts';
 import { keyHeader } from '../../context/relay.ts';
 import type { Side } from '../../context/side.ts';
 import { Conversation } from '../chat/entry.ts';
@@ -147,7 +147,7 @@ const agentSide = (base: Base, { serve, brain }: AgentSide): Made => {
   const authorized = async (span: TraceSpan) => {
     const traceparent = span.traceparent();
     return {
-      authorization: `Bearer ${await base.credentials.get(macroKey)}`,
+      authorization: `Bearer ${await base.credentials.get(quewdKey)}`,
       'content-type': 'application/json',
       ...(traceparent === undefined
         ? {}

@@ -6,7 +6,7 @@ use std::future::Future;
 
 use chrono::{DateTime, Duration, Utc};
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::service::message::RecentInboxMessage;
 use models_email::service::link::UserProvider;
 use tracing::{Instrument, Span};
@@ -78,7 +78,7 @@ pub trait RecentInboxMailboxes: Send + Sync + 'static {
     /// delegated to them belong to someone else and are left out.
     fn readable_owned_inboxes(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<RecentInboxMailbox>, MailboxError>> + Send;
 }
 
@@ -123,7 +123,7 @@ impl<R: RecentInboxMailboxes, P: RecentInboxReader> RecentInboxService<R, P> {
     /// and logged, so one revoked grant does not hide the others.
     pub async fn read(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         limit: u16,
         snippet_chars: u16,
     ) -> Result<Vec<RecentInboxMessage>, MailboxError> {
@@ -149,7 +149,7 @@ impl<R: RecentInboxMailboxes, P: RecentInboxReader> RecentInboxService<R, P> {
     /// message's sender, subject and date, and the text of the newest.
     pub async fn read_window(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         window: WindowRead,
         now: DateTime<Utc>,
     ) -> Result<Vec<RecentInboxMessage>, MailboxError> {
@@ -186,7 +186,7 @@ impl<R: RecentInboxMailboxes, P: RecentInboxReader> RecentInboxService<R, P> {
     )]
     async fn read_messages(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         read: Read,
     ) -> Result<Vec<RecentInboxMessage>, MailboxError> {
         let snippet_chars = usize::from(read.snippet_chars.clamp(1, MAX_SNIPPET_CHARS));

@@ -43,10 +43,10 @@ script again.
 ## The kit: `testing/`
 
 No network, no real clock, no real disk. In this package import it by relative
-path; from your own capability, as `@macro-inc/teammate/testing/index.ts`.
+path; from your own capability, as `@quewd/teammate/testing/index.ts`.
 
 ```ts
-import { day, fakeContext } from '@macro-inc/teammate/testing/index.ts';
+import { day, fakeContext } from '@quewd/teammate/testing/index.ts';
 
 const context = fakeContext({ start: '2026-12-01T10:00:00Z' });
 context.disk.seed('/agent/config/memory.json', '{}');   // put a file there

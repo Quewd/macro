@@ -7,7 +7,7 @@ import type {
 import { Link } from '../src/entities/email/link';
 import type { RoutineKnobOptions } from '../src/entities/routines/routine';
 import { Quewd } from '../src/macro';
-import { MacroApiError } from '../src/utils';
+import { QuewdApiError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -305,7 +305,7 @@ test('routine writes invalidate detail only after success', async () => {
   expect(await routine.enabled()).toBe(false);
   expect(reads).toBe(2);
   reject = true;
-  await expect(routine.setEnabled(true)).rejects.toBeInstanceOf(MacroApiError);
+  await expect(routine.setEnabled(true)).rejects.toBeInstanceOf(QuewdApiError);
   expect(await routine.enabled()).toBe(false);
   expect(reads).toBe(2);
 });
@@ -436,22 +436,22 @@ test('a rejected routine create carries the server validation message', async ()
       model: 'model',
     }),
   ).rejects.toMatchObject({
-    name: 'MacroApiError',
+    name: 'QuewdApiError',
     status: 400,
     message: `Quewd API error 400: ${rejection}`,
     data: rejection,
   });
 });
 
-test('MacroApiError messages carry the message or error of a JSON body', () => {
-  expect(new MacroApiError(403, { message: 'Forbidden' }).message).toBe(
+test('QuewdApiError messages carry the message or error of a JSON body', () => {
+  expect(new QuewdApiError(403, { message: 'Forbidden' }).message).toBe(
     'Quewd API error 403: Forbidden',
   );
-  expect(new MacroApiError(409, { error: 'already running' }).message).toBe(
+  expect(new QuewdApiError(409, { error: 'already running' }).message).toBe(
     'Quewd API error 409: already running',
   );
-  expect(new MacroApiError(500, {}).message).toBe('Quewd API error 500');
-  expect(new MacroApiError(502, 'x'.repeat(600)).message).toBe(
+  expect(new QuewdApiError(500, {}).message).toBe('Quewd API error 500');
+  expect(new QuewdApiError(502, 'x'.repeat(600)).message).toBe(
     `Quewd API error 502: ${'x'.repeat(500)}…`,
   );
 });

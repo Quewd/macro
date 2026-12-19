@@ -59,7 +59,7 @@ afterEach(() => {
 vi.mock('@core/constant/featureFlags', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@core/constant/featureFlags')>()),
   isFeatureEnabled: vi.fn(),
-  USE_MACRO_PR_SUMMARY_BLOCK: true,
+  USE_QUEWD_PR_SUMMARY_BLOCK: true,
 }));
 vi.mock('@core/util/url', () => ({ openExternalUrl: vi.fn() }));
 vi.mock('@queries/notification/user-notifications', () => ({

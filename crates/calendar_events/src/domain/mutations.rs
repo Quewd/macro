@@ -38,8 +38,8 @@ use super::{
         ProviderSeriesMutationOutcome, RetiredCalendarEvent,
     },
 };
-use crate::domain::events::{CalendarEventMetadata, CalendarMacroEvent, CalendarTopicEvent};
-use quewd_event_broker::MacroEventBroker;
+use crate::domain::events::{CalendarEventMetadata, CalendarQuewdEvent, CalendarTopicEvent};
+use quewd_event_broker::QuewdEventBroker;
 
 const EMPTY_PATCH: &str = "the patch changes nothing";
 
@@ -59,7 +59,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// Construct the service from its ports.
@@ -104,7 +104,7 @@ where
     fn publish_calendar_event(&self, event: CalendarTopicEvent) {
         let _ = self
             .macro_event_broker
-            .send_event(&CalendarMacroEvent::for_change(event))
+            .send_event(&CalendarQuewdEvent::for_change(event))
             .inspect_err(|error| {
                 tracing::error!(error=?error, "failed to publish calendar event");
             });
@@ -271,7 +271,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     #[tracing::instrument(
@@ -305,7 +305,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     #[tracing::instrument(skip(self, requester_id, draft), err)]
@@ -648,7 +648,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     /// Close the push channels a disconnected calendar left open. Best-effort:
@@ -931,7 +931,7 @@ where
     R: CalendarRepository,
     G: CalendarMutationProvider,
     T: CalendarAccessTokenProvider,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: CalendarRefreshNotifier,
 {
     #[tracing::instrument(skip(self, requester_id), err)]

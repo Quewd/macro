@@ -11,7 +11,7 @@
 use ai_usage::RoutineUsage;
 use anyhow::{Result, anyhow, bail};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use routine_program::{CodeIdentity, RoutineProgram, SdkFingerprint, Step, SubRoutineId};
 use serde::{Deserialize, Serialize};
@@ -82,7 +82,7 @@ pub struct NeedsUpdate(pub String);
 pub async fn current_code(
     code: &impl RoutineCode,
     upgrades: &impl CodeUpgrades,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     action: &ScheduledAction,
     mut program: RoutineProgram,
     context: &Value,
@@ -160,7 +160,7 @@ pub async fn current_code(
 )]
 async fn rewrite(
     code: &impl RoutineCode,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     action: &ScheduledAction,
     mut program: RoutineProgram,
     failing: &[StepProblems],
@@ -403,7 +403,7 @@ impl CodeUpgrades for NoCodeUpgrades {
 
 /// What a sweep's dry run of a rewrite tells the code: no trigger, now, as
 /// if its owner ran it by hand.
-fn sweep_context(action: &ScheduledAction, owner: &MacroUserIdStr<'static>) -> Value {
+fn sweep_context(action: &ScheduledAction, owner: &QuewdUserIdStr<'static>) -> Value {
     json!({
         "run": {
             "id": quewd_uuid::generate_uuid_v7(),

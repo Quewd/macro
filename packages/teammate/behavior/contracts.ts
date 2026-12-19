@@ -7,7 +7,7 @@
 import type {
   CredentialUse as SdkCredentialUse,
   VaultItemKind,
-} from '@macro-inc/sdk';
+} from '@quewd/sdk';
 import type { Priority } from './capabilities/jobs/digest.ts';
 import type { Said } from './capabilities/people/appraise.ts';
 

@@ -41,7 +41,7 @@ import {
   splitLocationFromContent,
   upgradeLegacyPath,
 } from './legacy-route';
-import { createMacroMentionLinkResolver } from './mention-links';
+import { createQuewdMentionLinkResolver } from './mention-links';
 
 vi.mock('@components/app/split-layout/componentRegistry', () => ({
   resolveComponent: vi.fn(() => ({ type: 'mock-component' })),
@@ -136,7 +136,7 @@ describe('upgradeLegacyPath', () => {
 });
 
 describe('legacy link mentions', () => {
-  const resolveMention = createMacroMentionLinkResolver(routes);
+  const resolveMention = createQuewdMentionLinkResolver(routes);
   const projectId = '01a15f1b-5b91-7aa3-885d-7d31fcc5a776';
   const commentId = '01a15f1b-5b91-7aa3-885d-7d31fcc5a778';
   const appUrl = (path: string) => `${window.location.origin}/app${path}`;

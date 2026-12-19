@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { checker } from '@macro-inc/muppet/utilities/scripts';
+import { checker } from '@quewd/muppet/utilities/scripts';
 import typescript from 'typescript';
 
 const root = join(import.meta.dir, '..');
@@ -23,7 +23,7 @@ test('a script importing the guessed paths type-checks', () => {
   const check = checker({ typescript, config: join(root, 'tsconfig.json') });
   const script = join(root, 'test', 'guessed-paths-script.ts');
   const errors = check.check({
-    [script]: `import { postMessage } from '@macro-inc/teammate/capabilities/chat';
+    [script]: `import { postMessage } from '@quewd/teammate/capabilities/chat';
 import { myEmailAddress } from '${join(root, 'capabilities', 'mailbox', 'index.ts')}';
 import { snapshot } from '../capabilities/browser/index.ts';
 export const used = [postMessage, myEmailAddress, snapshot];
@@ -33,7 +33,7 @@ export const used = [postMessage, myEmailAddress, snapshot];
 });
 
 test('the guessed path is the same module, not a copy', async () => {
-  const guessed = await import('@macro-inc/teammate/capabilities/chat');
+  const guessed = await import('@quewd/teammate/capabilities/chat');
   const real = await import('../behavior/capabilities/chat/index.ts');
   expect(guessed.postMessage).toBe(real.postMessage);
 });

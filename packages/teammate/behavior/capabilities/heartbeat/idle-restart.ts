@@ -15,8 +15,8 @@
  * its ports and acts. The restart itself is still the supervisor's marker
  * (`restarter`), so a new boot that keeps failing is rolled back as before.
  */
-import { errorMessage } from '@macro-inc/muppet/core/error';
-import { instant, isoText } from '@macro-inc/muppet/utilities/time';
+import { errorMessage } from '@quewd/muppet/core/error';
+import { instant, isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 
 /** A landing the agent hasn't restarted onto yet. */

@@ -15,7 +15,7 @@ use models_properties::{
     shared::EntityReference,
 };
 use properties::{EntityPropertyInfo, PropertyOptionInfo};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde_json::json;
 use system_properties::SystemPropertyKey;
@@ -242,7 +242,7 @@ fn a_task_status_change_carries_the_task_as_it_reads_now() {
         document: DocumentBasic {
             document_id: "01928f3e-6a2b-7c3d-8e4f-000000007a5c".into(),
             document_name: "Login page crashes on Safari".into(),
-            owner: Owner::User(MacroUserIdStr::parse_from_str("macro|dana@example.com").unwrap()),
+            owner: Owner::User(QuewdUserIdStr::parse_from_str("macro|dana@example.com").unwrap()),
             file_type: Some("md".into()),
             sub_type: Some(DocumentSubType::Task),
             branched_from_id: None,
@@ -364,7 +364,7 @@ fn a_status_change_from_a_pull_request_names_it_and_who_acted() {
         document: DocumentBasic {
             document_id: "01928f3e-6a2b-7c3d-8e4f-000000007a5c".into(),
             document_name: "Login page crashes on Safari".into(),
-            owner: Owner::User(MacroUserIdStr::parse_from_str("macro|dana@example.com").unwrap()),
+            owner: Owner::User(QuewdUserIdStr::parse_from_str("macro|dana@example.com").unwrap()),
             file_type: Some("md".into()),
             sub_type: Some(DocumentSubType::Task),
             branched_from_id: None,

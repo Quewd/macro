@@ -4,8 +4,8 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use jev::domain::JevError;
 use model_user::UserContext;
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use tower::ServiceExt as _;
 
@@ -17,10 +17,10 @@ const USER_ID: &str = "macro|mode-chooser@example.com";
 #[derive(Clone)]
 struct TestAuthorizationService;
 
-impl MacroAuthorizationService for TestAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for TestAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: USER_ID.to_owned(),
@@ -33,7 +33,7 @@ impl MacroAuthorizationService for TestAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -43,8 +43,8 @@ impl MacroAuthorizationService for TestAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -58,7 +58,7 @@ struct StubChoice {
 impl ModeChoiceService for StubChoice {
     async fn choose(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         prompt: &str,
     ) -> Result<AgentMode, ModeChoiceError> {
         self.asked
@@ -76,7 +76,7 @@ fn router(result: Result<AgentMode, ModeChoiceError>) -> (Router, Arc<StubChoice
     });
     let state = AgentModeChoiceRouterState::new(
         Arc::clone(&choice) as Arc<dyn ModeChoiceService>,
-        MacroAuthorizationState::new(Arc::new(TestAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(TestAuthorizationService)),
     );
     (agent_mode_choice_router(state), choice)
 }

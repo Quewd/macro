@@ -73,7 +73,7 @@ const chat = {
   phoneNumber: undefined,
   lastActivityAt: undefined,
   archived: false,
-  inMacro: undefined,
+  inQuewd: undefined,
   canAdd: true,
   cannotAddReason: undefined,
 };
@@ -94,7 +94,7 @@ const chats = [
     jid: '120363001@g.us',
     name: 'Design Crit',
     lastActivityAt: '2025-03-06T10:00:00Z',
-    inMacro: { kind: 'own' as const, chatId: 'group-design' },
+    inQuewd: { kind: 'own' as const, chatId: 'group-design' },
     canAdd: false,
   },
   {
@@ -107,7 +107,7 @@ const chats = [
     ...chat,
     jid: '120363004@g.us',
     name: 'Ana, Ben, +2',
-    inMacro: {
+    inQuewd: {
       kind: 'shared' as const,
       chatId: 'group-family',
       ownerId: 'macro|ana@example.test',

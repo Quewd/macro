@@ -2,7 +2,7 @@
 
 use crate::{FeatureFlags, FlagSnapshot, FlagValue, ServiceContext, ServiceFeatureFlags};
 use quewd_env::Environment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, Url};
 use rootcause::Report;
 use serde::Deserialize;
@@ -142,7 +142,7 @@ impl PostHogFeatureFlags {
 }
 
 impl FeatureFlags for PostHogFeatureFlags {
-    async fn load(&self, user_id: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         tokio::time::timeout(self.timeout, self.evaluate(user_id.as_ref()))
             .await
             .map_err(|_| LoadError::Timeout)?

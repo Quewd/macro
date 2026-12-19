@@ -14,8 +14,8 @@ use crate::{
 };
 use futures::future::{join, join_all};
 #[cfg(feature = "explain_binary")]
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::QuewdUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 #[cfg(feature = "explain_binary")]
 use model_entity::EntityType;
 use sqlx::PgPool;
@@ -39,7 +39,7 @@ struct OwnedEmailThreadRow {
 pub async fn get_owned_email_thread_ids(
     pool: &PgPool,
     thread_ids: &[Uuid],
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<Uuid>, sqlx::Error> {
     let rows = sqlx::query_as::<_, OwnedEmailThreadRow>(
         r#"
@@ -72,7 +72,7 @@ pub async fn get_thread_access(
     pool: &PgPool,
     thread_id: &Uuid,
     source_ids: &SourceIds,
-    user_id: Option<&MacroUserId<Lowercase<'_>>>,
+    user_id: Option<&QuewdUserId<Lowercase<'_>>>,
 ) -> Result<Option<AccessLevel>, sqlx::Error> {
     let user_id_str = user_id.map(AsRef::as_ref).unwrap_or("");
 
@@ -326,7 +326,7 @@ pub async fn get_threads_access(
     pool: &PgPool,
     thread_ids: &[Uuid],
     source_ids: &SourceIds,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> EmailThreadsAccess {
     threads_access_in_checks(
         pool,
@@ -351,7 +351,7 @@ async fn threads_access_in_checks(
     pool: &PgPool,
     thread_ids: &[Uuid],
     source_ids: &SourceIds,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     check_len: usize,
     crm_chunks: usize,
 ) -> EmailThreadsAccess {
@@ -402,7 +402,7 @@ async fn threads_access_in_chunks(
     pool: &PgPool,
     thread_ids: &[Uuid],
     source_ids: &SourceIds,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     crm_chunks: usize,
 ) -> Result<EmailThreadsAccess, sqlx::Error> {
     let owned_span = tracing::info_span!(
@@ -598,7 +598,7 @@ async fn threads_share_levels(
 async fn threads_crm_granted(
     pool: &PgPool,
     thread_ids: &[Uuid],
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<Uuid>, sqlx::Error> {
     // Its cost follows the chunk's length and each thread's, and the
     // services' pools set no timeout.
@@ -695,7 +695,7 @@ pub async fn explain_thread_access(
     pool: &PgPool,
     thread_id: &Uuid,
     source_ids: &SourceIds,
-    user_id: Option<&MacroUserId<Lowercase<'_>>>,
+    user_id: Option<&QuewdUserId<Lowercase<'_>>>,
 ) -> Result<Vec<AccessGrant>, sqlx::Error> {
     let mut grants = Vec::new();
     if let Some(user_id) = user_id {
@@ -718,7 +718,7 @@ pub async fn explain_thread_access(
 async fn explain_thread_inbox(
     pool: &PgPool,
     thread_id: &Uuid,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<AccessGrant>, sqlx::Error> {
     let user_id_str = user_id.as_ref();
     let row = sqlx::query!(
@@ -752,7 +752,7 @@ async fn explain_thread_inbox(
     if row.is_owner {
         Ok(vec![AccessGrant::InboxOwner])
     } else {
-        let mailbox_owner = MacroUserIdStr::try_from(row.mailbox_owner)
+        let mailbox_owner = QuewdUserIdStr::try_from(row.mailbox_owner)
             .map_err(|error| sqlx::Error::Decode(error.into()))?;
         Ok(vec![AccessGrant::InboxDelegate { mailbox_owner }])
     }
@@ -861,7 +861,7 @@ async fn explain_thread_containing_project(
 async fn explain_thread_crm(
     pool: &PgPool,
     thread_id: &Uuid,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<AccessGrant>, sqlx::Error> {
     let user_id_str = user_id.as_ref();
     let rows = sqlx::query!(

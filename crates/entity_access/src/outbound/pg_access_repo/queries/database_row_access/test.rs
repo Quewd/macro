@@ -1,11 +1,11 @@
 use super::*;
 use crate::outbound::pg_access_repo::queries::get_user_source_ids;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 const OWNER: &str = "macro|owner@team.com";
-const MEMBER: &str = "macro|member@team.com";
+const MEMBER: &str = "macro|member@team.example.com";
 const MEMBER_TEAM: &str = "00000000-0000-0000-0000-0000000ea001";
 
 /// A database with one table and one row; returns `(database_id, row_id)`.
@@ -42,12 +42,12 @@ async fn insert_row(pool: &PgPool) -> (Uuid, Uuid) {
 }
 
 async fn source_ids(pool: &PgPool, email: &str) -> SourceIds {
-    let user = MacroUserIdStr::try_from_email(email).unwrap();
+    let user = QuewdUserIdStr::try_from_email(email).unwrap();
     get_user_source_ids(pool, Some(&user)).await.unwrap()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn row_access_is_the_highest_grant_on_its_database(pool: PgPool) {
@@ -70,7 +70,7 @@ async fn row_access_is_the_highest_grant_on_its_database(pool: PgPool) {
     .await
     .unwrap();
 
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_database_row_access(&pool, &row_id, &member)
             .await
@@ -95,7 +95,7 @@ async fn row_access_is_the_highest_grant_on_its_database(pool: PgPool) {
             .is_empty()
     );
 
-    let outsider = source_ids(&pool, "noteam@team.com").await;
+    let outsider = source_ids(&pool, "noteam@team.example.com").await;
     assert!(
         get_database_rows_access(&pool, &[row_id, other_row_id], &outsider)
             .await
@@ -111,11 +111,11 @@ async fn row_access_is_the_highest_grant_on_its_database(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn unknown_row_has_no_access(pool: PgPool) {
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_database_row_access(&pool, &Uuid::now_v7(), &member)
             .await
@@ -125,7 +125,7 @@ async fn unknown_row_has_no_access(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_row_belongs_to_the_database_of_its_table(pool: PgPool) {
@@ -178,7 +178,7 @@ async fn insert_form_over_row(pool: &PgPool, row_id: Uuid, level: &str, trashed:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_form_editor_edits_the_rows_of_its_database(pool: PgPool) {
@@ -189,7 +189,7 @@ async fn a_form_editor_edits_the_rows_of_its_database(pool: PgPool) {
     insert_form_over_row(&pool, viewed, "view", false).await;
     insert_form_over_row(&pool, trashed, "owner", true).await;
 
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_database_row_access(&pool, &edited, &member)
             .await
@@ -217,7 +217,7 @@ async fn a_form_editor_edits_the_rows_of_its_database(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_direct_database_grant_above_edit_wins_over_a_form_on_rows(pool: PgPool) {
@@ -235,7 +235,7 @@ async fn a_direct_database_grant_above_edit_wins_over_a_form_on_rows(pool: PgPoo
     .unwrap();
     insert_form_over_row(&pool, row_id, "edit", false).await;
 
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_database_row_access(&pool, &row_id, &member)
             .await
@@ -251,7 +251,7 @@ async fn a_direct_database_grant_above_edit_wins_over_a_form_on_rows(pool: PgPoo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn viewing_a_form_that_shares_responses_views_the_rows_of_its_database(pool: PgPool) {
@@ -269,7 +269,7 @@ async fn viewing_a_form_that_shares_responses_views_the_rows_of_its_database(poo
 
     let member = get_user_source_ids(
         &pool,
-        Some(&MacroUserIdStr::try_from(MEMBER.to_string()).unwrap()),
+        Some(&QuewdUserIdStr::try_from(MEMBER.to_string()).unwrap()),
     )
     .await
     .unwrap();

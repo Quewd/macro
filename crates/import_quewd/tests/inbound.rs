@@ -10,11 +10,11 @@ use import_quewd::inbound::{QuewdRouterState, quewd_router};
 use import_quewd::media::MediaSigner;
 use model_user::UserContext;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, ValidatedCredential,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, ValidatedCredential,
 };
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use std::sync::Arc;
@@ -26,16 +26,16 @@ struct NameIsToken;
 fn uid(name: &str) -> String {
     format!("macro|{name}@example.com")
 }
-impl MacroAuthorizationService for NameIsToken {
+impl QuewdAuthorizationService for NameIsToken {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "invalid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: uid(jwt),
@@ -48,8 +48,8 @@ impl MacroAuthorizationService for NameIsToken {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -65,7 +65,7 @@ async fn app(connected: bool, r2: bool) -> (Router, sqlx::PgPool) {
     let mut fake = FakeConnectors::new().with_overlay("quewd", "https://quewd.com/mcp");
     if connected {
         for who in ["ann", "bob", "fay"] {
-            let user = MacroUserIdStr::parse_from_str(&uid(who))
+            let user = QuewdUserIdStr::parse_from_str(&uid(who))
                 .unwrap()
                 .into_owned();
             fake = fake.with_connection(
@@ -79,7 +79,7 @@ async fn app(connected: bool, r2: bool) -> (Router, sqlx::PgPool) {
     let state = QuewdRouterState {
         connections: Arc::new(fake.build()),
         db: db.clone(),
-        authorization_state: MacroAuthorizationState::new(Arc::new(NameIsToken)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(NameIsToken)),
         media: r2.then(signer),
     };
     (quewd_router(state), db)

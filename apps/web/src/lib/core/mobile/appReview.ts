@@ -7,7 +7,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isEditableInput } from '@core/util/isEditableInput';
 import { isPlatform } from '@core/util/platform';
 import { hasAutomaticReloadHolds } from '@core/util/reloadForNewerBuild';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { invoke } from '@tauri-apps/api/core';
 import { ResultAsync } from 'neverthrow';
 import { z } from 'zod';

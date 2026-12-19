@@ -11,8 +11,8 @@ use crate::test_support::Enrolled;
 const WEEK: chrono::Duration = chrono::Duration::days(7);
 const REMEMBER: Duration = Duration::from_secs(300);
 
-fn person(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn person(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 /// Who was asked about, and from when.
@@ -44,7 +44,7 @@ impl UserActivity for FakeActivity {
 
     async fn is_active(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
     ) -> Result<bool, Self::Err> {
         self.asked
@@ -169,7 +169,7 @@ mod with_the_database {
         domain::focus::{ClassifyOutcome, DueDates, FocusInboxOwner, FocusService},
         outbound::FocusPgRepository,
     };
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
     use uuid::Uuid;
 
@@ -247,7 +247,7 @@ mod with_the_database {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../../../../crates/email/fixtures", scripts("email_focus"))
     )]
     async fn an_owner_away_for_a_week_gets_no_focus_work_until_seen(pool: Pool<Postgres>) {
@@ -316,7 +316,7 @@ mod with_the_database {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(
             path = "../../../../../crates/email/fixtures",
             scripts("email_focus", "email_focus_linked")

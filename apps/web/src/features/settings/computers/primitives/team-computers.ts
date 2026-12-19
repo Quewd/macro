@@ -1,7 +1,7 @@
 import { isNativeStore } from '@core/mobile/isNativeStore';
 import {
   useComputersQuery,
-  useMacroComputersRollout,
+  useQuewdComputersRollout,
 } from '@queries/computers/computers';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
@@ -13,7 +13,7 @@ import type { ComputerStatus } from '@service-auth/computers';
  * fetched or shown, so Settings and Billing look as they do without them.
  */
 export function useTeamComputers() {
-  const flag = useMacroComputersRollout();
+  const flag = useQuewdComputersRollout();
   const team = useCurrentTeamQuery();
   // The store apps sell nothing, so they never offer a computer.
   const enabled = () =>

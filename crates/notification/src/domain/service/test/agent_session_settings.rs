@@ -37,7 +37,7 @@ fn turn_ends_off() -> AgentSessionNotificationSettings {
 fn about<T: Notification + Clone>(
     entity: Entity<'static>,
     notification: T,
-    recipients: &[&MacroUserIdStr<'static>],
+    recipients: &[&QuewdUserIdStr<'static>],
 ) -> SendNotificationRequest<'static, T, ()> {
     SendNotificationRequestBuilder {
         notification_entity: entity,

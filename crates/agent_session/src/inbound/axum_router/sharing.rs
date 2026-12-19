@@ -10,7 +10,7 @@ use entity_access::{
     },
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use models_permissions::share_permission::{SharePermissionV2, UpdateSharePermissionRequestV2};
 
 /// Sharing routes, mounted below `/agent-sessions`.
@@ -20,7 +20,7 @@ pub fn agent_session_sharing_router<T, Access, Auth, S>(
 where
     T: SessionSharing,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -45,7 +45,7 @@ where
 pub async fn get_agent_session_permissions<
     T: SessionSharing,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
@@ -72,7 +72,7 @@ pub async fn get_agent_session_permissions<
 pub async fn update_agent_session_permissions<
     T: SessionSharing,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,

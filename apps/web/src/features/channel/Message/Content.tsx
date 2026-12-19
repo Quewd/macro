@@ -3,7 +3,7 @@ import { AgentReplyLinks } from '@components/app/split-layout/split-router/agent
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 
 import { channelTheme } from '@core/component/LexicalMarkdown/theme';
-import { isAgentAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, tryQuewdId } from '@core/user';
 import { isEmojiOnly } from '@core/util/string';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import { isBotSenderId } from '@queries/messages/message-sender';
@@ -86,7 +86,7 @@ export function Content(props: ContentProps) {
   const fromAgent = () => isBotSenderId(message().sender_id);
   // An agent teammate writes as its own account, not as a bot.
   const fromAgentTeammate = () =>
-    isAgentAccount(tryMacroId(message().sender_id));
+    isAgentAccount(tryQuewdId(message().sender_id));
   const terms = createMemo(() => termsLookup?.(message().id));
 
   const [markdownRoot, setMarkdownRoot] = createSignal<HTMLDivElement>();

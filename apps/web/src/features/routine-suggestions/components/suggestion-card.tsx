@@ -302,7 +302,7 @@ export function SuggestionCard(
         <div class="mt-auto flex min-w-0 items-center gap-2 border-t border-edge-divider pt-3">
           <span class="min-w-0 flex-1 text-xs text-pretty text-ink-extra-muted">
             {props.model.reason ??
-              (props.model.picked ? '' : t('routineSuggestions.fromMacro'))}
+              (props.model.picked ? '' : t('routineSuggestions.fromQuewd'))}
           </span>
           <CardAction model={props.model} onTurnOn={props.onTurnOn} />
         </div>

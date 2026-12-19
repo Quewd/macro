@@ -13,7 +13,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio_util::task::AbortOnDropHandle;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
 
-use crate::config::{HarnessCredentials, MacroApi};
+use crate::config::{HarnessCredentials, QuewdApi};
 use crate::retry_delay::RetryDelays;
 use crate::trigger::{EventOutcome, TriggerKind};
 use crate::update::{ReleaseTag, log::CheckOutcome};
@@ -244,7 +244,7 @@ struct Senders {
 }
 
 impl OperationalLogs {
-    pub fn start(api: &MacroApi, credentials: &HarnessCredentials) -> Self {
+    pub fn start(api: &QuewdApi, credentials: &HarnessCredentials) -> Self {
         Self::start_with_endpoint(
             QuewdDesktopOperationalLogsUrl::new()
                 .as_ref()
@@ -256,7 +256,7 @@ impl OperationalLogs {
 
     fn start_with_endpoint(
         endpoint: Option<&str>,
-        api: &MacroApi,
+        api: &QuewdApi,
         credentials: &HarnessCredentials,
     ) -> Self {
         let Some(endpoint) = endpoint else {

@@ -1,7 +1,7 @@
 use crate::domain::models::label::LabelsGained;
 use crate::domain::models::mailbox_action::*;
 use email_db_client::labels::thread_gain;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -29,7 +29,7 @@ pub(super) async fn messages(
 pub(super) async fn enqueue(
     pool: &PgPool,
     link_id: Uuid,
-    actor: MacroUserIdStr<'_>,
+    actor: QuewdUserIdStr<'_>,
     action: &MailboxAction,
     targets: &[MailboxActionTarget],
 ) -> Result<Uuid, sqlx::Error> {

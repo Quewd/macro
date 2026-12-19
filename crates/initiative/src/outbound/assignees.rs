@@ -3,7 +3,7 @@
 use crate::domain::{
     assignees::InitiativeAssignees, models::InitiativeError, ports::InitiativeRepo,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use properties::{EditReceipt, InitiativeAssigneeService, PropertiesErr};
 use std::{future::Future, pin::Pin};
 
@@ -11,7 +11,7 @@ impl<R: InitiativeRepo> InitiativeAssigneeService for InitiativeAssignees<R> {
     fn grant_assignees<'a>(
         &'a self,
         access: &'a EditReceipt,
-        users: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
     ) -> Pin<Box<dyn Future<Output = Result<(), PropertiesErr>> + Send + 'a>> {
         Box::pin(async move {
             self.grant(access, users)

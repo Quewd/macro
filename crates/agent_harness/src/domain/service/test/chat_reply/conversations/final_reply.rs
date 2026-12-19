@@ -162,21 +162,21 @@ async fn committed_reply_recovery(pool: sqlx::PgPool, extra_passage: bool) {
     assert_eq!(announcer.presented().len(), before);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outcome_only_reply_ids_survive_a_lost_post_response_and_stale_reconciliation(
     pool: sqlx::PgPool,
 ) {
     committed_reply_recovery(pool, false).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn extra_final_passage_ids_survive_a_lost_post_response_and_stale_reconciliation(
     pool: sqlx::PgPool,
 ) {
     committed_reply_recovery(pool, true).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn failed_final_id_persistence_posts_nothing_until_recovery_can_reserve_ids(
     pool: sqlx::PgPool,
 ) {

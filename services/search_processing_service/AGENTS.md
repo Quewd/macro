@@ -21,7 +21,7 @@ indexing fence, rollout, backfills): read it before changing this.
   commits back to the first unstarted record. Never rewind to a started one,
   or a poison record retries on every stop.
 - Each lane (`email`, `live`) is its own group member; a topic added to
-  `DeclaredMacroEvent` joins one lane's `declare_topics!`. A full worker channel
+  `DeclaredQuewdEvent` joins one lane's `declare_topics!`. A full worker channel
   stalls its lane: never shard thread events by mailbox.
 - `coalescible_reread_key` takes only kinds whose handler rereads the whole
   entity; `changes_search_index` drops no-op events before any reread claim.

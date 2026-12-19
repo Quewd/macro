@@ -30,7 +30,7 @@ export function MobileDocxHeader(props: DocxHeaderProps) {
       menuName={props.name()}
       iconType="write"
       trailingBadges={<BetaBadge />}
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops}
       trailing={<BlockLiveIndicators />}
     />

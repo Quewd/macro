@@ -1,7 +1,7 @@
 import { AuthButton } from '@app/features/auth/components/form-fields';
-import { MacroMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
+import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { ResultAsync } from 'neverthrow';
 import { createSignal, Show } from 'solid-js';
 
@@ -52,7 +52,7 @@ export function FatalError(props: FatalErrorProps) {
       class="fixed inset-0 z-[2147483000] flex items-center justify-center overflow-y-auto bg-page px-6 py-10 font-sans text-ink"
     >
       <div class="flex w-full max-w-sm flex-col items-center text-center">
-        <MacroMarkTile />
+        <QuewdMarkTile />
         <h1
           data-fatal-error
           class="mt-8 font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] [text-wrap:balance] sm:text-[36px]"

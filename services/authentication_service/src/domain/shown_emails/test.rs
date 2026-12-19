@@ -13,7 +13,7 @@ impl MailboxAddresses for Mailboxes {
 
     async fn ready_addresses(
         &self,
-        agents: &[MacroUserIdStr<'_>],
+        agents: &[QuewdUserIdStr<'_>],
     ) -> Result<Vec<MailboxAddress>, Self::Err> {
         if self.unavailable {
             return Err(std::io::Error::other("database down"));
@@ -30,7 +30,7 @@ impl MailboxAddresses for Mailboxes {
         );
 
         Ok(vec![MailboxAddress {
-            agent: MacroUserIdStr::parse_from_str("macro|ada-1@agents.macro.invalid")
+            agent: QuewdUserIdStr::parse_from_str("macro|ada-1@agents.macro.invalid")
                 .unwrap()
                 .into_owned(),
             address: "ada@agents.example.com".to_owned(),

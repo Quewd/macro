@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { Suggestion as SuggestionRecord } from '../../../generated/scheduled-action/types.gen';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { EmailDraft } from '../email/draft';
 import { EmailThread } from '../email/thread';
 import { SuggestionNamespace } from './namespace';
@@ -38,7 +38,7 @@ describe('Suggestion topics', () => {
           return { data: { ok: false, problems: ['Shorten the name'] } };
         },
       },
-    } as unknown as MacroClient);
+    } as unknown as QuewdClient);
 
     const outcome = await namespace.nameTopic({
       ...TOPIC,
@@ -88,7 +88,7 @@ describe('Suggestion topics', () => {
           },
         }),
       },
-    } as unknown as MacroClient).review();
+    } as unknown as QuewdClient).review();
 
     expect(review.topics).toEqual([{ ...TOPIC, reason: undefined, open: 2 }]);
     expect(review.suggestions.map((suggestion) => suggestion.topic)).toEqual([
@@ -104,7 +104,7 @@ describe('Suggestion topics', () => {
           data: { suggestions: [], open: 0, openLimit: 30, newLeft: 12 },
         }),
       },
-    } as unknown as MacroClient).review();
+    } as unknown as QuewdClient).review();
 
     expect(review.topics).toEqual([]);
   });
@@ -121,7 +121,7 @@ describe('Suggestion topics', () => {
             };
           },
         },
-      } as unknown as MacroClient,
+      } as unknown as QuewdClient,
       REPLY_SUGGESTION,
     );
 
@@ -147,7 +147,7 @@ describe('Suggestion drafts', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const suggestion = Suggestion.from(client, REPLY_SUGGESTION);
 
     const outcome = await suggestion.attachDraft(
@@ -166,7 +166,7 @@ describe('Suggestion drafts', () => {
   });
 
   test('a reply suggestion names its draft as a handle; other suggestions have none', () => {
-    const client = {} as MacroClient;
+    const client = {} as QuewdClient;
     expect(Suggestion.from(client, REPLY_SUGGESTION).draft).toBeInstanceOf(
       EmailDraft,
     );
@@ -176,7 +176,7 @@ describe('Suggestion drafts', () => {
   });
 
   test('a draft the feed says was deleted or sent is none; a review keeps it', () => {
-    const client = {} as MacroClient;
+    const client = {} as QuewdClient;
     const withDraft = (unsent?: boolean) =>
       Suggestion.from(client, {
         ...REPLY_SUGGESTION,
@@ -216,7 +216,7 @@ describe('Suggestion drafts', () => {
           },
         }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const drafts = await EmailThread.byId(client, 'thread').drafts();
 
@@ -235,7 +235,7 @@ describe('Suggestion accept', () => {
           return { data: undefined };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await Suggestion.from(client, REPLY_SUGGESTION).accept();
 
@@ -258,7 +258,7 @@ describe('Suggestion list', () => {
 
   const COUNTS = { open: 1, running: 0, failed: 0, done: 1 };
 
-  function feedClient(requests: unknown[]): MacroClient {
+  function feedClient(requests: unknown[]): QuewdClient {
     return {
       scheduledAction: {
         listSuggestions: async (request: { query?: { limit?: number } }) => {
@@ -270,7 +270,7 @@ describe('Suggestion list', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
   }
 
   test('list returns the open suggestions, then the done ones, with their status', async () => {
@@ -312,7 +312,7 @@ describe('Suggestion list', () => {
 
 describe('Suggestion facts', () => {
   test('a reply suggestion shows who it waits on and its draft preview', () => {
-    const suggestion = Suggestion.from({} as MacroClient, {
+    const suggestion = Suggestion.from({} as QuewdClient, {
       ...REPLY_SUGGESTION,
       kind: 'entity',
       action: 'reply',
@@ -329,13 +329,13 @@ describe('Suggestion facts', () => {
     expect(suggestion.waitingSince).toBe('2026-11-08T09:00:00Z');
     expect(suggestion.from).toBe('Ada Lovelace');
     expect(suggestion.draftPreview).toBe('Thanks, see you Monday');
-    expect(Suggestion.from({} as MacroClient, REPLY_SUGGESTION).from).toBe(
+    expect(Suggestion.from({} as QuewdClient, REPLY_SUGGESTION).from).toBe(
       undefined,
     );
   });
 
   test('a settled suggestion names its result as a handle', () => {
-    const client = {} as MacroClient;
+    const client = {} as QuewdClient;
     const done = Suggestion.from(client, {
       ...REPLY_SUGGESTION,
       state: 'done',
@@ -358,7 +358,7 @@ describe('Suggestion facts', () => {
           return { data: undefined };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await Suggestion.from(client, REPLY_SUGGESTION).restore();
 
@@ -374,7 +374,7 @@ describe('Suggestion facts', () => {
           return { data: undefined };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await Suggestion.from(client, REPLY_SUGGESTION).stopRun();
 
@@ -394,7 +394,7 @@ describe('SuggestionNamespace reportRun', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const outcome = await new SuggestionNamespace(client).reportRun(
       '12 seats added · Nothing was sent',

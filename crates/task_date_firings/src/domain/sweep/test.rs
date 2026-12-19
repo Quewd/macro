@@ -1,6 +1,6 @@
 use chrono::{DateTime, Duration, Utc};
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use system_properties::StatusOption;
 use uuid::Uuid;
@@ -18,7 +18,7 @@ fn at(text: &str) -> DateTime<Utc> {
 
 fn owner() -> Owner {
     Owner::User(
-        MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
     )
@@ -455,7 +455,7 @@ async fn the_rollout_is_asked_only_where_it_moves_the_firing() {
     impl WholeDayDates for AskedRollout {
         fn enabled_for<'a>(
             &'a self,
-            _: &'a MacroUserIdStr<'_>,
+            _: &'a QuewdUserIdStr<'_>,
         ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
             self.0.fetch_add(1, Ordering::SeqCst);
             Box::pin(ready(true))

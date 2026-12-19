@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createSignal } from 'solid-js';
 import { v7 as uuidv7 } from 'uuid';
 import { KIND_LAYOUTS } from '../../passwords/core/kinds';

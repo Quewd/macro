@@ -1,12 +1,12 @@
 use super::*;
 use chrono::Utc;
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use std::sync::Mutex;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|image-caption-test@quewd.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|image-caption-test@quewd.com")
         .expect("valid user id")
         .into_owned()
 }

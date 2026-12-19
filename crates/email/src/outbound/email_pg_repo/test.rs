@@ -44,24 +44,24 @@ use chrono::{TimeZone, Utc};
 use filter_ast::Expr;
 use item_filters::ast::date::DateLiteral;
 use item_filters::ast::email::{Email, EmailLiteral};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use quewd_user_id::email::EmailStr;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Cursor, CursorVal, Query, SimpleSortMethod};
 use sqlx::{PgPool, Pool, Postgres};
 use uuid::Uuid;
 
 /// The person whose inbox most fixtures describe, read from the fixture, and
 /// whose labels that inbox holds.
-async fn inbox_owner(pool: &PgPool) -> MacroUserIdStr<'static> {
+async fn inbox_owner(pool: &PgPool) -> QuewdUserIdStr<'static> {
     let owner = sqlx::query_scalar!(
         "SELECT macro_id FROM email_links WHERE id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'"
     )
     .fetch_one(pool)
     .await
     .expect("the fixture has the first inbox");
-    MacroUserIdStr::parse_from_str(&owner)
+    QuewdUserIdStr::parse_from_str(&owner)
         .expect("the fixture's owner is a person")
         .into_owned()
 }

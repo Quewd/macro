@@ -1,10 +1,10 @@
-use quewd_user_id::{email::Email, lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{email::Email, lowercased::Lowercase, user_id::QuewdUserId};
 
 pub mod add_user_role;
 
 /// Given a users email, it will udpate their has_trialed
 #[tracing::instrument(skip_all, err)]
-pub async fn update_macro_user_has_trialed<'a>(
+pub async fn update_quewd_user_has_trialed<'a>(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &Email<Lowercase<'a>>,
     has_trialed: bool,
@@ -24,7 +24,7 @@ pub async fn update_macro_user_has_trialed<'a>(
     Ok(())
 }
 
-pub async fn update_macro_user_id(
+pub async fn update_quewd_user_id(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     user_id: &str,
     macro_user_id: &str,
@@ -49,7 +49,7 @@ pub async fn update_macro_user_id(
 #[tracing::instrument(skip(db))]
 pub async fn patch_user_group(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     group: &str,
 ) -> anyhow::Result<()> {
     let result = sqlx::query!(
@@ -74,7 +74,7 @@ pub async fn patch_user_group(
 #[tracing::instrument(skip(db))]
 pub async fn patch_user_tutorial(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     tutorial_complete: bool,
 ) -> anyhow::Result<()> {
     let result = sqlx::query!(
@@ -100,7 +100,7 @@ pub async fn patch_user_tutorial(
 #[tracing::instrument(skip(db), err)]
 pub async fn patch_ai_consent(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     ai_data_consent: bool,
 ) -> anyhow::Result<()> {
     let result = sqlx::query!(
@@ -133,7 +133,7 @@ pub struct UserOnboarding<'a> {
 #[tracing::instrument(skip(db))]
 pub async fn patch_user_onboarding(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     onboarding: &UserOnboarding<'_>,
 ) -> anyhow::Result<()> {
     let result = sqlx::query!(

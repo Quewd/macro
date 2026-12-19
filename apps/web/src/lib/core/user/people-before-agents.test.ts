@@ -1,5 +1,5 @@
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
+import { QUEWD_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
+import { QUEWD_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import { expect, it } from 'vitest';
 import {
   capPeople,
@@ -12,7 +12,7 @@ const person = 'macro|person@example.com';
 const codex = 'bot|00000000-0000-0000-0000-000000000101';
 const self = (id: string) => id;
 
-it.each([MACRO_AGENT_PRINCIPAL_ID, MACRO_NEW_PRINCIPAL_ID])(
+it.each([QUEWD_AGENT_PRINCIPAL_ID, QUEWD_NEW_PRINCIPAL_ID])(
   'lists Quewd (%s) first in @ menus and first among the agents in assignee menus',
   (macro) => {
     const rows = [codex, person, macro, viewer];
@@ -29,7 +29,7 @@ it.each([MACRO_AGENT_PRINCIPAL_ID, MACRO_NEW_PRINCIPAL_ID])(
 );
 
 it('leads an @ search with Quewd only while its name starts with the query', () => {
-  const macro = MACRO_NEW_PRINCIPAL_ID;
+  const macro = QUEWD_NEW_PRINCIPAL_ID;
   const ranks = new Map([
     [person, 3],
     [macro, 1],

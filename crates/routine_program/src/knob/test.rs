@@ -231,17 +231,17 @@ fn an_entity_knob_is_typed_as_the_handle_the_sdk_gives_for_each_kind_it_allows()
     };
     assert_eq!(
         typed(&[EntityKind::CrmCompany]),
-        "ReturnType<import('@macro-inc/sdk').Macro['crm']['companyById']>"
+        "ReturnType<import('@quewd/sdk').Macro['crm']['companyById']>"
     );
     assert_eq!(
         typed(&[EntityKind::EmailThread, EntityKind::Task]),
-        "ReturnType<import('@macro-inc/sdk').Macro['email']['byId']> | ReturnType<import('@macro-inc/sdk').Macro['tasks']['byId']>"
+        "ReturnType<import('@quewd/sdk').Macro['email']['byId']> | ReturnType<import('@quewd/sdk').Macro['tasks']['byId']>"
     );
     for kind in EntityKind::ALL {
         let (namespace, method) = kind.factory();
         assert_eq!(
             typed(&[kind]),
-            format!("ReturnType<import('@macro-inc/sdk').Macro['{namespace}']['{method}']>")
+            format!("ReturnType<import('@quewd/sdk').Macro['{namespace}']['{method}']>")
         );
     }
 }

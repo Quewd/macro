@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const VIEWER: &str = "macro|viewer@example.com";
@@ -52,7 +52,7 @@ async fn filed(pool: &PgPool, id: Uuid) -> (String, Vec<String>) {
     (entity, copies)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merged_entitys_notifications_are_filed_under_the_one_that_stays(pool: PgPool) {
     let survivor = Uuid::now_v7().to_string();
     let merged = Uuid::now_v7().to_string();
@@ -105,7 +105,7 @@ async fn a_merged_entitys_notifications_are_filed_under_the_one_that_stays(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_merge_with_no_notifications_refiles_nothing(pool: PgPool) {
     let mut conn = pool.acquire().await.unwrap();
     let refiled = refile_notifications_in(

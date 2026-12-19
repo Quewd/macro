@@ -261,9 +261,9 @@ vi.mock('@graphql-cache/exchange/normalized-cache-exchange', () => ({
   HYDRATE_ONLY_CONTEXT_KEY: 'normalizedCacheHydrateOnly',
   normalizedCacheExchange: mocks.normalizedCacheExchange,
 }));
-vi.mock('@macro-inc/observability', async (importOriginal) => {
+vi.mock('@quewd/observability', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('@macro-inc/observability')>();
+    await importOriginal<typeof import('@quewd/observability')>();
   return {
     ...actual,
     Telemetry: Object.assign(Object.create(actual.Telemetry), {

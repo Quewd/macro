@@ -1,6 +1,6 @@
 import '@fontsource-variable/inter';
 import '@app/index.css';
-import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
+import { quewdLightTheme } from '@app/features/theme/themes/quewd-light';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { Permissions } from '@core/component/SharePermissions';
 import { ShareModal } from '@core/component/TopBar/ShareButton';
@@ -17,7 +17,7 @@ import { createSignal, Suspense } from 'solid-js';
 import { render } from 'solid-js/web';
 import { UserContextProvider } from '../../context/user';
 
-for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 document.documentElement.dataset.themeLight = 'true';

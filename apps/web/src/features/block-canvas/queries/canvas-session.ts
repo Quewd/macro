@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { schema } from '@loro-mirror/core';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { createAwareness } from '@quewd/collaboration/collab/awareness';
 import type { Chatter } from '@quewd/collaboration/collab/chatter';
 import { createSyncEngine } from '@quewd/collaboration/collab/engine';

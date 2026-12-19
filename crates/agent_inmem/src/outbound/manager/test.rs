@@ -18,7 +18,7 @@ use agent_session::domain::service::{AgentSessionService, AgentSessionServiceImp
 use agent_session::testing::InMemoryAgentSessionRepo;
 use bot_id::BotId;
 use model_owner::Owner;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::engine::AgentIdentity;
@@ -170,8 +170,8 @@ async fn await_turns(engine: &ScriptedEngine, prompt: &str) {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id")
 }
 
 fn manager(repo: &InMemoryAgentSessionRepo, engine: Arc<ScriptedEngine>) -> InMemAgentManager {

@@ -8,8 +8,8 @@ use super::*;
 const ADA: &str = "macro|ada@example.com";
 const BEA: &str = "macro|bea@example.com";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 /// Reports every write it is asked for, sorted, and fails the first
@@ -24,7 +24,7 @@ impl SeenLog for FakeLog {
 
     async fn record_seen(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         _at: DateTime<Utc>,
     ) -> Result<(), Self::Err> {
         let mut ids: Vec<String> = users.iter().map(|user| user.as_ref().to_owned()).collect();

@@ -2,21 +2,21 @@ use super::*;
 use bot_id::{BotId, SYSTEM_BOTS};
 use harness_id::HarnessId;
 use quewd_authorization::{
-    HarnessAuthentication, HarnessAuthorizationOwner, MacroUserAuthentication,
+    HarnessAuthentication, HarnessAuthorizationOwner, QuewdUserAuthentication,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 const ROW_BOT: BotId = BotId::new_from_uuid(Uuid::from_u128(0xB07A));
 const TEAM: Uuid = Uuid::from_u128(0x7EA3);
 const GATES: [NonUserOwners; 2] = [NonUserOwners::Disabled, NonUserOwners::Enabled];
 
-fn user_id() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|user@example.com".to_string()).unwrap()
+fn user_id() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|user@example.com".to_string()).unwrap()
 }
 
-fn user() -> MacroUserAuthentication {
-    MacroUserAuthentication {
+fn user() -> QuewdUserAuthentication {
+    QuewdUserAuthentication {
         origin: quewd_authorization::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
@@ -30,9 +30,9 @@ fn bot(
     bot_id: BotId,
     bot_scope: BotScope,
     team_id: Option<Uuid>,
-    acting_user: Option<MacroUserAuthentication>,
-) -> MacroAuthorization {
-    MacroAuthorization::Bot(BotAuthentication {
+    acting_user: Option<QuewdUserAuthentication>,
+) -> QuewdAuthorization {
+    QuewdAuthorization::Bot(BotAuthentication {
         bot_id,
         token_id: Uuid::from_u128(1),
         bot_scope,
@@ -41,8 +41,8 @@ fn bot(
     })
 }
 
-fn harness() -> MacroAuthorization {
-    MacroAuthorization::Harness(HarnessAuthentication {
+fn harness() -> QuewdAuthorization {
+    QuewdAuthorization::Harness(HarnessAuthentication {
         harness_id: HarnessId::new_from_uuid(Uuid::from_u128(2)),
         token_id: Uuid::from_u128(3),
         owner: HarnessAuthorizationOwner::User {
@@ -53,7 +53,7 @@ fn harness() -> MacroAuthorization {
 }
 
 fn resolve(
-    authorization: MacroAuthorization,
+    authorization: QuewdAuthorization,
     gate: NonUserOwners,
 ) -> Result<CreationPrincipal, CreationPrincipalError> {
     resolve_creation_principal(&authorization, gate)
@@ -63,17 +63,17 @@ fn resolve(
 fn gate_independent_principals_resolve_the_same_either_way() {
     for gate in GATES {
         assert_eq!(
-            resolve(MacroAuthorization::User(user()), gate),
+            resolve(QuewdAuthorization::User(user()), gate),
             Ok(CreationPrincipal::User(user_id())),
             "user under {gate:?}"
         );
         assert_eq!(
-            resolve(MacroAuthorization::Internal(Some(user())), gate),
+            resolve(QuewdAuthorization::Internal(Some(user())), gate),
             Ok(CreationPrincipal::User(user_id())),
             "internal for a user under {gate:?}"
         );
         assert_eq!(
-            resolve(MacroAuthorization::Internal(None), gate),
+            resolve(QuewdAuthorization::Internal(None), gate),
             Err(CreationPrincipalError::InternalWithoutUser),
             "internal without a user under {gate:?}"
         );
@@ -224,7 +224,7 @@ fn invalid_gate_value_is_rejected() {
 #[test]
 fn a_token_signed_for_an_agent_creates_as_that_agent_for_its_user() {
     let agent = BotId::TEST_A;
-    let authorization = MacroAuthorization::User(MacroUserAuthentication {
+    let authorization = QuewdAuthorization::User(QuewdUserAuthentication {
         agent_id: Some(agent),
         ..user()
     });

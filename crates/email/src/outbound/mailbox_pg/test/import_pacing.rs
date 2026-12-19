@@ -6,7 +6,7 @@ use email_api_client::domain::models::{
     EmailApiError, GateLimit, MailFolder, MailFolderCatalog, MailboxChangePage, MailboxMessage,
     ProviderId, RateLimitOrigin, RoundStart, StreamPosition, StreamToken,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
@@ -82,7 +82,7 @@ async fn make_due(db: &PgPool, link: Uuid) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_round_reads_no_further_while_two_pages_wait_for_import(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let folder = LargeFolder::default();
@@ -142,7 +142,7 @@ async fn an_import_round_reads_no_further_while_two_pages_wait_for_import(db: Pg
     assert_eq!(folder.pages_read(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_past_its_import_reads_new_mail_while_the_import_is_queued(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!(
@@ -171,7 +171,7 @@ async fn a_folder_past_its_import_reads_new_mail_while_the_import_is_queued(db: 
     assert_eq!(folder.pages_read(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_paced_import_round_does_not_take_another_mailboxs_turn(db: PgPool) {
     let (repo, importing) = fixture(&db).await;
     sqlx::query!(
@@ -222,7 +222,7 @@ async fn a_paced_import_round_does_not_take_another_mailboxs_turn(db: PgPool) {
     assert_eq!(read, 100);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_first_turn_whose_rounds_all_wait_for_room_reads_a_poll(db: PgPool) {
     let (repo, importing) = fixture(&db).await;
     for folder in 0..11 {
@@ -331,7 +331,7 @@ impl MailboxGateway for BusyImport {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_round_the_gate_refuses_waits_like_a_paced_one(db: PgPool) {
     let (repo, importing) = fixture(&db).await;
     sqlx::query!(

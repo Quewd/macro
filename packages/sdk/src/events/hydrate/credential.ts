@@ -1,9 +1,9 @@
 import { Team } from '../../entities/teams/team';
-import type { MacroClient } from '../../utils/client';
-import type { MacroEvent } from '../types';
+import type { QuewdClient } from '../../utils/client';
+import type { QuewdEvent } from '../types';
 
 export type CredentialChangedEvent = Extract<
-  MacroEvent,
+  QuewdEvent,
   { event_type: 'passwords.credential.changed' }
 >;
 
@@ -13,7 +13,7 @@ export type CredentialChangedEvent = Extract<
  * runtime ever receives it: it drops any cached value and fetches anew.
  */
 export function hydrateCredentialChangedEvent(
-  client: MacroClient,
+  client: QuewdClient,
   { metadata }: CredentialChangedEvent,
 ) {
   return {

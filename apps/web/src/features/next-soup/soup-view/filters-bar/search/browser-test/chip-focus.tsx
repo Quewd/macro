@@ -2,14 +2,14 @@
 // chip and a Tags chip after a field to Tab from, over the app's styles and
 // the Quewd light theme (`?theme=dark` for the dark one).
 import '@app/index.css';
-import { macroDarkTheme } from '@app/features/theme/themes/quewd-dark';
-import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
+import { quewdDarkTheme } from '@app/features/theme/themes/quewd-dark';
+import { quewdLightTheme } from '@app/features/theme/themes/quewd-light';
 import { render } from 'solid-js/web';
 import { SearchFacetChip } from '../search-facet-chip';
 import type { SearchFacetVM } from '../search-facets';
 
 const dark = new URLSearchParams(location.search).get('theme') === 'dark';
-const theme = dark ? macroDarkTheme : macroLightTheme;
+const theme = dark ? quewdDarkTheme : quewdLightTheme;
 document.documentElement.dataset.themeLight = String(!dark);
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);

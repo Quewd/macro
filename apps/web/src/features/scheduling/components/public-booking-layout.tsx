@@ -38,7 +38,7 @@ export function PublicBookingLayout(
           </div>
           <Show when={!props.embedded}>
             <p class="mt-auto pt-8 text-center text-xs text-ink-muted">
-              {t('bookingPage.schedulingByMacro')}
+              {t('bookingPage.schedulingByQuewd')}
             </p>
           </Show>
         </div>

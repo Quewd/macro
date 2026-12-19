@@ -3,8 +3,8 @@ import type {
   SavedViewDefinition,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import { Team } from '../teams/team';
 import { User } from '../users/user';
 
@@ -23,12 +23,12 @@ export type SavedViewConfig = Record<string, unknown> & {
  * it matches) shown in the app's sidebar for its kind, such as Email.
  *
  * Definition edits are guarded by the revision this handle last saw, so a stale handle
- * fails with a conflict ({@link MacroApiError} with status 409) instead of
+ * fails with a conflict ({@link QuewdApiError} with status 409) instead of
  * overwriting an edit made elsewhere; reload it with {@link refresh} and retry.
  */
-export class SavedView extends MacroEntity<SavedViewDefinition> {
+export class SavedView extends QuewdEntity<SavedViewDefinition> {
   private constructor(
-    client: MacroClient,
+    client: QuewdClient,
     id: string,
     seed?: SavedViewDefinition,
   ) {
@@ -44,13 +44,13 @@ export class SavedView extends MacroEntity<SavedViewDefinition> {
   }
 
   /** A handle to a saved view by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): SavedView {
+  static byId(client: QuewdClient, id: string): SavedView {
     return new SavedView(client, id);
   }
 
   /** Wrap an already-loaded record. */
   static fromRecord(
-    client: MacroClient,
+    client: QuewdClient,
     record: SavedViewDefinition,
   ): SavedView {
     return new SavedView(client, record.id, record);
@@ -58,7 +58,7 @@ export class SavedView extends MacroEntity<SavedViewDefinition> {
 
   /** Create a saved view, private unless shared with a team the caller belongs to. */
   static async create(
-    client: MacroClient,
+    client: QuewdClient,
     opts: {
       name: string;
       config: SavedViewConfig;

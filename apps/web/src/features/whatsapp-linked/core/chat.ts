@@ -1,7 +1,7 @@
 import { isSameDay } from '@core/util/time';
 import { match } from 'ts-pattern';
 /** Where a WhatsApp chat already is in Quewd for this viewer. */
-export type InMacro =
+export type InQuewd =
   | { kind: 'own'; chatId: string }
   | { kind: 'shared'; chatId: string; ownerId: string; ownerName: string };
 
@@ -37,7 +37,7 @@ export type WhatsAppChat = {
   /** Newest message WhatsApp reported; unknown for contacts never written to. */
   lastActivityAt: string | undefined;
   archived: boolean;
-  inMacro: InMacro | undefined;
+  inQuewd: InQuewd | undefined;
   /** "Add to Quewd" works now. */
   canAdd: boolean;
   /** DSS's reason this chat can't be added, when it can't. */
@@ -49,7 +49,7 @@ export type WhatsAppChat = {
 
 /** A saved contact (or looked-up number) nobody has written to yet. */
 const isUnwrittenContact = (chat: WhatsAppChat) =>
-  chat.kind === 'direct' && !chat.lastActivityAt && !chat.inMacro;
+  chat.kind === 'direct' && !chat.lastActivityAt && !chat.inQuewd;
 
 /**
  * The WhatsApp page's lists, in DSS's recent-activity order. `listed` holds
@@ -63,14 +63,14 @@ export function chatSections(chats: WhatsAppChat[], query = '') {
   const visible = chats.filter((chat) => matchesChatQuery(chat, query));
   return {
     listed: visible.filter((chat) =>
-      chat.inMacro?.kind === 'own'
+      chat.inQuewd?.kind === 'own'
         ? searching
         : !isUnwrittenContact(chat) &&
-          (chat.canAdd || chat.inMacro?.kind === 'shared')
+          (chat.canAdd || chat.inQuewd?.kind === 'shared')
     ),
     contacts: visible.filter((chat) => isUnwrittenContact(chat) && chat.canAdd),
     unsupported: visible.filter(
-      (chat) => !chat.inMacro && !chat.canAdd && !!chat.cannotAddReason
+      (chat) => !chat.inQuewd && !chat.canAdd && !!chat.cannotAddReason
     ),
   };
 }

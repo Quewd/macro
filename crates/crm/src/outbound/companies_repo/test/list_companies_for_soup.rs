@@ -3,7 +3,7 @@ use crate::domain::companies_repo::*;
 use crate::domain::model::CrmCompanyForSoup;
 use crate::outbound::companies_repo::*;
 use chrono::{DateTime, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -133,12 +133,12 @@ async fn walk_matching(
     Ok(seen)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_includes_companies_without_legacy_settings(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     // Viewing company records does not require email contribution consent.
     insert_company(&pool, team, true, &["acme.com"]).await?;
@@ -147,7 +147,7 @@ async fn list_for_soup_includes_companies_without_legacy_settings(
     let result = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             None,
             None,
@@ -160,10 +160,10 @@ async fn list_for_soup_includes_companies_without_legacy_settings(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_includes_companies_when_legacy_flag_off(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     sqlx::query(r#"INSERT INTO team_crm_settings (team_id, crm_enabled) VALUES ($1, FALSE)"#)
         .bind(team)
@@ -183,10 +183,10 @@ async fn list_for_soup_includes_companies_when_legacy_flag_off(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_excludes_hidden_rows(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     enable_crm_for_team(&pool, team).await?;
     let visible = insert_company(&pool, team, true, &["acme.com"]).await?;
@@ -200,7 +200,7 @@ async fn list_for_soup_excludes_hidden_rows(pool: PgPool) -> anyhow::Result<()> 
     let result = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             None,
             None,
@@ -220,10 +220,10 @@ async fn list_for_soup_excludes_hidden_rows(pool: PgPool) -> anyhow::Result<()> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_returns_hidden_when_hidden_true(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     enable_crm_for_team(&pool, team).await?;
     let visible = insert_company(&pool, team, true, &["acme.com"]).await?;
@@ -238,7 +238,7 @@ async fn list_for_soup_returns_hidden_when_hidden_true(pool: PgPool) -> anyhow::
     let hidden_only = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             Some(true),
             None,
@@ -257,7 +257,7 @@ async fn list_for_soup_returns_hidden_when_hidden_true(pool: PgPool) -> anyhow::
     let visible_only_explicit = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             Some(false),
             None,
@@ -275,12 +275,12 @@ async fn list_for_soup_returns_hidden_when_hidden_true(pool: PgPool) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_hydrates_name_and_description_from_directory(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     enable_crm_for_team(&pool, team).await?;
     insert_company(&pool, team, true, &["acme.com", "acmecorp.com"]).await?;
@@ -299,7 +299,7 @@ async fn list_for_soup_hydrates_name_and_description_from_directory(
     let result = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             None,
             None,
@@ -320,14 +320,14 @@ async fn list_for_soup_hydrates_name_and_description_from_directory(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_returns_none_for_negative_cache_directory_row(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     // Negative-cache directory row (NULL name/description) → soup
     // surfaces as None, not Some("").
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     enable_crm_for_team(&pool, team).await?;
     insert_company(&pool, team, true, &["acme.com"]).await?;
@@ -343,7 +343,7 @@ async fn list_for_soup_returns_none_for_negative_cache_directory_row(
     let result = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[],
             None,
             None,
@@ -358,10 +358,10 @@ async fn list_for_soup_returns_none_for_negative_cache_directory_row(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_filters_by_company_ids_when_non_empty(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    let owner = "macro|owner@test.com";
+    let owner = "macro|owner@test.example.com";
     seed_team(&pool, team, owner).await?;
     enable_crm_for_team(&pool, team).await?;
     let wanted = insert_company(&pool, team, true, &["acme.com"]).await?;
@@ -371,7 +371,7 @@ async fn list_for_soup_filters_by_company_ids_when_non_empty(pool: PgPool) -> an
     let result = repo
         .list_companies_for_soup(
             &team,
-            "macro|owner@test.com",
+            "macro|owner@test.example.com",
             &[wanted],
             None,
             None,
@@ -385,7 +385,7 @@ async fn list_for_soup_filters_by_company_ids_when_non_empty(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_does_not_leak_other_team_rows(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -414,10 +414,10 @@ async fn list_for_soup_does_not_leak_other_team_rows(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_paginates_past_cursor(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    seed_team(&pool, team, "macro|owner@test.com").await?;
+    seed_team(&pool, team, "macro|owner@test.example.com").await?;
     enable_crm_for_team(&pool, team).await?;
 
     // Five companies with strictly increasing interaction timestamps.
@@ -453,7 +453,7 @@ async fn list_for_soup_paginates_past_cursor(pool: PgPool) -> anyhow::Result<()>
         let page = repo
             .list_companies_for_soup(
                 &team,
-                "macro|owner@test.com",
+                "macro|owner@test.example.com",
                 &[],
                 None,
                 None,
@@ -496,10 +496,10 @@ async fn list_for_soup_paginates_past_cursor(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_pagination_breaks_ties_on_id(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
-    seed_team(&pool, team, "macro|owner@test.com").await?;
+    seed_team(&pool, team, "macro|owner@test.example.com").await?;
     enable_crm_for_team(&pool, team).await?;
 
     // One newest company, then a tied pair, then two older. At limit=2
@@ -539,7 +539,7 @@ async fn list_for_soup_pagination_breaks_ties_on_id(pool: PgPool) -> anyhow::Res
         let page = repo
             .list_companies_for_soup(
                 &team,
-                "macro|owner@test.com",
+                "macro|owner@test.example.com",
                 &[],
                 None,
                 None,
@@ -571,7 +571,7 @@ async fn list_for_soup_pagination_breaks_ties_on_id(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_created_at_orders_by_first_interaction(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, VIEWER).await?;
@@ -598,7 +598,7 @@ async fn list_for_soup_created_at_orders_by_first_interaction(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_interaction_sorts_ignore_views(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, VIEWER).await?;
@@ -645,7 +645,7 @@ async fn list_for_soup_interaction_sorts_ignore_views(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_viewed_sorts_use_only_this_users_company_views(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -743,7 +743,7 @@ async fn list_for_soup_viewed_sorts_use_only_this_users_company_views(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_viewed_updated_interleaves_views_and_interactions(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -819,7 +819,7 @@ async fn list_for_soup_viewed_updated_interleaves_views_and_interactions(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_hidden_filter_applies_to_every_sort(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, VIEWER).await?;
@@ -870,7 +870,7 @@ async fn list_for_soup_hidden_filter_applies_to_every_sort(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_for_soup_explicit_ids_preserve_set_semantics_and_visibility(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -945,7 +945,7 @@ async fn set_custom_name(pool: &PgPool, company_id: Uuid, name: &str) -> sqlx::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn name_sort_orders_companies_by_the_name_the_list_shows(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, VIEWER).await?;
@@ -1042,7 +1042,7 @@ async fn name_sort_orders_companies_by_the_name_the_list_shows(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn search_keeps_each_sort_and_its_paging(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, VIEWER).await?;

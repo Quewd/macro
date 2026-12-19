@@ -27,7 +27,7 @@ impl RecordingShareProvenance {
 impl EntityShareProvenanceLookup for RecordingShareProvenance {
     async fn get_entities_share_provenance(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, AccessError> {
         self.lookups
@@ -52,7 +52,7 @@ struct FixedFolders(Vec<SoupProject<()>>);
 impl graphql_soup::FoldersQueryReader for FixedFolders {
     async fn list_folders<'a>(
         &'a self,
-        _user_id: &'a MacroUserIdStr<'static>,
+        _user_id: &'a QuewdUserIdStr<'static>,
     ) -> Result<Vec<SoupProject<()>>, graphql_soup::FoldersQueryError> {
         Ok(self.0.clone())
     }

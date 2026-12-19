@@ -9,7 +9,7 @@ and sorting.
 
 ## Checks
 
-- `cargo test -p properties` (local MacroDB).
+- `cargo test -p properties` (local QuewdDB).
 - `cargo test -p properties --no-default-features --features outbound`: the
   outbound-only build other services depend on.
 

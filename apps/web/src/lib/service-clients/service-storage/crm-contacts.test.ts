@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   reportError: vi.fn(),
 }));
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: mocks.reportError },
 }));
 

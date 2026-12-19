@@ -126,7 +126,7 @@ removed and its length capped. Nothing is stored until the user answers.
 becomes a redirector to a host the user just refused.
 
 Two checks keep a flow tied to the person approving it, using one random secret
-in the `__Host-macro_mcp_oauth` cookie (`Secure`, `HttpOnly`, `SameSite=Lax`),
+in the `__Host-quewd_mcp_oauth` cookie (`Secure`, `HttpOnly`, `SameSite=Lax`),
 which `/authorize` sets on every flow past the chooser
 (`domain/browser_binding.rs`). The email sign-in form is held to the same checks:
 
@@ -208,7 +208,7 @@ RFC 8707 `resource` parameter (`domain/resource.rs`):
   Worker). It passes its bearer unchanged to Quewd's APIs, which accept a
   FusionAuth token but cannot look up its client, so writes would show as the
   user's own. This resource gets a Quewd API token instead, minted at `/token`
-  for the same user through the `MacroApiTokenMinter` port: the Quewd bot via
+  for the same user through the `QuewdApiTokenMinter` port: the Quewd bot via
   the client's registered name, the attribution public MCP's `ExecuteCode`
   signs. It expires with the FusionAuth token it was minted from, and the
   refresh token stays FusionAuth's, so a refresh naming this resource mints a

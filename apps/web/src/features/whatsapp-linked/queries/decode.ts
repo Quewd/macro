@@ -32,7 +32,7 @@ export function decodeChat(
     phoneNumber: chat.phoneNumber ?? undefined,
     lastActivityAt: chat.lastActivityAt ?? undefined,
     archived: chat.archived,
-    inMacro: chat.added
+    inQuewd: chat.added
       ? { kind: 'own', chatId: chat.added.id }
       : chat.shared
         ? {

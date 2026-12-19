@@ -41,7 +41,7 @@ cargo run -p contacts_service --bin contacts_backfill -- --report repair.json ba
 - `--support-roster` overrides the signup support roster used to recognise
   support channels (private, named `Quewd Support x …`, holding a roster
   address). The default is every address the roster has held; add new ones
-  to `SUPPORT_ROSTER` when `MACRO_SUPPORT_EMAILS` gains one.
+  to `SUPPORT_ROSTER` when `QUEWD_SUPPORT_EMAILS` gains one.
 - `--page-size`, `--edge-page-size`, `--contact-page-size` and `--pause-ms`
   bound each read and pace the run. Every statement has a 60 s timeout.
 - The run holds every channel's Quewd members in memory (hundreds of

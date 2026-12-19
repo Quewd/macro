@@ -7,7 +7,7 @@ import Eye from '@icon/system/regular/eye.svg';
 import FileDashed from '@icon/system/regular/file-dashed.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,

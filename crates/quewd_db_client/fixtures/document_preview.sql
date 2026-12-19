@@ -1,13 +1,13 @@
 INSERT INTO public."macro_user" ("id", "username", "email", "stripe_customer_id")
-VALUES ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.com', 'stripe_id'),
-       ('a2222222-2222-2222-2222-222222222222', 'other', 'other@user.com', 'stripe_iddfkjdfkdf');
+VALUES ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.example.com', 'stripe_id'),
+       ('a2222222-2222-2222-2222-222222222222', 'other', 'other@user.example.com', 'stripe_iddfkjdfkdf');
 INSERT INTO public."User" ("id","email","stripeCustomerId","macro_user_id")
-VALUES ('macro|user@user.com', 'user@user.com','stripe_id', 'a1111111-1111-1111-1111-111111111111');
+VALUES ('macro|user@user.example.com', 'user@user.example.com','stripe_id', 'a1111111-1111-1111-1111-111111111111');
 INSERT INTO public."User" ("id","email","stripeCustomerId","macro_user_id")
-VALUES ('macro|other@user.com', 'other@user.com','stripe_iddfkjdfkdf', 'a2222222-2222-2222-2222-222222222222');
+VALUES ('macro|other@user.example.com', 'other@user.example.com','stripe_iddfkjdfkdf', 'a2222222-2222-2222-2222-222222222222');
 
 INSERT INTO public."Document" ("id","name","fileType", "owner", "createdAt", "updatedAt")
-VALUES ('document-one', 'test_document_name','pdf', 'macro|user@user.com', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
+VALUES ('document-one', 'test_document_name','pdf', 'macro|user@user.example.com', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
 
 INSERT INTO public."SharePermission" ("id", "linkShare", "linkShareAccessLevel", "createdAt", "updatedAt")
 VALUES ('share-permission-one', 'PUBLIC', 'view', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
@@ -19,11 +19,11 @@ INSERT INTO public."DocumentInstance" ("id", "revisionName", "documentId", "crea
 VALUES (1, 'test_document_name', 'document-one', '2019-10-16 00:00:00', '2019-10-16 00:00:00', 'sha');
 
 INSERT INTO public."Pin" ("userId", "pinnedItemId", "pinnedItemType", "pinIndex", "createdAt", "updatedAt")
-VALUES ('macro|user@user.com', 'document-one', 'document', 0, '2019-10-16 00:00:00', '2019-10-16 00:00:00');
+VALUES ('macro|user@user.example.com', 'document-one', 'document', 0, '2019-10-16 00:00:00', '2019-10-16 00:00:00');
 
 -- Create document two with permissions
 INSERT INTO public."Document" ("id","name","fileType", "owner", "createdAt", "updatedAt")
-VALUES ('document-two', 'test_document_name','pdf', 'macro|other@user.com', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
+VALUES ('document-two', 'test_document_name','pdf', 'macro|other@user.example.com', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
 
 INSERT INTO public."SharePermission" ("id", "linkShare", "linkShareAccessLevel", "createdAt", "updatedAt")
 VALUES ('share-permission-two', NULL, NULL, '2019-10-16 00:00:00', '2019-10-16 00:00:00');

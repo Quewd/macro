@@ -58,7 +58,7 @@ fn an_idempotent_replay_keeps_the_link_already_on_the_event() {
     let description = format!(r#"<p>Join Quewd call: <a href="{URL}">{URL}</a></p>"#);
     assert!(carries_url(None, Some(&description), URL));
     assert_eq!(
-        first_macro_call_url(Some("Office"), Some(&description)).as_deref(),
+        first_quewd_call_url(Some("Office"), Some(&description)).as_deref(),
         Some(URL)
     );
     assert!(!carries_url(Some("Office"), Some("notes"), URL));
@@ -408,7 +408,7 @@ impl CalendarCreationRecoveryService for FakeMutations {
 /// The host's busy ranges with their primary calendar and a coworker's
 /// calendar they follow, which counts toward availability as `coworker_counts`.
 async fn busy_with(coworker_counts: bool, listing: OccurrenceListing) -> Vec<BusyRange> {
-    let calendars = MacroCalendars::new(
+    let calendars = QuewdCalendars::new(
         Arc::new(FakeOccurrences {
             calendars: vec![
                 calendar(PRIMARY, "Host", true, true),
@@ -561,8 +561,8 @@ fn host(
     calendars: Vec<VisibleCalendar>,
     health: CalendarSyncHealth,
     status: CalendarSyncStatus,
-) -> MacroCalendars<FakeOccurrences, FakeMutations> {
-    MacroCalendars::new(
+) -> QuewdCalendars<FakeOccurrences, FakeMutations> {
+    QuewdCalendars::new(
         Arc::new(FakeOccurrences {
             calendars: calendars.clone(),
             listings: vec![listing(COWORKER)],
@@ -578,14 +578,14 @@ fn host(
 }
 
 async fn busy_for(
-    host: &MacroCalendars<FakeOccurrences, FakeMutations>,
+    host: &QuewdCalendars<FakeOccurrences, FakeMutations>,
 ) -> Result<Vec<BusyRange>, Error> {
     busy_on(host, None).await
 }
 
 /// Busy time for a link booking on `inbox`, or on the host's primary inbox.
 async fn busy_on(
-    host: &MacroCalendars<FakeOccurrences, FakeMutations>,
+    host: &QuewdCalendars<FakeOccurrences, FakeMutations>,
     inbox: Option<Uuid>,
 ) -> Result<Vec<BusyRange>, Error> {
     host.busy(

@@ -35,8 +35,8 @@ fn rows(log: Vec<AgentSessionLog>) -> Vec<(LogCursor, AgentSessionLog)> {
         .collect()
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("eric@example.com").expect("test email parses")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("eric@example.com").expect("test email parses")
 }
 
 /// The row the harness logs for `action` under `action_id` - built the way

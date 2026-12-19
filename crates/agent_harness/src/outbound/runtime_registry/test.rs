@@ -32,7 +32,7 @@ impl HarnessBindings for Arc<FakeBindings> {
     async fn access_facts(
         &self,
         _bot: BotId,
-        _actor: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _actor: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
     ) -> anyhow::Result<Option<crate::domain::model::RuntimeAccessFacts>> {
         Ok(None)
     }

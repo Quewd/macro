@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::{models::GithubPullRequestWrite, ports::GithubPullRequestRepository};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn listing_uses_shared_review_columns_instead_of_stale_source_metadata(pool: PgPool) {
     let foreign_repo = PgForeignEntityRepo::new(pool.clone());
     let repo = PgGithubPullRequestRepo::new(pool);
@@ -56,7 +56,7 @@ async fn listing_uses_shared_review_columns_instead_of_stale_source_metadata(poo
     assert_eq!(rows[0].metadata["reviews"][0]["state"], "changes_requested");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn listing_resolves_stored_stack_ids_in_the_requested_source(pool: PgPool) {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackItem, CodeReviewStackSource, CodeReviewStackStatus,
@@ -218,7 +218,7 @@ async fn listing_resolves_stored_stack_ids_in_the_requested_source(pool: PgPool)
     assert!(anchor_record.metadata.get("stack").is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn hydration_resolves_each_verified_identity_without_truncating_other_keys(pool: PgPool) {
     sqlx::query!("INSERT INTO github_pull_request (github_key, repository_id, number, owner, repo, review_decision) SELECT 'owner/repo/pull/' || n, 99, n, 'owner', 'repo', 'approved' FROM generate_series(1,100) n")
         .execute(&pool).await.unwrap();

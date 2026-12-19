@@ -1,7 +1,7 @@
 use super::{models::*, ports::*};
 use async_trait::async_trait;
 use call::domain::imports::CallImportService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{sync::Arc, time::Duration};
 use tracing::Instrument;
 use uuid::Uuid;
@@ -62,14 +62,14 @@ fn throttle_wait(error: &rootcause::Report) -> Option<Duration> {
 #[derive(Debug, Default, PartialEq)]
 pub(crate) struct Plan {
     pub stop: Vec<Uuid>,
-    pub start: Vec<MacroUserIdStr<'static>>,
+    pub start: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Every user whose Granola connection gives API access (`holders`) should
 /// have one active webhook at the widest scope; syncs whose connection went
 /// away are stopped.
 pub(crate) fn plan(
-    holders: &[MacroUserIdStr<'static>],
+    holders: &[QuewdUserIdStr<'static>],
     states: &[SyncState],
     now: chrono::DateTime<chrono::Utc>,
 ) -> Plan {
@@ -115,7 +115,7 @@ pub trait SyncService: Send + Sync {
     /// connection. Reconcile cannot tell one Granola account from another,
     /// so without this a reconnect to a different account would keep the
     /// old account's webhook.
-    async fn connected(&self, user: MacroUserIdStr<'static>) -> Result<()>;
+    async fn connected(&self, user: QuewdUserIdStr<'static>) -> Result<()>;
     /// Import one page of a connection's note history. Returns whether there
     /// was a page to work on.
     async fn backfill(&self) -> Result<bool>;
@@ -139,7 +139,7 @@ impl<R: SyncRepository, G: Granola, A: Accounts, V: DeliveryVerifier> Service<R,
     }
 
     #[tracing::instrument(name = "granola.start_sync", skip_all, fields(scope), err(Display))]
-    async fn start(&self, user: MacroUserIdStr<'static>) -> std::result::Result<(), SyncError> {
+    async fn start(&self, user: QuewdUserIdStr<'static>) -> std::result::Result<(), SyncError> {
         if !self.accounts.connected(&user).await? {
             return Ok(());
         }
@@ -535,7 +535,7 @@ impl<R: SyncRepository, G: Granola, A: Accounts, V: DeliveryVerifier> SyncServic
     }
 
     #[tracing::instrument(name = "granola.restart_sync", skip_all, err(Debug))]
-    async fn connected(&self, user: MacroUserIdStr<'static>) -> Result<()> {
+    async fn connected(&self, user: QuewdUserIdStr<'static>) -> Result<()> {
         // Granola only delivers to public HTTPS endpoints.
         if !self.public_url.starts_with("https://") {
             return Ok(());

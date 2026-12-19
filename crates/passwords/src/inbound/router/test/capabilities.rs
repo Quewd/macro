@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::service::test::fakes::FakeAvailability;
 use crate::outbound::availability::PASSWORDS_FLAG;
 use feature_flags::{FlagSnapshot, FlagValue};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 #[tokio::test]
 async fn can_edit_matches_http_value_and_totp_write_authorization() {
@@ -21,12 +21,12 @@ async fn can_edit_matches_http_value_and_totp_write_authorization() {
         availability: Arc::new(FakeAvailability),
     };
     let creator = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|creator@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|creator@example.com")
             .unwrap()
             .into_owned(),
     };
     let viewer = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|synthetic@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|synthetic@example.test")
             .unwrap()
             .into_owned(),
     };

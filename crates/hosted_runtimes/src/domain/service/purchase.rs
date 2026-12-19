@@ -4,7 +4,7 @@
 //! to the confirm worker.
 
 use chrono::Duration;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{Clock, ComputerError, ComputerService, computer_name, internal};
@@ -48,7 +48,7 @@ where
     pub async fn purchase_for_agent(
         &self,
         request: PurchaseRequest,
-        agent: MacroUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
     ) -> Result<Purchase, ComputerError> {
         self.require_rollout(&request.created_by).await?;
         self.require_attached().await?;
@@ -73,7 +73,7 @@ where
     async fn purchase_linked(
         &self,
         request: PurchaseRequest,
-        agent: Option<MacroUserIdStr<'static>>,
+        agent: Option<QuewdUserIdStr<'static>>,
     ) -> Result<Purchase, ComputerError> {
         self.require_attached().await?;
         let span = tracing::Span::current();

@@ -4,7 +4,7 @@ import { startUiOperation } from '@app/observability/ui-operation';
 import { deepEqual } from '@core/util/compareUtils';
 import type { ResultError } from '@core/util/result';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { Result } from 'neverthrow';
 import { type Accessor, onCleanup } from 'solid-js';
 import { createStore } from 'solid-js/store';

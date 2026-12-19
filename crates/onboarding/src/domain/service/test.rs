@@ -1,11 +1,12 @@
 use super::*;
+use quewd_user_id::user_id::QuewdUserIdStr as MacroUserIdStr;
 use crate::domain::models::OnboardingStatus;
 use connectors::Connectors;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use std::sync::Mutex;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|tester@quewd.com".to_string()).expect("valid test user id")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|tester@quewd.com".to_string()).expect("valid test user id")
 }
 
 fn active_row() -> OnboardingRow {
@@ -34,14 +35,14 @@ impl MockRepo {
 }
 
 impl OnboardingRepo for MockRepo {
-    async fn ensure_row(&self, _user: &MacroUserIdStr<'static>) -> Result<OnboardingRow> {
+    async fn ensure_row(&self, _user: &QuewdUserIdStr<'static>) -> Result<OnboardingRow> {
         Ok(OnboardingRow {
             status: self.status,
             ..active_row()
         })
     }
 
-    async fn get_row(&self, _user: &MacroUserIdStr<'static>) -> Result<Option<OnboardingRow>> {
+    async fn get_row(&self, _user: &QuewdUserIdStr<'static>) -> Result<Option<OnboardingRow>> {
         Ok(Some(OnboardingRow {
             status: self.status,
             ..active_row()
@@ -50,7 +51,7 @@ impl OnboardingRepo for MockRepo {
 
     async fn complete(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         skipped: bool,
     ) -> Result<OnboardingRow> {
         self.completions.lock().unwrap().push(skipped);
@@ -62,17 +63,17 @@ impl OnboardingRepo for MockRepo {
         })
     }
 
-    async fn delete_row(&self, _user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn delete_row(&self, _user: &QuewdUserIdStr<'static>) -> Result<()> {
         Ok(())
     }
 
-    async fn dismissed_prompts(&self, _user: &MacroUserIdStr<'static>) -> Result<Vec<String>> {
+    async fn dismissed_prompts(&self, _user: &QuewdUserIdStr<'static>) -> Result<Vec<String>> {
         Ok(self.dismissed.lock().unwrap().clone())
     }
 
     async fn dismiss_prompt(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         prompt: &PromptId,
     ) -> Result<()> {
         let mut dismissed = self.dismissed.lock().unwrap();

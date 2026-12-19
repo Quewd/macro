@@ -4,7 +4,7 @@ EventBridge-scheduled Lambda that sweeps users' deleted chats, documents and pro
 than 30 days for permanent deletion, and deletes CRM Trash removals past their
 `purge_after`. `src/handler.rs` runs `handle_chats`, `handle_documents`, `handle_projects`
 and `handle_crm_trash` together (`tokio::join!`, so one kind's failure doesn't cancel the
-others); each publishes purge events through `MacroEventBroker`, then queues deletion
+others); each publishes purge events through `QuewdEventBroker`, then queues deletion
 (chats → `services/delete_chat_service`; documents → the delete document worker in
 `services/document_storage_service`) or deletes directly (projects).
 

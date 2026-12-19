@@ -1,8 +1,8 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
-async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
-    let id = MacroUserIdStr::try_from_email(email).unwrap();
+async fn user(pool: &PgPool, email: &str) -> QuewdUserIdStr<'static> {
+    let id = QuewdUserIdStr::try_from_email(email).unwrap();
     let macro_user_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)",
@@ -23,7 +23,7 @@ async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
     id
 }
 
-async fn inbox(pool: &PgPool, owner: &MacroUserIdStr<'static>, address: &str) -> Uuid {
+async fn inbox(pool: &PgPool, owner: &QuewdUserIdStr<'static>, address: &str) -> Uuid {
     let link_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
@@ -40,8 +40,8 @@ async fn inbox(pool: &PgPool, owner: &MacroUserIdStr<'static>, address: &str) ->
 
 async fn delegate(
     pool: &PgPool,
-    primary: &MacroUserIdStr<'static>,
-    child: &MacroUserIdStr<'static>,
+    primary: &QuewdUserIdStr<'static>,
+    child: &QuewdUserIdStr<'static>,
     link_id: Uuid,
 ) {
     sqlx::query!(
@@ -55,7 +55,7 @@ async fn delegate(
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_inbox_is_read_by_the_accounts_it_is_delegated_to(pool: PgPool) {
     let team_inbox = user(&pool, "team-inbox@example.com").await;
     let reader = user(&pool, "reader@example.com").await;

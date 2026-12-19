@@ -98,7 +98,7 @@ async fn assert_matches_interactive(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_team"))
 )]
 async fn import_checks_decide_entities_as_the_interactive_checks(
@@ -176,7 +176,7 @@ async fn import_checks_decide_entities_as_the_interactive_checks(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_team"))
 )]
 async fn a_member_who_left_is_reported_beside_grants_that_outlive_the_team(

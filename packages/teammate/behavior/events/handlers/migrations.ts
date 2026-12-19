@@ -5,10 +5,10 @@
  * event wakes the agent, which decides, asks its owner where it should, and
  * answers with `applyMigration` or `declineMigration`.
  */
-import { behavior, type Wake } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
-import type { Fired, Schedules } from '@macro-inc/muppet/utilities/schedules';
+import { behavior, type Wake } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Started } from '@quewd/muppet/utilities/boot';
+import type { Fired, Schedules } from '@quewd/muppet/utilities/schedules';
 import { ensureInternal } from '../../capabilities/heartbeat/schedules.ts';
 import { settings } from '../../capabilities/migrations/config.ts';
 import type { MigrationsContext } from '../../capabilities/migrations/index.ts';

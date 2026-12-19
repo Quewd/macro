@@ -1,7 +1,7 @@
 //! Domain models for the platform status.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -113,7 +113,7 @@ pub struct StatusUpdate {
     pub status: SystemStatus,
     /// The staff member who set it.
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// When it was set.
     pub created_at: DateTime<Utc>,
 }

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { Quewd } from '../src/macro';
-import { MacroError } from '../src/utils';
+import { QuewdError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 
@@ -42,7 +42,7 @@ async function sign(
   return `v1=${new Uint8Array(digest).toHex()}`;
 }
 
-describe('MacroEvents', () => {
+describe('QuewdEvents', () => {
   test('is always available and defaults listen() filters from .on()', async () => {
     let request: Request | undefined;
     const delivered = Promise.withResolvers<typeof created>();
@@ -477,7 +477,7 @@ describe('MacroEvents', () => {
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
-    await expect(macro.events.listen()).rejects.toThrow(MacroError);
+    await expect(macro.events.listen()).rejects.toThrow(QuewdError);
   });
 
   test('webhook() requires a signing secret', () => {
@@ -485,7 +485,7 @@ describe('MacroEvents', () => {
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
-    expect(() => macro.events.webhook()).toThrow(MacroError);
+    expect(() => macro.events.webhook()).toThrow(QuewdError);
   });
 
   test('webhook() verifies the signature and dispatches', async () => {

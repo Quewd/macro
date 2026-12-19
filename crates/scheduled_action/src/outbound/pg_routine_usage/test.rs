@@ -4,7 +4,7 @@ use std::sync::Arc;
 use chrono::{Duration, Utc};
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
 use model_entity::EntityType;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::generate_uuid_v7;
 use serde_json::json;
 
@@ -28,8 +28,8 @@ type Service = RoutineUsageServiceImpl<
     PgRoutineUsage,
 >;
 
-fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_owned()).unwrap()
+fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_owned()).unwrap()
 }
 
 fn receipt(owner: &'static str, routine: Uuid) -> EntityAccessReceipt<OwnerAccessLevel> {
@@ -347,7 +347,7 @@ async fn fixture(pool: PgPool) -> Fixture {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_runs_usage_sums_every_path_and_keeps_follow_up_chat_apart(pool: PgPool) {
     let f = fixture(pool).await;
     let stranger = generate_uuid_v7();
@@ -392,7 +392,7 @@ async fn a_runs_usage_sums_every_path_and_keeps_follow_up_chat_apart(pool: PgPoo
     assert_eq!(usage[3].total, UsageTotals::default());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_routines_summary_includes_its_sub_routines_and_leaves_out_follow_up_chat(pool: PgPool) {
     let f = fixture(pool).await;
     let window = UsageWindow {
@@ -449,7 +449,7 @@ async fn a_routines_summary_includes_its_sub_routines_and_leaves_out_follow_up_c
     assert_eq!(child.runs.len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_list_reads_only_the_callers_routines(pool: PgPool) {
     let f = fixture(pool).await;
     let usage = f
@@ -480,7 +480,7 @@ async fn the_list_reads_only_the_callers_routines(pool: PgPool) {
     assert_eq!(totals, expected);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn usage_is_the_owners_alone(pool: PgPool) {
     let f = fixture(pool).await;
     let refused = f
@@ -521,7 +521,7 @@ async fn usage_is_the_owners_alone(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_window_ending_at_the_start_of_time_reads_nothing(pool: PgPool) {
     let f = fixture(pool).await;
     let window = UsageWindow {
@@ -537,7 +537,7 @@ async fn a_window_ending_at_the_start_of_time_reads_nothing(pool: PgPool) {
     assert!(summary.routines.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_window_outside_the_routines_life_answers_an_ordered_empty_range(pool: PgPool) {
     let f = fixture(pool).await;
     let before_it_existed = UsageWindow {
@@ -583,7 +583,7 @@ fn midnight_after(at: DateTime<Utc>) -> DateTime<Utc> {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_summary_past_its_call_budget_starts_where_every_call_was_read(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let window = UsageWindow {
@@ -609,7 +609,7 @@ async fn a_summary_past_its_call_budget_starts_where_every_call_was_read(pool: P
     assert_eq!(runs, vec![f.second]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_summary_past_a_run_share_starts_an_hour_after_the_oldest_run_read(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let window = UsageWindow {
@@ -637,7 +637,7 @@ async fn a_summary_past_a_run_share_starts_an_hour_after_the_oldest_run_read(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_summary_inside_its_budget_keeps_its_window(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let window = UsageWindow {
@@ -654,7 +654,7 @@ async fn a_summary_inside_its_budget_keeps_its_window(pool: PgPool) {
     assert!(!summary.partial);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_listed_routine_past_its_budget_is_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let repo = PgRoutineUsage::new(pool);
@@ -680,7 +680,7 @@ async fn a_listed_routine_past_its_budget_is_partial(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_past_its_call_budget_is_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let repo = PgRoutineUsage::new(pool);
@@ -737,7 +737,7 @@ async fn finished_children(pool: &PgPool, parent: Uuid, made: &[DateTime<Utc>]) 
     children
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_finished_one_time_sub_routines_ask_ai_counts_for_its_parent(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let made = f.days_ago + Duration::days(3);
@@ -806,7 +806,7 @@ async fn partial_reads(pool: &PgPool, f: &Fixture, budget: UsageBudget) -> (bool
     (summary.partial, listed[0].partial, summary.shortened)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn more_finished_sub_routines_than_a_read_covers_make_it_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let oldest = f.days_ago + Duration::days(3);
@@ -834,7 +834,7 @@ async fn more_finished_sub_routines_than_a_read_covers_make_it_partial(pool: PgP
     assert_eq!(partial_reads(&pool, &f, short).await, (true, true, false));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_finished_sub_routine_that_ran_more_than_it_is_read_makes_it_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let made = f.days_ago + Duration::days(3);
@@ -857,7 +857,7 @@ async fn a_finished_sub_routine_that_ran_more_than_it_is_read_makes_it_partial(p
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn more_active_sub_routines_than_the_cap_make_it_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     // The fixture's sub-routine and as many more as the cap allows: made
@@ -896,7 +896,7 @@ async fn more_turns(pool: &PgPool, run: Uuid, start: DateTime<Utc>, turns: usize
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_summary_past_its_ask_ai_budget_starts_an_hour_after_the_run_it_stopped_in(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let second_start = f.days_ago + Duration::days(1);
@@ -927,7 +927,7 @@ async fn a_summary_past_its_ask_ai_budget_starts_an_hour_after_the_run_it_stoppe
     assert_eq!(summary.total.cost_micros, child);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stamped_rows_in_a_run_session_count_toward_the_summary_budget(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     let second_start = f.days_ago + Duration::days(1);
@@ -973,7 +973,7 @@ async fn stamped_rows_in_a_run_session_count_toward_the_summary_budget(pool: PgP
     assert_eq!(summary.total.cost_micros, child);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_summary_never_starts_after_its_window_ends(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     ran(
@@ -1000,7 +1000,7 @@ async fn a_summary_never_starts_after_its_window_ends(pool: PgPool) {
     assert_eq!(summary.total, UsageTotals::default());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stamped_rows_in_a_run_session_count_toward_the_list_budget(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     // Rows another routine stamped inside the second run's session: the list
@@ -1035,7 +1035,7 @@ async fn stamped_rows_in_a_run_session_count_toward_the_list_budget(pool: PgPool
     assert!(listed[0].partial);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_listed_routine_past_its_ask_ai_budget_is_partial(pool: PgPool) {
     let f = fixture(pool.clone()).await;
     more_turns(&pool, f.second, f.days_ago + Duration::days(1), 6).await;

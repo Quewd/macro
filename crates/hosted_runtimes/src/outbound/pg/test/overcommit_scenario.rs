@@ -405,7 +405,7 @@ async fn bought_at(repo: &PgComputerRepo, id: u128, at: DateTime<Utc>) -> Comput
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_purchase_burst_spreads_over_hosts_and_pressure_hibernates_only_idle_computers(
     pool: PgPool,
 ) {
@@ -601,7 +601,7 @@ async fn a_purchase_burst_spreads_over_hosts_and_pressure_hibernates_only_idle_c
     );
     assert_eq!(operator.wake_agent(&agent).await.unwrap(), AgentWake::Awake);
     let stranger =
-        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|bea@example.com".to_owned())
+        quewd_user_id::user_id::QuewdUserIdStr::try_from("macro|bea@example.com".to_owned())
             .unwrap();
     assert_eq!(
         operator.wake_agent(&stranger).await.unwrap(),
@@ -640,7 +640,7 @@ async fn operator_admits(repo: &PgComputerRepo, host: HostId, now: DateTime<Utc>
     admitted
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_wake_storm_restores_through_the_hosts_bounded_queue(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

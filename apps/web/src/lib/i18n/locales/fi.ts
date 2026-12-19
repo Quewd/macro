@@ -919,11 +919,11 @@ export default {
     personal: 'Henkilökohtainen',
   },
   bookingPage: {
-    backToMacro: 'Takaisin Quewdiin',
+    backToQuewd: 'Takaisin Quewdiin',
     brandLabel: 'Quewd Ajanvaraus',
     brandProduct: 'Ajanvaraus',
     language: 'Kieli',
-    schedulingByMacro: 'Ajanvarauksen tarjoaa Quewd',
+    schedulingByQuewd: 'Ajanvarauksen tarjoaa Quewd',
     pageLoading: 'Ladataan varaussivua…',
     pageUnavailable: 'Tämä varaussivu ei ole käytettävissä.',
     pageUnreachable: 'Varaussivua ei voitu ladata.',
@@ -1573,7 +1573,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Kalenterisi näyttää sinut poissaolevana tänä aikana; päällekkäisiin kutsuihin ei kosketa.',
     guestEditsRestricted: 'Vain järjestäjä voi muuttaa tätä tapahtumaa.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Anna tapahtumalle kesto ennen kuin lisäät Quewd-puhelun.',
     callDetailsNotUpdated:
       'Tapahtuma tallennettiin, mutta puhelun tietoja ei voitu päivittää',
@@ -1757,7 +1757,7 @@ export default {
     detailsOutOfOffice: 'Poissa toimistolta',
     detailsSnapshot:
       'Kopiosi jaetusta tapahtumasta. Se ei päivity, kun järjestäjä muuttaa tapahtumaa.',
-    joinMacroCall: 'Liity Quewd-puheluun',
+    joinQuewdCall: 'Liity Quewd-puheluun',
     joinGoogleMeet: 'Liity Google Meet -kokoukseen',
     joinMicrosoftTeams: 'Liity Microsoft Teams -kokoukseen',
     joinMeeting: 'Liity kokoukseen',

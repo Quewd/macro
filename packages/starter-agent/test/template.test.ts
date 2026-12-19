@@ -6,9 +6,9 @@
 // instructions).
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
-import { Screen } from '@macro-inc/teammate/behavior/capabilities/chat/listen.ts';
-import { starterPrinciples } from '@macro-inc/teammate/behavior/capabilities/identity/principles.ts';
-import { charter } from '@macro-inc/teammate/behavior/prompt/charter.ts';
+import { Screen } from '@quewd/teammate/behavior/capabilities/chat/listen.ts';
+import { starterPrinciples } from '@quewd/teammate/behavior/capabilities/identity/principles.ts';
+import { charter } from '@quewd/teammate/behavior/prompt/charter.ts';
 
 const root = join(import.meta.dir, '..');
 

@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -43,7 +43,7 @@ pub enum PgTeamAgentsError {
     InviteTakenBack,
 }
 
-/// Agent teammate storage in MacroDB.
+/// Agent teammate storage in QuewdDB.
 #[derive(Clone)]
 pub struct PgTeamAgentsRepo {
     pool: PgPool,
@@ -62,7 +62,7 @@ impl TeamAgentManagers for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, err)]
     async fn manager(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentManager, PgTeamAgentsError> {
         let row = sqlx::query!(
             r#"SELECT member.user_id AS "manager?"
@@ -85,9 +85,9 @@ impl TeamAgentManagers for PgTeamAgentsRepo {
     }
 }
 
-fn user_id(raw: String) -> Result<MacroUserIdStr<'static>, PgTeamAgentsError> {
-    MacroUserIdStr::parse_from_str(&raw)
-        .map(MacroUserIdStr::into_owned)
+fn user_id(raw: String) -> Result<QuewdUserIdStr<'static>, PgTeamAgentsError> {
+    QuewdUserIdStr::parse_from_str(&raw)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| PgTeamAgentsError::MalformedUserId)
 }
 
@@ -164,7 +164,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn delete_account(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn delete_account(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         // Deleting macro_user cascades to "User" and everything keyed on it,
         // including the team membership, the team_agents row and agent_repos.
         // Under the proxy pool's lock: the cascade ends the agent's lease, and
@@ -188,7 +188,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn remove_seat(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn remove_seat(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         // One statement: the seat goes and the account reads as deactivated
         // together. A repeat keeps the first deactivation time. Under the
         // proxy pool's lock, as `delete_account`.
@@ -214,7 +214,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, err)]
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamAgentRecord>, Self::Err> {
         let row = sqlx::query_as!(
             AgentRow,
@@ -266,7 +266,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, fields(%team_id), err)]
     async fn update_profile(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         change: &TeamAgentProfileChange,
     ) -> Result<bool, Self::Err> {
@@ -347,7 +347,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn mark_online(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn mark_online(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         sqlx::query!(
             r#"
             UPDATE team_agents SET first_online_at = now()
@@ -364,7 +364,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, fields(browser_proxy_country = %country), err)]
     async fn set_browser_country(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         country: ProxyCountry,
     ) -> Result<(), Self::Err> {
         sqlx::query!(
@@ -381,7 +381,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, fields(issued = key_hash.is_some()), err)]
     async fn set_browser_network_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         key_hash: Option<crate::domain::browser_network::key::BrowserNetworkKeyHash>,
     ) -> Result<(), Self::Err> {
         sqlx::query!(
@@ -402,7 +402,7 @@ impl AgentAccounts for PgTeamAgentsRepo {
     #[tracing::instrument(skip_all, err)]
     async fn account_facts(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AgentAccountFacts>, Self::Err> {
         let row = sqlx::query!(
             r#"

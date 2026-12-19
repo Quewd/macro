@@ -35,7 +35,7 @@ pub(super) async fn snooze(
     record.followup
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn email_candidates_page_by_thread_and_keep_private(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -91,7 +91,7 @@ async fn email_candidates_page_by_thread_and_keep_private(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn email_candidates_workflow_membership_is_not_archive_status(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgRemindersRepo::new(pool);
@@ -135,7 +135,7 @@ async fn email_candidates_workflow_membership_is_not_archive_status(pool: PgPool
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn email_candidates_skip_malformed_workflows_with_cursor_progress(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgRemindersRepo::new(pool.clone());

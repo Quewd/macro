@@ -8,7 +8,7 @@ use axum::middleware::Next;
 use axum::response::IntoResponse as _;
 use github::inbound::github_sync_router::GithubSyncRouterState;
 use quewd_axum_utils::compose_layers;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use model::version::{ServiceNameState, VersionedApiServiceName, validate_api_version};
 use search_service::SearchHandlerState;
 use std::time::Duration;
@@ -50,7 +50,7 @@ mod threads;
 
 // Constants
 // auth based constants
-pub const MACRO_INTERNAL_USER_ID: &str = "macro|INTERNAL@quewd.com";
+pub const QUEWD_INTERNAL_USER_ID: &str = "macro|INTERNAL@quewd.com";
 
 pub(crate) async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
     let sync_sessions = state.sync_sessions.clone();
@@ -65,7 +65,7 @@ pub(crate) async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
         ))
         .layer(
             ServiceBuilder::new()
-                .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+                .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
                 .layer(axum::middleware::from_fn_with_state(
                     ServiceNameState {
                         service_name: VersionedApiServiceName::DocumentStorageService,

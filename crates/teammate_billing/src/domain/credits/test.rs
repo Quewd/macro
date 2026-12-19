@@ -5,8 +5,8 @@ use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn at(month: u32, day: u32) -> DateTime<Utc> {
@@ -151,7 +151,7 @@ impl CreditPauseStore for Store {
 
     async fn restored(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
         limit: i64,
     ) -> Result<Vec<UsageRestored>, StoreFailed> {
@@ -185,8 +185,8 @@ impl Seats {
 impl Payers for Seats {
     async fn payer_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, rootcause::Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(self
             .0
             .lock()
@@ -216,7 +216,7 @@ impl Standings {
 impl PayerStandings for Standings {
     async fn standing(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> Result<PayerStanding, rootcause::Report> {
         self.reads.lock().unwrap().push(payer.as_ref().to_string());
         self.standings
@@ -237,7 +237,7 @@ struct Wakes {
 }
 
 impl RestoreWakes for Wakes {
-    async fn wake(&self, agent: &MacroUserIdStr<'static>) -> Result<(), rootcause::Report> {
+    async fn wake(&self, agent: &QuewdUserIdStr<'static>) -> Result<(), rootcause::Report> {
         if *self.fail.lock().unwrap() {
             return Err(rootcause::report!("operator down"));
         }

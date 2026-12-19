@@ -3,7 +3,7 @@ use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -292,7 +292,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn reserve(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> Result<AgentMailbox, Self::Err> {
         let mut state = self.state.lock().unwrap();
@@ -310,7 +310,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn record_created(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         mailbox: &ProvisionedMailbox,
     ) -> Result<bool, Self::Err> {
@@ -326,7 +326,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn mark_ready(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> Result<bool, Self::Err> {
         let mut state = self.state.lock().unwrap();
@@ -339,7 +339,7 @@ impl AgentMailboxRepository for FakeRepository {
         }
     }
 
-    async fn mailbox(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<AgentMailbox>, Self::Err> {
+    async fn mailbox(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<AgentMailbox>, Self::Err> {
         Ok(self
             .state
             .lock()
@@ -351,7 +351,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn delete_unchanged(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         provider_mailbox: Option<&ProviderMailboxId>,
     ) -> Result<bool, Self::Err> {
@@ -396,7 +396,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn wake_arrivals(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<Uuid>,
         _: u8,
     ) -> Result<Vec<crate::domain::models::WakeArrival>, Self::Err> {
@@ -405,7 +405,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn index_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         message: &IndexedMessage,
         send_key: Option<Uuid>,
@@ -428,7 +428,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         _: Option<&IndexCursor>,
         limit: u8,
     ) -> Result<Vec<IndexedMessage>, Self::Err> {
@@ -449,7 +449,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<Option<IndexedMessage>, Self::Err> {
         Ok(self
@@ -466,7 +466,7 @@ impl AgentMailboxRepository for FakeRepository {
         &self,
         limit: u8,
         _: chrono::Duration,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         // Seated agents come from the directory the test seats them in.
         let mut state = self.state.lock().unwrap();
         let now = Utc::now();
@@ -495,7 +495,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn record_provision_failure(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         failure: ProvisionFailure,
     ) -> Result<(), Self::Err> {
         let mut state = self.state.lock().unwrap();
@@ -515,7 +515,7 @@ impl AgentMailboxRepository for FakeRepository {
         Ok(())
     }
 
-    async fn clear_provisioning(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn clear_provisioning(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         let mut state = self.state.lock().unwrap();
         state.claimed.retain(|claimed| claimed != agent.as_ref());
         state.attempts.remove(agent.as_ref());
@@ -524,7 +524,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn provision_attempt(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::models::ProvisionAttempt>, Self::Err> {
         Ok(self
             .state
@@ -535,7 +535,7 @@ impl AgentMailboxRepository for FakeRepository {
             .copied())
     }
 
-    async fn unseated(&self, limit: u8) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    async fn unseated(&self, limit: u8) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let state = self.state.lock().unwrap();
         Ok(state
             .mailboxes
@@ -548,7 +548,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn recorded_mailboxes(
         &self,
-    ) -> Result<Vec<(ProviderMailboxId, MacroUserIdStr<'static>)>, Self::Err> {
+    ) -> Result<Vec<(ProviderMailboxId, QuewdUserIdStr<'static>)>, Self::Err> {
         Ok(self
             .state
             .lock()
@@ -563,7 +563,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn reserve_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         limits: SendLimits,
         now: DateTime<Utc>,
@@ -590,7 +590,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn send_by_key(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         send_key: Uuid,
     ) -> Result<Option<SendRecord>, Self::Err> {
         Ok(self
@@ -603,7 +603,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn queue_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         entry: &QueueEntry,
         queue_limit: u32,
@@ -742,7 +742,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> Result<CancelQueued, Self::Err> {
         let mut state = self.lock();
@@ -764,7 +764,7 @@ impl AgentMailboxRepository for FakeRepository {
 
     async fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         limits: SendLimits,
         queue_limit: u32,
         now: DateTime<Utc>,
@@ -808,7 +808,7 @@ struct FakeDirectory(HashMap<String, String>);
 impl AgentDirectory for FakeDirectory {
     type Err = std::convert::Infallible;
 
-    async fn agent_name(&self, user: &MacroUserIdStr<'_>) -> Result<Option<String>, Self::Err> {
+    async fn agent_name(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<String>, Self::Err> {
         Ok(self.0.get(user.as_ref()).cloned())
     }
 }
@@ -817,7 +817,7 @@ impl AgentDirectory for FakeDirectory {
 struct FakeRollout(bool);
 
 impl TeammatesRollout for FakeRollout {
-    async fn enabled(&self, _agent: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, _agent: &QuewdUserIdStr<'_>) -> bool {
         self.0
     }
 }
@@ -827,7 +827,7 @@ impl TeammatesRollout for FakeRollout {
 struct FakeChanges(Mutex<Vec<(String, Vec<String>)>>);
 
 impl MailChanges for FakeChanges {
-    fn changed(&self, agent: &MacroUserIdStr<'_>, messages: &[ProviderMessageId]) {
+    fn changed(&self, agent: &QuewdUserIdStr<'_>, messages: &[ProviderMessageId]) {
         self.0.lock().unwrap().push((
             agent.as_ref().to_owned(),
             messages.iter().map(|message| message.0.clone()).collect(),
@@ -845,8 +845,8 @@ impl FakeChanges {
 type Service =
     AgentMailboxService<FakeRepository, FakeProvider, FakeDirectory, FakeRollout, FakeChanges>;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn service() -> Service {
@@ -1375,7 +1375,7 @@ fn old_mail(count: usize) -> Vec<MailMessage> {
         .collect()
 }
 
-async fn indexed_count(service: &Service, agent: &MacroUserIdStr<'_>) -> usize {
+async fn indexed_count(service: &Service, agent: &QuewdUserIdStr<'_>) -> usize {
     service
         .repository
         .state

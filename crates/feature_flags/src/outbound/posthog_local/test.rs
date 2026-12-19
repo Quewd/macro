@@ -26,8 +26,8 @@ fn loader(server: &MockServer, environment: Environment) -> PostHogLocalFeatureF
     .unwrap()
 }
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 fn person(property: &str, operator: &str, value: Value) -> Value {
@@ -445,7 +445,7 @@ async fn compares_with_every_supported_operator() {
 }
 
 #[tokio::test]
-async fn buckets_by_the_macro_user_id() {
+async fn buckets_by_the_quewd_user_id() {
     let server = serving(json!([flag(json!([{"rollout_percentage": 50}]))])).await;
     let flags = loader(&server, Environment::Production);
     let mut inside = 0;

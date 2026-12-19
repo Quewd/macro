@@ -1,5 +1,5 @@
 //! Transactional facts and direct user grants for the shared access workflow.
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_owner::Owner;
 use models_permissions::{
@@ -55,7 +55,7 @@ pub async fn facts(
         sqlx::query!("SELECT owner_user_id, team_id FROM bots WHERE id = $1 AND deleted_at IS NULL FOR SHARE", bot.as_uuid())
             .fetch_optional(tx.as_mut()).await?.map(|row| -> anyhow::Result<Option<Owner>> {
                 match (row.owner_user_id, row.team_id) {
-                    (Some(user), None) => Ok(Some(Owner::User(MacroUserIdStr::try_from(user)?))),
+                    (Some(user), None) => Ok(Some(Owner::User(QuewdUserIdStr::try_from(user)?))),
                     (None, Some(team)) => Ok(Some(Owner::Team(team))),
                     _ => Ok(None),
                 }
@@ -65,7 +65,7 @@ pub async fn facts(
     };
     let team_members = if let Owner::Team(team) = sponsor.as_ref().unwrap_or(&owner) {
         sqlx::query!("SELECT user_id, team_role AS \"team_role: SharingTeamRole\" FROM team_user WHERE team_id = $1 FOR SHARE", team)
-            .fetch_all(tx.as_mut()).await?.into_iter().map(|r| Ok((MacroUserIdStr::try_from(r.user_id)?, r.team_role))).collect::<anyhow::Result<Vec<_>>>()?
+            .fetch_all(tx.as_mut()).await?.into_iter().map(|r| Ok((QuewdUserIdStr::try_from(r.user_id)?, r.team_role))).collect::<anyhow::Result<Vec<_>>>()?
     } else {
         Vec::new()
     };
@@ -94,7 +94,7 @@ pub async fn set(
     tx: &mut Transaction<'_, Postgres>,
     id: &quewd_uuid::Uuid,
     kind: EntityType,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
     level: Option<AccessLevel>,
     upgrade_only: bool,
 ) -> anyhow::Result<()> {

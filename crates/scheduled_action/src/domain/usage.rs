@@ -34,7 +34,7 @@ use std::sync::Arc;
 use anyhow::{Result, bail};
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -556,7 +556,7 @@ where
     )]
     async fn routines_usage(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         routines: Vec<Uuid>,
         since: DateTime<Utc>,
     ) -> Result<RoutinesUsage> {

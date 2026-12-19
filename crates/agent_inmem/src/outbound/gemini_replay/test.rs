@@ -1,13 +1,13 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 const OWNER: &str = "macro|gemini-replay@example.com";
 const MODEL: &str = "google/gemini-4-hydrogen";
 const DAY_SECONDS: f64 = 86_400.0;
 
 fn owner(id: &'static str) -> Owner {
-    Owner::User(MacroUserIdStr::parse_from_str(id).unwrap())
+    Owner::User(QuewdUserIdStr::parse_from_str(id).unwrap())
 }
 
 /// A session row for the replay row's foreign key, with the user and bot
@@ -101,7 +101,7 @@ async fn rows(pool: &PgPool) -> i64 {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn state_loads_only_for_its_owner_and_a_retry_replaces_it(pool: PgPool) {
     let session = seed_session(&pool).await;
     let store = PgGeminiReplayStore(pool.clone());
@@ -135,7 +135,7 @@ async fn state_loads_only_for_its_owner_and_a_retry_replaces_it(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn expired_state_is_not_loaded_and_the_next_save_prunes_it(pool: PgPool) {
     let session = seed_session(&pool).await;
     let store = PgGeminiReplayStore(pool.clone());
@@ -166,7 +166,7 @@ async fn expired_state_is_not_loaded_and_the_next_save_prunes_it(pool: PgPool) {
     assert_eq!(rows(&pool).await, 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_keeps_only_its_newest_state_within_the_budget(pool: PgPool) {
     let session = seed_session(&pool).await;
     let store = PgGeminiReplayStore(pool.clone());
@@ -199,7 +199,7 @@ async fn a_session_keeps_only_its_newest_state_within_the_budget(pool: PgPool) {
     assert!(!loaded.contains_key(&request(1)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_saves_share_the_expiry_backlog_without_failing(pool: PgPool) {
     let session = seed_session(&pool).await;
     let store = PgGeminiReplayStore(pool.clone());

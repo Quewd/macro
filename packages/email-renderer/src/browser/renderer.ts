@@ -74,9 +74,9 @@ export function mountEmailBody(
       HTMLAnchorElement | HTMLAreaElement
     >('a, area')) {
       if (anchor.tagName === 'A' && anchor.style.backgroundColor) {
-        anchor.dataset.macroBtn = '';
+        anchor.dataset.quewdBtn = '';
         for (const child of anchor.querySelectorAll<HTMLElement>('*'))
-          child.dataset.macroBtn = '';
+          child.dataset.quewdBtn = '';
       }
       anchor.target = '_blank';
       anchor.rel = 'noopener noreferrer';

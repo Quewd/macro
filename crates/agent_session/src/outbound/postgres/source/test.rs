@@ -1,10 +1,10 @@
 use super::super::test::{create_test_bot, new_session, test_repo};
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use trigger_context::origin::Caller;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("user@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("user@example.com").unwrap()
 }
 
 async fn stored_kind(pool: &PgPool, session: AgentSessionId) -> Option<String> {
@@ -22,7 +22,7 @@ async fn stored_kind(pool: &PgPool, session: AgentSessionId) -> Option<String> {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_is_created_with_its_source_and_deleted_with_it(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -75,7 +75,7 @@ async fn a_session_is_created_with_its_source_and_deleted_with_it(pool: PgPool) 
     assert_eq!(remaining, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_session_create_leaves_no_source(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -101,7 +101,7 @@ async fn a_failed_session_create_leaves_no_source(pool: PgPool) {
     assert_eq!(sources, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unknown_origin_stores_nothing(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -113,7 +113,7 @@ async fn an_unknown_origin_stores_nothing(pool: PgPool) {
     assert_eq!(stored_kind(&pool, session.id).await, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_table_refuses_an_origin_the_enum_cannot_express(pool: PgPool) {
     let routine_with_a_person = sqlx::query!(
         r#"
@@ -141,7 +141,7 @@ async fn the_table_refuses_an_origin_the_enum_cannot_express(pool: PgPool) {
     assert!(scheduled_with_an_event.is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_and_its_lineage_read_back_as_stored(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -187,7 +187,7 @@ async fn stored_depth(pool: &PgPool, session: AgentSessionId) -> i16 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_an_agent_opens_is_one_deeper_than_the_session_it_acted_from(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;

@@ -3,8 +3,8 @@ use axum::{
     extract::{Query, State},
     http::StatusCode,
 };
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::response::ErrorResponse;
 use teams::domain::team_repo::TeamService;
 use user_api_key::domain::{ports::UserApiKeyService, service::UserApiKeyServiceImpl};
@@ -75,7 +75,7 @@ fn error(status: StatusCode, message: &str) -> (StatusCode, Json<ErrorResponse<'
 pub async fn handler(
     State(ctx): State<ApiContext>,
     Query(params): Query<AgentSetupParams>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<AgentSetupResponse>, (StatusCode, Json<ErrorResponse<'static>>)> {
     let macro_user_id = &authorization.authorization.user.macro_user_id;
     let user = quewd_db_client::user::get::get_legacy_user_info(&ctx.db, macro_user_id)
@@ -92,7 +92,7 @@ pub async fn handler(
         return Err(error(StatusCode::CONFLICT, "setup is already confirmed"));
     }
 
-    let user_id = MacroUserIdStr::parse_from_str(macro_user_id.as_ref()).map_err(|e| {
+    let user_id = QuewdUserIdStr::parse_from_str(macro_user_id.as_ref()).map_err(|e| {
         tracing::error!(error=?e, "unable to parse user id");
         error(StatusCode::INTERNAL_SERVER_ERROR, "invalid user id")
     })?;
@@ -122,7 +122,7 @@ pub async fn handler(
 /// Joins the oldest pending agent invite. A failure leaves the invite pending:
 /// the agent still gets its token, and the next attempt tries the join again.
 /// Returns `false` when a pending invite could not be joined.
-async fn join_inviting_team(ctx: &ApiContext, user_id: &MacroUserIdStr<'_>) -> bool {
+async fn join_inviting_team(ctx: &ApiContext, user_id: &QuewdUserIdStr<'_>) -> bool {
     let invites = match ctx.teams_service.get_user_invites(user_id).await {
         Ok(invites) => invites,
         Err(e) => {

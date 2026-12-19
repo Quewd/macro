@@ -416,7 +416,7 @@ fn date_range_presence_is_valid_and_instant_predicates_report_a_loss() {
 }
 
 #[test]
-fn people_presence_cannot_assume_every_source_person_was_matched_to_macro() {
+fn people_presence_cannot_assume_every_source_person_was_matched_to_quewd() {
     let view: NotionView = serde_json::from_value(json!({
         "parent":{"type":"database_id", "database_id":"00000000-0000-4000-8000-000000000002"},
         "id":"00000000-0000-4000-8000-000000000001", "name":"Assigned", "type":"table",

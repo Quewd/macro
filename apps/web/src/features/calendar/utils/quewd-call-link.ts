@@ -53,7 +53,7 @@ export function calendarQuewdCallUrl(event: CalendarCallContent) {
 }
 
 /** Remove only the paragraph generated for this meeting, preserving user text. */
-export function removeCalendarMacroCall(
+export function removeCalendarQuewdCall(
   content: Pick<CalendarCallContent, 'description' | 'location'>,
   existingUrl: string | undefined
 ) {
@@ -86,19 +86,19 @@ export function removeCalendarMacroCall(
 
 /** The location event details show: empty when it is only the meeting's Quewd call link. */
 export function calendarEventLocation(event: CalendarCallContent) {
-  return removeCalendarMacroCall(
+  return removeCalendarQuewdCall(
     { location: event.location },
     calendarQuewdCallUrl(event)
   ).location.trim();
 }
 
 /** Attach one invitation link without replacing a physical location or notes. */
-export function attachCalendarMacroCall(
+export function attachCalendarQuewdCall(
   content: Pick<CalendarCallContent, 'description' | 'location'>,
   url: string,
   existingUrl?: string
 ) {
-  const clean = removeCalendarMacroCall(content, existingUrl ?? url);
+  const clean = removeCalendarQuewdCall(content, existingUrl ?? url);
   return {
     description: `${clean.description}${clean.description ? '\n' : ''}<p>Join Quewd call: <a href="${url}">${url}</a></p>`,
     location: clean.location.trim() ? clean.location : url,

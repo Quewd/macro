@@ -19,7 +19,7 @@ fn entry(slug: &str) -> CatalogEntry {
 impl ConnectorDirectory for FakeDirectory {
     async fn search(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _search: Option<&str>,
         _cursor: Option<&str>,
         _limit: u32,
@@ -37,7 +37,7 @@ impl ConnectorDirectory for FakeDirectory {
 
     async fn retrieve(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> anyhow::Result<Option<CatalogEntry>> {
         Ok((app_slug == "linear").then(|| entry("linear")))
@@ -47,7 +47,7 @@ impl ConnectorDirectory for FakeDirectory {
 impl ConnectorCapabilities for FakeDirectory {
     async fn tools(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> anyhow::Result<Vec<AppTool>> {
         Ok(vec![AppTool {
@@ -57,8 +57,8 @@ impl ConnectorCapabilities for FakeDirectory {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|browser@example.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|browser@example.com")
         .unwrap()
         .into_owned()
 }

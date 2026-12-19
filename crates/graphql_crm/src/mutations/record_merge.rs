@@ -11,7 +11,7 @@ use crm::domain::{
 use entity_access::domain::ports::EntityAccessService;
 use graphql_entity_mutation::GraphqlEntityMutationResult;
 use graphql_soup::SoupEntityEdges;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 
 use super::{WriteFuture, coded_error, parse_id};
@@ -199,7 +199,7 @@ impl<E: SoupEntityEdges> From<MergeOutcome> for CrmMergePayload<E> {
 pub(super) trait CrmMergeWriteApi: Send + Sync {
     fn commit(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CommitCrmMergeInput,
     ) -> WriteFuture<'_, MergeOutcome>;
 }
@@ -212,7 +212,7 @@ pub(super) struct CrmMergeWriteAdapter<M, A> {
 impl<M: RecordMerges, A: EntityAccessService> CrmMergeWriteApi for CrmMergeWriteAdapter<M, A> {
     fn commit(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CommitCrmMergeInput,
     ) -> WriteFuture<'_, MergeOutcome> {
         Box::pin(async move {

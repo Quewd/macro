@@ -13,7 +13,7 @@ fn look(name: &str, color: AppearanceColor) -> EntityAppearance {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_picks_a_suggestions_icon_and_colour_and_it_stays_until_changed(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;
@@ -64,7 +64,7 @@ async fn a_session_picks_a_suggestions_icon_and_colour_and_it_stays_until_change
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_suggestions_icon_is_one_of_macros_never_an_emoji(pool: PgPool) {
     let h = harness(pool, true).await;
     let session = h.session(OWNER, "suggestions").await;

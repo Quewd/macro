@@ -292,8 +292,8 @@ mod authenticated_join_routes {
     };
     use entity_access::domain::ports::NoOpEntityAccessService;
     use quewd_authorization::{
-        CredentialOrigin, InternalIdentityClaims, MacroAuthorizationError,
-        MacroAuthorizationService, MacroAuthorizationState, ValidatedCredential,
+        CredentialOrigin, InternalIdentityClaims, QuewdAuthorizationError,
+        QuewdAuthorizationService, QuewdAuthorizationState, ValidatedCredential,
     };
     use model_user::UserContext;
     use rootcause::Report;
@@ -309,17 +309,17 @@ mod authenticated_join_routes {
     #[derive(Clone)]
     struct Auth;
 
-    impl MacroAuthorizationService for Auth {
+    impl QuewdAuthorizationService for Auth {
         async fn authorize(
             &self,
             jwt: &str,
-        ) -> Result<UserContext, Report<MacroAuthorizationError>> {
+        ) -> Result<UserContext, Report<QuewdAuthorizationError>> {
             let user_id = match jwt {
                 "member" | "program" | "api-jwt" | "agent-session" | "agent-jwt" | "routine" => {
                     "macro|member@example.com"
                 }
                 "viewer" => "macro|viewer@example.com",
-                _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+                _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
             };
             Ok(UserContext {
                 user_id: user_id.to_string(),
@@ -332,23 +332,23 @@ mod authenticated_join_routes {
         async fn authorize_identity(
             &self,
             jwt: &str,
-        ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+        ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
             self.authorize(jwt).await.map(|context| {
                 let mut credential = ValidatedCredential::session(context);
                 match jwt {
                     "program" => credential.origin = CredentialOrigin::UserApiKey,
-                    "api-jwt" => credential.origin = CredentialOrigin::MacroApiJwt,
+                    "api-jwt" => credential.origin = CredentialOrigin::QuewdApiJwt,
                     "agent-session" => {
                         credential.identity.agent_id = Some(bot_id::MACRO_NEW_BOT_ID);
                     }
                     // What a code-mode run carries: a Quewd API JWT signed for
                     // an agent, or for a routine run as its owner.
                     "agent-jwt" => {
-                        credential.origin = CredentialOrigin::MacroApiJwt;
+                        credential.origin = CredentialOrigin::QuewdApiJwt;
                         credential.identity.agent_id = Some(bot_id::MACRO_AI_BOT_ID);
                     }
                     "routine" => {
-                        credential.origin = CredentialOrigin::MacroApiJwt;
+                        credential.origin = CredentialOrigin::QuewdApiJwt;
                         credential.identity.routine_id = Some(Uuid::nil());
                     }
                     _ => {}
@@ -361,8 +361,8 @@ mod authenticated_join_routes {
             &self,
             _key: &str,
             _claims: InternalIdentityClaims,
-        ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-            Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+            Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
         }
     }
 
@@ -373,7 +373,7 @@ mod authenticated_join_routes {
         call_router(CallRouterState::new(
             Arc::new(service),
             Arc::new(NoOpEntityAccessService),
-            MacroAuthorizationState::new(Arc::new(Auth)),
+            QuewdAuthorizationState::new(Arc::new(Auth)),
         ))
     }
 
@@ -453,7 +453,7 @@ mod authenticated_join_routes {
                 let response = call_router(CallRouterState::new(
                     Arc::new(service),
                     Arc::new(NoOpEntityAccessService),
-                    MacroAuthorizationState::new(Arc::new(Auth)),
+                    QuewdAuthorizationState::new(Arc::new(Auth)),
                 ))
                 .oneshot(request)
                 .await
@@ -702,12 +702,12 @@ mod scoped_edits {
     };
     use entity_access::domain::ports::EntityAccessService;
     use quewd_authorization::{
-        InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-        MacroAuthorizationState, ValidatedCredential,
+        InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+        QuewdAuthorizationState, ValidatedCredential,
     };
     use quewd_user_id::{
         lowercased::Lowercase,
-        user_id::{MacroUserId, MacroUserIdStr},
+        user_id::{QuewdUserId, QuewdUserIdStr},
     };
     use model_user::UserContext;
     use rootcause::Report;
@@ -722,11 +722,11 @@ mod scoped_edits {
     #[derive(Clone)]
     struct Auth;
 
-    impl MacroAuthorizationService for Auth {
+    impl QuewdAuthorizationService for Auth {
         async fn authorize(
             &self,
             _jwt: &str,
-        ) -> Result<UserContext, Report<MacroAuthorizationError>> {
+        ) -> Result<UserContext, Report<QuewdAuthorizationError>> {
             Ok(UserContext {
                 user_id: OWNER.to_string(),
                 fusion_user_id: "00000000-0000-0000-0000-000000000001".to_string(),
@@ -738,7 +738,7 @@ mod scoped_edits {
         async fn authorize_identity(
             &self,
             jwt: &str,
-        ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+        ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
             self.authorize(jwt).await.map(ValidatedCredential::session)
         }
 
@@ -746,8 +746,8 @@ mod scoped_edits {
             &self,
             _key: &str,
             _claims: InternalIdentityClaims,
-        ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-            Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+            Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
         }
     }
 
@@ -762,7 +762,7 @@ mod scoped_edits {
     impl EntityAccessService for OwnedCalls {
         async fn generate_entity_access_receipt<T: RequiredPermission>(
             &self,
-            _user_id: &MacroUserId<Lowercase<'_>>,
+            _user_id: &QuewdUserId<Lowercase<'_>>,
             _user_org_id: Option<i64>,
             _entity_id: &str,
             _entity_type: EntityType,
@@ -782,7 +782,7 @@ mod scoped_edits {
 
         async fn get_access_level(
             &self,
-            _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+            _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
             _entity_id: &str,
             _entity_type: EntityType,
         ) -> Result<Option<AccessLevel>, AccessError> {
@@ -791,7 +791,7 @@ mod scoped_edits {
 
         async fn check_access(
             &self,
-            _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+            _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
             _entity_id: &str,
             _entity_type: EntityType,
             _required_level: AccessLevel,
@@ -810,7 +810,7 @@ mod scoped_edits {
 
         async fn get_entity_permission(
             &self,
-            _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+            _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
             _entity_id: &str,
             entity_type: EntityType,
             _user_org_id: Option<i64>,
@@ -823,7 +823,7 @@ mod scoped_edits {
 
         async fn get_crm_entity_permission_with_team(
             &self,
-            _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+            _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
             _entity_id: &str,
             _entity_type: EntityType,
         ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -834,7 +834,7 @@ mod scoped_edits {
             &self,
             _entity_id: &str,
             _entity_type: EntityType,
-        ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+        ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
             Err(unused())
         }
 
@@ -858,7 +858,7 @@ mod scoped_edits {
 
         async fn get_user_team(
             &self,
-            _user_id: &MacroUserId<Lowercase<'_>>,
+            _user_id: &QuewdUserId<Lowercase<'_>>,
         ) -> Result<Option<UserTeamInfo>, AccessError> {
             Err(unused())
         }
@@ -884,7 +884,7 @@ mod scoped_edits {
         let router = call_router(CallRouterState::new(
             Arc::new(service),
             Arc::new(OwnedCalls),
-            MacroAuthorizationState::new(Arc::new(Auth)),
+            QuewdAuthorizationState::new(Arc::new(Auth)),
         ));
         let edit = |body: &str| {
             Request::patch(format!("/record/{call_id}"))

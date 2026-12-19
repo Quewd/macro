@@ -1,4 +1,4 @@
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { CollabMarkdownEditor } from '@core/collab-surface/CollabMarkdownEditor';
 import { Button } from '@ui';
 import {
@@ -30,7 +30,7 @@ function DescriptionSession(props: {
   return (
     <>
       <CollabMarkdownEditor
-        resolveAppLink={useMacroMentionLinkResolver()}
+        resolveAppLink={useQuewdMentionLinkResolver()}
         sourceId={props.projectId}
         session={session}
         canEdit={() => props.canEdit}

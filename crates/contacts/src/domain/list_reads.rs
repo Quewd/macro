@@ -18,7 +18,7 @@ use crate::domain::ports::{
 };
 use crate::domain::service::{people_named_with, search_people_with};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -129,7 +129,7 @@ impl<F> ContactListReads<F> {
 
 impl<F: FeatureFlags> ContactListReads<F> {
     /// The store this viewer's reads come from now.
-    pub async fn source_for(&self, viewer: &MacroUserIdStr<'_>) -> DirectorySource {
+    pub async fn source_for(&self, viewer: &QuewdUserIdStr<'_>) -> DirectorySource {
         let Some(flags) = &self.flags else {
             return DirectorySource::Legacy;
         };
@@ -147,7 +147,7 @@ impl<F: FeatureFlags> ContactListReads<F> {
     skip_all,
     fields(feature_flag.key = CONTACT_LIST_READS_FLAG, feature_flag.enabled = tracing::field::Empty)
 )]
-async fn read<F: FeatureFlags>(flags: &F, viewer: &MacroUserIdStr<'_>) -> DirectorySource {
+async fn read<F: FeatureFlags>(flags: &F, viewer: &QuewdUserIdStr<'_>) -> DirectorySource {
     let enabled = match flags.load(viewer).await {
         Ok(snapshot) => snapshot.is_enabled(CONTACT_LIST_READS_FLAG),
         Err(error) => {
@@ -192,7 +192,7 @@ impl<Legacy, Lists, F> FlaggedContactReads<Legacy, Lists, F>
 where
     F: FeatureFlags + 'static,
 {
-    async fn source_for(&self, viewer: &MacroUserIdStr<'_>) -> DirectorySource {
+    async fn source_for(&self, viewer: &QuewdUserIdStr<'_>) -> DirectorySource {
         let source = self.reads.source_for(viewer).await;
         tracing::Span::current().record("source", source.as_ref());
         source
@@ -213,9 +213,9 @@ where
     )]
     async fn lookup_contact_ids(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         match self.source_for(&viewer).await {
             DirectorySource::Legacy => self.legacy.lookup_contact_ids(viewer, lookup).await,
             DirectorySource::Lists => self.lists.lookup_listed_contacts(viewer, lookup).await,
@@ -230,7 +230,7 @@ where
     )]
     async fn contact_id_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -258,8 +258,8 @@ where
     )]
     async fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let contacts = match self.source_for(&user_id).await {
             DirectorySource::Legacy => self.legacy.query_contacts(user_id).await?,
             DirectorySource::Lists => {
@@ -299,9 +299,9 @@ where
     )]
     async fn query_contacts_among(
         &self,
-        user_id: MacroUserIdStr<'_>,
-        ids: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+        ids: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let contacts = match self.source_for(&user_id).await {
             DirectorySource::Legacy => self.legacy.query_contacts_among(user_id, ids).await?,
             DirectorySource::Lists => {
@@ -332,8 +332,8 @@ where
     /// Writes are not part of the read rollout.
     async fn invite_contact(
         &self,
-        inviter: MacroUserIdStr<'static>,
-        invitee: MacroUserIdStr<'static>,
+        inviter: QuewdUserIdStr<'static>,
+        invitee: QuewdUserIdStr<'static>,
     ) -> Result<(), Report> {
         self.legacy.invite_contact(inviter, invitee).await
     }
@@ -350,7 +350,7 @@ where
 {
     async fn list_members(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
@@ -377,7 +377,7 @@ where
     )]
     async fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &PeopleSearchQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -408,7 +408,7 @@ where
     /// knows has none.
     async fn with_lists(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         mut people: Vec<PersonMatch>,
     ) -> Result<Vec<PersonMatch>, Report> {
         let ids = people
@@ -451,7 +451,7 @@ where
     )]
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -488,8 +488,8 @@ where
     )]
     async fn correspondents(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let correspondents = match self.source_for(&user_id).await {
             DirectorySource::Legacy => self.legacy.correspondents(user_id).await?,
             DirectorySource::Lists => self.lists.inbox_contacts(user_id).await?,

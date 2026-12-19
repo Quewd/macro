@@ -7,7 +7,7 @@ use crate::domain::{
     },
     ports::{ContactDirectory, ContactListReader, ContactNameReader, ContactsPageService},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::{collections::HashMap, sync::Arc};
 
@@ -37,8 +37,8 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader>
     /// Name the chosen ids, in order, without their lists.
     async fn named(
         &self,
-        viewer: MacroUserIdStr<'_>,
-        ids: Vec<MacroUserIdStr<'static>>,
+        viewer: QuewdUserIdStr<'_>,
+        ids: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<Contact>, Report> {
         if ids.len() > usize::from(MAX_CONTACT_PAGE_SIZE) {
             return Err(rootcause::report!("contact enrichment exceeded its bound"));
@@ -72,9 +72,9 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader>
     /// the legacy graph knows has none.
     async fn lists_of(
         &self,
-        viewer: MacroUserIdStr<'_>,
-        ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<HashMap<MacroUserIdStr<'static>, Vec<ContactList>>, Report> {
+        viewer: QuewdUserIdStr<'_>,
+        ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, Vec<ContactList>>, Report> {
         let Some(lookup) = ContactLookup::new(ids) else {
             return Err(rootcause::report!("contact list read exceeded its bound"));
         };
@@ -93,7 +93,7 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader>
     /// Add the viewer's lists to contacts already named.
     async fn listed(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         contacts: Vec<Contact>,
     ) -> Result<Vec<Contact>, Report> {
         let lists = self
@@ -111,8 +111,8 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader>
     /// Name the chosen ids and read their lists, concurrently.
     async fn enrich(
         &self,
-        viewer: MacroUserIdStr<'_>,
-        ids: Vec<MacroUserIdStr<'static>>,
+        viewer: QuewdUserIdStr<'_>,
+        ids: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<Contact>, Report> {
         let (contacts, lists) = tokio::try_join!(
             self.named(viewer.clone(), ids.clone()),
@@ -126,7 +126,7 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader>
 /// contact copies its lists rather than taking them.
 fn with_lists(
     mut contacts: Vec<Contact>,
-    lists: HashMap<MacroUserIdStr<'static>, Vec<ContactList>>,
+    lists: HashMap<QuewdUserIdStr<'static>, Vec<ContactList>>,
 ) -> Vec<Contact> {
     for contact in &mut contacts {
         if let Some(contact_lists) = lists.get(&contact.user_id) {
@@ -142,7 +142,7 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader> Contact
     #[tracing::instrument(name = "contacts.directory.page", skip_all, fields(limit = i64::from(limit.get()), has_cursor = after.is_some()), err)]
     async fn contact_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactPage, Report> {
@@ -167,7 +167,7 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader> Contact
     #[tracing::instrument(name = "contacts.directory.lookup", skip_all, fields(count = lookup.ids().len() as i64), err)]
     async fn lookup_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> Result<Vec<Contact>, Report> {
         if lookup.ids().is_empty() {
@@ -186,7 +186,7 @@ impl<P: ContactsPageService, L: ContactListReader, N: ContactNameReader> Contact
     #[tracing::instrument(name = "contacts.directory.search", skip_all, fields(limit = i64::from(limit.get()), has_cursor = after.is_some(), query_bytes = search.as_str().len() as i64), err)]
     async fn search_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         search: &ContactSearch,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,

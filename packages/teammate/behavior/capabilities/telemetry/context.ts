@@ -1,7 +1,7 @@
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { errorMessage } from '@macro-inc/muppet/core/error';
-import { channel } from '@macro-inc/muppet/core/event';
-import type { SpanReader } from '@macro-inc/muppet/utilities/telemetry';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { errorMessage } from '@quewd/muppet/core/error';
+import { channel } from '@quewd/muppet/core/event';
+import type { SpanReader } from '@quewd/muppet/utilities/telemetry';
 import { agentLedger, dayAt } from '../../agent/budget.ts';
 import type { Base } from '../../context/index.ts';
 import { failuresLog } from '../../context/log.ts';

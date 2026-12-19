@@ -9,11 +9,11 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { upcomingEventWhen } from '../../calendar-call-sidebar';
 import { CalendarSidebar } from '../../components/CalendarSidebar';
 
-for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 document.documentElement.dataset.themeLight = 'true';

@@ -4,7 +4,7 @@
 
 use ai_tools::lessons::PgLessonsService;
 use lessons::domain::rank;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// The agent name lessons from this runtime carry.
 const AGENT: &str = "quew";
@@ -17,11 +17,11 @@ const DECLINED: &str = "declined this call";
 #[derive(Clone)]
 pub(super) struct Learner {
     service: PgLessonsService,
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
 }
 
 impl Learner {
-    pub(super) fn new(service: PgLessonsService, owner: MacroUserIdStr<'static>) -> Self {
+    pub(super) fn new(service: PgLessonsService, owner: QuewdUserIdStr<'static>) -> Self {
         Self { service, owner }
     }
 
@@ -69,7 +69,7 @@ impl Learner {
 /// be read, so the agent still records what it learns.
 pub(super) async fn prompt_block(
     service: &PgLessonsService,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     asked: &str,
 ) -> String {
     match service.for_turn(owner.as_ref(), asked).await {

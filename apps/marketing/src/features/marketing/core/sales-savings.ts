@@ -1,6 +1,6 @@
 import {
   annualPlanPrice,
-  macroAnnualCost,
+  quewdAnnualCost,
   SAVINGS_TOOLS,
   type SavingsTool,
   type SavingsToolId,
@@ -44,7 +44,7 @@ export type SalesSavings = {
   /** Yearly cost of the selected tools for the whole team. */
   toolsCents: number;
   /** Yearly cost of Quewd's paid plan for the whole team. */
-  macroCents: number;
+  quewdCents: number;
   /** Yearly difference; zero when Quewd costs the same or more. */
   savedCents: number;
 };
@@ -59,11 +59,11 @@ export function salesSavings(
     return total + annualPlanPrice(tool, tierPlan(tool, tier).id);
   }, 0);
   const toolsCents = perSeatCents * seats;
-  const macroCents = macroAnnualCost(seats);
+  const quewdCents = quewdAnnualCost(seats);
   return {
     toolsCents,
-    macroCents,
-    savedCents: Math.max(0, toolsCents - macroCents),
+    quewdCents,
+    savedCents: Math.max(0, toolsCents - quewdCents),
   };
 }
 

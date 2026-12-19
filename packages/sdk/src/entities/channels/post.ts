@@ -1,6 +1,6 @@
 import type { RichMessage } from '../../mentions';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import type { StaticAudio } from '../audio/audio';
 import type { Document } from '../documents/document';
 import type { StaticImage } from '../images/image';
@@ -41,7 +41,7 @@ export type PostOptions = {
  * can't disagree.
  */
 export async function postToChannel(
-  client: MacroClient,
+  client: QuewdClient,
   target: Channel | Thread,
   body: RichMessage,
   { images = [], documents = [], audio = [], silent = false }: PostOptions = {},
@@ -82,7 +82,7 @@ export async function postToChannel(
   }
 
   if (images.length > 0 || documents.length > 0 || audio.length > 0) {
-    throw new MacroError(
+    throw new QuewdError(
       'a user-owned bot can only post via the channel webhook endpoint, which ' +
         'does not support attachments — use a team-owned bot, or requestedAs(user), ' +
         'to attach images or documents',
@@ -90,7 +90,7 @@ export async function postToChannel(
   }
 
   if (thread) {
-    throw new MacroError(
+    throw new QuewdError(
       'a user-owned bot can only post via the channel webhook endpoint, which ' +
         'does not support threads — use a team-owned bot, or requestedAs(user), ' +
         'to reply in a thread',
@@ -140,7 +140,7 @@ function resolve(target: Channel | Thread): {
  * team-owned — a team-owned bot's participant row grants its role in any
  * channel, so membership alone is enough there too.
  */
-async function hasEntityAccess(client: MacroClient): Promise<boolean> {
+async function hasEntityAccess(client: QuewdClient): Promise<boolean> {
   if (client.authConfig.type !== 'bot' || client.hasActingUser()) return true;
   const { owner } = await client.selfBot();
   return owner?.type === 'team';

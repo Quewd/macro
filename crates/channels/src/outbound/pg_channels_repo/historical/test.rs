@@ -11,7 +11,7 @@ use crate::domain::{
     ports::{ChannelListRepo, ChannelRepo, ChannelService},
     service::ChannelServiceImpl,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_pagination::{Query, SimpleSortMethod};
 use sqlx::PgPool;
 use std::{
@@ -31,8 +31,8 @@ impl ChannelEventDispatcher for CreationEvents {
     }
 }
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{email}")).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{email}")).unwrap()
 }
 
 fn timestamp(seconds: i64) -> DateTime<Utc> {
@@ -61,7 +61,7 @@ fn channel() -> HistoricalChannel {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn historical_replay_preserves_settings_roles_leavers_and_live_activity(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let mut request = channel();
@@ -150,7 +150,7 @@ async fn historical_replay_preserves_settings_roles_leavers_and_live_activity(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_live_and_import_dm_creation_share_one_channel(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let service = ChannelServiceImpl::new(repo.clone());
@@ -212,7 +212,7 @@ async fn concurrent_live_and_import_dm_creation_share_one_channel(pool: PgPool) 
 /// live lookups take a DM both people are in whose third member left as the
 /// pair's, as every channel list shows it. Of exact duplicates, an import takes the oldest,
 /// then the lowest id, and live lookups the one both people are still in.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let malformed = repo
@@ -356,7 +356,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
 /// get-or-create and the lookup keep answering it. A bot still in the DM makes it a group. An import
 /// keeps the stored roster, so it still maps the pair's conversation onto a
 /// channel of its own, as it did before.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_removed_bot_leaves_the_dm_the_pairs(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let dm = repo
@@ -429,7 +429,7 @@ async fn a_removed_bot_leaves_the_dm_the_pairs(pool: PgPool) {
 /// they can open, as the joined channel list it replaced did; the other
 /// person still finds it, and get-or-create still reuses it. Of several DMs,
 /// get-or-create and the lookup take the one both people are in.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_lookup_answers_a_dm_the_viewer_is_still_in(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -513,7 +513,7 @@ async fn the_lookup_answers_a_dm_the_viewer_is_still_in(pool: PgPool) {
 /// When each person has left one of two DMs, each lands in the one they can
 /// still write in, by get-or-create and by the lookup alike, whichever is
 /// older.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn each_person_reuses_a_dm_they_are_still_in(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -601,7 +601,7 @@ async fn insert_dm(pool: &PgPool, seconds: i64, rows: &[(&str, bool)]) -> Uuid {
 /// other person has left too, it is not: no list showed it as theirs and
 /// get-or-create never reused it, so the lookup answers nothing and a first
 /// message starts a DM of their own.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_group_the_other_person_left_is_not_their_dm(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -662,7 +662,7 @@ async fn a_group_the_other_person_left_is_not_their_dm(pool: PgPool) {
 /// rejoins nobody, so reusing that DM would put a first message where its
 /// sender cannot post, or where the other person never sees it; as before,
 /// it starts a DM they are both in.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_dm_one_person_left_counts_its_removed_bot(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -711,7 +711,7 @@ async fn a_dm_one_person_left_counts_its_removed_bot(pool: PgPool) {
 /// A third member still in the channel, a person or a bot, makes it a group
 /// even once one of the pair has left: two people are still in it, but not
 /// these two, so it is nobody's DM with the one who left.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_third_member_still_in_keeps_a_group_after_one_left(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -754,7 +754,7 @@ async fn a_third_member_still_in_keeps_a_group_after_one_left(pool: PgPool) {
 /// second comes before one made half a second later, though its time
 /// serialized as RFC 3339 (`…:40Z`) sorts after the other's (`…:40.500Z`)
 /// as text. The younger has the lower id, so no tie-break picks the older.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_older_of_two_dms_within_a_second_wins_by_instant(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -800,7 +800,7 @@ async fn the_older_of_two_dms_within_a_second_wins_by_instant(pool: PgPool) {
 /// Live get-or-create ranks a DM its actor left before one both people left,
 /// however much older that one is, and DMs of the same rank created at the
 /// same instant by id; an import keeps taking the oldest of every row.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn live_ranks_by_who_left_then_age_then_id(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (lo, hi) = (
@@ -897,7 +897,7 @@ async fn live_ranks_by_who_left_then_age_then_id(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn importing_a_live_dm_preserves_owner_and_creates_no_additional_activity(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let live = repo
@@ -942,7 +942,7 @@ async fn importing_a_live_dm_preserves_owner_and_creates_no_additional_activity(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn dm_rejects_outsider_owner_and_conflicting_reservation(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     assert!(
@@ -964,7 +964,7 @@ async fn dm_rejects_outsider_owner_and_conflicting_reservation(pool: PgPool) {
     assert_eq!(count, Some(1));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn historical_dm_preserves_live_timestamps_and_activity_update_rolls_back(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let id = quewd_uuid::generate_uuid_v7();
@@ -1032,7 +1032,7 @@ async fn historical_dm_preserves_live_timestamps_and_activity_update_rolls_back(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn list_includes_unregistered_memberships_without_activity(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool);
     let request = channel();
@@ -1055,7 +1055,7 @@ async fn list_includes_unregistered_memberships_without_activity(pool: PgPool) {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn team_creation_is_explicit_and_reuse_preserves_auto_join(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
@@ -1114,7 +1114,7 @@ async fn team_creation_is_explicit_and_reuse_preserves_auto_join(pool: PgPool) {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("channels_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn onboarding_and_archive_share_reserved_target_without_replaying_effects(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
@@ -1138,7 +1138,7 @@ async fn onboarding_and_archive_share_reserved_target_without_replaying_effects(
             .unwrap();
         let mut request = channel();
         request.kind = HistoricalChannelKind::Team(team_id);
-        request.owner = user("left-user@test.com");
+        request.owner = user("left-user@test.example.com");
         let onboarding = || {
             service.create_reserved_team_channel(
                 request.owner.clone(),
@@ -1216,7 +1216,7 @@ async fn onboarding_and_archive_share_reserved_target_without_replaying_effects(
         // Reuse does not grant access to a different team's caller.
         let denied = service
             .create_reserved_team_channel(
-                user("user-d@test.com"),
+                user("user-d@test.example.com"),
                 request.id,
                 team_id,
                 "forbidden".into(),

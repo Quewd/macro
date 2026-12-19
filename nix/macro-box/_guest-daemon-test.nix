@@ -263,10 +263,10 @@ pkgs.testers.runNixOSTest {
       environment.etc."fixture-bundle".source =
         pkgs.runCommand "fixture-runtime-bundle" { nativeBuildInputs = [ pkgs.zstd ]; }
           ''
-            mkdir -p work/node_modules/@macro-inc/muppet
+            mkdir -p work/node_modules/@quewd/muppet
             cp ${config.macro.box.agent.runtime}/template.json work/
-            cp ${config.macro.box.agent.runtime}/node_modules/@macro-inc/muppet/package.json \
-              work/node_modules/@macro-inc/muppet/
+            cp ${config.macro.box.agent.runtime}/node_modules/@quewd/muppet/package.json \
+              work/node_modules/@quewd/muppet/
             tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C work \
               -cf - template.json node_modules | zstd -q -c >$out
           '';

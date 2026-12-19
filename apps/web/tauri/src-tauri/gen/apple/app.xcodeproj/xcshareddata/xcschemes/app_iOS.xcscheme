@@ -27,7 +27,7 @@
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "NO">
-      <MacroExpansion>
+      <QuewdExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "E86255CB8A1836C0BF0C0E14"
@@ -35,7 +35,7 @@
             BlueprintName = "app_iOS"
             ReferencedContainer = "container:app.xcodeproj">
          </BuildableReference>
-      </MacroExpansion>
+      </QuewdExpansion>
       <EnvironmentVariables>
          <EnvironmentVariable
             key = "RUST_BACKTRACE"

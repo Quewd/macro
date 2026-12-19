@@ -8,7 +8,7 @@ use futures::FutureExt;
 use import_notion::domain::quewd_cells::PeopleMap;
 use import_notion::domain::model::NotionId;
 use import_notion::domain::ports::{NotionApi, NotionConnections};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::super::ImportServiceImpl;
@@ -47,7 +47,7 @@ where
     /// links it once written.
     pub(super) async fn settle_waiting(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         item: &write::WriteItem,
         target: &Target<'_, databases::CachedNotion<N::Api>>,
         control: &JobControl,
@@ -80,7 +80,7 @@ where
     /// Write one object, recording a failure on its row.
     pub(super) async fn write_or_fail(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         item: &write::WriteItem,
         target: &Target<'_, databases::CachedNotion<N::Api>>,
         control: &JobControl,
@@ -131,7 +131,7 @@ where
     /// written only by the row holding the team's claim.
     async fn write_item(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         item: &write::WriteItem,
         target: &Target<'_, databases::CachedNotion<N::Api>>,
         progress: &write::Progress<'_, R>,
@@ -367,7 +367,7 @@ where
     /// earlier copies that the ledger could no longer reuse.
     pub(super) async fn unavailable_page_copies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         items: &[write::WriteItem],
     ) -> Result<usize> {
         let pages: Vec<_> = items
@@ -404,7 +404,7 @@ where
     /// Notion id. Only finished copies count.
     pub(super) async fn already_in_macro(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         tree: &plan::PlanTree,
     ) -> Result<HashMap<String, NotionAlreadyImported>> {
         let foreign_ids: Vec<String> = tree
@@ -423,7 +423,7 @@ where
             .into_iter()
             .filter(|copy| copy.status == ImportStatus::Imported)
             .filter_map(|copy| {
-                let by = MacroUserIdStr::parse_from_str(&copy.user_id)
+                let by = QuewdUserIdStr::parse_from_str(&copy.user_id)
                     .ok()?
                     .email_str()
                     .to_string();

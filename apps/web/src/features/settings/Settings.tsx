@@ -33,7 +33,7 @@ import { activeTabId, setActiveTabId } from '@core/signal/settingsTab';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
 import { useOutlookAvailable } from '@queries/auth/outlook-link';
-import { useMacroComputersRollout } from '@queries/computers/computers';
+import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { useSearchParams } from '@solidjs/router';
 import {
   createMemo,
@@ -135,7 +135,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const agentNotifications = useFeatureFlag(enableAgentNotifications);
   const whatsappLinked = useFeatureFlag(enableWhatsappLinked);
   const outlook = useOutlookAvailable();
-  const macroComputers = useMacroComputersRollout();
+  const quewdComputers = useQuewdComputersRollout();
 
   const activeNavigationTab = activeTabId;
 
@@ -145,7 +145,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const searchResults = createMemo(() =>
     searchSettings(searchGroups(), searchQuery(), {
       outlook: outlook(),
-      macroComputers: macroComputers().enabled,
+      quewdComputers: quewdComputers().enabled,
       desktopDownload: !isPlatform('desktop'),
       agentNotifications: agentNotifications().enabled,
       whatsappLinked: whatsappLinked().enabled,

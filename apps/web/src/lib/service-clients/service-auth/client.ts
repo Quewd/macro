@@ -9,7 +9,7 @@ import {
   safeFetch,
   statusError,
 } from '@core/util/safeFetch';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { makePersisted } from '@solid-primitives/storage';
 import { ok } from 'neverthrow';
 import { createSignal } from 'solid-js';
@@ -26,7 +26,7 @@ import type {
   SubscriptionStatus,
   TeamMemberPlan,
 } from './ai-billing-types';
-import { fetchWithAuth as _fetchWithAuth, resetMacroApiToken } from './fetch';
+import { fetchWithAuth as _fetchWithAuth, resetQuewdApiToken } from './fetch';
 import type {
   CheckoutSessionV2Response,
   CursorApiKeyStatus,
@@ -77,7 +77,7 @@ import type { GtmInviteOffer } from './generated/schemas/gtmInviteOffer';
 import type { GtmInviteOfferStatus } from './generated/schemas/gtmInviteOfferStatus';
 import type { InviteToTeamRequest } from './generated/schemas/inviteToTeamRequest';
 import type { JoinTeamByInviteLinkResponse } from './generated/schemas/joinTeamByInviteLinkResponse';
-import type { MacroApiTokenResponse } from './generated/schemas/macroApiTokenResponse';
+import type { QuewdApiTokenResponse } from './generated/schemas/quewdApiTokenResponse';
 import type { PasswordRequest } from './generated/schemas/passwordRequest';
 import type { PatchTeamRequest } from './generated/schemas/patchTeamRequest';
 import type { PatchUserGroupRequest } from './generated/schemas/patchUserGroupRequest';
@@ -568,7 +568,7 @@ export const authServiceClient = {
           refreshToken: refresh_token,
           expiresAt: getExpiresAt(access_token),
         });
-        resetMacroApiToken();
+        resetQuewdApiToken();
         rememberFreshProof(fresh_proof);
       }
     }
@@ -746,10 +746,10 @@ export const authServiceClient = {
     const accessToken = await getAccessToken();
     if (!accessToken) {
       Telemetry.warn('No access token found, fetching with cookies');
-      return authApiFetch<MacroApiTokenResponse>('/jwt/macro_api_token');
+      return authApiFetch<QuewdApiTokenResponse>('/jwt/macro_api_token');
     }
 
-    return await authApiFetch<MacroApiTokenResponse>('/jwt/macro_api_token', {
+    return await authApiFetch<QuewdApiTokenResponse>('/jwt/macro_api_token', {
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },

@@ -1,7 +1,7 @@
 //! Kafka event models for the `macro.mentions` topic.
 //!
 //! Follows the canonical pattern in `broker_events.rs`: a metadata struct, a
-//! [`TopicEvent`] enum tagged by `event_type`, and a [`MacroEvent`] wrapper.
+//! [`TopicEvent`] enum tagged by `event_type`, and a [`QuewdEvent`] wrapper.
 //! Unlike per-domain topics, this one is keyed by the *mentioned* entity id
 //! rather than the source, so a consumer (e.g. a bot) can find mentions of
 //! its own id across both channel messages and docs. The payload is kept
@@ -11,8 +11,8 @@
 #[cfg(test)]
 mod test;
 
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroMentionsTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdMentionsTopic;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::models::EntityMention;
@@ -50,7 +50,7 @@ impl From<&EntityMention> for MentionMetadata {
     }
 }
 
-/// Events that can be published to [`MacroMentionsTopic`].
+/// Events that can be published to [`QuewdMentionsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum MentionTopicEvent {
@@ -66,19 +66,19 @@ pub enum MentionTopicEvent {
 }
 
 impl TopicEvent for MentionTopicEvent {
-    type Topic = MacroMentionsTopic;
+    type Topic = QuewdMentionsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroMentionsTopic`], keyed by the mentioned
+/// Publishable event for [`QuewdMentionsTopic`], keyed by the mentioned
 /// entity id.
-pub struct MentionMacroEvent {
+pub struct MentionQuewdEvent {
     key: String,
     event: Event<MentionTopicEvent>,
 }
 
-impl MentionMacroEvent {
+impl MentionQuewdEvent {
     /// Build a created event keyed by the mentioned entity id.
     pub fn created(metadata: MentionMetadata) -> Self {
         Self::new(
@@ -116,7 +116,7 @@ impl MentionMacroEvent {
     }
 }
 
-impl MacroEvent for MentionMacroEvent {
+impl QuewdEvent for MentionQuewdEvent {
     type EventPayload = MentionTopicEvent;
 
     fn key(&self) -> &str {

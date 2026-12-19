@@ -1,30 +1,30 @@
 use anyhow::Context;
 
-use crate::MacroCache;
+use crate::QuewdCache;
 
 /// Generates the rate limit key for verify email for a given email by minute
-macro_rules! macro_rate_limit_resend_verify_email_minute {
+macro_rules! quewd_rate_limit_resend_verify_email_minute {
     ($email:expr) => {
         format!("rtl_verify_email_minute:{}", $email)
     };
 }
 
 /// Generates the rate limit key for verify email for a given email by day
-macro_rules! macro_rate_limit_resend_verify_email_day {
+macro_rules! quewd_rate_limit_resend_verify_email_day {
     ($email:expr) => {
         format!("rtl_verify_email_day:{}", $email)
     };
 }
 
 /// Generates the rate limit key for generating merge account requests for a given email by minute
-macro_rules! macro_rate_limit_merge_email_minute {
+macro_rules! quewd_rate_limit_merge_email_minute {
     ($email:expr) => {
         format!("rtl_merge_email_minute:{}", $email)
     };
 }
 
 /// Generates the rate limit key for generating merge account requests for a given email by day
-macro_rules! macro_rate_limit_merge_email_day {
+macro_rules! quewd_rate_limit_merge_email_day {
     ($email:expr) => {
         format!("rtl_merge_email_day:{}", $email)
     };
@@ -33,7 +33,7 @@ macro_rules! macro_rate_limit_merge_email_day {
 pub static MINUTE_EXPIRY_SECONDS: i64 = 60;
 pub static DAY_EXPIRY_SECONDS: i64 = 86400; // 60 * 60 * 24
 
-impl MacroCache {
+impl QuewdCache {
     /// Gets the minute and day rate limit for a given email
     pub async fn get_resend_verify_email_rate_limits(
         &self,
@@ -42,8 +42,8 @@ impl MacroCache {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
 
-        let key_minute = macro_rate_limit_resend_verify_email_minute!(normalized_email);
-        let key_day = macro_rate_limit_resend_verify_email_day!(normalized_email);
+        let key_minute = quewd_rate_limit_resend_verify_email_minute!(normalized_email);
+        let key_day = quewd_rate_limit_resend_verify_email_day!(normalized_email);
 
         let minute_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
         let day_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
@@ -59,8 +59,8 @@ impl MacroCache {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
 
-        let key_minute = macro_rate_limit_resend_verify_email_minute!(normalized_email);
-        let key_day = macro_rate_limit_resend_verify_email_day!(normalized_email);
+        let key_minute = quewd_rate_limit_resend_verify_email_minute!(normalized_email);
+        let key_day = quewd_rate_limit_resend_verify_email_day!(normalized_email);
 
         quewd_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
             .await?;
@@ -78,8 +78,8 @@ impl MacroCache {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
 
-        let key_minute = macro_rate_limit_merge_email_minute!(normalized_email);
-        let key_day = macro_rate_limit_merge_email_day!(normalized_email);
+        let key_minute = quewd_rate_limit_merge_email_minute!(normalized_email);
+        let key_day = quewd_rate_limit_merge_email_day!(normalized_email);
 
         let minute_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
         let day_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
@@ -92,8 +92,8 @@ impl MacroCache {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
 
-        let key_minute = macro_rate_limit_merge_email_minute!(normalized_email);
-        let key_day = macro_rate_limit_merge_email_day!(normalized_email);
+        let key_minute = quewd_rate_limit_merge_email_minute!(normalized_email);
+        let key_day = quewd_rate_limit_merge_email_day!(normalized_email);
 
         quewd_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
             .await?;

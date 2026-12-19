@@ -7,7 +7,7 @@
 -- Insert test link
 INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider, is_sync_active, created_at, updated_at)
 VALUES
-    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'macro|user1@test.com', 'fa-user-1', 'user1@test.com', 'GMAIL', true, NOW(), NOW());
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'macro|user1@test.example.com', 'fa-user-1', 'user1@test.example.com', 'GMAIL', true, NOW(), NOW());
 
 -- Insert contacts
 -- c1 = alice, c2 = bob, c3 = carol

@@ -8,10 +8,10 @@ use quewd_env_var::maybe_env_vars;
 use model_user::UserContext;
 use rootcause::Report;
 
-use crate::{MacroAuthorizationError, MacroAuthorizationService, MacroUserAuthentication};
+use crate::{QuewdAuthorizationError, QuewdAuthorizationService, QuewdUserAuthentication};
 
 use super::{
-    MacroAuthorizationRejection, MacroAuthorizationState, authenticated_user,
+    QuewdAuthorizationRejection, QuewdAuthorizationState, authenticated_user,
     log_authorization_failure, rejection,
 };
 
@@ -34,10 +34,10 @@ pub(super) struct UserToken {
 pub(super) async fn authorize_optional_user_request<S, Svc>(
     state: &S,
     token: Option<UserToken>,
-) -> Result<Option<MacroUserAuthentication>, MacroAuthorizationRejection>
+) -> Result<Option<QuewdUserAuthentication>, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     if let Some(UserToken {
@@ -76,12 +76,12 @@ fn local_user_context() -> Option<UserContext> {
 async fn authorize_user_token<S, Svc>(
     state: &S,
     token: &str,
-) -> Result<MacroUserAuthentication, MacroAuthorizationRejection>
+) -> Result<QuewdUserAuthentication, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
 {
-    let authorization = MacroAuthorizationState::<Svc>::from_ref(state);
+    let authorization = QuewdAuthorizationState::<Svc>::from_ref(state);
     let credential = authorization
         .service
         .authorize_identity(token)
@@ -104,13 +104,13 @@ where
     Ok(user)
 }
 
-fn authorization_rejection(error: Report<MacroAuthorizationError>) -> MacroAuthorizationRejection {
+fn authorization_rejection(error: Report<QuewdAuthorizationError>) -> QuewdAuthorizationRejection {
     let message = match error.current_context() {
-        MacroAuthorizationError::CredentialsExpired => "jwt expired",
-        MacroAuthorizationError::InvalidCredentials
-        | MacroAuthorizationError::ActingUserNotAuthorized
-        | MacroAuthorizationError::BotScopeNotAuthorized
-        | MacroAuthorizationError::Unavailable => "unauthorized",
+        QuewdAuthorizationError::CredentialsExpired => "jwt expired",
+        QuewdAuthorizationError::InvalidCredentials
+        | QuewdAuthorizationError::ActingUserNotAuthorized
+        | QuewdAuthorizationError::BotScopeNotAuthorized
+        | QuewdAuthorizationError::Unavailable => "unauthorized",
     };
     log_authorization_failure(&error, "credential authorization failed");
     rejection(message)

@@ -10,7 +10,7 @@ use reqwest::Method;
 use serde::Serialize;
 
 use super::entities::{create_markdown, purge_document, purge_unshared};
-use super::quewd_api::{ApiError, Call, MacroApi, NO_BODY};
+use super::quewd_api::{ApiError, Call, QuewdApi, NO_BODY};
 use crate::domain::model::{EntityId, MARKER, Token};
 use crate::domain::ports::PropertyWrites;
 
@@ -26,14 +26,14 @@ struct SetEntityProperty {
 
 /// Properties through `api`.
 pub struct Properties {
-    api: MacroApi,
+    api: QuewdApi,
     /// Documents it could neither make private nor delete.
     unshared: Vec<EntityId>,
 }
 
 impl Properties {
     /// Properties written through `api`.
-    pub fn new(api: MacroApi) -> Self {
+    pub fn new(api: QuewdApi) -> Self {
         Self {
             api,
             unshared: Vec::new(),

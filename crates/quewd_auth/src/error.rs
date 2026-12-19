@@ -1,6 +1,6 @@
 #[derive(thiserror::Error, Debug, serde::Serialize)]
 #[serde(tag = "type")]
-pub enum MacroAuthError {
+pub enum QuewdAuthError {
     #[error("invalid Authorization header format")]
     InvalidAuthorizationHeaderFormat,
     #[error("no access token provided")]
@@ -28,8 +28,8 @@ impl From<anyhow::Error> for GenericErrorResponse {
     }
 }
 
-impl From<anyhow::Error> for MacroAuthError {
+impl From<anyhow::Error> for QuewdAuthError {
     fn from(err: anyhow::Error) -> Self {
-        MacroAuthError::Generic(GenericErrorResponse::from(err))
+        QuewdAuthError::Generic(GenericErrorResponse::from(err))
     }
 }

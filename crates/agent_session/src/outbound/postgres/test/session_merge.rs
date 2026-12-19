@@ -233,7 +233,7 @@ async fn modified_at(repo: &Repo, id: AgentSessionId) -> DateTime<Utc> {
 // What must not break: nothing merges without a yes, another person's chat is
 // never suggested or merged, and a no stays a no.
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn nothing_merges_without_a_yes(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -269,7 +269,7 @@ async fn nothing_merges_without_a_yes(pool: PgPool) {
     assert_eq!(repo.merges(current).await.unwrap().merged_in.len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn another_persons_chat_is_never_suggested_or_merged(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -294,7 +294,7 @@ async fn another_persons_chat_is_never_suggested_or_merged(pool: PgPool) {
     assert!(!archived(&repo, mine).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_no_stays_a_no(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -347,7 +347,7 @@ async fn a_no_stays_a_no(pool: PgPool) {
     assert_eq!(suggested(&repo, past).await, Some(other));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reply_is_checked_on_its_own_task(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -373,7 +373,7 @@ async fn a_reply_is_checked_on_its_own_task(pool: PgPool) {
     assert_eq!(suggested(&repo, current).await, Some(past));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_chat_idle_for_a_day_is_a_past_one(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -388,7 +388,7 @@ async fn only_a_chat_idle_for_a_day_is_a_past_one(pool: PgPool) {
     assert!(!archived(&repo, recent).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_suggestion_is_dropped_once_the_past_chat_moves(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -436,7 +436,7 @@ async fn a_suggestion_is_dropped_once_the_past_chat_moves(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reply_in_the_past_chat_withdraws_the_question_elsewhere(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -454,7 +454,7 @@ async fn a_reply_in_the_past_chat_withdraws_the_question_elsewhere(pool: PgPool)
     assert!(repo.withdraw_stale(past).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn asks_about_one_past_chat_at_a_time(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -476,7 +476,7 @@ async fn asks_about_one_past_chat_at_a_time(pool: PgPool) {
     assert_eq!(say_yes(&repo, current).await, Some(second));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn undo_puts_every_merged_chat_back(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -520,7 +520,7 @@ async fn undo_puts_every_merged_chat_back(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn records_the_merge_and_hands_its_summary_over_once(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -562,7 +562,7 @@ async fn records_the_merge_and_hands_its_summary_over_once(pool: PgPool) {
     assert!(repo.undelivered(current).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn restoring_a_merged_chat_undoes_its_merge(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -578,7 +578,7 @@ async fn restoring_a_merged_chat_undoes_its_merge(pool: PgPool) {
     assert!(repo.undelivered(current).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn leaves_alone_every_chat_that_is_not_a_plain_idle_one(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -667,7 +667,7 @@ async fn leaves_alone_every_chat_that_is_not_a_plain_idle_one(pool: PgPool) {
     assert_eq!(repo.accept(current, planted).await.unwrap(), Some(plain));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn off_for_everyone_until_turned_on(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -682,7 +682,7 @@ async fn off_for_everyone_until_turned_on(pool: PgPool) {
     assert!(judge.shown().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn asks_the_model_again_only_when_something_relevant_changed(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -724,7 +724,7 @@ async fn asks_the_model_again_only_when_something_relevant_changed(pool: PgPool)
     assert!(judge.shown().len() < 8, "{:?}", judge.shown());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_check_is_tried_again(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -744,7 +744,7 @@ async fn a_failed_check_is_tried_again(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn finds_only_the_owners_related_past_chats(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;

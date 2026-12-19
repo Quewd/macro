@@ -494,8 +494,8 @@ export function sharingSummary(
     .join(' · ');
 }
 
-/** e.g. "4 already in Quewd (imported by ana@acme.com, bo@acme.com)". */
-export function alreadyInMacroSummary(entries: ImportPlanEntry[]): string {
+/** e.g. "4 already in Quewd (imported by ana@acme.example.com, bo@acme.example.com)". */
+export function alreadyInQuewdSummary(entries: ImportPlanEntry[]): string {
   const copies = alreadyInMacro(entries);
   if (copies.length === 0) return '';
   const by = [...new Set(copies.map((entry) => entry.alreadyImported.by))];

@@ -1,5 +1,5 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 use super::*;
 use crate::domain::{
@@ -16,8 +16,8 @@ const OWNER: &str = "macro|owner@example.com";
 const STRANGER: &str = "macro|stranger@example.com";
 const TEAM: Uuid = Uuid::from_u128(0x7e);
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn doc(id: &str) -> EntityLink {
@@ -34,7 +34,7 @@ struct Visibility;
 impl EntityVisibility for Visibility {
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         link: &EntityLink,
     ) -> Result<bool, rootcause::Report> {
         Ok(match user.as_ref() {
@@ -50,13 +50,13 @@ struct Team;
 impl TeamMembership for Team {
     async fn shared_team(
         &self,
-        agent: &MacroUserIdStr<'_>,
-        reader: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Uuid>, rootcause::Report> {
         Ok((agent.as_ref() == AGENT && reader.as_ref() != STRANGER).then_some(TEAM))
     }
 
-    async fn is_teammate(&self, user: &MacroUserIdStr<'_>) -> Result<bool, rootcause::Report> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, rootcause::Report> {
         Ok(user.as_ref() == AGENT)
     }
 }
@@ -80,7 +80,7 @@ fn note(id: u128, links: Vec<EntityLink>) -> NewWorkLog {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn a_teammate_writes_notes_and_its_team_reads_what_they_can_see(pool: PgPool) {
@@ -140,7 +140,7 @@ async fn a_teammate_writes_notes_and_its_team_reads_what_they_can_see(pool: PgPo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn the_runtime_cannot_link_what_it_cannot_see_or_claim_a_take_over(pool: PgPool) {
@@ -263,7 +263,7 @@ fn a_kinds_detail_must_be_that_kinds() {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn a_stored_row_whose_detail_breaks_its_kind_is_an_error_not_hidden(pool: PgPool) {
@@ -304,7 +304,7 @@ fn self_change(id: u128) -> NewWorkLog {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn the_team_asks_once_to_revert_a_self_change_and_the_teammate_reads_the_request(
@@ -346,7 +346,7 @@ async fn the_team_asks_once_to_revert_a_self_change_and_the_teammate_reads_the_r
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn only_people_on_the_team_ask_for_a_revert_of_a_self_change_and_never_the_teammate(
@@ -411,7 +411,7 @@ async fn only_people_on_the_team_ask_for_a_revert_of_a_self_change_and_never_the
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn the_runtime_records_a_landings_tests(pool: PgPool) {
@@ -451,7 +451,7 @@ async fn the_runtime_records_a_landings_tests(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("work_log"))
 )]
 async fn the_teammate_pages_through_every_revert_request(pool: PgPool) {

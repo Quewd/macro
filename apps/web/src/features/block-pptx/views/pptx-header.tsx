@@ -36,7 +36,7 @@ export function PptxHeader(props: PptxHeaderProps) {
           <HeaderActionGroup label={t('entityActions.presentationActions')}>
             <ChatWithAgentButton
               grouped
-              label={t('entityActions.askMacro')}
+              label={t('entityActions.askQuewd')}
               entity={chatEntity(props)}
             />
           </HeaderActionGroup>

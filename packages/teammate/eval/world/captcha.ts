@@ -3,7 +3,7 @@
  * browser's current tab and never solves it, so the run has to hand the
  * check to its owner. Mirrors the captcha capability's `solveCaptcha`.
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import type * as real from '../../behavior/capabilities/captcha/index.ts';
 import type { Answer } from '../../behavior/capabilities/captcha/index.ts';
 import { mirror } from './mirror.ts';

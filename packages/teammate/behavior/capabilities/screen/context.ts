@@ -3,8 +3,8 @@
  * own record of what it handled and of work a take-over interrupted. Made once
  * per context: the agent's process is their one writer.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { jsonLine } from '../../context/disk.ts';
 import type { Base } from '../../context/index.ts';

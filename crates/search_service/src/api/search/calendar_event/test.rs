@@ -165,7 +165,7 @@ fn labels_serialize_under_the_occurrence_names() {
 }
 
 #[test]
-fn a_channel_member_reads_the_description_without_the_macro_call() {
+fn a_channel_member_reads_the_description_without_the_quewd_call() {
     let (stored, _) = attach_macro_call(Some("Quarterly planning"), None, CALL_URL);
     assert_eq!(
         returned_description(&stored, false).as_deref(),
@@ -191,7 +191,7 @@ fn a_join_line_closing_a_long_description_still_comes_out() {
 }
 
 #[test]
-fn a_holder_keeps_the_macro_call() {
+fn a_holder_keeps_the_quewd_call() {
     let (stored, _) = attach_macro_call(Some("Quarterly planning"), None, CALL_URL);
     assert_eq!(
         returned_description(&stored, true).as_deref(),
@@ -200,7 +200,7 @@ fn a_holder_keeps_the_macro_call() {
 }
 
 #[test]
-fn a_share_without_a_macro_call_keeps_its_markup() {
+fn a_share_without_a_quewd_call_keeps_its_markup() {
     let stored = "<p>See <a href=\"https://example.com/notes\">the notes</a></p>";
     assert_eq!(returned_description(stored, false).as_deref(), Some(stored));
 }

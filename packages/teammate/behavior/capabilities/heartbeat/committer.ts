@@ -16,7 +16,7 @@
  * a busy lock, an error) is tried again, waiting twice as long each time,
  * up to five minutes.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import type { CommitResult } from './commit.ts';
 
 /** Why the library wants a commit: what changed, and for which job. */

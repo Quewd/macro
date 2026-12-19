@@ -16,7 +16,7 @@ use axum::body::Body;
 use axum::http::{StatusCode, header};
 use axum::response::IntoResponse;
 use axum::routing::post;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -249,11 +249,11 @@ async fn a_pending_task_is_polled_every_second() {
         tokio_util::task::TaskTracker::new(),
     );
     let agent = BrainCaller {
-        user_id: MacroUserIdStr::parse_from_str("macro|clocked@agents.macro.invalid")
+        user_id: QuewdUserIdStr::parse_from_str("macro|clocked@agents.macro.invalid")
             .unwrap()
             .into_owned(),
         team_id: Uuid::now_v7(),
-        payer: MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        payer: QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
     };
@@ -382,11 +382,11 @@ async fn solve_with(solver: Arc<ScriptedSolver>, task: CaptchaTask) -> SolveOutc
         tokio_util::task::TaskTracker::new(),
     );
     let agent = BrainCaller {
-        user_id: MacroUserIdStr::parse_from_str("macro|scripted@agents.macro.invalid")
+        user_id: QuewdUserIdStr::parse_from_str("macro|scripted@agents.macro.invalid")
             .unwrap()
             .into_owned(),
         team_id: Uuid::now_v7(),
-        payer: MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        payer: QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
     };
@@ -543,11 +543,11 @@ async fn capsolver_live_contract() {
         tokio_util::task::TaskTracker::new(),
     );
     let agent = BrainCaller {
-        user_id: MacroUserIdStr::parse_from_str("macro|live-contract@agents.macro.invalid")
+        user_id: QuewdUserIdStr::parse_from_str("macro|live-contract@agents.macro.invalid")
             .unwrap()
             .into_owned(),
         team_id: Uuid::now_v7(),
-        payer: MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        payer: QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
     };

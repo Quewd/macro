@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   CACHE_SCHEMA_CHANGES,
   CACHE_SCHEMA_RESET_REASONS,

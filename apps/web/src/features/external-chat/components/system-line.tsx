@@ -1,5 +1,5 @@
 import { SystemActivityLine } from '@channel/components/SystemActivityRow';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import ImageIcon from '@phosphor/image.svg';
 import PencilIcon from '@phosphor/pencil-simple.svg';
 import PushPinIcon from '@phosphor/push-pin.svg';
@@ -27,7 +27,7 @@ const ICONS = {
 
 /** Quewd users go by their Quewd name, as their messages do. */
 function named(person: Person): Person {
-  const id = person.userId ? tryMacroId(person.userId) : undefined;
+  const id = person.userId ? tryQuewdId(person.userId) : undefined;
   return id ? { ...person, name: getDisplayName(id) } : person;
 }
 

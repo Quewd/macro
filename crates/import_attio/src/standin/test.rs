@@ -2,14 +2,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use connectors::fake::{FakeConnection, FakeConnectors};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::AttioConnections;
 use crate::outbound::client::AttioApi;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 async fn read(standin: AttioStandin) -> crate::domain::Inventory {

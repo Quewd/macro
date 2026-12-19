@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { authServiceClient } from '@service-auth/client';
 import type { AgentSetupParams } from '@service-auth/generated/schemas/agentSetupParams';
 import { useMutation } from '@tanstack/solid-query';

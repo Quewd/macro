@@ -4,7 +4,7 @@ import {
   type CheckerMessage,
   checker,
   serveChecker,
-} from '@macro-inc/muppet/utilities/scripts';
+} from '@quewd/muppet/utilities/scripts';
 import { z } from 'zod';
 
 const port = parentPort;

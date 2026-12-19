@@ -5,7 +5,7 @@ use crate::domain::models::WrittenKind;
 use crate::domain::ports::{DatabaseWriteFailure, WrittenObjects};
 use std::collections::HashMap;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_delta_a_changed_approved_review_replaces_prior_dependency_inclusion(pool: PgPool) {
     let owner = user("replaced-dependency-consent");
     let tracker = TaskTracker::new();
@@ -88,7 +88,7 @@ async fn audit_delta_a_changed_approved_review_replaces_prior_dependency_inclusi
     assert_eq!(service.creator.documents.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_delta_a_permanent_source_failure_does_not_block_other_objects(pool: PgPool) {
     let owner = user("permanent-source-error");
     let tracker = TaskTracker::new();
@@ -152,7 +152,7 @@ async fn audit_delta_a_permanent_source_failure_does_not_block_other_objects(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_delta_run_wide_failures_never_spend_source_retries_or_write_links(pool: PgPool) {
     for failure in [
         DatabaseWriteFailure::Authentication,
@@ -218,7 +218,7 @@ impl NotionConnections for IncompleteViewsConnected {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             incomplete_views: true,
@@ -227,7 +227,7 @@ impl NotionConnections for IncompleteViewsConnected {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_delta_incomplete_views_fall_back_after_three_source_attempts(pool: PgPool) {
     let owner = user("bounded-source-view-retries");
     let tracker = TaskTracker::new();

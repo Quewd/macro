@@ -3,8 +3,8 @@
 #[cfg(test)]
 mod test;
 
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroCallNotificationsTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdCallNotificationsTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -127,18 +127,18 @@ impl CallNotificationEvent {
 }
 
 impl TopicEvent for CallNotificationEvent {
-    type Topic = MacroCallNotificationsTopic;
+    type Topic = QuewdCallNotificationsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// Publishable notification keyed by call ID.
-pub struct CallNotificationMacroEvent {
+pub struct CallNotificationQuewdEvent {
     key: String,
     event: Event<CallNotificationEvent>,
 }
 
-impl CallNotificationMacroEvent {
+impl CallNotificationQuewdEvent {
     /// Wrap a call notification in a broker envelope.
     pub fn new(event: CallNotificationEvent) -> Self {
         let key = event.metadata().call_id.to_string();
@@ -149,7 +149,7 @@ impl CallNotificationMacroEvent {
     }
 }
 
-impl MacroEvent for CallNotificationMacroEvent {
+impl QuewdEvent for CallNotificationQuewdEvent {
     type EventPayload = CallNotificationEvent;
 
     fn key(&self) -> &str {

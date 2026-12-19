@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import { invoke } from '../../../../test/invoke.ts';
 import { fakeContext } from '../../../../testing/index.ts';
 import type { Trace } from '../../../agent/trace.ts';

@@ -1,6 +1,6 @@
 use email::domain::scheduled_delivery::{PreparationError, SubmissionError};
 use email_api_client::domain::models::{EmailApiError, RateLimitOrigin, SentIds};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::service::message::MessageToSend;
 use uuid::Uuid;
 
@@ -99,7 +99,7 @@ fn message_to_send() -> MessageToSend {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("mark_message_as_sent")

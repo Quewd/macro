@@ -5,7 +5,7 @@ mod test;
 
 use std::{collections::HashSet, fmt};
 
-use quewd_user_id::{email::Email, user_id::MacroUserIdStr};
+use quewd_user_id::{email::Email, user_id::QuewdUserIdStr};
 
 /// The setting's value that opens Google connections to every account.
 const EVERYONE: &str = "everyone";
@@ -63,7 +63,7 @@ impl GmailAccess {
     }
 
     /// Whether this account may start a Google connection.
-    pub fn allows(&self, user: &MacroUserIdStr<'_>) -> bool {
+    pub fn allows(&self, user: &QuewdUserIdStr<'_>) -> bool {
         match self {
             Self::Closed => false,
             Self::Only(emails) => emails.contains(&user.email_str().to_lowercase()),

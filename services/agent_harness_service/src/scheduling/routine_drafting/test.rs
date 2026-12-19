@@ -23,8 +23,8 @@ const OWNER: &str = "macro|owner@example.com";
 const KEY_HEADER: &str = "x-document-storage-service-auth-key";
 const USER_HEADER: &str = "x-document-storage-service-user-id";
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned()
 }
 
 fn names(server: &MockServer) -> SearchNames {

@@ -11,7 +11,7 @@ struct Classifier {
 impl InferredTriggerClassifier for Classifier {
     async fn expects_response(
         &self,
-        _: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         thread: &[TranscriptMessage],
     ) -> anyhow::Result<bool> {
         self.calls.lock().unwrap().push(thread.to_vec());
@@ -268,7 +268,7 @@ async fn agents_handing_a_thread_back_and_forth_stop_at_the_hop_limit() {
 }
 
 #[tokio::test]
-async fn an_agents_follow_up_is_inferred_for_macro_and_labelled_by_its_name() {
+async fn an_agents_follow_up_is_inferred_for_quewd_and_labelled_by_its_name() {
     let root = message(1, None, "question");
     let mut answer = message(2, Some(root.id), "previous answer");
     answer.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::MACRO_AI_BOT_ID);
@@ -312,14 +312,14 @@ fn client_comment(id: u128, thread: Option<Uuid>) -> Message {
     comment.triggered_by = Some(user().to_string());
     comment.triggered_via = Some("Claude Code".to_owned());
     comment.bot_profile = Some(messages::domain::models::BotSenderProfile {
-        name: bot_id::MACRO_AI_NAME.to_owned(),
+        name: bot_id::QUEWD_AI_NAME.to_owned(),
         avatar_url: None,
     });
     comment
 }
 
 #[tokio::test]
-async fn a_reply_to_a_clients_comment_never_pulls_macro_in() {
+async fn a_reply_to_a_clients_comment_never_pulls_quewd_in() {
     let root = client_comment(1, None);
     let trigger = message(2, Some(root.id), "Did you remove every exclusion?");
     let mut api = MockMessageServiceApi::new();
@@ -336,7 +336,7 @@ async fn a_reply_to_a_clients_comment_never_pulls_macro_in() {
 }
 
 #[tokio::test]
-async fn a_clients_comment_is_labelled_by_the_client_once_macro_has_answered() {
+async fn a_clients_comment_is_labelled_by_the_client_once_quewd_has_answered() {
     let root = client_comment(1, None);
     let mut answer = message(2, Some(root.id), "previous answer");
     answer.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::MACRO_AI_BOT_ID);
@@ -363,7 +363,7 @@ async fn a_clients_comment_is_labelled_by_the_client_once_macro_has_answered() {
 }
 
 #[tokio::test]
-async fn an_explicit_mention_still_reaches_macro_under_a_clients_comment() {
+async fn an_explicit_mention_still_reaches_quewd_under_a_clients_comment() {
     let root = client_comment(1, None);
     let mut trigger = message(2, Some(root.id), "@macro help");
     trigger.mentions = vec![SimpleMention {
@@ -386,7 +386,7 @@ async fn an_explicit_mention_still_reaches_macro_under_a_clients_comment() {
 }
 
 #[tokio::test]
-async fn macro_never_infers_a_reply_to_its_own_message() {
+async fn quewd_never_infers_a_reply_to_its_own_message() {
     let root = message(1, None, "question");
     let mut answer = message(2, Some(root.id), "previous answer");
     answer.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::MACRO_AI_BOT_ID);

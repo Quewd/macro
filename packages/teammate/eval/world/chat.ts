@@ -3,7 +3,7 @@
  * fixture's messages. Each one mirrors the real function of its name
  * (`behavior/capabilities/chat/index.ts`); what it posts is recorded.
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import {
   type Shrink,
   type Viewed,

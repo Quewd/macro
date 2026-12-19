@@ -1,7 +1,7 @@
 //! A source-neutral snapshot of projects and issues, retained in the import ledger.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 /// A source identifier, safe to use as a URL path segment.
@@ -301,7 +301,7 @@ pub trait TrackerConnections: Send + Sync + 'static {
     /// Inventory through the user's enabled grant, reporting discovered counts.
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(usize, usize) + Send + Sync),
     ) -> Result<Inventory, TrackerError>;
 }

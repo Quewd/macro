@@ -71,14 +71,14 @@ function loadTaskEmailSvg(): Promise<string> {
 const isLocalhost =
   !isServer && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-const localMacroDemoVideoUrl = '/video/demo-local.mp4';
-const productionMacroDemoVideoUrl = new URL(
+const localQuewdDemoVideoUrl = '/video/demo-local.mp4';
+const productionQuewdDemoVideoUrl = new URL(
   '/video/demo.m3u8',
   APP_BASE_URL
 ).toString();
-const macroDemoVideoUrl = isLocalhost
-  ? localMacroDemoVideoUrl
-  : productionMacroDemoVideoUrl;
+const quewdDemoVideoUrl = isLocalhost
+  ? localQuewdDemoVideoUrl
+  : productionQuewdDemoVideoUrl;
 
 const comparisonItems = [
   {
@@ -1965,7 +1965,7 @@ export function SectionFeatureGrid(
                   playsinline
                   poster={placeholderChannelsUrl}
                   preload="metadata"
-                  src={macroDemoVideoUrl}
+                  src={quewdDemoVideoUrl}
                   style={{
                     'aspect-ratio': '16 / 9',
                     background: 'var(--b1)',

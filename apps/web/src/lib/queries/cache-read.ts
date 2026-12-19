@@ -1,4 +1,4 @@
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { match } from 'ts-pattern';
 import { visibleTimeout } from '../graphql-cache/host/visible-timeout';
 

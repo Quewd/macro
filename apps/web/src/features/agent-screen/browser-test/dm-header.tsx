@@ -9,8 +9,8 @@ import type { TeamAgent } from '@service-auth/team-agents';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { AGENT, AGENT_NAME, CHANNEL_ID } from './stubs/dm';
 
 /**
@@ -27,7 +27,7 @@ document.documentElement.dataset.touchDevice = String(isTouchDevice());
 document.documentElement.dataset.themeLight = String(
   params.get('theme') !== 'dark'
 );
-const theme = params.get('theme') === 'dark' ? macroDarkTheme : macroLightTheme;
+const theme = params.get('theme') === 'dark' ? quewdDarkTheme : quewdLightTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

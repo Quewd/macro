@@ -4,7 +4,7 @@ import {
 } from '@app/features/block-database/database-route';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { ProjectReference } from './core/project-reference';
 
 /**

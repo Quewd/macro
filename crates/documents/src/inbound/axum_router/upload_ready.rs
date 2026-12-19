@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use serde::Serialize;
 
 use super::{DocumentRouterState, Params};
@@ -27,10 +27,10 @@ pub struct UploadReadyResponse {
 pub async fn upload_ready_handler<
     T: DocumentUploadReadyService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<DocumentRouterState<T, Svc, Auth>>,
-    _internal_authorization: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(Params { document_id }): Path<Params>,
 ) -> Result<(StatusCode, Json<UploadReadyResponse>), DocumentError> {
     let outcome = state.service.mark_upload_ready(&document_id).await?;

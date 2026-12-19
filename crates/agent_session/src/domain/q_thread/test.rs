@@ -16,14 +16,14 @@ struct Repo {
 impl QThreadRepo for Repo {
     async fn user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<AgentSessionId>> {
         Ok(self.threads.lock().unwrap().get(user.as_ref()).copied())
     }
 
     async fn set_user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> Result<()> {
         self.threads
@@ -34,8 +34,8 @@ impl QThreadRepo for Repo {
     }
 }
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).unwrap()
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).unwrap()
 }
 
 fn owner_access(

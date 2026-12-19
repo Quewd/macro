@@ -5,7 +5,7 @@ use crate::domain::agent_session_settings::{
     AgentSessionNotificationSettingsRepository, AgentSessionSettingsWriteError,
 };
 use cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -51,7 +51,7 @@ fn write_error(error: sqlx::Error) -> AgentSessionSettingsWriteError {
 impl AgentSessionNotificationSettingsRepository for PgAgentSessionNotificationSettingsRepository {
     async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, AgentSessionNotificationSettings>, Report> {
         let rows = sqlx::query!(
             r#"SELECT session_id, disabled_event_types
@@ -73,7 +73,7 @@ impl AgentSessionNotificationSettingsRepository for PgAgentSessionNotificationSe
 
     async fn set(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         session_id: Uuid,
         settings: &AgentSessionNotificationSettings,
     ) -> Result<AgentSessionNotificationSettings, AgentSessionSettingsWriteError> {
@@ -129,8 +129,8 @@ impl AgentSessionNotificationSettingsRepository for PgAgentSessionNotificationSe
 pub(crate) async fn settings_for_recipients(
     pool: &PgPool,
     session_id: Uuid,
-    user_ids: &[MacroUserIdStr<'_>],
-) -> Result<HashMap<MacroUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
+    user_ids: &[QuewdUserIdStr<'_>],
+) -> Result<HashMap<QuewdUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
     let ids: Vec<String> = user_ids.iter().map(|id| id.to_string()).collect();
     let rows = sqlx::query!(
         r#"SELECT user_id, disabled_event_types
@@ -145,7 +145,7 @@ pub(crate) async fn settings_for_recipients(
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let user_id = MacroUserIdStr::parse_from_str(&row.user_id)
+            let user_id = QuewdUserIdStr::parse_from_str(&row.user_id)
                 .map(CowLike::into_owned)
                 .ok()?;
             Some((user_id, settings(row.disabled_event_types)))

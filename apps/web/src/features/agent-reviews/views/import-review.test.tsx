@@ -1324,7 +1324,7 @@ describe('import review', () => {
         shared: true,
         shareable: true,
         alreadyImported: {
-          by: 'ana@acme.com',
+          by: 'ana@acme.example.com',
           entityId: 'doc-wiki',
           entityType: 'md',
         },
@@ -1334,7 +1334,7 @@ describe('import review', () => {
         decision: 'copy',
         rows: 12,
         alreadyImported: {
-          by: 'bo@acme.com',
+          by: 'bo@acme.example.com',
           entityId: 'db-crm',
           entityType: 'database',
         },
@@ -1342,7 +1342,7 @@ describe('import review', () => {
       entity('old', null, 'Old', {
         decision: 'copy',
         alreadyImported: {
-          by: 'ana@acme.com',
+          by: 'ana@acme.example.com',
           entityId: 'legacy',
           entityType: 'no-such-type',
         },
@@ -1355,7 +1355,7 @@ describe('import review', () => {
     expect(screen.getByRole('button', { name: 'Import 1 page' })).toBeTruthy();
 
     const disclosure = screen.getByRole('button', {
-      name: '3 already in Quewd (imported by ana@acme.com, bo@acme.com)',
+      name: '3 already in Quewd (imported by ana@acme.example.com, bo@acme.example.com)',
     });
     expect(disclosure.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('link', { name: 'Wiki' })).toBeNull();
@@ -1363,7 +1363,7 @@ describe('import review', () => {
     fireEvent.click(disclosure);
     expect(disclosure.getAttribute('aria-expanded')).toBe('true');
     const section = screen.getByRole('region', { name: 'Already in Quewd' });
-    expect(within(section).getAllByText('by ana@acme.com')).toHaveLength(2);
+    expect(within(section).getAllByText('by ana@acme.example.com')).toHaveLength(2);
     expect(within(section).getByText('Old')).toBeTruthy();
     expect(within(section).queryByRole('link', { name: 'Old' })).toBeNull();
     expect(

@@ -29,7 +29,7 @@ struct CheckedTasks;
 impl InitiativeResources for CheckedTasks {
     fn initial_property_values(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -43,7 +43,7 @@ impl InitiativeResources for CheckedTasks {
     }
     fn set_initial_properties(
         &self,
-        _owner: MacroUserIdStr<'static>,
+        _owner: QuewdUserIdStr<'static>,
         _id: InitiativeId,
         _values: Vec<crate::domain::models::InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -55,7 +55,7 @@ impl InitiativeResources for CheckedTasks {
     fn audience(
         &self,
         _id: InitiativeId,
-    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>> {
+    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>> {
         Box::pin(async { Ok(Vec::new()) })
     }
     fn project_tasks(&self, _id: InitiativeId) -> ResourceFuture<'_, Vec<String>> {

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT DISTINCT log.user_id AS \"user_id!: QuewdUserIdStr\"\n            FROM agent_session_log AS log\n            WHERE log.agent_session_id = $1\n              AND log.user_id IS NOT NULL\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!: QuewdUserIdStr",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "3d894e2dc45580dc6e484a3258147c7168b6fd9c1680de187951a846facdca5d"
+}

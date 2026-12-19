@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use quewd_cache_client::MacroCache;
+use quewd_cache_client::QuewdCache;
 use tower_cookies::Cookies;
 use tracing::field::Empty;
 
@@ -113,7 +113,7 @@ impl IntoResponse for RedeemError {
     fields(outcome = Empty, code_restored = Empty)
 )]
 async fn redeem_session_code<E: std::fmt::Debug>(
-    cache: &MacroCache,
+    cache: &QuewdCache,
     session_code: &str,
     refresh: impl AsyncFnOnce(&str) -> Result<(String, String), E>,
 ) -> Result<(String, String), RedeemError> {

@@ -44,7 +44,7 @@ export function MobileCodeHeader(props: CodeHeaderProps) {
       name={name() ?? ''}
       iconType={blockAlias}
       badges={<CodeFileTypeChip />}
-      menuTools={[htmlView, actions.askMacro, actions.share]}
+      menuTools={[htmlView, actions.askQuewd, actions.share]}
       ops={ops}
     />
   );

@@ -16,7 +16,7 @@ leases and running clients to `services/whatsapp_session_service`.
 ## Checks
 
 - `cargo test -p whatsapp_store_pg` with `DATABASE_URL` on a database with the
-  MacroDB migrations applied.
+  QuewdDB migrations applied.
 - `cargo clippy -p whatsapp_store_pg --all-targets --features fake-kms`.
 
 ## Gotchas

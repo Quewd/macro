@@ -9,10 +9,10 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, ValidatedCredential,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, ValidatedCredential,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rate_limit::{
     RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitResult, RateLimitService,
@@ -95,7 +95,7 @@ struct Denied;
 impl AiAdmissionService for Denied {
     fn admit<'a>(
         &'a self,
-        _: &'a MacroUserIdStr<'_>,
+        _: &'a QuewdUserIdStr<'_>,
         _: AiFeature,
     ) -> ai_billing::AdmissionFuture<'a> {
         Box::pin(async { Err(AiAdmissionError::Denied(DenyReason::AllowanceExhausted)) })
@@ -137,21 +137,21 @@ impl RateLimitService for FakeRateLimiter {
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(UserContext {
                 user_id: USER_ID.to_owned(),
                 ..UserContext::default()
             }),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
@@ -159,8 +159,8 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -173,7 +173,7 @@ fn router(
     web_router::<_, _, ()>(WebRouterState::new(
         Arc::new(WebSearchService::new(provider, admission, recorder)),
         limiter,
-        MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     ))
 }
 

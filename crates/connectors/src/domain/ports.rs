@@ -12,7 +12,7 @@ use crate::domain::models::{
     ServerUrl, Surfaces, Upstream,
 };
 use mcp_toolset::McpServer;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 /// Which source holds a connection. Only the resolver reads it.
@@ -131,7 +131,7 @@ pub(crate) trait Source: Send + Sync {
     /// provides, enabled or not.
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, rootcause::Report>;
 
     /// Whether this source serves an app, and with which surfaces.
@@ -142,7 +142,7 @@ pub(crate) trait Source: Send + Sync {
     async fn holders(
         &self,
         app: &ConnectorId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report>;
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report>;
 
     /// How to reach `app` for a user who holds no usable connection to it
     /// here, when this source can address them anyway: one that scopes a
@@ -151,7 +151,7 @@ pub(crate) trait Source: Send + Sync {
     /// user's own connection to reach the app at all.
     async fn address_unconnected(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app: &ConnectorId,
     ) -> Result<Option<Upstream>, rootcause::Report> {
         Ok(None)
@@ -161,21 +161,21 @@ pub(crate) trait Source: Send + Sync {
     /// server added by URL.
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, rootcause::Report>;
 
     /// Record the connection the user just finished making to `app`.
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, rootcause::Report>;
 
     /// Turn the user's connection to `key` on or off.
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), rootcause::Report>;
@@ -183,7 +183,7 @@ pub(crate) trait Source: Send + Sync {
     /// Rename the user's connection to `key`.
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), rootcause::Report>;
@@ -192,7 +192,7 @@ pub(crate) trait Source: Send + Sync {
     /// can (removing GitHub unlinks the account).
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report>;
 
@@ -201,7 +201,7 @@ pub(crate) trait Source: Send + Sync {
     /// that fails keeps the connection and fails, so a repeat can revoke it.
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report>;
 }
@@ -255,11 +255,11 @@ pub(crate) trait ApiConnection: Send + Sync {
 
 /// The Quewd Connect rollout flag for a user. Read in one place only, through one
 /// cache; the resolver counts a failed read as off (rule 9).
-pub(crate) trait MacroConnectEnabledFlagReader: Send + Sync + 'static {
+pub(crate) trait QuewdConnectEnabledFlagReader: Send + Sync + 'static {
     /// Whether the flag is on for `user`.
     fn read(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<bool, rootcause::Report>> + Send;
 }
 
@@ -283,7 +283,7 @@ pub(crate) trait ServerDirectory: Send + Sync {
     /// [`SourceRefusal::EmptyName`].
     async fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -295,7 +295,7 @@ pub(crate) trait ServerDirectory: Send + Sync {
     /// caller never passes one.
     async fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
         header: Option<&str>,

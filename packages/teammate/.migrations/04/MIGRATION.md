@@ -19,13 +19,13 @@ reversible: true
 
 `AGENTS.md`, `CLAUDE.md`, `MIGRATIONS.md` and `README.md` take the
 starter's current text, but only when yours is exactly a text the starter
-seeded since it became a thin repository over `@macro-inc/teammate`,
+seeded since it became a thin repository over `@quewd/teammate`,
 including the text migration 3 wrote. What changed:
 
 - `README.md`: the `profile` area (your own face, name, role and call
   voice) and the `settings` area in "What it can do"; changing your voice
   mid-call under `calls`; `config/behavior.json` and `config/voice.json` in
-  "Layout"; `@macro-inc/agent-portrait` among the packages the image
+  "Layout"; `@quewd/agent-portrait` among the packages the image
   places.
 - `AGENTS.md` (and a `CLAUDE.md` that is a copy of it rather than a link):
   `config/behavior.json`, which `setMySetting` commits, and

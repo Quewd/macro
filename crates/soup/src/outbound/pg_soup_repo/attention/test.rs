@@ -5,8 +5,8 @@ use document_sub_type::DocumentSubType;
 use filter_ast::Expr;
 use foreign_entity::domain::models::SourceId;
 use item_filters::ast::{EntityFilterAst, document::DocumentLiteral};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use sqlx::{Pool, Postgres};
 use std::sync::Arc;
@@ -67,7 +67,7 @@ fn req<'a>(
     sources: &'a [SourceId],
 ) -> AttentionCandidateRequest<'a> {
     AttentionCandidateRequest {
-        user_id: MacroUserIdStr::parse_from_str(USER_1).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(USER_1).unwrap(),
         limit: 50,
         own_work,
         keying: AttentionKeying::ThreadScoped,
@@ -125,7 +125,7 @@ fn work_feed_order() -> Vec<(EntityType, String)> {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn work_mode_merges_attention_and_own_work(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -165,7 +165,7 @@ async fn work_mode_merges_attention_and_own_work(pool: Pool<Postgres>) -> anyhow
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn attention_mode_ignores_own_work(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -194,7 +194,7 @@ async fn attention_mode_ignores_own_work(pool: Pool<Postgres>) -> anyhow::Result
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn keyset_paginates_across_both_streams(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -230,7 +230,7 @@ async fn keyset_paginates_across_both_streams(pool: Pool<Postgres>) -> anyhow::R
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn every_page_size_matches_the_whole_feed(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -251,7 +251,7 @@ async fn every_page_size_matches_the_whole_feed(pool: Pool<Postgres>) -> anyhow:
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn only_restricts_to_known_items(pool: Pool<Postgres>) -> anyhow::Result<()> {
     copy_entities_onto_recipient_rows(&pool).await?;
@@ -347,7 +347,7 @@ fn only_a_probe_changes_the_query() {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn filed_entity_only_matches_the_whole_feed_for_every_item(
     pool: Pool<Postgres>,
@@ -383,7 +383,7 @@ async fn filed_entity_only_matches_the_whole_feed_for_every_item(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn filed_entity_only_reads_one_item_of_the_feed(pool: Pool<Postgres>) -> anyhow::Result<()> {
     copy_entities_onto_recipient_rows(&pool).await?;
@@ -408,7 +408,7 @@ async fn filed_entity_only_reads_one_item_of_the_feed(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_probe_lists_what_a_new_notification_would_place(
     pool: Pool<Postgres>,
@@ -453,7 +453,7 @@ async fn a_probe_lists_what_a_new_notification_would_place(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn types_narrow_both_streams(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -476,7 +476,7 @@ async fn types_narrow_both_streams(pool: Pool<Postgres>) -> anyhow::Result<()> {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn task_subtype_narrows_documents_in_both_streams(
     pool: Pool<Postgres>,
@@ -527,7 +527,7 @@ async fn task_subtype_narrows_documents_in_both_streams(
         path = "../../../../fixtures",
         scripts("work_feed", "attention_discussions")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn discussions_on_visible_projects_and_crm_records_are_candidates(
     pool: Pool<Postgres>,
@@ -614,7 +614,7 @@ const CHANNEL_TYPES: &[EntityType] = &[EntityType::Channel, EntityType::ChannelM
         path = "../../../../fixtures",
         scripts("work_feed", "attention_channel_keying")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn thread_scoped_keying_places_channel_notifications_on_their_threads(
     pool: Pool<Postgres>,
@@ -643,7 +643,7 @@ async fn thread_scoped_keying_places_channel_notifications_on_their_threads(
         path = "../../../../fixtures",
         scripts("work_feed", "attention_channel_keying")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn filed_entity_keying_places_a_channel_and_its_threads_together(
     pool: Pool<Postgres>,
@@ -692,7 +692,7 @@ async fn filed_entity_keying_places_a_channel_and_its_threads_together(
         path = "../../../../fixtures",
         scripts("work_feed", "attention_harnesses")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn runtime_access_notifications_are_candidates(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -721,7 +721,7 @@ async fn runtime_access_notifications_are_candidates(pool: Pool<Postgres>) -> an
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed", "attention_teams")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn team_notifications_are_candidates_only_for_members(
     pool: Pool<Postgres>,
@@ -748,7 +748,7 @@ async fn team_notifications_are_candidates_only_for_members(
     let mut teammate = req(ATTENTION, &link_ids, &sources);
     teammate.types = &[EntityType::Team];
     teammate.keying = AttentionKeying::FiledEntity;
-    teammate.user_id = MacroUserIdStr::parse_from_str("macro|user-2@example.com")?;
+    teammate.user_id = QuewdUserIdStr::parse_from_str("macro|user-2@example.com")?;
     assert!(attention_soup_page(&pool, teammate).await?.is_empty());
     Ok(())
 }
@@ -759,7 +759,7 @@ async fn team_notifications_are_candidates_only_for_members(
 // undo statements in `notification::outbound::bulk_action`.
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed", "attention_teams")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_cleared_team_request_leaves_attention_until_undone(
     pool: Pool<Postgres>,
@@ -872,7 +872,7 @@ async fn planned_cost(pool: &Pool<Postgres>, request: &AttentionCandidateRequest
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_probe_costs_the_same_however_many_notifications_are_pending(
     pool: Pool<Postgres>,
@@ -943,7 +943,7 @@ async fn notify_on_channel(
         path = "../../../../fixtures",
         scripts("work_feed", "attention_channel_keying")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_read_of_known_items_matches_the_whole_feed_for_every_item(
     pool: Pool<Postgres>,
@@ -1026,7 +1026,7 @@ async fn a_read_of_known_items_matches_the_whole_feed_for_every_item(
         path = "../../../../fixtures",
         scripts("work_feed", "attention_channel_keying")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn the_whole_feed_holds_own_work_and_thread_scoped_items(
     pool: Pool<Postgres>,
@@ -1089,7 +1089,7 @@ async fn blocks_read(pool: &Pool<Postgres>, request: &AttentionCandidateRequest<
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_recompute_of_a_busy_shared_item_reads_only_the_viewers_work_on_it(
     pool: Pool<Postgres>,
@@ -1137,7 +1137,7 @@ async fn a_recompute_of_a_busy_shared_item_reads_only_the_viewers_work_on_it(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_recompute_costs_the_same_however_much_the_viewer_holds(
     pool: Pool<Postgres>,
@@ -1206,7 +1206,7 @@ async fn a_recompute_costs_the_same_however_much_the_viewer_holds(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn an_agent_session_recompute_reads_its_grants_not_the_viewers_sources(
     pool: Pool<Postgres>,
@@ -1357,7 +1357,7 @@ async fn thread_recompute_blocks(pool: &Pool<Postgres>) -> anyhow::Result<i64> {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_thread_recompute_looks_up_its_root_not_every_channels_roots(
     pool: Pool<Postgres>,
@@ -1403,7 +1403,7 @@ async fn a_thread_recompute_looks_up_its_root_not_every_channels_roots(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_thread_recompute_checks_one_membership_not_every_one_the_viewer_holds(
     pool: Pool<Postgres>,
@@ -1427,7 +1427,7 @@ async fn a_thread_recompute_checks_one_membership_not_every_one_the_viewer_holds
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_thread_whose_root_names_its_channel_in_capitals_stays_hidden(
     pool: Pool<Postgres>,
@@ -1459,7 +1459,7 @@ async fn a_thread_whose_root_names_its_channel_in_capitals_stays_hidden(
 /// `BEGIN` then aborts it for good.
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_dropped_read_of_known_items_leaves_no_transaction_open(
     pool: Pool<Postgres>,

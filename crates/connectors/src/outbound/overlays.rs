@@ -5,7 +5,7 @@ use crate::domain::catalog::Overlays;
 use crate::domain::discovery::{AppDirectory, AppTool, CatalogApp, CatalogPage};
 use crate::domain::models::{ConnectorId, ServerUrl};
 use crate::domain::ports::{DirectApps, OverlayCatalog};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::sync::Arc;
@@ -156,7 +156,7 @@ fn catalog_app((id, name): (ConnectorId, String)) -> CatalogApp {
 impl AppDirectory for DirectAppDirectory {
     async fn search(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: u32,
@@ -194,7 +194,7 @@ impl AppDirectory for DirectAppDirectory {
 
     async fn retrieve(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, Report> {
         Ok(self
@@ -208,7 +208,7 @@ impl AppDirectory for DirectAppDirectory {
     /// A vendor's server lists its tools only to a signed-in user.
     async fn tools(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app: &ConnectorId,
     ) -> Result<Vec<AppTool>, Report> {
         Ok(Vec::new())

@@ -1,7 +1,7 @@
 //! A user's Google Drive (My Drive) as a reviewed import reads it.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 /// A Drive file or folder id: Google's URL-safe base64-like token.
@@ -241,12 +241,12 @@ pub enum DriveError {
 pub trait DriveConnections: Send + Sync + 'static {
     /// Whether the user has a Google Drive connection to read through. Reads
     /// nothing from Drive.
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, DriveError>;
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, DriveError>;
 
     /// List every item in the user's My Drive, reporting counts as pages arrive.
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Inventory, DriveError>;
 
@@ -256,7 +256,7 @@ pub trait DriveConnections: Send + Sync + 'static {
     /// ([`DriveError::ExportTooLarge`]).
     async fn export(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         file: &FileId,
         format: ExportFormat,
         limit: u64,
@@ -268,7 +268,7 @@ pub trait DriveConnections: Send + Sync + 'static {
     /// grows past it is refused ([`DriveError::TooLarge`]) without being held.
     async fn download(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         file: &FileId,
         limit: u64,
     ) -> Result<Vec<u8>, DriveError>;

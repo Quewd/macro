@@ -2,14 +2,14 @@
 mod test;
 
 use ::quewd_auth::{
-    error::MacroAuthError,
+    error::QuewdAuthError,
     middleware::decode_jwt::{self, JwtToken, JwtValidationArgs},
 };
 use rootcause::Report;
 use tracing::Level;
 
 use crate::domain::{
-    models::{CredentialOrigin, MacroAuthorizationError, ValidatedCredential, ValidatedIdentity},
+    models::{CredentialOrigin, QuewdAuthorizationError, ValidatedCredential, ValidatedIdentity},
     ports::JwtValidator,
 };
 
@@ -19,11 +19,11 @@ use crate::domain::{
 /// [`decode_jwt::handler`] and converts validated token claims into the
 /// authorization domain model.
 #[derive(Clone)]
-pub struct MacroAuthJwtValidator {
+pub struct QuewdAuthJwtValidator {
     jwt_validation_args: JwtValidationArgs,
 }
 
-impl MacroAuthJwtValidator {
+impl QuewdAuthJwtValidator {
     /// Create a validator with resolved Quewd authentication configuration.
     pub fn new(jwt_validation_args: JwtValidationArgs) -> Self {
         Self {
@@ -32,12 +32,12 @@ impl MacroAuthJwtValidator {
     }
 }
 
-impl JwtValidator for MacroAuthJwtValidator {
+impl JwtValidator for QuewdAuthJwtValidator {
     #[tracing::instrument(err(level = Level::DEBUG), skip(self, jwt))]
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         decode_jwt::handler(&self.jwt_validation_args, jwt)
             .map(identity_from_token)
             .map_err(validation_error)
@@ -46,14 +46,14 @@ impl JwtValidator for MacroAuthJwtValidator {
 
 fn identity_from_token(token: JwtToken) -> ValidatedCredential {
     let origin = match &token {
-        JwtToken::MacroAccessToken(_) => CredentialOrigin::Session,
-        JwtToken::MacroApiToken(token) if token.agent_scope.is_some() => {
-            CredentialOrigin::ScopedMacroApiJwt
+        JwtToken::QuewdAccessToken(_) => CredentialOrigin::Session,
+        JwtToken::QuewdApiToken(token) if token.agent_scope.is_some() => {
+            CredentialOrigin::ScopedQuewdApiJwt
         }
-        JwtToken::MacroApiToken(_) => CredentialOrigin::MacroApiJwt,
+        JwtToken::QuewdApiToken(_) => CredentialOrigin::QuewdApiJwt,
     };
     let (user_id, fusion_user_id, organization_id, agent_id, agent_via, routine_id) = match token {
-        JwtToken::MacroAccessToken(token) => (
+        JwtToken::QuewdAccessToken(token) => (
             token.macro_user_id,
             token.root_macro_id.unwrap_or(token.fusion_user_id),
             token.macro_organization_id,
@@ -61,7 +61,7 @@ fn identity_from_token(token: JwtToken) -> ValidatedCredential {
             None,
             None,
         ),
-        JwtToken::MacroApiToken(token) => (
+        JwtToken::QuewdApiToken(token) => (
             token.macro_user_id,
             token.fusion_user_id,
             token.macro_organization_id,
@@ -85,10 +85,10 @@ fn identity_from_token(token: JwtToken) -> ValidatedCredential {
     }
 }
 
-fn validation_error(error: MacroAuthError) -> Report<MacroAuthorizationError> {
+fn validation_error(error: QuewdAuthError) -> Report<QuewdAuthorizationError> {
     let authorization_error = match &error {
-        MacroAuthError::JwtExpired => MacroAuthorizationError::CredentialsExpired,
-        _ => MacroAuthorizationError::InvalidCredentials,
+        QuewdAuthError::JwtExpired => QuewdAuthorizationError::CredentialsExpired,
+        _ => QuewdAuthorizationError::InvalidCredentials,
     };
 
     Report::new(error).context(authorization_error)

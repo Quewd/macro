@@ -4,9 +4,9 @@ use email::domain::{
         BackfillJobQueue, BackfillJobRepository, BackfillJobService, ConnectedInboxEvents,
         ConnectedInboxHistory, InitialBackfillError,
     },
-    events::{EmailMacroEvent, LinkConnectedMetadata},
+    events::{EmailQuewdEvent, LinkConnectedMetadata},
 };
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use std::sync::Arc;
 
 pub struct InitialConnectionBackfill<R, Q, H, E> {
@@ -72,11 +72,11 @@ impl ConnectedInboxHistory for ConnectionHistory {
 
 pub struct ConnectionEvents<B>(pub B);
 
-impl<B: MacroEventBroker> ConnectedInboxEvents for ConnectionEvents<B> {
+impl<B: QuewdEventBroker> ConnectedInboxEvents for ConnectionEvents<B> {
     fn connected(&self, link: &Link) {
         crate::pubsub::publish_email_event(
             &self.0,
-            &EmailMacroEvent::link_connected(LinkConnectedMetadata {
+            &EmailQuewdEvent::link_connected(LinkConnectedMetadata {
                 link_id: link.id,
                 owner: link.macro_id.clone(),
                 email_address: link.email_address.0.as_ref().to_string(),

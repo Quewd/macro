@@ -7,7 +7,7 @@ use axum::{
 };
 use email::domain::{models::EmailErr, ports::EmailService};
 use email::inbound::axum::api_types::DraftEditPrecondition;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::{EmptyResponse, ErrorResponse};
 use uuid::Uuid;
 
@@ -55,7 +55,7 @@ impl IntoResponse for DeleteDraftError {
 pub async fn handler(
     Query(precondition): Query<DraftEditPrecondition>,
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(draft_id): Path<Uuid>,
 ) -> Result<StatusCode, DeleteDraftError> {
     ctx.email_service

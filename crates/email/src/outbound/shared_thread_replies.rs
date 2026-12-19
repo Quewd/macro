@@ -1,10 +1,10 @@
-//! Shared-thread reply access backed by MacroDB and the entity-access service.
+//! Shared-thread reply access backed by QuewdDB and the entity-access service.
 
 use entity_access::domain::{
     models::{AccessError, EditAccessLevel},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ impl<A: EntityAccessService + 'static> SharedThreadReplyAccess
 {
     fn reply_target_inbox<'a>(
         &'a self,
-        actor: &'a MacroUserIdStr<'static>,
+        actor: &'a QuewdUserIdStr<'static>,
         message_id: Uuid,
     ) -> ReplyTargetInboxFuture<'a> {
         Box::pin(async move {

@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Json, Response},
 };
 use email::domain::message_reads::ThreadMessagesRequest;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::response::ErrorResponse;
 use sqlx::types::Uuid;
 
@@ -25,7 +25,7 @@ pub struct PathParams {
 #[tracing::instrument(skip(ctx))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Path(PathParams { id }): extract::Path<PathParams>,
     extract::Query(query_params): extract::Query<ListThreadsParams>,
 ) -> Result<Response, Response> {

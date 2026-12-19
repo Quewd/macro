@@ -9,7 +9,7 @@
  * It asks at boot, and then once a minute only while something is held (a
  * pause in this process, a paused job, or a conversation told it is paused).
  */
-import { source } from '@macro-inc/muppet/core/event';
+import { source } from '@quewd/muppet/core/event';
 import { z } from 'zod';
 import type { Disk } from '../context/disk.ts';
 import {

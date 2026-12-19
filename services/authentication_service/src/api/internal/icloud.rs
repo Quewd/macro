@@ -9,7 +9,7 @@ use axum::{
     http::{StatusCode, header},
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use uuid::Uuid;
 
 #[derive(serde::Deserialize)]
@@ -20,7 +20,7 @@ pub struct GrantRequest {
 
 pub async fn grant_handler(
     State(ctx): State<ApiContext>,
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Query(request): Query<GrantRequest>,
 ) -> Response {
     let Some(service) = ctx.icloud_auth else {
@@ -47,7 +47,7 @@ pub struct LoginRequest {
 /// the internal network reaches it; the answer is never cached.
 pub async fn login_handler(
     State(ctx): State<ApiContext>,
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Query(request): Query<LoginRequest>,
 ) -> Response {
     let Some(service) = ctx.icloud_auth else {
@@ -94,7 +94,7 @@ pub struct RevokeRequest {
 /// disconnected or its owner deleted.
 pub async fn revoke_handler(
     State(ctx): State<ApiContext>,
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Json(request): Json<RevokeRequest>,
 ) -> StatusCode {
     let Some(service) = ctx.icloud_auth else {

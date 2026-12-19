@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use agent_session::domain::error::Result;
 use model_notifications::{AgentSessionNotificationRef, AgentSessionSettledMetadata};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 
 use crate::domain::nudges::{
@@ -241,11 +241,11 @@ impl PgNudgeSource {
     }
 }
 
-fn users_of(users: Vec<String>) -> Vec<MacroUserIdStr<'static>> {
+fn users_of(users: Vec<String>) -> Vec<QuewdUserIdStr<'static>> {
     users
         .into_iter()
         .filter_map(|user| {
-            MacroUserIdStr::parse_from_str(&user)
+            QuewdUserIdStr::parse_from_str(&user)
                 .ok()
                 .map(CowLike::into_owned)
         })

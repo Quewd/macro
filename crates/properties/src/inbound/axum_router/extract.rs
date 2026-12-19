@@ -20,10 +20,10 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
-    OptionalMacroAuthorizationExtractor, UserOrInternal, UserOrInternalService,
+    QuewdAuthorizationExtractor, QuewdAuthorizationRejection, QuewdAuthorizationService,
+    OptionalQuewdAuthorizationExtractor, UserOrInternal, UserOrInternalService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::api::PropertyTargetEntityType;
 
 use super::{PropertiesRouterState, properties_err_status};
@@ -57,8 +57,8 @@ pub enum ReceiptRejection {
     Properties(#[from] PropertiesErr),
 }
 
-impl From<MacroAuthorizationRejection> for ReceiptRejection {
-    fn from(MacroAuthorizationRejection { status, message }: MacroAuthorizationRejection) -> Self {
+impl From<QuewdAuthorizationRejection> for ReceiptRejection {
+    fn from(QuewdAuthorizationRejection { status, message }: QuewdAuthorizationRejection) -> Self {
         Self::Authorization { status, message }
     }
 }
@@ -102,7 +102,7 @@ pub(crate) fn target_entity_type(entity_type: PropertyTargetEntityType) -> Acces
 
 pub(crate) async fn mint_authenticated_receipt<T, A>(
     entity_access_service: &A,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
     entity_id: &str,
     entity_type: AccessEntityType,
 ) -> Result<EntityAccessReceipt<T>, PropertiesErr>
@@ -120,7 +120,7 @@ where
 
 pub(crate) async fn mint_view_receipt<A>(
     entity_access_service: &A,
-    user_id: Option<&MacroUserIdStr<'_>>,
+    user_id: Option<&QuewdUserIdStr<'_>>,
     entity_id: &str,
     entity_type: AccessEntityType,
 ) -> Result<ViewReceipt, PropertiesErr>
@@ -184,7 +184,7 @@ impl<S, A, Auth> FromRequestParts<PropertiesRouterState<S, A, Auth>> for ViewRec
 where
     S: PropertiesService,
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     type Rejection = ReceiptRejection;
 
@@ -197,7 +197,7 @@ where
 
         let authorization = parts
             .extract_with_state::<
-                OptionalMacroAuthorizationExtractor<Auth, UserOrInternalService>,
+                OptionalQuewdAuthorizationExtractor<Auth, UserOrInternalService>,
                 _,
             >(state)
             .await
@@ -229,7 +229,7 @@ impl<S, A, Auth> FromRequestParts<PropertiesRouterState<S, A, Auth>> for EditRec
 where
     S: PropertiesService,
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     type Rejection = ReceiptRejection;
 
@@ -241,7 +241,7 @@ where
         let params = entity_path_params(parts).await?;
 
         let authorization = parts
-            .extract_with_state::<MacroAuthorizationExtractor<Auth, UserOrInternal>, _>(state)
+            .extract_with_state::<QuewdAuthorizationExtractor<Auth, UserOrInternal>, _>(state)
             .await
             .map_err(ReceiptRejection::from)?;
 

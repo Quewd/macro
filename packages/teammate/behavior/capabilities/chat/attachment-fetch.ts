@@ -3,7 +3,7 @@
  * the adapter behind `Chat.attachment`. No file is read past `downloadLimit`;
  * text Quewd extracted from a document (a PDF's, say) is read whole and cut later.
  */
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 import { match } from 'ts-pattern';
 import type { Fetched } from './attachment.ts';
 import type { Attachment } from './entry.ts';

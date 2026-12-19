@@ -2,10 +2,10 @@ use super::*;
 use crate::api::context::{QuewdApiTokenIssuer, QuewdApiTokenPrivateSecretKey};
 use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
 use quewd_auth::{
-    quewd_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
+    quewd_api_token::encode_quewd_api_token, middleware::decode_jwt::JwtValidationArgs,
 };
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use remote_env_var::LocalOrRemoteSecret;
@@ -23,8 +23,8 @@ const PUBLIC: &str = include_str!(
 #[derive(Clone)]
 struct State {
     db: PgPool,
-    tokens: MacroApiTokenContext,
-    authorization: MacroAuthorizationState<AuthorizationService>,
+    tokens: QuewdApiTokenContext,
+    authorization: QuewdAuthorizationState<AuthorizationService>,
 }
 
 impl FromRef<State> for PgPool {
@@ -33,13 +33,13 @@ impl FromRef<State> for PgPool {
     }
 }
 
-impl FromRef<State> for MacroApiTokenContext {
+impl FromRef<State> for QuewdApiTokenContext {
     fn from_ref(state: &State) -> Self {
         state.tokens.clone()
     }
 }
 
-impl FromRef<State> for MacroAuthorizationState<AuthorizationService> {
+impl FromRef<State> for QuewdAuthorizationState<AuthorizationService> {
     fn from_ref(state: &State) -> Self {
         state.authorization.clone()
     }
@@ -49,8 +49,8 @@ impl FromRef<State> for MacroAuthorizationState<AuthorizationService> {
 /// before the profile lookup, so an admitted one fails on the connection.
 fn router() -> Router {
     let db = PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap();
-    let authorization = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(JwtValidationArgs::testing_macro_token("fixture", PUBLIC)),
+    let authorization = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(JwtValidationArgs::testing_quewd_token("fixture", PUBLIC)),
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
             default_user_id: None,
@@ -62,9 +62,9 @@ fn router() -> Router {
         .route("/jwt/macro_api_token", get(handler))
         .with_state(State {
             db,
-            tokens: MacroApiTokenContext {
+            tokens: QuewdApiTokenContext {
                 issuer: QuewdApiTokenIssuer::Comptime("fixture"),
-                macro_api_token_private_key: LocalOrRemoteSecret::Local(
+                quewd_api_token_private_key: LocalOrRemoteSecret::Local(
                     QuewdApiTokenPrivateSecretKey::Comptime(PRIVATE),
                 ),
                 expiry_seconds: 3600,
@@ -74,7 +74,7 @@ fn router() -> Router {
 }
 
 fn token(agent: Option<Uuid>, routine: Option<Uuid>) -> String {
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,

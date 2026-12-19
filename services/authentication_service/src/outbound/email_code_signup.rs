@@ -4,14 +4,14 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use referral::domain::{models::ReferralCode, ports::ReferralService};
 use sqlx::PgPool;
 use teams::domain::team_repo::TeamService;
 
 use crate::service::user::email_code_signup::EmailCodeSignupPort;
 
-/// The email-code signup port over MacroDB and the teams and referral services.
+/// The email-code signup port over QuewdDB and the teams and referral services.
 pub(crate) struct EmailCodeSignupEffects<'a, T, R> {
     pub pool: &'a PgPool,
     pub teams: &'a T,
@@ -57,7 +57,7 @@ where
 
     async fn join_domain_team(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> anyhow::Result<Option<uuid::Uuid>> {
         let member = self.teams.try_join_team_by_domain(user_id).await?;
         Ok(member.map(|member| member.team_id))
@@ -65,7 +65,7 @@ where
 
     async fn track_referral(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         referral_code: &str,
     ) -> anyhow::Result<()> {
         self.referrals

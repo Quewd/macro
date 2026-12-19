@@ -1,7 +1,7 @@
 import { isAiUsageLimitError } from '@app/lib/service-clients/ai-usage-limit';
 import { useUserId } from '@core/context/user';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { emailClient } from '@service-email/client';
 import type {

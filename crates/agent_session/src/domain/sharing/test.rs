@@ -1,6 +1,6 @@
 use super::*;
 use entity_access::domain::models::{Entity, EntityPermission};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::{
     LinkShare, channel_share_permission::UpdateChannelSharePermission,
 };
@@ -65,8 +65,8 @@ impl SessionSharingRepo for Repo {
     }
 }
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).unwrap()
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).unwrap()
 }
 
 fn entity(id: AgentSessionId, entity_type: EntityType) -> Entity {

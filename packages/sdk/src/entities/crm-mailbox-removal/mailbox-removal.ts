@@ -6,11 +6,11 @@ import type {
   SharedMailbox,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { Company } from '../crm/company';
 import { Contact } from '../crm/contact';
 import { Link } from '../email/link';
-import { forgetCachedDetail, MacroEntity } from '../entity';
+import { forgetCachedDetail, QuewdEntity } from '../entity';
 import { User } from '../users/user';
 
 /** A mailbox that shares email with the team's CRM, or once did. */
@@ -116,7 +116,7 @@ export type CrmTrashRestoreOutcome = {
 };
 
 function sharedMailbox(
-  client: MacroClient,
+  client: QuewdClient,
   mailbox: SharedMailbox,
 ): CrmSharedMailbox {
   return {
@@ -128,7 +128,7 @@ function sharedMailbox(
 }
 
 function trashEntry(
-  client: MacroClient,
+  client: QuewdClient,
   removal: RecordRemoval,
 ): CrmTrashEntry {
   return {
@@ -145,7 +145,7 @@ function trashEntry(
 }
 
 function trashCompany(
-  client: MacroClient,
+  client: QuewdClient,
   company: RemovedCompany,
 ): CrmTrashCompany {
   return {
@@ -158,7 +158,7 @@ function trashCompany(
 }
 
 function trashContact(
-  client: MacroClient,
+  client: QuewdClient,
   contact: RemovedContact,
 ): CrmTrashContact {
   return {
@@ -176,7 +176,7 @@ function trashContact(
  * One removal in the CRM Trash: the companies and people a mailbox added that
  * were removed together. They stay 30 days, then are deleted for good.
  */
-export class CrmTrashRemoval extends MacroEntity<RecordRemovalDetail> {
+export class CrmTrashRemoval extends QuewdEntity<RecordRemovalDetail> {
   protected async fetch(): Promise<RecordRemovalDetail> {
     return unwrap(
       await this.client.storage.getCrmTrashRemoval({
@@ -186,7 +186,7 @@ export class CrmTrashRemoval extends MacroEntity<RecordRemovalDetail> {
   }
 
   /** A handle to a removal in the Trash by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): CrmTrashRemoval {
+  static byId(client: QuewdClient, id: string): CrmTrashRemoval {
     return new CrmTrashRemoval(client, id);
   }
 
@@ -268,7 +268,7 @@ export class CrmTrashRemoval extends MacroEntity<RecordRemovalDetail> {
  * `crm.trash.list` lists removals still in the Trash: team admins and owners see every removal, anyone else their own. `removal.records()` lists a removal's companies and people, and `removal.restore()` brings back all of them, or `removal.restore([company, contact])` only those named. A company comes back with its people. Anything CRM has again by domain or address since is not restored: it leaves the Trash too and is counted as skipped.
  */
 export class CrmSharedMailboxNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Every mailbox that shares with the team's CRM, or has. Team admins and
@@ -343,7 +343,7 @@ export class CrmSharedMailboxNamespace {
 
 /** The CRM Trash: removals of what a mailbox added, kept 30 days. */
 export class CrmTrashNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Removals still in the Trash, newest first.

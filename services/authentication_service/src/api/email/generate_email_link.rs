@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use utoipa::ToSchema;
 
@@ -39,7 +39,7 @@ static VERIFY_EMAIL_TEMPLATE: &str = include_str!("./_verify_email_template.html
 #[tracing::instrument(skip(ctx, authorization, ip_context,req), fields(client_ip=%ip_context, email=%req.email, fusion_user_id=%authorization.authorization.user.user_context.fusion_user_id), err(Debug))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
     ip_context: ClientIp,
     extract::Json(mut req): extract::Json<GenerateEmailLinkRequest>,
 ) -> Result<Response, Response> {
@@ -148,7 +148,7 @@ pub async fn handler(
 
         link_id
     } else {
-        quewd_db_client::macro_user_email_verification::upsert_macro_user_email_verification(
+        quewd_db_client::macro_user_email_verification::upsert_quewd_user_email_verification(
             &ctx.db,
             &user_context.fusion_user_id,
             &req.email,

@@ -5,10 +5,10 @@ use async_graphql::Context;
 use axum::extract::FromRef;
 use axum_extra::extract::Cached;
 use quewd_authorization::{
-    MacroAuthorizationService, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    QuewdAuthorizationService, QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
     UserOrInternalService, UserOrInternalServiceAuthorization,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::extract_part;
 
@@ -16,8 +16,8 @@ use crate::extract_part;
 /// by the mounting inbound HTTP adapter.
 pub fn require_authenticated_user(
     ctx: &Context<'_>,
-) -> async_graphql::Result<MacroUserIdStr<'static>> {
-    ctx.data_opt::<MacroUserIdStr<'static>>()
+) -> async_graphql::Result<QuewdUserIdStr<'static>> {
+    ctx.data_opt::<QuewdUserIdStr<'static>>()
         .cloned()
         .ok_or_else(|| async_graphql::Error::new("authentication required"))
 }
@@ -26,18 +26,18 @@ pub fn require_authenticated_user(
 /// mounting HTTP handler) and require an authenticated user.
 pub async fn require_authorized_user<Auth, St>(
     ctx: &Context<'_>,
-) -> async_graphql::Result<MacroUserIdStr<'static>>
+) -> async_graphql::Result<QuewdUserIdStr<'static>>
 where
-    Auth: MacroAuthorizationService,
-    MacroAuthorizationState<Auth>: FromRef<St>,
+    Auth: QuewdAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<St>,
     St: Clone + Send + Sync + 'static,
 {
-    if let Some(user_id) = ctx.data_opt::<MacroUserIdStr<'static>>() {
+    if let Some(user_id) = ctx.data_opt::<QuewdUserIdStr<'static>>() {
         return Ok(user_id.clone());
     }
 
     let Cached(authorization) = extract_part::<
-        Cached<OptionalMacroAuthorizationExtractor<Auth, UserOrInternalService>>,
+        Cached<OptionalQuewdAuthorizationExtractor<Auth, UserOrInternalService>>,
         St,
     >(ctx)
     .await?;

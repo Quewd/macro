@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const FIXTURE: &str = r#"
     INSERT INTO public."Organization" ("id", "name", "status")
@@ -64,15 +64,15 @@ const FIXTURE: &str = r#"
 const TASK: Uuid = uuid::uuid!("11111111-0000-4000-8000-000000000001");
 const PROJECT: Uuid = uuid::uuid!("11111111-0000-4000-8000-000000000002");
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
-fn ids(people: &[MacroUserIdStr<'static>]) -> Vec<String> {
+fn ids(people: &[QuewdUserIdStr<'static>]) -> Vec<String> {
     people.iter().map(|p| p.as_ref().to_owned()).collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lists_named_grants_then_members_of_the_viewers_channels(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -94,7 +94,7 @@ async fn lists_named_grants_then_members_of_the_viewers_channels(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stops_at_the_limit(pool: PgPool) -> anyhow::Result<()> {
     sqlx::raw_sql(FIXTURE).execute(&pool).await?;
     let alice = user("macro|alice@example.com");
@@ -108,7 +108,7 @@ async fn stops_at_the_limit(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_viewer_without_a_team_sees_everyone_named(pool: PgPool) -> anyhow::Result<()> {
     sqlx::raw_sql(FIXTURE).execute(&pool).await?;
     let gina = user("macro|gina@example.com");
@@ -127,7 +127,7 @@ async fn a_viewer_without_a_team_sees_everyone_named(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reads_only_the_requested_kind(pool: PgPool) -> anyhow::Result<()> {
     sqlx::raw_sql(FIXTURE).execute(&pool).await?;
     let alice = user("macro|alice@example.com");
@@ -142,7 +142,7 @@ async fn reads_only_the_requested_kind(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn many_named_grants_leave_room_for_channel_members(pool: PgPool) -> anyhow::Result<()> {
     sqlx::raw_sql(FIXTURE).execute(&pool).await?;
     // 250 newer named grants to accounts that are not people's, and Alice's

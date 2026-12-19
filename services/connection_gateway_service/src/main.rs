@@ -34,12 +34,12 @@ use last_online_tracker::{
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env::Environment;
-use quewd_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::QuewdRequestIdAndTracingLayer;
 use service::dynamodb::create_dynamo_db_connection_manager;
 use service::redis::poll_messages;
 use sqlx::postgres::PgPoolOptions;
@@ -50,7 +50,7 @@ use tower_http::cors::CorsLayer;
 #[tokio::main]
 #[tracing::instrument(ret, err)]
 async fn main() -> Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
@@ -110,7 +110,7 @@ async fn main() -> Result<()> {
     let pgpool = PgPoolOptions::new()
         .min_connections(3)
         .max_connections(20)
-        .connect(config.macro_db_url.as_ref())
+        .connect(config.quewd_db_url.as_ref())
         .await?;
 
     let stream_service = RedisPostgresStreamRepo::new((*redis_client).clone(), pgpool.clone());
@@ -147,8 +147,8 @@ async fn main() -> Result<()> {
     ));
 
     let config = Arc::new(config);
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(jwt_args.clone()),
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(jwt_args.clone()),
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
@@ -167,7 +167,7 @@ async fn main() -> Result<()> {
             Duration::from_secs(60),
         )),
     })
-    .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
+    .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
     .layer(cors)
     .layer(axum::middleware::from_fn_with_state(
         correlation,

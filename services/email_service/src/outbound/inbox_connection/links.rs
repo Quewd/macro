@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 pub struct PgConnectionLinks<R> {
     pub db: sqlx::PgPool,
@@ -42,7 +42,7 @@ impl<R: ConnectionLinkLookup> ConnectionLinks for PgConnectionLinks<R> {
     async fn link_for_identity(
         &self,
         owner: &str,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
     ) -> Result<Option<Uuid>, Self::Err> {
         Ok(self
             .lookup
@@ -60,7 +60,7 @@ impl<R: ConnectionLinkLookup> ConnectionLinks for PgConnectionLinks<R> {
     }
 
     async fn account_fusion_id(&self, email: &str) -> Result<Option<Uuid>, Self::Err> {
-        quewd_db_client::user::get::get_macro_user_id_by_email(&self.db, email)
+        quewd_db_client::user::get::get_quewd_user_id_by_email(&self.db, email)
             .await
             .map_err(|error| anyhow::Error::from(error).into())
     }

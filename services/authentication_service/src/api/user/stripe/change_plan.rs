@@ -3,7 +3,7 @@ use entity_access::domain::{
     models::{AdminTeamRole, Entity, EntityAccessReceipt, EntityPermission, EntityType},
     ports::EntityAccessService,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_user_id::cowlike::CowLike;
 use serde::{Deserialize, Serialize};
 use teams::domain::{model::SetTeamMemberPlanError, team_repo::TeamService};
@@ -50,7 +50,7 @@ pub struct ChangePlanResponse {
 #[tracing::instrument(skip(ctx, user), err, fields(plan = ?req.plan))]
 pub async fn change_plan(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<ChangePlanRequest>,
 ) -> Result<Json<ChangePlanResponse>, StripeOperationError> {
     let user_id = &user.authorization.user.macro_user_id;

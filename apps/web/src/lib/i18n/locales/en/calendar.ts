@@ -559,7 +559,7 @@ export default {
   outOfOfficeDeclinesNone:
     'Your calendar will show you as away for this time; conflicting invitations are left untouched.',
   guestEditsRestricted: 'Only the organizer can change this event.',
-  macroCallNeedsDuration: 'Give this event a duration before adding a Qonnect.',
+  quewdCallNeedsDuration: 'Give this event a duration before adding a Qonnect.',
   callDetailsNotUpdated: 'Event saved, but Qonnect details couldn’t be updated',
   callLinkNotAdded:
     'Your event is saved, but its Qonnect link couldn’t be added. Save again to retry.',
@@ -775,7 +775,7 @@ export default {
   detailsOutOfOffice: 'Out of office',
   detailsSnapshot:
     "Your copy of a shared event. It doesn't update when the organizer changes it.",
-  joinMacroCall: 'Join Qonnect',
+  joinQuewdCall: 'Join Qonnect',
   joinGoogleMeet: 'Join Google Meet',
   joinMicrosoftTeams: 'Join Microsoft Teams',
   joinMeeting: 'Join meeting',

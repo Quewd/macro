@@ -19,7 +19,7 @@ fn records() -> Vec<ActivityRecord> {
     .enumerate()
     .map(|(index, kind)| ActivityRecord {
         id: Uuid::from_u128(index as u128 + 1),
-        actor: Actor::new_from_user(MacroUserIdStr::parse_from_str(VIEWER).unwrap()),
+        actor: Actor::new_from_user(QuewdUserIdStr::parse_from_str(VIEWER).unwrap()),
         subject_id: VIEWER.to_owned(),
         entity_type: kind,
         entity_id: format!("record-{index}"),
@@ -91,7 +91,7 @@ impl ActivityReads for Reads {
     }
     async fn entity_activity(
         &self,
-        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         keys: &[(EntityType, String)],
         _: u32,
     ) -> Result<EntityActivityMap, Self::Err> {
@@ -123,12 +123,12 @@ impl ActivityAudienceExpander for Access {
         &self,
         _: EntityType,
         _: &str,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         unreachable!("page reads use the batch port")
     }
     async fn visible_entities(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         keys: &[(EntityType, String)],
     ) -> Result<HashSet<(EntityType, String)>, Self::Err> {
         self.checked
@@ -270,7 +270,7 @@ async fn personal_properties_are_filtered_from_entity_edges_and_agent_ranges() {
     access.allowed.store(true, Ordering::Relaxed);
     let reads = VisibleActivityReads::new(Reads(rows), access, Arc::new(Definitions));
     for (viewer, expected) in [(VIEWER, 2), ("macro|teammate@example.com", 1)] {
-        let user = MacroUserIdStr::parse_from_str(viewer).unwrap();
+        let user = QuewdUserIdStr::parse_from_str(viewer).unwrap();
         let edges = reads.entity_activity(&user, &keys, 100).await.unwrap();
         assert_eq!(edges.len(), keys.len());
         for rows in edges.values() {

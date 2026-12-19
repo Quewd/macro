@@ -3,8 +3,8 @@ use super::coding_agents_client::CodingAgentsClient;
 use crate::domain::tool_actions::{
     SessionAction, SessionActionError, SessionActionResult, SessionActions, SessionControlStatus,
 };
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Method, StatusCode};
 use serde::Deserialize;
 use serde_json::json;
@@ -22,7 +22,7 @@ struct ControlReceipt {
 impl SessionActions for CodingAgentsClient {
     fn execute(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         session_id: Uuid,
         action: SessionAction,
     ) -> Pin<Box<dyn Future<Output = Result<SessionActionResult, SessionActionError>> + Send + '_>>
@@ -83,7 +83,7 @@ impl SessionActions for CodingAgentsClient {
                     .request(method, url)
                     .headers(headers)
                     .header(INTERNAL_API_KEY_HEADER, self.internal_key.clone())
-                    .header(INTERNAL_MACRO_USER_ID_HEADER, user.as_ref())
+                    .header(INTERNAL_QUEWD_USER_ID_HEADER, user.as_ref())
                     .timeout(Duration::from_secs(30))
                     .json(&body)
                     .send()

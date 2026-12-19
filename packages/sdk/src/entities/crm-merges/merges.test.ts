@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { Company } from '../crm/company';
 import { Contact } from '../crm/contact';
 import { CrmMergeNamespace, type CrmMergePreview } from './merges';
@@ -36,7 +36,7 @@ function recording() {
         return { data: { mergeId: 'merge-1' } };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return {
     bodies,
     client,

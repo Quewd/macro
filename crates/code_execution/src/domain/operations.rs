@@ -110,7 +110,7 @@ pub fn sdk_members(name: &str) -> Option<Vec<&'static str>> {
     Some(members)
 }
 
-/// The SDK root's declarations, what `import … from '@macro-inc/sdk'` reads.
+/// The SDK root's declarations, what `import … from '@quewd/sdk'` reads.
 const SDK_ROOT: &str = "src/macro.d.ts";
 
 /// What a name the SDK root exports is, which decides how a program imports it.
@@ -180,7 +180,7 @@ static ROOT_EXPORTS: LazyLock<Vec<(&'static str, RootExport)>> = LazyLock::new(|
 });
 
 /// How the SDK's root exports `name`, or `None` when it doesn't, so a
-/// program knows how to import it from `@macro-inc/sdk`.
+/// program knows how to import it from `@quewd/sdk`.
 pub fn sdk_root_export(name: &str) -> Option<RootExport> {
     ROOT_EXPORTS
         .iter()

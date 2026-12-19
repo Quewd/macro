@@ -4,7 +4,7 @@ use import_attio::domain::{
     Company, CustomAttributes, Deal, DealOwner, Inventory, Member, MemberId, Money, Object, Person,
     RecordId, Stage, StageId, Workspace,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -22,7 +22,7 @@ struct Rules;
 
 #[async_trait::async_trait]
 impl CrmImportWriter for Rules {
-    async fn crm_team(&self, _: &MacroUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
+    async fn crm_team(&self, _: &QuewdUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
         unimplemented!("planning reads the team from its caller")
     }
     fn company_domain(&self, raw: &str) -> Option<String> {
@@ -34,7 +34,7 @@ impl CrmImportWriter for Rules {
     }
     async fn company_by_domain(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
     ) -> anyhow::Result<crate::domain::ports::CrmMatch> {
@@ -42,7 +42,7 @@ impl CrmImportWriter for Rules {
     }
     async fn create_company(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: Option<&str>,
         _: CrmCreateRequest,
@@ -51,7 +51,7 @@ impl CrmImportWriter for Rules {
     }
     async fn contact_by_email(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
     ) -> anyhow::Result<crate::domain::ports::CrmMatch> {
@@ -59,7 +59,7 @@ impl CrmImportWriter for Rules {
     }
     async fn create_contact(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &NewCrmContact,
         _: CrmCreateRequest,
     ) -> anyhow::Result<CrmCreated> {
@@ -67,7 +67,7 @@ impl CrmImportWriter for Rules {
     }
     async fn create_deal_pipeline(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &[String],
         _: CrmCreateRequest,
@@ -76,7 +76,7 @@ impl CrmImportWriter for Rules {
     }
     async fn deal_entries(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: Uuid,
     ) -> anyhow::Result<HashMap<String, Uuid>> {
@@ -84,7 +84,7 @@ impl CrmImportWriter for Rules {
     }
     async fn add_deal_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &NewDealEntry,
         _: CrmCreateRequest,
@@ -93,7 +93,7 @@ impl CrmImportWriter for Rules {
     }
     async fn requested(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: CrmRecordKind,
         _: CrmCreateRequest,
         _: Option<Uuid>,
@@ -102,7 +102,7 @@ impl CrmImportWriter for Rules {
     }
     async fn resolve(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: crate::domain::ports::CrmTarget,
     ) -> anyhow::Result<crate::domain::ports::CrmResolved> {

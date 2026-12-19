@@ -8,7 +8,7 @@ import {
 } from '@graphql-cache/exchange/mutation-queue-runner';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   CombinedError,
   type Exchange,

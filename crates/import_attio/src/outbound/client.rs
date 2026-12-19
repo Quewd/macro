@@ -11,7 +11,7 @@ use connectors::ApiConnectionsService;
 use http::{Method, StatusCode};
 use import_tracker::domain::model::{ForbiddenReason, TrackerError};
 use import_tracker::outbound::connection::{Connections, Session};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::de::DeserializeOwned;
 use tracing::Instrument;
 use uuid::Uuid;
@@ -293,7 +293,7 @@ impl<S: ApiConnectionsService> AttioApi<S> {
 #[async_trait]
 impl<S: ApiConnectionsService> AttioConnections for AttioApi<S> {
     #[tracing::instrument(name = "import.attio.connected", skip_all, err)]
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, AttioError> {
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, AttioError> {
         match self.0.open(user).await {
             Ok(session) if !session.can_revalidate() => Err(AttioError::UnverifiableConnection),
             Ok(_) => Ok(true),
@@ -319,7 +319,7 @@ impl<S: ApiConnectionsService> AttioConnections for AttioApi<S> {
     )]
     async fn read(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<WorkspaceRead, AttioError> {
         let session = self

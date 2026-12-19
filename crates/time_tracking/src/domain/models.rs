@@ -5,7 +5,7 @@ mod test;
 
 use chrono::{DateTime, Months, NaiveDate, SubsecRound, TimeDelta, Utc};
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -53,7 +53,7 @@ pub fn earliest_entry_date() -> NaiveDate {
 
 /// Only the person who logged an entry may change or delete it, whatever their
 /// access to the task beyond viewing it.
-pub fn may_change_entry(entry: &TimeEntry, caller: &MacroUserIdStr<'_>) -> bool {
+pub fn may_change_entry(entry: &TimeEntry, caller: &QuewdUserIdStr<'_>) -> bool {
     entry.user_id.as_ref() == caller.as_ref()
 }
 
@@ -85,7 +85,7 @@ pub struct TimeEntry {
     pub task_id: String,
     /// Who logged it.
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// The logger's own calendar day for the work.
     pub date: NaiveDate,
     /// Length in whole minutes; the truth even when a start and end are given.
@@ -355,7 +355,7 @@ pub struct NewEntryRow {
     /// The task document.
     pub task_id: String,
     /// Who logged it.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Its values.
     pub values: EntryValues,
     /// How it was made.
@@ -495,7 +495,7 @@ pub fn parse_time_zone(name: Option<&str>) -> Result<Option<Tz>, TimeTrackingErr
 /// behind) counts as no time at all.
 pub fn finish_timer(
     timer: &RunningTimer,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     now: DateTime<Utc>,
     ending: TimerEnding,
     time_zone: Option<Tz>,

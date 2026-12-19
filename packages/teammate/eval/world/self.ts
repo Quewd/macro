@@ -3,7 +3,7 @@
  * eval world. Each function mirrors the real one of its name
  * (`later`, `people` and `identity` capabilities).
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import type * as identity from '../../behavior/capabilities/identity/index.ts';
 import type {
   Delivery,

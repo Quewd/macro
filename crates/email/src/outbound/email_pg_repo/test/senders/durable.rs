@@ -5,7 +5,7 @@ use crate::domain::send_attempt::{
 };
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn durable_send_freezes_the_authorized_alias_through_contact_sync(
@@ -48,7 +48,7 @@ async fn durable_send_freezes_the_authorized_alias_through_contact_sync(
         "resident@test.com"
     );
     let mut changed = snapshot;
-    changed.message.sender_email = Some(EmailStr::try_from("user1@test.com".to_owned())?);
+    changed.message.sender_email = Some(EmailStr::try_from("user1@test.example.com".to_owned())?);
     assert!(matches!(
         service
             .email_repo

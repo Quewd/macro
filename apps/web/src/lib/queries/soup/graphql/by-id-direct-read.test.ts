@@ -5,7 +5,7 @@ import {
   type Span,
   Telemetry,
   type TraceContext,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import { CombinedError, type OperationResult } from '@urql/core';
 import { createEffect, createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';

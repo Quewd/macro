@@ -1,7 +1,7 @@
 //! Ports of the teammate wake domain.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use agent_wake::WakeId;
 
@@ -59,7 +59,7 @@ pub trait WakeLedger: Send + Sync + 'static {
     /// Mark the teammate's open wake finished at `at`.
     fn finish(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
         at: DateTime<Utc>,
     ) -> impl Future<Output = Result<FinishOutcome, Self::Err>> + Send;
@@ -67,7 +67,7 @@ pub trait WakeLedger: Send + Sync + 'static {
     /// The teammate's wake with that id, if it has one.
     fn wake(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
     ) -> impl Future<Output = Result<Option<Wake>, Self::Err>> + Send;
 }

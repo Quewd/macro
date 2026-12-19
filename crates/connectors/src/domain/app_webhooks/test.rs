@@ -130,8 +130,8 @@ mod service {
 
     use super::*;
 
-    fn owner() -> MacroUserIdStr<'static> {
-        MacroUserIdStr::parse_from_str("macro|stripe@example.com")
+    fn owner() -> QuewdUserIdStr<'static> {
+        QuewdUserIdStr::parse_from_str("macro|stripe@example.com")
             .unwrap()
             .into_owned()
     }
@@ -146,7 +146,7 @@ mod service {
     }
 
     impl AppWebhookStore for Store {
-        async fn registered(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+        async fn registered(&self, owner: &QuewdUserIdStr<'static>, app: &str) -> Result<bool, Report> {
             Ok(self
                 .endpoints
                 .lock()
@@ -261,7 +261,7 @@ mod service {
 
     impl AppToolAccess for Apps {
         type Tools = Tools;
-        async fn open(&self, _: &MacroUserIdStr<'static>, _: &str) -> Result<AppReach<Tools>, Report> {
+        async fn open(&self, _: &QuewdUserIdStr<'static>, _: &str) -> Result<AppReach<Tools>, Report> {
             Ok(match *self.reach.lock().unwrap() {
                 Reach::Gone => AppReach::NotConnected,
                 Reach::Unreachable => AppReach::Unreachable,
@@ -332,7 +332,7 @@ mod service {
         for (secret, app) in [(None, STRIPE), (Some("whsec_abc"), "linear")] {
             let other = WebhookEndpoint {
                 id: quewd_uuid::generate_uuid_v7(),
-                owner: MacroUserIdStr::parse_from_str(&format!("macro|{app}-{}@example.com", secret.is_some()))
+                owner: QuewdUserIdStr::parse_from_str(&format!("macro|{app}-{}@example.com", secret.is_some()))
                     .unwrap()
                     .into_owned(),
                 app: app.to_owned(),

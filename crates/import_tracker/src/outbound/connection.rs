@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use connectors::{ApiConnectionsService, ApiHandle, ApiRequest, ConnectorId, ConnectorsError};
 use http::{HeaderMap, Method, StatusCode};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::time::Instant;
 
 use crate::domain::model::{ForbiddenReason, TrackerError, UpstreamReason};
@@ -151,7 +151,7 @@ enum Provider {
 /// user and app across every client.
 pub struct Connections<S> {
     service: Arc<S>,
-    pacers: Mutex<HashMap<MacroUserIdStr<'static>, Arc<RequestPacer>>>,
+    pacers: Mutex<HashMap<QuewdUserIdStr<'static>, Arc<RequestPacer>>>,
     app: &'static str,
     interval: Duration,
     max_hold: Duration,
@@ -210,7 +210,7 @@ impl<S: ApiConnectionsService> Connections<S> {
 
     /// Open the user's API access to the app. A user whose connection gives
     /// no API access (or who has none) is not connected.
-    pub async fn open(&self, user: &MacroUserIdStr<'static>) -> Result<Session<S>, TrackerError> {
+    pub async fn open(&self, user: &QuewdUserIdStr<'static>) -> Result<Session<S>, TrackerError> {
         let app = ConnectorId::parse(self.app).map_err(|error| {
             TrackerError::Transport(rootcause::Report::new(error).into_dynamic())
         })?;

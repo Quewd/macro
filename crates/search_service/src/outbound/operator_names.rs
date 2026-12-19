@@ -10,8 +10,8 @@ use channels::domain::models::ChannelType;
 use channels::outbound::channel_name::{
     ChannelNamePattern, ChannelNameSearch, batch_resolve_channel_names, match_channel_names,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::QuewdUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use name_search::escape_regex;
 use readonly_pool::ReadOnlyPool;
 use rootcause::Report;
@@ -68,14 +68,14 @@ pub(crate) struct OperatorNamesPgSource {
 impl OperatorNameSource for OperatorNamesPgSource {
     async fn tag_options(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<TagOption>, Report> {
         caller_tag_options(&self.db, user).await
     }
 
     async fn inboxes(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<InboxAddress>, Report> {
         let links =
             email_db_client::links::get::fetch_inboxes_for_macro_id(&self.db, user.as_ref())
@@ -92,7 +92,7 @@ impl OperatorNameSource for OperatorNamesPgSource {
 
     async fn own_organizers(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<OwnOrganizers, Report> {
         let own = self.calendar.own_organizers(user.as_ref()).await?;
         Ok(OwnOrganizers {
@@ -103,7 +103,7 @@ impl OperatorNameSource for OperatorNamesPgSource {
 
     async fn channels_named(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<Uuid>, Report> {
@@ -125,7 +125,7 @@ impl OperatorNameSource for OperatorNamesPgSource {
             let page = match_channel_names(
                 &self.db,
                 ChannelNameSearch {
-                    viewer_user_id: MacroUserIdStr(user.clone()),
+                    viewer_user_id: QuewdUserIdStr(user.clone()),
                     patterns: &patterns,
                     excluded_patterns: &[],
                     regex_patterns: true,
@@ -138,7 +138,7 @@ impl OperatorNameSource for OperatorNamesPgSource {
             .await
             .map_err(|error| rootcause::report!("{error:#}"))?;
             let ids: Vec<Uuid> = page.iter().map(|hit| hit.channel_id).collect();
-            let names = batch_resolve_channel_names(&self.db, &ids, MacroUserIdStr(user.clone()))
+            let names = batch_resolve_channel_names(&self.db, &ids, QuewdUserIdStr(user.clone()))
                 .await
                 .map_err(|error| rootcause::report!("{error:#}"))?;
             named.extend(ids.into_iter().filter(|id| {
@@ -157,12 +157,12 @@ impl OperatorNameSource for OperatorNamesPgSource {
 
     async fn people_named(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<String>, Report> {
         self.people
-            .people_named(MacroUserIdStr(user.clone()), name, limit)
+            .people_named(QuewdUserIdStr(user.clone()), name, limit)
             .await
     }
 }

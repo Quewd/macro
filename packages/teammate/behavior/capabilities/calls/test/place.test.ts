@@ -12,7 +12,7 @@ import { idList, ledger } from '../ledger.ts';
 import {
   askedByMessage,
   askerLine,
-  macroPlaceFacts,
+  quewdPlaceFacts,
   noAnswerLine,
   type Order,
   openingLine,
@@ -549,7 +549,7 @@ test("placeCall: a lock that can't be had doesn't stop the decision", async () =
 
 test("Quewd's facts: an email or id is a person, a DM channel is the person in it, any other channel is itself", async () => {
   const opened: string[] = [];
-  const facts = macroPlaceFacts({
+  const facts = quewdPlaceFacts({
     me: async () => assistant,
     members: async (id) => (id === 'empty' ? [assistant] : [assistant, cy]),
     channel: async (id) => ({
@@ -648,7 +648,7 @@ test("placeCall: a failure says so in a line for people; Quewd's error is only i
       ...ports,
       target: () =>
         Promise.reject(
-          new Error('MacroApiError: Quewd API error 400: Invalid URL')
+          new Error('QuewdApiError: Quewd API error 400: Invalid URL')
         ),
     }
   );

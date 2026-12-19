@@ -19,8 +19,8 @@ fn sqs(server: &MockServer) -> SQS {
     .search_event_queue("search-event-queue")
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap()
 }
 
 fn threads(count: u128) -> Vec<Uuid> {

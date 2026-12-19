@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 async fn channel(pool: &PgPool) -> Uuid {
     let id = quewd_uuid::generate_uuid_v7();
@@ -12,7 +12,7 @@ fn with(channel_id: Uuid, bot_id: BotId) -> AgentConversation {
     AgentConversation { channel_id, bot_id }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn simultaneous_first_posts_reserve_the_same_session_before_it_exists(pool: PgPool) {
     let conversation = with(channel(&pool).await, bot_id::MACRO_NEW_BOT_ID);
     let repo = super::super::test::test_repo(&pool);
@@ -34,7 +34,7 @@ async fn simultaneous_first_posts_reserve_the_same_session_before_it_exists(pool
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn start_fresh_preserves_earlier_sessions_and_isolates_other_conversations(pool: PgPool) {
     let first_conversation = with(channel(&pool).await, bot_id::MACRO_NEW_BOT_ID);
     let second_conversation = with(channel(&pool).await, bot_id::MACRO_NEW_BOT_ID);
@@ -69,7 +69,7 @@ async fn start_fresh_preserves_earlier_sessions_and_isolates_other_conversations
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_agents_in_one_channel_run_on_separate_sessions(pool: PgPool) {
     let channel = channel(&pool).await;
     let first = with(channel, bot_id::MACRO_NEW_BOT_ID);
@@ -83,7 +83,7 @@ async fn two_agents_in_one_channel_run_on_separate_sessions(pool: PgPool) {
     assert_eq!(repo.current(first).await.unwrap(), Some(fresh));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_current_session_answers_its_conversation(pool: PgPool) {
     let conversation = with(channel(&pool).await, bot_id::MACRO_NEW_BOT_ID);
     let repo = super::super::test::test_repo(&pool);

@@ -19,13 +19,13 @@ import type {
 } from '../../../generated/scheduled-action/types.gen';
 import type { EntityAppearance } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { AgentSession } from '../agent-sessions/agent-session';
 import type { Agent } from '../agents/agent';
 import { Chat } from '../chats/chat';
 import type { Label } from '../email/label';
 import { Link } from '../email/link';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import type { EntityReference } from '../reference';
 import type { Task } from '../tasks/task';
 import { User } from '../users/user';
@@ -109,7 +109,7 @@ export type RoutineTriggerDetail =
   | { type: 'multiple'; triggers: SingleRoutineTriggerDetail[] };
 
 function singleTriggerDetail(
-  client: MacroClient,
+  client: QuewdClient,
   trigger: RoutineTrigger,
 ): SingleRoutineTriggerDetail {
   return match(trigger)
@@ -124,7 +124,7 @@ function singleTriggerDetail(
 }
 
 function triggerDetail(
-  client: MacroClient,
+  client: QuewdClient,
   trigger: ActionTrigger,
 ): RoutineTriggerDetail {
   return trigger.type === 'multiple'
@@ -315,7 +315,7 @@ export interface StepsRoutineOptions extends RoutineCommonOptions {
 export type RoutineOptions = AgentRoutineOptions | StepsRoutineOptions;
 
 /** A scheduled or event-triggered agent task. */
-export class Routine extends MacroEntity<ScheduledActionResponse> {
+export class Routine extends QuewdEntity<ScheduledActionResponse> {
   /**
    * The routine's URL in the Quewd web app; hand it to users as the link.
    *
@@ -331,12 +331,12 @@ export class Routine extends MacroEntity<ScheduledActionResponse> {
   }
 
   /** Construct a lazy routine handle. */
-  static byId(client: MacroClient, id: string): Routine {
+  static byId(client: QuewdClient, id: string): Routine {
     return new Routine(client, id);
   }
 
   /** Seed a handle from a server record. */
-  static from(client: MacroClient, record: ScheduledActionResponse): Routine {
+  static from(client: QuewdClient, record: ScheduledActionResponse): Routine {
     if (!record.id) throw new Error('Routine response has no id');
     return new Routine(client, record.id, record);
   }

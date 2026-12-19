@@ -94,7 +94,7 @@ Both settings are optional plain Doppler values (project
 | `GTM_INVITE_PROMO_CODE` | `1MF` | Customer-facing Stripe promotion code applied at checkout. Must exist and be active in Stripe (`1MF` is 100% off the first month). |
 | `GTM_INVITE_LINK_TTL_HOURS` | `48` | How long a link can be opened and redeemed after creation. |
 
-Links live in the `gtm_invite_link` MacroDB table (crate `gtm_invite`); the
+Links live in the `gtm_invite_link` QuewdDB table (crate `gtm_invite`); the
 dashboard reads it through `GET /gtm-invite/links`.
 
 ## Shared mailboxes

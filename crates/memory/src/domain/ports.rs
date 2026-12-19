@@ -1,6 +1,6 @@
 use agent::AgentError;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use thiserror::Error;
 
@@ -48,15 +48,15 @@ pub trait MemoryRepo: Send + Sync + 'static {
     fn save_memory(
         &self,
         memory: &Memory,
-        user: MacroUserIdStr,
+        user: QuewdUserIdStr,
     ) -> impl Future<Output = Result<Uuid>> + Send;
     fn get_latest_memory(
         &self,
-        user: MacroUserIdStr,
+        user: QuewdUserIdStr,
     ) -> impl Future<Output = Result<Option<MemoryRecord>>> + Send;
     fn get_memory_by_id(
         &self,
-        user: MacroUserIdStr,
+        user: QuewdUserIdStr,
         id: Uuid,
     ) -> impl Future<Output = Result<Memory>> + Send;
 }
@@ -64,19 +64,19 @@ pub trait MemoryRepo: Send + Sync + 'static {
 pub trait MemoryService: Send + Sync + 'static {
     fn get_memory(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Memory>>> + Send;
 
     /// Private explicit memory, always read as the authenticated caller.
     fn explicit(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<ExplicitMemory>> + Send;
 
     /// Apply one explicit edit at the caller's current revision.
     fn update_memory(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         revision: i64,
         edit: &MemoryEdit,
     ) -> impl Future<Output = Result<ExplicitMemory>> + Send;
@@ -84,8 +84,8 @@ pub trait MemoryService: Send + Sync + 'static {
     /// Professional activity of the caller or a current teammate, inclusive dates.
     fn get_user_activity(
         &self,
-        caller: MacroUserIdStr<'static>,
-        user: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         start: NaiveDate,
         end: NaiveDate,
     ) -> impl Future<Output = Result<Vec<Activity>>> + Send;
@@ -106,7 +106,7 @@ pub struct MemorySnapshot {
 
 /// Persistent component storage. Every write is atomic and safe to retry.
 pub trait ComposedMemoryRepo: MemoryRepo {
-    fn enroll(&self, user: &MacroUserIdStr<'_>) -> impl Future<Output = Result<()>> + Send;
+    fn enroll(&self, user: &QuewdUserIdStr<'_>) -> impl Future<Output = Result<()>> + Send;
     fn claim_refresh(
         &self,
         yesterday: NaiveDate,
@@ -121,40 +121,40 @@ pub trait ComposedMemoryRepo: MemoryRepo {
     /// Reviewed pieces of `date`'s generation that a failed attempt left behind.
     fn staged(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         date: NaiveDate,
     ) -> impl Future<Output = Result<StagedPieces>> + Send;
     /// Keep one reviewed piece of `date`'s generation until it is committed.
     fn stage(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         date: NaiveDate,
         piece: &Piece,
     ) -> impl Future<Output = Result<()>> + Send;
     fn latest_activity(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<Activity>>> + Send;
     fn explicit(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<ExplicitMemory>> + Send;
     fn save_explicit(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         expected: i64,
         content: &str,
     ) -> impl Future<Output = Result<ExplicitMemory>> + Send;
     fn snapshot(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         since: NaiveDate,
     ) -> impl Future<Output = Result<MemorySnapshot>> + Send;
     /// Commit `date` and drop its staged pieces. A `None` profile keeps the
     /// current one; empty `activity` moves past the day without a report.
     fn save_generation(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         expected: i64,
         date: NaiveDate,
         profile: Option<&str>,
@@ -165,15 +165,15 @@ pub trait ComposedMemoryRepo: MemoryRepo {
     /// is returned to its owner only.
     fn profiles(
         &self,
-        reader: &MacroUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
         users: &[String],
     ) -> impl Future<Output = Result<Vec<(String, String)>>> + Send;
     /// The reports of `user` that `reader` may read. One that may hold mail is
     /// returned to its owner only.
     fn activity(
         &self,
-        reader: &MacroUserIdStr<'_>,
-        user: &MacroUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         start: NaiveDate,
         end: NaiveDate,
     ) -> impl Future<Output = Result<Vec<Activity>>> + Send;
@@ -183,7 +183,7 @@ pub trait ComposedMemoryRepo: MemoryRepo {
 /// Object-safe because hosts inject their configured team service.
 #[async_trait::async_trait]
 pub trait MemoryTeams: Send + Sync {
-    async fn members(&self, user: &MacroUserIdStr<'_>) -> Result<Vec<(Uuid, Vec<String>)>>;
+    async fn members(&self, user: &QuewdUserIdStr<'_>) -> Result<Vec<(Uuid, Vec<String>)>>;
 }
 
 /// What the activity log says about a user. Object-safe because hosts inject
@@ -193,22 +193,22 @@ pub trait MemoryActivity: Send + Sync {
     /// Whether anything happened on a UTC day that a daily report could
     /// describe, the user's own work or work done for them; viewing alone does
     /// not count. A day without it needs no research.
-    async fn acted_on(&self, user: &MacroUserIdStr<'_>, date: NaiveDate) -> Result<bool>;
+    async fn acted_on(&self, user: &QuewdUserIdStr<'_>, date: NaiveDate) -> Result<bool>;
 
     /// Whether the user used Quewd themselves at or after `since`: a signed-in
     /// client of theirs was open, or they changed something. Work an agent, a
     /// bot or a code-mode run did for them does not count.
-    async fn used_since(&self, user: &MacroUserIdStr<'_>, since: DateTime<Utc>) -> Result<bool>;
+    async fn used_since(&self, user: &QuewdUserIdStr<'_>, since: DateTime<Utc>) -> Result<bool>;
 }
 
 /// Model calls live in an outbound adapter. Research is limited to read tools.
 /// Object-safe so the service is independent of a host's tool context type.
 #[async_trait::async_trait]
 pub trait MemoryGenerator: Send + Sync {
-    async fn research(&self, user: MacroUserIdStr<'static>, instructions: &str) -> Result<String>;
+    async fn research(&self, user: QuewdUserIdStr<'static>, instructions: &str) -> Result<String>;
     async fn summarize(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         instructions: &str,
         sources: &str,
     ) -> Result<String>;
@@ -221,7 +221,7 @@ pub trait MemoryGenerator: Send + Sync {
 pub trait MemoryJudge: Send + Sync {
     async fn review(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         kind: MemoryKind,
         content: &str,
     ) -> Result<()>;
@@ -230,7 +230,7 @@ pub trait MemoryJudge: Send + Sync {
 /// A bounded lease prevents replicas from generating the same user's day.
 #[derive(Debug)]
 pub struct RefreshClaim {
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     pub date: NaiveDate,
     pub token: Uuid,
     /// Which claim of `date` this is, starting at 1.

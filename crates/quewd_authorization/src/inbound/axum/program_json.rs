@@ -2,11 +2,11 @@
 
 use ::axum::{body::Body, extract::Request, http::header, middleware::Next, response::Response};
 
-use super::MacroAuthorizationState;
+use super::QuewdAuthorizationState;
 
 #[cfg(test)]
 mod test;
-use crate::MacroAuthorizationService;
+use crate::QuewdAuthorizationService;
 #[cfg(doc)]
 use crate::is_program_run;
 
@@ -22,9 +22,9 @@ use crate::is_program_run;
 /// extraction. A user API key, bot, harness or internal credential carries
 /// no program claims. A JWT that does not verify counts as none; the route
 /// rejects it.
-pub async fn request_is_program<Svc: MacroAuthorizationService>(
+pub async fn request_is_program<Svc: QuewdAuthorizationService>(
     request: Request,
-    authorization: &MacroAuthorizationState<Svc>,
+    authorization: &QuewdAuthorizationState<Svc>,
 ) -> (Request, bool) {
     if request.headers().contains_key(super::CODE_EXECUTION_HEADER) {
         return (request, true);
@@ -60,8 +60,8 @@ fn is_json(content_type: &str) -> bool {
 /// Middleware body: for a program's request, run `rewrite` over a JSON
 /// response before the program reads it. Other responses, and every
 /// response to a person, pass through unchanged.
-pub async fn rewrite_program_json<Svc: MacroAuthorizationService>(
-    authorization: MacroAuthorizationState<Svc>,
+pub async fn rewrite_program_json<Svc: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationState<Svc>,
     request: Request,
     next: Next,
     rewrite: fn(&mut serde_json::Value),

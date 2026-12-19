@@ -314,7 +314,7 @@ async fn the_meeting_is_minted_as_the_requester_and_written_into_the_draft() {
     let links = FakeMeetingLinks::default();
     let calendar_id = Uuid::from_u128(3);
 
-    let created = create_event_with_macro_call(
+    let created = create_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -361,7 +361,7 @@ async fn a_calendar_write_refused_before_the_provider_cancels_the_fresh_meeting(
         let mutations = FakeMutations::failing_with(refused);
         let links = FakeMeetingLinks::default();
 
-        let error = create_event_with_macro_call(
+        let error = create_event_with_quewd_call(
             &mutations,
             &links,
             "macro|owner@example.com",
@@ -371,7 +371,7 @@ async fn a_calendar_write_refused_before_the_provider_cancels_the_fresh_meeting(
         )
         .await
         .unwrap_err();
-        assert!(matches!(error, MacroCallEventError::Calendar(_)));
+        assert!(matches!(error, QuewdCallEventError::Calendar(_)));
         assert_eq!(
             *links.cancelled.lock().unwrap(),
             vec![("macro|owner@example.com".to_string(), Uuid::from_u128(42))]
@@ -391,7 +391,7 @@ async fn an_event_that_may_have_reached_the_provider_keeps_its_meeting() {
         let mutations = FakeMutations::failing_with(ambiguous);
         let links = FakeMeetingLinks::default();
 
-        let error = create_event_with_macro_call(
+        let error = create_event_with_quewd_call(
             &mutations,
             &links,
             "macro|owner@example.com",
@@ -401,7 +401,7 @@ async fn an_event_that_may_have_reached_the_provider_keeps_its_meeting() {
         )
         .await
         .unwrap_err();
-        assert!(matches!(error, MacroCallEventError::Calendar(_)));
+        assert!(matches!(error, QuewdCallEventError::Calendar(_)));
         assert!(links.cancelled.lock().unwrap().is_empty());
     }
 }
@@ -414,7 +414,7 @@ async fn a_failed_meeting_writes_nothing_to_the_calendar() {
         ..FakeMeetingLinks::default()
     };
 
-    let error = create_event_with_macro_call(
+    let error = create_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -426,7 +426,7 @@ async fn a_failed_meeting_writes_nothing_to_the_calendar() {
     .unwrap_err();
     assert!(matches!(
         error,
-        MacroCallEventError::MeetingLink(MeetingLinkError::Failed(_))
+        QuewdCallEventError::MeetingLink(MeetingLinkError::Failed(_))
     ));
     assert!(mutations.created.lock().unwrap().is_empty());
 }
@@ -446,7 +446,7 @@ async fn out_of_office_and_provider_conferencing_are_refused_before_minting() {
             ..draft()
         },
     ] {
-        let error = create_event_with_macro_call(
+        let error = create_event_with_quewd_call(
             &mutations,
             &links,
             "macro|owner@example.com",
@@ -458,7 +458,7 @@ async fn out_of_office_and_provider_conferencing_are_refused_before_minting() {
         .unwrap_err();
         assert!(matches!(
             error,
-            MacroCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
+            QuewdCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
         ));
     }
     assert!(links.requests.lock().unwrap().is_empty());
@@ -469,7 +469,7 @@ async fn out_of_office_and_provider_conferencing_are_refused_before_minting() {
 async fn an_unwired_host_refuses_the_call_without_touching_the_calendar() {
     let mutations = FakeMutations::default();
 
-    let error = create_event_with_macro_call(
+    let error = create_event_with_quewd_call(
         &mutations,
         &UnavailableMeetingLinks,
         "macro|owner@example.com",
@@ -481,7 +481,7 @@ async fn an_unwired_host_refuses_the_call_without_touching_the_calendar() {
     .unwrap_err();
     assert!(matches!(
         error,
-        MacroCallEventError::MeetingLink(MeetingLinkError::Unavailable)
+        QuewdCallEventError::MeetingLink(MeetingLinkError::Unavailable)
     ));
     assert!(mutations.created.lock().unwrap().is_empty());
 }
@@ -512,7 +512,7 @@ async fn switching_replaces_the_conference_with_a_call_in_one_write() {
     let event_id = Uuid::from_u128(7);
     let calendar_id = Uuid::from_u128(3);
 
-    update_event_with_macro_call(
+    update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -563,7 +563,7 @@ async fn switching_applies_the_changes_the_patch_carries() {
         time_zone: None,
     };
 
-    update_event_with_macro_call(
+    update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -610,7 +610,7 @@ async fn switching_an_event_that_holds_a_call_keeps_it_and_drops_the_conference(
     });
     let links = FakeMeetingLinks::default();
 
-    update_event_with_macro_call(
+    update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -641,7 +641,7 @@ async fn retrying_a_finished_switch_writes_nothing() {
     });
     let links = FakeMeetingLinks::default();
 
-    let error = update_event_with_macro_call(
+    let error = update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -655,7 +655,7 @@ async fn retrying_a_finished_switch_writes_nothing() {
 
     assert!(matches!(
         error,
-        MacroCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
+        QuewdCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
     ));
     assert!(links.requests.lock().unwrap().is_empty());
     assert!(mutations.updated.lock().unwrap().is_empty());
@@ -672,7 +672,7 @@ async fn a_replacement_description_keeps_the_stored_calls_join_line() {
     });
     let links = FakeMeetingLinks::default();
 
-    update_event_with_macro_call(
+    update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -693,7 +693,7 @@ async fn a_replacement_description_keeps_the_stored_calls_join_line() {
     let written = patch.description.as_deref().expect("description written");
     assert!(written.starts_with("Agenda"));
     assert_eq!(
-        first_macro_call_url(None, Some(written)).as_deref(),
+        first_quewd_call_url(None, Some(written)).as_deref(),
         Some(URL)
     );
 }
@@ -708,7 +708,7 @@ async fn a_switch_refused_before_the_provider_cancels_the_fresh_meeting() {
         *mutations.update_error.lock().unwrap() = Some(refused);
         let links = FakeMeetingLinks::default();
 
-        let error = update_event_with_macro_call(
+        let error = update_event_with_quewd_call(
             &mutations,
             &links,
             "macro|owner@example.com",
@@ -720,7 +720,7 @@ async fn a_switch_refused_before_the_provider_cancels_the_fresh_meeting() {
         .await
         .unwrap_err();
 
-        assert!(matches!(error, MacroCallEventError::Calendar(_)));
+        assert!(matches!(error, QuewdCallEventError::Calendar(_)));
         assert_eq!(
             *links.cancelled.lock().unwrap(),
             vec![("macro|owner@example.com".to_string(), Uuid::from_u128(42))]
@@ -735,7 +735,7 @@ async fn a_switch_whose_write_may_have_landed_keeps_the_meeting() {
         Some(CalendarMutationError::Retryable("timed out".to_string()));
     let links = FakeMeetingLinks::default();
 
-    update_event_with_macro_call(
+    update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -758,7 +758,7 @@ async fn a_failed_mint_leaves_the_event_untouched() {
         ..FakeMeetingLinks::default()
     };
 
-    let error = update_event_with_macro_call(
+    let error = update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -770,7 +770,7 @@ async fn a_failed_mint_leaves_the_event_untouched() {
     .await
     .unwrap_err();
 
-    assert!(matches!(error, MacroCallEventError::MeetingLink(_)));
+    assert!(matches!(error, QuewdCallEventError::MeetingLink(_)));
     assert!(mutations.updated.lock().unwrap().is_empty());
 }
 
@@ -779,7 +779,7 @@ async fn switching_refuses_an_explicit_provider_conference() {
     let mutations = mutations_holding(stored_details());
     let links = FakeMeetingLinks::default();
 
-    let error = update_event_with_macro_call(
+    let error = update_event_with_quewd_call(
         &mutations,
         &links,
         "macro|owner@example.com",
@@ -796,7 +796,7 @@ async fn switching_refuses_an_explicit_provider_conference() {
 
     assert!(matches!(
         error,
-        MacroCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
+        QuewdCallEventError::Calendar(CalendarMutationError::InvalidInput(_))
     ));
     assert!(links.requests.lock().unwrap().is_empty());
 }

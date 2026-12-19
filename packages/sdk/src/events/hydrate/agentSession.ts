@@ -8,11 +8,11 @@ import { Channel } from '../../entities/channels/channel';
 import { Message } from '../../entities/channels/message';
 import { Thread } from '../../entities/channels/thread';
 import { User } from '../../entities/users/user';
-import type { MacroClient } from '../../utils/client';
-import type { MacroEvent } from '../types';
+import type { QuewdClient } from '../../utils/client';
+import type { QuewdEvent } from '../types';
 
 export type AgentSessionEvent = Extract<
-  MacroEvent,
+  QuewdEvent,
   { event_type: `agent_session.${string}` }
 >;
 
@@ -22,7 +22,7 @@ export type AgentSessionEvent = Extract<
  * the SDK's message entities are channel-scoped for now.
  */
 function originHandles(
-  client: MacroClient,
+  client: QuewdClient,
   origin: ThreadOrigin | null | undefined,
 ) {
   const channelId = origin?.channel_id;
@@ -35,7 +35,7 @@ function originHandles(
 }
 
 /** Handles every lifecycle event carries: the session, its owner, its origin. */
-function sessionHandles(client: MacroClient, identity: SessionIdentity) {
+function sessionHandles(client: QuewdClient, identity: SessionIdentity) {
   return {
     session: AgentSession.byId(client, identity.session_id),
     owner: User.byId(client, identity.owner_id),
@@ -48,7 +48,7 @@ function sessionHandles(client: MacroClient, identity: SessionIdentity) {
  * the origin channel, so a session with no origin never has one.
  */
 function announcementHandle(
-  client: MacroClient,
+  client: QuewdClient,
   identity: SessionIdentity,
   announcementMessageId: string | null | undefined,
 ) {
@@ -58,13 +58,13 @@ function announcementHandle(
     : undefined;
 }
 
-function actorHandle(client: MacroClient, actor: string | null | undefined) {
+function actorHandle(client: QuewdClient, actor: string | null | undefined) {
   return actor ? User.byId(client, actor) : undefined;
 }
 
 /** Attach SDK entity handles to an agent-session lifecycle webhook event. */
 export function hydrateAgentSessionEvent(
-  client: MacroClient,
+  client: QuewdClient,
   event: AgentSessionEvent,
 ) {
   return match(event)

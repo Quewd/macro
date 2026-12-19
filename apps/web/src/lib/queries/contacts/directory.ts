@@ -13,7 +13,7 @@ import {
 } from '@graphql-cache/people/generated';
 import type { PeopleCache } from '@graphql-cache/people/host';
 import { isStaleHydrationScopeError } from '@graphql-cache/protocol';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { ContactDirectoryFieldsFragment } from '@service-storage/graphql/generated/graphql';
 import {
   fetchContactDirectoryByIds,

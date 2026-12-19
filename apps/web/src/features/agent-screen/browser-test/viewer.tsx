@@ -5,15 +5,15 @@ import { FloatRegionHost } from '@components/app/mobile/float-regions/FloatRegio
 import type { ComponentMeta } from '@components/app/split-layout/componentRegistry';
 import { PopoverSplitRenderer } from '@components/app/split-layout/components/PopoverSplitRenderer';
 import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
-import { Telemetry } from '@macro-inc/observability';
-import { createWebTracingProvider } from '@macro-inc/observability/web';
+import { Telemetry } from '@quewd/observability';
+import { createWebTracingProvider } from '@quewd/observability/web';
 import { ok } from 'neverthrow';
 import { createSignal, For, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { render } from 'solid-js/web';
 import { match } from 'ts-pattern';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import type { ScreenCapabilities } from '../context/screen-context';
 import { agentScreenContent } from '../core/route';
 import { createGuestClipboard } from '../primitives/guest-clipboard';
@@ -39,7 +39,7 @@ const params = new URLSearchParams(location.search);
 document.documentElement.dataset.themeLight = String(
   params.get('theme') !== 'dark'
 );
-const theme = params.get('theme') === 'dark' ? macroDarkTheme : macroLightTheme;
+const theme = params.get('theme') === 'dark' ? quewdDarkTheme : quewdLightTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

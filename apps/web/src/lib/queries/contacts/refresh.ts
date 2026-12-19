@@ -1,4 +1,4 @@
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { createSignal } from 'solid-js';
 import { z } from 'zod';
 

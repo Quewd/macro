@@ -1,7 +1,7 @@
 use crate::api::search::simple::SearchError;
 use channels::domain::models::ChannelType;
 use item_filters::ChannelFilters;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use name_search::ChannelNameSearchScope;
 use opensearch_client::search::model::{Highlight, SearchHit};
 use sqlx::types::Uuid;
@@ -33,7 +33,7 @@ pub(in crate::api::search) struct FilterChannelResponse {
 )]
 pub(in crate::api::search) async fn search_names<'a>(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
+    user_id: &QuewdUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     filters: &ChannelFilters,
     term: String,
     excluded_terms: &[String],

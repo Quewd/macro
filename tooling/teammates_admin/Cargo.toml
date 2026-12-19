@@ -26,7 +26,7 @@ operator = [
   "dep:teammates_control",
   "dep:team_agents",
 ]
-# `mail` reaches the mail provider and MacroDB directly, which pulls in
+# `mail` reaches the mail provider and QuewdDB directly, which pulls in
 # Kafka's C library; the Agent runtime rollout workflow builds a static
 # binary with `operator` only.
 mail = [

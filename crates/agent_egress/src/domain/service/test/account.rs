@@ -12,7 +12,7 @@ impl ActorMcpTransport for RecordingTransport {
     async fn exchange(
         &self,
         caller: McpCaller,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: UpstreamCall,
         request: Value,
     ) -> Result<Value, EgressError> {
@@ -25,8 +25,8 @@ impl ActorMcpTransport for RecordingTransport {
     }
 }
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
 }
 
 fn linear() -> McpDestination {
@@ -92,7 +92,7 @@ async fn an_account_lists_a_connect_tool_and_is_refused_a_call_for_an_app_it_has
 }
 
 #[tokio::test]
-async fn an_account_never_reaches_macro_or_preview() {
+async fn an_account_never_reaches_quewd_or_preview() {
     let transport = Arc::new(RecordingTransport::default());
     let service =
         gated(prompted_by(None), SpyCredentials::knowing()).with_actor_mcp(transport.clone());
@@ -119,7 +119,7 @@ impl ActorMcpTransport for RateLimited {
     async fn exchange(
         &self,
         _: McpCaller,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: UpstreamCall,
         _: Value,
     ) -> Result<Value, EgressError> {

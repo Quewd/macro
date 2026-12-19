@@ -1,6 +1,6 @@
 import {
   attachmentLimitBytes,
-  MACRO_EMAIL_SIGNATURE,
+  QUEWD_EMAIL_SIGNATURE,
 } from '@app/features/email-compose/core/constants';
 import { startUiOperation } from '@app/observability/ui-operation';
 import { setEditorStateFromHtml } from '@core/component/LexicalMarkdown/utils/setEditorStateFromHtml';
@@ -610,7 +610,7 @@ export function createEmailComposer(props: EmailComposerOptions) {
     const currentEditor = editor();
     const cleanupWatermark = $appendWatermarkNodeToLast(
       currentEditor,
-      !hasPaidAccess() ? MACRO_EMAIL_SIGNATURE : undefined
+      !hasPaidAccess() ? QUEWD_EMAIL_SIGNATURE : undefined
     );
     try {
       return persistence.confirmed(
@@ -1093,10 +1093,10 @@ export function createEmailComposer(props: EmailComposerOptions) {
       // Append watermark after all validation passes so failed sends don't
       // leave orphaned watermark nodes in the editor tree.
       const restoration = prepareEmailBody(currentEditor);
-      const restoreMacro = content();
+      const restoreQuewd = content();
       const cleanupWatermark = $appendWatermarkNodeToLast(
         currentEditor,
-        !hasPaidAccess() ? MACRO_EMAIL_SIGNATURE : undefined
+        !hasPaidAccess() ? QUEWD_EMAIL_SIGNATURE : undefined
       );
 
       const prepared = prepareEmailBody(currentEditor);
@@ -1125,7 +1125,7 @@ export function createEmailComposer(props: EmailComposerOptions) {
             .flatMap((a) => (a.attachmentId ? [a.attachmentId] : [])),
           restoreBodyHtml: restoration?.bodyHtml,
           restoreBodyText: restoration?.bodyText,
-          restoreBodyMacro: restoreMacro,
+          restoreBodyMacro: restoreQuewd,
           message: {
             sender_email: form.senderEmail() ?? link()?.email_address,
             to: convertToContactInfoArray(recipients.to),

@@ -1,4 +1,4 @@
-use channels::domain::broker_events::{ChannelMacroEvent, ChannelParticipantAddedMetadata};
+use channels::domain::broker_events::{ChannelQuewdEvent, ChannelParticipantAddedMetadata};
 use model_entity::Entity;
 
 use super::*;
@@ -10,8 +10,8 @@ use crate::domain::{
 /// A channel roster as the audience cache holds it, which can predate the
 /// event being consumed, and as the database holds it now.
 struct CachedRoster {
-    cached: Vec<MacroUserIdStr<'static>>,
-    current: Vec<MacroUserIdStr<'static>>,
+    cached: Vec<QuewdUserIdStr<'static>>,
+    current: Vec<QuewdUserIdStr<'static>>,
     cached_lookups: Arc<AtomicUsize>,
     current_reads: Arc<AtomicUsize>,
 }
@@ -31,7 +31,7 @@ impl UserAccessExpander for CachedRoster {
     async fn current_accessors(
         &self,
         _entity: &Entity<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.current_reads.fetch_add(1, Ordering::SeqCst);
         Ok(self.current.clone())
     }
@@ -46,8 +46,8 @@ impl SoupRealtimePublisher for RecordingPublisher {
     }
 }
 
-fn person(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{name}@example.com")).expect("valid user id")
+fn person(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{name}@example.com")).expect("valid user id")
 }
 
 /// What each user was sent, sorted by user.
@@ -56,9 +56,9 @@ type Sent = Vec<(String, Patch<Entity<'static>>)>;
 /// Consumes `event` against `cached` and `current` rosters; returns what each
 /// user was sent and how many cached lookups and current reads it made.
 async fn consume(
-    event: DeclaredMacroEvent,
-    cached: Vec<MacroUserIdStr<'static>>,
-    current: Vec<MacroUserIdStr<'static>>,
+    event: DeclaredQuewdEvent,
+    cached: Vec<QuewdUserIdStr<'static>>,
+    current: Vec<QuewdUserIdStr<'static>>,
 ) -> (Sent, usize, usize) {
     let published = Arc::new(Mutex::new(Vec::new()));
     let cached_lookups = Arc::new(AtomicUsize::new(0));
@@ -93,9 +93,9 @@ async fn consume(
 fn removal(
     channel_id: Uuid,
     channel_type: ChannelType,
-    removed: Vec<MacroUserIdStr<'static>>,
-) -> DeclaredMacroEvent {
-    DeclaredMacroEvent::ChannelMacroEvent(ChannelMacroEvent::participant_removed(
+    removed: Vec<QuewdUserIdStr<'static>>,
+) -> DeclaredQuewdEvent {
+    DeclaredQuewdEvent::ChannelQuewdEvent(ChannelQuewdEvent::participant_removed(
         ChannelParticipantRemovedMetadata {
             channel_id,
             channel_type,
@@ -174,7 +174,7 @@ async fn a_removed_member_still_in_the_cached_roster_loses_the_channel() {
 async fn members_added_after_the_roster_was_cached_hear_the_channel() {
     let channel_id = Uuid::now_v7();
     let channel = EntityType::Channel.with_entity_string(channel_id.to_string());
-    let event = DeclaredMacroEvent::ChannelMacroEvent(ChannelMacroEvent::participant_added(
+    let event = DeclaredQuewdEvent::ChannelQuewdEvent(ChannelQuewdEvent::participant_added(
         ChannelParticipantAddedMetadata {
             channel_id,
             channel_type: ChannelType::Private,

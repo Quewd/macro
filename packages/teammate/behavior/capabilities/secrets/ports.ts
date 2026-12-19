@@ -1,4 +1,4 @@
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
 import { ensureInternal } from '../heartbeat/schedules.ts';
 import type { Random } from '../tools/secrets.ts';
 import type { WorkLogPorts } from '../work-log/context.ts';

@@ -14,7 +14,7 @@ proptest::proptest! {
                 let _ = service.purchase(PurchaseRequest {
                     purchase_key: key(&format!("buy-dialog-{index}")),
                     team_id: TEAM,
-                    created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+                    created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
                     name: None
                 }).await;
                 let computers = service.repo.computers.lock().unwrap();
@@ -52,7 +52,7 @@ async fn the_offer_is_sold_out_while_no_host_can_sell_a_computer() {
         let offer = service
             .offer_for(
                 TEAM,
-                MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+                QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
             )
             .await
             .unwrap();

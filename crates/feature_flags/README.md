@@ -8,10 +8,10 @@ a failed load returns `Err`, leaving fallback policy to the caller.
 ```rust
 use feature_flags::{FeatureFlags, FlagSnapshot, FlagValue};
 use feature_flags::outbound::fake::FakeFeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use macro_user_id::user_id::QuewdUserIdStr;
 
 # async fn example() -> Result<(), rootcause::Report> {
-let user_id = MacroUserIdStr::parse_from_str("macro|person@example.com")?;
+let user_id = QuewdUserIdStr::parse_from_str("macro|person@example.com")?;
 let mut feature_flags = FakeFeatureFlags::default();
 feature_flags.set(user_id.clone(), Ok(FlagSnapshot::new([
     ("agent-code-mode".into(), FlagValue::Boolean(true)),

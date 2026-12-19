@@ -49,7 +49,7 @@ vi.mock(
   })
 );
 vi.mock('@components/app/split-layout/split-router/mention-links', () => ({
-  useMacroMentionLinkResolver: () => () => undefined,
+  useQuewdMentionLinkResolver: () => () => undefined,
 }));
 vi.mock('@app/features/calendar/hooks/use-calendar-ui-flag', () => ({
   useCalendarGuestInvitesFlag: () => () => mocks.guestInvites(),

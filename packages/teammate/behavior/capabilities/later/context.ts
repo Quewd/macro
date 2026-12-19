@@ -1,7 +1,7 @@
 import { mkdirSync, watch } from 'node:fs';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
-import { BootRecord } from '@macro-inc/muppet/utilities/boot';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
+import { BootRecord } from '@quewd/muppet/utilities/boot';
 import { agentLedger, capHold } from '../../agent/budget.ts';
 import { currentWake } from '../../agent/wakes.ts';
 import { readJson } from '../../context/disk.ts';

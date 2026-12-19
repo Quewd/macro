@@ -7,7 +7,7 @@
  * on the agent's ledger; anything else under `connected-apps` but a GET is
  * refused. Everything else goes by.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { Trace } from '../../agent/trace.ts';
 import { relayRefusalHeader } from '../../context/relay.ts';

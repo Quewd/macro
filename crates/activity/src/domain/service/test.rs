@@ -6,7 +6,7 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -43,7 +43,7 @@ impl ActivityReads for FakeReads {
 
     async fn entity_activity(
         &self,
-        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _keys: &[(crate::EntityType, String)],
         _per_entity_limit: u32,
     ) -> Result<EntityActivityMap, Self::Err> {
@@ -78,7 +78,7 @@ struct RecordingMetadata {
 impl ActivityMetadataResolver for RecordingMetadata {
     async fn resolve_properties(
         &self,
-        _viewer: &MacroUserIdStr<'_>,
+        _viewer: &QuewdUserIdStr<'_>,
         property_ids: &[String],
     ) -> HashMap<String, ActivityPropertyMetadata> {
         self.requests.lock().unwrap().push(property_ids.to_vec());
@@ -98,8 +98,8 @@ impl ActivityMetadataResolver for RecordingMetadata {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|user@example.com".to_string()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|user@example.com".to_string()).unwrap()
 }
 
 fn time(value: &str) -> DateTime<Utc> {

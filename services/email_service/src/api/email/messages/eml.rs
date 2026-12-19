@@ -5,7 +5,7 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use uuid::Uuid;
 
@@ -48,7 +48,7 @@ impl utoipa::ToSchema for EmlFile {}
 #[tracing::instrument(skip(ctx, authorization, headers), fields(eml_bytes = tracing::field::Empty), err)]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     headers: axum::http::HeaderMap,
     Path(id): Path<Uuid>,
 ) -> Result<Response, AttachmentApiError> {
@@ -60,7 +60,7 @@ pub async fn handler(
     // The raw message carries the code itself; a program reads Quewd's
     // sign-in emails only redacted, through the JSON message routes.
     if quewd_authorization::is_program_run(authorization.authorization.user.attribution(), &headers)
-        && models_email::sign_in_email::is_macro_sign_in_eml(&source.bytes)
+        && models_email::sign_in_email::is_quewd_sign_in_eml(&source.bytes)
     {
         return Ok((
             axum::http::StatusCode::FORBIDDEN,

@@ -33,11 +33,11 @@ use crate::domain::session::MAX_CLEANUP_ATTEMPTS;
 /// The people the tests' flags are set for.
 const PEOPLE: usize = 32;
 
-fn person(n: usize) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|generation-{n}@quewd.com")).unwrap()
+fn person(n: usize) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|generation-{n}@quewd.com")).unwrap()
 }
 
-fn user() -> MacroUserIdStr<'static> {
+fn user() -> QuewdUserIdStr<'static> {
     person(0)
 }
 
@@ -258,7 +258,7 @@ struct FakeRoutines {
 impl RoutineSuggestionApi for FakeRoutines {
     async fn suggestions(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Option<Surface>,
     ) -> anyhow::Result<RoutineSuggestions> {
         anyhow::bail!("generations never read suggestions")
@@ -266,7 +266,7 @@ impl RoutineSuggestionApi for FakeRoutines {
 
     async fn brief(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         surfaces: &[Surface],
         trigger: GenerationTrigger,
         _: Tz,
@@ -290,7 +290,7 @@ impl RoutineSuggestionApi for FakeRoutines {
 
     async fn find_work(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> anyhow::Result<WorkList> {
         self.found_for.lock().unwrap().push(session);
@@ -306,18 +306,18 @@ impl RoutineSuggestionApi for FakeRoutines {
 
     async fn texts(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Uuid],
         _: chrono_tz::Tz,
     ) -> anyhow::Result<Vec<(Uuid, suggestions::domain::model::RoutineText)>> {
         Ok(Vec::new())
     }
 
-    async fn suggested(&self, _: &MacroUserIdStr<'static>, session: Uuid) -> anyhow::Result<u32> {
+    async fn suggested(&self, _: &QuewdUserIdStr<'static>, session: Uuid) -> anyhow::Result<u32> {
         Ok(self.counts.count(&self.repo, session))
     }
 
-    async fn record(&self, _: &MacroUserIdStr<'static>, report: RoutineGenerationReport) {
+    async fn record(&self, _: &QuewdUserIdStr<'static>, report: RoutineGenerationReport) {
         self.reports.lock().unwrap().push(report);
     }
 
@@ -339,7 +339,7 @@ impl RoutineSuggestionApi for FakeRoutines {
         anyhow::bail!("generations never retire")
     }
 
-    async fn dismiss(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> anyhow::Result<()> {
+    async fn dismiss(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> anyhow::Result<()> {
         anyhow::bail!("generations never dismiss")
     }
 
@@ -366,7 +366,7 @@ fn unused<T>() -> Result<T, SuggestionError> {
 impl SuggestionApi for FakeSuggestions {
     async fn feed(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
         _: Option<Tz>,
         _: Option<usize>,
@@ -376,7 +376,7 @@ impl SuggestionApi for FakeSuggestions {
 
     async fn viewed(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
     ) -> Result<(), SuggestionError> {
         unused()
@@ -384,7 +384,7 @@ impl SuggestionApi for FakeSuggestions {
 
     async fn accept(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
         _: Uuid,
         _: suggestions::domain::model::Accept,
@@ -394,7 +394,7 @@ impl SuggestionApi for FakeSuggestions {
 
     async fn dismiss(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
         _: Uuid,
     ) -> Result<(), SuggestionError> {
@@ -403,7 +403,7 @@ impl SuggestionApi for FakeSuggestions {
 
     async fn restore(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
         _: Uuid,
     ) -> Result<(), SuggestionError> {
@@ -421,7 +421,7 @@ impl SuggestionApi for FakeSuggestions {
 
     async fn stop_run(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SuggestionCaller,
         _: Uuid,
     ) -> Result<(), SuggestionError> {
@@ -496,7 +496,7 @@ impl SuggestionApi for FakeSuggestions {
 #[derive(Debug, Clone)]
 struct Generation {
     id: Uuid,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     trigger: GenerationTrigger,
     status: GenerationStatus,
     attempt: u8,
@@ -519,7 +519,7 @@ impl Generation {
 struct Session {
     id: Uuid,
     generation: Uuid,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     agent: BotId,
     kind: SessionKind,
     surfaces: Vec<String>,
@@ -532,7 +532,7 @@ struct Session {
 
 /// A nightly outcome as recorded: whose, what, and their next run.
 type Recorded = (
-    MacroUserIdStr<'static>,
+    QuewdUserIdStr<'static>,
     NightlyOutcome,
     Option<DateTime<Utc>>,
 );
@@ -564,7 +564,7 @@ struct FakeRepo {
 impl FakeRepo {
     fn seed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         trigger: GenerationTrigger,
         status: GenerationStatus,
         attempt: u8,
@@ -585,7 +585,7 @@ impl FakeRepo {
         id
     }
 
-    fn seed_session(&self, generation: Uuid, user: &MacroUserIdStr<'static>) -> Uuid {
+    fn seed_session(&self, generation: Uuid, user: &QuewdUserIdStr<'static>) -> Uuid {
         let id = Uuid::now_v7();
         self.sessions.lock().unwrap().push(Session {
             id,
@@ -689,7 +689,7 @@ impl GenerationRepo for FakeRepo {
 
     async fn admission(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         trigger: GenerationTrigger,
     ) -> Result<AdmissionFacts, Self::Err> {
         let generations = self.generations.lock().unwrap();
@@ -798,7 +798,7 @@ impl GenerationRepo for FakeRepo {
         &self,
         session: Uuid,
         generation: Uuid,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         agent: BotId,
         kind: SessionKind,
         surfaces: &[String],
@@ -810,7 +810,7 @@ impl GenerationRepo for FakeRepo {
         self.sessions.lock().unwrap().push(Session {
             id: session,
             generation,
-            user: MacroUserIdStr::try_from(user.as_ref().to_owned()).unwrap(),
+            user: QuewdUserIdStr::try_from(user.as_ref().to_owned()).unwrap(),
             agent,
             kind,
             surfaces: surfaces.to_vec(),
@@ -912,14 +912,14 @@ impl GenerationRepo for FakeRepo {
 
     async fn last_routines_ok(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<DateTime<Utc>>, Self::Err> {
         Ok(*self.last_routines_ok.lock().unwrap())
     }
 
     async fn routines_ok(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: &str,
         now: DateTime<Utc>,
     ) -> Result<(), Self::Err> {
@@ -930,12 +930,12 @@ impl GenerationRepo for FakeRepo {
 
     async fn record_nightly(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         outcome: NightlyOutcome,
         next_run: Option<DateTime<Utc>>,
         _: DateTime<Utc>,
     ) -> Result<(), Self::Err> {
-        let user = MacroUserIdStr::try_from(user.as_ref().to_owned()).unwrap();
+        let user = QuewdUserIdStr::try_from(user.as_ref().to_owned()).unwrap();
         // Recorded, they leave the due set until their next run: the first
         // of theirs, as tests may list one person more than once.
         let mut due = self.due.lock().unwrap();
@@ -948,7 +948,7 @@ impl GenerationRepo for FakeRepo {
 
     async fn see(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         timezone: &str,
         _: DateTime<Utc>,
         _: DateTime<Utc>,
@@ -957,7 +957,7 @@ impl GenerationRepo for FakeRepo {
         Ok(())
     }
 
-    async fn account(&self, _: &MacroUserIdStr<'_>) -> Result<Option<Uuid>, Self::Err> {
+    async fn account(&self, _: &QuewdUserIdStr<'_>) -> Result<Option<Uuid>, Self::Err> {
         Ok(None)
     }
 
@@ -974,7 +974,7 @@ impl GenerationRepo for FakeRepo {
         Ok(due.iter().take(usize::from(limit)).cloned().collect())
     }
 
-    async fn overview(&self, user: &MacroUserIdStr<'_>) -> Result<OverviewFacts, Self::Err> {
+    async fn overview(&self, user: &QuewdUserIdStr<'_>) -> Result<OverviewFacts, Self::Err> {
         let generations = self.generations.lock().unwrap();
         let mine: Vec<&Generation> = generations.iter().filter(|row| row.user == *user).collect();
         Ok(OverviewFacts {
@@ -1009,7 +1009,7 @@ enum Answer {
 struct FakePlans(Mutex<HashMap<String, Answer>>);
 
 impl FakePlans {
-    fn set(&self, user: &MacroUserIdStr<'_>, answer: Answer) {
+    fn set(&self, user: &QuewdUserIdStr<'_>, answer: Answer) {
         self.0
             .lock()
             .unwrap()
@@ -1019,7 +1019,7 @@ impl FakePlans {
 
 #[async_trait::async_trait]
 impl Plans for FakePlans {
-    async fn paid(&self, user: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report> {
+    async fn paid(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report> {
         let answer = self
             .0
             .lock()
@@ -1226,7 +1226,7 @@ fn zone_out_of_its_night() -> Tz {
         .unwrap()
 }
 
-fn member(user: MacroUserIdStr<'static>, timezone: Tz) -> AudienceMember {
+fn member(user: QuewdUserIdStr<'static>, timezone: Tz) -> AudienceMember {
     AudienceMember {
         user,
         timezone,
@@ -1891,7 +1891,7 @@ async fn a_nightly_tick_records_what_became_of_each_person_due() {
     assert_eq!(h.service.nightly().await.unwrap(), 1);
     h.service.wait().await;
     let recorded = h.repo.nightly();
-    let outcomes: Vec<(MacroUserIdStr<'static>, NightlyOutcome)> = recorded
+    let outcomes: Vec<(QuewdUserIdStr<'static>, NightlyOutcome)> = recorded
         .iter()
         .map(|(user, outcome, _)| (user.clone(), *outcome))
         .collect();

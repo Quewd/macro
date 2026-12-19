@@ -1,6 +1,6 @@
 # Quewd SDK
 
-`@macro-inc/sdk`: entity handles over the generated service clients. Agent code
+`@quewd/sdk`: entity handles over the generated service clients. Agent code
 mode programs run against it, so its TSDoc is agent-facing documentation.
 Wrapping an endpoint: the `add-sdk-endpoint` skill and the
 [SDK rule](../../.agents/rules/sdk.md). Releases: `RELEASING.md`.

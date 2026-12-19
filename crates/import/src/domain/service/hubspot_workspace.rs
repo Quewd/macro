@@ -3,7 +3,7 @@
 
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::ImportServiceImpl;
 use super::crm_workspace::CrmKinds;
@@ -41,7 +41,7 @@ where
     /// Refuse when the user has not connected HubSpot.
     pub(super) async fn check_hubspot_connected(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<()> {
         let reader = self.hubspot.as_ref().ok_or(NOT_AVAILABLE)?;
         if !reader.connected(user).await? {
@@ -53,7 +53,7 @@ where
     #[tracing::instrument(name = "import.hubspot.plan", skip_all, fields(portal, rows), err)]
     pub(super) async fn plan_hubspot(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         control: &JobControl,
     ) -> Result<()> {
         let reader = self.hubspot.clone().ok_or(NOT_AVAILABLE)?;
@@ -77,7 +77,7 @@ where
 
     pub(super) async fn write_hubspot(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: uuid::Uuid,
         control: &JobControl,
     ) -> Result<usize> {

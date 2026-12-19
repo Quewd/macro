@@ -10,7 +10,7 @@ use super::{
 };
 use chrono::{DateTime, Utc};
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{future::Future, sync::Arc};
@@ -158,14 +158,14 @@ where
 {
     pub async fn recover(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> Result<Option<DraftTransferReceipt>, EmailErr> {
         self.repository.recover_transfer(actor.as_ref(), id).await
     }
     pub async fn transfer(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         request: DraftTransferRequest,
     ) -> Result<DraftTransferReceipt, EmailErr> {
         let links = self

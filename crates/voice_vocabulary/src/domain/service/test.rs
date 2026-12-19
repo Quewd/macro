@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::VoiceVocabularyServiceImpl;
 use crate::domain::models::{
@@ -12,8 +12,8 @@ use crate::domain::ports::{VoiceVocabularyRepo, VoiceVocabularyService};
 const USER: &str = "macro|user@quewd.com";
 const MISSING_USER: &str = "macro|missing@quewd.com";
 
-fn user(id: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -39,7 +39,7 @@ impl VoiceVocabularyRepo for FakeRepo {
 
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Option<VoiceVocabulary>>, Self::Err> {
         if self.fail {
             return Err(FakeRepoError);
@@ -49,7 +49,7 @@ impl VoiceVocabularyRepo for FakeRepo {
 
     async fn set(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         vocabulary: &VoiceVocabulary,
     ) -> Result<bool, Self::Err> {
         if self.fail {

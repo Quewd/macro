@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::mailbox::projection::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::HashSet;
 
 impl MailboxProjectionRepository for PgMailboxSync {
@@ -85,7 +85,7 @@ impl MailboxProjectionRepository for PgMailboxSync {
         let mut viewers = HashSet::from([link.macro_id.clone()]);
         for delegate in delegates {
             viewers
-                .insert(MacroUserIdStr::try_from(delegate).map_err(|_| MailboxError::Persistence)?);
+                .insert(QuewdUserIdStr::try_from(delegate).map_err(|_| MailboxError::Persistence)?);
         }
         let message_id = match &lease.event {
             ProjectionEvent::Message { message_id, .. }
@@ -193,15 +193,15 @@ impl PgMailboxSync {
 /// Which of the owner and viewers are Quewd staff (the admin role).
 async fn staff_among(
     db: &sqlx::PgPool,
-    owner: &MacroUserIdStr<'static>,
-    viewers: &HashSet<MacroUserIdStr<'static>>,
-) -> Result<HashSet<MacroUserIdStr<'static>>, MailboxError> {
+    owner: &QuewdUserIdStr<'static>,
+    viewers: &HashSet<QuewdUserIdStr<'static>>,
+) -> Result<HashSet<QuewdUserIdStr<'static>>, MailboxError> {
     use roles_and_permissions::domain::port::StaffDirectory;
     let mut people: Vec<_> = viewers.iter().cloned().collect();
     if !viewers.contains(owner) {
         people.push(owner.clone());
     }
-    roles_and_permissions::outbound::pgpool::MacroDB::new(db.clone())
+    roles_and_permissions::outbound::pgpool::QuewdDB::new(db.clone())
         .staff_among(&people)
         .await
         .map_err(|e| {

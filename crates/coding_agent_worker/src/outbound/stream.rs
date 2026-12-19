@@ -28,7 +28,7 @@ use webhook::domain::models::{
     STREAM_HEARTBEAT_EVENT, STREAM_HEARTBEAT_HEADER, WebhookFilter, WebhookScope,
 };
 
-use crate::config::{HarnessCredentials, MacroApi};
+use crate::config::{HarnessCredentials, QuewdApi};
 
 #[cfg(test)]
 mod test;
@@ -97,7 +97,7 @@ pub struct EventStreamClient {
 
 impl EventStreamClient {
     /// Build a client from the daemon's config and paired credentials.
-    pub fn new(config: &MacroApi, credentials: &HarnessCredentials) -> Self {
+    pub fn new(config: &QuewdApi, credentials: &HarnessCredentials) -> Self {
         Self {
             http: crate::outbound::http::client(),
             base: config.storage_url.trim_end_matches('/').to_owned(),

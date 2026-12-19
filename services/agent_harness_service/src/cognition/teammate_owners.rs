@@ -2,7 +2,7 @@
 //! while they are on its team. Nobody else, the teammate included.
 
 use connectors::inbound::managed::ManagedAccounts;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::future::Future;
 use std::pin::Pin;
 use team_agents::domain::models::TeamAgentManager;
@@ -14,8 +14,8 @@ pub struct TeammateOwners<Managers>(pub Managers);
 impl<Managers: TeamAgentManagers> ManagedAccounts for TeammateOwners<Managers> {
     fn manages<'a>(
         &'a self,
-        manager: &'a MacroUserIdStr<'static>,
-        account: &'a MacroUserIdStr<'static>,
+        manager: &'a QuewdUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async move {
             let current = self
@@ -29,7 +29,7 @@ impl<Managers: TeamAgentManagers> ManagedAccounts for TeammateOwners<Managers> {
 
     fn is_managed<'a>(
         &'a self,
-        account: &'a MacroUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async move {
             let current = self

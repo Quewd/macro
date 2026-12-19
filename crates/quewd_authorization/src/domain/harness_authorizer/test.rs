@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -127,15 +127,15 @@ impl HarnessAuthorizationRepo for FakeRepo {
 
 fn resolved_user(macro_user_id: &str) -> ResolvedBotActingUser {
     ResolvedBotActingUser {
-        macro_user_id: MacroUserIdStr::try_from(macro_user_id.to_string()).unwrap(),
+        macro_user_id: QuewdUserIdStr::try_from(macro_user_id.to_string()).unwrap(),
         fusion_user_id: FUSION_USER_ID.to_string(),
         organization_id: Some(42),
     }
 }
 
 fn assert_error(
-    result: Result<HarnessAuthentication, Report<MacroAuthorizationError>>,
-    expected: MacroAuthorizationError,
+    result: Result<HarnessAuthentication, Report<QuewdAuthorizationError>>,
+    expected: QuewdAuthorizationError,
 ) {
     assert_eq!(result.unwrap_err().current_context(), &expected);
 }
@@ -199,7 +199,7 @@ async fn rejects_claims_for_users_without_access() {
         .authorize_harness(RAW_TOKEN, Some(MEMBER_ID.to_string()))
         .await;
 
-    assert_error(result, MacroAuthorizationError::ActingUserNotAuthorized);
+    assert_error(result, QuewdAuthorizationError::ActingUserNotAuthorized);
 }
 
 #[tokio::test]
@@ -210,7 +210,7 @@ async fn rejects_claims_for_unknown_users() {
         .authorize_harness(RAW_TOKEN, Some("macro|nobody@example.com".to_string()))
         .await;
 
-    assert_error(result, MacroAuthorizationError::ActingUserNotAuthorized);
+    assert_error(result, QuewdAuthorizationError::ActingUserNotAuthorized);
 }
 
 #[tokio::test]
@@ -222,7 +222,7 @@ async fn rejects_unknown_token_without_marking_or_policy_lookups() {
         .authorize_harness(RAW_TOKEN, None)
         .await;
 
-    assert_error(result, MacroAuthorizationError::InvalidCredentials);
+    assert_error(result, QuewdAuthorizationError::InvalidCredentials);
     let calls = repo.calls.lock().unwrap();
     assert!(calls.marked_token_ids.is_empty());
     assert!(calls.user_lookups.is_empty());
@@ -238,7 +238,7 @@ async fn maps_repository_failures_to_unavailable() {
         let result = HarnessAuthorizerService::new(FakeRepo::owned_by_user().fail_at(failure))
             .authorize_harness(RAW_TOKEN, None)
             .await;
-        assert_error(result, MacroAuthorizationError::Unavailable);
+        assert_error(result, QuewdAuthorizationError::Unavailable);
     }
 
     let result = HarnessAuthorizerService::new(
@@ -246,5 +246,5 @@ async fn maps_repository_failures_to_unavailable() {
     )
     .authorize_harness(RAW_TOKEN, Some(MEMBER_ID.to_string()))
     .await;
-    assert_error(result, MacroAuthorizationError::Unavailable);
+    assert_error(result, QuewdAuthorizationError::Unavailable);
 }

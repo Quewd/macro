@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::PgImportRepo;
@@ -13,7 +13,7 @@ impl PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     pub(super) async fn defer_linked_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         reason: &str,
     ) -> Result<bool> {
@@ -50,7 +50,7 @@ impl PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     pub(super) async fn clear_stale_team_link(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> Result<bool> {
         let changed = sqlx::query!(
@@ -71,7 +71,7 @@ impl PgImportRepo {
     #[tracing::instrument(skip(self, user, still_deleted), err)]
     pub(super) async fn renew_deleted_target<F, Fut>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         entity_id: &str,
         reason: Option<&str>,

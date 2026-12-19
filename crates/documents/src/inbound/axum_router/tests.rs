@@ -20,12 +20,12 @@ use entity_registry::NonUserOwners;
 use http_body_util::BodyExt;
 use lexical_client::LexicalClient;
 use quewd_authorization::{
-    BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
-    BotAuthentication, BotScope, INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER,
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, MacroUserAuthentication,
+    BOT_FOR_QUEWD_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
+    BotAuthentication, BotScope, INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, QuewdUserAuthentication,
 };
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId, user_id::QuewdUserIdStr};
 use model::{
     document::{DocumentBasic, DocumentMetadata, FileType, response::DocumentResponseMetadata},
     sync_service::SyncServiceVersionID,
@@ -477,7 +477,7 @@ impl DocumentService for FakeDocumentService {
     async fn update_task_status(
         &self,
         _entity_access_receipt: EntityAccessReceipt<entity_access::domain::models::EditAccessLevel>,
-        _credited_user: Option<MacroUserIdStr<'static>>,
+        _credited_user: Option<QuewdUserIdStr<'static>>,
         _source: Option<models_properties::service::property_change_source::PropertyChangeSource>,
         _status: &str,
     ) -> Result<(), DocumentError> {
@@ -828,7 +828,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -853,7 +853,7 @@ impl EntityAccessService for FakeEntityAccessService {
         }
 
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr::try_from(user_id.as_ref().to_string())
+            QuewdUserIdStr::try_from(user_id.as_ref().to_string())
                 .expect("test user id should be valid"),
             entity_access::domain::models::Entity {
                 entity_id: entity_id.to_string(),
@@ -893,7 +893,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -916,7 +916,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -935,7 +935,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -945,7 +945,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -956,7 +956,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -976,7 +976,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(*self.team_info.lock().expect("team info lock poisoned"))
     }
@@ -1002,15 +1002,15 @@ impl FakeAuthorizationService {
     }
 }
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("auth calls lock poisoned")
             .push(AuthorizationCall::Jwt(jwt.to_string()));
 
         if jwt != JWT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(user_context(JWT_USER_ID))
@@ -1019,7 +1019,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -1029,7 +1029,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("auth calls lock poisoned")
@@ -1039,7 +1039,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             });
 
         if !matches!(provided_key, STANDARD_INTERNAL_KEY | LEGACY_INTERNAL_KEY) {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.as_deref().map(user_context))
@@ -1050,9 +1050,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         if bot_token != BOT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(BotAuthentication {
@@ -1062,7 +1062,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             team_id: Some(TEAM_ID),
             acting_user: acting_user
                 .and_then(|claims| claims.user_id)
-                .map(|user_id| MacroUserAuthentication {
+                .map(|user_id| QuewdUserAuthentication {
                     origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
@@ -1074,8 +1074,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     }
 }
 
-fn user(user_id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(user_id.to_string()).expect("test user id should be valid")
+fn user(user_id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(user_id.to_string()).expect("test user id should be valid")
 }
 
 fn team_bot() -> CreationPrincipal {
@@ -1199,7 +1199,7 @@ fn test_state(
     let state = DocumentRouterState {
         service: document_service.clone(),
         access_service: Arc::new(access_service.clone()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(authorization_service.clone())),
         pool,
         task_dedup_service,
         lexical_client,
@@ -1349,7 +1349,7 @@ fn with_user_bot(builder: Builder) -> Builder {
     builder
         .header(BOT_TOKEN_HEADER, BOT_TOKEN)
         .header(BOT_SCOPE_HEADER, "user")
-        .header(BOT_FOR_MACRO_USER_ID_HEADER, JWT_USER_ID)
+        .header(BOT_FOR_QUEWD_USER_ID_HEADER, JWT_USER_ID)
 }
 
 fn with_team_bot(builder: Builder) -> Builder {
@@ -1371,7 +1371,7 @@ fn with_jwt(builder: Builder) -> Builder {
 fn with_internal_caller(builder: Builder) -> Builder {
     builder
         .header(INTERNAL_API_KEY_HEADER, STANDARD_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
 }
 
 type Authenticate = fn(Builder) -> Builder;
@@ -1735,7 +1735,7 @@ async fn standard_internal_headers_reach_the_document_service() {
     let request = finish_request(
         internal_create_request()
             .header(INTERNAL_API_KEY_HEADER, STANDARD_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
         None,
     );
 
@@ -1766,7 +1766,7 @@ async fn different_keys_under_the_standard_and_legacy_headers_are_refused() {
     let request = finish_request(
         internal_create_request()
             .header(INTERNAL_API_KEY_HEADER, STANDARD_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
             .header(LEGACY_INTERNAL_API_KEY_HEADER, LEGACY_INTERNAL_KEY)
             .header(LEGACY_INTERNAL_USER_ID_HEADER, LEGACY_INTERNAL_USER_ID),
         None,
@@ -2102,7 +2102,7 @@ struct FakeCanvasImages(Mutex<Vec<(String, String, Vec<u8>)>>);
 impl crate::domain::canvas::CanvasImageStore for FakeCanvasImages {
     async fn save_png(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         name: &str,
         png: Vec<u8>,
     ) -> anyhow::Result<crate::domain::canvas::StoredCanvasImage> {

@@ -219,7 +219,7 @@ async fn mentions_mail_and_calls_only_admit_their_recipient_even_when_others_hav
         subscribed.filters = serde_json::from_value(json!([{"events":[name]}])).unwrap();
         let mut other = subscribed.clone();
         other.action_id = generate_uuid_v7();
-        other.owner = Owner::User(MacroUserIdStr::parse_from_str("macro|other@quewd.com").unwrap());
+        other.owner = Owner::User(QuewdUserIdStr::parse_from_str("macro|other@quewd.com").unwrap());
         let action_id = subscribed.action_id;
         let repo = Arc::new(Repo::default());
         repo.0.lock().unwrap().configurations = vec![subscribed, other];
@@ -450,7 +450,7 @@ async fn subscribed_github_events_admit_once_and_keep_the_payload_for_the_agent(
     }
 }
 
-fn received(owner: &MacroUserIdStr<'static>, link_id: Uuid) -> IncomingEvent {
+fn received(owner: &QuewdUserIdStr<'static>, link_id: Uuid) -> IncomingEvent {
     let id = generate_uuid_v7();
     IncomingEvent {
         event_id: generate_uuid_v7(),
@@ -470,7 +470,7 @@ fn received(owner: &MacroUserIdStr<'static>, link_id: Uuid) -> IncomingEvent {
     }
 }
 
-fn mail_routine(owner: &MacroUserIdStr<'static>) -> EventActionConfiguration {
+fn mail_routine(owner: &QuewdUserIdStr<'static>) -> EventActionConfiguration {
     EventActionConfiguration {
         owner: Owner::User(owner.clone()),
         filters: serde_json::from_value(json!([{"events":["email.message_received"]}])).unwrap(),
@@ -478,8 +478,8 @@ fn mail_routine(owner: &MacroUserIdStr<'static>) -> EventActionConfiguration {
     }
 }
 
-fn account(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn account(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 #[tokio::test]

@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use document_sub_type::DocumentSubType;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::{
     DocumentPreviewData, DocumentPreviewDataSubType, DocumentPreviewV2, WithDocumentId,
 };
@@ -42,7 +42,7 @@ impl From<PreviewQueryResult> for DocumentPreviewData {
 pub async fn batch_get_document_preview_v2(
     db: &sqlx::Pool<sqlx::Postgres>,
     document_ids: &[String],
-    viewer_id: Option<&MacroUserIdStr<'_>>,
+    viewer_id: Option<&QuewdUserIdStr<'_>>,
 ) -> anyhow::Result<Vec<DocumentPreviewV2>> {
     let viewer_id: Option<&str> = viewer_id.map(|id| id.as_ref());
     let status_property_id = SystemPropertyKey::STATUS_UUID;

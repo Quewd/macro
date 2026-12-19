@@ -14,7 +14,7 @@ use import_notion::domain::model::{
     NotionDataSource, NotionId, NotionPage, NotionPropertyKind, NotionPropertySchema, NotionValue,
 };
 use import_notion::domain::ports::NotionApi;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, ColumnKind, DatabaseId, DatabaseOp, EntityKind,
     EntityRef, NewColumn, OpResult, RowChange, RowChanges, RowId, RowsChange, RowsResult,
@@ -103,7 +103,7 @@ pub(in super::super) async fn write_database<
 >(
     api: &Api,
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     folder: Uuid,
     share: bool,
@@ -158,7 +158,7 @@ pub(in super::super) async fn write_prepared_database<
 >(
     api: &Api,
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     share: bool,
     people: &PeopleMap,
@@ -406,7 +406,7 @@ pub(in super::super) async fn write_prepared_database<
 /// anything is written into it.
 async fn database_once<Writer: WorkspaceWriter, Store: WrittenObjects>(
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     folder: Option<Uuid>,
     progress: &Progress<'_, Store>,
@@ -589,7 +589,7 @@ fn inserted_rows(results: &[OpResult]) -> Vec<RowId> {
 async fn write_row_bodies<Api: NotionApi, Writer: WorkspaceWriter, Store: WrittenObjects>(
     api: &Api,
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     folder: Option<Uuid>,
     share: bool,
@@ -827,7 +827,7 @@ fn owned_batches<Item: Clone>(items: &[Item]) -> Vec<Vec<Item>> {
 pub(in super::super) async fn link_relations<Writer: WorkspaceWriter, Store: WrittenObjects>(
     writer: &Writer,
     store: &Store,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     databases: &HashMap<NotionId, WrittenDatabase>,
     cancel: &Cancel,
 ) -> anyhow::Result<()> {

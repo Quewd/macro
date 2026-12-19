@@ -1,8 +1,8 @@
-//! `agent_repos` rows in MacroDB.
+//! `agent_repos` rows in QuewdDB.
 
 use std::str::FromStr;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -31,7 +31,7 @@ pub enum PgRepoRepositoryError {
     SizeOutOfRange(u64),
 }
 
-/// [`RepoRepository`] over MacroDB.
+/// [`RepoRepository`] over QuewdDB.
 #[derive(Clone)]
 pub struct PgRepoRepository {
     pool: PgPool,
@@ -59,7 +59,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(name = "agent_git.lock_repo", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
     async fn lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<PgRepoLock, PgRepoRepositoryError> {
         let mut session = self.pool.acquire().await?;
         session.close_on_drop();
@@ -75,7 +75,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(name = "agent_git.try_lock_repo", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), locked = tracing::field::Empty), err)]
     async fn try_lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<PgRepoLock>, PgRepoRepositoryError> {
         let mut session = self.pool.acquire().await?;
         let locked = sqlx::query_scalar!(
@@ -96,7 +96,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn find_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AgentRepo>, PgRepoRepositoryError> {
         let row = sqlx::query!(
             r#"
@@ -113,7 +113,7 @@ impl RepoRepository for PgRepoRepository {
             return Ok(None);
         };
 
-        let stored_user_id = MacroUserIdStr::try_from(row.agent_user_id.clone())
+        let stored_user_id = QuewdUserIdStr::try_from(row.agent_user_id.clone())
             .map_err(|_| PgRepoRepositoryError::MalformedUserId(row.agent_user_id))?;
 
         Ok(Some(AgentRepo {
@@ -129,7 +129,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn upsert_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> Result<bool, PgRepoRepositoryError> {
@@ -155,7 +155,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn insert_repo_if_missing(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> Result<(), PgRepoRepositoryError> {
@@ -174,7 +174,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn record_push(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         size_bytes: u64,
     ) -> Result<(), PgRepoRepositoryError> {
         let size = i64::try_from(size_bytes)
@@ -198,9 +198,9 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(name = "agent_git.clone_token.insert", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), minted_by = %agent_credentials::telemetry_id(minted_by.as_ref()), %expires_at), err)]
     async fn insert_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
-        minted_by: &MacroUserIdStr<'_>,
+        minted_by: &QuewdUserIdStr<'_>,
         expires_at: chrono::DateTime<chrono::Utc>,
     ) -> Result<(), PgRepoRepositoryError> {
         sqlx::query!(
@@ -237,9 +237,9 @@ impl RepoRepository for PgRepoRepository {
         let Some(row) = row else {
             return Ok(None);
         };
-        let agent_user_id = MacroUserIdStr::try_from(row.agent_user_id.clone())
+        let agent_user_id = QuewdUserIdStr::try_from(row.agent_user_id.clone())
             .map_err(|_| PgRepoRepositoryError::MalformedUserId(row.agent_user_id))?;
-        let minted_by = MacroUserIdStr::try_from(row.minted_by.clone())
+        let minted_by = QuewdUserIdStr::try_from(row.minted_by.clone())
             .map_err(|_| PgRepoRepositoryError::MalformedUserId(row.minted_by))?;
         Ok(Some(StoredCloneToken {
             agent_user_id,
@@ -252,7 +252,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(name = "agent_git.clone_token.spend", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), spent = tracing::field::Empty), err)]
     async fn spend_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
     ) -> Result<bool, PgRepoRepositoryError> {
         let spent = sqlx::query!(
@@ -278,7 +278,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<(String, String)>, PgRepoRepositoryError> {
         let rows = sqlx::query!(
             "SELECT job_id, blob_sha FROM agent_job_index WHERE agent_user_id = $1",
@@ -295,7 +295,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, fields(jobs = jobs.len(), removed = removed.len()), err)]
     async fn replace_indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         jobs: &[IndexedJob],
         removed: &[String],
     ) -> Result<(), PgRepoRepositoryError> {
@@ -359,7 +359,7 @@ impl RepoRepository for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), PgRepoRepositoryError> {
         sqlx::query!(
             "DELETE FROM agent_repos WHERE agent_user_id = $1",
@@ -387,8 +387,8 @@ fn database_number(number: MigrationNumber) -> Result<i32, PgRepoRepositoryError
         .map_err(|_| PgRepoRepositoryError::MalformedMigration(number.to_string()))
 }
 
-fn stored_agent(agent_user_id: String) -> Result<MacroUserIdStr<'static>, PgRepoRepositoryError> {
-    MacroUserIdStr::try_from(agent_user_id.clone())
+fn stored_agent(agent_user_id: String) -> Result<QuewdUserIdStr<'static>, PgRepoRepositoryError> {
+    QuewdUserIdStr::try_from(agent_user_id.clone())
         .map_err(|_| PgRepoRepositoryError::MalformedUserId(agent_user_id))
 }
 
@@ -398,7 +398,7 @@ impl MigrationRecords for PgRepoRepository {
 
     async fn lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<PgRepoLock, PgRepoRepositoryError> {
         RepoRepository::lock_repo(self, agent_user_id).await
     }
@@ -406,7 +406,7 @@ impl MigrationRecords for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn repo_exists(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<bool, PgRepoRepositoryError> {
         Ok(sqlx::query_scalar!(
             r#"SELECT EXISTS (SELECT 1 FROM agent_repos WHERE agent_user_id = $1) AS "exists!""#,
@@ -419,7 +419,7 @@ impl MigrationRecords for PgRepoRepository {
     #[tracing::instrument(skip_all, err)]
     async fn migrations(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<IndexedMigration>, PgRepoRepositoryError> {
         let rows = sqlx::query!(
             r#"
@@ -451,7 +451,7 @@ impl MigrationRecords for PgRepoRepository {
     #[tracing::instrument(skip_all, fields(rows = rows.len(), removed = removed.len()), err)]
     async fn replace_migrations(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         rows: &[IndexedMigration],
         removed: &[MigrationNumber],
     ) -> Result<(), PgRepoRepositoryError> {
@@ -507,7 +507,7 @@ impl MigrationRecords for PgRepoRepository {
         &self,
         number: MigrationNumber,
         limit: u32,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, PgRepoRepositoryError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, PgRepoRepositoryError> {
         let agents = sqlx::query_scalar!(
             r#"
             SELECT r.agent_user_id

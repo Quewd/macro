@@ -469,7 +469,7 @@
   window.addEventListener('message', (event) => {
     // The artifact can dispatch a message event naming the host as its source.
     if (!event.isTrusted || event.source !== host || !event.data) return;
-    const command = event.data.macroEditCommand;
+    const command = event.data.quewdEditCommand;
     if (!command || typeof command !== 'object') return;
 
     if (command.select !== undefined) {
@@ -509,4 +509,4 @@
   });
 
   addEventListener('load', () => send({ ready: true }));
-})(parent, __MACRO_EDIT_TOKEN__, __MACRO_EDIT_KIND__);
+})(parent, __QUEWD_EDIT_TOKEN__, __QUEWD_EDIT_KIND__);

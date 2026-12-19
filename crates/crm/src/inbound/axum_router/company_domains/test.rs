@@ -8,7 +8,7 @@ use axum::{
 use chrono::Utc;
 use entity_access::domain::models::AccessLevel;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -57,7 +57,7 @@ async fn seed_team(pool: &sqlx::PgPool, team: Uuid) -> anyhow::Result<()> {
 }
 
 fn router(repo: CompaniesRepositoryImpl, level: AccessLevel) -> Router {
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: INTERNAL_KEY.to_string(),
@@ -75,7 +75,7 @@ fn router(repo: CompaniesRepositoryImpl, level: AccessLevel) -> Router {
             service: Arc::new(CrmServiceImpl::new(repo, NoOpCompanyMetadataResolver)),
             stage_service: Arc::new(()),
             entity_access_service: Arc::new(FakeEntityAccessService::with_access_level(level)),
-            authorization_state: MacroAuthorizationState::new(Arc::new(authorization)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(authorization)),
         })
 }
 
@@ -98,7 +98,7 @@ async fn send(router: &Router, request: Request<Body>) -> anyhow::Result<(Status
     Ok((status, body))
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn company_domain_routes_need_edit_access_and_name_the_company_holding_a_domain(
     pool: sqlx::PgPool,
 ) -> anyhow::Result<()> {

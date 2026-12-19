@@ -44,7 +44,7 @@ class E2ePhasesTest(unittest.TestCase):
                 "prompt->reply": 8.0,
                 "enroll_ready": 27.0,
                 "enroll_ready->connected": 5.0,
-                "host:macroRestore": 1.34,
+                "host:quewdRestore": 1.34,
                 "host:total": 1.6,
                 "span:computer.setup": 32.0,
             },

@@ -8,7 +8,7 @@ use entity_access::domain::{
     models::{AccessError, AccessLevel, EntityPermission, ParticipantRole, TeamRole},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, OwnedEntity};
 use rootcause::markers::{Cloneable, Dynamic};
 use tracing::Instrument;
@@ -166,7 +166,7 @@ pub trait EntityPermissionEdgeReader: Send + Sync + 'static {
     /// entities map to `None` instead of leaking their existence.
     fn get_entity_permissions<'a>(
         &'a self,
-        user_id: &'a MacroUserIdStr<'static>,
+        user_id: &'a QuewdUserIdStr<'static>,
         organization_id: Option<i64>,
         entities: Vec<Entity<'static>>,
     ) -> impl Future<
@@ -181,7 +181,7 @@ where
 {
     async fn get_entity_permissions(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         organization_id: Option<i64>,
         entities: Vec<Entity<'static>>,
     ) -> Result<HashMap<Entity<'static>, Option<EntityPermission>>, rootcause::Report> {
@@ -222,7 +222,7 @@ pub struct NoOpEntityPermissionEdgeReader;
 impl EntityPermissionEdgeReader for NoOpEntityPermissionEdgeReader {
     async fn get_entity_permissions(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _organization_id: Option<i64>,
         entities: Vec<Entity<'static>>,
     ) -> Result<HashMap<Entity<'static>, Option<EntityPermission>>, rootcause::Report> {
@@ -233,7 +233,7 @@ impl EntityPermissionEdgeReader for NoOpEntityPermissionEdgeReader {
 /// Request-scoped DataLoader for current-viewer entity permissions.
 pub struct EntityPermissionLoader<R> {
     /// Authenticated viewer whose permissions are requested.
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     /// Organization context used when resolving permissions.
     organization_id: Option<i64>,
     /// Domain-facing reader that resolves effective access.
@@ -242,7 +242,7 @@ pub struct EntityPermissionLoader<R> {
 
 impl<R> EntityPermissionLoader<R> {
     /// Construct a permission loader for one authenticated viewer.
-    pub fn new(user_id: MacroUserIdStr<'static>, organization_id: Option<i64>, reader: R) -> Self {
+    pub fn new(user_id: QuewdUserIdStr<'static>, organization_id: Option<i64>, reader: R) -> Self {
         Self {
             user_id,
             organization_id,
@@ -287,7 +287,7 @@ pub type EntityPermissionDataLoader<R> = DataLoader<EntityPermissionLoader<R>, H
 /// (a streamed sync page) turns it on with `enable_all_cache(true)` so a
 /// page's prefetched permissions serve its entities' fields.
 pub fn entity_permission_loader<R>(
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     organization_id: Option<i64>,
     reader: R,
 ) -> EntityPermissionDataLoader<R>

@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use chrono::{TimeZone, Utc};
 use databases::domain::models::{ColumnId, DatabaseId, OptionId, RowId, TableId, TableVersion};
 use entity_access::domain::models::AccessLevel;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::DateRange;
 
 use super::*;
@@ -18,7 +18,7 @@ use crate::domain::{
 
 fn viewer() -> Viewer {
     Viewer {
-        user_id: MacroUserIdStr::parse_from_str("macro|me@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|me@example.com")
             .unwrap()
             .into_owned(),
         acting_bot: None,
@@ -609,7 +609,7 @@ async fn new_contacts_at_one_new_domain_share_one_new_company() {
     let service = CrmTransferServiceImpl::new(
         Arc::new(Workflows::new(contacts)),
         Records {
-            contacts: HashMap::from([("ana@acme.com".to_owned(), known)]),
+            contacts: HashMap::from([("ana@acme.example.com".to_owned(), known)]),
             ..Records::default()
         },
         Files::default(),

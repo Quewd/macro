@@ -23,7 +23,7 @@ use bot_id::BotId;
 use chrono::{DateTime, TimeDelta, Utc};
 use feature_flags::FeatureFlags;
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use model_notifications::{PingAgent, PingMessage, PingMetadata};
 use notification::domain::models::SendNotificationRequestBuilder;
@@ -99,7 +99,7 @@ pub(crate) fn shown_in_inbox(entity_type: EntityType) -> bool {
 
 /// Who is sending: the acting user, and the agent whose code runs for them.
 pub(crate) struct PingSender {
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The user's opaque FusionAuth id, recorded in traces in place of
     /// `user`, which carries an email address.
     pub opaque_id: String,
@@ -109,7 +109,7 @@ pub(crate) struct PingSender {
 /// What the sender wrote and where it points.
 pub(crate) struct PingDraft {
     /// Who gets it; empty sends it to the sender.
-    pub recipients: Vec<MacroUserIdStr<'static>>,
+    pub recipients: Vec<QuewdUserIdStr<'static>>,
     pub body: String,
     pub link: Entity<'static>,
 }
@@ -121,7 +121,7 @@ pub(crate) struct PingDraft {
 pub struct PingOutcome {
     /// The recipients it was queued for, in the order they were named.
     #[schema(value_type = Vec<String>)]
-    pub notified: Vec<MacroUserIdStr<'static>>,
+    pub notified: Vec<QuewdUserIdStr<'static>>,
     /// The recipients it was not sent to.
     pub skipped: Vec<SkippedRecipient>,
 }
@@ -132,7 +132,7 @@ pub struct PingOutcome {
 pub struct SkippedRecipient {
     /// The recipient.
     #[schema(value_type = String)]
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Why they were left out.
     pub reason: SkipReason,
 }
@@ -202,7 +202,7 @@ pub(crate) enum PingError {
 pub(crate) trait LinkAccess: Send + Sync + 'static {
     fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         entity: &Entity<'_>,
     ) -> impl Future<Output = Result<bool, rootcause::Report>> + Send;
 }
@@ -213,7 +213,7 @@ pub(crate) trait FeedVisibility: Send + Sync + 'static {
     /// `None` when the viewer's inbox would not list it.
     fn listing(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         link: &Entity<'static>,
     ) -> impl Future<Output = Result<Option<Listing>, rootcause::Report>> + Send;
 }
@@ -242,7 +242,7 @@ pub(crate) trait ChannelMessages: Send + Sync + 'static {
     /// read its channel.
     fn locate(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> impl Future<Output = Result<Option<LocatedMessage>, rootcause::Report>> + Send;
 }
@@ -264,7 +264,7 @@ pub(crate) trait SendAllowance: Send + Sync + 'static {
     /// allowance. Nothing is counted when they do not all fit.
     fn take(
         &self,
-        sender: &MacroUserIdStr<'_>,
+        sender: &QuewdUserIdStr<'_>,
         notifications: u64,
     ) -> impl Future<Output = Result<Result<(), AllowanceExceeded>, rootcause::Report>> + Send;
 
@@ -273,14 +273,14 @@ pub(crate) trait SendAllowance: Send + Sync + 'static {
     /// are at it.
     fn take_received(
         &self,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, rootcause::Report>> + Send;
 
     /// Give back one notification [`SendAllowance::take_received`] counted,
     /// for a send that did not go out.
     fn give_back_received(
         &self,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), rootcause::Report>> + Send;
 }
 
@@ -370,7 +370,7 @@ where
 
         // Nobody named means the sender; a name given twice counts once.
         let mut named = HashSet::new();
-        let mut recipients: Vec<MacroUserIdStr<'static>> = draft
+        let mut recipients: Vec<QuewdUserIdStr<'static>> = draft
             .recipients
             .into_iter()
             .filter(|recipient| named.insert(recipient.clone()))
@@ -523,10 +523,10 @@ where
     /// checked with the link and who has no cap on pings to themselves.
     async fn admit(
         &self,
-        recipient: MacroUserIdStr<'static>,
+        recipient: QuewdUserIdStr<'static>,
         own: bool,
         entity: &Entity<'static>,
-    ) -> (MacroUserIdStr<'static>, Result<Listing, Admission>) {
+    ) -> (QuewdUserIdStr<'static>, Result<Listing, Admission>) {
         // The semaphore is never closed, so acquiring cannot fail.
         let admission = match ADMISSION_SLOTS.acquire().await {
             Ok(_slot) => self.check(&recipient, own, entity).await,
@@ -539,7 +539,7 @@ where
 
     async fn check(
         &self,
-        recipient: &MacroUserIdStr<'static>,
+        recipient: &QuewdUserIdStr<'static>,
         own: bool,
         entity: &Entity<'static>,
     ) -> Result<Listing, Admission> {
@@ -577,7 +577,7 @@ where
     /// Give back the received counts [`Self::admit`] took for `outcome`'s
     /// notified recipients, when the send does not go out. A count that
     /// cannot be given back stays spent until the hour is up.
-    async fn give_back(&self, outcome: &PingOutcome, sender: &MacroUserIdStr<'_>) {
+    async fn give_back(&self, outcome: &PingOutcome, sender: &QuewdUserIdStr<'_>) {
         for recipient in outcome
             .notified
             .iter()
@@ -593,7 +593,7 @@ where
     /// it. A channel message files it under the message's channel.
     async fn target(
         &self,
-        sender: &MacroUserIdStr<'static>,
+        sender: &QuewdUserIdStr<'static>,
         link: Entity<'static>,
     ) -> Result<Target, PingError> {
         if link.entity_type == EntityType::ChannelMessage {
@@ -655,7 +655,7 @@ fn notification_id(
     sender: &PingSender,
     entity: &Entity<'_>,
     metadata: &PingMetadata,
-    recipients: &HashSet<MacroUserIdStr<'static>>,
+    recipients: &HashSet<QuewdUserIdStr<'static>>,
     now: DateTime<Utc>,
 ) -> Uuid {
     let mut recipients: Vec<&str> = recipients

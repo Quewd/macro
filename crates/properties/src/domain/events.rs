@@ -8,9 +8,9 @@ mod test;
 
 use activity::Actor;
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroPropertiesTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdPropertiesTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use models_properties::service::property_option::PropertyOptionValue;
 use models_properties::service::property_value::PropertyValue;
@@ -24,7 +24,7 @@ pub struct PropertyCreatedMetadata {
     /// Identifier of the created property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who created the property, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Scope that owns the property definition.
     pub owner: PropertyOwner,
     /// Human-readable property name.
@@ -45,7 +45,7 @@ pub struct PropertyDeletedMetadata {
     /// Identifier of the deleted property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who deleted the property, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Scope that owned the property definition.
     pub owner: PropertyOwner,
     /// Property name at deletion time.
@@ -62,7 +62,7 @@ pub struct PropertyOptionCreatedMetadata {
     /// Identifier of the option's property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who created the option, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Selectable option value.
     pub value: PropertyOptionValue,
     /// Optional hexadecimal display color.
@@ -79,7 +79,7 @@ pub struct PropertyOptionUpdatedMetadata {
     /// Identifier of the option's property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who updated the option, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Full option value after the update.
     pub value: PropertyOptionValue,
     /// Full optional display color after the update.
@@ -96,7 +96,7 @@ pub struct PropertyOptionDeletedMetadata {
     /// Identifier of the option's property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who deleted the option, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Option value at deletion time.
     pub value: PropertyOptionValue,
 }
@@ -113,7 +113,7 @@ pub struct EntityPropertyUpdatedMetadata {
     /// Identifier of the property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who changed the value, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Who mechanically changed the value. Absent on events published
     /// before attribution: ingest then treats [`Self::actor_user_id`] as
     /// the actor.
@@ -122,7 +122,7 @@ pub struct EntityPropertyUpdatedMetadata {
     /// The user whose feed this change belongs on, when different from
     /// [`Self::actor`]. Absent means the actor is also the subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
     /// The outside event behind the change, when an integration made it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<PropertyChangeSource>,
@@ -153,7 +153,7 @@ pub struct EntityPropertyDeletedMetadata {
     /// Identifier of the property definition.
     pub property_definition_id: Uuid,
     /// Authenticated user who deleted the value, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Who mechanically deleted the value. Absent on events published
     /// before attribution: ingest then treats [`Self::actor_user_id`] as
     /// the actor.
@@ -162,7 +162,7 @@ pub struct EntityPropertyDeletedMetadata {
     /// The user whose feed this deletion belongs on, when different from
     /// [`Self::actor`]. Absent means the actor is also the subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
 }
 
 /// Metadata for [`PropertyTopicEvent::EntityPropertiesCleared`].
@@ -173,7 +173,7 @@ pub struct EntityPropertiesClearedMetadata {
     /// Type of the entity whose properties were cleared.
     pub entity_type: EntityType,
     /// Authenticated user who cleared the values, or `None` for a system operation.
-    pub actor_user_id: Option<MacroUserIdStr<'static>>,
+    pub actor_user_id: Option<QuewdUserIdStr<'static>>,
     /// Who mechanically cleared the values. Absent on events published
     /// before attribution: ingest then treats [`Self::actor_user_id`] as
     /// the actor.
@@ -182,10 +182,10 @@ pub struct EntityPropertiesClearedMetadata {
     /// The user whose feed this clear belongs on, when different from
     /// [`Self::actor`]. Absent means the actor is also the subject.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
 }
 
-/// Property mutation events published to [`MacroPropertiesTopic`].
+/// Property mutation events published to [`QuewdPropertiesTopic`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum PropertyTopicEvent {
@@ -216,18 +216,18 @@ pub enum PropertyTopicEvent {
 }
 
 impl TopicEvent for PropertyTopicEvent {
-    type Topic = MacroPropertiesTopic;
+    type Topic = QuewdPropertiesTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroPropertiesTopic`].
-pub struct PropertyMacroEvent {
+/// Publishable event for [`QuewdPropertiesTopic`].
+pub struct PropertyQuewdEvent {
     key: String,
     event: Event<PropertyTopicEvent>,
 }
 
-impl PropertyMacroEvent {
+impl PropertyQuewdEvent {
     /// Build a property-created event keyed by the bare property definition id.
     pub fn created(metadata: PropertyCreatedMetadata) -> Self {
         Self::new(
@@ -301,7 +301,7 @@ impl PropertyMacroEvent {
     }
 }
 
-impl MacroEvent for PropertyMacroEvent {
+impl QuewdEvent for PropertyQuewdEvent {
     type EventPayload = PropertyTopicEvent;
 
     fn key(&self) -> &str {

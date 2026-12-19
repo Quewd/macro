@@ -70,7 +70,7 @@ mod live {
     use crate::outbound::icloud_mailbox::IcloudLogins;
     use email_api_client::domain::models::{EmailApiError, ProviderId};
     use icloud_mail::{IcloudLogin, ImapEndpoint};
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
     const PASSWORD: &str = "abcd-efgh-ijkl-mnop";
 
@@ -110,7 +110,7 @@ mod live {
     /// Nothing before SMTP can leave a send unconfirmed: a missing inbox or an
     /// unreadable login fails preparation, which scheduled delivery retries
     /// or fails, and SMTP (here an address nothing listens on) is never asked.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn failures_before_smtp_are_preparation_failures(db: PgPool) {
         let sender = IcloudSender::new(
             IcloudMailboxGateway::with_endpoint(LoginUnavailable, ImapEndpoint::plain("127.0.0.1", 9)),
@@ -137,7 +137,7 @@ mod live {
     /// GreenMail (see the proof's `smtp-live.txt`): SMTP on 3025, IMAP on
     /// 3143, a Sent folder flagged `\Sent` is not offered, so the copy goes
     /// to the created `Sent Messages`.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     #[ignore = "needs the local GreenMail SMTP and IMAP servers on ports 3025 and 3143"]
     async fn a_sent_message_reaches_every_recipient_and_files_a_read_copy(db: PgPool) {
         let link = icloud_link(&db).await;

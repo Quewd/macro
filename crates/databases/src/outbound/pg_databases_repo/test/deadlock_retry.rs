@@ -49,7 +49,7 @@ async fn attempts(pool: &PgPool) -> i64 {
     sqlx::Row::get(&row, 0)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_table_delete_chosen_as_a_deadlock_victim_is_retried(pool: PgPool) {
     let guests = guests(&pool).await;
     let service = service(&pool);
@@ -92,7 +92,7 @@ async fn a_table_delete_chosen_as_a_deadlock_victim_is_retried(pool: PgPool) {
     assert_eq!(left, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_database_delete_chosen_as_a_deadlock_victim_is_retried(pool: PgPool) {
     let (repo, table, _) = fixture(&pool).await;
     deadlock_first_delete_of(&pool, "database_entities").await;
@@ -116,7 +116,7 @@ async fn a_database_delete_chosen_as_a_deadlock_victim_is_retried(pool: PgPool) 
     assert_eq!(storage, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_table_delete_whose_option_write_is_chosen_as_a_deadlock_victim_is_retried(pool: PgPool) {
     let guests = guests(&pool).await;
     let service = service(&pool);

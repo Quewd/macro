@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::response::{EmptyResponse, GenericErrorResponse};
 
 #[derive(serde::Deserialize)]
@@ -29,7 +29,7 @@ pub struct Params {
 #[tracing::instrument(skip(ctx, _auth))]
 pub async fn delete_user_items_handler(
     State(ctx): State<ApiContext>,
-    _auth: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _auth: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Path(Params { user_id }): Path<Params>,
 ) -> Result<Response, Response> {
     tracing::info!("deleting user dss items");

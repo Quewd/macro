@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { RangeMove } from '@quewd/spreadsheet/workbook-structure';
 import { type Accessor, createSignal } from 'solid-js';
 import {

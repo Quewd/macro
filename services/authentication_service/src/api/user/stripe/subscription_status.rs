@@ -1,7 +1,7 @@
 //! Authenticated adapter for the caller's renewal and pending seat change.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 
 use super::StripeOperationError;
 use crate::api::context::{ApiContext, AuthorizationService};
@@ -23,7 +23,7 @@ use model::response::ErrorResponse;
 #[tracing::instrument(skip(ctx, user), err)]
 pub async fn subscription_status(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<SubscriptionStatus>, StripeOperationError> {
     let user = &user.authorization.user.macro_user_id;
     let now = chrono::Utc::now();

@@ -5,7 +5,7 @@ use indexmap::IndexMap;
 use quewd_db_client::calendar_event::get_events_for_search::{
     CalendarEventSearchInfo, get_calendar_events_for_search,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::{EntityReference, EntityType};
 use models_search::calendar_event::{
     CalendarEventMetadata, CalendarEventOrganizer, CalendarEventSearchOccurrence,
@@ -68,7 +68,7 @@ pub(in crate::api::search) async fn enrich_calendar_events(
     // Scope tags to the viewer so another user's personal tags never leak into
     // the response. System properties still ride along via the key list.
     let viewer_user_id =
-        MacroUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
+        QuewdUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
     let properties_map: HashMap<String, Vec<SoupProperty>> =
         properties::outbound::entity_properties_get_query::get_bulk_entity_properties_values_filtered(
             &ctx.db,

@@ -5,7 +5,7 @@ import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import TableIcon from '@icon/system/regular/table.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   DATABASE_QUERY_CHART_MODES,
   type DatabaseQueryDisplayMode,

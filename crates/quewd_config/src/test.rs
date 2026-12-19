@@ -94,7 +94,7 @@ struct LowercaseConfig {
     lowercase: String,
 }
 
-#[derive(Debug, MacroConfig, PartialEq)]
+#[derive(Debug, QuewdConfig, PartialEq)]
 struct DefaultValueConfig {
     #[macro_config_default(8080)]
     port: usize,
@@ -117,7 +117,7 @@ fn load_uses_default_field_names() {
 }
 
 #[test]
-fn load_uses_macro_config_default_value_when_key_is_missing() {
+fn load_uses_quewd_config_default_value_when_key_is_missing() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let _env = EnvGuard::new(&["APP_SECRETS_JSON", "port"]);
 
@@ -127,7 +127,7 @@ fn load_uses_macro_config_default_value_when_key_is_missing() {
 }
 
 #[test]
-fn load_uses_config_value_over_macro_config_default_value() {
+fn load_uses_config_value_over_quewd_config_default_value() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let env = EnvGuard::new(&["APP_SECRETS_JSON", "port"]);
     env.set("port", "3000");
@@ -196,7 +196,7 @@ fn load_does_not_fallback_to_env_when_app_secrets_json_is_present_without_key() 
 
     assert!(matches!(
         error,
-        MacroConfigError::MissingRequiredValue("lowercase")
+        QuewdConfigError::MissingRequiredValue("lowercase")
     ));
 }
 
@@ -208,7 +208,7 @@ struct EnvVarFieldConfig {
     missing_optional_secret: Option<OptionalConfigSecret>,
 }
 
-#[derive(MacroConfig)]
+#[derive(QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct RemoteSecretFieldConfig {
     remote_config_secret: remote_env_var::LocalOrRemoteSecret<ConfigSecret>,
@@ -218,7 +218,7 @@ struct RemoteSecretFieldConfig {
 }
 
 #[test]
-fn load_deserializes_macro_env_var_fields() {
+fn load_deserializes_quewd_env_var_fields() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let env = EnvGuard::new(&[
         "APP_SECRETS_JSON",
@@ -250,7 +250,7 @@ struct BareMaybeEnvVarConfig {
     null_optional_secret: OptionalConfigSecret,
 }
 
-#[derive(Debug, MacroConfig)]
+#[derive(Debug, QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct SparseBareMaybeEnvVarConfig {
     optional_config_secret: OptionalConfigSecret,
@@ -258,7 +258,7 @@ struct SparseBareMaybeEnvVarConfig {
     null_optional_secret: OptionalConfigSecret,
 }
 
-#[derive(Debug, MacroConfig)]
+#[derive(Debug, QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct SparseRequiredEnvVarConfig {
     #[allow(dead_code)]
@@ -335,7 +335,7 @@ fn sparse_deserialization_still_errors_for_missing_required_env_var() {
 }
 
 #[test]
-fn load_deserializes_local_or_remote_macro_env_var_fields() {
+fn load_deserializes_local_or_remote_quewd_env_var_fields() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let env = EnvGuard::new(&[
         "APP_SECRETS_JSON",
@@ -392,7 +392,7 @@ impl remote_env_var::SecretManager for TestSecretManager {
 }
 
 #[tokio::test]
-async fn macro_config_derived_resolve_remote_secrets_resolves_local_or_remote_fields() {
+async fn quewd_config_derived_resolve_remote_secrets_resolves_local_or_remote_fields() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let env = EnvGuard::new(&[
         "APP_SECRETS_JSON",
@@ -438,7 +438,7 @@ fn load_errors_when_required_value_is_missing() {
 
     assert!(matches!(
         error,
-        MacroConfigError::MissingRequiredValue("missing")
+        QuewdConfigError::MissingRequiredValue("missing")
     ));
 }
 
@@ -447,7 +447,7 @@ quewd_env_var::env_var! {
     struct NarrowableSecret;
 }
 
-#[derive(MacroConfig)]
+#[derive(QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct NarrowConfig {
     #[from_ref]
@@ -493,7 +493,7 @@ quewd_env_var::env_var! {
 
 // `#[from_ref_all]` opts every field into a FromRef impl without per-field tags. Requires every
 // field to be a distinct marker type.
-#[derive(MacroConfig)]
+#[derive(QuewdConfig)]
 #[from_ref_all]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct AllNarrowConfig {
@@ -529,12 +529,12 @@ fn from_ref_all_narrows_every_field() {
 #[derive(Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct RenamedPrefixConfig {
-    macro_token_key: String,
+    quewd_token_key: String,
     quewd_token_issuer: String,
 }
 
 #[test]
-fn load_reads_variables_renamed_between_macro_and_quewd_prefixes() {
+fn load_reads_variables_renamed_between_quewd_and_quewd_prefixes() {
     let _lock = ENV_LOCK.lock().expect("env lock poisoned");
     let env = EnvGuard::new(&[
         "APP_SECRETS_JSON",
@@ -551,7 +551,7 @@ fn load_reads_variables_renamed_between_macro_and_quewd_prefixes() {
     assert_eq!(
         config,
         RenamedPrefixConfig {
-            macro_token_key: "new-name key".to_string(),
+            quewd_token_key: "new-name key".to_string(),
             quewd_token_issuer: "old-name issuer".to_string(),
         }
     );
@@ -574,6 +574,6 @@ fn load_prefers_the_exact_name_over_the_renamed_one() {
 
     let config = ConfigLoader::load::<RenamedPrefixConfig>().expect("config should load");
 
-    assert_eq!(config.macro_token_key, "exact key");
+    assert_eq!(config.quewd_token_key, "exact key");
     assert_eq!(config.quewd_token_issuer, "exact issuer");
 }

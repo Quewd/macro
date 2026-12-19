@@ -3,7 +3,7 @@
 use std::pin::Pin;
 use std::sync::Arc;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::error::{AgentSessionError, Result};
 use super::model::{AgentSessionId, SessionClaim};
@@ -20,7 +20,7 @@ pub trait SessionPullRequests: Send + Sync {
     fn set_pull_request<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         url: &'a str,
         claim: Option<SessionClaim>,
     ) -> Pin<Box<dyn Future<Output = Result<String>> + Send + 'a>>;
@@ -33,7 +33,7 @@ pub trait SessionPullRequestRepo: Send + Sync {
     fn record_pull_request(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         url: &str,
         claim: Option<SessionClaim>,
     ) -> impl Future<Output = Result<bool>> + Send;
@@ -66,7 +66,7 @@ where
     fn set_pull_request<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         url: &'a str,
         claim: Option<SessionClaim>,
     ) -> Pin<Box<dyn Future<Output = Result<String>> + Send + 'a>> {

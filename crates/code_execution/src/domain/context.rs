@@ -4,7 +4,7 @@
 use super::ContextShape;
 
 /// `CodeContext` with what every attended run gets.
-const BASE: &str = r#"import type { CodeExecution, Macro, MacroOpts } from '@macro-inc/sdk';
+const BASE: &str = r#"import type { CodeExecution, Macro, MacroOpts } from '@quewd/sdk';
 
 declare global {
   /** What an ExecuteCode program's `main` receives. */
@@ -44,7 +44,7 @@ const EXECUTION: &str = r#"
 /// type; it is ambient, so let that import name the same type. Drop this if
 /// the SDK ever exports a `CodeContext` of its own: the two would clash.
 const IMPORTABLE: &str = r#"
-declare module '@macro-inc/sdk' {
+declare module '@quewd/sdk' {
   /** The ambient `CodeContext`; importing it is optional. */
   export type CodeContext = globalThis.CodeContext;
 }

@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use model::response::ErrorResponse;
 
@@ -33,7 +33,7 @@ pub struct CreateInProgressLinkResponse {
 pub async fn handler(
     State(ctx): State<ApiContext>,
     ip_context: ClientIp,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Response, Response> {
     tracing::info!("create_in_progress_link");
 

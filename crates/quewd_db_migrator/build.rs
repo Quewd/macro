@@ -22,9 +22,9 @@ fn main() {
             .expect("migration files are readable")
             .hash(&mut hasher);
     }
-    println!("cargo::rustc-check-cfg=cfg(macro_db_migrations, values(any()))");
+    println!("cargo::rustc-check-cfg=cfg(quewd_db_migrations, values(any()))");
     println!(
-        "cargo:rustc-cfg=macro_db_migrations=\"{:016x}\"",
+        "cargo:rustc-cfg=quewd_db_migrations=\"{:016x}\"",
         hasher.finish()
     );
 }

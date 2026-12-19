@@ -6,7 +6,7 @@ import { API } from 'typescript/async';
 const source = join(import.meta.dir, '../src');
 
 // Programs name handles in their own signatures
-// (`import type { Channel } from '@macro-inc/sdk'`); a class the root doesn't
+// (`import type { Channel } from '@quewd/sdk'`); a class the root doesn't
 // export fails the code-mode type check. Namespaces are reached through `macro`.
 test('the root exports every entity handle class', async () => {
   const classes: string[] = [];

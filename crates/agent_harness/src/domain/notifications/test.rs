@@ -9,16 +9,16 @@ use bot_id::BotId;
 
 const SESSION: Uuid = Uuid::from_u128(0xA);
 use model_entity::EntityType;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::*;
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).expect("a valid email")
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).expect("a valid email")
 }
 
-fn owner() -> MacroUserIdStr<'static> {
+fn owner() -> QuewdUserIdStr<'static> {
     user("owner@quewd.com")
 }
 

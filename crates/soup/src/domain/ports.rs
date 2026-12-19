@@ -9,7 +9,7 @@ use crate::domain::models::{
     grouping::ItemGroupingInfo,
 };
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_pagination::{
     Frecency, NotifiedAt, PaginatedCursor, PaginatedOpaqueCursor, SimpleSortMethod, TouchedByMe,
@@ -76,7 +76,7 @@ pub trait SoupRepo: Send + Sync + 'static {
     /// caller's own and their team's).
     fn populate_properties<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         items: Vec<SoupItem<()>>,
     ) -> impl Future<Output = Result<Vec<SoupItem<SoupPropertiesField>>, Self::Err>> + Send;
 
@@ -84,7 +84,7 @@ pub trait SoupRepo: Send + Sync + 'static {
     /// teams' — with options attached.
     fn caller_tag_sets<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
     ) -> impl Future<Output = Result<Vec<PropertyDefinitionWithOptions>, Self::Err>> + Send;
 
     /// Fetches expanded soup items with group metadata.
@@ -137,7 +137,7 @@ pub trait SoupRepo: Send + Sync + 'static {
     /// or filters: read what comes back through [`Self::attention_soup_page`].
     fn attention_unread_entities<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         types: &'a [EntityType],
         limit: u16,
     ) -> impl Future<Output = Result<Vec<Entity<'static>>, Self::Err>> + Send;
@@ -415,7 +415,7 @@ pub trait SoupService: Send + Sync + 'static {
     /// out.
     fn group_labels<'a>(
         &'a self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         group_by: &'a GroupByField,
         keys: &'a [String],
     ) -> impl Future<Output = Result<GroupLabels, SoupErr>> + Send;
@@ -424,7 +424,7 @@ pub trait SoupService: Send + Sync + 'static {
     /// teams' — with options attached.
     fn caller_tag_sets<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
     ) -> impl Future<Output = Result<Vec<PropertyDefinitionWithOptions>, SoupErr>> + Send;
 
     /// Fetch one hydrated page of one of the viewer's attention feeds (Home's
@@ -458,7 +458,7 @@ pub trait SoupService: Send + Sync + 'static {
     /// service overrides this method.
     fn get_attention_unread_entities(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         types: Vec<EntityType>,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<Entity<'static>>, SoupErr>> + Send {
@@ -587,7 +587,7 @@ where
 
     async fn group_labels<'a>(
         &'a self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
         group_by: &'a GroupByField,
         keys: &'a [String],
     ) -> Result<GroupLabels, SoupErr> {
@@ -596,7 +596,7 @@ where
 
     async fn caller_tag_sets<'a>(
         &self,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, SoupErr> {
         (**self).caller_tag_sets(user_id).await
     }
@@ -611,7 +611,7 @@ where
 
     async fn get_attention_unread_entities(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         types: Vec<EntityType>,
         limit: u16,
     ) -> Result<Vec<Entity<'static>>, SoupErr> {
@@ -689,7 +689,7 @@ impl SoupService for NoOpSoupService {
 
     async fn group_labels<'a>(
         &'a self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
         _group_by: &'a GroupByField,
         _keys: &'a [String],
     ) -> Result<GroupLabels, SoupErr> {
@@ -698,7 +698,7 @@ impl SoupService for NoOpSoupService {
 
     async fn caller_tag_sets<'a>(
         &self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, SoupErr> {
         Err(no_op_soup_err())
     }

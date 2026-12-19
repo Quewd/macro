@@ -1,6 +1,6 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { useQuickAccess } from '@core/context/quickAccess';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { type DateValue, formatDate } from '@core/util/date';
 import { queryReadyGate } from '@queries/gate';
 import { useSoupItemsQuery } from '@queries/soup/items';
@@ -61,7 +61,7 @@ function DocumentTitleDetails(props: DocumentTitleProps) {
         </Show>
         <div class="min-w-0 truncate text-xs">
           <Show when={ownerId()} fallback="Not available">
-            {(owner) => getDisplayName(tryMacroId(owner())) || owner()}
+            {(owner) => getDisplayName(tryQuewdId(owner())) || owner()}
           </Show>
         </div>
       </div>

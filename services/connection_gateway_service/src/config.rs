@@ -16,7 +16,7 @@ env_vars! {
 /// populate the Docker container
 ///
 /// See `.env.sample` in cognitive-workspace root for details.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// The port the service is running on
@@ -26,7 +26,7 @@ pub struct Config {
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
     pub redis_host: RedisHost,
-    pub macro_db_url: LocalOrRemoteSecret<QuewdDbUrl>,
+    pub quewd_db_url: LocalOrRemoteSecret<QuewdDbUrl>,
     /// The internal api key
     pub internal_api_key: InternalApiKey,
 }

@@ -1,6 +1,6 @@
 use super::*;
-use crate::domain::events::{InitiativeEventPublisher, InitiativeMacroEvent, InitiativeTopicEvent};
-use quewd_event_broker::MacroEvent;
+use crate::domain::events::{InitiativeEventPublisher, InitiativeQuewdEvent, InitiativeTopicEvent};
+use quewd_event_broker::QuewdEvent;
 use std::{
     future::Future,
     pin::Pin,
@@ -70,7 +70,7 @@ async fn attributed_creation_rejects_mismatched_owner_before_creating_anything()
 impl InitiativeEventPublisher for Events {
     fn publish(
         &self,
-        event: InitiativeMacroEvent,
+        event: InitiativeQuewdEvent,
     ) -> Pin<Box<dyn Future<Output = Result<(), InitiativeError>> + Send + '_>> {
         Box::pin(async move {
             self.0.lock().unwrap().push(event.event().event.clone());
@@ -153,11 +153,11 @@ async fn appearance_validates_and_records_only_changes() {
 /// A service whose successive audience reads answer `audiences`, publishing to `events`.
 fn service_reading_audiences(
     repo: MockInitiativeRepo,
-    audiences: Vec<Vec<MacroUserIdStr<'static>>>,
+    audiences: Vec<Vec<QuewdUserIdStr<'static>>>,
     events: Arc<Events>,
 ) -> (
     TestService,
-    Arc<Mutex<std::collections::VecDeque<Vec<MacroUserIdStr<'static>>>>>,
+    Arc<Mutex<std::collections::VecDeque<Vec<QuewdUserIdStr<'static>>>>>,
 ) {
     let resources = super::reads::FakeResources::default();
     resources.audiences.lock().unwrap().extend(audiences);
@@ -171,7 +171,7 @@ fn service_reading_audiences(
     (service, remaining)
 }
 
-fn updated_lost_access(events: &Events) -> Vec<MacroUserIdStr<'static>> {
+fn updated_lost_access(events: &Events) -> Vec<QuewdUserIdStr<'static>> {
     let recorded = events.0.lock().unwrap();
     let [InitiativeTopicEvent::Updated(change)] = recorded.as_slice() else {
         panic!("one update, got {recorded:?}")

@@ -161,7 +161,7 @@ async fn real_sdk_nested_calls_are_authenticated_and_concurrent() {
         egress: Egress::Direct,
     };
     let source = r#"
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 import Handlebars from 'handlebars';
 export async function main({token, hosts, macro: supplied, session, execution}) {
   if (!(supplied instanceof Quewd) || session.id !== "00000000-0000-0000-0000-000000000001" || execution.id !== "00000000-0000-0000-0000-000000000002") throw new Error("Missing SDK handles");
@@ -380,7 +380,7 @@ async fn links_point_at_the_deployment_web_app() {
         ..RunEnvironment::default()
     };
     let source = r#"
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 export async function main({token, hosts, webAppUrl, macro: supplied}) {
   const constructed = new Quewd({token, hosts, webAppUrl});
   return {
@@ -1340,7 +1340,7 @@ async fn entity_handle_types_can_be_imported_from_the_sdk() {
     let body = "export async function main({ macro }: CodeContext) {\n  const channel: Channel = macro.channels.byId('c');\n  const message: Message = channel.message('m');\n  const project: Project = macro.projects.byId('p');\n  const document: Document = macro.documents.byId('d');\n  const task: Task = macro.tasks.byId('t');\n  const thread: EmailThread = macro.email.byId('e');\n  const email: EmailMessage = macro.email.message('em');\n  const chat: Chat = macro.chats.byId('ch');\n  const user: User = macro.users.byId('u');\n  const session: AgentSession = macro.agentSessions.byId('s');\n  return { data: [channel, message, project, document, task, thread, email, chat, user, session].map((handle) => handle.id) };\n}\n";
     let names = "AgentSession, Channel, Chat, Document, EmailMessage, EmailThread, Message, Project, Task, User";
     for import in ["import type", "import"] {
-        let source = format!("{import} {{ {names} }} from '@macro-inc/sdk';\n{body}");
+        let source = format!("{import} {{ {names} }} from '@quewd/sdk';\n{body}");
         let (_, outcome) = run(&service, &source, 10_000).await;
         assert!(
             matches!(&outcome, Outcome::Succeeded { value } if value["data"] == serde_json::json!(["c", "m", "p", "d", "t", "e", "em", "ch", "u", "s"])),
@@ -1348,7 +1348,7 @@ async fn entity_handle_types_can_be_imported_from_the_sdk() {
         );
     }
     // The import is the handle's class, not `any`.
-    let source = "import type { Channel } from '@macro-inc/sdk';\nexport async function main({ macro }: CodeContext) {\n  const channel: Channel = macro.channels.byId('c');\n  const count: number = channel;\n  return { data: count };\n}\n";
+    let source = "import type { Channel } from '@quewd/sdk';\nexport async function main({ macro }: CodeContext) {\n  const channel: Channel = macro.channels.byId('c');\n  const count: number = channel;\n  return { data: count };\n}\n";
     let (_, outcome) = run(&service, source, 10_000).await;
     assert!(
         matches!(&outcome, Outcome::Failed { error } if error.code == FailureCode::Compile && error.message.contains("TS2322")),
@@ -1379,7 +1379,7 @@ async fn code_context_can_be_imported_from_the_sdk() {
     let (_root, service) = checked_service().await;
     for import in ["import type { CodeContext }", "import { CodeContext }"] {
         let source = format!(
-            "{import} from '@macro-inc/sdk';\nexport async function main({{ webAppUrl }}: CodeContext) {{\n  return {{ data: typeof webAppUrl }};\n}}\n"
+            "{import} from '@quewd/sdk';\nexport async function main({{ webAppUrl }}: CodeContext) {{\n  return {{ data: typeof webAppUrl }};\n}}\n"
         );
         let (_, outcome) = run(&service, &source, 10_000).await;
         assert!(
@@ -1388,14 +1388,14 @@ async fn code_context_can_be_imported_from_the_sdk() {
         );
     }
     // The import is the ambient type, not `any`.
-    let source = "import type { CodeContext } from '@macro-inc/sdk';\nexport async function main({ webAppUrl }: CodeContext) {\n  const count: number = webAppUrl;\n  return { data: count };\n}\n";
+    let source = "import type { CodeContext } from '@quewd/sdk';\nexport async function main({ webAppUrl }: CodeContext) {\n  const count: number = webAppUrl;\n  return { data: count };\n}\n";
     let (_, outcome) = run(&service, source, 10_000).await;
     assert!(
         matches!(&outcome, Outcome::Failed { error } if error.code == FailureCode::Compile && error.message.contains("TS2322")),
         "{outcome:?}"
     );
     // In a session's execution the import carries its handles too.
-    let source = "import type { CodeContext } from '@macro-inc/sdk';\nexport async function main({ sessionId, session, executionId, execution }: CodeContext) {\n  return { data: sessionId === session.id && executionId === execution.id };\n}\n";
+    let source = "import type { CodeContext } from '@quewd/sdk';\nexport async function main({ sessionId, session, executionId, execution }: CodeContext) {\n  return { data: sessionId === session.id && executionId === execution.id };\n}\n";
     let (_, outcome) = collect(
         service
             .execute(

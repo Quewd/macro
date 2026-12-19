@@ -21,7 +21,7 @@ use documents::domain::ports::DocumentService as _;
 use import::domain::ports::{
     DriveImportWriter, DriveTarget, ImportVisibility, SourceDates, WorkspaceWriter,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::DocumentBasic;
 use model::document::FileType;
 use uuid::Uuid;
@@ -64,7 +64,7 @@ impl DriveDocumentWriter {
     /// and folder (which the user must be able to file into).
     async fn metadata(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         id: Uuid,
         folder: Option<Uuid>,
@@ -91,7 +91,7 @@ impl DriveDocumentWriter {
 
     /// What is under document `key`, read without changing anything;
     /// ownership and trash are decided before content is looked up.
-    async fn earlier(&self, user: &MacroUserIdStr<'static>, key: &str) -> anyhow::Result<Earlier> {
+    async fn earlier(&self, user: &QuewdUserIdStr<'static>, key: &str) -> anyhow::Result<Earlier> {
         let documents = &self.creator.document_service;
         let basic = match documents.internal_get_basic_document(key).await {
             Ok(basic) => Some(basic),
@@ -162,7 +162,7 @@ enum Earlier {
 
 /// Classify a document found under the import's id.
 fn earlier(
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     found: Option<(&DocumentBasic, DocumentContentState)>,
 ) -> Earlier {
     match found {
@@ -201,7 +201,7 @@ impl DriveImportWriter for DriveDocumentWriter {
     #[tracing::instrument(name = "import.drive.prepare_target", skip_all, fields(document_id = %id, earlier = tracing::field::Empty), err)]
     async fn prepare_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> anyhow::Result<DriveTarget> {
         let key = id.to_string();
@@ -262,7 +262,7 @@ impl DriveImportWriter for DriveDocumentWriter {
 
     async fn create_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: ImportVisibility,
@@ -279,7 +279,7 @@ impl DriveImportWriter for DriveDocumentWriter {
 
     async fn folder_is_shared(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(
@@ -295,7 +295,7 @@ impl DriveImportWriter for DriveDocumentWriter {
 
     async fn folder_exists(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         <ToolEntityCreator as WorkspaceWriter>::folder_exists(&self.creator, user, folder).await
@@ -304,7 +304,7 @@ impl DriveImportWriter for DriveDocumentWriter {
     #[tracing::instrument(name = "import.drive.create_markdown", skip_all, fields(document_id = %id), err)]
     async fn create_markdown(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -336,7 +336,7 @@ impl DriveImportWriter for DriveDocumentWriter {
     #[tracing::instrument(name = "import.drive.create_file", skip_all, fields(document_id = %id, file_type, bytes = bytes.len()), err)]
     async fn create_file(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         file_type: FileType,
@@ -404,14 +404,14 @@ mod test {
         assert!(agent_correlation::context::may_share());
     }
     use documents::domain::content::DocumentContentState;
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use model::document::DocumentBasic;
 
-    fn user(email: &str) -> MacroUserIdStr<'static> {
-        MacroUserIdStr::try_from_email(email).unwrap()
+    fn user(email: &str) -> QuewdUserIdStr<'static> {
+        QuewdUserIdStr::try_from_email(email).unwrap()
     }
 
-    fn owned_by(owner: &MacroUserIdStr<'static>) -> DocumentBasic {
+    fn owned_by(owner: &QuewdUserIdStr<'static>) -> DocumentBasic {
         DocumentBasic {
             document_id: "019a0000-0000-7000-8000-000000000001".to_owned(),
             document_name: "Launch plan".to_owned(),

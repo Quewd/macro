@@ -1,6 +1,6 @@
 use super::*;
 use crate::{
-    AuthorizedUserApiKey, InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential,
+    AuthorizedUserApiKey, InternalIdentityClaims, QuewdAuthorizationError, ValidatedCredential,
 };
 use ::axum::http::header;
 use model_user::UserContext;
@@ -19,18 +19,18 @@ struct Counting {
     api_key_lookups: Arc<AtomicUsize>,
 }
 
-impl MacroAuthorizationService for Counting {
-    async fn authorize(&self, _: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for Counting {
+    async fn authorize(&self, _: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         unreachable!("only authorize_identity is used")
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.jwt_checks.fetch_add(1, Ordering::SeqCst);
         if !matches!(jwt, "agent" | "routine" | "person") {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         let mut credential = ValidatedCredential::session(UserContext {
             user_id: "macro|owner@example.com".to_owned(),
@@ -46,16 +46,16 @@ impl MacroAuthorizationService for Counting {
     async fn authorize_user_api_key(
         &self,
         _: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
         self.api_key_lookups.fetch_add(1, Ordering::SeqCst);
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_internal(
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         unreachable!("internal credentials are never checked here")
     }
 }
@@ -63,7 +63,7 @@ impl MacroAuthorizationService for Counting {
 async fn is_program(service: &Counting, request: Request) -> bool {
     request_is_program(
         request,
-        &MacroAuthorizationState::new(Arc::new(service.clone())),
+        &QuewdAuthorizationState::new(Arc::new(service.clone())),
     )
     .await
     .1

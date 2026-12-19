@@ -11,8 +11,8 @@ use email::domain::{
     mailbox::MailboxError,
     recent_inbox::{DEFAULT_RECENT_MESSAGES, DEFAULT_SNIPPET_CHARS, RecentMailFolder, WindowRead},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::response::ErrorResponse;
 use models_email::email::service::message::RecentInboxMessagesResponse;
 use serde::Deserialize;
@@ -76,8 +76,8 @@ impl IntoResponse for RecentMessagesError {
 fn parse_request(
     user_id: String,
     query: RecentMessagesQuery,
-) -> Result<(MacroUserIdStr<'static>, Read), RecentMessagesError> {
-    let user = MacroUserIdStr::try_from(user_id).map_err(|_| RecentMessagesError::InvalidUser)?;
+) -> Result<(QuewdUserIdStr<'static>, Read), RecentMessagesError> {
+    let user = QuewdUserIdStr::try_from(user_id).map_err(|_| RecentMessagesError::InvalidUser)?;
     let limit = query.limit.unwrap_or(DEFAULT_RECENT_MESSAGES);
     let snippet_chars = query.snippet_chars.unwrap_or(DEFAULT_SNIPPET_CHARS);
     let read = match query.days {
@@ -105,7 +105,7 @@ fn parse_request(
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn handler(
     State(ctx): State<ApiContext>,
-    _: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Path(user_id): Path<String>,
     Query(query): Query<RecentMessagesQuery>,
 ) -> Result<Json<RecentInboxMessagesResponse>, RecentMessagesError> {

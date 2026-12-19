@@ -59,7 +59,7 @@ fn unchanged(actor: &str, channel_ids: &[Uuid]) -> Vec<(String, Value)> {
     updates
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn adding_or_removing_a_bot_updates_its_channel(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());
@@ -98,7 +98,7 @@ async fn adding_or_removing_a_bot_updates_its_channel(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_channel_without_a_name_is_announced_without_one(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());
@@ -133,7 +133,7 @@ async fn a_channel_without_a_name_is_announced_without_one(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_channel_scoped_bot_updates_its_channel(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());
@@ -156,7 +156,7 @@ async fn a_channel_scoped_bot_updates_its_channel(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_updates_every_channel_its_selection_touches(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());
@@ -197,7 +197,7 @@ async fn an_agent_updates_every_channel_its_selection_touches(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_global_agent_announces_no_channel(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());
@@ -214,7 +214,7 @@ async fn a_global_agent_announces_no_channel(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_a_harness_updates_its_agents_channels(pool: PgPool) -> anyhow::Result<()> {
     let broker = RecordingEventBroker::default();
     let service = recording_service(&pool, broker.clone());

@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 
 use chrono::{DateTime, NaiveDate, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, ColumnKind, DatabaseOp, EntityKind, EntityRef,
     NewColumn, NewOption, OptionId, OptionRef, TableId,
@@ -35,7 +35,7 @@ pub struct Person {
     /// Their email, when Notion shared it.
     pub email: Option<String>,
     /// Their Quewd account, when the email matched a team member.
-    pub macro_user: Option<MacroUserIdStr<'static>>,
+    pub macro_user: Option<QuewdUserIdStr<'static>>,
 }
 
 /// The Quewd columns a data source's properties become.

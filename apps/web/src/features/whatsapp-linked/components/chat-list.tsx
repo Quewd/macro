@@ -109,9 +109,9 @@ export function ChatList(props: {
       <For each={props.chats}>
         {(chat) => {
           const shared = () =>
-            chat.inMacro?.kind === 'shared' ? chat.inMacro : undefined;
+            chat.inQuewd?.kind === 'shared' ? chat.inQuewd : undefined;
           const own = () =>
-            chat.inMacro?.kind === 'own' ? chat.inMacro : undefined;
+            chat.inQuewd?.kind === 'own' ? chat.inQuewd : undefined;
           return (
             <li>
               <ChatRow

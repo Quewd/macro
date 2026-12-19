@@ -1,6 +1,6 @@
 //! The workspace every new repo starts from.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::voice::{VOICE_PATH, VoiceConfig, VoiceModel};
@@ -36,7 +36,7 @@ pub struct PersonaSeed {
     /// Creating admin's Quewd user ID: the agent's owner, the only account
     /// that gives it orders.
     #[serde(default)]
-    pub creator_id: Option<MacroUserIdStr<'static>>,
+    pub creator_id: Option<QuewdUserIdStr<'static>>,
     /// Display name.
     pub name: String,
     /// What the agent is responsible for.
@@ -93,7 +93,7 @@ impl WorkspaceTemplate {
     /// none, so the agent asks its owner.
     pub fn render(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         seed: &PersonaSeed,
     ) -> Result<Vec<RenderedFile>, RenderError> {
         let owner = seed

@@ -1,7 +1,7 @@
 import { createSizeBreakpoints } from '@app/util/create-size-breakpoints';
 import { CommentMargin } from '@block-md/comments/CommentMargin';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { editorFocusSignal } from '@core/component/LexicalMarkdown/utils';
 import { ParamsProvider } from '@core/component/ParamsProvider';
 import {
@@ -9,7 +9,7 @@ import {
   ENABLE_MARKDOWN_COMMENTS,
   LOCAL_ONLY,
 } from '@core/constant/featureFlags';
-import { useIsMacroTeam } from '@core/context/team';
+import { useIsQuewdTeam } from '@core/context/team';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isMobile } from '@core/mobile/isMobile';
@@ -95,10 +95,10 @@ const CommentBreakpoints = {
 } as const;
 
 function useCanUseLexicalStateDebugger() {
-  const isMacroTeam = useIsMacroTeam();
+  const isQuewdTeam = useIsQuewdTeam();
   return createMemo(() => {
     if (LOCAL_ONLY || DEV_MODE_ENV) return true;
-    return isMacroTeam();
+    return isQuewdTeam();
   });
 }
 
@@ -115,7 +115,7 @@ export function Notebook(props: {
   const { displayName: documentName } = useMarkdownName();
   const scopeId = () => props.hotkeyScope;
   const ownsEnter = createEnterOwningControl();
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
 
   let notebookRef!: HTMLDivElement;
   let commentMarginRef: HTMLDivElement | undefined;

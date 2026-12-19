@@ -5,7 +5,7 @@ mod test;
 
 use std::collections::HashSet;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::{
@@ -13,23 +13,23 @@ use crate::domain::{
     port::{MAX_STAFF, StaffDirectory, StaffFuture, UserRolesAndPermissionsRepository},
 };
 
-/// The MacroDB struct is a wrapper around sqlx::PgPool connected to macrodb.
+/// The QuewdDB struct is a wrapper around sqlx::PgPool connected to macrodb.
 #[derive(Debug, Clone)]
-pub struct MacroDB {
+pub struct QuewdDB {
     /// The underlying sqlx::PgPool connected to macrodb.
     pool: PgPool,
 }
 
-impl MacroDB {
-    /// Create a new instance of MacroDB
-    pub fn new(pool: PgPool) -> MacroDB {
-        MacroDB { pool }
+impl QuewdDB {
+    /// Create a new instance of QuewdDB
+    pub fn new(pool: PgPool) -> QuewdDB {
+        QuewdDB { pool }
     }
 
     /// Add roles to the user
     async fn add_roles_to_user(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         roles: &[impl ToString],
     ) -> Result<(), UserRolesAndPermissionsError> {
         let roles = roles.iter().map(|r| r.to_string()).collect::<Vec<_>>();
@@ -52,7 +52,7 @@ impl MacroDB {
     /// Remove roles from the user
     async fn remove_roles_from_user(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         roles: &[impl ToString],
     ) -> Result<(), UserRolesAndPermissionsError> {
         let roles = roles.iter().map(|r| r.to_string()).collect::<Vec<_>>();
@@ -73,7 +73,7 @@ impl MacroDB {
     /// Get the current permissions for a user
     async fn get_user_permissions(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<Permission>, UserRolesAndPermissionsError> {
         let user_permissions: Vec<Permission> = sqlx::query!(
             r#"
@@ -113,9 +113,9 @@ impl MacroDB {
     }
 }
 
-impl MacroDB {
+impl QuewdDB {
     #[tracing::instrument(skip(self), err)]
-    async fn list_staff(&self) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+    async fn list_staff(&self) -> Result<Vec<QuewdUserIdStr<'static>>, UserRolesAndPermissionsError> {
         let rows = sqlx::query!(
             r#"
             SELECT DISTINCT ru."userId" AS "user_id!"
@@ -140,8 +140,8 @@ impl MacroDB {
     #[tracing::instrument(skip_all, fields(users = users.len()), err)]
     async fn staff_in(
         &self,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, UserRolesAndPermissionsError> {
         if users.is_empty() {
             return Ok(HashSet::new());
         }
@@ -166,21 +166,21 @@ impl MacroDB {
     }
 }
 
-fn parse_staff_id(id: String) -> Option<MacroUserIdStr<'static>> {
-    MacroUserIdStr::try_from(id)
+fn parse_staff_id(id: String) -> Option<QuewdUserIdStr<'static>> {
+    QuewdUserIdStr::try_from(id)
         .inspect_err(|e| tracing::warn!(error=?e, "staff user id does not parse"))
         .ok()
 }
 
-impl StaffDirectory for MacroDB {
-    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<MacroUserIdStr<'static>>> {
+impl StaffDirectory for QuewdDB {
+    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<QuewdUserIdStr<'static>>> {
         Box::pin(self.list_staff())
     }
 
     fn staff_among<'a>(
         &'a self,
-        users: &'a [MacroUserIdStr<'static>],
-    ) -> StaffFuture<'a, HashSet<MacroUserIdStr<'static>>> {
+        users: &'a [QuewdUserIdStr<'static>],
+    ) -> StaffFuture<'a, HashSet<QuewdUserIdStr<'static>>> {
         Box::pin(self.staff_in(users))
     }
 }
@@ -194,11 +194,11 @@ impl From<sqlx::Error> for UserRolesAndPermissionsError {
     }
 }
 
-impl UserRolesAndPermissionsRepository for MacroDB {
+impl UserRolesAndPermissionsRepository for QuewdDB {
     #[tracing::instrument(skip(self), err)]
     async fn get_user_roles(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<RoleId>, UserRolesAndPermissionsError> {
         let user_roles: Vec<RoleId> = sqlx::query!(
             r#"
@@ -225,14 +225,14 @@ impl UserRolesAndPermissionsRepository for MacroDB {
 
     async fn get_user_permissions(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<Permission>, UserRolesAndPermissionsError> {
         self.get_user_permissions(user_id).await
     }
 
     async fn add_roles_to_user(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         role_ids: &[RoleId],
     ) -> Result<(), UserRolesAndPermissionsError> {
         self.add_roles_to_user(user_id, role_ids).await
@@ -240,7 +240,7 @@ impl UserRolesAndPermissionsRepository for MacroDB {
 
     async fn remove_roles_from_user(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         role_ids: &[RoleId],
     ) -> Result<(), UserRolesAndPermissionsError> {
         self.remove_roles_from_user(user_id, role_ids).await

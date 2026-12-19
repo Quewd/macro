@@ -3,8 +3,8 @@ use agent_egress::domain::error::EgressError;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use std::sync::Mutex;
 
-fn teammate() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
+fn teammate() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
 }
 
 /// Records each exchange's account, destination and method, and answers a
@@ -15,7 +15,7 @@ struct Egress(Mutex<Vec<(String, McpDestination, String)>>);
 impl AccountMcpExchange for Egress {
     async fn exchange_own(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         destination: &McpDestination,
         request: Value,
     ) -> Result<Value, EgressError> {

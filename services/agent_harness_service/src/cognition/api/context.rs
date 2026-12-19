@@ -21,7 +21,7 @@ use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccess
 use entity_registry::NonUserOwners;
 use quewd_auth::InternalApiKey;
 use quewd_authorization::{
-    MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
 };
 use notification::domain::service::SqsNotificationIngress;
 use notification::outbound::queue::SqsQueue;
@@ -37,12 +37,12 @@ use stream::domain::StreamRepo;
 pub type DcsEntityAccessService = EntityAccessServiceImpl<PgAccessRepository>;
 
 /// Type alias for the authorization service.
-pub type DcsAuthorizationService = MacroAuthorizationServiceImpl<MacroAuthJwtValidator>;
+pub type DcsAuthorizationService = QuewdAuthorizationServiceImpl<QuewdAuthJwtValidator>;
 
-/// Type alias for the roles-and-permissions service backed by MacroDB.
+/// Type alias for the roles-and-permissions service backed by QuewdDB.
 pub type DcsUserPermissionsService =
     roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl<
-        roles_and_permissions::outbound::pgpool::MacroDB,
+        roles_and_permissions::outbound::pgpool::QuewdDB,
     >;
 
 /// The AI billing gate: reads plan allowances, credits, and overage state.
@@ -73,7 +73,7 @@ pub type DcsAttachmentProvider = AttachmentProvider<
 >;
 
 /// Kafka-backed event broker with publish tasks tracked for graceful shutdown.
-pub type DcsEventBroker = quewd_event_broker::MacroEventBrokerService<
+pub type DcsEventBroker = quewd_event_broker::QuewdEventBrokerService<
     quewd_event_broker::KafkaEventPublisher,
     tokio_util::task::TaskTracker,
 >;
@@ -127,7 +127,7 @@ pub struct ApiContext {
     pub document_storage_client: Arc<DocumentStorageServiceClient>,
     pub search_service_client: Arc<SearchServiceClient>,
     pub email_service_client_external: Arc<email_service_client::EmailServiceClientExternal>,
-    pub authorization_state: MacroAuthorizationState<DcsAuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<DcsAuthorizationService>,
     pub user_permissions_service: Arc<DcsUserPermissionsService>,
     /// Whether a team bot with no acting user may own what it creates.
     pub non_user_owners: NonUserOwners,

@@ -16,11 +16,11 @@ use entity_access::domain::{
 };
 use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotScope,
-    InternalIdentityClaims, MacroAuthorizationError, MacroUserAuthentication,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdUserAuthentication,
 };
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model::user::UserContext;
 use model_owner::Owner;
@@ -140,8 +140,8 @@ const TEAM_ID: quewd_uuid::Uuid = quewd_uuid::Uuid::from_u128(0x7EA4);
 #[derive(Clone)]
 pub(crate) struct FakeAuth;
 
-impl MacroAuthorizationService for FakeAuth {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuth {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "owner" | "agent" | "routine" => Ok(UserContext {
                 user_id: USER.into(),
@@ -159,14 +159,14 @@ impl MacroAuthorizationService for FakeAuth {
                 user_id: "macro|stranger@quewd.com".into(),
                 ..Default::default()
             }),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let mut credential = self
             .authorize(jwt)
             .await
@@ -174,11 +174,11 @@ impl MacroAuthorizationService for FakeAuth {
         // The owner's credential signed for an agent, or for a routine's run.
         match jwt {
             "agent" => {
-                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                 credential.identity.agent_id = Some(bot_id::BotId::TEST_A);
             }
             "routine" => {
-                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
                 credential.identity.routine_id = Some(quewd_uuid::Uuid::from_u128(9));
             }
             _ => {}
@@ -191,9 +191,9 @@ impl MacroAuthorizationService for FakeAuth {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         if bot_token != BOT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(BotAuthentication {
             bot_id: bot_id::BotId::TEST_A,
@@ -203,8 +203,8 @@ impl MacroAuthorizationService for FakeAuth {
             acting_user: acting_user
                 .and_then(|claims| claims.user_id)
                 .map(|user_id| {
-                    let macro_user_id = MacroUserIdStr::try_from(user_id).expect("acting user id");
-                    MacroUserAuthentication {
+                    let macro_user_id = QuewdUserIdStr::try_from(user_id).expect("acting user id");
+                    QuewdUserAuthentication {
                         agent_id: None,
                         agent_via: None,
                         routine_id: None,
@@ -223,9 +223,9 @@ impl MacroAuthorizationService for FakeAuth {
         &self,
         key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key != "test-internal-key" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(claims.user_id.map(|user_id| UserContext {
             user_id,
@@ -259,7 +259,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -299,7 +299,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -308,7 +308,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -327,7 +327,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -348,7 +348,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<
@@ -366,7 +366,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>, AccessError> {
         unimplemented!()
     }
 
@@ -386,7 +386,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!()
     }
@@ -403,7 +403,7 @@ fn router_with<S: ScheduledActionService>(
     scheduled_action_router(ScheduledActionRouterState {
         service,
         access_service: Arc::new(access),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
     })
 }
 
@@ -694,7 +694,7 @@ async fn authenticates_user_and_internal_requests_and_rejects_missing_credential
             quewd_authorization::INTERNAL_API_KEY_HEADER,
             "test-internal-key",
         )
-        .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
+        .header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, USER)
         .body(Body::empty())
         .unwrap();
     assert_eq!(
@@ -1191,7 +1191,7 @@ async fn internal_get(app: &Router, uri: &str, acting_user: Option<&str>) -> Sta
         "test-internal-key",
     );
     if let Some(user) = acting_user {
-        request = request.header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, user);
+        request = request.header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, user);
     }
     app.clone()
         .oneshot(request.body(Body::empty()).unwrap())
@@ -1291,7 +1291,7 @@ async fn a_program_cannot_create_a_routine_that_writes_as_its_owner() {
                     quewd_authorization::INTERNAL_API_KEY_HEADER,
                     "test-internal-key",
                 )
-                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
+                .header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, USER)
                 .header(header::CONTENT_TYPE, "application/json")
                 .body(Body::from(owner_identity.to_string()))
                 .unwrap(),

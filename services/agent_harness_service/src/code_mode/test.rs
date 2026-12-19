@@ -73,7 +73,7 @@ async fn owner_approval_is_required_before_credentials_and_cancel_skips_gate() {
 async fn execution_credentials_use_the_gate_resolved_requester() {
     let session = test_agent_session(AgentSessionId::new());
     let requester =
-        quewd_user_id::user_id::MacroUserIdStr::try_from_email("requester@example.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::try_from_email("requester@example.com").unwrap();
     let identity = ExecutionIdentity {
         execution: agent_code_mode::domain::ExecutionId::mint(),
         acting_as: ai_toolset::actor::ToolActor::Requester,
@@ -558,7 +558,7 @@ enum ScopeEnforcement {
     SignedScope,
     /// The service accepts no Quewd API token, so the credential grants
     /// nothing there.
-    NoMacroCredential,
+    NoQuewdCredential,
 }
 
 /// Decided per host when it is added.
@@ -584,7 +584,7 @@ fn enforcement(host: SdkHost) -> ScopeEnforcement {
         // routes edit documents, which a run that sends nothing may do;
         // unfurl previews public links for any caller.
         SdkHost::DocumentContent | SdkHost::EditingWorker | SdkHost::Unfurl => {
-            ScopeEnforcement::NoMacroCredential
+            ScopeEnforcement::NoQuewdCredential
         }
     }
 }
@@ -625,13 +625,13 @@ fn every_sdk_host_holds_a_scoped_credential_to_its_scope() {
                     ),
                     "{environment} {name} ({url}) serves under a prefix the scope doesn't strip"
                 ),
-                ScopeEnforcement::NoMacroCredential => {}
+                ScopeEnforcement::NoQuewdCredential => {}
             }
         }
     }
     for (key, operation) in code_execution::domain::operations() {
         let (service, _) = key.split_once('.').unwrap();
-        if let ScopeEnforcement::NoMacroCredential = enforcement(host(service)) {
+        if let ScopeEnforcement::NoQuewdCredential = enforcement(host(service)) {
             for scope in [
                 SessionScope::Generation,
                 SessionScope::NoSend,
@@ -657,7 +657,7 @@ const PUBLIC: &str = include_str!(
 
 /// Session and public MCP runs sign the scope they store with the
 /// correlation, so services with no database hold the run to it too.
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) {
     use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
     sqlx::raw_sql(
@@ -692,16 +692,16 @@ async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) 
         turn: quewd_uuid::Uuid::from_u128(1),
     };
     let signed = |token: &str| match handler(
-        &JwtValidationArgs::testing_macro_token("fixture", PUBLIC),
+        &JwtValidationArgs::testing_quewd_token("fixture", PUBLIC),
         token,
     )
     .unwrap()
     {
-        JwtToken::MacroApiToken(token) => {
+        JwtToken::QuewdApiToken(token) => {
             assert!(token.agent_correlation_id.is_some());
             token.agent_scope
         }
-        JwtToken::MacroAccessToken(_) => panic!("a code-mode credential is a Quewd API token"),
+        JwtToken::QuewdAccessToken(_) => panic!("a code-mode credential is a Quewd API token"),
     };
     for (scope, name) in [
         (Some(SessionScope::Generation), Some("generation")),
@@ -710,7 +710,7 @@ async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) 
     ] {
         let run = RunCredentials {
             egress: EgressRollout::new(None),
-            signer: MacroApiTokenSigner::new(pool.clone(), "fixture", PRIVATE),
+            signer: QuewdApiTokenSigner::new(pool.clone(), "fixture", PRIVATE),
             correlations: agent_correlation::outbound::PgCorrelationRepository(pool.clone()),
             gate: Arc::new(Gate {
                 verdict: NativeToolVerdict::RunAs(owner.clone()),
@@ -729,7 +729,7 @@ async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) 
         );
         let run = UserRunCredentials {
             egress: EgressRollout::new(None),
-            signer: MacroApiTokenSigner::new(pool.clone(), "fixture", PRIVATE),
+            signer: QuewdApiTokenSigner::new(pool.clone(), "fixture", PRIVATE),
             correlations: agent_correlation::outbound::PgCorrelationRepository(pool.clone()),
             endpoints: SdkEndpoints::default(),
             scopes: Arc::new(Scopes(scope)),
@@ -752,7 +752,7 @@ async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) 
 async fn the_egress_flag_fails_closed_to_direct() {
     use code_execution::domain::Egress;
     use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-    let user = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
     let flags = |result: Result<FlagSnapshot, String>| {
         let mut flags = FakeFeatureFlags::default();
         flags.set(user.clone(), result);
@@ -841,7 +841,7 @@ async fn the_egress_flag_is_read_once_per_user_for_a_while() {
     }
 
     impl feature_flags::FeatureFlags for Counted {
-        async fn load(&self, _: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
+        async fn load(&self, _: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
             self.loads.fetch_add(1, Ordering::SeqCst);
             if self.failing.load(Ordering::SeqCst) {
                 return Err(rootcause::report!("PostHog is down"));
@@ -859,8 +859,8 @@ async fn the_egress_flag_is_read_once_per_user_for_a_while() {
         loads: Arc::clone(&loads),
         failing: Arc::clone(&failing),
     }));
-    let user = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
-    let other = MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap();
 
     assert_eq!(rollout.egress(&user).await, Egress::Proxied);
     assert_eq!(rollout.egress(&user).await, Egress::Proxied);

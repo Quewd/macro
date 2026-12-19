@@ -1,6 +1,6 @@
 use ::activity::Action;
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -9,8 +9,8 @@ use quewd_event_broker::Event;
 use super::*;
 use crate::domain::events::{MessageSentMetadata, ThreadArchivedMetadata};
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn envelope(event: EmailTopicEvent) -> Event<EmailTopicEvent> {
@@ -19,12 +19,12 @@ fn envelope(event: EmailTopicEvent) -> Event<EmailTopicEvent> {
 
 const THREAD_ID: Uuid = Uuid::from_u128(9);
 
-fn sent(actor: Option<MacroUserIdStr<'static>>) -> MessageSentMetadata {
+fn sent(actor: Option<QuewdUserIdStr<'static>>) -> MessageSentMetadata {
     sent_with_origin(actor, EmailEventOrigin::UserAction)
 }
 
 fn sent_with_origin(
-    actor: Option<MacroUserIdStr<'static>>,
+    actor: Option<QuewdUserIdStr<'static>>,
     origin: EmailEventOrigin,
 ) -> MessageSentMetadata {
     MessageSentMetadata {

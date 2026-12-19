@@ -30,7 +30,7 @@ export function editorTable(table: TableDetail): DatabaseTableSchema {
 }
 
 /** The Quewd app's implementation of the same API an embedded host supplies. */
-export function createMacroDatabaseApi(
+export function createQuewdDatabaseApi(
   databaseId: string,
   client: QueryClient
 ): DatabaseApi {

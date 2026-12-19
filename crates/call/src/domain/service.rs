@@ -19,9 +19,9 @@ use entity_access::domain::models::{
     EntityType, OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{QuewdEventBroker, NoopQuewdEventBroker};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::SharePermissionV2;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::{
@@ -44,7 +44,7 @@ use subtle::ConstantTimeEq;
 use uuid::Uuid;
 
 use crate::domain::events::{
-    CallArchiveReason, CallListChange, CallListViewersUpdatedMetadata, CallMacroEvent,
+    CallArchiveReason, CallListChange, CallListViewersUpdatedMetadata, CallQuewdEvent,
     CallRecordArchivedMetadata, CallRecordDeletedMetadata, CallRecordSummarizedMetadata,
     CallRecordUpdatedMetadata, CallRecordingReadyMetadata, CallStartedMetadata,
 };
@@ -53,7 +53,7 @@ use crate::domain::models::{
     VoipPushPayloadRequest,
 };
 use crate::domain::notification_events::{
-    CallNotificationEvent, CallNotificationMacroEvent, CallNotificationMetadata,
+    CallNotificationEvent, CallNotificationQuewdEvent, CallNotificationMetadata,
 };
 
 use super::meetings::{
@@ -87,7 +87,7 @@ pub struct CallServiceImpl<
     Sm: CallSummarizer = NoopCallSummarizer,
     V: VoipPushSender = (),
     Vr: VoiceRepository = NoOpVoiceRepository,
-    B: MacroEventBroker = NoopMacroEventBroker,
+    B: QuewdEventBroker = NoopQuewdEventBroker,
 > {
     repo: R,
     rtc_client: Arc<C>,
@@ -145,7 +145,7 @@ impl<
             voip_push_sender: Arc::new(()),
             voice_repo: NoOpVoiceRepository,
             ring_status_base_url: None,
-            event_broker: NoopMacroEventBroker,
+            event_broker: NoopQuewdEventBroker,
             channel_threads: None,
             start_limiter: None,
             programmatic_call_gate: None,
@@ -164,7 +164,7 @@ impl<
     Sm: CallSummarizer,
     V: VoipPushSender,
     Vr: VoiceRepository,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 > CallServiceImpl<R, C, Cn, E, N, S, Sm, V, Vr, B>
 {
     /// Let new channel calls discuss in a thread in their channel.
@@ -280,7 +280,7 @@ impl<
     }
 
     /// Replace the event broker while preserving every other service dependency.
-    pub fn with_event_broker<B2: MacroEventBroker>(
+    pub fn with_event_broker<B2: QuewdEventBroker>(
         self,
         event_broker: B2,
     ) -> CallServiceImpl<R, C, Cn, E, N, S, Sm, V, Vr, B2> {
@@ -307,11 +307,11 @@ impl<
         }
     }
 
-    fn publish_call_event(&self, event: &CallMacroEvent) {
+    fn publish_call_event(&self, event: &CallQuewdEvent) {
         publish_call_event(&self.event_broker, event);
     }
 
-    fn publish_call_attendance(&self, call_id: Uuid, viewer: MacroUserIdStr<'_>) {
+    fn publish_call_attendance(&self, call_id: Uuid, viewer: QuewdUserIdStr<'_>) {
         self.publish_call_list_changes(call_id, CallListChange::Updated, &[viewer.into_owned()]);
     }
 
@@ -320,13 +320,13 @@ impl<
         &self,
         call_id: Uuid,
         change: CallListChange,
-        viewers: &[MacroUserIdStr<'static>],
+        viewers: &[QuewdUserIdStr<'static>],
     ) {
         // Match Soup's delivery batch size and avoid putting the entire team
         // roster into one Kafka message.
         const VIEWERS_PER_EVENT: usize = 500;
         for viewers in viewers.chunks(VIEWERS_PER_EVENT) {
-            self.publish_call_event(&CallMacroEvent::list_viewers_updated(
+            self.publish_call_event(&CallQuewdEvent::list_viewers_updated(
                 CallListViewersUpdatedMetadata {
                     call_id,
                     change,
@@ -340,7 +340,7 @@ impl<
         &self,
         call_id: &Uuid,
         reach: CallListReach,
-    ) -> Vec<MacroUserIdStr<'static>> {
+    ) -> Vec<QuewdUserIdStr<'static>> {
         self.entity_access_service
             .get_call_list_viewers(call_id, reach)
             .await
@@ -445,7 +445,7 @@ impl<
         archived: &ArchivedCall,
         archive_reason: CallArchiveReason,
     ) {
-        let created_by = match MacroUserIdStr::parse_from_str(&archived.created_by) {
+        let created_by = match QuewdUserIdStr::parse_from_str(&archived.created_by) {
             Ok(created_by) => created_by.into_owned(),
             Err(error) => {
                 tracing::error!(
@@ -461,7 +461,7 @@ impl<
             .participants
             .iter()
             .filter_map(|participant| {
-                MacroUserIdStr::parse_from_str(participant)
+                QuewdUserIdStr::parse_from_str(participant)
                     .inspect_err(|error| {
                         tracing::error!(
                             error = ?error,
@@ -470,11 +470,11 @@ impl<
                         );
                     })
                     .ok()
-                    .map(MacroUserIdStr::into_owned)
+                    .map(QuewdUserIdStr::into_owned)
             })
             .collect();
 
-        self.publish_call_event(&CallMacroEvent::record_archived(
+        self.publish_call_event(&CallQuewdEvent::record_archived(
             CallRecordArchivedMetadata {
                 call_id: archived.call_id,
                 channel_id: archived.channel_id,
@@ -495,7 +495,7 @@ impl<
         // A recorder that finished while the call went on (its owner stopped
         // it) stored its file on the live call; the record has it now.
         if archived.recording_ready {
-            self.publish_call_event(&CallMacroEvent::recording_ready(
+            self.publish_call_event(&CallQuewdEvent::recording_ready(
                 CallRecordingReadyMetadata {
                     call_id: archived.call_id,
                     channel_id: archived.channel_id,
@@ -515,7 +515,7 @@ impl<
         channel_id: &Option<Uuid>,
         message_type: &str,
         message: &serde_json::Value,
-        triggered_by_user_id: Option<MacroUserIdStr<'_>>,
+        triggered_by_user_id: Option<QuewdUserIdStr<'_>>,
     ) {
         let Some(channel_id) = channel_id else {
             return;
@@ -533,7 +533,7 @@ impl<
             }
         };
 
-        let users: Vec<MacroUserIdStr<'_>> = users
+        let users: Vec<QuewdUserIdStr<'_>> = users
             .into_iter()
             .filter_map(|u| {
                 if triggered_by_user_id
@@ -585,7 +585,7 @@ impl<
         &self,
         channel_id: &Option<Uuid>,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) {
         let mut metadata = CallNotificationMetadata::new(*call_id, *channel_id);
         metadata.user_id = Some(user_id.to_string());
@@ -615,7 +615,7 @@ impl<
         &self,
         channel_id: &Option<Uuid>,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) {
         let mut metadata = CallNotificationMetadata::new(*call_id, *channel_id);
         metadata.user_id = Some(user_id.to_string());
@@ -640,7 +640,7 @@ impl<
     async fn decline_active_call(
         &self,
         call: &Call,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<(), CallError> {
         self.repo
             .record_decline(&call.id, user_id.copied())
@@ -655,7 +655,7 @@ impl<
     fn verify_ring_token(
         &self,
         bearer_token: &str,
-    ) -> Result<(String, MacroUserIdStr<'static>), CallError> {
+    ) -> Result<(String, QuewdUserIdStr<'static>), CallError> {
         let verified = self
             .rtc_client
             .verify_access_token(bearer_token)
@@ -664,7 +664,7 @@ impl<
                 CallError::Auth
             })?;
         let room = verified.room.ok_or(CallError::Auth)?;
-        let identity = MacroUserIdStr::parse_from_str(&verified.identity)
+        let identity = QuewdUserIdStr::parse_from_str(&verified.identity)
             .map_err(|_| CallError::Auth)?
             .into_owned();
         Ok((room, identity))
@@ -719,7 +719,7 @@ fn live_share_intent(request: TeamShareRequest) -> Result<Option<bool>, CallErro
     }
 }
 
-fn event_actor_user_id(auth: &EntityAccessAuth) -> Option<MacroUserIdStr<'static>> {
+fn event_actor_user_id(auth: &EntityAccessAuth) -> Option<QuewdUserIdStr<'static>> {
     match auth {
         EntityAccessAuth::Authenticated(user_id) => Some(user_id.clone().into_owned()),
         EntityAccessAuth::Bot(_)
@@ -729,9 +729,9 @@ fn event_actor_user_id(auth: &EntityAccessAuth) -> Option<MacroUserIdStr<'static
 }
 
 fn exclude_voip_recipients<'a>(
-    recipient_ids: HashSet<MacroUserIdStr<'a>>,
-    voip_recipient_ids: &HashSet<MacroUserIdStr<'static>>,
-) -> HashSet<MacroUserIdStr<'a>> {
+    recipient_ids: HashSet<QuewdUserIdStr<'a>>,
+    voip_recipient_ids: &HashSet<QuewdUserIdStr<'static>>,
+) -> HashSet<QuewdUserIdStr<'a>> {
     recipient_ids
         .into_iter()
         .filter(|recipient_id| {
@@ -750,10 +750,10 @@ fn exclude_voip_recipients<'a>(
 /// channel by; recipients whose name could not be resolved share a `None`
 /// group. Named channels collapse into a single group.
 fn group_recipients_by_channel_name<'a>(
-    recipient_ids: impl IntoIterator<Item = MacroUserIdStr<'a>>,
-    channel_names_by_recipient: &HashMap<MacroUserIdStr<'static>, String>,
-) -> HashMap<Option<String>, HashSet<MacroUserIdStr<'a>>> {
-    let mut groups: HashMap<Option<String>, HashSet<MacroUserIdStr<'a>>> = HashMap::new();
+    recipient_ids: impl IntoIterator<Item = QuewdUserIdStr<'a>>,
+    channel_names_by_recipient: &HashMap<QuewdUserIdStr<'static>, String>,
+) -> HashMap<Option<String>, HashSet<QuewdUserIdStr<'a>>> {
+    let mut groups: HashMap<Option<String>, HashSet<QuewdUserIdStr<'a>>> = HashMap::new();
     for recipient_id in recipient_ids {
         let channel_name = channel_names_by_recipient
             .iter()
@@ -788,7 +788,7 @@ impl NotificationExtIos for CallStartedNotification {
 
     fn as_apns<'a>(
         &self,
-        sender_id: Option<MacroUserIdStr<'a>>,
+        sender_id: Option<QuewdUserIdStr<'a>>,
         _entity: &model_entity::Entity<'_>,
         notification_id: uuid::Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {
@@ -830,13 +830,13 @@ impl<
     Sm: CallSummarizer + Clone,
     V: VoipPushSender,
     Vr: VoiceRepository + Clone,
-    B: MacroEventBroker + Clone,
+    B: QuewdEventBroker + Clone,
 > CallService for CallServiceImpl<R, C, Cn, E, N, S, Sm, V, Vr, B>
 {
     #[tracing::instrument(err, skip_all)]
     async fn get_recording_settings(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
     ) -> Result<OwnCallRecordingSettings, CallError> {
         let chosen = self.chosen_recording_settings(actor.as_ref()).await?;
         Ok(self.own_recording_settings(chosen))
@@ -845,7 +845,7 @@ impl<
     #[tracing::instrument(err, skip_all, fields(call.recording_enabled = settings.recording_enabled, call.require_consent = settings.require_consent))]
     async fn set_recording_settings(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         settings: CallRecordingSettings,
     ) -> Result<OwnCallRecordingSettings, CallError> {
         self.repo
@@ -857,7 +857,7 @@ impl<
 
     async fn stop_call_recording(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         call_id: Uuid,
     ) -> Result<CallRecordingStopped, CallError> {
         self.stop_recording(actor, call_id).await
@@ -865,13 +865,13 @@ impl<
 
     async fn resume_call_recording(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         call_id: Uuid,
     ) -> Result<CallRecordingResumed, CallError> {
         self.resume_recording(actor, call_id).await
     }
 
-    async fn programmatic_calls_enabled(&self, caller: MacroUserIdStr<'_>) -> bool {
+    async fn programmatic_calls_enabled(&self, caller: QuewdUserIdStr<'_>) -> bool {
         match &self.programmatic_call_gate {
             Some(gate) => gate.enabled_for(caller).await,
             None => false,
@@ -880,30 +880,30 @@ impl<
 
     async fn prepare_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
     ) -> Result<MeetingPreparation, CallError> {
         self.prepare_invitation_room(actor).await
     }
     async fn cancel_meeting_preparation(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> Result<(), CallError> {
         self.cancel_invitation_room(actor, id).await
     }
     async fn create_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         request: CreateMeetingRequest,
     ) -> Result<Meeting, CallError> {
         self.create_invitation(actor, request).await
     }
-    async fn list_meetings(&self, actor: MacroUserIdStr<'_>) -> Result<Vec<Meeting>, CallError> {
+    async fn list_meetings(&self, actor: QuewdUserIdStr<'_>) -> Result<Vec<Meeting>, CallError> {
         self.repo.list_meetings(actor.as_ref()).await
     }
     async fn list_active_meetings(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
     ) -> Result<Vec<ActiveMeeting>, CallError> {
         self.repo
             .list_active_meetings(actor.as_ref())
@@ -912,7 +912,7 @@ impl<
     }
     async fn invite_to_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         token: MeetingToken,
         email: String,
     ) -> Result<(), CallError> {
@@ -920,14 +920,14 @@ impl<
     }
     async fn get_meeting_invite_permissions(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         token: MeetingToken,
     ) -> Result<MeetingInvitePermissions, CallError> {
         self.meeting_invite_permissions(actor, token).await
     }
     async fn invite_users_to_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         token: MeetingToken,
         request: InviteMeetingUsersRequest,
     ) -> Result<(), CallError> {
@@ -935,7 +935,7 @@ impl<
     }
     async fn update_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         meeting_id: &Uuid,
         request: UpdateMeetingRequest,
     ) -> Result<Meeting, CallError> {
@@ -946,7 +946,7 @@ impl<
     }
     async fn cancel_meeting(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         meeting_id: &Uuid,
     ) -> Result<(), CallError> {
         if self.repo.cancel_meeting(meeting_id, actor.as_ref()).await? {
@@ -969,14 +969,14 @@ impl<
     async fn get_meeting_participants(
         &self,
         token: MeetingToken,
-        actor: Option<MacroUserIdStr<'_>>,
+        actor: Option<QuewdUserIdStr<'_>>,
     ) -> Result<super::meetings::MeetingParticipants, CallError> {
         self.preview_invitation(token, actor).await
     }
     async fn join_meeting(
         &self,
         token: MeetingToken,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
     ) -> Result<CallTokenResponse, CallError> {
         self.join_invitation(
             token,
@@ -994,7 +994,7 @@ impl<
     async fn join_meeting_with_options(
         &self,
         token: MeetingToken,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         request: JoinCallRequest,
         credential_is_program: bool,
         agent_attributed: bool,
@@ -1074,7 +1074,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn get_active_calls(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<ActiveCallsResponse, CallError> {
         let calls = self
             .repo
@@ -1089,7 +1089,7 @@ impl<
     async fn get_or_create_call(
         &self,
         channel_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<CallTokenResponse, CallError> {
         let (call, started) = match self
             .repo
@@ -1144,9 +1144,9 @@ impl<
                                 .ok();
                         }
 
-                        match MacroUserIdStr::parse_from_str(&call.created_by) {
+                        match QuewdUserIdStr::parse_from_str(&call.created_by) {
                             Ok(created_by) => {
-                                self.publish_call_event(&CallMacroEvent::started(
+                                self.publish_call_event(&CallQuewdEvent::started(
                                     CallStartedMetadata {
                                         call_id: call.id,
                                         channel_id: call.channel_id,
@@ -1287,7 +1287,7 @@ impl<
     async fn start_call(
         &self,
         channel_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         request: JoinCallRequest,
         credential_is_program: bool,
     ) -> Result<CallTokenResponse, CallError> {
@@ -1384,7 +1384,7 @@ impl<
     async fn join_call(
         &self,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         request: JoinCallRequest,
         credential_is_program: bool,
     ) -> Result<CallTokenResponse, CallError> {
@@ -1541,7 +1541,7 @@ impl<
     async fn leave_call(
         &self,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<LeaveCallResponse, CallError> {
         let call = self
             .repo
@@ -1566,7 +1566,7 @@ impl<
     async fn get_call_ring_state(
         &self,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<RingStatusResponse, CallError> {
         let call = self
             .repo
@@ -1596,7 +1596,7 @@ impl<
     #[tracing::instrument(err, skip(self, user_id))]
     async fn get_live_calls(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<LiveCallsResponse, CallError> {
         let calls = self
             .repo
@@ -1651,7 +1651,7 @@ impl<
     async fn get_call_participants(
         &self,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<LiveCallParticipantsResponse, CallError> {
         let call = self
             .repo
@@ -1677,7 +1677,7 @@ impl<
             .unwrap_or_default();
         for participant in &mut participants {
             if let Some(identity) = &participant.user_id {
-                let user = MacroUserIdStr::parse_from_str(identity)
+                let user = QuewdUserIdStr::parse_from_str(identity)
                     .map_err(|e| CallError::Internal(e.into()))?;
                 participant.display_name = self
                     .repo
@@ -1694,7 +1694,7 @@ impl<
     async fn leave_or_end_call(
         &self,
         channel_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<LeaveCallResponse, CallError> {
         let Some(call) = self
             .repo
@@ -1738,7 +1738,7 @@ impl<
     async fn decline_call(
         &self,
         call_id: &Uuid,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<(), CallError> {
         let call = self
             .repo
@@ -2103,7 +2103,7 @@ impl<
                     .await
                     .map_err(|e| CallError::Internal(e.into()))?
                 {
-                    self.publish_call_event(&CallMacroEvent::recording_ready(
+                    self.publish_call_event(&CallQuewdEvent::recording_ready(
                         CallRecordingReadyMetadata {
                             call_id,
                             channel_id,
@@ -2123,7 +2123,7 @@ impl<
                     match part {
                         // A later part of a call archived before it finished.
                         Some(part) if !updated && part.archived => {
-                            self.publish_call_event(&CallMacroEvent::recording_ready(
+                            self.publish_call_event(&CallQuewdEvent::recording_ready(
                                 CallRecordingReadyMetadata {
                                     call_id: part.call_id,
                                     channel_id: part.channel_id,
@@ -2273,7 +2273,7 @@ impl<
         if storage_keys.is_some()
             && let Some(channel_id) = channel_id
         {
-            self.publish_call_event(&CallMacroEvent::record_deleted(CallRecordDeletedMetadata {
+            self.publish_call_event(&CallQuewdEvent::record_deleted(CallRecordDeletedMetadata {
                 call_id,
                 channel_id,
                 actor_user_id,
@@ -2514,7 +2514,7 @@ impl<
             return Ok(());
         };
 
-        self.publish_call_event(&CallMacroEvent::record_updated(CallRecordUpdatedMetadata {
+        self.publish_call_event(&CallQuewdEvent::record_updated(CallRecordUpdatedMetadata {
             call_id,
             channel_id: record.channel_id,
             actor_user_id,
@@ -2610,7 +2610,7 @@ impl<
             self.repo.toggle_share_with_team(&call_id).await?
         };
 
-        self.publish_call_event(&CallMacroEvent::record_updated(CallRecordUpdatedMetadata {
+        self.publish_call_event(&CallQuewdEvent::record_updated(CallRecordUpdatedMetadata {
             call_id,
             channel_id,
             actor_user_id,
@@ -2660,7 +2660,7 @@ impl<
     async fn get_batch_call_record_previews<'a>(
         &self,
         request: GetBatchCallRecordPreviewRequest,
-        user_id: MacroUserIdStr<'a>,
+        user_id: QuewdUserIdStr<'a>,
     ) -> Result<GetBatchCallRecordPreviewResponse, CallError> {
         let previews = self
             .repo
@@ -2742,7 +2742,7 @@ impl<
         )
         .await;
 
-        self.publish_call_event(&CallMacroEvent::record_summarized(
+        self.publish_call_event(&CallQuewdEvent::record_summarized(
             CallRecordSummarizedMetadata {
                 call_id: *call_id,
                 channel_id: record.channel_id,
@@ -2793,7 +2793,7 @@ impl<
     Sm: CallSummarizer + Clone,
     V: VoipPushSender,
     Vr: VoiceRepository + Clone,
-    B: MacroEventBroker + Clone,
+    B: QuewdEventBroker + Clone,
 > CallServiceImpl<R, C, Cn, E, N, S, Sm, V, Vr, B>
 {
     /// Fire-and-forget spawn of [`CallService::summarize_call`] for `call_id`.
@@ -2880,7 +2880,7 @@ impl<
 
             publish_call_event(
                 &event_broker,
-                &CallMacroEvent::record_summarized(CallRecordSummarizedMetadata {
+                &CallQuewdEvent::record_summarized(CallRecordSummarizedMetadata {
                     call_id,
                     channel_id: record.channel_id,
                     ai_name_generated,
@@ -2909,19 +2909,19 @@ impl<
     }
 }
 
-pub(crate) fn publish_call_event<B: MacroEventBroker>(event_broker: &B, event: &CallMacroEvent) {
+pub(crate) fn publish_call_event<B: QuewdEventBroker>(event_broker: &B, event: &CallQuewdEvent) {
     drop(event_broker.send_event(event).inspect_err(|error| {
         tracing::error!(error = ?error, "failed to schedule call lifecycle event");
     }));
 }
 
-pub(crate) fn publish_call_notification<B: MacroEventBroker>(
+pub(crate) fn publish_call_notification<B: QuewdEventBroker>(
     event_broker: &B,
     event: CallNotificationEvent,
 ) {
     drop(
         event_broker
-            .send_event(&CallNotificationMacroEvent::new(event))
+            .send_event(&CallNotificationQuewdEvent::new(event))
             .inspect_err(|error| {
                 tracing::error!(error = ?error, "failed to schedule call notification");
             }),
@@ -3196,7 +3196,7 @@ impl CallSummarizer for NoopCallSummarizer {
     async fn generate_custom_speakers(
         &self,
         _transcript: Vec<EnrichedCallTranscript>,
-        _candidate_speakers: Vec<MacroUserIdStr<'static>>,
+        _candidate_speakers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<CallTranscriptCustomSpeakerResult>, Self::Err> {
         unreachable!(
             "NoopCallSummarizer::generate_custom_speakers invoked; it exists only as a type placeholder when the optional summarizer is None"
@@ -3311,10 +3311,10 @@ async fn send_participant_event<R: CallRepository, Cn: ConnectionService>(
         }
     };
 
-    let users: Vec<MacroUserIdStr<'static>> = participants
+    let users: Vec<QuewdUserIdStr<'static>> = participants
         .into_iter()
         .filter_map(|p| {
-            MacroUserIdStr::parse_from_str(&p.user_id)
+            QuewdUserIdStr::parse_from_str(&p.user_id)
                 .map(CowLike::into_owned)
                 .ok()
         })

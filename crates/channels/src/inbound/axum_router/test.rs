@@ -26,14 +26,14 @@ use entity_access::domain::{
 use http_body_util::BodyExt;
 #[allow(deprecated)]
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_ORGANIZATION_ID_HEADER, INTERNAL_MACRO_USER_ID_HEADER,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, INTERNAL_QUEWD_USER_ID_HEADER,
     InternalAuthConfig, JwtValidator, LEGACY_DSS_INTERNAL_API_KEY_HEADER,
-    LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorizationError,
-    MacroAuthorizationServiceImpl, MacroAuthorizationState, ValidatedIdentity,
+    LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER, QuewdAuthorizationError,
+    QuewdAuthorizationServiceImpl, QuewdAuthorizationState, ValidatedIdentity,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::QuewdUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use models_pagination::{CreatedAt, PaginateOn, Query};
 use rootcause::Report;
 use std::sync::{
@@ -121,13 +121,13 @@ impl EntityAccessService for TestAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         unimplemented!()
     }
 
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -136,7 +136,7 @@ impl EntityAccessService for TestAccessService {
             return Err(self.access_err());
         }
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr::parse_from_str(user_id.as_ref())
+            QuewdUserIdStr::parse_from_str(user_id.as_ref())
                 .unwrap()
                 .into_owned(),
             Entity {
@@ -161,7 +161,7 @@ impl EntityAccessService for TestAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -173,7 +173,7 @@ impl EntityAccessService for TestAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -200,7 +200,7 @@ impl EntityAccessService for TestAccessService {
 
     async fn get_entity_permission(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
         user_org_id: Option<i64>,
@@ -232,7 +232,7 @@ impl EntityAccessService for TestAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, uuid::Uuid, TeamRole), AccessError> {
@@ -255,7 +255,7 @@ impl EntityAccessService for TestAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!()
     }
@@ -342,8 +342,8 @@ impl ChannelService for MockService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }
@@ -388,8 +388,8 @@ impl ChannelService for ErrorService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }
@@ -444,8 +444,8 @@ impl ChannelService for ParticipantsService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }
@@ -518,8 +518,8 @@ impl ChannelService for JoinLinkService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }
@@ -570,7 +570,7 @@ struct RecordingMutationService {
 impl ChannelService for RecordingMutationService {
     async fn share_referenced_items_with_channel(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         items: Vec<ReferencedShareItem>,
     ) -> Result<Vec<ReferenceShareResult>, ChannelMutationErr> {
@@ -636,8 +636,8 @@ impl ChannelService for RecordingMutationService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }
@@ -734,14 +734,14 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.validation_count.fetch_add(1, Ordering::SeqCst);
 
         let organization_id = match jwt {
             VALID_BEARER_TOKEN => None,
             ORGANIZATION_BEARER_TOKEN => Some(TEST_ORGANIZATION_ID),
-            "expired" => return Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => return Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         };
 
         Ok(quewd_authorization::ValidatedCredential {
@@ -759,16 +759,16 @@ impl JwtValidator for FakeJwtValidator {
     }
 }
 
-type TestAuthorizationService = MacroAuthorizationServiceImpl<FakeJwtValidator>;
+type TestAuthorizationService = QuewdAuthorizationServiceImpl<FakeJwtValidator>;
 
 fn authorization_state_with_default(
     default_user_id: Option<&str>,
 ) -> (
-    MacroAuthorizationState<TestAuthorizationService>,
+    QuewdAuthorizationState<TestAuthorizationService>,
     FakeJwtValidator,
 ) {
     let validator = FakeJwtValidator::default();
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         validator.clone(),
         InternalAuthConfig {
             api_key: VALID_INTERNAL_KEY.to_string(),
@@ -777,10 +777,10 @@ fn authorization_state_with_default(
         quewd_authorization::NoBotAuthorizer,
         quewd_authorization::NoUserApiKeyAuthorizer,
     );
-    (MacroAuthorizationState::new(Arc::new(service)), validator)
+    (QuewdAuthorizationState::new(Arc::new(service)), validator)
 }
 
-fn authorization_state() -> MacroAuthorizationState<TestAuthorizationService> {
+fn authorization_state() -> QuewdAuthorizationState<TestAuthorizationService> {
     authorization_state_with_default(None).0
 }
 
@@ -920,8 +920,8 @@ async fn standard_internal_headers_propagate_organization_to_entity_access() {
     ));
     let request = Request::get(format!("/{channel_id}/attachments"))
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, INTERNAL_USER_ID)
-        .header(INTERNAL_MACRO_ORGANIZATION_ID_HEADER, "73")
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, INTERNAL_USER_ID)
+        .header(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, "73")
         .body(Body::empty())
         .unwrap();
 
@@ -945,7 +945,7 @@ async fn legacy_internal_headers_authenticate_acting_user() {
     let (router, join_code, joined_users, validator) = join_by_code_router(None);
     let request = join_by_code_request(join_code)
         .header(LEGACY_DSS_INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER, INTERNAL_USER_ID)
+        .header(LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER, INTERNAL_USER_ID)
         .body(Body::empty())
         .unwrap();
 
@@ -1487,8 +1487,8 @@ impl ChannelService for ActivityService {
 
     async fn get_user_display_names(
         &self,
-        _user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<std::collections::HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr>
+        _user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<std::collections::HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr>
     {
         Ok(std::collections::HashMap::new())
     }

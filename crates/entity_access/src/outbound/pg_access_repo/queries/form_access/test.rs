@@ -1,10 +1,10 @@
 use super::*;
 use crate::outbound::pg_access_repo::queries::get_user_source_ids;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 const OWNER: &str = "macro|owner@team.com";
-const MEMBER: &str = "macro|member@team.com";
+const MEMBER: &str = "macro|member@team.example.com";
 const MEMBER_TEAM: &str = "00000000-0000-0000-0000-0000000ea001";
 
 /// A database with one table, and a form over that table.
@@ -47,12 +47,12 @@ async fn insert_form(pool: &PgPool, audience: &str) -> Uuid {
 }
 
 async fn source_ids(pool: &PgPool, email: &str) -> SourceIds {
-    let user = MacroUserIdStr::try_from_email(email).unwrap();
+    let user = QuewdUserIdStr::try_from_email(email).unwrap();
     get_user_source_ids(pool, Some(&user)).await.unwrap()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_members_form_answers_the_highest_grant_and_nothing_to_strangers(pool: PgPool) {
@@ -74,7 +74,7 @@ async fn a_members_form_answers_the_highest_grant_and_nothing_to_strangers(pool:
     .await
     .unwrap();
 
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &member).await.unwrap(),
         Some(AccessLevel::Edit)
@@ -88,7 +88,7 @@ async fn a_members_form_answers_the_highest_grant_and_nothing_to_strangers(pool:
         get_forms_access(&pool, &[form_id], &member).await.unwrap(),
         HashMap::from([(form_id, AccessLevel::Edit)])
     );
-    let stranger = source_ids(&pool, "noteam@team.com").await;
+    let stranger = source_ids(&pool, "noteam@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &stranger).await.unwrap(),
         None
@@ -108,7 +108,7 @@ async fn a_members_form_answers_the_highest_grant_and_nothing_to_strangers(pool:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_public_form_is_viewable_by_anyone_and_never_more(pool: PgPool) {
@@ -131,7 +131,7 @@ async fn a_public_form_is_viewable_by_anyone_and_never_more(pool: PgPool) {
             .unwrap(),
         Some(AccessLevel::View)
     );
-    let stranger = source_ids(&pool, "noteam@team.com").await;
+    let stranger = source_ids(&pool, "noteam@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &stranger).await.unwrap(),
         Some(AccessLevel::View)
@@ -144,7 +144,7 @@ async fn a_public_form_is_viewable_by_anyone_and_never_more(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_trashed_public_form_is_not_public(pool: PgPool) {
@@ -163,7 +163,7 @@ async fn a_trashed_public_form_is_not_public(pool: PgPool) {
             .unwrap(),
         None
     );
-    let stranger = source_ids(&pool, "noteam@team.com").await;
+    let stranger = source_ids(&pool, "noteam@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &stranger).await.unwrap(),
         None
@@ -171,7 +171,7 @@ async fn a_trashed_public_form_is_not_public(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_missing_form_has_no_public_access(pool: PgPool) {
@@ -184,7 +184,7 @@ async fn a_missing_form_has_no_public_access(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn a_channel_grant_on_a_form_reaches_its_active_participants(pool: PgPool) {
@@ -199,7 +199,7 @@ async fn a_channel_grant_on_a_form_reaches_its_active_participants(pool: PgPool)
     .await
     .unwrap();
     sqlx::query!(
-        r#"INSERT INTO comms_channel_participants (channel_id, user_id, role) VALUES ($1, 'macro|noteam@team.com', 'member')"#,
+        r#"INSERT INTO comms_channel_participants (channel_id, user_id, role) VALUES ($1, 'macro|noteam@team.example.com', 'member')"#,
         channel_id,
     )
     .execute(&pool)
@@ -217,14 +217,14 @@ async fn a_channel_grant_on_a_form_reaches_its_active_participants(pool: PgPool)
     .await
     .unwrap();
 
-    let participant = source_ids(&pool, "noteam@team.com").await;
+    let participant = source_ids(&pool, "noteam@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &participant)
             .await
             .unwrap(),
         Some(AccessLevel::View)
     );
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     assert_eq!(
         get_form_access(&pool, &form_id, &member).await.unwrap(),
         None
@@ -232,7 +232,7 @@ async fn a_channel_grant_on_a_form_reaches_its_active_participants(pool: PgPool)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn deleting_a_form_or_its_database_deletes_the_form_grants(pool: PgPool) {
@@ -293,7 +293,7 @@ async fn deleting_a_form_or_its_database_deletes_the_form_grants(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn every_live_form_granted_to_the_caller_is_listed_at_its_highest_grant(pool: PgPool) {
@@ -352,7 +352,7 @@ async fn every_live_form_granted_to_the_caller_is_listed_at_its_highest_grant(po
     .await
     .unwrap();
 
-    let member = source_ids(&pool, "member@team.com").await;
+    let member = source_ids(&pool, "member@team.example.com").await;
     let mut expected = vec![
         (shared, AccessLevel::Edit),
         (owned, AccessLevel::Owner),
@@ -365,7 +365,7 @@ async fn every_live_form_granted_to_the_caller_is_listed_at_its_highest_grant(po
         "a public audience alone never lists a form"
     );
 
-    let outsider = source_ids(&pool, "noteam@team.com").await;
+    let outsider = source_ids(&pool, "noteam@team.example.com").await;
     assert_eq!(
         list_form_access(&pool, &outsider).await.unwrap(),
         Vec::new()

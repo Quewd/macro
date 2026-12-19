@@ -691,14 +691,14 @@ fn channel_name_cursor_round_trips_through_the_unified_cursor() {
     assert_eq!(channel_cursor.as_updated_at(), Some((entity_id, ts(1000))));
 }
 
-fn caller(origin: quewd_authorization::CredentialOrigin) -> MacroUserAuthentication {
+fn caller(origin: quewd_authorization::CredentialOrigin) -> QuewdUserAuthentication {
     let user_id = "macro|user@example.com";
-    MacroUserAuthentication {
+    QuewdUserAuthentication {
         origin,
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(user_id.to_string())
+        macro_user_id: quewd_user_id::user_id::QuewdUserIdStr::try_from(user_id.to_string())
             .expect("valid user id"),
         user_context: UserContext {
             user_id: user_id.to_string(),
@@ -1203,10 +1203,10 @@ async fn a_checked_page_counts_hits_as_an_unfiltered_page_does() {
 
 // ============ Tests for the caller's turn (search lanes) ============
 
-fn agent_of_caller() -> MacroUserAuthentication {
-    MacroUserAuthentication {
+fn agent_of_caller() -> QuewdUserAuthentication {
+    QuewdUserAuthentication {
         agent_id: Some(bot_id::BotId::new_from_uuid(Uuid::from_u128(0xA9E7))),
-        ..caller(quewd_authorization::CredentialOrigin::MacroApiJwt)
+        ..caller(quewd_authorization::CredentialOrigin::QuewdApiJwt)
     }
 }
 
@@ -1327,9 +1327,9 @@ fn unreachable_state(lanes: SearchLanes) -> SearchHandlerState {
                 entity_access::outbound::PgAccessRepository::new(pool),
             ),
         ),
-        authorization_state: quewd_authorization::MacroAuthorizationState::new(
-            std::sync::Arc::new(quewd_authorization::MacroAuthorizationServiceImpl::new(
-                quewd_authorization::MacroAuthJwtValidator::new(
+        authorization_state: quewd_authorization::QuewdAuthorizationState::new(
+            std::sync::Arc::new(quewd_authorization::QuewdAuthorizationServiceImpl::new(
+                quewd_authorization::QuewdAuthJwtValidator::new(
                     quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
                 quewd_authorization::InternalAuthConfig {
@@ -1359,7 +1359,7 @@ struct NoPeople;
 impl crate::SearchPeopleNames for NoPeople {
     async fn people_named(
         &self,
-        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _: &str,
         _: usize,
     ) -> Result<Vec<String>, rootcause::Report> {
@@ -1534,9 +1534,9 @@ async fn a_persons_app_search_never_waits_behind_what_searches_for_them() {
     use quewd_authorization::CredentialOrigin;
 
     let lanes = one_at_a_time();
-    let routine = MacroUserAuthentication {
+    let routine = QuewdUserAuthentication {
         routine_id: Some(Uuid::from_u128(0x2007)),
-        ..caller(CredentialOrigin::MacroApiJwt)
+        ..caller(CredentialOrigin::QuewdApiJwt)
     };
     let mut held = Vec::new();
     for program in [
@@ -1686,13 +1686,13 @@ async fn only_user_api_key_searches_draw_on_the_allowance() {
         api_key_search_buckets: bucket.clone(),
         ..unreachable_state(one_at_a_time())
     };
-    let routine = MacroUserAuthentication {
+    let routine = QuewdUserAuthentication {
         routine_id: Some(Uuid::from_u128(0x2007)),
-        ..caller(CredentialOrigin::MacroApiJwt)
+        ..caller(CredentialOrigin::QuewdApiJwt)
     };
     let account_manager = caller(CredentialOrigin::AccountManager(AccountManagerCredential {
         grant_id: Uuid::from_u128(0x6A47),
-        manager_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
+        manager_user_id: quewd_user_id::user_id::QuewdUserIdStr::try_from(
             "macro|manager@example.com".to_string(),
         )
         .unwrap(),
@@ -1703,7 +1703,7 @@ async fn only_user_api_key_searches_draw_on_the_allowance() {
         agent_of_caller(),
         routine,
         caller(CredentialOrigin::Internal),
-        caller(CredentialOrigin::MacroApiJwt),
+        caller(CredentialOrigin::QuewdApiJwt),
         account_manager,
     ] {
         let _running = ctx
@@ -1743,7 +1743,7 @@ async fn an_api_key_search_records_its_allowance_on_its_span() {
         api_key_search_buckets: std::sync::Arc::new(FixedBucket::answering(None)),
         ..unreachable_state(one_at_a_time())
     };
-    let account = MacroUserId::parse_from_str("macro|user@example.com")
+    let account = QuewdUserId::parse_from_str("macro|user@example.com")
         .unwrap()
         .lowercase();
     draw_search_allowance(&unreadable, &account)

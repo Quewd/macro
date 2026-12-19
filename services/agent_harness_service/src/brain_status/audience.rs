@@ -12,7 +12,7 @@ use connection_gateway_client::client::ConnectionGatewayClient;
 use connection_gateway_client::models::UniqueMessage;
 use hosted_runtimes::domain::agent::ComputerAgents as _;
 use hosted_runtimes::outbound::pg::PgComputerAgents;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use serde::Serialize;
 use sqlx::PgPool;
@@ -77,7 +77,7 @@ impl<Dms: OneToOneDms> DirectMessageViewers for HarnessActivityAudience<Dms> {
 
     async fn direct_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<Uuid>, AudienceError> {
         self.dms
             .one_to_one_dms(agent, MAX_DIRECT_MESSAGES)
@@ -87,7 +87,7 @@ impl<Dms: OneToOneDms> DirectMessageViewers for HarnessActivityAudience<Dms> {
             })
     }
 
-    async fn viewers(&self, channel: Uuid) -> Result<Vec<MacroUserIdStr<'static>>, AudienceError> {
+    async fn viewers(&self, channel: Uuid) -> Result<Vec<QuewdUserIdStr<'static>>, AudienceError> {
         let viewers = self
             .gateway
             .track_entity_users(EntityType::Channel.with_entity_string(channel.to_string()))
@@ -96,7 +96,7 @@ impl<Dms: OneToOneDms> DirectMessageViewers for HarnessActivityAudience<Dms> {
         viewers
             .into_iter()
             .map(|viewer| {
-                MacroUserIdStr::try_from(viewer).map_err(|_| AudienceError::MalformedViewer)
+                QuewdUserIdStr::try_from(viewer).map_err(|_| AudienceError::MalformedViewer)
             })
             .collect()
     }
@@ -106,7 +106,7 @@ impl<Dms: OneToOneDms> ActivityAudience for HarnessActivityAudience<Dms> {
     async fn screen_watched(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, AudienceError> {
         let Some(computer) = self
             .computers
@@ -149,7 +149,7 @@ impl<Dms> HarnessActivityAudience<Dms> {
     async fn send<Content: Serialize>(
         &self,
         message_type: &str,
-        pushes: Vec<(Vec<MacroUserIdStr<'static>>, Content)>,
+        pushes: Vec<(Vec<QuewdUserIdStr<'static>>, Content)>,
     ) -> Result<(), AudienceError> {
         let mut messages = Vec::new();
         for (users, content) in pushes {

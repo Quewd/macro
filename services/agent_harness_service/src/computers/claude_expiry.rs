@@ -14,7 +14,7 @@ use hosted_runtimes::domain::claude_sign_in::{
     ClaudeSignInNotices, ClaudeSignInStage, SignInExpiry,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::{AgentProvider, AgentSignInExpiryMetadata, AgentSignInExpiryStage};
 use notification::domain::models::SendNotificationRequestBuilder;
@@ -59,7 +59,7 @@ impl<Ingress: NotificationIngress> ClaudeSignInNotices for IngressClaudeSignInNo
     async fn team_admins(
         &self,
         team_id: Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, ClaudeSignInNoticeError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, ClaudeSignInNoticeError> {
         Ok(self
             .teams
             .get_all_team_members(&team_id)
@@ -73,7 +73,7 @@ impl<Ingress: NotificationIngress> ClaudeSignInNotices for IngressClaudeSignInNo
     async fn send(
         &self,
         expiry: SignInExpiry,
-        recipients: HashSet<MacroUserIdStr<'static>>,
+        recipients: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), ClaudeSignInNoticeError> {
         let notification_id = notification_id(&expiry);
         let request = SendNotificationRequestBuilder {

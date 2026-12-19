@@ -1,7 +1,7 @@
 use super::*;
 use crm::outbound::companies_repo::CompaniesRepositoryImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{PgPool, types::Uuid};
 
 const OWNER: &str = "macro|owner@example.com";
@@ -31,7 +31,7 @@ async fn person(pool: &PgPool, user: &str) -> sqlx::Result<()> {
 /// A brief tells a person to draft routines that add CRM companies only
 /// where CRM's tools would let those routines run: in a team, with CRM open
 /// to them (its owners and admins always, a member unless barred).
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_team_member_with_crm_access_may_add_companies(pool: PgPool) -> anyhow::Result<()> {
     for user in [OWNER, MEMBER, BARRED, ALONE] {
         person(&pool, user).await?;
@@ -67,7 +67,7 @@ async fn only_a_team_member_with_crm_access_may_add_companies(pool: PgPool) -> a
         (BARRED, false),
         (ALONE, false),
     ] {
-        let user = MacroUserIdStr::parse_from_str(id)?;
+        let user = QuewdUserIdStr::parse_from_str(id)?;
         assert_eq!(team_crm_access(&teams, &crm, &user).await?, allowed, "{id}");
     }
     Ok(())

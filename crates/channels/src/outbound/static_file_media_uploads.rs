@@ -2,7 +2,7 @@
 
 use crate::domain::media_upload::{StaticMediaReservation, StaticMediaStore};
 use anyhow::Context;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use static_file_service_client::StaticFileServiceClient;
 
 /// Reserves channel media in the static-file service.
@@ -21,7 +21,7 @@ impl StaticFileMediaUploads {
 impl StaticMediaStore for StaticFileMediaUploads {
     async fn reserve(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         file_name: &str,
         content_type: &str,
     ) -> anyhow::Result<StaticMediaReservation> {

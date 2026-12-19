@@ -3,7 +3,7 @@ import {
   SidePanel,
 } from '@components/app/side-panel';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { USE_MACRO_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
+import { USE_QUEWD_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { openExternalUrl } from '@core/util/url';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
@@ -44,7 +44,7 @@ export function GithubSidePanelSection(props: {
               const title = () => pr.name?.trim() || pr.displayName;
               const navHandlers = useSplitNavigationHandler<HTMLButtonElement>(
                 (event) => {
-                  if (USE_MACRO_PR_SUMMARY_BLOCK && pr.foreignEntityId) {
+                  if (USE_QUEWD_PR_SUMMARY_BLOCK && pr.foreignEntityId) {
                     openWithSplit(
                       { type: 'pr', id: pr.foreignEntityId },
                       {

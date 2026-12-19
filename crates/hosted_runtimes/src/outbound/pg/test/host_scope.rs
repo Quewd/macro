@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::ports::HostScope;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn purchases_land_only_on_admitting_hosts(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -29,7 +29,7 @@ async fn purchases_land_only_on_admitting_hosts(pool: PgPool) {
     assert_eq!(allocation, vec![admitting.id]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_control_plane_leases_only_its_own_hosts_effects_and_timers(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());
@@ -90,7 +90,7 @@ async fn a_control_plane_leases_only_its_own_hosts_effects_and_timers(pool: PgPo
     assert_eq!(leased_for_second, vec![on_second.id]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn host_rows_carry_their_connection_and_start_concurrency(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let local = host(&repo, "docker-local", 31, 7, 3).await;
@@ -132,7 +132,7 @@ async fn host_rows_carry_their_connection_and_start_concurrency(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_host_has_both_an_endpoint_and_a_certificate_or_neither(pool: PgPool) {
     let refused = sqlx::query!(
         r#"

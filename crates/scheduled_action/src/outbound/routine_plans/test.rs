@@ -1,5 +1,5 @@
 use ai_billing::domain::{BillingError, Entitlement, EntitlementSource, PlanTier, UserPlan};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::EntitlementRoutinePlans;
@@ -12,18 +12,18 @@ struct FixedPlan {
 impl EntitlementSource for FixedPlan {
     async fn entitlement(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<Entitlement> {
         panic!("routine plan lookup must use user_plan, not the full team-roster entitlement read");
     }
 
-    async fn user_plan(&self, _user: &MacroUserIdStr<'_>) -> ai_billing::domain::Result<UserPlan> {
+    async fn user_plan(&self, _user: &QuewdUserIdStr<'_>) -> ai_billing::domain::Result<UserPlan> {
         Ok(self.plan)
     }
 
     async fn stripe_customer_id(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<Option<String>> {
         Ok(None)
     }
@@ -31,7 +31,7 @@ impl EntitlementSource for FixedPlan {
     async fn team_payer(
         &self,
         _team_id: Uuid,
-    ) -> ai_billing::domain::Result<Option<MacroUserIdStr<'static>>> {
+    ) -> ai_billing::domain::Result<Option<QuewdUserIdStr<'static>>> {
         Ok(None)
     }
 }
@@ -41,18 +41,18 @@ struct FailingPlans;
 impl EntitlementSource for FailingPlans {
     async fn entitlement(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<Entitlement> {
         Err(BillingError::Entitlement(anyhow::anyhow!("db unavailable")))
     }
 
-    async fn user_plan(&self, _user: &MacroUserIdStr<'_>) -> ai_billing::domain::Result<UserPlan> {
+    async fn user_plan(&self, _user: &QuewdUserIdStr<'_>) -> ai_billing::domain::Result<UserPlan> {
         Err(BillingError::Entitlement(anyhow::anyhow!("db unavailable")))
     }
 
     async fn stripe_customer_id(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> ai_billing::domain::Result<Option<String>> {
         Ok(None)
     }
@@ -60,13 +60,13 @@ impl EntitlementSource for FailingPlans {
     async fn team_payer(
         &self,
         _team_id: Uuid,
-    ) -> ai_billing::domain::Result<Option<MacroUserIdStr<'static>>> {
+    ) -> ai_billing::domain::Result<Option<QuewdUserIdStr<'static>>> {
         Ok(None)
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
 }
 
 #[tokio::test]

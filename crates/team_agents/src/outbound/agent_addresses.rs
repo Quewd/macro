@@ -21,7 +21,7 @@ pub const GATEWAY_KEY: &str = "MACRO_GATEWAY";
 pub const ANTHROPIC_BASE_URL_KEY: &str = "ANTHROPIC_BASE_URL";
 /// Quewd's call speech gateway for brains, on the same listener: the
 /// runtime opens `ws(s)://…/stt` and `…/tts` under it.
-pub const SPEECH_URL_KEY: &str = "MACRO_SPEECH_URL";
+pub const SPEECH_URL_KEY: &str = "QUEWD_SPEECH_URL";
 
 /// Where the agent's spans go (OTLP/HTTP), the standard OTel variable.
 pub const TELEMETRY_KEY: &str = "OTEL_EXPORTER_OTLP_ENDPOINT";

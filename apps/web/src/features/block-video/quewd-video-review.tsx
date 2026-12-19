@@ -6,16 +6,16 @@
 
 import { t } from '@app/lib/i18n';
 import { SidePanel } from '@components/app/side-panel';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { getPresignedUrl } from '@service-storage/util/presignedUrl';
 import { VideoReview } from './video-review';
 import { useMacroComments } from './views/quewd-comments';
 
 const displayName = (userId: string) =>
-  getDisplayName(tryMacroId(userId), { emailFallback: 'local-part' }) ||
+  getDisplayName(tryQuewdId(userId), { emailFallback: 'local-part' }) ||
   t('video.someone');
 
-export function MacroVideoReview(props: {
+export function QuewdVideoReview(props: {
   documentId: string;
   versionId: number | undefined;
   videoUrl: string | undefined;

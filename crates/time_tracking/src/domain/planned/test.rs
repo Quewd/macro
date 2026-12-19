@@ -19,7 +19,7 @@ fn session(starts_at: DateTime<Utc>, ends_at: DateTime<Utc>) -> PlannedSession {
     PlannedSession {
         id: Uuid::from_u128(7),
         task_id: "task".to_string(),
-        user_id: MacroUserIdStr::parse_from_str(PLANNER)
+        user_id: QuewdUserIdStr::parse_from_str(PLANNER)
             .unwrap()
             .into_owned(),
         starts_at,

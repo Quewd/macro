@@ -9,7 +9,7 @@ use tokio::sync::mpsc;
 use super::super::test::{save_transcript, test_adapter};
 use super::*;
 
-fn macro_servers(token: &str) -> Value {
+fn quewd_servers(token: &str) -> Value {
     json!([
         {"type": "http", "name": "macro", "url": "https://egress.test/mcp",
             "headers": [{"name": "Authorization", "value": format!("Bearer {token}")}]},
@@ -20,10 +20,10 @@ fn macro_servers(token: &str) -> Value {
 
 #[test]
 fn the_bearer_is_the_one_token_every_server_carries() {
-    let servers = macro_servers("t1");
+    let servers = quewd_servers("t1");
     assert_eq!(bearer(servers.as_array().unwrap()).as_deref(), Some("t1"));
     let mut mixed = servers.as_array().unwrap().clone();
-    mixed.extend(macro_servers("t2").as_array().unwrap().clone());
+    mixed.extend(quewd_servers("t2").as_array().unwrap().clone());
     assert_eq!(bearer(&mixed), None, "servers that disagree name no token");
     assert_eq!(bearer(&[]), None);
     assert_eq!(
@@ -53,7 +53,7 @@ fn the_launched_token_comes_from_the_launch_record_then_claude_config() {
     write_launch(
         root.path(),
         "s",
-        macro_servers("launched").as_array().unwrap(),
+        quewd_servers("launched").as_array().unwrap(),
     )
     .unwrap();
     assert_eq!(
@@ -137,7 +137,7 @@ fn running_session(launched: &str) -> Fixture {
     write_launch(
         root.path(),
         &id,
-        macro_servers(launched).as_array().unwrap(),
+        quewd_servers(launched).as_array().unwrap(),
     )
     .unwrap();
     let (mut adapter, output) = test_adapter(root.path());
@@ -156,7 +156,7 @@ impl Fixture {
             .respond_to_request(
                 json!("load-1"),
                 "session/load",
-                json!({"sessionId": self.id, "cwd": self.root.path(), "mcpServers": macro_servers(token)}),
+                json!({"sessionId": self.id, "cwd": self.root.path(), "mcpServers": quewd_servers(token)}),
             )
             .await;
     }

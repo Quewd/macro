@@ -252,9 +252,9 @@ pub async fn get_email_thread_permission(
 }
 
 /// THIS IS COPIED FROM EMAIL_DB_CLIENT and is needed in the `insert_thread_share_permission`
-/// in macro_middleware crate
+/// in quewd_middleware crate
 #[tracing::instrument(skip(pool))]
-pub async fn get_macro_id_from_thread_id(
+pub async fn get_quewd_id_from_thread_id(
     pool: &sqlx::Pool<sqlx::Postgres>,
     thread_id: &str,
 ) -> anyhow::Result<Option<String>> {

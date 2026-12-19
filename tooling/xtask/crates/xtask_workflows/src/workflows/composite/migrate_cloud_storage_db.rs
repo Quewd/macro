@@ -1,4 +1,4 @@
-//! `Migrate Cloud Storage Database`: applies MacroDB's migrations to an
+//! `Migrate Cloud Storage Database`: applies QuewdDB's migrations to an
 //! environment's database.
 
 use gh_workflow::expr::typed::{StepHandle, StepOutput, Str, input};

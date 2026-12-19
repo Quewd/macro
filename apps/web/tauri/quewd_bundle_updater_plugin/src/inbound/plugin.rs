@@ -213,7 +213,7 @@ impl BundleUpdateEvent {
 }
 
 /// Tauri plugin that manages OTA bundle updates.
-pub struct MacroBundleUpdaterPlugin {
+pub struct QuewdBundleUpdaterPlugin {
     base_url: Url,
     embedded_bundle_build: u64,
     embedded_git_sha: Option<&'static str>,
@@ -234,7 +234,7 @@ fn update_server_enabled<R: Runtime>(app_handle: &tauri::AppHandle<R>) -> bool {
         .is_none_or(|server| server.enabled)
 }
 
-impl MacroBundleUpdaterPlugin {
+impl QuewdBundleUpdaterPlugin {
     /// Create the plugin targeting the given update server URL.
     pub fn new(base_url: Url, embedded_bundle_build: u64, bundle_routes: BundleRoutes) -> Self {
         Self {
@@ -514,7 +514,7 @@ pub async fn clear_bundle<R: Runtime>(
     Ok(())
 }
 
-impl<R: Runtime> Plugin<R> for MacroBundleUpdaterPlugin {
+impl<R: Runtime> Plugin<R> for QuewdBundleUpdaterPlugin {
     fn name(&self) -> &'static str {
         "macro-bundle-updater"
     }

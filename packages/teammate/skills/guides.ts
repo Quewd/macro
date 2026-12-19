@@ -42,7 +42,7 @@ export const guides: readonly Guide[] = [
   {
     name: 'patch-library',
     useWhen:
-      'Use when a bug in a library you run on (@macro-inc/teammate, @macro-inc/muppet, or another installed package) blocks you and you know the line that is wrong: patch it with patchLibrary, recordPatch and land.',
+      'Use when a bug in a library you run on (@quewd/teammate, @quewd/muppet, or another installed package) blocks you and you know the line that is wrong: patch it with patchLibrary, recordPatch and land.',
     never:
       'Never for your own code (change it in a worktree and land it), and never to change the guards, credentials, redaction, budget enforcement, the vault or patching itself.',
     origin: 'macro',

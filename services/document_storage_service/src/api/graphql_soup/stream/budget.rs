@@ -6,7 +6,7 @@
 //!
 //! It guards cost, not access: when Redis cannot answer, the stream runs.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rate_limit::{RateBudgetPort, RateLimitConfig, RateLimitExceeded, RateLimitKey};
 use rootcause::Report;
 use soup_sync_stream::PageCharge;
@@ -200,7 +200,7 @@ impl<B: RateBudgetPort> SyncStreamBudget<B> {
 #[derive(Clone)]
 pub(super) struct StreamBudget<B> {
     budget: SyncStreamBudget<B>,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     unavailable: Arc<AtomicBool>,
 }
 
@@ -209,7 +209,7 @@ impl<B: RateBudgetPort + Clone> StreamBudget<B> {
     /// when the store did not answer it.
     pub(super) fn new(
         budget: SyncStreamBudget<B>,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         admission: Admission,
     ) -> Self {
         Self {

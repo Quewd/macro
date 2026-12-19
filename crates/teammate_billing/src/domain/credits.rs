@@ -22,7 +22,7 @@ use std::{collections::HashMap, time::Duration};
 
 use chrono::{DateTime, Utc};
 use futures::future::join_all;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::{KeyValue, global, metrics::Counter};
 use serde::Serialize;
 use tracing::{Level, field::Empty};
@@ -109,7 +109,7 @@ pub struct NewCreditPause {
     /// UUIDv7.
     pub id: Uuid,
     /// The teammate.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Why its payer was refused.
     pub denial: CreditDenial,
     /// When.
@@ -131,7 +131,7 @@ pub struct CreditPause {
     /// Its id.
     pub id: Uuid,
     /// The teammate.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Why its payer was refused.
     pub denial: CreditDenial,
     /// When.
@@ -164,7 +164,7 @@ pub struct ClaimedWake {
     /// The pause.
     pub id: Uuid,
     /// The teammate.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Attempts so far, this one included.
     pub attempts: i32,
 }
@@ -229,7 +229,7 @@ pub trait CreditPauseStore: Send + Sync + 'static {
     /// id, at most `limit`.
     fn restored(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
         limit: i64,
     ) -> impl Future<Output = Result<Vec<UsageRestored>, Self::Err>> + Send;
@@ -240,8 +240,8 @@ pub trait Payers: Send + Sync + 'static {
     /// Its creator, else its team's owner; none when it is on no team.
     fn payer_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>, rootcause::Report>> + Send;
+        agent: &QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>, rootcause::Report>> + Send;
 }
 
 /// Payers' AI standing, as `ai_billing` answers.
@@ -249,7 +249,7 @@ pub trait PayerStandings: Send + Sync + 'static {
     /// The payer's standing now.
     fn standing(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<PayerStanding, rootcause::Report>> + Send;
 }
 
@@ -258,12 +258,12 @@ pub trait RestoreWakes: Send + Sync + 'static {
     /// Wake the teammate's computer for a closed pause.
     fn wake(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<(), rootcause::Report>> + Send;
 }
 
 /// The teammate's id as telemetry records it (`agent_credentials`).
-fn telemetry_id(agent: &MacroUserIdStr<'_>) -> String {
+fn telemetry_id(agent: &QuewdUserIdStr<'_>) -> String {
     agent_credentials::telemetry_id(agent.as_ref())
 }
 
@@ -378,8 +378,8 @@ where
     )]
     pub async fn paused(
         &self,
-        agent: &MacroUserIdStr<'static>,
-        payer: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
+        payer: &QuewdUserIdStr<'static>,
         denial: CreditDenial,
     ) -> Result<bool, BillingError> {
         let span = tracing::Span::current();
@@ -482,7 +482,7 @@ where
         };
 
         // Who pays for each paused teammate now, the pauses grouped by payer.
-        let mut by_payer: HashMap<MacroUserIdStr<'static>, Vec<&CreditPause>> = HashMap::new();
+        let mut by_payer: HashMap<QuewdUserIdStr<'static>, Vec<&CreditPause>> = HashMap::new();
         for pause in &pauses {
             match self.payers.payer_of(&pause.agent).await {
                 Ok(Some(payer)) => by_payer.entry(payer).or_default().push(pause),
@@ -637,7 +637,7 @@ where
     )]
     pub async fn restored_since(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
     ) -> Result<Vec<UsageRestored>, BillingError> {
         let events = self

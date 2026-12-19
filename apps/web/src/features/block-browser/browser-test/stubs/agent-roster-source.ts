@@ -22,7 +22,7 @@ export const FIXTURE_ROSTER = buildAgentRoster({
   runtimes: [{ id: MACHINE, name: 'This Mac', connected: true }],
   cursorConnected: false,
   cursorNeedsConnection: false,
-  macroDefaultModel: 'chat-default',
+  quewdDefaultModel: 'chat-default',
 });
 
 export function createAgentRosterSource(): AgentRosterSource {

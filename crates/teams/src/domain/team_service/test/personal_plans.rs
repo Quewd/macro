@@ -6,8 +6,8 @@ use super::*;
 const OWNER: &str = "macro|owner@example.com";
 const JOINER: &str = "macro|joiner@example.com";
 
-fn joiner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(JOINER).unwrap().into_owned()
+fn joiner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(JOINER).unwrap().into_owned()
 }
 
 fn team(team_id: uuid::Uuid) -> Team {
@@ -15,7 +15,7 @@ fn team(team_id: uuid::Uuid) -> Team {
         team_id,
         "Personal Plans Team".to_string(),
         "personal-plans-team".to_string(),
-        MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
         false,
         false,
     )

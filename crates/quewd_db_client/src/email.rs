@@ -1,10 +1,10 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Check if email link exists for user
 #[tracing::instrument(skip(db))]
 pub async fn check_user_email_link(
     db: &sqlx::Pool<sqlx::Postgres>,
-    macro_user_id: &MacroUserIdStr<'static>,
+    macro_user_id: &QuewdUserIdStr<'static>,
 ) -> anyhow::Result<bool> {
     let link_id = sqlx::query!(
         r#"

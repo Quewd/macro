@@ -1,5 +1,5 @@
 use chrono::TimeZone;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use uuid::Uuid;
 
@@ -8,8 +8,8 @@ use super::*;
 const AGENT: &str = "macro|agent@example.com";
 const TEAM: Uuid = Uuid::from_u128(0x7ea);
 
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned()
 }
 
 fn at(hour: u32, minute: u32) -> DateTime<Utc> {
@@ -27,7 +27,7 @@ fn stamp(id: u128) -> WakeStamp {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn stamps_open_extend_and_ignore_finished_or_foreign_wakes(pool: PgPool) {
@@ -47,7 +47,7 @@ async fn stamps_open_extend_and_ignore_finished_or_foreign_wakes(pool: PgPool) {
     );
 
     let foreign = WakeStamp {
-        agent: MacroUserIdStr::parse_from_str("macro|other@example.com")
+        agent: QuewdUserIdStr::parse_from_str("macro|other@example.com")
             .unwrap()
             .into_owned(),
         ..stamp(1)

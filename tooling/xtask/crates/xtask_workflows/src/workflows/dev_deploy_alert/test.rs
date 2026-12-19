@@ -101,7 +101,7 @@ fn the_names_the_script_reads_are_the_jobs_and_steps() {
         Some(decide_env(&workflow, "DEV_DEPLOY_ALERT_JOB"))
     );
     assert_eq!(
-        step(&workflow, MACRO_ALERTS.post)["if"].as_str(),
+        step(&workflow, QUEWD_ALERTS.post)["if"].as_str(),
         Some(posts_when_decided().condition().0.as_str())
     );
     for (env, shows) in [

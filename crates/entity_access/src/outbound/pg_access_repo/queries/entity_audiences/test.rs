@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::*;
 use crate::outbound::pg_access_repo::queries::get_entity_users;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const OWNER: &str = "macro|owner@corp.test";
 const TEAM_MEMBER: &str = "macro|member@corp.test";
@@ -48,7 +48,7 @@ async fn grant(pool: &PgPool, entity_id: Uuid, source_type: &str, source_id: &st
 /// A folder's documents share the folder's grants, one also has its own share, and
 /// one has nothing but its owner: each must reach exactly the users a per-entity
 /// lookup finds, with documents of equal grants sharing one audience.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grouped_audiences_match_each_entitys_own_users(pool: PgPool) {
     for user_id in [OWNER, TEAM_MEMBER, PARTICIPANT, DEPARTED, GUEST] {
         insert_user(&pool, user_id).await;
@@ -224,7 +224,7 @@ const MAILBOX_OWNER: &str = "macro|mailbox@corp.test";
 /// per-entity `get_users_by_entity` returns. Every entity also has an email
 /// thread row in a mailbox owned by someone without a grant, so a kind that adds
 /// users beyond its grants (as email threads do) fails here if it is listed.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grouped_audiences_equal_per_entity_users_for_every_grouped_kind(pool: PgPool) {
     use crate::domain::{
         ports::{EntityAccessService, EntityAudienceLookup},
@@ -421,7 +421,7 @@ async fn grouped_audiences_equal_per_entity_users_for_every_grouped_kind(pool: P
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_initiative_team_link_reaches_teammates_without_explicit_grants(pool: PgPool) {
     for user in [OWNER, TEAM_MEMBER, GUEST] {
         insert_user(&pool, user).await;

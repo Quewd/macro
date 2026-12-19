@@ -14,7 +14,7 @@ use std::time::Duration;
 use connectors::McpConnectionsService;
 use futures::FutureExt;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
 use uuid::Uuid;
@@ -162,7 +162,7 @@ where
     /// and the write goes on with the rest.
     pub(in crate::domain::service) async fn fail_row(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         error: &str,
         control: &JobControl,
@@ -188,7 +188,7 @@ where
     /// Hold the user's run for this process, recording `job` on it.
     pub(in crate::domain::service) async fn take_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         job: &NotionJob,
     ) -> Result<Option<RunLease>> {
         self.repo
@@ -200,7 +200,7 @@ where
     /// lease, notice a cancel within seconds, and stop on shutdown.
     pub(in crate::domain::service) fn hold_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         lease: RunLease,
     ) -> (Arc<JobControl>, AbortOnDrop) {
         let control = Arc::new(JobControl::new(self.jobs.shutdown.clone(), lease));
@@ -255,7 +255,7 @@ where
     /// Give the run up so another process adopts it straight away.
     pub(in crate::domain::service) async fn release_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         lease: RunLease,
     ) {
         match self.repo.release_lease(user, lease).await {
@@ -269,7 +269,7 @@ where
     /// runs were adopted.
     pub(in crate::domain::service) async fn adopt_stalled(
         &self,
-        user: Option<&MacroUserIdStr<'static>>,
+        user: Option<&QuewdUserIdStr<'static>>,
     ) -> usize {
         let limit = if user.is_some() { 1 } else { ADOPT_PER_SWEEP };
         let adopted = match self
@@ -396,7 +396,7 @@ where
 
     /// Fail a run that cannot be resumed and send its rows back to staged.
     /// A write given up on ends like any other, so its session hears of it.
-    async fn give_up(&self, user: &MacroUserIdStr<'static>, status: RunStatus, lease: RunLease) {
+    async fn give_up(&self, user: &QuewdUserIdStr<'static>, status: RunStatus, lease: RunLease) {
         tracing::warn!("giving up on a stalled workspace import");
         let failed = match status {
             RunStatus::Importing => self
@@ -434,7 +434,7 @@ where
     /// excluded data sources retained as link-only references.
     pub(in crate::domain::service) async fn resumable_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review_id: Uuid,
     ) -> Result<WriteSet> {
         if self.workspace_source != ImportSource::Notion {

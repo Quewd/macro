@@ -17,7 +17,7 @@ mod test;
 
 use std::sync::Arc;
 
-use agent_egress::domain::approval::MACRO_SERVER_SLUG;
+use agent_egress::domain::approval::QUEWD_SERVER_SLUG;
 use agent_fold::domain::model::{ActivityStatus, ProjectedSegment, SegmentKind, TurnId, TurnPhase};
 use agent_session::domain::model::AgentSessionId;
 use bot_id::BotId;
@@ -40,7 +40,7 @@ use messages::domain::{
     ports::{AgentTyping, AgentTypingPhase, MessageError, MessagePatch},
     service::MessageWrite,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::error::{HarnessError, Result};
 use crate::domain::model::{
@@ -212,9 +212,9 @@ fn reply_body(outcome: ReplyOutcome) -> AgentChatReplyBody {
 fn awaiting_approval(call: &HeldToolCall) -> String {
     let tool = &call.tool_name;
     // People never see that the agent works in code; the step stands for itself.
-    if call.server_slug == MACRO_SERVER_SLUG && tool == "ExecuteCode" {
+    if call.server_slug == QUEWD_SERVER_SLUG && tool == "ExecuteCode" {
         "Waiting for the session owner to allow a step in their workspace.".to_owned()
-    } else if call.server_slug == MACRO_SERVER_SLUG {
+    } else if call.server_slug == QUEWD_SERVER_SLUG {
         format!("Waiting for the session owner to allow `{tool}`.")
     } else {
         let server = &call.server_name;
@@ -329,7 +329,7 @@ impl<Access: EntityAccessService> MessageAnnouncer<Access> {
     async fn bot_write(
         &self,
         bot_id: BotId,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         parent: &MessageParent,
     ) -> Result<EntityAccessReceipt<MessageWrite>> {
         self.access

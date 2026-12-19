@@ -94,7 +94,7 @@ export function SavingsCalculator(
     syncScroll();
     onCleanup(() => observer.disconnect());
   });
-  const savings = () => summary().toolsCents - summary().macroCents;
+  const savings = () => summary().toolsCents - summary().quewdCents;
   const stepSeats = (delta: number) =>
     setSeats((count) => parseSeats(String(count + delta)) ?? count);
   // Picking a plan implies the visitor pays for that tool.
@@ -320,7 +320,7 @@ export function SavingsCalculator(
                 </div>
                 <div class="pricing-savings-macro" aria-live="polite">
                   <span>Quewd</span>
-                  <span>{formatUsd(summary().macroCents)} per year</span>
+                  <span>{formatUsd(summary().quewdCents)} per year</span>
                 </div>
               </>
             }
@@ -328,7 +328,7 @@ export function SavingsCalculator(
             <div class="replacement-ledger-row">
               <span>Quewd cost</span>
               <span aria-live="polite">
-                {formatUsd(summary().macroCents)}
+                {formatUsd(summary().quewdCents)}
                 <small> / year</small>
               </span>
             </div>

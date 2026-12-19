@@ -9,9 +9,9 @@ use entity_access::{
         models::{AdminTeamRole, MemberTeamRole},
         ports::EntityAccessService,
     },
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use model_error_response::ErrorResponse;
 
 use crate::domain::{
@@ -123,9 +123,9 @@ impl IntoResponse for JoinTeamByInviteLinkError {
 pub async fn get_handler<
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamRouterState<T, Eas, Auth>>,
 ) -> Result<Json<TeamInviteLinkResponse>, ManageTeamInviteLinkError> {
     let token = state
@@ -153,9 +153,9 @@ pub async fn get_handler<
 pub async fn create_handler<
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Eas, Auth>,
     State(state): State<TeamRouterState<T, Eas, Auth>>,
 ) -> Result<(StatusCode, Json<CreatedTeamInviteLinkResponse>), ManageTeamInviteLinkError> {
     let token = state
@@ -184,9 +184,9 @@ pub async fn create_handler<
 pub async fn delete_handler<
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamRouterState<T, Eas, Auth>>,
 ) -> Result<StatusCode, TeamError> {
     state
@@ -213,10 +213,10 @@ pub async fn delete_handler<
 pub async fn get_team_handler<
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<TeamRouterState<T, Eas, Auth>>,
-    _authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    _authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(TeamInviteLinkTokenRequest { token }): Json<TeamInviteLinkTokenRequest>,
 ) -> Result<Json<TeamInviteLinkTeam>, JoinTeamByInviteLinkError> {
     let team = state.service.get_team_by_invite_link(&token).await?;
@@ -241,10 +241,10 @@ pub async fn get_team_handler<
 pub async fn join_handler<
     T: TeamService + TeamInviteLinkService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<TeamRouterState<T, Eas, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(TeamInviteLinkTokenRequest { token }): Json<TeamInviteLinkTokenRequest>,
 ) -> Result<Json<JoinTeamByInviteLinkResponse>, JoinTeamByInviteLinkError> {
     let outcome = state

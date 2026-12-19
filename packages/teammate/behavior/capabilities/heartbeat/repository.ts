@@ -8,7 +8,7 @@
  * owner's edits reach the live checkout and the history stays linear. Code
  * the owner pushes takes effect at the next restart, like a landing's.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import type { Trace } from '../../agent/trace.ts';
 import type { Ran, Shell } from '../../context/shell.ts';
 import type { TrustedRemote } from '../../context/startup.ts';

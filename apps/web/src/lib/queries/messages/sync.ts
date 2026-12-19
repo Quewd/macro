@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { MessageEvent } from '@service-storage/generated/schemas/messageEvent';
 import type {
   Message,

@@ -1,6 +1,6 @@
 import { scheduledActionKeys } from '@app/features/routines/queries/keys';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import { resetMacroApiToken } from '@service-auth/fetch';
+import { resetQuewdApiToken } from '@service-auth/fetch';
 import {
   hashKey,
   type MutationFunctionContext,
@@ -116,7 +116,7 @@ export function mutationQueryAccount(
  * they read, go with its queries. */
 export async function resetQueryAccountSession(): Promise<void> {
   stopWaitingForIdentity?.();
-  resetMacroApiToken();
+  resetQuewdApiToken();
   const epoch = session().epoch + 1;
   setSession({ epoch, pending: true });
   forgetOwnChannelWrites(queryClient);

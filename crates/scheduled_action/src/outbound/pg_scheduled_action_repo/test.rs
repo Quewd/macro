@@ -7,8 +7,8 @@ use chrono::{SubsecRound, Utc};
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use model_owner::Owner;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde_json::json;
 use sqlx::PgPool;
@@ -25,8 +25,8 @@ pub(crate) const USER_A: &str = "macro|sched-a@quewd.com";
 pub(crate) const USER_B: &str = "macro|sched-b@quewd.com";
 const DAILY_9AM: &str = "0 0 9 * * *";
 
-fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 pub(crate) fn user_owner(id: &'static str) -> Owner {
@@ -147,7 +147,7 @@ async fn scheduled_action_row_count(pool: &PgPool, id: Uuid) -> i64 {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_action_returns_id_and_is_listable_by_owner(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -169,7 +169,7 @@ async fn create_action_returns_id_and_is_listable_by_owner(pool: PgPool) {
     assert_eq!(listed[0].owner, user_owner(USER_A));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn last_runs_report_each_actions_latest_finished_run(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -224,7 +224,7 @@ async fn last_runs_report_each_actions_latest_finished_run(pool: PgPool) {
     assert!(last_runs[&recovered].is_success);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn get_owned_actions_excludes_other_principals(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -247,7 +247,7 @@ async fn get_owned_actions_excludes_other_principals(pool: PgPool) {
     assert!(listed.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn update_action_changes_name_schedule_and_enabled(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -288,7 +288,7 @@ async fn update_action_changes_name_schedule_and_enabled(pool: PgPool) {
     assert!(!updated.enabled);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn replacement_is_fenced_against_claims_and_stale_revisions(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -343,7 +343,7 @@ async fn replacement_is_fenced_against_claims_and_stale_revisions(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn second_claim_returns_already_running(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -364,7 +364,7 @@ async fn second_claim_returns_already_running(pool: PgPool) {
     assert!(error.downcast_ref::<AlreadyRunningError>().is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn claims_from_snapshots_older_than_a_pause_or_update_fail(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -419,7 +419,7 @@ async fn claims_from_snapshots_older_than_a_pause_or_update_fail(pool: PgPool) {
         .expect("the current snapshot claims");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn release_is_fenced_to_its_own_execution(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -461,7 +461,7 @@ async fn release_is_fenced_to_its_own_execution(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_action_removes_row_from_owner_list(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -483,7 +483,7 @@ async fn delete_action_removes_row_from_owner_list(pool: PgPool) {
     assert!(listed.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_action_registers_entity_row(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -519,7 +519,7 @@ async fn create_action_registers_entity_row(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_action_removes_entity_row(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -542,7 +542,7 @@ async fn delete_action_removes_entity_row(pool: PgPool) {
         .expect("deleting a missing row succeeds");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_action_succeeds_when_entity_row_is_missing(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -579,7 +579,7 @@ fn event_action() -> ScheduledAction {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn event_round_trip_and_bookkeeping_does_not_advance_configuration(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -643,7 +643,7 @@ async fn event_round_trip_and_bookkeeping_does_not_advance_configuration(pool: P
     assert_eq!(updated.configuration_revision.get(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lookup_update_and_delete_are_id_scoped(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -705,7 +705,7 @@ async fn lookup_update_and_delete_are_id_scoped(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn trigger_transitions_replace_all_trigger_columns(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -758,7 +758,7 @@ async fn trigger_transitions_replace_all_trigger_columns(pool: PgPool) {
     assert_eq!(repo.get_next_unclaimed_actions(10).await.unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn polling_returns_only_enabled_unclaimed_cron_rows(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -788,7 +788,7 @@ async fn polling_returns_only_enabled_unclaimed_cron_rows(pool: PgPool) {
     assert_eq!(candidates[0].id, cron.id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deployed_cron_insert_remains_valid(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let next_run_at = Utc::now();
@@ -812,7 +812,7 @@ async fn deployed_cron_insert_remains_valid(pool: PgPool) {
     assert!(action.next_run_at.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn database_rejects_invalid_trigger_shapes(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let now = Utc::now();
@@ -971,7 +971,7 @@ async fn database_rejects_invalid_trigger_shapes(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn database_rejects_external_webhooks_and_unknown_mixed_trigger_kinds(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     for config in [
@@ -1002,7 +1002,7 @@ async fn database_rejects_external_webhooks_and_unknown_mixed_trigger_kinds(pool
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn exhausted_one_off_clears_firing_and_is_not_dispatched_again(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -1042,7 +1042,7 @@ async fn exhausted_one_off_clears_firing_and_is_not_dispatched_again(pool: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn once_routine_fires_for_exactly_one_of_concurrent_claims_and_then_is_done(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -1088,7 +1088,7 @@ async fn once_routine_fires_for_exactly_one_of_concurrent_claims_and_then_is_don
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn once_inside_multiple_is_stored_and_other_shapes_are_rejected(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -1137,7 +1137,7 @@ async fn once_inside_multiple_is_stored_and_other_shapes_are_rejected(pool: PgPo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn multiple_triggers_survive_grant_listing_and_configuration_updates(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);
@@ -1162,7 +1162,7 @@ async fn multiple_triggers_survive_grant_listing_and_configuration_updates(pool:
     assert_eq!(updated.name, "renamed mixed triggers");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn get_actions_by_ids_returns_another_owners_row(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -1188,7 +1188,7 @@ async fn get_actions_by_ids_returns_another_owners_row(pool: PgPool) {
     assert_eq!(rows.len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn bot_owner_create_writes_bot_and_sponsor_grants(pool: PgPool) {
     let sponsor = user_owner(USER_A);
     let repo = PgScheduledActionRepo::new(
@@ -1239,7 +1239,7 @@ async fn run_backfill(pool: &PgPool) -> Result<(), sqlx::Error> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn backfill_owner_grants_is_idempotent_and_fails_closed(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let legacy_id = quewd_uuid::generate_uuid_v7();
@@ -1300,7 +1300,7 @@ async fn backfill_owner_grants_is_idempotent_and_fails_closed(pool: PgPool) {
     assert!(direct_grants(&pool, conflict_id).await.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_consumed_firing_is_not_due_again_after_its_claim_goes_stale(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -1349,7 +1349,7 @@ async fn a_consumed_firing_is_not_due_again_after_its_claim_goes_stale(pool: PgP
     assert!(next_run(unconsumed.id.unwrap()) <= now);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn run_history_is_the_last_run_and_the_last_success_ignoring_skipped_runs(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool);

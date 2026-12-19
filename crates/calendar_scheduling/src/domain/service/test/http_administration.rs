@@ -8,23 +8,23 @@ use crate::{
     outbound::administration_client::SchedulingAdministrationClient,
 };
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use model_user::UserContext;
 use rootcause::Report;
 
 #[derive(Clone)]
 struct Identity;
-impl MacroAuthorizationService for Identity {
-    async fn authorize(&self, _: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+impl QuewdAuthorizationService for Identity {
+    async fn authorize(&self, _: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -33,9 +33,9 @@ impl MacroAuthorizationService for Identity {
         &self,
         key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key != "test-key" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(claims.user_id.map(|user_id| UserContext {
             user_id,
@@ -56,7 +56,7 @@ async fn client_and_router_preserve_authority_and_all_management_workflows() {
         "/calendar/scheduling",
         router(RouterState::new(
             service.clone(),
-            MacroAuthorizationState::new(Arc::new(Identity)),
+            QuewdAuthorizationState::new(Arc::new(Identity)),
         )),
     );
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -152,7 +152,7 @@ async fn public_replacements_forward_time_zone_and_preserve_legacy_dates() {
         .unwrap();
     let app = router(RouterState::new(
         service,
-        MacroAuthorizationState::new(Arc::new(Identity)),
+        QuewdAuthorizationState::new(Arc::new(Identity)),
     ));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let url = format!(

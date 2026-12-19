@@ -22,7 +22,7 @@ first.
 
 - Check `source_items_read` (from the base migration) has `pg_index.indisvalid`
   true.
-- Confirm no logical replication subscribes to MacroDB (RDS Blue/Green, DMS).
+- Confirm no logical replication subscribes to QuewdDB (RDS Blue/Green, DMS).
   The triggers are `ENABLE ALWAYS`, so they fire on a subscriber's apply worker
   too and conflict with replicated `source_items` rows. Run Blue/Green with the
   triggers removed (step 2's undo), then backfill and audit again.

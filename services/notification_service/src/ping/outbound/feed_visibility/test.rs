@@ -3,7 +3,7 @@ use attention_feed::inbound::viewers::FeedViewerResolver;
 use attention_feed::test_support::{FakeSource, candidate, entity};
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
 use futures::future::BoxFuture;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 
 use super::{FeedCandidateVisibility, SharedName, channel_name, shared};
@@ -23,14 +23,14 @@ struct NoTeams;
 impl FeedViewerResolver for NoTeams {
     fn team(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
     ) -> BoxFuture<'_, Result<Option<EntityAccessReceipt<MemberTeamRole>>, rootcause::Report>> {
         Box::pin(async { Ok(None) })
     }
 }
 
-fn viewer() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|viewer@example.com").unwrap()
+fn viewer() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|viewer@example.com").unwrap()
 }
 
 #[tokio::test]

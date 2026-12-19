@@ -12,7 +12,7 @@
 ; include it here; its include guard makes a second include a no-op.
 !include "Win\RestartManager.nsh"
 
-!macro MacroStopBundledMacrod
+!macro QuewdStopBundledMacrod
   !insertmacro RestartManager_StartSession $R0
   ${If} $R0 != ""
     !insertmacro RestartManager_RegisterFile $R0 "$INSTDIR\quewd-desktop.exe"
@@ -24,7 +24,7 @@
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro MacroStopBundledMacrod
+  !insertmacro QuewdStopBundledMacrod
 !macroend
 
 ; Windows keeps a desktop app's notifications in Action Center, where they can
@@ -36,7 +36,7 @@
 ; expects it. This runs on updates too, which keep the existing shortcut.
 !define QUEWD_TOAST_ACTIVATOR_CLSID "{C7ABC977-B71E-4CDD-A731-C11732A64F4C}"
 
-!macro MacroSetToastActivator shortcut
+!macro QuewdSetToastActivator shortcut
   ${If} ${FileExists} "${shortcut}"
     !insertmacro ComHlpr_CreateInProcInstance ${CLSID_ShellLink} ${IID_IShellLink} r0 ""
     ${If} $0 P<> 0
@@ -70,9 +70,9 @@
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  !insertmacro MacroSetToastActivator "$SMPROGRAMS\${PRODUCTNAME}.lnk"
+  !insertmacro QuewdSetToastActivator "$SMPROGRAMS\${PRODUCTNAME}.lnk"
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro MacroStopBundledMacrod
+  !insertmacro QuewdStopBundledMacrod
 !macroend

@@ -2,8 +2,8 @@
 //! vault's metadata changed, keyed by vault. Live readers re-read the ids as
 //! themselves; an event grants nothing and never carries names or values.
 
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroPasswordVaultTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdPasswordVaultTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ pub struct AgentAccessChangedMetadata {
     pub request_id: Option<Uuid>,
 }
 
-/// Events that can be published to [`MacroPasswordVaultTopic`].
+/// Events that can be published to [`QuewdPasswordVaultTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum PasswordVaultTopicEvent {
@@ -69,19 +69,19 @@ impl PasswordVaultTopicEvent {
 }
 
 impl TopicEvent for PasswordVaultTopicEvent {
-    type Topic = MacroPasswordVaultTopic;
+    type Topic = QuewdPasswordVaultTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroPasswordVaultTopic`], keyed by vault id so one
+/// Publishable event for [`QuewdPasswordVaultTopic`], keyed by vault id so one
 /// vault's hints stay in order.
-pub struct PasswordVaultMacroEvent {
+pub struct PasswordVaultQuewdEvent {
     key: String,
     event: Event<PasswordVaultTopicEvent>,
 }
 
-impl PasswordVaultMacroEvent {
+impl PasswordVaultQuewdEvent {
     /// Wrap a hint in a fresh envelope keyed by its vault.
     pub fn new(payload: PasswordVaultTopicEvent) -> Self {
         Self {
@@ -91,7 +91,7 @@ impl PasswordVaultMacroEvent {
     }
 }
 
-impl MacroEvent for PasswordVaultMacroEvent {
+impl QuewdEvent for PasswordVaultQuewdEvent {
     type EventPayload = PasswordVaultTopicEvent;
 
     fn key(&self) -> &str {

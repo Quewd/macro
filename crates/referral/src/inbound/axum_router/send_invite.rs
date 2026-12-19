@@ -7,8 +7,8 @@ use axum::{Json, extract::State};
 use axum_extra::extract::Cached;
 use ip_extractor::ClientIp;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
-    MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationRejection, QuewdAuthorizationService,
+    QuewdAuthorizationState, UserOrInternal,
 };
 use quewd_user_id::email::EmailStr;
 use rate_limit::inbound::RateLimitExtractable;
@@ -46,10 +46,10 @@ pub struct SendInviteBody {
 pub async fn post_referral_invite_handler<
     T: ReferralService,
     R,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<ReferralRouterState<T, R, Auth>>,
-    Cached(authorization): Cached<MacroAuthorizationExtractor<Auth, UserOrInternal>>,
+    Cached(authorization): Cached<QuewdAuthorizationExtractor<Auth, UserOrInternal>>,
     Json(SendInviteBody { recipient }): Json<SendInviteBody>,
 ) -> Result<StatusCode, ReferralError> {
     let user = authorization.authorization.user;
@@ -62,13 +62,13 @@ pub async fn post_referral_invite_handler<
 }
 
 /// the rate limit definition for the per-user rate limit on referring new users
-pub struct PerUserReferralRateLimit<Auth>(MacroAuthorizationExtractor<Auth, UserOrInternal>);
+pub struct PerUserReferralRateLimit<Auth>(QuewdAuthorizationExtractor<Auth, UserOrInternal>);
 
 impl<S, Auth> RateLimitExtractable<S> for PerUserReferralRateLimit<Auth>
 where
     S: Send + Sync + 'static,
-    Auth: MacroAuthorizationService,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
 {
     fn config() -> rate_limit::RateLimitConfig {
         // The fixed window rate limit config for the number of invites a user can send to others
@@ -88,16 +88,16 @@ where
 impl<S, Auth> FromRequestParts<S> for PerUserReferralRateLimit<Auth>
 where
     S: Send + Sync + 'static,
-    Auth: MacroAuthorizationService,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
 {
-    type Rejection = MacroAuthorizationRejection;
+    type Rejection = QuewdAuthorizationRejection;
 
     async fn from_request_parts(
         parts: &mut axum::http::request::Parts,
         state: &S,
     ) -> Result<Self, Self::Rejection> {
-        let Cached(authorization): Cached<MacroAuthorizationExtractor<Auth, UserOrInternal>> =
+        let Cached(authorization): Cached<QuewdAuthorizationExtractor<Auth, UserOrInternal>> =
             parts.extract_with_state(state).await?;
         Ok(Self(authorization))
     }

@@ -1,17 +1,17 @@
 # macro_db_client
 
-The MacroDB (Postgres) client: every MacroDB migration, and the compile-time
+The QuewdDB (Postgres) client: every QuewdDB migration, and the compile-time
 checked queries for the tables in `src/lib.rs`. Many tables migrate here but are
 queried only by their owner (`agent_*` → `crates/agent_harness`, `password_*` →
 `crates/passwords`, `mcp_oauth_*` → `services/mcp_auth_proxy_service`, `import_*`
 → `crates/import`, `release_channel` → `crates/hosted_runtimes`); check before
 adding a query here. Migration and query rules: [database
 guide](../../docs/development/database.md), `migration-review` and
-`query-writing` skills, [MacroDB runbook](../../docs/runbooks/macrodb.md).
+`query-writing` skills, [QuewdDB runbook](../../docs/runbooks/macrodb.md).
 
 ## Checks
 
-- `cargo test -p quewd_db_client` (`SQLX_OFFLINE` unset; local MacroDB from
+- `cargo test -p quewd_db_client` (`SQLX_OFFLINE` unset; local QuewdDB from
   `just setup_macrodb`).
 - `sqlx migrate add --source crates/quewd_db_client/migrations <name>`; after
   schema or query changes, `nix develop --command just prepare_db` and commit

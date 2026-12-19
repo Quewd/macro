@@ -84,7 +84,7 @@ describe('decodePlanEntries', () => {
                 sharedReason: 'Team handbook',
                 shareable: true,
                 alreadyImported: {
-                  by: 'ana@acme.com',
+                  by: 'ana@acme.example.com',
                   entityId: 'doc-1',
                   entityType: 'md',
                 },
@@ -101,7 +101,7 @@ describe('decodePlanEntries', () => {
         sharedReason: 'Team handbook',
         shareable: true,
         alreadyImported: {
-          by: 'ana@acme.com',
+          by: 'ana@acme.example.com',
           entityId: 'doc-1',
           entityType: 'md',
         },

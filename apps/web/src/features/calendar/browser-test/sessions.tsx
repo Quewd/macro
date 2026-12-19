@@ -18,8 +18,8 @@ import { differenceInMinutes, startOfDay } from 'date-fns';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import {
   CalendarGrid,
   type CalendarGridTaskDrops,
@@ -42,7 +42,7 @@ import { formatEventScheduleInEnglish } from '../utils/event-schedule';
 
 const params = new URLSearchParams(location.search);
 const light = params.get('theme') !== 'dark';
-const theme = light ? macroLightTheme : macroDarkTheme;
+const theme = light ? quewdLightTheme : quewdDarkTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

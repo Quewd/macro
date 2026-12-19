@@ -1,8 +1,8 @@
 use super::*;
 use crate::outbound::postgres::test::{another_team, folder_fixture};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn preferences_seed_once_and_follow_item_and_membership_lifecycle(pool: PgPool) {
     let (repository, owner, mut record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;

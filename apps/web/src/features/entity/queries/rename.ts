@@ -8,7 +8,7 @@ import {
   networkRevalidationIncomplete,
 } from '@graphql-cache/exchange/network-revalidation-exchange';
 import { optimisticMutationDispositionOf } from '@graphql-cache/exchange/optimistic';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { renameAgentSession } from '@queries/agent-session/entity-mutations';
 import {
   assertQueryAccount,

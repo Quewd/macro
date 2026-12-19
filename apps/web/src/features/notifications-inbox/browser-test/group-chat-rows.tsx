@@ -20,8 +20,8 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, For } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { NotificationRow } from '../components/notification-row';
 import type { NotificationInboxRow } from '../context/notifications-inbox-context';
 import { describeInboxCard } from '../primitives/describe-row';
@@ -40,7 +40,7 @@ document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const dark =
   new URLSearchParams(window.location.search).get('theme') !== 'light';
 document.documentElement.dataset.themeLight = String(!dark);
-const theme = dark ? macroDarkTheme : macroLightTheme;
+const theme = dark ? quewdDarkTheme : quewdLightTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

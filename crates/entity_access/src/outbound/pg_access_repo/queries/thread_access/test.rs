@@ -4,8 +4,8 @@ mod thread_exclusions;
 #[allow(unused_imports)]
 use super::*;
 use crate::domain::models::AccessLevel;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -13,8 +13,8 @@ const OWNER: &str = "macro|owner@corp.test";
 const REQUESTER: &str = "macro|requester@corp.test";
 const OTHER: &str = "macro|other@corp.test";
 
-fn user(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_string()).unwrap()
+fn user(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_string()).unwrap()
 }
 
 /// Runs `get_thread_access` as `REQUESTER` (authenticated, so the unauthenticated
@@ -376,7 +376,7 @@ async fn access_with_one_untracked(
     access_as_requester(pool, &thread_id).await
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crm_consent_withdrawal_revokes_direct_access_but_keeps_mailbox_owner_access(pool: PgPool) {
     let team = setup_shared_team(&pool, true).await;
     let thread = create_thread(&pool, OWNER, "pat@acme.example.com", &[]).await;
@@ -422,7 +422,7 @@ async fn crm_consent_withdrawal_revokes_direct_access_but_keeps_mailbox_owner_ac
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admin_cannot_bypass_team_or_contributor_blocks_for_untracked_participants(pool: PgPool) {
     let team = setup_shared_team_as(&pool, true, "admin").await;
     let thread = create_thread(
@@ -459,7 +459,7 @@ async fn admin_cannot_bypass_team_or_contributor_blocks_for_untracked_participan
 // Owner / existence
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_gets_owner_access(pool: PgPool) -> anyhow::Result<()> {
     // Requester owns the thread (link.macro_id == requester) — short-circuits to
     // Owner before any team/CRM logic.
@@ -479,7 +479,7 @@ async fn owner_gets_owner_access(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_access_wins_even_when_crm_would_deny(pool: PgPool) -> anyhow::Result<()> {
     // Requester is the thread owner AND on a CRM team whose only participant is
     // hidden (CRM path would deny). The owner short-circuit must still win.
@@ -495,7 +495,7 @@ async fn owner_access_wins_even_when_crm_would_deny(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn returns_none_when_thread_does_not_exist(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
 
@@ -503,7 +503,7 @@ async fn returns_none_when_thread_does_not_exist(pool: PgPool) -> anyhow::Result
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batch_owner_lookup_returns_only_owned_threads(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
     insert_user(&pool, OWNER, "owner@corp.test").await;
@@ -542,7 +542,7 @@ async fn insert_delegation(
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delegated_inbox_grants_access(pool: PgPool) -> anyhow::Result<()> {
     // OWNER's inbox is delegated to REQUESTER via macro_user_links; the thread is
     // owned by OWNER's inbox, so the delegate gets owner-equivalent access.
@@ -558,7 +558,7 @@ async fn delegated_inbox_grants_access(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delegation_scoped_to_the_primary(pool: PgPool) -> anyhow::Result<()> {
     // The inbox is delegated to OTHER, not REQUESTER. REQUESTER neither owns nor
     // is delegated the inbox, so it gets no access.
@@ -572,7 +572,7 @@ async fn delegation_scoped_to_the_primary(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delegation_scoped_to_another_link_denies_access(pool: PgPool) -> anyhow::Result<()> {
     // REQUESTER holds a grant on one of OWNER's inboxes, but the thread lives in a
     // different inbox of the same owner — the link-scoped grant must not reach it.
@@ -606,7 +606,7 @@ async fn delegation_scoped_to_another_link_denies_access(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unauthenticated_user_never_gets_crm_access(pool: PgPool) -> anyhow::Result<()> {
     // Even a fully-synced thread is invisible to an unauthenticated caller: with
     // no user_id there are no source_ids, so the share-only branch returns before
@@ -627,7 +627,7 @@ async fn unauthenticated_user_never_gets_crm_access(pool: PgPool) -> anyhow::Res
 // Link sharing
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn public_link_grants_anonymous_access(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     let (_, thread_id) = create_link_and_thread(&pool, OWNER).await;
@@ -646,7 +646,7 @@ async fn public_link_grants_anonymous_access(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn null_link_share_denies_access(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
@@ -657,7 +657,7 @@ async fn null_link_share_denies_access(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_link_grants_same_team_member(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
@@ -682,7 +682,7 @@ async fn team_link_grants_same_team_member(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_link_denies_other_team_member(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
@@ -712,7 +712,7 @@ async fn team_link_denies_other_team_member(pool: PgPool) -> anyhow::Result<()> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_link_denies_anonymous_access(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     let team_id = Uuid::new_v4();
@@ -734,7 +734,7 @@ async fn team_link_denies_anonymous_access(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_link_denies_when_owner_has_no_team(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     insert_user(&pool, REQUESTER, "requester@corp.test").await;
@@ -762,7 +762,7 @@ async fn team_link_denies_when_owner_has_no_team(pool: PgPool) -> anyhow::Result
 // CRM happy paths
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_comment_when_teammate_and_all_participants_synced(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -796,7 +796,7 @@ async fn grants_comment_when_teammate_and_all_participants_synced(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_synced_participants_span_multiple_messages(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -837,7 +837,7 @@ async fn grants_when_synced_participants_span_multiple_messages(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_any_duplicate_contact_signals_opt_out(pool: PgPool) -> anyhow::Result<()> {
     // Same address resolves to two contacts on the team: one hidden + in a
     // hidden company (opt-out), one clean. The opt-out signal wins — explicit
@@ -856,7 +856,7 @@ async fn denies_when_any_duplicate_contact_signals_opt_out(pool: PgPool) -> anyh
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_with_mixed_case_participant_address(pool: PgPool) -> anyhow::Result<()> {
     // Participant address is mixed-case; the CRM contact is lowercased. The
     // query lowercases the participant side, so it still matches.
@@ -876,7 +876,7 @@ async fn grants_with_mixed_case_participant_address(pool: PgPool) -> anyhow::Res
 // Combination with the share-permission / entity_access source
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crm_comment_combines_with_lower_entity_access_view(pool: PgPool) -> anyhow::Result<()> {
     // entity_access grants View, CRM grants Comment → max is Comment.
     let team_id = setup_shared_team(&pool, true).await;
@@ -892,7 +892,7 @@ async fn crm_comment_combines_with_lower_entity_access_view(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn higher_entity_access_edit_wins_over_crm_comment(pool: PgPool) -> anyhow::Result<()> {
     // entity_access grants Edit, CRM grants Comment → max is Edit.
     let team_id = setup_shared_team(&pool, true).await;
@@ -912,7 +912,7 @@ async fn higher_entity_access_edit_wins_over_crm_comment(pool: PgPool) -> anyhow
 // Team membership / individual consent gating
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_requester_not_on_owners_team(pool: PgPool) -> anyhow::Result<()> {
     // Owner contributes to team A, requester belongs to team B. No shared team.
     insert_user(&pool, OWNER, "owner@corp.test").await;
@@ -935,7 +935,7 @@ async fn denies_when_requester_not_on_owners_team(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_without_individual_consent(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, false).await;
     let thread_id = create_thread(&pool, OWNER, "alice@client.test", &[]).await;
@@ -946,7 +946,7 @@ async fn denies_without_individual_consent(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_without_individual_consent_even_when_teammates(pool: PgPool) -> anyhow::Result<()> {
     // Membership alone does not supply consent, with or without legacy settings.
     let team_id = Uuid::new_v4();
@@ -964,7 +964,7 @@ async fn denies_without_individual_consent_even_when_teammates(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_only_contact_for_participant_is_on_a_different_team(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -991,7 +991,7 @@ async fn grants_when_only_contact_for_participant_is_on_a_different_team(
 // Per-company / per-contact CRM gating (C + D), using a TO recipient
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_a_company_has_email_sync_off(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, true).await;
     let thread_id = create_thread(
@@ -1012,7 +1012,7 @@ async fn denies_when_a_company_has_email_sync_off(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_a_company_is_hidden(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, true).await;
     let thread_id = create_thread(
@@ -1033,7 +1033,7 @@ async fn denies_when_a_company_is_hidden(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_a_contact_is_hidden(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, true).await;
     let thread_id = create_thread(
@@ -1053,7 +1053,7 @@ async fn denies_when_a_contact_is_hidden(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_a_hidden_contact_is_on_the_thread_under_a_second_address(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -1080,7 +1080,7 @@ async fn denies_when_a_hidden_contact_is_on_the_thread_under_a_second_address(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_a_companyless_contact_is_hidden(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, true).await;
     let thread_id = create_thread(
@@ -1099,7 +1099,7 @@ async fn denies_when_a_companyless_contact_is_hidden(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_a_companyless_contact_is_visible(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team(&pool, true).await;
     let thread_id = create_thread(&pool, OWNER, "bob@personal.test", &[]).await;
@@ -1112,7 +1112,7 @@ async fn grants_when_a_companyless_contact_is_visible(pool: PgPool) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admin_grants_despite_hidden_companyless_contact(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team_as(&pool, true, "admin").await;
     let thread_id = create_thread(&pool, OWNER, "bob@personal.test", &[]).await;
@@ -1130,7 +1130,7 @@ async fn admin_grants_despite_hidden_companyless_contact(pool: PgPool) -> anyhow
 // `email_sync=false` is a hard suppression that blocks every role.
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admin_grants_despite_hidden_contact(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team_as(&pool, true, "admin").await;
     let thread_id = create_thread(&pool, OWNER, "alice@client.test", &[]).await;
@@ -1144,7 +1144,7 @@ async fn admin_grants_despite_hidden_contact(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admin_grants_despite_hidden_company(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team_as(&pool, true, "admin").await;
     let thread_id = create_thread(&pool, OWNER, "alice@client.test", &[]).await;
@@ -1158,7 +1158,7 @@ async fn admin_grants_despite_hidden_company(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_grants_despite_hidden_contact_and_company(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team_as(&pool, true, "owner").await;
     let thread_id = create_thread(&pool, OWNER, "alice@client.test", &[]).await;
@@ -1172,7 +1172,7 @@ async fn owner_grants_despite_hidden_contact_and_company(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admin_denied_when_email_sync_off(pool: PgPool) -> anyhow::Result<()> {
     // email_sync=false is a hard suppression — even admins/owners can't see
     // threads through CRM grant for participants tracked in such companies.
@@ -1185,7 +1185,7 @@ async fn admin_denied_when_email_sync_off(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owner_denied_when_email_sync_off(pool: PgPool) -> anyhow::Result<()> {
     let team_id = setup_shared_team_as(&pool, true, "owner").await;
     let thread_id = create_thread(&pool, OWNER, "alice@client.test", &[]).await;
@@ -1200,7 +1200,7 @@ async fn owner_denied_when_email_sync_off(pool: PgPool) -> anyhow::Result<()> {
 // Untracked external participants don't deny access (in any address slot)
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_the_from_sender_is_untracked(pool: PgPool) -> anyhow::Result<()> {
     let result = access_with_one_untracked(
         &pool,
@@ -1213,7 +1213,7 @@ async fn grants_when_the_from_sender_is_untracked(pool: PgPool) -> anyhow::Resul
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_a_to_participant_is_untracked(pool: PgPool) -> anyhow::Result<()> {
     let result = access_with_one_untracked(
         &pool,
@@ -1226,7 +1226,7 @@ async fn grants_when_a_to_participant_is_untracked(pool: PgPool) -> anyhow::Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_a_cc_participant_is_untracked(pool: PgPool) -> anyhow::Result<()> {
     let result = access_with_one_untracked(
         &pool,
@@ -1239,7 +1239,7 @@ async fn grants_when_a_cc_participant_is_untracked(pool: PgPool) -> anyhow::Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_a_bcc_participant_is_untracked(pool: PgPool) -> anyhow::Result<()> {
     let result = access_with_one_untracked(
         &pool,
@@ -1252,7 +1252,7 @@ async fn grants_when_a_bcc_participant_is_untracked(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_untracked_participant_in_a_later_message(pool: PgPool) -> anyhow::Result<()> {
     // A later message introduces an untracked external participant. Without
     // an opt-out signal the grant still holds.
@@ -1288,7 +1288,7 @@ async fn grants_when_untracked_participant_in_a_later_message(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_no_external_participant_is_tracked_at_all(pool: PgPool) -> anyhow::Result<()> {
     // Brand-new external folks (no CRM rows yet) on a CRM-enabled team —
     // grant. This is the typical "Evan opens a teammate's thread with new
@@ -1313,7 +1313,7 @@ async fn grants_when_no_external_participant_is_tracked_at_all(pool: PgPool) -> 
 // Requester's own domain is exempt from the CRM-contact requirement
 // ---------------------------------------------------------------------------
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grants_when_only_unsynced_participant_is_on_requesters_domain(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -1340,7 +1340,7 @@ async fn grants_when_only_unsynced_participant_is_on_requesters_domain(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_every_participant_is_on_requesters_domain(pool: PgPool) -> anyhow::Result<()> {
     // Purely-internal thread: all participants share the requester's domain, so
     // there's no external participant to anchor CRM access. Deny even though the
@@ -1412,7 +1412,7 @@ async fn insert_project_access(
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn project_access_grants_view_on_contained_thread(pool: PgPool) -> anyhow::Result<()> {
     // Project access is capped at View regardless of the project-level grant.
     insert_user(&pool, OWNER, "owner@corp.test").await;
@@ -1428,7 +1428,7 @@ async fn project_access_grants_view_on_contained_thread(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn denies_when_thread_project_not_shared_with_requester(pool: PgPool) -> anyhow::Result<()> {
     insert_user(&pool, OWNER, "owner@corp.test").await;
     let (_, thread_id) = create_link_and_thread(&pool, OWNER).await;
@@ -1440,7 +1440,7 @@ async fn denies_when_thread_project_not_shared_with_requester(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn direct_thread_grant_wins_over_project_view(pool: PgPool) -> anyhow::Result<()> {
     // Thread-level Edit beats the project-derived View.
     insert_user(&pool, OWNER, "owner@corp.test").await;
@@ -1457,7 +1457,7 @@ async fn direct_thread_grant_wins_over_project_view(pool: PgPool) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn no_project_grant_when_thread_has_no_project(pool: PgPool) -> anyhow::Result<()> {
     // Requester can access a project, but the thread isn't in one.
     insert_user(&pool, OWNER, "owner@corp.test").await;

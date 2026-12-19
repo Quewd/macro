@@ -25,13 +25,13 @@ impl FakeBilling {
 impl BillingService for FakeBilling {
     async fn change_plan(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: crate::domain::plan_change::PlanChange,
     ) -> BillingResult<()> {
         panic!("this use case must not change plans")
     }
 
-    async fn check_allowance(&self, user: &MacroUserIdStr<'_>) -> BillingResult<AllowanceDecision> {
+    async fn check_allowance(&self, user: &QuewdUserIdStr<'_>) -> BillingResult<AllowanceDecision> {
         assert_eq!(user.as_ref(), "macro|user@example.com");
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail {
@@ -44,7 +44,7 @@ impl BillingService for FakeBilling {
 
     async fn allowance_position(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> BillingResult<crate::domain::AllowancePosition> {
         assert_eq!(user.as_ref(), "macro|user@example.com");
         if self.fail {
@@ -55,15 +55,15 @@ impl BillingService for FakeBilling {
         Ok(self.position.expect("billing must not be read"))
     }
 
-    async fn snapshot(&self, _: &MacroUserIdStr<'_>) -> BillingResult<UsageSnapshot> {
+    async fn snapshot(&self, _: &QuewdUserIdStr<'_>) -> BillingResult<UsageSnapshot> {
         panic!("admission must not call snapshot")
     }
-    async fn settle(&self, _: &MacroUserIdStr<'_>) -> BillingResult<()> {
+    async fn settle(&self, _: &QuewdUserIdStr<'_>) -> BillingResult<()> {
         panic!("admission must not settle")
     }
     async fn update_overage(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: bool,
         _: i64,
     ) -> BillingResult<UsageSnapshot> {
@@ -71,7 +71,7 @@ impl BillingService for FakeBilling {
     }
     async fn update_auto_reload(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: bool,
         _: crate::domain::AutoReloadThresholds,
     ) -> BillingResult<UsageSnapshot> {
@@ -79,14 +79,14 @@ impl BillingService for FakeBilling {
     }
     async fn purchase_credits(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
     ) -> BillingResult<crate::domain::CreditPurchase> {
         panic!("admission must not purchase credits")
     }
     async fn create_credit_checkout(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
         _: String,
         _: String,
@@ -95,7 +95,7 @@ impl BillingService for FakeBilling {
     }
     async fn apply_credit_purchase(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: i64,
         _: &str,
     ) -> BillingResult<()> {
@@ -103,7 +103,7 @@ impl BillingService for FakeBilling {
     }
     async fn sync_period(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: DateTime<Utc>,
         _: DateTime<Utc>,
         _: Option<crate::domain::period::SubscriptionPeriod>,
@@ -123,8 +123,8 @@ impl BillingService for FakeBilling {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|user@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|user@example.com").unwrap()
 }
 
 #[tokio::test]

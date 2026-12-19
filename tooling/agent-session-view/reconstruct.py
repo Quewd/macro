@@ -38,7 +38,7 @@ EXAMPLE_PATH = "crates/ai_tools/examples/asv_reconstruct.rs"
 PROD_DEPLOY = "Deploy Production Release"
 NOT_STARTED = {"queued", "pending", "waiting", "requested"}
 # `select_documentation` records its bytes before closing the block.
-SDK_CLOSE = "</macro_sdk>\n"
+SDK_CLOSE = "</quewd_sdk>\n"
 NOT_REBUILT = {
     "memory": "the owner's memory: per user",
     "session_instructions": "the session's own instructions: per session",
@@ -52,7 +52,7 @@ LABELS = {
     "macro_prompt": "macro prompt + area guides",
     "identity": "identity",
     "connected_integrations": "connected integrations",
-    "sdk_docs": "<macro_sdk>",
+    "sdk_docs": "<quewd_sdk>",
 }
 AGENT_IDENTITY = re.compile(r'<you name="([^"]*)" handle="([^"]*)"')
 SERVER = re.compile(r"^mcp__(.+?)__")

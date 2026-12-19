@@ -778,7 +778,7 @@ async fn a_process_that_ended_on_its_own_reads_as_stopped() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_failed_macro_restore_fails_the_create_and_the_retry_runs_it_again() {
+async fn a_failed_quewd_restore_fails_the_create_and_the_retry_runs_it_again() {
     let host = host_with(FakeStore::default(), FakeMachines::default(), 1).await;
     *host.machines.guest_exit.lock().unwrap() = 1;
 
@@ -812,7 +812,7 @@ async fn a_failed_macro_restore_fails_the_create_and_the_retry_runs_it_again() {
 }
 
 #[tokio::test]
-async fn an_early_answer_comes_before_macro_restore_and_carries_the_launch_timings() {
+async fn an_early_answer_comes_before_quewd_restore_and_carries_the_launch_timings() {
     let host = host_with(FakeStore::default(), FakeMachines::default(), 1).await;
     let mut request = create_request(1, true);
     request.return_when_resumed = true;

@@ -2,8 +2,8 @@ use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
 
 use super::*;
 
-fn owner(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn owner(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 #[tokio::test]
@@ -39,7 +39,7 @@ mod with_posthog_and_the_database {
         outbound::FocusPgRepository,
     };
     use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use quewd_env::Environment;
     use serde_json::json;
     use sqlx::{Pool, Postgres};
@@ -55,7 +55,7 @@ mod with_posthog_and_the_database {
     };
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../../../../crates/email/fixtures", scripts("email_focus"))
     )]
     async fn only_inboxes_whose_owner_has_the_flag_are_classified(pool: Pool<Postgres>) {
@@ -162,7 +162,7 @@ mod with_posthog_and_the_database {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(
             path = "../../../../../crates/email/fixtures",
             scripts("email_focus", "email_focus_linked")

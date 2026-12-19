@@ -1,7 +1,7 @@
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
-fn user() -> MacroUserIdStr<'static> {
+fn user() -> QuewdUserIdStr<'static> {
     SYSTEM_USER_ID.clone()
 }
 
@@ -337,7 +337,7 @@ async fn missing_audio_rate_keeps_usage_unpriced() {
 
 #[tokio::test]
 async fn both_recording_paths_persist_the_same_counting_policy() {
-    let real_user = MacroUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
+    let real_user = QuewdUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
     for enforcement in [AiUsageEnforcement::Disabled, AiUsageEnforcement::Enabled] {
         for actor in [real_user.clone(), SYSTEM_USER_ID.clone()] {
             for feature in [
@@ -400,7 +400,7 @@ async fn both_recording_paths_persist_the_same_counting_policy() {
 async fn usage_on_a_team_provider_key_is_recorded_against_it_and_never_counted() {
     let repo = FakeRepo::default();
     let service = UsageServiceImpl::new(repo.clone()).with_enforcement(AiUsageEnforcement::Enabled);
-    let actor = MacroUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
+    let actor = QuewdUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
     let key = quewd_uuid::generate_uuid_v7();
     let event = UsageContext::new(AiFeature::AgentSession, actor)
         .with_agent_api_key(key)
@@ -426,7 +426,7 @@ async fn default_disabled_writes_do_not_change_previously_counted_usage() {
     let repo = FakeRepo::default();
     let enabled = UsageServiceImpl::new(repo.clone()).with_enforcement(AiUsageEnforcement::Enabled);
     let disabled = UsageServiceImpl::new(repo.clone());
-    let actor = MacroUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
+    let actor = QuewdUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
     let event = UsageContext::new(AiFeature::Chat, actor).into_event(
         "model".into(),
         UsageAmount::Tokens {
@@ -454,7 +454,7 @@ async fn default_disabled_writes_do_not_change_previously_counted_usage() {
 async fn admin_policy_protects_usage_and_price_changes() {
     let repo = FakeRepo::default();
     let service = UsageServiceImpl::new(repo.clone());
-    let other = MacroUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
+    let other = QuewdUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
     assert!(matches!(
         service
             .get_usage(other.clone(), UsageApiParams::default())

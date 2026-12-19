@@ -14,7 +14,7 @@ use std::{
 use activity::UserActivity;
 use chrono::Utc;
 use email::domain::focus::FocusEnrollment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use tokio::time::Instant;
 use tracing::field::Empty;
@@ -38,7 +38,7 @@ pub struct ActiveEnrollment<E, A> {
 
 #[derive(Default)]
 struct Answers {
-    by_user: HashMap<MacroUserIdStr<'static>, Answer>,
+    by_user: HashMap<QuewdUserIdStr<'static>, Answer>,
     /// When expired answers are next dropped, so the map holds only people
     /// asked about lately.
     next_prune: Option<Instant>,
@@ -63,7 +63,7 @@ impl<E, A> ActiveEnrollment<E, A> {
         }
     }
 
-    fn remembered(&self, user: &MacroUserIdStr<'static>, now: Instant) -> Option<bool> {
+    fn remembered(&self, user: &QuewdUserIdStr<'static>, now: Instant) -> Option<bool> {
         let answers = self.answers.lock().unwrap_or_else(PoisonError::into_inner);
         answers
             .by_user
@@ -72,7 +72,7 @@ impl<E, A> ActiveEnrollment<E, A> {
             .map(|answer| answer.active)
     }
 
-    fn remember(&self, user: &MacroUserIdStr<'static>, active: bool, now: Instant) {
+    fn remember(&self, user: &QuewdUserIdStr<'static>, active: bool, now: Instant) {
         let mut answers = self.answers.lock().unwrap_or_else(PoisonError::into_inner);
         if answers.next_prune.is_none_or(|at| now >= at) {
             let remember_for = self.remember_for;
@@ -97,7 +97,7 @@ where
         fields(active = Empty, remembered = Empty),
         err
     )]
-    async fn is_active(&self, user: &MacroUserIdStr<'static>) -> Result<bool, Report> {
+    async fn is_active(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, Report> {
         let span = tracing::Span::current();
         let now = Instant::now();
         if let Some(active) = self.remembered(user, now) {
@@ -124,7 +124,7 @@ where
 {
     /// In the rollout and active. Either read failing leaves the answer
     /// unknown, never "not enrolled", and an unknown answer is not kept.
-    async fn is_enrolled(&self, user: &MacroUserIdStr<'static>) -> Result<bool, Report> {
+    async fn is_enrolled(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, Report> {
         if !self.rollout.is_enrolled(user).await? {
             return Ok(false);
         }

@@ -18,7 +18,7 @@ import { Sdk as UnfurlSdk } from '../../generated/unfurl/sdk.gen';
 import {
   type Env,
   HOSTS,
-  type MacroAuth,
+  type QuewdAuth,
   type MacroOpts,
   type ServiceName,
   type TokenSource,
@@ -26,7 +26,7 @@ import {
 } from '../config';
 import { BotsNamespace } from '../entities/bots/namespace';
 import { User } from '../entities/users/user';
-import { MacroEvents } from '../events/receiver';
+import { QuewdEvents } from '../events/receiver';
 import { type LocalPortmap, resolveLocalPortmap } from '../local-portmap';
 import { observeSdk } from './activity';
 import { withSearchLimit } from './concurrency';
@@ -60,7 +60,7 @@ async function resolveToken(source: TokenSource): Promise<string> {
 }
 
 export async function requestAuthHeaders(
-  auth: MacroAuth,
+  auth: QuewdAuth,
   requestedAs?: string,
   existing?: { hasBotScope?: boolean },
 ): Promise<ReadonlyArray<readonly [string, string]>> {
@@ -101,7 +101,7 @@ export async function requestAuthHeaders(
     .exhaustive();
 }
 
-export class MacroClient {
+export class QuewdClient {
   readonly scheduledAction: ScheduledActionSdk;
 
   readonly unfurl: UnfurlSdk;
@@ -132,10 +132,10 @@ export class MacroClient {
 
   readonly wsVerify?: string;
 
-  readonly events: MacroEvents;
+  readonly events: QuewdEvents;
 
   /** Resolved authentication config (distinct from `auth`, the auth-service SDK). */
-  readonly authConfig: MacroAuth;
+  readonly authConfig: QuewdAuth;
 
   /** Resolved service base urls: env defaults, then the local-stack portmap,
    * then `opts.hosts` overrides. */
@@ -262,7 +262,7 @@ export class MacroClient {
         ? process.env.MACRO_WEBHOOK_SECRET
         : undefined;
     const webhookSecret = opts.webhookSecret ?? envWebhookSecret;
-    this.events = new MacroEvents(this, webhookSecret);
+    this.events = new QuewdEvents(this, webhookSecret);
   }
 
   /** Whether requests have a user identity accepted by acting-user endpoints. */
@@ -380,7 +380,7 @@ function resolveEnv(opts: MacroOpts): Env {
   return fromEnv as Env;
 }
 
-function resolveAuth(opts: MacroOpts): MacroAuth {
+function resolveAuth(opts: MacroOpts): QuewdAuth {
   if (opts.auth) return opts.auth;
   if (opts.token) return { type: 'user', token: opts.token };
   const envApiKey =

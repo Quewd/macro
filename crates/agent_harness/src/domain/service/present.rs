@@ -22,7 +22,7 @@ use crate::domain::queue::InFlightTurn;
 /// answers back into, the person it answers, and the bot it answers as.
 struct Voice {
     origin: AnnounceOrigin,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     bot_id: BotId,
 }
 

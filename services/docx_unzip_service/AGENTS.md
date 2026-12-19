@@ -1,13 +1,13 @@
 # docx_unzip_handler
 
 Documents Lambda: unzips uploaded `.docx` files from S3 and converts their XML
-parts into a Bill Of Materials (BOM) in MacroDB. The upload-finalize step that
+parts into a Bill Of Materials (BOM) in QuewdDB. The upload-finalize step that
 triggers it is `document_upload_finalizer_handler`. `README.md` has local setup
 and the manual invoke payload.
 
 ## Checks
 
-- `cargo test -p docx_unzip_handler` needs local MacroDB (`just run_dbs`,
+- `cargo test -p docx_unzip_handler` needs local QuewdDB (`just run_dbs`,
   `just initialize_dbs`, and the README's `uuid-ossp` extension).
 - After schema or query changes, `nix develop --command just prepare_db` from
   the repository root before `make build`.

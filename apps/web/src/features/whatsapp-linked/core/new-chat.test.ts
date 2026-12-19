@@ -25,7 +25,7 @@ describe('chatSections', () => {
   const direct = {
     kind: 'direct' as const,
     archived: false,
-    inMacro: undefined,
+    inQuewd: undefined,
     canAdd: true,
     cannotAddReason: undefined,
   };
@@ -47,7 +47,7 @@ describe('chatSections', () => {
     ...contact,
     jid: 'added',
     name: 'Eve Adams',
-    inMacro: { kind: 'own', chatId: 'chat-eve' },
+    inQuewd: { kind: 'own', chatId: 'chat-eve' },
     canAdd: false,
   };
 

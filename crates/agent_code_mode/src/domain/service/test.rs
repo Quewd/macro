@@ -1,6 +1,6 @@
 use super::*;
 use agent_session::testing::test_agent_session;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -97,7 +97,7 @@ impl ModelImages for Pixels {
     async fn load_png(
         &self,
         file: &StaticFileId,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> anyhow::Result<ModelImage> {
         anyhow::ensure!(file.as_ref() != "missing", "no such file");
         // test_agent_session's owner.

@@ -10,9 +10,9 @@ use entity_access::domain::models::{
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::{
     CellValue, CellWrite, DatabaseId, DatabaseOp, OpResult, RowsChange, RowsResult,
 };
@@ -49,7 +49,7 @@ async fn insert_user(pool: &PgPool, user_id: &str) -> Viewer {
     .await
     .unwrap();
     Viewer {
-        user_id: MacroUserIdStr::parse_from_str(user_id)
+        user_id: QuewdUserIdStr::parse_from_str(user_id)
             .unwrap()
             .into_owned(),
         acting_bot: None,
@@ -65,7 +65,7 @@ fn team_share(level: Option<ShareAccessLevel>) -> UpdateSharePermissionRequestV2
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_reads_and_writes_a_team_shared_database_until_it_is_unshared(pool: PgPool) {
     let run = Uuid::now_v7();
     let owner = insert_user(&pool, &format!("macro|team-share-owner-{run}@quewd.com")).await;
@@ -96,7 +96,7 @@ async fn a_teammate_reads_and_writes_a_team_shared_database_until_it_is_unshared
         pool.clone(),
         access.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     );
     let database = service
         .create_database(CreateDatabase {
@@ -271,7 +271,7 @@ async fn a_teammate_reads_and_writes_a_team_shared_database_until_it_is_unshared
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn create_database_in_project_keeps_shared_folder_access_independent(pool: PgPool) {
     let run = Uuid::now_v7();
     let owner = insert_user(&pool, &format!("macro|import-owner-{run}@example.com")).await;
@@ -329,7 +329,7 @@ async fn create_database_in_project_keeps_shared_folder_access_independent(pool:
         pool.clone(),
         access.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     );
     let project = access
         .generate_entity_access_receipt::<OwnerAccessLevel>(
@@ -401,7 +401,7 @@ async fn create_database_in_project_keeps_shared_folder_access_independent(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn project_team_link_access_to_filed_databases_and_documents(pool: PgPool) {
     let run = Uuid::now_v7();
     let owner = insert_user(&pool, &format!("macro|link-owner-{run}@example.com")).await;
@@ -482,7 +482,7 @@ async fn project_team_link_access_to_filed_databases_and_documents(pool: PgPool)
         pool.clone(),
         access.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     );
     let receipt = access
         .generate_entity_access_receipt::<OwnerAccessLevel>(

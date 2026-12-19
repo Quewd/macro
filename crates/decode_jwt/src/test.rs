@@ -63,7 +63,7 @@ fn valid_token() -> String {
     create_access_token(
         TEST_AUDIENCE,
         TEST_ISSUER,
-        "user@test.com",
+        "user@test.example.com",
         TEST_SECRET,
         exp,
     )
@@ -73,7 +73,7 @@ fn expired_token() -> String {
     create_access_token(
         TEST_AUDIENCE,
         TEST_ISSUER,
-        "user@test.com",
+        "user@test.example.com",
         TEST_SECRET,
         1000,
     )
@@ -177,11 +177,11 @@ fn valid_token_in_header_returns_decoded_jwt() {
     let token = valid_token();
     let jwt = DecodedJwt::new(extractor_from_token(&token), no_params(), &args).unwrap();
 
-    assert_eq!(jwt.user_context.user_id, "macro|user@test.com");
+    assert_eq!(jwt.user_context.user_id, "macro|user@test.example.com");
     assert_eq!(jwt.user_context.organization_id, Some(1));
     assert!(jwt.jwt_context.is_some());
     assert_eq!(jwt.jwt_context.unwrap().audience, TEST_AUDIENCE);
-    assert_eq!(jwt.macro_user_id.as_ref(), "macro|user@test.com");
+    assert_eq!(jwt.macro_user_id.as_ref(), "macro|user@test.example.com");
 }
 
 #[test]
@@ -194,7 +194,7 @@ fn valid_token_via_query_param_returns_decoded_jwt() {
     // Even with no header extractor, query param should work
     let jwt = DecodedJwt::new(no_extractor(), params, &args).unwrap();
 
-    assert_eq!(jwt.user_context.user_id, "macro|user@test.com");
+    assert_eq!(jwt.user_context.user_id, "macro|user@test.example.com");
 }
 
 #[test]
@@ -207,7 +207,7 @@ fn query_param_takes_precedence_over_header() {
     // Header has garbage, but query param has a valid token — query wins
     let jwt = DecodedJwt::new(extractor_from_token("garbage"), params, &args).unwrap();
 
-    assert_eq!(jwt.user_context.user_id, "macro|user@test.com");
+    assert_eq!(jwt.user_context.user_id, "macro|user@test.example.com");
 }
 
 #[test]
@@ -221,7 +221,7 @@ fn wrong_secret_returns_invalid() {
     let token = create_access_token(
         TEST_AUDIENCE,
         TEST_ISSUER,
-        "user@test.com",
+        "user@test.example.com",
         "wrong_key",
         exp,
     );
@@ -240,7 +240,7 @@ fn wrong_audience_returns_invalid() {
     let token = create_access_token(
         "wrong_audience",
         TEST_ISSUER,
-        "user@test.com",
+        "user@test.example.com",
         TEST_SECRET,
         exp,
     );
@@ -259,7 +259,7 @@ fn wrong_issuer_returns_invalid() {
     let token = create_access_token(
         TEST_AUDIENCE,
         "wrong.issuer.com",
-        "user@test.com",
+        "user@test.example.com",
         TEST_SECRET,
         exp,
     );
@@ -268,7 +268,7 @@ fn wrong_issuer_returns_invalid() {
 }
 
 #[test]
-fn invalid_macro_user_id_in_token_returns_invalid_user_id() {
+fn invalid_quewd_user_id_in_token_returns_invalid_user_id() {
     let exp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
@@ -281,7 +281,7 @@ fn invalid_macro_user_id_in_token_returns_invalid_user_id() {
         "exp": exp,
         "iss": TEST_ISSUER,
         "tid": "tenant_id",
-        "email": "user@test.com",
+        "email": "user@test.example.com",
         "fusion_user_id": "fusion_testing",
         "macro_user_id": "no_pipe_prefix",
     });
@@ -391,7 +391,7 @@ async fn router_valid_bearer_returns_200() {
         .body(axum::body::Body::empty())
         .unwrap();
     let body = response_body(&router, req).await;
-    assert_eq!(body, "macro|user@test.com");
+    assert_eq!(body, "macro|user@test.example.com");
 }
 
 #[tokio::test]
@@ -403,7 +403,7 @@ async fn router_valid_cookie_returns_200() {
         .body(axum::body::Body::empty())
         .unwrap();
     let body = response_body(&router, req).await;
-    assert_eq!(body, "macro|user@test.com");
+    assert_eq!(body, "macro|user@test.example.com");
 }
 
 #[tokio::test]
@@ -426,7 +426,7 @@ async fn router_valid_query_param_returns_200() {
     let uri = format!("/protected?macro-api-token={token}");
     let req = Request::get(&uri).body(axum::body::Body::empty()).unwrap();
     let body = response_body(&router, req).await;
-    assert_eq!(body, "macro|user@test.com");
+    assert_eq!(body, "macro|user@test.example.com");
 }
 
 #[tokio::test]
@@ -452,7 +452,7 @@ async fn router_query_param_takes_precedence_over_bearer() {
         .body(axum::body::Body::empty())
         .unwrap();
     let body = response_body(&router, req).await;
-    assert_eq!(body, "macro|user@test.com");
+    assert_eq!(body, "macro|user@test.example.com");
 }
 
 #[tokio::test]
@@ -466,7 +466,7 @@ async fn router_bearer_takes_precedence_over_cookie() {
         .body(axum::body::Body::empty())
         .unwrap();
     let body = response_body(&router, req).await;
-    assert_eq!(body, "macro|user@test.com");
+    assert_eq!(body, "macro|user@test.example.com");
 }
 
 #[tokio::test]

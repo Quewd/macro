@@ -7,7 +7,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium, type Running } from '@macro-inc/muppet/utilities/browser';
+import { chromium, type Running } from '@quewd/muppet/utilities/browser';
 import type { Trace } from '../../../agent/trace.ts';
 import {
   settleMs,

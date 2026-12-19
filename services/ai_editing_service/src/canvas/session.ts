@@ -1,5 +1,5 @@
 import { schema } from '@loro-mirror/core';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createAwareness } from '@quewd/collaboration/collab/awareness';
 import { SyncEngine } from '@quewd/collaboration/collab/engine';
 import { LoroManager } from '@quewd/collaboration/collab/manager';

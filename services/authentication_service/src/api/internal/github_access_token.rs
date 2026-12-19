@@ -5,8 +5,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use github::domain::{models::GithubError, ports::GithubLinkService};
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserId};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserId};
 use model::authentication::github_token::GithubAccessToken;
 use model::response::ErrorResponse;
 
@@ -23,10 +23,10 @@ pub struct GithubAccessTokenParams {
 #[tracing::instrument(skip_all)]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Query(params): extract::Query<GithubAccessTokenParams>,
 ) -> Response {
-    let Ok(user_id) = MacroUserId::parse_from_str(&params.macro_user_id.to_lowercase())
+    let Ok(user_id) = QuewdUserId::parse_from_str(&params.macro_user_id.to_lowercase())
         .map(|id| id.into_owned().lowercase())
     else {
         return error_response(StatusCode::BAD_REQUEST, "invalid macro user id");

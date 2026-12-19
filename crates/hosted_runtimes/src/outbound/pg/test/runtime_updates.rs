@@ -39,7 +39,7 @@ fn bundle(version: &str) -> RuntimeBundle {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn progress_stamps_under_the_lease_pair_with_the_next_online_report(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -134,7 +134,7 @@ async fn progress_stamps_under_the_lease_pair_with_the_next_online_report(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_newer_update_that_has_not_restarted_keeps_an_older_one_from_pairing(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -176,7 +176,7 @@ async fn a_newer_update_that_has_not_restarted_keeps_an_older_one_from_pairing(p
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_online_report_long_after_a_restart_is_not_its_return(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -216,7 +216,7 @@ async fn an_online_report_long_after_a_restart_is_not_its_return(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_busy_or_incompatible_update_is_recorded_as_such(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -389,7 +389,7 @@ async fn settle(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rollout_starts_follow_the_channel_and_its_limits(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::{ChannelName, PauseReason};
@@ -554,7 +554,7 @@ async fn rollout_starts_follow_the_channel_and_its_limits(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rollout_starts_recheck_the_channel_under_their_locks(pool: PgPool) {
     use crate::domain::release_channel::ChannelName;
 
@@ -653,7 +653,7 @@ async fn rollout_starts_recheck_the_channel_under_their_locks(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn channel_computers_say_which_can_update_and_which_are_held(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -804,7 +804,7 @@ async fn channel_computers_say_which_can_update_and_which_are_held(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_computer_skipped_for_the_release_leaves_its_channel_idle(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -875,7 +875,7 @@ async fn a_computer_skipped_for_the_release_leaves_its_channel_idle(pool: PgPool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deferred_refusal_is_marked_on_its_update(pool: PgPool) {
     use crate::domain::release_channel::ChannelName;
 
@@ -919,7 +919,7 @@ async fn a_deferred_refusal_is_marked_on_its_update(pool: PgPool) {
     assert!(attempts[0].finished_at.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stuck_update_that_later_needs_an_operator_stays_one_hold(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -988,7 +988,7 @@ async fn a_stuck_update_that_later_needs_an_operator_stays_one_hold(pool: PgPool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_hold_on_a_computer_outside_the_rollout_is_no_work(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -1021,7 +1021,7 @@ async fn a_hold_on_a_computer_outside_the_rollout_is_no_work(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_queued_rollout_update_is_claimed_halted_once_its_channel_pauses_or_moves_on(
     pool: PgPool,
 ) {
@@ -1083,7 +1083,7 @@ async fn a_queued_rollout_update_is_claimed_halted_once_its_channel_pauses_or_mo
 /// Only the hosts a control plane drives claim updates, so only computers on
 /// them are requested and driven from here: the local Docker home host has no endpoint
 /// yet is driven, and a host no control plane drives gets none.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn updates_follow_the_driven_hosts_whether_or_not_they_have_an_endpoint(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -1163,7 +1163,7 @@ async fn updates_follow_the_driven_hosts_whether_or_not_they_have_an_endpoint(po
     settle(&repo, home, computer, RuntimeUpdateOutcome::Applied).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_queued_rollout_update_is_claimed_halted_once_its_computer_leaves_the_channel(
     pool: PgPool,
 ) {
@@ -1239,7 +1239,7 @@ async fn a_queued_rollout_update_is_claimed_halted_once_its_computer_leaves_the_
     assert!(claim(Uuid::now_v7()).await.unwrap().unwrap().halted);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rollout_planned_before_the_channel_changed_starts_nothing(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::{BatchPlan, ChannelName, ChannelSettings};
@@ -1305,7 +1305,7 @@ async fn on_release(pool: &PgPool, computer: ComputerId, release: &semver::Versi
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn no_rollout_update_is_claimed_while_its_channels_pass_holds_the_lock(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::ChannelName;
@@ -1350,7 +1350,7 @@ async fn no_rollout_update_is_claimed_while_its_channels_pass_holds_the_lock(poo
     assert!(channels.lock_rollout(&stable).await.unwrap().is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_applied_update_records_what_the_computer_runs_as_it_finishes(pool: PgPool) {
     use crate::domain::ports::{ComputerRepo, ReleaseChannels};
     use crate::domain::release_channel::{ChannelName, PauseReason};
@@ -1450,7 +1450,7 @@ async fn an_applied_update_records_what_the_computer_runs_as_it_finishes(pool: P
     assert_eq!(marker().await, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_retry_planned_from_an_older_attempt_is_not_started(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -1482,7 +1482,7 @@ async fn a_retry_planned_from_an_older_attempt_is_not_started(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn finishing_an_update_and_starting_the_next_never_deadlock(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -1520,7 +1520,7 @@ async fn finishing_an_update_and_starting_the_next_never_deadlock(pool: PgPool) 
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn what_a_computer_runs_is_forgotten_only_under_the_updates_lease(pool: PgPool) {
     let repo = PgComputerRepo::new(pool.clone());
     let (computer, microvm) = running_agent_computer(&pool, &repo).await;
@@ -1556,7 +1556,7 @@ async fn what_a_computer_runs_is_forgotten_only_under_the_updates_lease(pool: Pg
     assert_eq!(marker().await, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_after_a_pass_halted_the_channel_sees_the_halt(pool: PgPool) {
     use crate::domain::ports::ReleaseChannels;
     use crate::domain::release_channel::{ChannelName, PauseReason};

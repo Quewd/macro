@@ -3,7 +3,7 @@ import {
   type AgentLook,
   PORTRAIT_IMAGE_SIZE,
   portraitSvg,
-} from '@macro-inc/agent-portrait';
+} from '@quewd/agent-portrait';
 import { ResultAsync } from 'neverthrow';
 
 export type PortraitImageError = { kind: 'render-failed' };

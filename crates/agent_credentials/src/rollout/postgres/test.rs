@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -30,14 +30,14 @@ async fn insert_fixtures(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_follows_its_creator_then_its_team_owner(pool: PgPool) {
     insert_fixtures(&pool).await;
     let creators = PgAgentCreators::new(pool);
 
-    let sam = MacroUserIdStr::parse_from_str("macro|sam@agents.macro.invalid").unwrap();
-    let kim = MacroUserIdStr::parse_from_str("macro|kim@agents.macro.invalid").unwrap();
-    let admin = MacroUserIdStr::parse_from_str("macro|admin@quewd.com").unwrap();
+    let sam = QuewdUserIdStr::parse_from_str("macro|sam@agents.macro.invalid").unwrap();
+    let kim = QuewdUserIdStr::parse_from_str("macro|kim@agents.macro.invalid").unwrap();
+    let admin = QuewdUserIdStr::parse_from_str("macro|admin@quewd.com").unwrap();
 
     assert_eq!(
         creators.creator_of(&sam).await.unwrap(),
@@ -62,15 +62,15 @@ async fn an_agent_follows_its_creator_then_its_team_owner(pool: PgPool) {
     assert_eq!(creators.seat_of(&admin).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_its_creator_gone_the_team_owners_rollout_decides(pool: PgPool) {
     use feature_flags::outbound::fake::FakeFeatureFlags;
     use feature_flags::{FlagSnapshot, FlagValue};
 
     insert_fixtures(&pool).await;
     let creators = PgAgentCreators::new(pool);
-    let kim = MacroUserIdStr::parse_from_str("macro|kim@agents.macro.invalid").unwrap();
-    let admin = MacroUserIdStr::parse_from_str("macro|admin@quewd.com")
+    let kim = QuewdUserIdStr::parse_from_str("macro|kim@agents.macro.invalid").unwrap();
+    let admin = QuewdUserIdStr::parse_from_str("macro|admin@quewd.com")
         .unwrap()
         .into_owned();
 

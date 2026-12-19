@@ -2,7 +2,7 @@ use super::*;
 use item_filters::NotificationState::{Done, Seen, Unseen};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_dynamic_query"))
 )]
 async fn exact_states_are_viewer_scoped_and_independent_of_read(
@@ -13,12 +13,12 @@ async fn exact_states_are_viewer_scoped_and_independent_of_read(
     let seen = uuid::uuid!("20000004-0000-0000-0000-000000000004");
     let done = uuid::uuid!("20000005-0000-0000-0000-000000000005");
     let other = uuid::uuid!("20000007-0000-0000-0000-000000000007");
-    let viewer = "macro|user1@test.com";
+    let viewer = "macro|user1@test.example.com";
     for (thread, state, user) in [
         (unseen, Unseen, viewer),
         (seen, Seen, viewer),
         (done, Done, viewer),
-        (other, Unseen, "macro|other@test.com"),
+        (other, Unseen, "macro|other@test.example.com"),
     ] {
         let id = Uuid::now_v7();
         sqlx::query!(

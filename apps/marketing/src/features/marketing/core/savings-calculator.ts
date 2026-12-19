@@ -7,7 +7,7 @@
  * 2026. Jira publishes a small-team per-user rate rather than an annual one.
  * Quewd is compared at its Pro plan, a flat $40 per seat.
  */
-export const MACRO_SEAT_CENTS = 4000;
+export const QUEWD_SEAT_CENTS = 4000;
 export const MAX_SEATS = 10_000;
 
 export const PRICES_CHECKED = 'October 2026';
@@ -117,7 +117,7 @@ export type CustomToolChoice = { selected: boolean; monthlyCents?: number };
 /** Yearly cost for the whole team. */
 export type SavingsSummary = {
   toolsCents: number;
-  macroCents: number;
+  quewdCents: number;
 };
 
 /** Every tool selected, using entry plans unless higher plans are requested. */
@@ -154,8 +154,8 @@ export function parseSeats(value: string): number | null {
 }
 
 /** Yearly cost of Quewd's Pro plan for a team. */
-export function macroAnnualCost(seats: number): number {
-  return seats * MACRO_SEAT_CENTS * 12;
+export function quewdAnnualCost(seats: number): number {
+  return seats * QUEWD_SEAT_CENTS * 12;
 }
 
 /** Yearly team cost of the selected tools and of Quewd. */
@@ -176,7 +176,7 @@ export function summarizeSavings(
   );
   return {
     toolsCents: (perSeatCents + customMonthlyCents * 12) * seats,
-    macroCents: macroAnnualCost(seats),
+    quewdCents: quewdAnnualCost(seats),
   };
 }
 

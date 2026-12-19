@@ -3,7 +3,7 @@ use crate::error::{AuthServiceClientError, GenericErrorResponse, send_failure};
 use model::authentication::github_token::GithubAccessToken;
 
 /// The header naming the user an internal call acts for.
-const INTERNAL_MACRO_USER_ID_HEADER: &str = "x-internal-macro-user-id";
+const INTERNAL_QUEWD_USER_ID_HEADER: &str = "x-internal-macro-user-id";
 
 /// Where a user's GitHub account link stands.
 #[derive(Debug)]
@@ -80,7 +80,7 @@ impl AuthServiceClient {
         let res = self
             .client
             .delete(format!("{}/link/github", self.url))
-            .header(INTERNAL_MACRO_USER_ID_HEADER, macro_user_id)
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, macro_user_id)
             .send()
             .await
             .map_err(send_failure)?;

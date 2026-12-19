@@ -7,7 +7,7 @@ use super::{
 };
 use crate::domain::models::{Error, ItemId, Permission, Record, TeamId, TotpKeyId};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 // Ports are object-safe (`Arc<dyn Port>`) for composition, so they use async_trait.
@@ -19,7 +19,7 @@ pub trait AgentDirectory: Send + Sync {
     /// the directory knows. Dependency failures are errors, never admission.
     async fn resolve(
         &self,
-        api_key_user: &MacroUserIdStr<'_>,
+        api_key_user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<DirectoryAgent>, Error>;
 }
 
@@ -31,7 +31,7 @@ pub trait AgentAvailability: Send + Sync {
     /// Evaluated for the agent's responsible human on agent routes (targeting
     /// never matches an agent's account) and for the reviewer on human review
     /// routes.
-    async fn agent_vault_enabled(&self, user: &MacroUserIdStr<'_>) -> bool;
+    async fn agent_vault_enabled(&self, user: &QuewdUserIdStr<'_>) -> bool;
     /// Provider configuration is present. Never performs provider I/O.
     fn provider_configured(&self) -> bool;
 }
@@ -44,9 +44,9 @@ pub struct AgentAudit {
     /// Audited item.
     pub item: ItemId,
     /// Principal acting: the agent, or the human reviewer.
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
     /// Agent the entry is about.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Untrusted correlation of an agent's own action; `None` for a reviewer's.
     pub attribution: Option<Attribution>,
     /// Fixed action.
@@ -65,7 +65,7 @@ pub struct AgentAudit {
 #[derive(Clone, Debug)]
 pub struct IntentAgent {
     /// Publishing agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Wake correlation of the original attempt.
     pub wake: WakeId,
     /// Audited action: create or update for intents, TOTP setup for enrollments.
@@ -123,7 +123,7 @@ pub struct CredentialEvent {
     /// Item.
     pub item: ItemId,
     /// Addressed agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
 }
 
 /// Outcome of one request attempt, decided atomically with its effects.
@@ -145,13 +145,13 @@ pub struct NewRequest {
     /// Requested item.
     pub item: ItemId,
     /// Requesting agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Wake correlation.
     pub wake: WakeId,
     /// Requested permission.
     pub permission: Permission,
     /// Human creator to notify alongside current team administrators.
-    pub human_creator: Option<MacroUserIdStr<'static>>,
+    pub human_creator: Option<QuewdUserIdStr<'static>>,
     /// New request id.
     pub request_id: Uuid,
     /// Item display name, frozen into the reviewer notification.
@@ -172,7 +172,7 @@ pub struct AccessTransition {
     /// metadata revision CAS against `record.revision`.
     pub record: Record,
     /// Agent concerned.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Standing approval after the transition.
     pub approved: bool,
     /// Expected request revision (resolve) or permission revision (revoke).
@@ -182,7 +182,7 @@ pub struct AccessTransition {
     /// Whether the grant or approval changes, advancing the permission revision.
     pub permission_changed: bool,
     /// Human reviewer.
-    pub reviewer: MacroUserIdStr<'static>,
+    pub reviewer: QuewdUserIdStr<'static>,
     /// Audited action.
     pub action: AgentAction,
     /// The credential request card this transition answers, settled in the
@@ -210,7 +210,7 @@ pub struct PendingRequest {
     /// Item record.
     pub record: Record,
     /// Requesting agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Stored access facts including the pending request.
     pub row: AgentAccessRow,
 }
@@ -227,13 +227,13 @@ pub struct AccessEvent {
     /// Current item display name, for reviewer notifications.
     pub item_name: String,
     /// Agent addressed by resolution events.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Request.
     pub request_id: Uuid,
     /// New status; `Pending` announces a request to its reviewers.
     pub status: StoredRequestStatus,
     /// Humans to notify of a pending request, resolved at commit.
-    pub reviewers: Vec<MacroUserIdStr<'static>>,
+    pub reviewers: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Agent persistence beside the human repository. Values never cross it.
@@ -268,7 +268,7 @@ pub trait AgentRepository: Send + Sync {
     async fn catalog(
         &self,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         query: &str,
         after: Option<ItemId>,
         limit: u8,
@@ -278,7 +278,7 @@ pub trait AgentRepository: Send + Sync {
         &self,
         team: TeamId,
         items: &[ItemId],
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<(ItemId, AgentAccessRow)>, Error>;
     /// Record audit entries.
     async fn audit(&self, entries: &[AgentAudit]) -> Result<(), Error>;
@@ -304,7 +304,7 @@ pub trait AgentRepository: Send + Sync {
     async fn pending(
         &self,
         team: TeamId,
-        creator: Option<&MacroUserIdStr<'_>>,
+        creator: Option<&QuewdUserIdStr<'_>>,
         after: Option<Uuid>,
         limit: u8,
     ) -> Result<Vec<PendingRequest>, Error>;
@@ -314,23 +314,23 @@ pub trait AgentRepository: Send + Sync {
         team: TeamId,
         item: ItemId,
         request: Uuid,
-    ) -> Result<Option<(MacroUserIdStr<'static>, AgentAccessRow)>, Error>;
+    ) -> Result<Option<(QuewdUserIdStr<'static>, AgentAccessRow)>, Error>;
     /// Every agent with an access row on the item, ordered by agent id after `after`.
     async fn item_access(
         &self,
         team: TeamId,
         item: ItemId,
-        after: Option<&MacroUserIdStr<'_>>,
+        after: Option<&QuewdUserIdStr<'_>>,
         limit: u8,
-    ) -> Result<Vec<(MacroUserIdStr<'static>, AgentAccessRow)>, Error>;
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, AgentAccessRow)>, Error>;
     /// One agent's access across the team: live items holding its Agent grant
     /// or its pending request, optionally only items created by `creator`,
     /// with its access row when it has one, ordered by item id after `after`.
     async fn agent_access(
         &self,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
-        creator: Option<&MacroUserIdStr<'_>>,
+        agent: &QuewdUserIdStr<'_>,
+        creator: Option<&QuewdUserIdStr<'_>>,
         after: Option<ItemId>,
         limit: u8,
     ) -> Result<Vec<(Record, Option<AgentAccessRow>)>, Error>;
@@ -356,7 +356,7 @@ pub struct CardSettlement {
     /// Item answered with; `None` for a decline.
     pub item: Option<ItemId>,
     /// Who settled it.
-    pub answered_by: MacroUserIdStr<'static>,
+    pub answered_by: QuewdUserIdStr<'static>,
 }
 
 /// A new credential request.
@@ -367,7 +367,7 @@ pub struct NewCredentialRequest {
     /// Team whose vault answers it.
     pub team: TeamId,
     /// Asking agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Channel it asks in.
     pub channel: Uuid,
     /// What it needs.
@@ -377,7 +377,7 @@ pub struct NewCredentialRequest {
     /// Why, untrusted.
     pub purpose: String,
     /// People asked.
-    pub addressed_to: Vec<MacroUserIdStr<'static>>,
+    pub addressed_to: Vec<QuewdUserIdStr<'static>>,
     /// Wake it asked in.
     pub wake: WakeId,
     /// When it lapses unanswered.
@@ -458,8 +458,8 @@ pub trait AgentChannels: Send + Sync {
     async fn participants(
         &self,
         channel: Uuid,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Error>;
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Error>;
     /// The team a team channel belongs to; `None` for any other channel
     /// (a DM or a private channel), or one that doesn't exist.
     async fn team(&self, channel: Uuid) -> Result<Option<TeamId>, Error>;

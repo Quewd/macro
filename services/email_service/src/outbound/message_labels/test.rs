@@ -1,9 +1,9 @@
 use super::*;
 use email::outbound::EmailPgRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_that_can_be_neither_queued_nor_undone_fails_the_request(pool: PgPool) {
     pool.close().await;
 

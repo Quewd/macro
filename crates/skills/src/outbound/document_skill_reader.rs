@@ -8,7 +8,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use lexical_client::LexicalClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::{
@@ -37,7 +37,7 @@ impl<D, A> DocumentSkillReader<D, A> {
 impl<D: DocumentService, A: EntityAccessService> SkillReader for DocumentSkillReader<D, A> {
     async fn authorize(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         document_id: Uuid,
     ) -> Result<EntityAccessReceipt<ViewAccessLevel>, SkillError> {
         self.access

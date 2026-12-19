@@ -4,8 +4,8 @@ use bots::domain::models::BotId;
 use quewd_user_id::cowlike::CowLike;
 use serde_json::json;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@quewd.com")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@quewd.com")
         .expect("valid user id")
         .into_owned()
 }
@@ -189,8 +189,8 @@ fn identity_without_audience_still_decodes() {
 }
 
 #[test]
-fn macro_event_is_keyed_by_session_id() {
-    let event = AgentSessionLifecycleMacroEvent::new(AgentSessionLifecycleEvent::Renamed(
+fn quewd_event_is_keyed_by_session_id() {
+    let event = AgentSessionLifecycleQuewdEvent::new(AgentSessionLifecycleEvent::Renamed(
         SessionRenamedMetadata {
             identity: identity(),
         },

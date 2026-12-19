@@ -58,7 +58,7 @@ impl Notification for PingMetadata {
 impl PingMetadata {
     /// Who pinged: the agent whose code sent it, else the person, else the
     /// recipient themselves.
-    fn deed(&self, sender: Option<MacroUserIdStr<'_>>) -> String {
+    fn deed(&self, sender: Option<QuewdUserIdStr<'_>>) -> String {
         let name = self
             .agent
             .as_ref()
@@ -74,7 +74,7 @@ impl PingMetadata {
 impl NotificationTitle for PingMetadata {
     /// Who pinged and what about, for one line such as a digest's; a push
     /// splits them into its title and subtitle.
-    fn format_title(&self, sender: Option<MacroUserIdStr<'_>>) -> Result<String, Report> {
+    fn format_title(&self, sender: Option<QuewdUserIdStr<'_>>) -> Result<String, Report> {
         let deed = self.deed(sender);
         Ok(match self.entity_name.as_deref() {
             Some(name) => format!("{deed} — {name}"),
@@ -82,7 +82,7 @@ impl NotificationTitle for PingMetadata {
         })
     }
 
-    fn format_body(&self, _sender: Option<MacroUserIdStr<'_>>) -> Result<String, Report> {
+    fn format_body(&self, _sender: Option<QuewdUserIdStr<'_>>) -> Result<String, Report> {
         Ok(self.body.clone())
     }
 }
@@ -103,7 +103,7 @@ impl NotificationExtIos for PingMetadata {
 
     fn as_apns<'a>(
         &self,
-        sender: Option<MacroUserIdStr<'a>>,
+        sender: Option<QuewdUserIdStr<'a>>,
         entity: &Entity<'_>,
         id: Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {

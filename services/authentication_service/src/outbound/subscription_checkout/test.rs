@@ -11,7 +11,7 @@ use teams::domain::model::SeatPlan;
 
 fn request() -> CheckoutRequest<'static> {
     CheckoutRequest {
-        user_id: MacroUserIdStr::parse_from_str("macro|test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|test@example.com").unwrap(),
         plan: SeatPlan::Premium,
         interval: teams::domain::model::BillingCadence::Month,
         seats: std::num::NonZeroU64::MIN,

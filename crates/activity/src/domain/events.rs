@@ -12,8 +12,8 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroActivityTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdActivityTopic;
 use model_entity::EntityType;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -92,7 +92,7 @@ impl ActivityWireRow {
     }
 }
 
-/// Events published to [`MacroActivityTopic`].
+/// Events published to [`QuewdActivityTopic`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum ActivityTopicEvent {
@@ -151,7 +151,7 @@ impl ActivityTopicEvent {
 }
 
 impl TopicEvent for ActivityTopicEvent {
-    type Topic = MacroActivityTopic;
+    type Topic = QuewdActivityTopic;
 
     // Older consumers skip the new session event during rolling deployment.
     // `activity.purged` is a new kind, not a new shape, so recorded frames
@@ -160,19 +160,19 @@ impl TopicEvent for ActivityTopicEvent {
 }
 
 /// Publishable realtime activity event, keyed by its recipient.
-pub struct ActivityMacroEvent {
+pub struct ActivityQuewdEvent {
     key: String,
     event: Event<ActivityTopicEvent>,
 }
 
-impl ActivityMacroEvent {
+impl ActivityQuewdEvent {
     /// Returns the topic event carried by this event.
     pub fn into_topic_event(self) -> ActivityTopicEvent {
         self.event.event
     }
 }
 
-impl MacroEvent for ActivityMacroEvent {
+impl QuewdEvent for ActivityQuewdEvent {
     type EventPayload = ActivityTopicEvent;
 
     fn key(&self) -> &str {

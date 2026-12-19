@@ -1,7 +1,7 @@
 //! The session an agent acted from, so a session its action opens can name it.
 
 use crate::domain::error::Result;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use trigger_context::origin::{Lineage, Root};
 use uuid::Uuid;
 
@@ -49,6 +49,6 @@ pub trait SessionLineageRepo: Send + Sync + 'static {
     /// hold only chains a teammate is the root of.
     fn is_teammate(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<bool>> + Send;
 }

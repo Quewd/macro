@@ -5,8 +5,8 @@ use ai_usage::financial::{FinalizeInvocation, ProviderOutcome, WriteDisposition}
 use ai_usage::{FinancialFuture, TrackedInvocation, UsageAmount, UsageEvent, UsageTracking};
 use axum::{extract::Request, http::Request as HttpRequest};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::json;
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -36,17 +36,17 @@ impl BrainAuthenticator for OneAgent {
     fn authenticate<'a>(&'a self, key: &'a str) -> BrainLookup<'a> {
         Box::pin(async move {
             Ok((key == "mak_agent").then(|| BrainCaller {
-                user_id: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                user_id: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
                 team_id: TEAM,
-                payer: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                payer: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
             }))
         })
     }
 }
 
 fn rollout(on: bool) -> BrainRollout {
-    let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
-    let creator = MacroUserIdStr::parse_from_str(CREATOR)
+    let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+    let creator = QuewdUserIdStr::parse_from_str(CREATOR)
         .unwrap()
         .into_owned();
     let mut creators = agent_credentials::FakeAgentCreators::default();
@@ -225,7 +225,7 @@ async fn run(pool: &PgPool) -> String {
     crate::solver_runs::test::insert_agent(pool, AGENT)
         .await
         .unwrap();
-    let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+    let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
     match PgSolverRuns::new(pool.clone(), RunLimits::default())
         .start(&agent)
         .await
@@ -255,7 +255,7 @@ async fn error_of(response: Response) -> Value {
         .clone()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_completion_is_forwarded_with_macros_key_a_default_cap_and_billed_to_the_agent(
     pool: PgPool,
 ) {
@@ -324,7 +324,7 @@ async fn a_completion_is_forwarded_with_macros_key_a_default_cap_and_billed_to_t
     assert_eq!(begun[0].user.as_ref(), AGENT);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stream_is_capped_reasoning_off_asked_for_its_usage_and_passed_through_unchanged(
     pool: PgPool,
 ) {
@@ -384,7 +384,7 @@ async fn a_stream_is_capped_reasoning_off_asked_for_its_usage_and_passed_through
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_null_output_cap_is_unset_and_gets_the_default(pool: PgPool) {
     let run = run(&pool).await;
     let (upstream_url, seen) = fake_fireworks().await;
@@ -441,7 +441,7 @@ async fn a_null_output_cap_is_unset_and_gets_the_default(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn other_models_paths_and_callers_are_refused_before_fireworks(pool: PgPool) {
     let run = run(&pool).await;
     let (upstream_url, seen) = fake_fireworks().await;
@@ -509,7 +509,7 @@ async fn other_models_paths_and_callers_are_refused_before_fireworks(pool: PgPoo
     assert!(seen.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_call_needs_a_live_run_of_its_own(pool: PgPool) {
     let run = run(&pool).await;
     let (upstream_url, seen) = fake_fireworks().await;
@@ -553,7 +553,7 @@ async fn a_call_needs_a_live_run_of_its_own(pool: PgPool) {
     assert!(seen.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_allows_sixteen_calls(pool: PgPool) {
     let run = run(&pool).await;
     let (upstream_url, seen) = fake_fireworks().await;
@@ -585,7 +585,7 @@ async fn a_run_allows_sixteen_calls(pool: PgPool) {
     assert_eq!(seen.lock().unwrap().len(), 16);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_calls_of_a_run_may_run_at_once(pool: PgPool) {
     let run = run(&pool).await;
     let permits = Arc::new(tokio::sync::Semaphore::new(0));

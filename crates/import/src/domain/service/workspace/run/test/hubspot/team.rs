@@ -3,7 +3,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_moved_after_review_has_every_object_refused_and_nothing_claimed(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-moved-owner", team).await;
@@ -71,7 +71,7 @@ async fn a_member_moved_after_review_has_every_object_refused_and_nothing_claime
     assert!(!report.failures.is_empty(), "{report:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_superseded_write_never_refuses_its_successors_rows(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-superseded-owner", team).await;
@@ -163,7 +163,7 @@ async fn a_superseded_write_never_refuses_its_successors_rows(pool: PgPool) {
     assert_eq!(refused, 0, "the adopter's rows are left alone");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_moved_members_row_held_past_its_bound_leaves_the_others_refused(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-moved-busy", team).await;

@@ -1,13 +1,13 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use sqlx::PgPool;
 use std::sync::Mutex;
 
 const USER: &str = "macro|owner@example.com";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(USER).unwrap().into_owned()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned()
 }
 
 fn app(slug: &str) -> ConnectorId {
@@ -32,7 +32,7 @@ struct FakePipedream {
 impl RevokeGrant for FakePipedream {
     async fn revoke(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         account_id: &str,
     ) -> Result<(), Report> {
         if self.revoke_down {
@@ -56,7 +56,7 @@ impl PipedreamVendor for FakePipedream {
         }))
     }
 
-    async fn connect_token(&self, _user: &MacroUserIdStr<'static>) -> Result<ConnectToken, Report> {
+    async fn connect_token(&self, _user: &QuewdUserIdStr<'static>) -> Result<ConnectToken, Report> {
         Ok(ConnectToken {
             token: "ctok_1".to_owned(),
             expires_at: "2026-11-21T12:00:00Z".to_owned(),
@@ -66,7 +66,7 @@ impl PipedreamVendor for FakePipedream {
 
     async fn accounts(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         slug: &str,
     ) -> Result<Vec<PipedreamAccount>, Report> {
         Ok(self
@@ -121,7 +121,7 @@ struct FakeConnectGrants {
 impl RevokeGrant for FakeConnectGrants {
     async fn revoke(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         account_id: &str,
     ) -> Result<(), Report> {
         self.revoked.lock().unwrap().push(account_id.to_owned());
@@ -172,7 +172,7 @@ fn source(
 /// The source answers only its own rows, keyed by the app with `slack_v2`
 /// folded to `slack`, and offers each as MCP and API.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn connections_are_the_pipedream_rows_only(pool: PgPool) {
@@ -192,7 +192,7 @@ async fn connections_are_the_pipedream_rows_only(pool: PgPool) {
 }
 
 /// Slack is looked up under Pipedream's current Slack app.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn supports_asks_pipedream_for_the_connectable_slug(pool: PgPool) {
     let vendor = Arc::new(FakePipedream {
         directory: vec!["slack_v2"],
@@ -215,7 +215,7 @@ async fn supports_asks_pipedream_for_the_connectable_slug(pool: PgPool) {
 /// An app the user holds no connection to is still addressed, by the user
 /// and the app's connectable slug, since Pipedream scopes a call by those
 /// alone.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unconnected_app_is_addressed_by_user_and_connectable_slug(pool: PgPool) {
     let vendor = Arc::new(FakePipedream::default());
     let pipedream = source(pool, vendor.clone(), Arc::default());
@@ -236,7 +236,7 @@ async fn an_unconnected_app_is_addressed_by_user_and_connectable_slug(pool: PgPo
 /// Completing stores the newest account Pipedream holds for the user, takes
 /// the row Connect held for the app and revokes Connect's grant.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn completing_stores_the_newest_account_and_revokes_the_replaced_grant(pool: PgPool) {
@@ -276,7 +276,7 @@ async fn completing_stores_the_newest_account_and_revokes_the_replaced_grant(poo
 }
 
 /// Without an account at Pipedream there is nothing to record.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn completing_without_an_account_is_refused_as_not_found(pool: PgPool) {
     let pipedream = source(pool, Arc::default(), Arc::default());
 
@@ -292,7 +292,7 @@ async fn completing_without_an_account_is_refused_as_not_found(pool: PgPool) {
 }
 
 /// The dialog's link opens Pipedream's flow on the app's connectable slug.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn start_connect_deep_links_the_app(pool: PgPool) {
     let pipedream = source(pool, Arc::default(), Arc::default());
 
@@ -314,7 +314,7 @@ async fn start_connect_deep_links_the_app(pool: PgPool) {
 /// Removing revokes the Pipedream accounts of every slug of the app and
 /// leaves Connect's rows alone.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn remove_revokes_and_deletes_only_pipedream_rows(pool: PgPool) {
@@ -344,7 +344,7 @@ async fn remove_revokes_and_deletes_only_pipedream_rows(pool: PgPool) {
 /// A person's removal never strands the row when Pipedream won't revoke;
 /// closing the account keeps it, so a repeat can revoke the grant.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("users"))
 )]
 async fn closing_keeps_the_row_when_pipedream_wont_revoke(pool: PgPool) {

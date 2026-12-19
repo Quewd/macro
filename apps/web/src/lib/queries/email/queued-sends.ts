@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { ResultAsync } from 'neverthrow';
 import { batch, createSignal, onCleanup, onMount } from 'solid-js';
 import { noteQueuedSends, resetDepartedSends } from './departed-sends';

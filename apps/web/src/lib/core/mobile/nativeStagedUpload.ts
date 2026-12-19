@@ -6,7 +6,7 @@ import {
   pageStorageContext,
 } from '@core/util/localStorageUrl';
 import { isDesktopPlatform, isTauri } from '@core/util/platform';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core';
 import { ResultAsync } from 'neverthrow';
 

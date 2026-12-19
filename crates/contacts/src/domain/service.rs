@@ -16,7 +16,7 @@ use crate::domain::ports::{
     PeopleNamingService, PeopleSearchRepository, PeopleSearchService,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -43,8 +43,8 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier>
     #[tracing::instrument(name = "contacts.query", skip_all, err)]
     async fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         let mut res = self.repository.get_contacts(user_id.copied()).await?;
         // because the database data is a graph there is no edge from Self<->Self
         // we just aritificially insert self as a special case
@@ -163,7 +163,7 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier>
     /// and its `UserDeleted`, which waits for that, removes these rows.
     async fn drop_deleted_accounts(
         &self,
-        added: Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>,
+        added: Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>,
     ) -> Result<Vec<ContactsInvalidation>, Report> {
         if added.is_empty() {
             return Ok(Vec::new());
@@ -198,7 +198,7 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier>
     async fn record_inbox_contacts(
         &self,
         inbox: InboxSource,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<ContactsInvalidation>, Report> {
         let legacy_edges = contacts
             .iter()
@@ -219,7 +219,7 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier>
 
 /// Groups added (owner, contact) pairs into one invalidation per owner.
 fn invalidations_by_owner(
-    added: Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>,
+    added: Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>,
 ) -> Vec<ContactsInvalidation> {
     let mut by_owner: HashMap<_, Vec<_>> = HashMap::new();
     for (owner, contact) in added {
@@ -234,8 +234,8 @@ fn invalidations_by_owner(
 /// One invalidation per user, naming the other end of each of the user's
 /// connections. Self-connections name nobody.
 fn invalidations_by_user(
-    users: HashSet<MacroUserIdStr<'static>>,
-    connections: &[(MacroUserIdStr<'static>, MacroUserIdStr<'static>)],
+    users: HashSet<QuewdUserIdStr<'static>>,
+    connections: &[(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)],
 ) -> Vec<ContactsInvalidation> {
     let mut peers: HashMap<_, HashSet<_>> = HashMap::new();
     for (first, second) in connections {
@@ -267,8 +267,8 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier> Contact
 {
     async fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         self.query_contacts(user_id).await
     }
 
@@ -289,8 +289,8 @@ impl<R: ContactsRepository + ContactListRepository, N: ContactsNotifier> Contact
     )]
     async fn invite_contact(
         &self,
-        inviter: MacroUserIdStr<'static>,
-        invitee: MacroUserIdStr<'static>,
+        inviter: QuewdUserIdStr<'static>,
+        invitee: QuewdUserIdStr<'static>,
     ) -> Result<(), Report> {
         self.repository
             .create_connections(vec![(inviter.copied(), invitee.copied())])
@@ -313,16 +313,16 @@ impl<R: ContactsPageRepository, N: ContactsNotifier> ContactsPageService
     #[tracing::instrument(name = "contacts.lookup", skip_all, fields(count = lookup.ids().len() as i64), err)]
     async fn lookup_contact_ids(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.repository.lookup_contact_ids(viewer, lookup).await
     }
 
     #[tracing::instrument(name = "contacts.page", skip_all, fields(limit = i64::from(limit.get()), has_cursor = after.is_some()), err)]
     async fn contact_id_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -335,7 +335,7 @@ impl<R: PeopleSearchRepository, N: ContactsNotifier> PeopleSearchService
 {
     async fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &PeopleSearchQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -399,7 +399,7 @@ impl<R: PeopleSearchRepository, N: ContactsNotifier> PeopleNamingService
 {
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -470,8 +470,8 @@ impl<R: ContactsRepository, N: ContactsNotifier> CorrespondentsService
     /// so this is the whole directory without the user.
     async fn correspondents(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.repository.get_contacts(user_id).await
     }
 }
@@ -502,7 +502,7 @@ pub struct SqsContactsIngress<Q> {
 impl<Q: ContactsIngressQueue> ContactsIngress for SqsContactsIngress<Q> {
     async fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         self.queue.publish_nodes(ContactsNodes { users }).await
     }
@@ -525,8 +525,8 @@ impl<Q: ContactsIngressQueue> ContactsIngress for SqsContactsIngress<Q> {
 impl<Q: ContactsIngressQueue> ContactListIngress for SqsContactsIngress<Q> {
     async fn record_interactions(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        peers: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         for users in users.chunks(INTERACTION_USERS_PER_MESSAGE) {
             for peers in peers.chunks(IDS_PER_MESSAGE) {
@@ -544,7 +544,7 @@ impl<Q: ContactsIngressQueue> ContactListIngress for SqsContactsIngress<Q> {
     async fn record_inbox_contacts(
         &self,
         inbox: InboxSource,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         for contacts in contacts.chunks(IDS_PER_MESSAGE) {
             self.queue
@@ -559,8 +559,8 @@ impl<Q: ContactsIngressQueue> ContactListIngress for SqsContactsIngress<Q> {
 
     async fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         // More than one lookup can re-read is sent as unknown rather than
         // split, because each user needs the whole list.
@@ -580,7 +580,7 @@ impl<Q: ContactsIngressQueue> ContactListIngress for SqsContactsIngress<Q> {
         Ok(())
     }
 
-    async fn user_deleted(&self, user: MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn user_deleted(&self, user: QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.queue
             .publish_change(DirectoryChange::UserDeleted { user })
             .await
@@ -625,11 +625,11 @@ where
 /// that should have removed its rows.
 pub(crate) async fn remove_deleted_accounts<R: ContactListRepository>(
     repository: &R,
-    added: &[(MacroUserIdStr<'static>, MacroUserIdStr<'static>)],
+    added: &[(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)],
 ) -> Result<
     (
-        HashSet<MacroUserIdStr<'static>>,
-        HashSet<MacroUserIdStr<'static>>,
+        HashSet<QuewdUserIdStr<'static>>,
+        HashSet<QuewdUserIdStr<'static>>,
     ),
     Report,
 > {

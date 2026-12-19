@@ -17,13 +17,13 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
-    MacroAuthorizationError, MacroAuthorizationServiceImpl, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
+    QuewdAuthorizationError, QuewdAuthorizationServiceImpl, QuewdAuthorizationState,
     ValidatedIdentity,
 };
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use rootcause::Report;
 use serde_json::{Value, json};
@@ -59,7 +59,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         match jwt {
             VALID_TOKEN => Ok(quewd_authorization::ValidatedCredential {
                 origin: quewd_authorization::CredentialOrigin::Session,
@@ -73,13 +73,13 @@ impl JwtValidator for FakeJwtValidator {
                     permissions: None,
                 },
             }),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 }
 
-type TestAuthorizationService = MacroAuthorizationServiceImpl<FakeJwtValidator>;
+type TestAuthorizationService = QuewdAuthorizationServiceImpl<FakeJwtValidator>;
 
 #[derive(Clone, Copy)]
 enum PermissionResult {
@@ -131,7 +131,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -151,7 +151,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -160,7 +160,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -179,7 +179,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _organization_id: Option<i64>,
@@ -189,7 +189,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         entity_id: &str,
         entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -236,7 +236,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected get_users_by_entity call")
     }
 
@@ -256,7 +256,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         panic!("unexpected get_user_team call")
     }
@@ -698,7 +698,7 @@ fn test_router(
     entity_access: FakeEntityAccessService,
 ) -> (Router, FakeEntityAccessService, FakeCrmService) {
     let crm_service = FakeCrmService;
-    let authorization_service = MacroAuthorizationServiceImpl::new(
+    let authorization_service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: INTERNAL_KEY.to_string(),
@@ -716,7 +716,7 @@ fn test_router(
         service: Arc::new(crm_service.clone()),
         stage_service: Arc::new(()),
         entity_access_service: Arc::new(entity_access.clone()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(authorization_service)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(authorization_service)),
     };
     let router = Router::new()
         .route("/companies/{company_id}", get(company_handler))
@@ -742,7 +742,7 @@ fn bearer_request(path: &str, token: &str) -> Request<Body> {
 fn internal_request(path: &str, acting_user: Option<&str>) -> Request<Body> {
     let mut request = Request::get(path).header(INTERNAL_API_KEY_HEADER, INTERNAL_KEY);
     if let Some(acting_user) = acting_user {
-        request = request.header(INTERNAL_MACRO_USER_ID_HEADER, acting_user);
+        request = request.header(INTERNAL_QUEWD_USER_ID_HEADER, acting_user);
     }
     request.body(Body::empty()).unwrap()
 }
@@ -950,7 +950,7 @@ async fn credential_failures_happen_before_permission_lookup() {
     }
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn contact_mutation_http_contract_covers_addresses_and_company_links(
     pool: sqlx::PgPool,
 ) -> anyhow::Result<()> {
@@ -996,7 +996,7 @@ async fn contact_mutation_http_contract_covers_addresses_and_company_links(
         NoOpCompanyMetadataResolver,
     ));
     let router = |level| {
-        let authorization = MacroAuthorizationServiceImpl::new(
+        let authorization = QuewdAuthorizationServiceImpl::new(
             FakeJwtValidator,
             InternalAuthConfig {
                 api_key: INTERNAL_KEY.to_string(),
@@ -1024,7 +1024,7 @@ async fn contact_mutation_http_contract_covers_addresses_and_company_links(
                 service: service.clone(),
                 stage_service: Arc::new(()),
                 entity_access_service: Arc::new(FakeEntityAccessService::with_access_level(level)),
-                authorization_state: MacroAuthorizationState::new(Arc::new(authorization)),
+                authorization_state: QuewdAuthorizationState::new(Arc::new(authorization)),
             })
     };
     let edit = router(AccessLevel::Edit);
@@ -1210,7 +1210,7 @@ async fn contact_mutation_http_contract_covers_addresses_and_company_links(
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn contact_detail_http_contract_carries_the_company_summary(
     pool: sqlx::PgPool,
 ) -> anyhow::Result<()> {
@@ -1273,7 +1273,7 @@ async fn contact_detail_http_contract_carries_the_company_summary(
     let service = Arc::new(CrmServiceImpl::new(repo, NoOpCompanyMetadataResolver));
     // Edit maps to an admin's team role in the fake, View to a member's.
     let get = |level, id: Uuid| {
-        let authorization = MacroAuthorizationServiceImpl::new(
+        let authorization = QuewdAuthorizationServiceImpl::new(
             FakeJwtValidator,
             InternalAuthConfig {
                 api_key: INTERNAL_KEY.to_string(),
@@ -1291,7 +1291,7 @@ async fn contact_detail_http_contract_carries_the_company_summary(
                 service: service.clone(),
                 stage_service: Arc::new(()),
                 entity_access_service: Arc::new(FakeEntityAccessService::with_access_level(level)),
-                authorization_state: MacroAuthorizationState::new(Arc::new(authorization)),
+                authorization_state: QuewdAuthorizationState::new(Arc::new(authorization)),
             })
             .oneshot(
                 Request::get(format!("/contacts/{id}"))

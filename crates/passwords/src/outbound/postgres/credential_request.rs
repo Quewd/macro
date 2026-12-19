@@ -12,13 +12,13 @@ use crate::domain::agent::{
 };
 use agent_wake::WakeId;
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgConnection;
 
 const UNDELIVERED_BATCH: i64 = 100;
 
-fn user(id: String) -> Result<MacroUserIdStr<'static>, Error> {
-    MacroUserIdStr::parse_from_str(&id)
+fn user(id: String) -> Result<QuewdUserIdStr<'static>, Error> {
+    QuewdUserIdStr::parse_from_str(&id)
         .map(CowLike::into_owned)
         .map_err(|_| Error::Unavailable)
 }

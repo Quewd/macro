@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use agent_session::domain::routines::{RoutineSessions, ValidateRoutineSession};
 use anyhow::Result;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use routine_program::{ProgramError, RoutineProgram};
 use serde_json::Value;
 
@@ -45,7 +45,7 @@ pub enum TargetValidationError {
 pub struct ModelOnlyTargets;
 
 impl TaskTargetValidator for ModelOnlyTargets {
-    async fn validate_task(&self, task: &Value, _owner: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn validate_task(&self, task: &Value, _owner: &QuewdUserIdStr<'static>) -> Result<()> {
         let program = parse_program(task)?;
         for program in with_sub_routines(&program) {
             // Agents and required apps need the session domain to authorize them.
@@ -73,7 +73,7 @@ impl TaskTargetValidator for ModelOnlyTargets {
     async fn unusable_knobs(
         &self,
         task: &Value,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<UnusableKnob>> {
         let Ok(program) = RoutineProgram::from_task(task) else {
             return Ok(Vec::new());
@@ -115,7 +115,7 @@ impl<Sessions> TargetValidation<Sessions> {
 }
 
 impl<Sessions: RoutineSessions> TaskTargetValidator for TargetValidation<Sessions> {
-    async fn validate_task(&self, task: &Value, owner: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn validate_task(&self, task: &Value, owner: &QuewdUserIdStr<'static>) -> Result<()> {
         let program = parse_program(task)?;
         // A sub-routine's agents, apps and items are checked now, as a
         // routine's are, so a spawn doesn't fail on them later.
@@ -137,7 +137,7 @@ impl<Sessions: RoutineSessions> TaskTargetValidator for TargetValidation<Session
     async fn unusable_knobs(
         &self,
         task: &Value,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<UnusableKnob>> {
         self.unusable_knobs_of(task, owner).await
     }
@@ -149,7 +149,7 @@ impl<Sessions: RoutineSessions> TargetValidation<Sessions> {
     async fn validate_program(
         &self,
         program: &RoutineProgram,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<String>> {
         for step in program.agent_steps() {
             let (bot_id, model) = ResolvedTaskTarget::of(step)?.session_target();
@@ -178,7 +178,7 @@ impl<Sessions: RoutineSessions> TargetValidation<Sessions> {
     async fn unusable_knobs_of(
         &self,
         task: &Value,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<UnusableKnob>> {
         // A stored task that no longer parses has no knobs to show.
         let Ok(program) = RoutineProgram::from_task(task) else {

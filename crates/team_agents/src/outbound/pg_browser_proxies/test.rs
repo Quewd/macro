@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -78,7 +78,7 @@ async fn insert_team_and_agents(pool: &PgPool) {
     }
 }
 
-fn pairs(assigned: Vec<Assignment>) -> Vec<(MacroUserIdStr<'static>, Uuid)> {
+fn pairs(assigned: Vec<Assignment>) -> Vec<(QuewdUserIdStr<'static>, Uuid)> {
     assigned
         .into_iter()
         .map(|assignment| (assignment.agent, assignment.proxy.id))
@@ -89,7 +89,7 @@ fn pairs(assigned: Vec<Assignment>) -> Vec<(MacroUserIdStr<'static>, Uuid)> {
 /// renewal, else the locked path for an awake computer.
 async fn ask(
     store: &PgBrowserProxyStore,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
 ) -> Result<Option<ProxyAtGeneration>, PgBrowserProxiesError> {
     if let Some(kept) = store.renew_kept(agent).await? {
         return Ok(Some(kept.lease));
@@ -100,8 +100,8 @@ async fn ask(
         .map(|held| held.lease))
 }
 
-fn agent(raw: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(raw).unwrap()
+fn agent(raw: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(raw).unwrap()
 }
 
 fn proxy(id: Uuid, port: u16, country: ProxyCountry) -> StoredProxy {
@@ -173,7 +173,7 @@ async fn waiting_since(pool: &PgPool, agent: &str) -> Option<DateTime<Utc>> {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_oldest_waiter_leases_first_and_the_rest_browse_directly_once(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -227,7 +227,7 @@ async fn the_oldest_waiter_leases_first_and_the_rest_browse_directly_once(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_waiter_leases_in_its_country_then_its_last_proxy_then_any(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -272,7 +272,7 @@ async fn a_waiter_leases_in_its_country_then_its_last_proxy_then_any(pool: PgPoo
 /// Finding: a renewal that saw no lease could put an agent back in line
 /// after another request leased it a proxy, and the next assignment's
 /// unique violation rolled back everyone else's.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_settles_for_one_agent_never_double_its_lease_or_undo_anothers(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -346,7 +346,7 @@ async fn concurrent_settles_for_one_agent_never_double_its_lease_or_undo_another
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_assigners_serve_the_line_strictly_oldest_first(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -381,7 +381,7 @@ async fn concurrent_assigners_serve_the_line_strictly_oldest_first(pool: PgPool)
     assert!(waiting_since(&pool, DAN).await.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_waiter_whose_computer_stopped_asking_keeps_its_place_but_isnt_served(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -427,7 +427,7 @@ async fn a_waiter_whose_computer_stopped_asking_keeps_its_place_but_isnt_served(
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_sign_in_moves_the_generation_so_an_older_one_no_longer_matches(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -462,7 +462,7 @@ async fn a_new_sign_in_moves_the_generation_so_an_older_one_no_longer_matches(po
     assert_eq!(holder(&pool, US_1).await.as_deref(), Some(ANN));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_check_started_before_a_rotation_doesnt_count(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -496,7 +496,7 @@ async fn a_check_started_before_a_rotation_doesnt_count(pool: PgPool) {
     assert_eq!(store.counts().await.unwrap().bad, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_claims_never_check_one_proxy_twice_an_interval(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -518,7 +518,7 @@ async fn concurrent_claims_never_check_one_proxy_twice_an_interval(pool: PgPool)
     assert!(store.claim_due_checks(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_second_failed_check_makes_a_proxy_bad_and_moves_its_agent(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -586,7 +586,7 @@ async fn the_second_failed_check_makes_a_proxy_bad_and_moves_its_agent(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_identical_reimport_revives_a_bad_proxy_once(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -638,7 +638,7 @@ async fn an_identical_reimport_revives_a_bad_proxy_once(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn events_follow_the_database_clock_with_one_direct_per_wait(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -692,7 +692,7 @@ async fn events_follow_the_database_clock_with_one_direct_per_wait(pool: PgPool)
     assert!(events.windows(2).all(|pair| pair[0].at >= pair[1].at));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renewal_that_raced_the_stale_sweep_keeps_the_lease(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -750,7 +750,7 @@ async fn a_renewal_that_raced_the_stale_sweep_keeps_the_lease(pool: PgPool) {
     assert_eq!(waiting_since(&pool, ANN).await, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_proxy_past_its_expiry_lapses_and_its_agent_moves(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -799,7 +799,7 @@ async fn a_proxy_past_its_expiry_lapses_and_its_agent_moves(pool: PgPool) {
     assert_eq!(store.counts().await.unwrap().lapsed, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_moves_to_a_free_proxy_in_its_country_in_one_step(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -858,7 +858,7 @@ async fn an_agent_moves_to_a_free_proxy_in_its_country_in_one_step(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn removing_a_teammate_ends_its_lease(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -880,7 +880,7 @@ async fn removing_a_teammate_ends_its_lease(pool: PgPool) {
     assert!(newest_events(&pool, ANN).await.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn events_page_newest_first_from_a_cursor(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -909,7 +909,7 @@ async fn events_page_newest_first_from_a_cursor(pool: PgPool) {
     assert!(store.events(&agent(BEN), None, 2).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_renewal_past_the_grace_window_never_resurrects_the_lease(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -941,7 +941,7 @@ async fn a_renewal_past_the_grace_window_never_resurrects_the_lease(pool: PgPool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_that_loses_a_race_writes_nothing(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());
@@ -970,7 +970,7 @@ async fn an_import_that_loses_a_race_writes_nothing(pool: PgPool) {
     assert_eq!(count, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_browser_network_key_finds_its_agent_until_it_is_replaced_or_cleared(pool: PgPool) {
     use crate::domain::browser_network::key::BrowserNetworkKey;
     use crate::domain::ports::TeamAgentRepository as _;
@@ -1010,7 +1010,7 @@ async fn a_browser_network_key_finds_its_agent_until_it_is_replaced_or_cleared(p
     assert_eq!(store.computer_for_key(second.hash()).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_observation_counts_only_for_the_lease_still_held_and_a_fallback_once(pool: PgPool) {
     insert_team_and_agents(&pool).await;
     let store = PgBrowserProxyStore::new(pool.clone());

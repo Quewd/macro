@@ -1,10 +1,10 @@
 //! `mail.received` and the `mail.changed` hint on the `macro.agent_mail`
 //! Kafka topic.
 
-use agent_mail_events::{AgentMailMacroEvent, MailChangedMetadata, MailReceivedMetadata};
-use quewd_event_broker::{EventBrokerError, MacroEventBroker};
+use agent_mail_events::{AgentMailQuewdEvent, MailChangedMetadata, MailReceivedMetadata};
+use quewd_event_broker::{EventBrokerError, QuewdEventBroker};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{ProviderMessageId, ReceivedMail};
 use crate::domain::ports::{MailChanges, MailEvents};
@@ -27,14 +27,14 @@ impl<Broker> BrokerMailEvents<Broker> {
 #[error("could not publish mail.received")]
 pub struct PublishFailed(#[source] Option<EventBrokerError>);
 
-impl<Broker: MacroEventBroker> MailEvents for BrokerMailEvents<Broker> {
+impl<Broker: QuewdEventBroker> MailEvents for BrokerMailEvents<Broker> {
     type Err = PublishFailed;
 
     /// Waits for the publish, so the outbox marks only what Kafka took. The
     /// current span (the relay's, parented on the delivery) travels in the
     /// record's trace headers.
     async fn received(&self, mail: &ReceivedMail) -> Result<(), Self::Err> {
-        let event = AgentMailMacroEvent::received(
+        let event = AgentMailQuewdEvent::received(
             mail.event_id,
             MailReceivedMetadata {
                 recipient_user_id: mail.agent.clone(),
@@ -56,18 +56,18 @@ impl<Broker: MacroEventBroker> MailEvents for BrokerMailEvents<Broker> {
     }
 }
 
-impl<Broker: MacroEventBroker> MailChanges for BrokerMailEvents<Broker> {
+impl<Broker: QuewdEventBroker> MailChanges for BrokerMailEvents<Broker> {
     /// Hands the hint to the broker without waiting for Kafka; the broker
     /// logs a publish that fails later. The record carries this span's trace,
     /// so a live view's delivery links back to the change.
-    fn changed(&self, agent: &MacroUserIdStr<'_>, messages: &[ProviderMessageId]) {
+    fn changed(&self, agent: &QuewdUserIdStr<'_>, messages: &[ProviderMessageId]) {
         let span = tracing::info_span!(
             "agent_mailbox.mail_changed.publish",
             agent_id = %agent_credentials::telemetry_id(agent.as_ref()),
             message_count = messages.len(),
         );
         let _entered = span.enter();
-        let event = AgentMailMacroEvent::changed(MailChangedMetadata {
+        let event = AgentMailQuewdEvent::changed(MailChangedMetadata {
             recipient_user_id: agent.clone().into_owned(),
             message_ids: messages.iter().map(|message| message.0.clone()).collect(),
         });
@@ -82,5 +82,5 @@ impl<Broker: MacroEventBroker> MailChanges for BrokerMailEvents<Broker> {
 pub struct NoMailChanges;
 
 impl MailChanges for NoMailChanges {
-    fn changed(&self, _agent: &MacroUserIdStr<'_>, _messages: &[ProviderMessageId]) {}
+    fn changed(&self, _agent: &QuewdUserIdStr<'_>, _messages: &[ProviderMessageId]) {}
 }

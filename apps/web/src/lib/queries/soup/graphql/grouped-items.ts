@@ -6,7 +6,7 @@
 
 import { pageUnloading } from '@core/util/pageUnloading';
 import { isTransientRequestError } from '@core/util/request-error';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type GroupedSoupInitialInput,
   GroupSoupDocument,

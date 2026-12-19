@@ -2,7 +2,7 @@ import { captureQueryAuthorization } from '@app/lib/urql-solid/authorization';
 import { recordExternalWrite } from '@graphql-cache/exchange/external-writes';
 import type { CacheHost } from '@graphql-cache/host/types';
 import { captureCacheWriteSession } from '@graphql-cache/session-writes';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { getGraphqlSoupCacheHost } from './graphql-soup';
 
 /** Requested companies and contacts merged into another, by lowercase id. */

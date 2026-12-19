@@ -7,7 +7,7 @@ impl PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %import_id, review_id = %review_id, facts = facts.len()), err)]
     pub(super) async fn replace_outage_snapshot(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         review_id: Uuid,
         expected: Option<&str>,

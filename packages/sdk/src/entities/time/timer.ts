@@ -1,8 +1,8 @@
 import type { RunningTimer } from '../../../generated/storage/types.gen';
-import { MacroError, MacroNotFoundError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, QuewdNotFoundError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import { Task } from '../tasks/task';
 import { unwrapTime } from './errors';
 import { PlannedSession } from './planned-session';
@@ -28,19 +28,19 @@ export interface StopTimerOptions {
  * Your running timer on a task. Stopping it saves a time entry from its start
  * to now; discarding it saves nothing. A person has at most one.
  */
-export class Timer extends MacroEntity<RunningTimer> {
+export class Timer extends QuewdEntity<RunningTimer> {
   /** A handle to your running timer by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): Timer {
+  static byId(client: QuewdClient, id: string): Timer {
     return new Timer(client, id);
   }
 
   /** @internal A timer the API returned. */
-  static from(client: MacroClient, record: RunningTimer): Timer {
+  static from(client: QuewdClient, record: RunningTimer): Timer {
     return new Timer(client, record.id, record);
   }
 
   /** @internal The caller's running timer, if any. */
-  static async running(client: MacroClient): Promise<Timer | undefined> {
+  static async running(client: QuewdClient): Promise<Timer | undefined> {
     const { timer } = unwrap(await client.storage.getTimer());
     return timer ? Timer.from(client, timer) : undefined;
   }
@@ -48,7 +48,7 @@ export class Timer extends MacroEntity<RunningTimer> {
   protected async fetch(): Promise<RunningTimer> {
     const { timer } = unwrap(await this.client.storage.getTimer());
     if (timer?.id !== this.id)
-      throw new MacroNotFoundError(`Timer ${this.id} is no longer running.`);
+      throw new QuewdNotFoundError(`Timer ${this.id} is no longer running.`);
     return timer;
   }
 
@@ -81,7 +81,7 @@ export class Timer extends MacroEntity<RunningTimer> {
    */
   async stop(opts: StopTimerOptions = {}): Promise<TimeEntry | undefined> {
     if (typeof opts !== 'object' || opts === null)
-      throw new MacroError(
+      throw new QuewdError(
         'timer.stop takes an options object, { timeZone, endedAt, logAll }.',
       );
     rejectUnknownOptions('timer.stop', opts, {

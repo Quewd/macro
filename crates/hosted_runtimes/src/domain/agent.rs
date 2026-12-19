@@ -10,7 +10,7 @@
 
 use std::{collections::BTreeMap, future::Future, pin::Pin};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::{enrollment::EnrollmentGeneration, ids::ComputerId};
@@ -112,7 +112,7 @@ impl Drop for AgentEnv {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentEnrollment {
     /// The agent's Quewd account.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The environment the guest's brain runs with. Never the computer's
     /// browser network key: a caller that forwards it whole hands it to the
     /// agent on an image that installs it whole.
@@ -221,13 +221,13 @@ pub trait ComputerAgents: Send + Sync + 'static {
     fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>, Self::Error>> + Send;
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>, Self::Error>> + Send;
 
     /// The team's computer bought for this agent, if any.
     fn computer_for_agent(
         &self,
         team_id: uuid::Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ComputerId>, Self::Error>> + Send;
 
     /// Whether a computer runs this agent for the team: bought (not a
@@ -235,13 +235,13 @@ pub trait ComputerAgents: Send + Sync + 'static {
     fn has_live_computer(
         &self,
         team_id: uuid::Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
 
     /// The live computer (bought, not being destroyed) that runs this agent,
     /// in whichever team: an agent account belongs to one team.
     fn live_computer_of_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ComputerId>, Self::Error>> + Send;
 }

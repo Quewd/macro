@@ -1,6 +1,6 @@
 //! Agent session leg of the PostgreSQL Soup repository.
 //!
-//! Agent sessions live in MacroDB and are authorized through `entity_access`
+//! Agent sessions live in QuewdDB and are authorized through `entity_access`
 //! grants like chats; a session named by id is also readable through its
 //! thread's parent and its link share. They are **opt-in**: a query that says
 //! nothing about them (no `agent_session_filter` in its AST) gets none.

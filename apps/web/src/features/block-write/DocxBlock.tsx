@@ -14,7 +14,7 @@ import {
   useGetPermissions,
   useIsDocumentOwner,
 } from '@core/signal/permissions';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { useBlockDocumentName } from '@core/util/currentBlockDocumentName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
@@ -59,7 +59,7 @@ const PdfDetail = lazyNamed(
 );
 
 function displayName(userId: string | undefined) {
-  return getDisplayName(tryMacroId(userId ?? ''), {
+  return getDisplayName(tryQuewdId(userId ?? ''), {
     emailFallback: 'local-part',
   });
 }

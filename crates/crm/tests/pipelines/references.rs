@@ -41,7 +41,7 @@ async fn referencing(s: &Service, viewer: &str) -> Vec<PipelineRowReference> {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_project_lists_the_deals_of_pipelines_the_viewer_can_open(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     // Source ids are cached per user across this binary's parallel tests, so
@@ -164,7 +164,7 @@ async fn a_project_lists_the_deals_of_pipelines_the_viewer_can_open(pool: PgPool
     assert_eq!(rows, vec![site]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deals_of_pipelines_the_viewer_cannot_open_never_crowd_out_one_it_can(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let teammate = fresh_user(&pool, Some(team)).await;

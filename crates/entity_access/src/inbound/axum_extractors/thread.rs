@@ -13,8 +13,8 @@ use axum::{
     http::request::Parts,
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorization, QuewdAuthorizationService, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor,
 };
 use tracing::Level;
 
@@ -44,8 +44,8 @@ where
     T: RequiredPermission,
     Arc<Svc>: FromRef<S>,
     Svc: EntityAccessService,
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = ExtractorError;
@@ -55,7 +55,7 @@ where
         let service = <Arc<Svc>>::from_ref(state);
 
         let authorization =
-            OptionalMacroAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(
+            OptionalQuewdAuthorizationExtractor::<Auth, AnyPrincipal>::from_request_parts(
                 parts, state,
             )
             .await
@@ -74,7 +74,7 @@ where
             ))?
             .clone();
 
-        if let Some(MacroAuthorization::Bot(authentication)) = authorization.as_ref() {
+        if let Some(QuewdAuthorization::Bot(authentication)) = authorization.as_ref() {
             let entity_access_receipt = generate_bot_entity_access_receipt::<T>(
                 service.as_ref(),
                 authentication,
@@ -91,10 +91,10 @@ where
 
         let is_internal_access = authorization
             .as_ref()
-            .is_some_and(MacroAuthorization::is_internal);
+            .is_some_and(QuewdAuthorization::is_internal);
         let macro_user_id = authorization
             .as_ref()
-            .and_then(MacroAuthorization::acting_user)
+            .and_then(QuewdAuthorization::acting_user)
             .map(|user| user.macro_user_id.clone());
 
         if macro_user_id.is_none() && is_internal_access {

@@ -5,7 +5,7 @@ use crate::domain::event_runs::{
 use crate::domain::event_trigger::{EventName, EventReference};
 use crate::domain::models::{ActionKind, ExecutionResourceType, RunVisibility};
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use model_entity::EntityType;
 use model_owner::Owner;
@@ -25,7 +25,7 @@ struct Admission {
 impl AiAdmissionService for Admission {
     fn admit<'a>(
         &'a self,
-        user: &'a MacroUserIdStr<'_>,
+        user: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> ai_billing::AdmissionFuture<'a> {
         self.calls.lock().unwrap().push((user.to_string(), feature));
@@ -45,7 +45,7 @@ struct StalledAdmission;
 impl AiAdmissionService for StalledAdmission {
     fn admit<'a>(
         &'a self,
-        _: &'a MacroUserIdStr<'_>,
+        _: &'a QuewdUserIdStr<'_>,
         _: AiFeature,
     ) -> ai_billing::AdmissionFuture<'a> {
         Box::pin(std::future::pending())
@@ -281,7 +281,7 @@ impl ScheduledActionRepo for Repo {
     ) -> Result<ScheduledAction> {
         unimplemented!()
     }
-    async fn get_owned_actions(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<ScheduledAction>> {
+    async fn get_owned_actions(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<ScheduledAction>> {
         unimplemented!()
     }
     async fn get_actions_by_ids(&self, _: &[Uuid]) -> Result<Vec<ScheduledAction>> {
@@ -428,7 +428,7 @@ impl ScheduledActionLiveUpdate for Live {
 fn action() -> ScheduledAction {
     ScheduledAction {
         id: Some(generate_uuid_v7()),
-        owner: Owner::User(MacroUserIdStr::parse_from_str(USER).unwrap()),
+        owner: Owner::User(QuewdUserIdStr::parse_from_str(USER).unwrap()),
         name: "routine".into(),
         trigger: serde_json::from_value(
             json!({"type":"cron", "schedule":"0 0 * * * *", "timezone":"UTC"}),
@@ -481,7 +481,7 @@ fn event_run() -> ClaimedEventRun {
         run: AuthorizedEventRun {
             access: crate::domain::event_runs::EventAccessCapability::Document(
                 EntityAccessReceipt::<ViewAccessLevel>::dangerously_assert_authenticated_user(
-                    MacroUserIdStr::parse_from_str(USER).unwrap(),
+                    QuewdUserIdStr::parse_from_str(USER).unwrap(),
                     &entity.to_string(),
                     EntityType::Document,
                 ),

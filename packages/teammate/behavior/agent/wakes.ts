@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { EventContext } from '@macro-inc/muppet/core/agent';
+import type { EventContext } from '@quewd/muppet/core/agent';
 
 const activeWake = new AsyncLocalStorage<string | undefined>();
 

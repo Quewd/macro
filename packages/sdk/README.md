@@ -18,7 +18,7 @@ included static docs Worker.
 To get started, make a Quewd client
 
 ```ts
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 
 const macro = new Quewd({ }); // uses MACRO_API_KEY env var
 ```
@@ -38,7 +38,7 @@ Every request the SDK sends carries exactly one Quewd credential. There are thre
 The default for scripts and integrations. Put the key in `MACRO_API_KEY` and construct with no options.
 
 ```ts
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 
 const macro = new Quewd({});
 const me = await macro.users.me();
@@ -487,18 +487,18 @@ const results = await database.applyOps(
 // results[1] is { kind: 'rows', table, tableVersion, change: { kind: 'inserted', rows: [rowId] } }
 ```
 
-A refusal throws `MacroOpRefusedError`, naming the op at fault (`op`, and
+A refusal throws `QuewdOpRefusedError`, naming the op at fault (`op`, and
 `row` / `column` when one is) and, when the batch minted an id that already
 names something, that id as `taken` (`{ kind: 'table' | 'column' | 'option' |
 'view', id }`). A retried batch whose first attempt committed refuses this way.
 
 ```ts
-import { MacroOpRefusedError } from '@macro-inc/sdk';
+import { QuewdOpRefusedError } from '@quewd/sdk';
 
 try {
   await database.createTable({ name: 'Guests' });
 } catch (error) {
-  if (error instanceof MacroOpRefusedError) console.log(error.op, error.taken);
+  if (error instanceof QuewdOpRefusedError) console.log(error.op, error.taken);
 }
 ```
 
@@ -517,7 +517,7 @@ Use the `msg` tagged template to build rich message bodies for channel messages
 or documents.
 
 ```ts
-import { msg, here } from '@macro-inc/sdk';
+import { msg, here } from '@quewd/sdk';
 
 const channel = macro.channels.byId('chan_1');
 const user = macro.users.byId('user_1');
@@ -1373,7 +1373,7 @@ messages, mentions, mutations, and delivery references must belong to the same c
 
 ## Live call media
 
-Use `@macro-inc/sdk/calls/node` or `@macro-inc/sdk/calls/browser` for room
+Use `@quewd/sdk/calls/node` or `@quewd/sdk/calls/browser` for room
 connections and screen sharing. Install the optional LiveKit runtime only when
 using those helpers. The core import does not load or bundle call media code.
 See [Call rooms](CALLS.md) for installation and examples.

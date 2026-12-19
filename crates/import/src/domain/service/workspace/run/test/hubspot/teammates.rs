@@ -4,7 +4,7 @@ use super::*;
 use crate::domain::models::{ImportEntity, TEAMMATE_IMPORTED};
 use crate::domain::ports::{HeldClaim, HeldWrite};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_importing_the_same_portal_links_the_team_copy(pool: PgPool) {
     let team = Uuid::now_v7();
     let first = teammate(&pool, "hubspot-first", team).await;
@@ -29,7 +29,7 @@ async fn holding(
     pool: &PgPool,
     crm: &Arc<Crm>,
     inventory: Inventory,
-    mate: &MacroUserIdStr<'static>,
+    mate: &QuewdUserIdStr<'static>,
     team: Uuid,
     key: &str,
 ) -> (Uuid, RunLease) {
@@ -66,7 +66,7 @@ async fn holding(
 /// The teammate's write finishing `holder` as `entity_id`, as its write does.
 fn finishes(
     pool: &PgPool,
-    mate: &MacroUserIdStr<'static>,
+    mate: &QuewdUserIdStr<'static>,
     holder: Uuid,
     (entity_id, entity_type): (Uuid, &'static str),
     held: HeldClaim,
@@ -83,7 +83,7 @@ fn finishes(
 }
 
 /// The owner's row for `key`.
-async fn owned(pool: &PgPool, owner: &MacroUserIdStr<'static>, key: &str) -> ImportEntity {
+async fn owned(pool: &PgPool, owner: &QuewdUserIdStr<'static>, key: &str) -> ImportEntity {
     PgImportRepo::new(pool.clone())
         .for_source(ImportSource::Hubspot)
         .get(owner, row_id(pool, owner, key).await)
@@ -92,7 +92,7 @@ async fn owned(pool: &PgPool, owner: &MacroUserIdStr<'static>, key: &str) -> Imp
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_company_a_teammate_finishes_during_the_write_is_linked_on_the_next_plan(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-company-holder", team).await;
@@ -179,7 +179,7 @@ async fn a_company_a_teammate_finishes_during_the_write_is_linked_on_the_next_pl
     assert_eq!(entered.company, acme, "{entered:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_a_teammate_finishes_during_the_write_takes_its_deals_on_the_next_plan(
     pool: PgPool,
 ) {
@@ -252,7 +252,7 @@ async fn a_pipeline_a_teammate_finishes_during_the_write_takes_its_deals_on_the_
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_taking_over_a_stopped_write_reuses_the_record_it_made(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-stopped-holder", team).await;
@@ -330,7 +330,7 @@ async fn a_teammate_taking_over_a_stopped_write_reuses_the_record_it_made(pool: 
     assert!(entries.iter().all(|(_, p, _)| *p == pipeline));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_takeover_reuses_records_a_stopped_teammate_made_before_recording_them(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-premarker-holder", team).await;

@@ -1,4 +1,4 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
 import { match } from 'ts-pattern';
 import {
   failuresAt,

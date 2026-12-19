@@ -23,7 +23,7 @@ use crate::domain::model::{FoldEvent, SessionMetadata, coalesce};
 use crate::domain::speculation::{FoldInput, Speculation, SpeculativeFold};
 use crate::inbound::wire::{FoldedMessage, FoldedStreamEvent};
 use agent_runtime_protocol::domain::action::{AgentAction, AgentActionId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 
@@ -165,7 +165,7 @@ enum WireInput {
         action_id: AgentActionId,
         action: AgentAction,
         #[serde(default)]
-        user_id: Option<MacroUserIdStr<'static>>,
+        user_id: Option<QuewdUserIdStr<'static>>,
     },
     /// `{kind: "retracted", actionId}`
     #[serde(rename_all = "camelCase")]
@@ -224,7 +224,7 @@ impl LogEntry {
             // renders into carries a sender of its own anyway.
             user_id: self
                 .user_id
-                .and_then(|id| MacroUserIdStr::try_from(id).ok()),
+                .and_then(|id| QuewdUserIdStr::try_from(id).ok()),
             content: self.message,
             logged_at: Some(cursor.created_at),
         }

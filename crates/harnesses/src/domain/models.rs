@@ -4,7 +4,7 @@ use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use pairing_id::PairingId;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -109,7 +109,7 @@ pub struct Harness {
     /// Set on the caller-facing listings, a patch's answer and
     /// `authorize_harness`.
     #[serde(default)]
-    pub team_agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub team_agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// How Claude Code on this machine is paid for, derived from whether
     /// it has an active Claude login. Only meaningful for Quewd computers.
     #[serde(default)]
@@ -124,7 +124,7 @@ pub struct Harness {
 pub enum ClaudeMode {
     /// Quewd credits, through Quewd's Anthropic gateway.
     #[default]
-    MacroCredits,
+    QuewdCredits,
     /// A Claude account signed in on the computer.
     OwnAccount,
 }
@@ -149,7 +149,7 @@ pub struct CreateHostedPairing {
     /// Harness display name.
     pub name: String,
     /// The team admin who bought the computer.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// The computer the harness runs on.
     pub computer_id: ComputerId,
 }

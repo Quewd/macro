@@ -13,9 +13,9 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::{DatabaseId, TableId};
 use models_properties::{EntityReference, EntityType, service::property_value::PropertyValue};
 use properties::{PropertiesPgRepo, domain::database_cell_writer::DatabaseCellWriter};
@@ -30,7 +30,7 @@ const MEMBER: &str = "macro|backfill-member@quewd.com";
 const OUTSIDER: &str = "macro|backfill-outsider@quewd.com";
 
 async fn migrate(pool: &PgPool) -> Result<(), sqlx::migrate::MigrateError> {
-    MACRO_DB_MIGRATIONS.run(pool).await
+    QUEWD_DB_MIGRATIONS.run(pool).await
 }
 
 async fn fixture(pool: &PgPool) -> Uuid {
@@ -41,7 +41,7 @@ async fn fixture(pool: &PgPool) -> Uuid {
         .unwrap();
     let before_copy = sqlx::migrate::Migrator {
         migrations: std::borrow::Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < 20261007172435)
                 .cloned()
@@ -250,7 +250,7 @@ async fn copies_populated_visible_companies_with_values_and_team_access(pool: Pg
     );
     let access = EntityAccessServiceImpl::new(PgAccessRepository::new(pool.clone()));
     for actor in [OWNER, MEMBER, OUTSIDER] {
-        let user = MacroUserIdStr::parse_from_str(actor).unwrap().into_owned();
+        let user = QuewdUserIdStr::parse_from_str(actor).unwrap().into_owned();
         let result = access
             .generate_entity_access_receipt::<ViewAccessLevel>(
                 &user,
@@ -289,7 +289,7 @@ async fn copied_pipelines_open_in_order_and_other_databases_are_untouched(pool: 
         pool.clone(),
         access,
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     )
     .storage_tables(DatabaseId::from_uuid(database))
     .await

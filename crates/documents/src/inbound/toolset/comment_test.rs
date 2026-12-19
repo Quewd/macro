@@ -5,7 +5,7 @@ use channel_sender::ChannelSender;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{EntityAccessAuth, EntityAccessReceipt, EntityType};
 use lexical_client::LexicalClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::{
     api::{MessageCommands, MessageReader},
     models::{
@@ -209,7 +209,7 @@ fn context_with(
 }
 
 fn request() -> RequestContext {
-    RequestContext::new(MacroUserIdStr::try_from(USER.to_owned()).unwrap())
+    RequestContext::new(QuewdUserIdStr::try_from(USER.to_owned()).unwrap())
 }
 
 /// The write went to the document as the tool actor bot on the user's behalf.

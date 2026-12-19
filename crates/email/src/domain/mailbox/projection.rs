@@ -11,7 +11,7 @@ use crate::domain::events::*;
 use crate::domain::models::calendar_invitation::CalendarInvitation;
 use crate::domain::models::label::LabelsGained;
 use email_api_client::domain::models::{CalendarPart, EmailApiError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{
     link::{Link, UserProvider},
     message::Message,
@@ -40,7 +40,7 @@ pub enum ProjectionEvent {
         #[serde(default)]
         agent_correlation_id: Option<Uuid>,
         #[serde(default)]
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         message_id: Uuid,
         thread_id: Uuid,
         provider_id: String,
@@ -68,7 +68,7 @@ pub enum ProjectionEvent {
         agent_correlation_id: Option<Uuid>,
         thread_id: Uuid,
         #[serde(default)]
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         #[serde(default)]
         action: Option<crate::domain::models::mailbox_action::MailboxAction>,
         /// Routine whose run wrote the action, from its signed token.
@@ -145,16 +145,16 @@ pub struct ProjectedMessage {
 pub struct ProjectionContext {
     pub link: Link,
     pub message: Option<ProjectedMessage>,
-    pub viewers: HashSet<MacroUserIdStr<'static>>,
+    pub viewers: HashSet<QuewdUserIdStr<'static>>,
     /// The owner and viewers who are Quewd staff (the admin role).
-    pub staff: HashSet<MacroUserIdStr<'static>>,
+    pub staff: HashSet<QuewdUserIdStr<'static>>,
 }
 
 pub struct MailboxNotification {
     pub id: Uuid,
-    pub recipients: HashSet<MacroUserIdStr<'static>>,
+    pub recipients: HashSet<QuewdUserIdStr<'static>>,
     pub sender: Option<String>,
-    pub sender_id: Option<MacroUserIdStr<'static>>,
+    pub sender_id: Option<QuewdUserIdStr<'static>>,
     pub to_email: String,
     pub subject: String,
     pub snippet: String,
@@ -171,12 +171,12 @@ pub struct CorrespondenceContact {
 
 pub struct CorrespondenceProjection {
     pub link_id: Uuid,
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The inbox's provider, which names the contacts list its people join.
     pub provider: UserProvider,
     pub is_sent: bool,
     pub contacts: Vec<CorrespondenceContact>,
-    pub connections: Vec<MacroUserIdStr<'static>>,
+    pub connections: Vec<QuewdUserIdStr<'static>>,
 }
 
 pub trait MailboxProjectionRepository: Send + Sync + 'static {
@@ -217,18 +217,18 @@ pub trait MailboxProjectionEffects: Send + Sync + 'static {
     fn photo_refresh(
         &self,
         link_id: Uuid,
-        viewers: &HashSet<MacroUserIdStr<'static>>,
+        viewers: &HashSet<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), MailboxError>> + Send {
         self.refresh(link_id, viewers)
     }
     fn publish(
         &self,
-        event: EmailMacroEvent,
+        event: EmailQuewdEvent,
     ) -> impl Future<Output = Result<(), MailboxError>> + Send;
     fn refresh(
         &self,
         link_id: Uuid,
-        viewers: &HashSet<MacroUserIdStr<'static>>,
+        viewers: &HashSet<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), MailboxError>> + Send;
     fn notify(
         &self,
@@ -438,7 +438,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
                     self.effects.reauthorization(lease.id, &context).await?;
                     self.effects
                         .publish(
-                            EmailMacroEvent::link_reauth_required(LinkReauthRequiredMetadata {
+                            EmailQuewdEvent::link_reauth_required(LinkReauthRequiredMetadata {
                                 link_id: context.link.id,
                                 owner: context.link.macro_id.clone(),
                                 email_address: context.link.email_address.0.as_ref().into(),
@@ -459,7 +459,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
                 if !thread_ids.is_empty() {
                     self.effects
                         .publish(
-                            EmailMacroEvent::threads_reindex_requested(
+                            EmailQuewdEvent::threads_reindex_requested(
                                 ThreadsReindexRequestedMetadata {
                                     link_id: context.link.id,
                                     owner: context.link.macro_id.clone(),
@@ -483,7 +483,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
                 if *is_new {
                     self.effects
                         .publish(
-                            EmailMacroEvent::link_connected(LinkConnectedMetadata {
+                            EmailQuewdEvent::link_connected(LinkConnectedMetadata {
                                 link_id: context.link.id,
                                 owner: context.link.macro_id.clone(),
                                 email_address: context.link.email_address.0.as_ref().to_owned(),
@@ -581,7 +581,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
                         live_event(&context, *is_new, *is_new_thread, *was_draft, actor.clone())
                             .filter(|_| !import);
                     let (carried, apart) =
-                        match (event.as_ref().map(EmailMacroEvent::arrival_gains), gained) {
+                        match (event.as_ref().map(EmailQuewdEvent::arrival_gains), gained) {
                             (Some(ArrivalGains::OnThisEvent), Some(gained)) => {
                                 (gained.label_ids.clone(), None)
                             }
@@ -642,7 +642,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
         );
         self.effects
             .publish(
-                EmailMacroEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
+                EmailQuewdEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
                     link_id: link.id,
                     owner: link.macro_id.clone(),
                     actor: None,
@@ -666,7 +666,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
         effects: &mut EffectCounts,
     ) -> Result<(), MailboxError> {
         self.effects
-            .publish(EmailMacroEvent::thread_reindex_requested(
+            .publish(EmailQuewdEvent::thread_reindex_requested(
                 link.id,
                 link.macro_id.clone(),
                 thread,
@@ -724,15 +724,15 @@ fn live_event(
     is_new: bool,
     is_new_thread: bool,
     was_draft: bool,
-    actor: Option<MacroUserIdStr<'static>>,
-) -> Option<EmailMacroEvent> {
+    actor: Option<QuewdUserIdStr<'static>>,
+) -> Option<EmailQuewdEvent> {
     let current = context.message.as_ref()?;
     let message = &current.message;
     let provider_message_id = message.provider_id.clone()?;
     let provider_thread_id = message.provider_thread_id.clone()?;
     let link = &context.link;
     if message.is_draft {
-        return Some(EmailMacroEvent::message_draft_synced(
+        return Some(EmailQuewdEvent::message_draft_synced(
             MessageDraftSyncedMetadata {
                 link_id: link.id,
                 owner: link.macro_id.clone(),
@@ -753,7 +753,7 @@ fn live_event(
         } else {
             EmailEventOrigin::ProviderSync
         };
-        Some(EmailMacroEvent::message_sent(MessageSentMetadata {
+        Some(EmailQuewdEvent::message_sent(MessageSentMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             actor,
@@ -771,7 +771,7 @@ fn live_event(
                 .unwrap_or(message.created_at),
         }))
     } else {
-        Some(EmailMacroEvent::message_received(MessageReceivedMetadata {
+        Some(EmailQuewdEvent::message_received(MessageReceivedMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             message_id: message.db_id,
@@ -812,7 +812,7 @@ fn should_notify(import: bool, is_new: bool, current: &ProjectedMessage) -> bool
         && !message
             .from
             .as_ref()
-            .is_some_and(|c| email_utils::is_macro_notification_sender(&c.email))
+            .is_some_and(|c| email_utils::is_quewd_notification_sender(&c.email))
 }
 
 fn correspondence(context: &ProjectionContext) -> CorrespondenceProjection {
@@ -850,7 +850,7 @@ fn correspondence(context: &ProjectionContext) -> CorrespondenceProjection {
         {
             continue;
         }
-        let Ok(person) = MacroUserIdStr::try_from_email(&address) else {
+        let Ok(person) = QuewdUserIdStr::try_from_email(&address) else {
             continue;
         };
         if !email_utils::is_generic_email(&address) {
@@ -892,7 +892,7 @@ fn notifications(lease: &ProjectionLease, context: &ProjectionContext) -> Vec<Ma
             sender_id: message
                 .from
                 .as_ref()
-                .and_then(|c| MacroUserIdStr::try_from_email(&c.email).ok()),
+                .and_then(|c| QuewdUserIdStr::try_from_email(&c.email).ok()),
             to_email: context.link.email_address.0.as_ref().to_owned(),
             subject: message.subject.clone().unwrap_or_default(),
             snippet: message.snippet.clone().unwrap_or_default(),
@@ -907,16 +907,16 @@ fn notifications(lease: &ProjectionLease, context: &ProjectionContext) -> Vec<Ma
 fn organization_event(
     link: &Link,
     thread_id: Uuid,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     action: &crate::domain::models::mailbox_action::MailboxAction,
-) -> EmailMacroEvent {
+) -> EmailQuewdEvent {
     use crate::domain::models::mailbox_action::MailboxAction;
     let link_id = link.id;
     let owner = link.macro_id.clone();
     let actor = Some(actor);
     let origin = EmailEventOrigin::UserAction;
     match action {
-        MailboxAction::Read(value) => EmailMacroEvent::thread_read(ThreadReadMetadata {
+        MailboxAction::Read(value) => EmailQuewdEvent::thread_read(ThreadReadMetadata {
             link_id,
             owner,
             actor,
@@ -924,7 +924,7 @@ fn organization_event(
             is_read: *value,
             origin,
         }),
-        MailboxAction::Flagged(value) => EmailMacroEvent::thread_starred(ThreadStarredMetadata {
+        MailboxAction::Flagged(value) => EmailQuewdEvent::thread_starred(ThreadStarredMetadata {
             link_id,
             owner,
             actor,
@@ -933,7 +933,7 @@ fn organization_event(
             origin,
         }),
         MailboxAction::Archived(value) => {
-            EmailMacroEvent::thread_archived(ThreadArchivedMetadata {
+            EmailQuewdEvent::thread_archived(ThreadArchivedMetadata {
                 link_id,
                 owner,
                 actor,
@@ -942,7 +942,7 @@ fn organization_event(
                 origin,
             })
         }
-        MailboxAction::Trashed(value) => EmailMacroEvent::thread_trashed(ThreadTrashedMetadata {
+        MailboxAction::Trashed(value) => EmailQuewdEvent::thread_trashed(ThreadTrashedMetadata {
             link_id,
             owner,
             actor,
@@ -951,7 +951,7 @@ fn organization_event(
             origin,
         }),
         MailboxAction::Junk(value) => {
-            EmailMacroEvent::thread_spam_changed(ThreadSpamChangedMetadata {
+            EmailQuewdEvent::thread_spam_changed(ThreadSpamChangedMetadata {
                 link_id,
                 owner,
                 actor,
@@ -971,7 +971,7 @@ fn organization_event(
             } else {
                 (vec![], labels)
             };
-            EmailMacroEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
+            EmailQuewdEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
                 link_id,
                 owner,
                 actor,

@@ -30,7 +30,7 @@ export function MobilePptxHeader(props: PptxHeaderProps) {
       menuName={props.name()}
       iconType="pptx"
       badges={<FileTypeChip />}
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops}
       trailing={<BlockLiveIndicators />}
     />

@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -79,7 +79,7 @@ fn activity() -> Activity {
         Uuid::from_u128(7),
         0,
         Actor::new_from_user(
-            MacroUserIdStr::try_from("macro|teo@example.com".to_string()).expect("valid user"),
+            QuewdUserIdStr::try_from("macro|teo@example.com".to_string()).expect("valid user"),
         ),
         None,
         EntityType::Document,

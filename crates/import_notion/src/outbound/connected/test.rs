@@ -4,7 +4,7 @@ use std::time::Duration;
 use connectors::ApiResponse;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use http::{HeaderMap, Method, StatusCode};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::time::Instant;
 
 use super::ConnectedNotion;
@@ -13,8 +13,8 @@ use crate::domain::ports::{NotionApi, NotionConnections, TransportClass};
 
 const EMPTY_DATABASE: &str = r#"{"object":"database","data_sources":[]}"#;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("caller@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("caller@example.com").unwrap()
 }
 
 fn connections(fake: &FakeConnectors) -> ConnectedNotion<connectors::Connectors> {
@@ -106,7 +106,7 @@ async fn without_a_usable_connection_with_api_access_there_is_no_notion() {
     // A flagged user's tools-only Connect app has no API.
     let tools_only = FakeConnectors::new()
         .with_connect_app("notion", false)
-        .with_macro_connect_enabled(&user)
+        .with_quewd_connect_enabled(&user)
         .with_connection(&user, FakeConnection::app("notion"));
 
     for fake in [
@@ -122,7 +122,7 @@ async fn without_a_usable_connection_with_api_access_there_is_no_notion() {
     // A flagged user's Connect app with API access reaches Notion.
     let connect = FakeConnectors::new()
         .with_connect_app("notion", true)
-        .with_macro_connect_enabled(&user)
+        .with_quewd_connect_enabled(&user)
         .with_connection(&user, FakeConnection::app("notion"));
     assert!(
         connections(&connect)

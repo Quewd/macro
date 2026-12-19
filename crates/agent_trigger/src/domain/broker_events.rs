@@ -1,4 +1,4 @@
-//! Signals published to [`MacroAgentSessionsTopic`].
+//! Signals published to [`QuewdAgentSessionsTopic`].
 //!
 //! The topic stays at its first schema version. Channel parents keep the
 //! shapes every consumer already decodes - [`NewAgentSessionEvent::TopLevelMentioned`]
@@ -12,8 +12,8 @@ use agent_session::domain::model::AgentSessionId;
 use bot_id::BotId;
 use channels::domain::broker_events::{ChannelEventAttachment, ChannelMessagePostedMetadata};
 use channels::domain::models::ChannelType;
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroAgentSessionsTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdAgentSessionsTopic;
 use quewd_uuid::Uuid;
 use messages::domain::events::{MessageEventAttachment, MessagePostedMetadata};
 use messages::domain::models::MessageParent;
@@ -80,7 +80,7 @@ pub struct AgentAssignedToTaskEvent {
     /// The single bot-authored root to update with the session response.
     pub discussion_id: Uuid,
     /// User who assigned the task and owns the resulting session.
-    pub actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+    pub actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
     /// Private startup prompt, never posted as a discussion message.
     pub prompt: String,
     /// Who assigned it, and whether a project's agents were inherited.
@@ -338,7 +338,7 @@ impl ExistingAgentSessionEvent {
     }
 }
 
-/// Events publishable to [`MacroAgentSessionsTopic`].
+/// Events publishable to [`QuewdAgentSessionsTopic`].
 ///
 /// The serde tag and [`AgentTriggerEventName`] spell the same wire names:
 /// subscribers filter on them, so they are API. `event_names_match_the_wire`
@@ -378,14 +378,14 @@ impl AgentTriggerTopicEvent {
 }
 
 impl TopicEvent for AgentTriggerTopicEvent {
-    type Topic = MacroAgentSessionsTopic;
+    type Topic = QuewdAgentSessionsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// What the trigger decided for one bot, before the wire shape is chosen.
 ///
-/// The decision is parent-aware; [`AgentSessionMacroEvent::from_decision`]
+/// The decision is parent-aware; [`AgentSessionQuewdEvent::from_decision`]
 /// picks the channel-only shape for channel parents and the parent-aware one
 /// for the rest.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -458,19 +458,19 @@ pub struct MissingChannelType {
     pub channel_id: Uuid,
 }
 
-/// Publishable event for [`MacroAgentSessionsTopic`].
+/// Publishable event for [`QuewdAgentSessionsTopic`].
 ///
 /// Keyed by bot id: a session belongs to one bot, so one bot's partition
 /// carries every event of every one of its sessions, in order -- which is what
 /// lets the harness instance owning that partition keep the live sessions in
 /// memory.
 #[derive(Debug, Clone)]
-pub struct AgentSessionMacroEvent {
+pub struct AgentSessionQuewdEvent {
     key: String,
     event: Event<AgentTriggerTopicEvent>,
 }
 
-impl AgentSessionMacroEvent {
+impl AgentSessionQuewdEvent {
     /// The wire event for a decision.
     ///
     /// A channel parent takes the channel-only shape, which carries the
@@ -590,7 +590,7 @@ impl AgentSessionMacroEvent {
     }
 }
 
-impl MacroEvent for AgentSessionMacroEvent {
+impl QuewdEvent for AgentSessionQuewdEvent {
     type EventPayload = AgentTriggerTopicEvent;
 
     fn key(&self) -> &str {

@@ -34,7 +34,7 @@ enum Answer {
 impl OAuthClient for FakeOAuth {
     async fn start_authorization(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
         server_name: &str,
     ) -> anyhow::Result<String> {
@@ -61,8 +61,8 @@ impl OAuthClient for FakeOAuth {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned()
 }
@@ -268,7 +268,7 @@ async fn githubs_address_is_left_to_the_link() {
 
 #[tokio::test]
 async fn another_users_rows_are_not_listed() {
-    let other = MacroUserIdStr::parse_from_str("macro|other@example.com")
+    let other = QuewdUserIdStr::parse_from_str("macro|other@example.com")
         .unwrap()
         .into_owned();
     let fixture = holding(vec![McpServerRecord {

@@ -42,7 +42,7 @@ says where it was reported. They follow the same rule as any log attribute:
 opaque values, never content, personal data or secrets.
 
 Node and Bun processes, such as agent teammates, use `createNodeTracingProvider`
-from `@macro-inc/observability/node` as their `tracingProvider`. It registers an
+from `@quewd/observability/node` as their `tracingProvider`. It registers an
 async context manager, so a span's context follows its awaits, and exports to
 `tracesUrl`. A span hands on its trace context only after enablement settles:
 await `Telemetry.flush()` once after `Telemetry.init` before relying on

@@ -1,4 +1,4 @@
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
 import type { Initiative } from '../initiatives/initiative';
 import type { Project } from '../projects/project';
@@ -30,7 +30,7 @@ import { type SimilarTask, Task, type TaskRow, type TaskSummary } from './task';
  * zone you used.
  */
 export class TaskNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** A handle to a task by document id. Details load on first access. */
   byId(id: string): Task {

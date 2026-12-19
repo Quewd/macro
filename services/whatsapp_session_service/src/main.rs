@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_env::Environment;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use tokio_util::sync::CancellationToken;
@@ -27,7 +27,7 @@ const DRAIN_BATCH: u32 = 20;
 
 #[tokio::main]
 async fn main() -> Result<(), rootcause::Report> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = run().await;
     entrypoint.shutdown();
     result

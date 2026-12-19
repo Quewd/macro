@@ -59,7 +59,7 @@ describe('compact alert posts', () => {
       content: `🔔 · **macro-db-prod long-running transaction — macro-db-prod**
 🔴 critical: oldest transaction >= 1800s
 The oldest open transaction on macro-db-prod, "SELECT * FROM events WHERE id = ?", is at least 1800 seconds old. Long transactions hold locks and stop vacuum.
-[Acknowledge](https://oncall.quewd.invalid/alerts/130) · [Graph](https://us5.datadoghq.com/dashboard/42x-f55-h6z/macrodb-alerts) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#locks)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/130) · [Graph](https://us5.datadoghq.com/dashboard/42x-f55-h6z/macrodb-alerts) · [Runbook](https://github.com/Quewd/macro/blob/main/docs/runbooks/macrodb.md#locks)`,
       mentions: [],
     });
   });
@@ -75,7 +75,7 @@ The oldest open transaction on macro-db-prod, "SELECT * FROM events WHERE id = ?
       content: `🚨 **PAGE** · **macro-db-prod database load above vCPU count — macro-db-prod-read-replica** ${HERE_TAG}
 🟠 warning
 macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is under 1.3.
-[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/Quewd/macro/blob/main/docs/runbooks/macrodb.md#load)`,
       mentions: [{ entity_type: 'group', entity_id: 'here' }],
     });
   });
@@ -91,7 +91,7 @@ macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is
       content: `✅ Resolved · 🚨 **PAGE** · **macro-db-prod database load above vCPU count — macro-db-prod-read-replica**
 🟠 warning
 macro-db-prod-read-replica has 3.98x as many active sessions as vCPUs. Normal is under 1.3.
-[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/macro-inc/macro/blob/main/docs/runbooks/macrodb.md#load)`,
+[Acknowledge](https://oncall.quewd.invalid/alerts/127) · [Graph](https://grafana.quewd.invalid/d/prod-alerts?viewPanel=4) · [Runbook](https://github.com/Quewd/macro/blob/main/docs/runbooks/macrodb.md#load)`,
       mentions: [],
     });
   });

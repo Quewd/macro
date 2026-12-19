@@ -1,11 +1,11 @@
-//! Account deletion through the owning services, followed by MacroDB cleanup.
+//! Account deletion through the owning services, followed by QuewdDB cleanup.
 
 use std::{sync::Arc, time::Duration};
 
 use contacts::domain::ports::ContactListIngress;
 use document_storage_service_client::DocumentStorageServiceClient;
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use onboarding::domain::ports::OnboardingRepo;
 use rootcause::{
     Report,
@@ -79,7 +79,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionAdapt
         &self,
         base: &str,
         resource: &str,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<(), Report> {
         let url = format!(
             "{}/{resource}/user/{}",
@@ -106,17 +106,17 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionAdapt
 impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGateway
     for UserDeletionAdapter<T, O, C>
 {
-    async fn delete_scheduled_actions(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_scheduled_actions(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.delete_owned(&self.scheduled_action_url, "scheduled-actions", user)
             .await
     }
 
-    async fn delete_agent_sessions(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_agent_sessions(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.delete_owned(&self.harness_url, "agent-sessions", user)
             .await
     }
 
-    async fn delete_agent_mailbox(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_agent_mailbox(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.agent_mailboxes
             .release(user)
             .await
@@ -125,7 +125,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     }
 
     #[tracing::instrument(skip(self, user), fields(user = %user), err)]
-    async fn leave_teams(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn leave_teams(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.teams
             .remove_user_from_all_teams(user)
             .await
@@ -135,7 +135,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     }
 
     #[tracing::instrument(skip(self, user), fields(user = %user), err)]
-    async fn delete_items(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_items(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.documents
             .delete_all_user_items(user.as_ref())
             .await
@@ -145,7 +145,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     }
 
     #[tracing::instrument(skip(self, user), fields(user = %user), err)]
-    async fn delete_onboarding(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_onboarding(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.onboarding
             .delete_row(user)
             .await
@@ -155,7 +155,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn delete_contacts(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_contacts(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.contacts
             .user_deleted(user.clone())
             .await
@@ -166,7 +166,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     #[tracing::instrument(skip(self, user), fields(user = %user), err)]
     async fn delete_profile(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         account: &Uuid,
     ) -> Result<(), Report> {
         let deleted =
@@ -180,7 +180,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     #[tracing::instrument(skip(self), err)]
     async fn delete_billing_customer(&self, account: &Uuid) -> Result<(), Report> {
         let customer_id =
-            match quewd_db_client::macro_user::get_macro_user(&self.db, &account.to_string()).await
+            match quewd_db_client::macro_user::get_quewd_user(&self.db, &account.to_string()).await
             {
                 Ok(account) => account.stripe_customer_id,
                 // A retry after the account row is gone has nothing left to delete.
@@ -234,7 +234,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
 
     #[tracing::instrument(skip(self), err)]
     async fn delete_account(&self, account: &Uuid) -> Result<(), Report> {
-        quewd_db_client::macro_user::delete_macro_user(&self.db, account)
+        quewd_db_client::macro_user::delete_quewd_user(&self.db, account)
             .await
             .into_rootcause()
             .context("failed to delete macro user")?;

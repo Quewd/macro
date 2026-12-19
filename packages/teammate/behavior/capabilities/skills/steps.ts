@@ -5,7 +5,7 @@
  * mail is read from the agent's own mailbox. Nothing here reads the clock,
  * a page or the network on its own: the ports do.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { isNothingPasted, type Step, type Stepped } from '../browser/browse.ts';
 import type { Mailbox } from '../mailbox/macro.ts';

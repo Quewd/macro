@@ -6,19 +6,19 @@ use calendar_events::domain::{
         CalendarChangeQueryService, CalendarChangesPage, CalendarEventChange, CalendarWatermark,
         EventOccurrence,
     },
-    meeting_links::{MacroCallEventError, MeetingLinkError},
+    meeting_links::{QuewdCallEventError, MeetingLinkError},
     models::{
         AttendeeResponseStatus, CalendarAttendeeInput, CalendarEvent, CalendarEventDraft,
         CalendarEventPatch, ConferenceChange, EventTime, EventVisibility,
         OutOfOfficeAutoDeclineMode, VisibleCalendar,
     },
     ports::{
-        CalendarDeletionScope, CalendarMacroCallService, CalendarMutationError,
+        CalendarDeletionScope, CalendarQuewdCallService, CalendarMutationError,
         CalendarMutationService, CalendarRsvpScope, CalendarUpdateScope,
     },
 };
 use chrono::{NaiveDate, TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use uuid::Uuid;
@@ -189,14 +189,14 @@ impl CalendarMutationService for FakeMutations {
     }
 }
 
-impl CalendarMacroCallService for FakeMutations {
-    async fn create_event_with_macro_call(
+impl CalendarQuewdCallService for FakeMutations {
+    async fn create_event_with_quewd_call(
         &self,
         requester_id: &str,
         email_link_id: Option<Uuid>,
         calendar_id: Option<Uuid>,
         draft: CalendarEventDraft,
-    ) -> Result<CalendarEvent, MacroCallEventError> {
+    ) -> Result<CalendarEvent, QuewdCallEventError> {
         if let Some(error) = self.meeting_failure.lock().unwrap().take() {
             return Err(error.into());
         }
@@ -207,14 +207,14 @@ impl CalendarMacroCallService for FakeMutations {
         Ok(series_event())
     }
 
-    async fn update_event_with_macro_call(
+    async fn update_event_with_quewd_call(
         &self,
         _requester_id: &str,
         _event_id: Uuid,
         _calendar_id: Option<Uuid>,
         _patch: CalendarEventPatch,
         _scope: CalendarUpdateScope,
-    ) -> Result<CalendarEvent, MacroCallEventError> {
+    ) -> Result<CalendarEvent, QuewdCallEventError> {
         unreachable!("GraphQL updates carry no Quewd call")
     }
 }
@@ -299,7 +299,7 @@ async fn execute(
     authenticated: bool,
 ) -> async_graphql::Response {
     let schema = Schema::build(
-        GraphqlCalendarQuery::new(MacroUserIdStr::parse_from_str(VIEWER).unwrap()),
+        GraphqlCalendarQuery::new(QuewdUserIdStr::parse_from_str(VIEWER).unwrap()),
         CalendarMutationRoot,
         EmptySubscription,
     )
@@ -307,7 +307,7 @@ async fn execute(
     .finish();
     let request = async_graphql::Request::new(query);
     let request = if authenticated {
-        request.data(MacroUserIdStr::parse_from_str(VIEWER).unwrap())
+        request.data(QuewdUserIdStr::parse_from_str(VIEWER).unwrap())
     } else {
         request
     };
@@ -465,7 +465,7 @@ async fn create_and_update_forward_conference_changes_without_losing_calendar_se
 }
 
 #[tokio::test]
-async fn create_with_a_macro_call_mints_the_meeting_before_the_calendar_write() {
+async fn create_with_a_quewd_call_mints_the_meeting_before_the_calendar_write() {
     let mutations = Arc::new(FakeMutations::default());
     let committed = Arc::new(FakeCommitted {
         change: Some(committed_change()),
@@ -508,7 +508,7 @@ async fn create_with_a_macro_call_mints_the_meeting_before_the_calendar_write() 
 }
 
 #[tokio::test]
-async fn a_macro_call_that_cannot_be_minted_fails_the_create_as_retryable() {
+async fn a_quewd_call_that_cannot_be_minted_fails_the_create_as_retryable() {
     let mutations = Arc::new(FakeMutations {
         meeting_failure: Mutex::new(Some(MeetingLinkError::Failed(
             "call service at 10.0.0.9 returned 502".to_string(),
@@ -539,7 +539,7 @@ async fn a_macro_call_that_cannot_be_minted_fails_the_create_as_retryable() {
 }
 
 #[tokio::test]
-async fn a_calendar_failure_behind_a_macro_call_keeps_its_own_code() {
+async fn a_calendar_failure_behind_a_quewd_call_keeps_its_own_code() {
     let mutations = Arc::new(FakeMutations {
         failure: Mutex::new(Some(CalendarMutationError::NoWritableCalendar)),
         ..Default::default()

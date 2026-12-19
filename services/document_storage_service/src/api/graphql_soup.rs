@@ -22,10 +22,10 @@ use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use graphql_soup::email_mutation_thread_loader;
 use quewd_authorization::{
-    MacroUserAuthentication, OptionalMacroAuthorizationExtractor, UserOrInternalService,
+    QuewdUserAuthentication, OptionalQuewdAuthorizationExtractor, UserOrInternalService,
     UserOrInternalServiceAuthorization,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use soup_sync_stream::PageBudget;
 use uuid::Uuid;
 
@@ -61,7 +61,7 @@ fn graphiql_source(endpoint: &str) -> String {
 async fn graphql_handler(
     State(state): State<ApiContext>,
     Cached(auth): Cached<
-        OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+        OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     >,
     request_parts: Parts,
     request: GraphQLRequest,
@@ -117,7 +117,7 @@ fn graphql_response(result: async_graphql::Response) -> Response {
 async fn subscription_handler(
     State(state): State<ApiContext>,
     Cached(auth): Cached<
-        OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+        OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     >,
     upgrade: GraphqlWebSocketUpgrade,
 ) -> Response {
@@ -166,13 +166,13 @@ fn passwords_viewer(
 
 /// The viewer's opaque account id (`macro_user.id`, the FusionAuth user id),
 /// logged in place of the email-bearing Quewd user id.
-fn opaque_viewer_id(user: &MacroUserAuthentication) -> Option<Uuid> {
+fn opaque_viewer_id(user: &QuewdUserAuthentication) -> Option<Uuid> {
     Uuid::parse_str(&user.user_context.fusion_user_id).ok()
 }
 
 fn graphql_subscription_context_data(
     state: &ApiContext,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     organization_id: Option<i64>,
     viewer_id: Option<Uuid>,
 ) -> Data {
@@ -206,7 +206,7 @@ fn email_content_limits(stream_page: Option<PageBudget>) -> complete_graph::Emai
 fn graphql_query_context_data(
     mut req: async_graphql::Request,
     state: &ApiContext,
-    macro_user_id: Option<MacroUserIdStr<'static>>,
+    macro_user_id: Option<QuewdUserIdStr<'static>>,
     organization_id: Option<i64>,
     viewer_id: Option<Uuid>,
     stream_page: Option<PageBudget>,
@@ -233,7 +233,7 @@ fn graphql_query_context_data(
 fn insert_graphql_context_data(
     data: &mut Data,
     state: &ApiContext,
-    macro_user_id: Option<MacroUserIdStr<'static>>,
+    macro_user_id: Option<QuewdUserIdStr<'static>>,
     organization_id: Option<i64>,
     viewer_id: Option<Uuid>,
     stream_page: Option<PageBudget>,

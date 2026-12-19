@@ -3,14 +3,14 @@ use crate::domain::companies_repo::CompaniesRepository;
 use crate::domain::model::CrmError;
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::time::Duration;
 use uuid::Uuid;
 
 const OWNER: &str = "macro|owner@example.com";
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_population_scans_leave_the_mailbox_available_to_writers(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -91,7 +91,7 @@ async fn advisory_lock_held(pool: &PgPool, key: &str) -> anyhow::Result<bool> {
     Ok(!acquired)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn population_scans_the_mailbox_before_taking_the_domain_lock(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -170,7 +170,7 @@ async fn population_scans_the_mailbox_before_taking_the_domain_lock(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn population_behind_a_held_domain_lock_gives_up_as_contended(
     pool: PgPool,
 ) -> anyhow::Result<()> {

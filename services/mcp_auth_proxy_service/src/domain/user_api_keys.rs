@@ -1,6 +1,6 @@
 //! Adapt the existing revocable user-key authorizer for MCP composition.
 use quewd_authorization::domain::ports::UserApiKeyAuthorizer;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{future::Future, pin::Pin};
 
 /// Authenticated key owner; request arguments never select another account.
@@ -9,13 +9,13 @@ pub trait McpUserApiKeys: Send + Sync {
     fn user<'a>(
         &'a self,
         key: &'a str,
-    ) -> Pin<Box<dyn Future<Output = Option<MacroUserIdStr<'static>>> + Send + 'a>>;
+    ) -> Pin<Box<dyn Future<Output = Option<QuewdUserIdStr<'static>>> + Send + 'a>>;
 }
 impl<A: UserApiKeyAuthorizer> McpUserApiKeys for A {
     fn user<'a>(
         &'a self,
         key: &'a str,
-    ) -> Pin<Box<dyn Future<Output = Option<MacroUserIdStr<'static>>> + Send + 'a>> {
+    ) -> Pin<Box<dyn Future<Output = Option<QuewdUserIdStr<'static>>> + Send + 'a>> {
         Box::pin(async move {
             let authorized = self.authorize_user_api_key(key).await.ok()?;
             // MCP execution tokens cannot carry delegated grant restrictions.
@@ -23,7 +23,7 @@ impl<A: UserApiKeyAuthorizer> McpUserApiKeys for A {
             if authorized.account_manager.is_some() {
                 return None;
             }
-            MacroUserIdStr::try_from(authorized.user_context.user_id).ok()
+            QuewdUserIdStr::try_from(authorized.user_context.user_id).ok()
         })
     }
 }

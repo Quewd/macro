@@ -9,7 +9,7 @@ use entity_access::{
     domain::{models::OwnerAccessLevel, ports::EntityAccessService},
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -23,7 +23,7 @@ pub fn agent_q_thread_router<T, Access, Auth, S>(
 where
     T: QThread,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -59,10 +59,10 @@ pub struct QThreadResponse {
 pub async fn get_q_thread<
     T: QThread,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
 ) -> Result<Json<QThreadResponse>, AgentSessionApiError> {
     let session = state
         .service
@@ -91,7 +91,7 @@ pub async fn get_q_thread<
 pub async fn put_q_thread<
     T: QThread,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<OwnerAccessLevel, Access, Auth>,
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,

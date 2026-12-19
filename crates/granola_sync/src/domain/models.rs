@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -44,7 +44,7 @@ pub struct Connection {
     pub id: Uuid,
     /// Stable import namespace, retained when credentials or webhooks change.
     pub namespace: Uuid,
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     pub scope: Scope,
     pub enabled: bool,
     pub endpoint_id: Option<String>,
@@ -257,7 +257,7 @@ pub enum SyncIssue {
 /// Reconciliation view of a connection row.
 pub struct SyncState {
     pub id: Uuid,
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     pub scope: Scope,
     pub enabled: bool,
     pub has_endpoint: bool,

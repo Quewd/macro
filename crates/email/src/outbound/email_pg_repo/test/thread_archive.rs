@@ -6,8 +6,8 @@ use crm::domain::service::NoOpCrmService;
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 
 struct RecordingBroker(Arc<std::sync::Mutex<Vec<serde_json::Value>>>);
-impl quewd_event_broker::MacroEventBroker for RecordingBroker {
-    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
+impl quewd_event_broker::QuewdEventBroker for RecordingBroker {
+    fn send_event<E: quewd_event_broker::QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<
@@ -23,7 +23,7 @@ impl quewd_event_broker::MacroEventBroker for RecordingBroker {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -33,8 +33,8 @@ async fn archive_publishes_one_user_attributed_event_after_commit(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let events = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let service = service(pool).with_macro_event_broker(RecordingBroker(events.clone()));
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let service = service(pool).with_quewd_event_broker(RecordingBroker(events.clone()));
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let id = Uuid::parse_str("33333333-3333-3333-3333-333333333333")?;
     service
         .set_thread_archived_impl(owner.clone(), id, true)
@@ -110,7 +110,7 @@ impl EmailMessageEnqueuer for RecordingEnqueuer {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -121,7 +121,7 @@ async fn archive_sends_gmail_only_the_messages_still_in_the_inbox(
 ) -> anyhow::Result<()> {
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let thread = Uuid::parse_str("11111111-1111-1111-1111-111111111111")?;
     let link = Uuid::parse_str("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")?;
     let first = Uuid::parse_str("11111111-aaaa-aaaa-aaaa-111111111111")?;
@@ -199,7 +199,7 @@ impl EmailMessageEnqueuer for FailingEnqueuer {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -220,7 +220,7 @@ async fn archive_enqueue_failure_restores_only_changed_labels_and_the_original_f
     assert!(matches!(
         service
             .set_thread_archived_impl(
-                MacroUserIdStr::try_from_email("user1@test.com")?,
+                QuewdUserIdStr::try_from_email("user1@test.example.com")?,
                 thread,
                 true,
             )
@@ -257,7 +257,7 @@ async fn archive_enqueue_failure_restores_only_changed_labels_and_the_original_f
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -269,7 +269,7 @@ async fn failed_enqueue_hands_markers_back_to_the_write_still_on_its_way(
     let enqueuer = RecordingEnqueuer::default();
     let queued = service_with_enqueuer(pool.clone(), enqueuer.clone());
     let unqueued = service_with_enqueuer(pool.clone(), FailingEnqueuer);
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let thread = Uuid::parse_str("11111111-1111-1111-1111-111111111111")?;
     let first = Uuid::parse_str("11111111-aaaa-aaaa-aaaa-111111111111")?;
     let second = Uuid::parse_str("11111111-bbbb-bbbb-bbbb-111111111111")?;
@@ -326,7 +326,7 @@ async fn assert_inbox_state(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -336,7 +336,7 @@ async fn archive_undo_redo_are_idempotent_and_use_the_threads_own_inbox(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let service = service(pool.clone());
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let first = Uuid::parse_str("11111111-1111-1111-1111-111111111111")?;
     let second = Uuid::parse_str("33333333-3333-3333-3333-333333333333")?;
     for archived in [true, true, false, false, true] {
@@ -371,7 +371,7 @@ async fn archive_undo_redo_are_idempotent_and_use_the_threads_own_inbox(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -386,7 +386,7 @@ async fn archive_rejects_inaccessible_and_empty_threads(
         assert!(matches!(
             service
                 .set_thread_archived_impl(
-                    MacroUserIdStr::try_from_email("stranger@test.com")?,
+                    QuewdUserIdStr::try_from_email("stranger@test.example.com")?,
                     first,
                     archived,
                 )
@@ -398,7 +398,7 @@ async fn archive_rejects_inaccessible_and_empty_threads(
     assert!(matches!(
         service
             .set_thread_archived_impl(
-                MacroUserIdStr::try_from_email("user1@test.com")?,
+                QuewdUserIdStr::try_from_email("user1@test.example.com")?,
                 Uuid::parse_str("22222222-2222-2222-2222-222222222222")?,
                 true,
             )
@@ -409,7 +409,7 @@ async fn archive_rejects_inaccessible_and_empty_threads(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -426,7 +426,7 @@ async fn failed_archive_rolls_back_inbox_label_removal(pool: Pool<Postgres>) -> 
     assert!(matches!(
         service
             .set_thread_archived_impl(
-                MacroUserIdStr::try_from_email("user1@test.com")?,
+                QuewdUserIdStr::try_from_email("user1@test.example.com")?,
                 thread,
                 true,
             )
@@ -439,7 +439,7 @@ async fn failed_archive_rolls_back_inbox_label_removal(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -472,7 +472,7 @@ async fn staged_inbox_change_marks_the_messages_it_changed_in_the_same_transacti
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -514,7 +514,7 @@ async fn a_label_write_waits_for_the_one_already_staging_on_its_thread(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -544,7 +544,7 @@ async fn failed_staged_inbox_change_leaves_no_pending_marker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_message_star_failure")
@@ -580,7 +580,7 @@ async fn failed_star_flag_rolls_back_the_label_and_its_marker(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_thread_labels"))
 )]
 async fn unarchive_uses_messages_when_the_inbox_sort_timestamp_is_missing(
@@ -599,7 +599,7 @@ async fn unarchive_uses_messages_when_the_inbox_sort_timestamp_is_missing(
     );
     service
         .set_thread_archived_impl(
-            MacroUserIdStr::try_from_email("user1@test.com")?,
+            QuewdUserIdStr::try_from_email("user1@test.example.com")?,
             thread,
             false,
         )
@@ -609,7 +609,7 @@ async fn unarchive_uses_messages_when_the_inbox_sort_timestamp_is_missing(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unarchive")
@@ -619,7 +619,7 @@ async fn unarchive_rejects_sent_only_and_drafts_but_accepts_self_addressed_mail(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let service = service(pool);
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     for id in [
         "44444444-4444-4444-4444-444444444444",
         "55555555-5555-5555-5555-555555555555",
@@ -642,14 +642,14 @@ async fn unarchive_rejects_sent_only_and_drafts_but_accepts_self_addressed_mail(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_outlook_threads"))
 )]
 async fn outlook_archive_moves_the_thread_through_mailbox_commands(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let service = service(pool);
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let received = Uuid::parse_str("0a000000-0000-0000-0000-0000000000a1")?;
     let sent_only = Uuid::parse_str("0a000000-0000-0000-0000-0000000000a2")?;
     let inbox_visible = |thread| {
@@ -673,7 +673,7 @@ async fn outlook_archive_moves_the_thread_through_mailbox_commands(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -684,7 +684,7 @@ async fn bulk_archive_sends_one_gmail_write_per_inbox_and_reports_threads_it_ski
 ) -> anyhow::Result<()> {
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::try_from_email("user1@test.com")?;
+    let owner = QuewdUserIdStr::try_from_email("user1@test.example.com")?;
     let primary_thread = Uuid::parse_str("11111111-1111-1111-1111-111111111111")?;
     let empty_thread = Uuid::parse_str("22222222-2222-2222-2222-222222222222")?;
     let secondary_thread = Uuid::parse_str("33333333-3333-3333-3333-333333333333")?;
@@ -768,7 +768,7 @@ async fn bulk_archive_sends_one_gmail_write_per_inbox_and_reports_threads_it_ski
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -783,7 +783,7 @@ async fn bulk_archive_reports_an_enqueue_outage_instead_of_failing_every_thread(
 
     let result = service
         .set_threads_archived_impl(
-            MacroUserIdStr::try_from_email("user1@test.com")?,
+            QuewdUserIdStr::try_from_email("user1@test.example.com")?,
             vec![primary_thread, secondary_thread],
             true,
         )
@@ -837,7 +837,7 @@ impl EmailMessageEnqueuer for FailsAfterFirstWriteEnqueuer {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -858,7 +858,7 @@ async fn bulk_archive_reverts_only_the_threads_whose_write_could_not_be_queued(
 
     let result = service
         .set_threads_archived_impl(
-            MacroUserIdStr::try_from_email("user1@test.com")?,
+            QuewdUserIdStr::try_from_email("user1@test.example.com")?,
             vec![queued_thread, unqueued_thread],
             true,
         )
@@ -903,7 +903,7 @@ async fn bulk_archive_reverts_only_the_threads_whose_write_could_not_be_queued(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -918,7 +918,7 @@ async fn bulk_archive_counts_repeated_threads_once_against_the_limit(
 
     let result = service
         .set_threads_archived_impl(
-            MacroUserIdStr::try_from_email("user1@test.com")?,
+            QuewdUserIdStr::try_from_email("user1@test.example.com")?,
             vec![thread; MAX_BULK_ARCHIVE_THREADS + 1],
             true,
         )
@@ -936,7 +936,7 @@ async fn bulk_archive_counts_repeated_threads_once_against_the_limit(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_thread_labels"))
 )]
 async fn bulk_archive_rejects_more_threads_than_one_request_may_change(
@@ -951,7 +951,7 @@ async fn bulk_archive_rejects_more_threads_than_one_request_may_change(
     assert!(matches!(
         service
             .set_threads_archived_impl(
-                MacroUserIdStr::try_from_email("user1@test.com")?,
+                QuewdUserIdStr::try_from_email("user1@test.example.com")?,
                 thread_ids,
                 true,
             )
@@ -966,7 +966,7 @@ async fn bulk_archive_rejects_more_threads_than_one_request_may_change(
 /// its recompute clears the thread's inbound time, which every inbox list
 /// sorts by; moving the thread back to the inbox must set it again.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_thread_labels", "email_thread_unread", "email_thread_archive")
@@ -977,7 +977,7 @@ async fn unarchive_gives_the_inbox_lists_the_thread_inbound_time(
 ) -> anyhow::Result<()> {
     let service = service(pool.clone());
     let id = Uuid::parse_str("33333333-3333-3333-3333-333333333333")?;
-    let owner = MacroUserIdStr::parse_from_str(
+    let owner = QuewdUserIdStr::parse_from_str(
         &sqlx::query_scalar!(
             "SELECT l.macro_id FROM email_threads t JOIN email_links l ON l.id = t.link_id WHERE t.id = $1",
             id

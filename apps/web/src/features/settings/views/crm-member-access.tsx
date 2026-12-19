@@ -3,7 +3,7 @@ import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { enableCrmMemberAccessChanges } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
-import { isAgentAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery, usePatchTeamMutation } from '@queries/team/teams';
@@ -93,7 +93,7 @@ function MemberAccessList(props: { team: TeamWithMembers }) {
                   name={memberName(member())}
                   email={memberEmail(member())}
                   isCurrentUser={member().user_id === userId()}
-                  isAgent={isAgentAccount(tryMacroId(member().user_id))}
+                  isAgent={isAgentAccount(tryQuewdId(member().user_id))}
                   summary={summary(member())}
                   menu={
                     <ToggleSwitch

@@ -5,9 +5,9 @@ UPDATE "Chat" SET "createdAt" = current_date - interval '400 days' + interval '1
                   "updatedAt" = current_date - interval '1 day' + interval '12 hours';
 UPDATE "Project" SET "createdAt" = current_date - interval '400 days' + interval '12 hours',
                      "updatedAt" = current_date - interval '1 day' + interval '12 hours';
-DELETE FROM "UserHistory" WHERE "userId" = 'macro|user-1@test.com';
+DELETE FROM "UserHistory" WHERE "userId" = 'macro|user-1@test.example.com';
 INSERT INTO "UserHistory" ("userId", "itemId", "itemType", "updatedAt")
-SELECT 'macro|user-1@test.com', id, kind,
+SELECT 'macro|user-1@test.example.com', id, kind,
        current_date + interval '12 hours' - age
 FROM (VALUES
 ('11111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'document', interval '0 days'),

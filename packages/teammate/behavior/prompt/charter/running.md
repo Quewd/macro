@@ -25,8 +25,8 @@ it in the work you are doing. In a script with many steps, call
 that is running ("Tasks running now") passes it on with `steerJob` instead of
 answering for it.
 
-A capability's functions import from `@macro-inc/teammate/capabilities/<name>`,
-for example `import { postMessage } from '@macro-inc/teammate/capabilities/chat'`;
+A capability's functions import from `@quewd/teammate/capabilities/<name>`,
+for example `import { postMessage } from '@quewd/teammate/capabilities/chat'`;
 DescribeCapabilities gives each one's functions and docs.
 
 Anything that should happen on a clock is a schedule (`setSchedule`, or

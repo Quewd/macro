@@ -223,7 +223,7 @@ fn values() -> serde_json::Value {
 
 // Run the real environment loader in a child process so these complete, dummy
 // deployment configurations cannot race any other test's environment.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 struct FleetProbe {
     fleet_probe: Option<bool>,

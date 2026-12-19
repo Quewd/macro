@@ -1,9 +1,9 @@
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { errorMessage } from '@macro-inc/muppet/core/error';
-import type { Source } from '@macro-inc/muppet/core/event';
-import { mostLimit } from '@macro-inc/muppet/utilities/telemetry';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Agent } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { errorMessage } from '@quewd/muppet/core/error';
+import type { Source } from '@quewd/muppet/core/event';
+import { mostLimit } from '@quewd/muppet/utilities/telemetry';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { longestWakeMs } from '../../agent/profile.ts';
 import type { Trace } from '../../agent/trace.ts';
 import type { Wakes } from '../../agent/wakes.ts';

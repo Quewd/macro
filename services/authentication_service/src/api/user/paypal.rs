@@ -2,7 +2,7 @@
 //! approval page, and cancel it.
 
 use axum::{Json, extract::State};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_service_urls::PayPalApiUrl;
 use model::response::ErrorResponse;
 use serde::{Deserialize, Serialize};
@@ -73,7 +73,7 @@ fn paypal(ctx: &ApiContext) -> Result<&crate::api::context::PayPal, StripeOperat
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn sync(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<PayPalSyncRequest>,
 ) -> Result<Json<PayPalSyncResponse>, StripeOperationError> {
     let billing = &paypal(&ctx)?.billing;
@@ -101,7 +101,7 @@ pub(crate) async fn sync(
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn cancel(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<PayPalSyncResponse>, StripeOperationError> {
     let decision = paypal(&ctx)?
         .billing
@@ -150,7 +150,7 @@ pub struct PayPalSeatsResponse {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn seats(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<PayPalSeatsRequest>,
 ) -> Result<Json<PayPalSeatsResponse>, axum::response::Response> {
     use axum::response::IntoResponse;
@@ -211,7 +211,7 @@ pub(crate) async fn end_deleted_team_subscription(
     // teams router does its own authorization either way.
     let team_subscriptions = match (&ctx.paypal, deleted_a_team(&method, &path, true)) {
         (Some(paypal), true) => {
-            match MacroAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
+            match QuewdAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
                 &mut parts, &ctx,
             )
             .await

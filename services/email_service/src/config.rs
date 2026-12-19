@@ -33,7 +33,7 @@ maybe_env_vars! {
     pub struct PosthogHost;
 }
 
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Admit new Outlook mailboxes; reconnects remain available while paused.
@@ -58,7 +58,7 @@ pub struct Config {
     pub gmail_label_write_batches_enabled: bool,
     /// The connection URL for the macrodb instance this application should use.
     /// For deployed applications, this is a secret stored in AWS Secrets Manager.
-    pub macro_db_url: QuewdDbUrl,
+    pub quewd_db_url: QuewdDbUrl,
 
     /// The port to listen for HTTP requests on.
     #[macro_config_default(8080)]

@@ -12,7 +12,7 @@ use bots::domain::models::{AgentChannelScope, BotKind, BotOwner};
 use bots::domain::ports::BotRepo;
 use bots::outbound::pg_bots_repo::PgBotsRepo;
 use harnesses::domain::ports::HarnessTeamAgents;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::computers::PgHarnessService;
 
@@ -43,7 +43,7 @@ impl BotDirectory for PgBotDirectory {
         };
         let (owner_user_id, owner_team_id) = match row.owner {
             Some(BotOwner::User { user_id }) => {
-                let owner = MacroUserIdStr::try_from(user_id).map_err(|error| {
+                let owner = QuewdUserIdStr::try_from(user_id).map_err(|error| {
                     AgentSessionError::Unknown(anyhow::anyhow!(
                         "bot has an unparseable owner: {error}"
                     ))
@@ -103,7 +103,7 @@ impl BotDirectory for PgBotDirectory {
 
     async fn user_has_team(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         team_id: quewd_uuid::Uuid,
     ) -> Result<bool> {
         self.repo
@@ -114,7 +114,7 @@ impl BotDirectory for PgBotDirectory {
 
     async fn user_shares_channel_with_bot(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<bool> {
         self.repo

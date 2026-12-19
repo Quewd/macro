@@ -22,7 +22,7 @@ use axum::{
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    CredentialOrigin, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    CredentialOrigin, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOnly,
 };
 use serde::{Deserialize, Serialize};
@@ -57,7 +57,7 @@ pub struct StaffAdminRouterState<T, Auth> {
     /// The staff admin service implementation.
     pub service: Arc<T>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<T, Auth> Clone for StaffAdminRouterState<T, Auth> {
@@ -69,7 +69,7 @@ impl<T, Auth> Clone for StaffAdminRouterState<T, Auth> {
     }
 }
 
-impl<T, Auth> FromRef<StaffAdminRouterState<T, Auth>> for MacroAuthorizationState<Auth> {
+impl<T, Auth> FromRef<StaffAdminRouterState<T, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &StaffAdminRouterState<T, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -134,12 +134,12 @@ pub struct AdminPaypalSubscriptions {
     pub total: i64,
 }
 
-type Auth<A> = MacroAuthorizationExtractor<A, UserOnly>;
+type Auth<A> = QuewdAuthorizationExtractor<A, UserOnly>;
 
 /// The signed-in person behind a request. Admin data is for staff at a
 /// screen, so only a session credential counts; delegated credentials acting
 /// for a staff account are refused.
-fn session_caller<A: MacroAuthorizationService>(
+fn session_caller<A: QuewdAuthorizationService>(
     authorization: &Auth<A>,
 ) -> Result<&str, StaffAdminError> {
     let user = &authorization.authorization;
@@ -166,7 +166,7 @@ fn session_caller<A: MacroAuthorizationService>(
     )
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn list_users<T: StaffAdminService, A: MacroAuthorizationService>(
+pub async fn list_users<T: StaffAdminService, A: QuewdAuthorizationService>(
     State(state): State<StaffAdminRouterState<T, A>>,
     authorization: Auth<A>,
     Query(query): Query<UsersQuery>,
@@ -197,7 +197,7 @@ pub async fn list_users<T: StaffAdminService, A: MacroAuthorizationService>(
     )
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn ai_usage<T: StaffAdminService, A: MacroAuthorizationService>(
+pub async fn ai_usage<T: StaffAdminService, A: QuewdAuthorizationService>(
     State(state): State<StaffAdminRouterState<T, A>>,
     authorization: Auth<A>,
     Query(query): Query<AiUsageQuery>,
@@ -231,7 +231,7 @@ pub async fn ai_usage<T: StaffAdminService, A: MacroAuthorizationService>(
     )
 )]
 #[tracing::instrument(skip_all, err)]
-pub async fn paypal_subscriptions<T: StaffAdminService, A: MacroAuthorizationService>(
+pub async fn paypal_subscriptions<T: StaffAdminService, A: QuewdAuthorizationService>(
     State(state): State<StaffAdminRouterState<T, A>>,
     authorization: Auth<A>,
     Query(query): Query<LimitQuery>,
@@ -251,7 +251,7 @@ pub async fn paypal_subscriptions<T: StaffAdminService, A: MacroAuthorizationSer
 pub fn staff_admin_router<T, A, S>(state: StaffAdminRouterState<T, A>) -> Router<S>
 where
     T: StaffAdminService,
-    A: MacroAuthorizationService,
+    A: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     Router::new()

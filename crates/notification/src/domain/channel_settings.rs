@@ -7,7 +7,7 @@
 //! muted channel sends nothing, and resuming it restores exactly the kinds
 //! chosen here.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -111,7 +111,7 @@ pub trait ChannelNotificationSettingsRepository: Send + Sync {
     /// This user's channels that have any settings, by channel.
     fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<BTreeMap<Uuid, ChannelNotificationSettings>, Report>> + Send;
 
     /// Apply a change atomically and return the channel's resulting settings.
@@ -120,7 +120,7 @@ pub trait ChannelNotificationSettingsRepository: Send + Sync {
     /// settings replace.
     fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         channel_id: Uuid,
         change: &ChannelNotificationSettingsChange,
     ) -> impl Future<Output = Result<ChannelNotificationSettings, ChannelSettingsWriteError>> + Send;
@@ -129,7 +129,7 @@ pub trait ChannelNotificationSettingsRepository: Send + Sync {
     /// mentions-only preference, so it follows its sections.
     fn reset(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         channel_id: Uuid,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 }
@@ -172,7 +172,7 @@ impl<R: ChannelNotificationSettingsRepository> ChannelNotificationSettingsServic
     #[tracing::instrument(skip_all, err)]
     pub async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, ChannelNotificationSettings>, Report> {
         self.repository.list(user).await
     }
@@ -189,7 +189,7 @@ impl<R: ChannelNotificationSettingsRepository> ChannelNotificationSettingsServic
     )]
     pub async fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         channel_id: Uuid,
         change: ChannelNotificationSettingsChange,
     ) -> Result<ChannelNotificationSettings, ChannelNotificationSettingsError> {
@@ -203,7 +203,7 @@ impl<R: ChannelNotificationSettingsRepository> ChannelNotificationSettingsServic
     /// Remove every setting on one of the authenticated user's channels, so
     /// it follows its sections again.
     #[tracing::instrument(skip_all, fields(channel_id = %channel_id), err)]
-    pub async fn reset(&self, user: MacroUserIdStr<'_>, channel_id: Uuid) -> Result<(), Report> {
+    pub async fn reset(&self, user: QuewdUserIdStr<'_>, channel_id: Uuid) -> Result<(), Report> {
         self.repository.reset(user, channel_id).await
     }
 }

@@ -1,5 +1,5 @@
 import { useMeetingSessionOwnerOptional } from '@app/features/meetings/context/meeting-session-owner';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useCallContextOptional } from '../CallContext';
 import { meetingCallIdOfNativeCallKey } from '../native-call-key';
 import { useMaybeNativeCallState } from '../native-call-state';

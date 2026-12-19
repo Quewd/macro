@@ -33,7 +33,7 @@ const comparisons: readonly FeatureComparison[] = [
       {
         feature: 'Capture notes in other meeting apps',
         macro: 'partial',
-        macroNote:
+        quewdNote:
           'Granola captures the meeting. After connecting Granola, Quewd agents can read its notes and transcripts; Quewd does not record other meeting apps itself.',
         competitor: false,
       },
@@ -78,7 +78,7 @@ const comparisons: readonly FeatureComparison[] = [
       {
         feature: 'Capture notes in other meeting apps',
         macro: 'partial',
-        macroNote:
+        quewdNote:
           'Granola captures the meeting. After connecting Granola, Quewd agents can read its notes and transcripts; Quewd does not record other meeting apps itself.',
         competitor: true,
       },

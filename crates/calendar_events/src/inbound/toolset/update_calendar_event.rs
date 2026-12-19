@@ -12,13 +12,13 @@ use serde::Deserialize;
 use super::{
     AttendeeInput, CalendarLabels, CalendarToolContext, CopyChange, EventRemindersInput,
     EventTimeInput, OutOfOfficeInput, ToolCalendarEvent, confirm_copy,
-    macro_call_update_tool_error, mutation_tool_error,
+    quewd_call_update_tool_error, mutation_tool_error,
 };
 use crate::domain::{
-    meeting_links::first_macro_call_url,
+    meeting_links::first_quewd_call_url,
     models::{AttendeeResponseStatus, CalendarEventPatch, ConferenceChange, GuestPolicy},
     ports::{
-        CalendarMacroCallService, CalendarMutationService, CalendarOccurrenceService,
+        CalendarQuewdCallService, CalendarMutationService, CalendarOccurrenceService,
         CalendarRsvpScope, CalendarUpdateScope, MeetingLinkProvider,
     },
 };
@@ -298,7 +298,7 @@ impl ToolAnnotated for UpdateCalendarEvent {
 #[async_trait]
 impl<M, O, L> AsyncTool<CalendarToolContext<M, O, L>> for UpdateCalendarEvent
 where
-    M: CalendarMutationService + CalendarMacroCallService,
+    M: CalendarMutationService + CalendarQuewdCallService,
     O: CalendarOccurrenceService,
     L: MeetingLinkProvider,
 {
@@ -403,7 +403,7 @@ where
             Some(
                 service_context
                     .mutations
-                    .update_event_with_macro_call(
+                    .update_event_with_quewd_call(
                         &requester_id,
                         self.event_id,
                         self.calendar_id,
@@ -411,7 +411,7 @@ where
                         scope.clone(),
                     )
                     .await
-                    .map_err(macro_call_update_tool_error)?,
+                    .map_err(quewd_call_update_tool_error)?,
             )
         } else if patch.is_empty() {
             None
@@ -471,7 +471,7 @@ where
 
         let labels = CalendarLabels::load(&*service_context.mutations, &requester_id).await;
         let macro_call_url = if self.add_macro_call {
-            first_macro_call_url(event.location.as_deref(), event.description.as_deref())
+            first_quewd_call_url(event.location.as_deref(), event.description.as_deref())
         } else {
             None
         };

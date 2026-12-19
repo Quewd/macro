@@ -1,8 +1,8 @@
 -- Received-message history is independent of the current INBOX label/timestamp.
 INSERT INTO email_contacts (id, link_id, email_address, created_at, updated_at)
 VALUES
-    ('c0000001-0000-0000-0000-000000000001', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'user1@test.com', NOW(), NOW()),
-    ('c0000002-0000-0000-0000-000000000002', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'other@test.com', NOW(), NOW());
+    ('c0000001-0000-0000-0000-000000000001', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'user1@test.example.com', NOW(), NOW()),
+    ('c0000002-0000-0000-0000-000000000002', 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'other@test.example.com', NOW(), NOW());
 
 INSERT INTO email_threads (id, provider_id, link_id, inbox_visible, is_read, created_at, updated_at)
 VALUES

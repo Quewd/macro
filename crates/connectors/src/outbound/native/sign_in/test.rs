@@ -8,7 +8,7 @@ struct FakeOAuth;
 impl OAuthClient for FakeOAuth {
     async fn start_authorization(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
         _server_name: &str,
     ) -> anyhow::Result<String> {
@@ -22,7 +22,7 @@ impl OAuthClient for FakeOAuth {
     ) -> anyhow::Result<McpServerRecord> {
         anyhow::ensure!(code == "a-code" && state == "a-state", "unknown code");
         Ok(McpServerRecord {
-            user_id: MacroUserIdStr::parse_from_str("macro|signer@example.com")?.into_owned(),
+            user_id: QuewdUserIdStr::parse_from_str("macro|signer@example.com")?.into_owned(),
             url: "https://mcp.example.com/mcp/".to_owned(),
             server_name: "Example".to_owned(),
             credentials: None,

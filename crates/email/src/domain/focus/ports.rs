@@ -3,7 +3,7 @@
 use std::{collections::HashMap, future::Future};
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use uuid::Uuid;
@@ -68,7 +68,7 @@ pub trait FocusStore: Send + Sync + 'static {
     /// none counts once the event its classified mail is about is over at `now`.
     fn focus_thread_ids(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         since: DateTime<Utc>,
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,
@@ -83,7 +83,7 @@ pub trait FocusStore: Send + Sync + 'static {
     /// classified message, until newer mail stops it.
     fn focus_for_threads(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_ids: &[Uuid],
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,
@@ -97,13 +97,13 @@ pub trait ProfileSource: Send + Sync + 'static {
     /// generates a profile.
     fn profile(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<String>, Report>> + Send;
 
     /// The IANA name of the owner's time zone, or `None` when none is stored.
     fn time_zone(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<String>, Report>> + Send;
 }
 
@@ -116,7 +116,7 @@ pub trait FocusEnrollment: Send + Sync + 'static {
     /// the answer unknown, and nothing is classified on it until it is known.
     fn is_enrolled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 }
 
@@ -125,7 +125,7 @@ pub trait FocusNotifier: Send + Sync + 'static {
     /// A classification was stored for a thread in `link_id`, an inbox `owner`
     /// holds. Returns at once: delivery is best effort and never holds up or
     /// fails a classification.
-    fn focus_changed(&self, owner: &MacroUserIdStr<'static>, link_id: Uuid);
+    fn focus_changed(&self, owner: &QuewdUserIdStr<'static>, link_id: Uuid);
 }
 
 /// Why the classifier gave no answers.
@@ -155,7 +155,7 @@ pub trait FocusClassifier: Send + Sync + 'static {
     /// The probability of "yes" for each question, in question order.
     fn answer(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
         input: &Value,
         questions: &[&'static str],
@@ -172,7 +172,7 @@ pub trait DueDateExtractor: Send + Sync + 'static {
     /// day of the meeting it is about, in one read. Errors carry no mail text.
     fn dates(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
         input: &DueDateInput,
     ) -> impl Future<Output = Result<ThreadDates, Report>> + Send;

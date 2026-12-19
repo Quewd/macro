@@ -19,7 +19,7 @@ use crate::domain::{
 };
 use either::Either;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, report};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashSet, sync::Arc, time::Duration};
@@ -211,7 +211,7 @@ pub struct PushNotificationsEnabled {
 
 impl PushNotificationsEnabled {
     /// Get the owner (user) ID of this notification.
-    pub(crate) fn owner_id(&self) -> &MacroUserIdStr<'static> {
+    pub(crate) fn owner_id(&self) -> &QuewdUserIdStr<'static> {
         &self.inner.owner_id
     }
 

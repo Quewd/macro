@@ -2,7 +2,7 @@
 mod tests;
 
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use model::user::{AccountStatus, UserName};
 use non_empty::NonEmpty;
 
@@ -89,7 +89,7 @@ pub async fn get_user_names(
 pub async fn get_user_names_with_email(
     db: &sqlx::PgPool,
     macro_user_id: &str,
-    user_profile_ids: NonEmpty<Vec<MacroUserId<Lowercase<'_>>>>,
+    user_profile_ids: NonEmpty<Vec<QuewdUserId<Lowercase<'_>>>>,
 ) -> anyhow::Result<Vec<UserName>> {
     let user_profile_ids_str: Vec<&str> = user_profile_ids.iter().map(|id| id.as_ref()).collect();
 

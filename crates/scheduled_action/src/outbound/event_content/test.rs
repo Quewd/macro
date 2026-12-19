@@ -8,8 +8,8 @@ use properties::PropertyOptionInfo;
 
 use super::*;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
 }
 
 fn event(name: &str, message_id: Option<Uuid>) -> EventReference {

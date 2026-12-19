@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -37,7 +37,7 @@ async fn link(db: &PgPool, owner: Uuid, grant: &CompletedIcloudGrant) -> Uuid {
     link
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stored_password_binds_to_its_attempt_then_to_its_link(db: PgPool) {
     let repo = PgIcloudGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -77,7 +77,7 @@ async fn a_stored_password_binds_to_its_attempt_then_to_its_link(db: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnecting_adds_a_version_and_drops_only_unusable_ones(db: PgPool) {
     let repo = PgIcloudGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -130,7 +130,7 @@ async fn reconnecting_adds_a_version_and_drops_only_unusable_ones(db: PgPool) {
     assert!(repo.active_grant(link, 1, 1).await.is_ok());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reconnect_is_recognized_by_address(db: PgPool) {
     let repo = PgIcloudGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -160,7 +160,7 @@ async fn a_reconnect_is_recognized_by_address(db: PgPool) {
     assert_eq!(facts.accessible_inboxes, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_released_password_is_deleted_only_once_no_active_link_binds_it(db: PgPool) {
     let repo = PgIcloudGrants::new(db.clone());
     let owner = owner(&db).await;
@@ -212,7 +212,7 @@ async fn a_released_password_is_deleted_only_once_no_active_link_binds_it(db: Pg
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_addresses_connected_moments_apart_both_finish(db: PgPool) {
     let repo = PgIcloudGrants::new(db.clone());
     let owner = owner(&db).await;

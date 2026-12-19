@@ -6,7 +6,7 @@
 
 use std::pin::Pin;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::models::MessageParent;
 use tracing::Instrument;
 
@@ -156,14 +156,14 @@ pub trait TaskDirectory: Send + Sync {
     /// it does not exist or is hidden, and [`SessionTaskError::NotATask`] for other documents.
     fn task(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         task: &TaskDocumentId,
     ) -> impl Future<Output = Result<TaskFacts>> + Send;
 
     /// The pull requests linked to a task `viewer` can view.
     fn pull_requests(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         task: &TaskDocumentId,
     ) -> impl Future<Output = Result<Vec<TaskPullRequest>>> + Send;
 }
@@ -176,7 +176,7 @@ pub trait TaskPullRequestLinker: Send + Sync {
         &self,
         github_key: &str,
         task: &TaskFacts,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<()>> + Send;
 }
 
@@ -196,7 +196,7 @@ pub trait SessionTaskRepo: Send + Sync {
     fn set_task(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         task: &TaskDocumentId,
     ) -> impl Future<Output = Result<SessionTaskWrite, AgentSessionError>> + Send;
 
@@ -216,14 +216,14 @@ pub trait SessionTasks: Send + Sync {
     fn link_task<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         task: &'a str,
     ) -> BoxFuture<'a, Result<LinkedTask>>;
 
     /// The pull requests linked to a task the owner can view.
     fn task_pull_requests<'a>(
         &'a self,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         task: &'a str,
     ) -> BoxFuture<'a, Result<TaskPullRequests>>;
 
@@ -231,7 +231,7 @@ pub trait SessionTasks: Send + Sync {
     fn link_session_pull_request<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
     ) -> BoxFuture<'a, Result<()>>;
 }
 
@@ -278,7 +278,7 @@ where
     async fn owned_session(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<super::model::AgentSession> {
         let stored = self.sessions.get(session).await?;
         if !stored.owner_id.is_user(owner) {
@@ -291,7 +291,7 @@ where
         &self,
         pull_request_url: &str,
         task: &TaskFacts,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<()> {
         let github_key = pull_request_url
             .strip_prefix("https://github.com/")
@@ -312,7 +312,7 @@ where
     fn link_task<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         task: &'a str,
     ) -> BoxFuture<'a, Result<LinkedTask>> {
         let span = tracing::info_span!("agent.session.link_task", agent.session.id = %session);
@@ -354,7 +354,7 @@ where
 
     fn task_pull_requests<'a>(
         &'a self,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
         task: &'a str,
     ) -> BoxFuture<'a, Result<TaskPullRequests>> {
         Box::pin(async move {
@@ -370,7 +370,7 @@ where
     fn link_session_pull_request<'a>(
         &'a self,
         session: AgentSessionId,
-        owner: &'a MacroUserIdStr<'static>,
+        owner: &'a QuewdUserIdStr<'static>,
     ) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
             let stored = self.owned_session(session, owner).await?;

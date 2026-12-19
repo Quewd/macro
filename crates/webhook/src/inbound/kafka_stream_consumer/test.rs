@@ -88,13 +88,13 @@ fn heartbeats_flow_only_while_the_consumer_is_progressing() {
 /// Hands out its records once, then fails, ending `consume`.
 struct RecordedConsumer(std::sync::Mutex<std::collections::VecDeque<OwnedMessage>>);
 
-impl EventConsumer<DeclaredMacroEvent> for RecordedConsumer {
+impl EventConsumer<DeclaredQuewdEvent> for RecordedConsumer {
     type MessageType<'a> = OwnedMessage;
 
     async fn recv(
         &self,
     ) -> Result<
-        quewd_event_broker::MessageWrapper<OwnedMessage, DeclaredMacroEvent>,
+        quewd_event_broker::MessageWrapper<OwnedMessage, DeclaredQuewdEvent>,
         rootcause::Report,
     > {
         let next = self.0.lock().expect("records").pop_front();
@@ -112,14 +112,14 @@ impl WebhookWorkspaceResolver for NoWorkspaces {
 
     async fn resolve_workspace_ids(
         &self,
-        _people: Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _people: Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>,
     ) -> Result<Vec<String>, Self::Err> {
         unimplemented!("no user events here")
     }
 
     async fn get_user_team_workspace_id(
         &self,
-        _user_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _user_id: quewd_user_id::user_id::QuewdUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         unimplemented!("no user events here")
     }
@@ -157,7 +157,7 @@ async fn a_published_candidate_carries_its_records_trace_context() {
             }),
         )
     };
-    let consumer = MacroEventConsumerService::new(RecordedConsumer(std::sync::Mutex::new(
+    let consumer = QuewdEventConsumerService::new(RecordedConsumer(std::sync::Mutex::new(
         [
             record(Some(
                 "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",

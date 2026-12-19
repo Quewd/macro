@@ -14,7 +14,7 @@ storing transcripts is `crates/call`. Check: `python -m unittest` here, after
   credentials. Never deploy by hand without explicit permission.
 - Every release rebuilds prod, and `requirements.txt` leaves most dependencies
   unpinned, so a release can ship newer ones than dev ran. Pin one that breaks.
-- The agent's runtime env (`MACRO_API_URL`, `INTERNAL_CALL_SECRET`) lives in
+- The agent's runtime env (`QUEWD_API_URL`, `INTERNAL_CALL_SECRET`) lives in
   LiveKit Cloud secrets (`lk agent secrets`), not Doppler; deploys leave it.
 
 ## Gotchas

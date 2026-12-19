@@ -11,7 +11,7 @@ use std::future::Future;
 
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use rootcause::Report;
 use uuid::Uuid;
@@ -39,7 +39,7 @@ pub trait SearchPeopleNames: Send + Sync + 'static {
     /// user id, no letter or digit) returns none.
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         name: &str,
         limit: usize,
     ) -> Result<Vec<String>, Report>;
@@ -68,13 +68,13 @@ pub(crate) trait OperatorNameSource: Send + Sync {
     /// The tag options the caller can see.
     fn tag_options(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> impl Future<Output = Result<Vec<TagOption>, Report>> + Send;
 
     /// The inboxes the caller reads: their own and those delegated to them.
     fn inboxes(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> impl Future<Output = Result<Vec<InboxAddress>, Report>> + Send;
 
     /// The organizers of the events the caller made: the address of each of
@@ -83,14 +83,14 @@ pub(crate) trait OperatorNameSource: Send + Sync {
     /// delegated inboxes are someone else's.
     fn own_organizers(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> impl Future<Output = Result<OwnOrganizers, Report>> + Send;
 
     /// At most `limit` channels the caller is in, other than DMs, whose name
     /// is `name` ignoring case.
     fn channels_named(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> impl Future<Output = Result<Vec<Uuid>, Report>> + Send;
@@ -99,7 +99,7 @@ pub(crate) trait OperatorNameSource: Send + Sync {
     /// the caller's directory ([`SearchPeopleNames`]).
     fn people_named(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         name: &str,
         limit: usize,
     ) -> impl Future<Output = Result<Vec<String>, Report>> + Send;
@@ -249,7 +249,7 @@ impl<S: OperatorNameSource> OperatorNamesService<S> {
     )]
     pub(crate) async fn resolve(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         names: &TypedNames,
     ) -> Result<NamedIds, Report> {
         let tag_names = distinct(&names.tags);

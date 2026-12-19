@@ -1,6 +1,6 @@
 use super::{client_id_mapping, message, thread};
 use crate::domain::draft_reply::{
-    AHEAD_DRAFTS_PER_DAY, ClaimedWrite, DraftReplyTrigger, MacroDraftInsert, MacroDraftOrigin,
+    AHEAD_DRAFTS_PER_DAY, ClaimedWrite, DraftReplyTrigger, QuewdDraftInsert, QuewdDraftOrigin,
     WRITE_CLAIM_SECONDS, WriteClaim,
 };
 use crate::domain::models::{
@@ -111,7 +111,7 @@ async fn lock_replied_message(
 /// order. The save takes the message's lock, then (ahead of time) its
 /// thread's, and never the person's.
 #[tracing::instrument(name = "email.draft_reply.claim", skip(pool, user_id), err)]
-pub(crate) async fn claim_macro_reply_write(
+pub(crate) async fn claim_quewd_reply_write(
     pool: &PgPool,
     user_id: &str,
     claim: WriteClaim,
@@ -213,7 +213,7 @@ pub(crate) async fn claim_macro_reply_write(
 }
 
 /// End one of Quewd's reply writes; the row stays for the daily cap.
-pub(crate) async fn finish_macro_reply_write(
+pub(crate) async fn finish_quewd_reply_write(
     pool: &PgPool,
     write_id: Uuid,
 ) -> Result<(), sqlx::Error> {
@@ -232,14 +232,14 @@ pub(crate) async fn finish_macro_reply_write(
 /// message's lock, and the draft lookups run again under it, so a person's
 /// save that committed first is kept.
 #[tracing::instrument(skip(pool, input, contacts, new_thread, origin), err)]
-pub(crate) async fn insert_macro_reply_draft(
+pub(crate) async fn insert_quewd_reply_draft(
     pool: &PgPool,
     input: &ResolvedDraftInput,
     contacts: &UpsertedContacts,
     link_id: Uuid,
     new_thread: Option<ThreadRow>,
-    origin: &MacroDraftOrigin,
-) -> Result<MacroDraftInsert, EmailErr> {
+    origin: &QuewdDraftOrigin,
+) -> Result<QuewdDraftInsert, EmailErr> {
     let mut tx = super::begin(pool).await.map_err(anyhow::Error::from)?;
     lock_replied_message(&mut tx, origin.replying_to_id)
         .await
@@ -248,7 +248,7 @@ pub(crate) async fn insert_macro_reply_draft(
         .await
         .map_err(anyhow::Error::from)?
     {
-        return Ok(MacroDraftInsert::Existing(existing.db_id));
+        return Ok(QuewdDraftInsert::Existing(existing.db_id));
     }
     if origin.trigger == DraftReplyTrigger::Ahead {
         // Two drafts written ahead of time for different messages of one
@@ -284,7 +284,7 @@ pub(crate) async fn insert_macro_reply_draft(
         .await
         .map_err(anyhow::Error::from)?;
         if thread_has_draft {
-            return Ok(MacroDraftInsert::ThreadHasDraft);
+            return Ok(QuewdDraftInsert::ThreadHasDraft);
         }
     }
     // A draft of Quewd's to this message that was discarded (a provider
@@ -313,7 +313,7 @@ pub(crate) async fn insert_macro_reply_draft(
     let Some(settled) =
         insert_message_in_transaction(&mut tx, input, contacts, link_id, new_thread, true).await?
     else {
-        return Ok(MacroDraftInsert::Rejected);
+        return Ok(QuewdDraftInsert::Rejected);
     };
     let trigger: &str = origin.trigger.into();
     let recorded = sqlx::query_scalar!(
@@ -344,10 +344,10 @@ pub(crate) async fn insert_macro_reply_draft(
         .fetch_one(&mut *tx)
         .await
         .map_err(anyhow::Error::from)?;
-        return Ok(MacroDraftInsert::Existing(earlier));
+        return Ok(QuewdDraftInsert::Existing(earlier));
     }
     tx.commit().await.map_err(anyhow::Error::from)?;
-    Ok(MacroDraftInsert::Inserted(settled))
+    Ok(QuewdDraftInsert::Inserted(settled))
 }
 
 pub(super) async fn insert_message_in_transaction(

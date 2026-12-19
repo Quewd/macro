@@ -7,7 +7,7 @@ use entity_access::domain::models::{
     EntityAccessReceipt, EntityType, RequiredPermission, ViewAccessLevel, ViewOnly,
 };
 use model_owner::Owner;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
@@ -222,19 +222,19 @@ pub enum EventAccessCapability {
     Call(EntityAccessReceipt<ViewAccessLevel>),
     /// The owner has a claim to the GitHub App installation that delivered.
     GithubInstallation {
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         installation_id: u64,
     },
     /// The event came from the owner's own app connection or webhook.
     AppConnection {
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     },
 }
 
 impl EventAccessCapability {
     /// Require a directly authenticated owner, the exact entity, and its kind.
     /// In particular, a bot acting on behalf of the owner is not the owner.
-    pub fn authorizes(&self, owner: &MacroUserIdStr<'static>, event: &EventReference) -> bool {
+    pub fn authorizes(&self, owner: &QuewdUserIdStr<'static>, event: &EventReference) -> bool {
         match (self, event.entity_type()) {
             (Self::Document(receipt), EventEntityType::Document) => {
                 receipt_matches(receipt, owner, event, EntityType::Document)
@@ -272,7 +272,7 @@ impl EventAccessCapability {
 
 fn receipt_matches<T: RequiredPermission>(
     receipt: &EntityAccessReceipt<T>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     event: &EventReference,
     kind: EntityType,
 ) -> bool {
@@ -473,7 +473,7 @@ pub trait EventRunRepository: Send + Sync + 'static {
 pub trait CurrentOwnerAccess: Send + Sync + 'static {
     fn authorize(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         event: &EventReference,
     ) -> impl Future<Output = Result<Option<EventAccessCapability>, Report>> + Send;
 }
@@ -483,9 +483,9 @@ pub trait CurrentOwnerAccess: Send + Sync + 'static {
 pub trait InboxDelegates: Send + Sync + 'static {
     fn delegates(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         link_id: Uuid,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

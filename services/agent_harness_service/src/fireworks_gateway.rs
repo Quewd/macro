@@ -130,7 +130,7 @@ pub(crate) fn router(gateway: FireworksGateway) -> Router {
         .with_state(Arc::new(gateway))
         // Adopts the caller's traceparent, so `brain_fireworks.chat` joins the run's trace.
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }
@@ -316,7 +316,7 @@ async fn forward(
 async fn track_begin(
     recorder: &Arc<dyn UsageRecorder>,
     run: SolverRunId,
-    agent: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+    agent: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
 ) -> Option<(Arc<dyn ai_usage::UsageTracking>, TrackedInvocation)> {
     let tracking = recorder.tracking()?;
     let (Ok(run_id), Ok(model)) = (

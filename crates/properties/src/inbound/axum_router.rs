@@ -27,8 +27,8 @@ use axum::{
 };
 use entity_access::domain::models::MemberTeamRole;
 use entity_access::domain::ports::EntityAccessService;
-use entity_access::inbound::axum_extractors::OptionalMacroUserTeamExtractorV2;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use entity_access::inbound::axum_extractors::OptionalQuewdUserTeamExtractorV2;
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 
 use crate::domain::error::PropertiesErr;
 use crate::domain::managed::ManagedTeamDefinitions;
@@ -38,7 +38,7 @@ use crate::domain::service::PropertiesService;
 pub struct PropertiesRouterState<S, A, Auth> {
     properties_service: Arc<S>,
     entity_access_service: Arc<A>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
     managed_team_definitions: ManagedTeamDefinitions,
 }
 
@@ -58,7 +58,7 @@ impl<S: PropertiesService, A: EntityAccessService, Auth> PropertiesRouterState<S
     pub fn new(
         properties_service: Arc<S>,
         entity_access_service: Arc<A>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             properties_service,
@@ -86,7 +86,7 @@ impl<S, A, Auth> FromRef<PropertiesRouterState<S, A, Auth>> for Arc<A> {
 }
 
 /// Lets request extractors pull the authorization service out of the state.
-impl<S, A, Auth> FromRef<PropertiesRouterState<S, A, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, A, Auth> FromRef<PropertiesRouterState<S, A, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &PropertiesRouterState<S, A, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -95,7 +95,7 @@ impl<S, A, Auth> FromRef<PropertiesRouterState<S, A, Auth>> for MacroAuthorizati
 /// Team extractor used by property definition endpoints. Resolves the caller's team
 /// membership without failing when they have no team. Member role is required, matching
 /// the model where anyone on a team can manage that team's properties.
-pub type PropertyTeamExtractor<A, Auth> = OptionalMacroUserTeamExtractorV2<MemberTeamRole, A, Auth>;
+pub type PropertyTeamExtractor<A, Auth> = OptionalQuewdUserTeamExtractorV2<MemberTeamRole, A, Auth>;
 
 /// Map a domain [`PropertiesErr`] to the HTTP status code it represents.
 pub fn properties_err_status(e: &PropertiesErr) -> StatusCode {
@@ -125,7 +125,7 @@ pub fn router<S, A, Auth>() -> Router<PropertiesRouterState<S, A, Auth>>
 where
     S: PropertiesService,
     A: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         // Property Definition Management - requires authentication

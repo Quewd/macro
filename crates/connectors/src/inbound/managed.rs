@@ -25,11 +25,11 @@ use axum::{
     routing::{get, post},
 };
 use quewd_authorization::{
-    AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
     UserOrInternalAuthorization, is_program_run,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use std::pin::Pin;
 
@@ -47,15 +47,15 @@ pub trait ManagedAccounts: Send + Sync + 'static {
     /// outage, never a refusal.
     fn manages<'a>(
         &'a self,
-        manager: &'a MacroUserIdStr<'static>,
-        account: &'a MacroUserIdStr<'static>,
+        manager: &'a QuewdUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>>;
 
     /// Whether `account`'s connections are someone else's to manage, so it
     /// may not change them itself. An error is an outage.
     fn is_managed<'a>(
         &'a self,
-        account: &'a MacroUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>>;
 }
 
@@ -66,7 +66,7 @@ pub fn managed_connectors_router<S, C, Auth, Global>(
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Global: Send + Sync,
 {
     Router::new()
@@ -95,7 +95,7 @@ where
 fn person<'a>(
     authorization: &'a UserOrInternalAuthorization,
     headers: &HeaderMap,
-) -> Result<&'a MacroUserIdStr<'static>, ConnectorsHttpError> {
+) -> Result<&'a QuewdUserIdStr<'static>, ConnectorsHttpError> {
     if is_program_run(authorization.user.attribution(), headers) {
         return Err(ConnectorsHttpError::NotAPerson);
     }
@@ -106,10 +106,10 @@ fn person<'a>(
 /// a path that names no account, is answered as if it did not exist.
 async fn managed_account<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    manager: &MacroUserIdStr<'static>,
+    manager: &QuewdUserIdStr<'static>,
     account: &str,
-) -> Result<MacroUserIdStr<'static>, ConnectorsHttpError> {
-    let account = MacroUserIdStr::parse_from_str(account)
+) -> Result<QuewdUserIdStr<'static>, ConnectorsHttpError> {
+    let account = QuewdUserIdStr::parse_from_str(account)
         .map(CowLike::into_owned)
         .map_err(|_| ConnectorsHttpError::NotManaged)?;
     let Some(managed) = &state.managed else {
@@ -153,14 +153,14 @@ pub struct ManagedAccountPath {
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn list_managed_connectors<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedAccountPath>,
 ) -> Result<Json<Vec<ConnectorResponse>>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;
@@ -188,7 +188,7 @@ where
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn add_managed_server<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedAccountPath>,
     Json(body): Json<AddServerRequest>,
@@ -196,7 +196,7 @@ pub async fn add_managed_server<S, C, Auth>(
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;
@@ -228,14 +228,14 @@ where
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn start_managed_connect<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedConnectorPath>,
 ) -> Result<Json<ConnectStepResponse>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;
@@ -267,14 +267,14 @@ where
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn complete_managed_connect<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedConnectorPath>,
 ) -> Result<Json<ConnectorResponse>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;
@@ -301,7 +301,7 @@ where
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn update_managed_connector<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedConnectorPath>,
     Json(body): Json<UpdateConnectorRequest>,
@@ -309,7 +309,7 @@ pub async fn update_managed_connector<S, C, Auth>(
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;
@@ -335,14 +335,14 @@ where
 #[tracing::instrument(skip_all, err, fields(managed = tracing::field::Empty))]
 pub async fn remove_managed_connector<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<ManagedConnectorPath>,
 ) -> Result<StatusCode, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let manager = person(&authorization.authorization, &headers)?;
     let account = managed_account(&state, manager, &path.account).await?;

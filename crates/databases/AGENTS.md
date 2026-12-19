@@ -10,7 +10,7 @@ module map. SQL grammar is `crates/database_sql`; the agent SQL adapter is
 
 - `cargo test -p databases --features
   postgres,inbound,ai_tools,gateway,entity_mutation` (`SQLX_OFFLINE` unset;
-  migrated local MacroDB).
+  migrated local QuewdDB).
 
 ## Gotchas
 

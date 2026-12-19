@@ -4,9 +4,9 @@
  * saying it was working doesn't stand. Only the running agent boots: a
  * script's process never publishes.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Started } from '@quewd/muppet/utilities/boot';
 import type { StatusContext } from '../../capabilities/status/context.ts';
 
 export const statusHandlers = (boot: {

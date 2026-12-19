@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use email_api_client::domain::models::{
     EmailApiError, MailboxSubscription, MailboxWatchDetails, ProviderId,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use outlook_emulator::{Fault, FaultError, OutlookEmulator, Route, Seed};
 use sqlx::PgPool;
 
@@ -47,7 +47,7 @@ impl MailboxWatchGateway for Gateway {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_subscription_graph_keeps_refusing_waits_longer_and_shows_in_the_mailbox_health(
     db: PgPool,
 ) {

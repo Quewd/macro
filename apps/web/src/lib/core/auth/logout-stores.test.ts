@@ -30,7 +30,7 @@ const { client, drafts, platform, spans, soupSession } = vi.hoisted(() => ({
 }));
 
 // Records spans in place of the exporter: names, attributes and errors.
-vi.mock('@macro-inc/observability', () => {
+vi.mock('@quewd/observability', () => {
   const start = (name: string) => {
     const record = {
       name,

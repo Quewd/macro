@@ -460,7 +460,7 @@ async fn recorded_turn_text_stays_out_of_the_prompt() {
         "anthropic/claude-opus-4-8",
         {
             let mut prompt = split_prompt("task A");
-            prompt.record(PromptSection::SdkDocs, "\n<macro_sdk>docs</macro_sdk>");
+            prompt.record(PromptSection::SdkDocs, "\n<quewd_sdk>docs</quewd_sdk>");
             prompt
         },
         "hi",

@@ -1,4 +1,4 @@
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import {
   MoveEntitiesDocument,
   SaveEmailDraftDocument,

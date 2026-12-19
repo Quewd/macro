@@ -894,11 +894,11 @@ export default {
     personal: '個人',
   },
   bookingPage: {
-    backToMacro: 'Quewdに戻る',
+    backToQuewd: 'Quewdに戻る',
     brandLabel: 'Quewd 日程調整',
     brandProduct: '日程調整',
     language: '言語',
-    schedulingByMacro: 'Quewdによる日程調整',
+    schedulingByQuewd: 'Quewdによる日程調整',
     pageLoading: '予約ページを読み込み中…',
     pageUnavailable: 'この予約ページは利用できません。',
     pageUnreachable: 'この予約ページを読み込めませんでした。',
@@ -1525,7 +1525,7 @@ export default {
     outOfOfficeDeclinesNone:
       'この時間はカレンダーに不在と表示されます。時間が重なる招待はそのまま残ります。',
     guestEditsRestricted: 'この予定を変更できるのは主催者のみです。',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Quewd通話を追加する前に、この予定の所要時間を設定してください。',
     callDetailsNotUpdated:
       '予定は保存されましたが、通話の詳細を更新できませんでした',
@@ -1676,7 +1676,7 @@ export default {
     detailsOutOfOffice: '不在',
     detailsSnapshot:
       '共有された予定の自分用コピーです。主催者が予定を変更しても更新されません。',
-    joinMacroCall: 'Quewd通話に参加',
+    joinQuewdCall: 'Quewd通話に参加',
     joinGoogleMeet: 'Google Meetに参加',
     joinMicrosoftTeams: 'Microsoft Teamsに参加',
     joinMeeting: '会議に参加',

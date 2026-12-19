@@ -2,7 +2,7 @@
 
 use axum::{Json, Router, extract::State, routing::get};
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -16,7 +16,7 @@ pub fn agent_iq_character_router<T, Access, Auth, S>(
 where
     T: IqCharacter,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -61,10 +61,10 @@ pub struct IqCharacterRequest {
 pub async fn get_iq_character<
     T: IqCharacter,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
 ) -> Result<Json<IqCharacterResponse>, AgentSessionApiError> {
     let character = state
         .service
@@ -91,10 +91,10 @@ pub async fn get_iq_character<
 pub async fn put_iq_character<
     T: IqCharacter,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<T, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Json(request): Json<IqCharacterRequest>,
 ) -> Result<Json<IqCharacterResponse>, AgentSessionApiError> {
     let character = state

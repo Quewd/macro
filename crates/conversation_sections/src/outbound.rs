@@ -1,6 +1,6 @@
 //! Postgres storage for [`SectionsRepo`].
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use sqlx::{PgPool, Row};
 
@@ -29,7 +29,7 @@ fn storage(error: sqlx::Error) -> SectionsError {
 impl SectionsRepo for PgSectionsRepo {
     async fn get(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<StoredSections>, SectionsError> {
         let row = sqlx::query(
             "SELECT document, version FROM user_conversation_sections WHERE user_id = $1",
@@ -49,7 +49,7 @@ impl SectionsRepo for PgSectionsRepo {
 
     async fn put(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         document: &Value,
         base_version: i64,
     ) -> Result<i64, SectionsError> {

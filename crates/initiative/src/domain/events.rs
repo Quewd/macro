@@ -4,9 +4,9 @@ use std::{future::Future, pin::Pin};
 
 use activity::{Actor, Attribution};
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroInitiativesTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdInitiativesTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use super::models::{InitiativeError, InitiativeId};
@@ -17,7 +17,7 @@ pub struct InitiativeEventActor {
     /// Principal mechanically responsible for the mutation.
     pub actor: Actor<'static>,
     /// User who delegated the mutation to the actor, when any.
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
 }
 
 impl From<Attribution> for InitiativeEventActor {
@@ -42,7 +42,7 @@ pub struct InitiativeChange {
     /// unshare left out, read before and after it. Empty for every change
     /// that cannot narrow access, and on events published before it existed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub lost_access: Vec<MacroUserIdStr<'static>>,
+    pub lost_access: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Events owned by initiatives. Property changes use the property domain's topic.
@@ -72,17 +72,17 @@ pub enum InitiativeTopicEvent {
 }
 
 impl TopicEvent for InitiativeTopicEvent {
-    type Topic = MacroInitiativesTopic;
+    type Topic = QuewdInitiativesTopic;
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// Broker envelope keyed by the initiative that initiated the operation.
-pub struct InitiativeMacroEvent {
+pub struct InitiativeQuewdEvent {
     key: String,
     event: Event<InitiativeTopicEvent>,
 }
 
-impl InitiativeMacroEvent {
+impl InitiativeQuewdEvent {
     /// Mint one stable event envelope; broker retries reuse its event id.
     pub fn new(id: InitiativeId, event: InitiativeTopicEvent) -> Self {
         Self {
@@ -92,7 +92,7 @@ impl InitiativeMacroEvent {
     }
 }
 
-impl MacroEvent for InitiativeMacroEvent {
+impl QuewdEvent for InitiativeQuewdEvent {
     type EventPayload = InitiativeTopicEvent;
     fn key(&self) -> &str {
         &self.key
@@ -110,7 +110,7 @@ pub trait InitiativeEventPublisher: Send + Sync + 'static {
     /// Publish an envelope without changing its stable event identifier.
     fn publish(
         &self,
-        event: InitiativeMacroEvent,
+        event: InitiativeQuewdEvent,
     ) -> Pin<Box<dyn Future<Output = Result<(), InitiativeError>> + Send + '_>>;
 }
 

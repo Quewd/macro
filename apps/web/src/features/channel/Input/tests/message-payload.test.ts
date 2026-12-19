@@ -124,7 +124,7 @@ describe('authored group references', () => {
 });
 
 describe('buildPostMessageRequest — bot mentions', () => {
-  const MACRO_AI_PRINCIPAL = 'bot|00000000-0000-0000-0000-00000000a1a1';
+  const QUEWD_AI_PRINCIPAL = 'bot|00000000-0000-0000-0000-00000000a1a1';
   const BOT_PRINCIPAL = 'bot|11111111-1111-1111-1111-111111111111';
 
   it('re-tags bot-principal user mentions as bot mentions', () => {
@@ -132,14 +132,14 @@ describe('buildPostMessageRequest — bot mentions', () => {
       snapshot: snap([
         { itemType: 'user', itemId: BOT_PRINCIPAL },
         { itemType: 'user', itemId: 'macro|human@example.com' },
-        { itemType: 'user', itemId: MACRO_AI_PRINCIPAL },
+        { itemType: 'user', itemId: QUEWD_AI_PRINCIPAL },
       ]),
     });
 
     expect(result.mentions).toEqual([
       { entity_type: 'bot', entity_id: BOT_PRINCIPAL },
       { entity_type: 'user', entity_id: 'macro|human@example.com' },
-      { entity_type: 'bot', entity_id: MACRO_AI_PRINCIPAL },
+      { entity_type: 'bot', entity_id: QUEWD_AI_PRINCIPAL },
     ]);
   });
 

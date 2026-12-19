@@ -1,4 +1,4 @@
-//! Postgres adapter for the `activity_events` table (MacroDB).
+//! Postgres adapter for the `activity_events` table (QuewdDB).
 
 mod team_feed;
 #[cfg(test)]
@@ -30,14 +30,14 @@ use crate::domain::{
     },
 };
 
-/// Writes activities to MacroDB.
+/// Writes activities to QuewdDB.
 #[derive(Debug, Clone)]
 pub struct PgActivityRepo {
     pool: PgPool,
 }
 
 impl PgActivityRepo {
-    /// Builds the adapter over a MacroDB pool.
+    /// Builds the adapter over a QuewdDB pool.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
@@ -365,7 +365,7 @@ impl ActivityReads for PgActivityRepo {
 
     async fn entity_activity(
         &self,
-        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         keys: &[(EntityType, String)],
         per_entity_limit: u32,
     ) -> Result<EntityActivityMap, Self::Err> {

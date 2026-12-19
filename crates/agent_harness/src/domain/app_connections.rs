@@ -14,7 +14,7 @@ use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::{NotificationService, ProduceNotification};
 use agent_session::domain::ports::AgentSessionRepo;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[cfg(test)]
 mod test;
@@ -44,7 +44,7 @@ pub fn connect_buttons(reply: &str) -> Vec<String> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SessionStanding {
     /// The owning user; `None` for a session a bot or team owns.
-    pub owner: Option<MacroUserIdStr<'static>>,
+    pub owner: Option<QuewdUserIdStr<'static>>,
     /// Archived sessions take no new turns.
     pub archived: bool,
 }
@@ -98,7 +98,7 @@ pub trait ConnectedApps: Send + Sync + 'static {
     /// enabled for tool use.
     fn connected_app_name(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> impl Future<Output = Result<Option<String>, Self::Err>> + Send;
 }
@@ -159,7 +159,7 @@ where
     pub async fn continue_session(
         &self,
         session_id: AgentSessionId,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_slug: &str,
         report_id: Option<AgentActionId>,
     ) -> Result<(), AppConnectedError> {

@@ -140,7 +140,7 @@ async fn customer_with(server: &MockServer, subscriptions: Vec<stripe::Subscript
     .await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_active_plan_ends_with_its_unused_time_refunded_to_the_card(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     customer_with(
@@ -238,7 +238,7 @@ async fn an_active_plan_ends_with_its_unused_time_refunded_to_the_card(pool: sql
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trial_ends_without_a_refund_and_a_team_subscription_is_left_alone(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     customer_with(
@@ -284,7 +284,7 @@ async fn a_trial_ends_without_a_refund_and_a_team_subscription_is_left_alone(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refund_that_fails_part_way_still_takes_what_was_refunded_off_the_balance(
     pool: sqlx::PgPool,
 ) {
@@ -352,7 +352,7 @@ async fn a_refund_that_fails_part_way_still_takes_what_was_refunded_off_the_bala
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_older_invoice_is_never_refunded_as_the_unused_time(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     customer_with(
@@ -393,7 +393,7 @@ async fn an_older_invoice_is_never_refunded_as_the_unused_time(pool: sqlx::PgPoo
     assert_eq!(writes.len(), 1, "only the cancellation: {writes:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_another_join_already_ended_is_not_ended_or_refunded_again(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     // The listing still shows it active, but by the time this call holds

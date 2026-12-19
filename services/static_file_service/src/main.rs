@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 use anyhow::Context;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 
 mod api;
 mod config;
@@ -10,7 +10,7 @@ mod service;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(

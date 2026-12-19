@@ -23,7 +23,7 @@ function within<T>(name: string, work: () => T): T {
   }
 }
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     span: (name: string) => {
       const span: FakeSpan = {

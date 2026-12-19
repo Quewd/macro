@@ -1,8 +1,8 @@
 // Take-overs as a source the agent keeps running through: delivered again after a restart, and never in a reply's way.
 import { describe, expect, test } from 'bun:test';
-import { behavior, serve } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
-import { lifecycle } from '@macro-inc/muppet/core/hook';
+import { behavior, serve } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
+import { lifecycle } from '@quewd/muppet/core/hook';
 import { screenHandlers } from '../../../events/handlers/screen.ts';
 import { screenSources } from '../../../events/sources/screen.ts';
 import { askLed, type ScreenPorts } from '../context.ts';

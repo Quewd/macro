@@ -8,7 +8,7 @@ mod redeploy;
 mod runtime_update;
 mod setup_notice;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -512,7 +512,7 @@ async fn paid_computer<Machines: crate::domain::ports::Fleets>(
                     "standard@2026-11".to_owned(),
                 )
                 .unwrap(),
-                created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+                created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
                 provision_traceparent: None,
                 agent: None,
             },
@@ -629,7 +629,7 @@ async fn an_agent_teammates_computer_gets_no_default_coding_agent() {
     let id = paid_computer(&operator).await;
     operator.repo.agents.lock().unwrap().insert(
         id,
-        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned())
+        quewd_user_id::user_id::QuewdUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned())
             .unwrap(),
     );
     operator.run_fleet_effects().await.unwrap();

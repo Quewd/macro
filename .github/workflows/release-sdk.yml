@@ -10,7 +10,7 @@ on:
       - .github/workflows/release-sdk.yml
 jobs:
   release:
-    name: Release @macro-inc/sdk
+    name: Release @quewd/sdk
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -65,7 +65,7 @@ jobs:
         run: |
           case "$IS_RELEASE" in
             true)
-              echo "Published @macro-inc/sdk@$RELEASE_VERSION ($RELEASE_TAG)" >> "$GITHUB_STEP_SUMMARY"
+              echo "Published @quewd/sdk@$RELEASE_VERSION ($RELEASE_TAG)" >> "$GITHUB_STEP_SUMMARY"
               ;;
             false)
               echo "No SDK release: packages/sdk version $RELEASE_VERSION is already published." >> "$GITHUB_STEP_SUMMARY"

@@ -5,12 +5,12 @@ mod test;
 
 use std::collections::HashSet;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::{
     models::{
-        GithubAppInstallationSource, GithubKey, MacroTaskId, ResolvedTeamTaskReference,
+        GithubAppInstallationSource, GithubKey, QuewdTaskId, ResolvedTeamTaskReference,
         TeamTaskReference,
     },
     ports::{GithubInstallationLister, GithubSyncRepo},
@@ -58,7 +58,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     type Err = sqlx::Error;
 
     #[tracing::instrument(skip(self), err)]
-    async fn get_task_ids(&self, github_key: GithubKey) -> Result<Vec<MacroTaskId>, Self::Err> {
+    async fn get_task_ids(&self, github_key: GithubKey) -> Result<Vec<QuewdTaskId>, Self::Err> {
         let task_ids: Vec<String> = sqlx::query!(
             r#"
             SELECT task_id FROM github_pr_tasks
@@ -72,7 +72,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
 
         Ok(task_ids
             .into_iter()
-            .filter_map(|t| MacroTaskId::from_short_uuid(&t))
+            .filter_map(|t| QuewdTaskId::from_short_uuid(&t))
             .collect())
     }
 
@@ -80,7 +80,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     async fn upsert_task_ids(
         &self,
         github_key: GithubKey,
-        task_ids: &[MacroTaskId],
+        task_ids: &[QuewdTaskId],
     ) -> Result<(), Self::Err> {
         let short_ids: Vec<String> = task_ids.iter().map(|t| t.short_uuid.clone()).collect();
         let ids: Vec<uuid::Uuid> = short_ids
@@ -121,8 +121,8 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     async fn filter_duplicate_tasks(
         &self,
         github_key: GithubKey,
-        task_ids: &[MacroTaskId],
-    ) -> Result<Vec<MacroTaskId>, Self::Err> {
+        task_ids: &[QuewdTaskId],
+    ) -> Result<Vec<QuewdTaskId>, Self::Err> {
         let short_ids: Vec<String> = task_ids.iter().map(|t| t.short_uuid.clone()).collect();
 
         let existing: Vec<String> = sqlx::query_scalar!(
@@ -191,7 +191,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
                     Ok(uuid) => Some(ResolvedTeamTaskReference {
                         reference,
                         team_id: row.team_id,
-                        task_id: MacroTaskId::from_uuid(&uuid),
+                        task_id: QuewdTaskId::from_uuid(&uuid),
                     }),
                     Err(e) => {
                         tracing::warn!(
@@ -207,7 +207,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn get_macro_ids_by_github_user_ids(
+    async fn get_quewd_ids_by_github_user_ids(
         &self,
         github_user_ids: &[String],
     ) -> Result<std::collections::HashMap<String, Vec<String>>, Self::Err> {
@@ -239,7 +239,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn get_macro_ids_by_github_logins(
+    async fn get_quewd_ids_by_github_logins(
         &self,
         github_logins: &[String],
     ) -> Result<std::collections::HashMap<String, Vec<String>>, Self::Err> {
@@ -291,7 +291,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
     async fn get_team_member_ids(
         &self,
         team_id: uuid::Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let user_ids: Vec<String> = sqlx::query_scalar!(
             r#"
             SELECT user_id
@@ -306,7 +306,7 @@ impl GithubSyncRepo for PgGithubSyncRepo {
 
         Ok(user_ids
             .into_iter()
-            .filter_map(|user_id| match MacroUserIdStr::try_from(user_id.clone()) {
+            .filter_map(|user_id| match QuewdUserIdStr::try_from(user_id.clone()) {
                 Ok(user_id) => Some(user_id),
                 Err(error) => {
                     tracing::warn!(

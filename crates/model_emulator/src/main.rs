@@ -4,7 +4,7 @@
 use std::net::SocketAddr;
 
 use clap::Parser;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env::Environment;
 use model_emulator::{ModelEmulator, StartError};
 
@@ -27,7 +27,7 @@ enum RunError {
 
 #[tokio::main]
 async fn main() -> Result<(), RunError> {
-    let _telemetry = MacroEntrypoint::new(Environment::Local).init();
+    let _telemetry = QuewdEntrypoint::new(Environment::Local).init();
     let args = Args::parse();
 
     let emulator = ModelEmulator::start_on(args.listen).await?;

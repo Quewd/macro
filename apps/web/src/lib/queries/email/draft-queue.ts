@@ -11,7 +11,7 @@ import {
   selectRecords,
 } from '@graphql-cache/exchange/record-selection';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   EmailDraftThreadFieldsFragmentDoc,
   EmailThreadMessageFieldsFragmentDoc,

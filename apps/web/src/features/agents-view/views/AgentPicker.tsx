@@ -21,7 +21,7 @@ import { AgentIcon } from '../components/AgentGlyph';
 import { AgentPickerIdentity } from '../components/AgentPickerIdentity';
 import { agentPickerGroups } from '../core/agent-picker-groups';
 import { localAgentSetupChoices } from '../core/local-agent-kinds';
-import { MACRO_PERSONA_ID, type RosterAgent } from '../core/roster';
+import { QUEWD_PERSONA_ID, type RosterAgent } from '../core/roster';
 import { createComposerModels } from '../queries/composer-models';
 import { AGENTS_TOUR } from '../tour';
 import { MobileAgentPicker } from './MobileAgentPicker';
@@ -61,11 +61,11 @@ function DesktopAgentPicker(props: AgentPickerProps) {
   const [open, setOpen] = createSignal(false);
   const catalog = createComposerModels(() => props.selected);
   const macro = () =>
-    props.agents.find((agent) => agent.id === MACRO_PERSONA_ID);
-  const macroCatalog = createComposerModels(macro);
+    props.agents.find((agent) => agent.id === QUEWD_PERSONA_ID);
+  const quewdCatalog = createComposerModels(macro);
   const groups = () => agentPickerGroups(props.agents);
   const setupChoices = () => localAgentSetupChoices(props.agents);
-  const rawModel = () => props.selected?.id === MACRO_PERSONA_ID;
+  const rawModel = () => props.selected?.id === QUEWD_PERSONA_ID;
   const model = () =>
     props.modelOverride ??
     props.selected?.defaultModel ??
@@ -145,7 +145,7 @@ function DesktopAgentPicker(props: AgentPickerProps) {
                     props.selected?.id === agent().id ? (model() ?? null) : null
                   }
                   disabled={Boolean(agent().unavailableReason)}
-                  options={macroCatalog.models().map((option) => ({
+                  options={quewdCatalog.models().map((option) => ({
                     id: option.id,
                     label: modelLabel(
                       option.id,
@@ -174,7 +174,7 @@ function DesktopAgentPicker(props: AgentPickerProps) {
                         )
                       : undefined
                   }
-                  emptyMessage={macroCatalog.message()}
+                  emptyMessage={quewdCatalog.message()}
                 />
               )}
             </Show>

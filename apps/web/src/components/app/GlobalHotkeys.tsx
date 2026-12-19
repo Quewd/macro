@@ -17,7 +17,7 @@ import {
   useHoldToTalk,
 } from '@app/features/dictation/hold-to-talk';
 import { useVocabularySync } from '@app/features/dictation/vocabulary-sync';
-import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
+import { openQuewdMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { inEnglish, t } from '@app/lib/i18n';
 import { beginInteraction } from '@app/observability/flow';
@@ -48,7 +48,7 @@ import Plus from '@icon/system/regular/plus.svg';
 import LogoutIcon from '@icon/system/regular/sign-out.svg';
 import Upload from '@icon/system/regular/upload.svg';
 import UserIcon from '@icon/system/regular/user.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useMutationUndoContext } from '@queries/undo';
 import { debounce } from '@solid-primitives/scheduled';
 import { ThemeChips } from '@theme/components/ThemeChips';
@@ -562,7 +562,7 @@ export default function GlobalShortcuts() {
     scopeId: 'global',
     description: () => t('commands.mcpSetup'),
     keyDownHandler: () => {
-      openMacroMcpSetupModal();
+      openQuewdMcpSetupModal();
       return true;
     },
     icon: IconGear,

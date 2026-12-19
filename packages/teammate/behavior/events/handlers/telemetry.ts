@@ -1,5 +1,5 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
 import type { TelemetryContext } from '../../capabilities/telemetry/context.ts';
 import type { CapabilityFailed } from '../../capabilities/telemetry/failures.ts';
 

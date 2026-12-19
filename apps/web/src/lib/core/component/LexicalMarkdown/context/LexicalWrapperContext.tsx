@@ -2,7 +2,7 @@
  * @file Wrap the Lexical Editor in some helpful utilities.
  */
 
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type EditorType,
   type NodeIdMappings,

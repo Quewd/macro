@@ -1,7 +1,7 @@
 import { globalSplitManager } from '@app/signal/splitLayout';
 import type { useSplitLayout } from '@components/app/split-layout/layout';
 import type { OpenSplitResult } from '@components/app/split-layout/layoutManager';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { ProjectSection } from './core/project';
 import { projectHostedContent } from './project-content';
 

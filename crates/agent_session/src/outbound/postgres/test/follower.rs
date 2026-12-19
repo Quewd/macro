@@ -5,7 +5,7 @@ const PROMPTER: &str = "macro|agent-session-prompter@example.com";
 /// Following a session records each person once, whoever owns it, and
 /// touches neither access nor history: listing it is Soup's job, and who may
 /// read it stays with `entity_access`.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn following_records_each_person_once_and_grants_nothing(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot_id = create_test_bot(&pool).await;
@@ -69,7 +69,7 @@ async fn followers(pool: &PgPool, session: AgentSessionId) -> Vec<String> {
 /// A session a task assignment opens, by a person, by an agent for a person,
 /// or by a task inheriting a Project's agents, is hidden like any thread
 /// session but followed by its owner from creation, which lists it for them.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_assignment_session_is_followed_by_its_owner_from_creation(pool: PgPool) {
     use trigger_context::TriggerOrigin;
     use trigger_context::origin::{AgentActor, Caller, Lineage};
@@ -131,7 +131,7 @@ async fn an_assignment_session_is_followed_by_its_owner_from_creation(pool: PgPo
 
 /// A session a mention in a thread opens stays hidden and unfollowed: its
 /// thread is where it is read, until someone prompts it from the session.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mention_session_is_followed_by_nobody(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot_id = create_test_bot(&pool).await;

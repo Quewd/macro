@@ -24,7 +24,7 @@ use ai_usage::financial::{FinalizeInvocation, InvocationId};
 use async_trait::async_trait;
 use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -285,14 +285,14 @@ pub(crate) struct LedgerError(#[from] pub(crate) sqlx::Error);
 #[async_trait]
 pub(crate) trait SolverRuns: Send + Sync {
     /// Start a run for `agent`, unless a per-agent cap refuses it.
-    async fn start(&self, agent: &MacroUserIdStr<'static>) -> Result<RunStart, LedgerError>;
+    async fn start(&self, agent: &QuewdUserIdStr<'static>) -> Result<RunStart, LedgerError>;
 
     /// Take one model call from `run`, which must be `agent`'s, live, and
     /// have a call and an in-flight slot left.
     async fn take_model_call(
         &self,
         run: SolverRunId,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<Result<(), RunRefusal>, LedgerError>;
 
     /// End `agent`'s `run`: it is spent, and no longer counts as live, and
@@ -302,7 +302,7 @@ pub(crate) trait SolverRuns: Send + Sync {
     async fn end(
         &self,
         run: SolverRunId,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         observed: Option<&Observed>,
     ) -> Result<(), LedgerError>;
 
@@ -326,7 +326,7 @@ pub(crate) struct SolveCaps {
 pub(crate) struct SolveClaim {
     pub(crate) solve_id: Uuid,
     pub(crate) run: SolverRunId,
-    pub(crate) agent: MacroUserIdStr<'static>,
+    pub(crate) agent: QuewdUserIdStr<'static>,
     pub(crate) caps: SolveCaps,
     /// The vendor blocked our key: a new solve is refused, a known one
     /// still replays.
@@ -372,7 +372,7 @@ pub(crate) trait SolveLedger: Send + Sync {
 pub(crate) struct RecognitionClaim {
     pub(crate) recognize_id: Uuid,
     pub(crate) run: SolverRunId,
-    pub(crate) agent: MacroUserIdStr<'static>,
+    pub(crate) agent: QuewdUserIdStr<'static>,
     pub(crate) kind: RecognitionKind,
     /// At most this many of the agent's recognitions run at once.
     pub(crate) concurrent: u8,

@@ -24,12 +24,12 @@ abnormally.
 
 - Check that the consumer is running (`aws.ecs.service.running`) and not
   crashing (task stop reasons, error logs).
-- If it is running, check what it waits on. The email workers write to MacroDB
+- If it is running, check what it waits on. The email workers write to QuewdDB
   and call Gmail per mailbox; a slow database or Gmail rate limits stall them.
-  See the [MacroDB runbook](macrodb.md).
+  See the [QuewdDB runbook](macrodb.md).
 - A sudden rise in enqueues (`aws.sqs.number_of_messages_sent`) on the backfill
   queue means many mailboxes started backfilling at once, which also loads
-  MacroDB.
+  QuewdDB.
 - The link-maintenance queue backs up every morning while the daily sweep
   purges unused and inactive inboxes; that is expected. Inbox removals people
   ask for use the refresh queue, a work queue, and should not wait.

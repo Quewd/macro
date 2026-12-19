@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::ports::HostScope;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn releasing_awake_units_notifies_waiters_in_the_same_transaction(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);

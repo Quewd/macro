@@ -5,7 +5,7 @@ use models_email::service::{address::ContactInfo, link::UserProvider};
 
 fn context() -> ProjectionContext {
     let link_id = Uuid::now_v7();
-    let owner = MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap();
+    let owner = QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap();
     let now = chrono::Utc::now();
     let message = serde_json::from_value(serde_json::json!({
         "db_id":Uuid::now_v7(),"thread_db_id":Uuid::now_v7(),"link_id":link_id,"provider_id":"message","provider_thread_id":"conversation",
@@ -44,8 +44,8 @@ fn context() -> ProjectionContext {
 }
 
 /// A viewer holding the admin role. Staff is the role, never an email domain.
-fn staff_viewer() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap()
+fn staff_viewer() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap()
 }
 
 fn lease_for(context: &ProjectionContext) -> ProjectionLease {
@@ -70,7 +70,7 @@ fn lease_for(context: &ProjectionContext) -> ProjectionLease {
 #[test]
 fn an_old_domain_viewer_without_the_admin_role_gets_no_staff_push() {
     let mut context = context();
-    let old_domain = MacroUserIdStr::try_from("macro|someone@quewd.com".to_owned()).unwrap();
+    let old_domain = QuewdUserIdStr::try_from("macro|someone@quewd.com".to_owned()).unwrap();
     context.viewers = HashSet::from([context.link.macro_id.clone(), old_domain]);
     context.staff = HashSet::new();
 
@@ -93,7 +93,7 @@ fn historical_imports_and_removed_messages_never_notify() {
 }
 
 #[test]
-fn sent_drafts_trash_and_macro_notifications_do_not_notify() {
+fn sent_drafts_trash_and_quewd_notifications_do_not_notify() {
     let mut context = context();
     let current = context.message.as_mut().unwrap();
     current.message.is_sent = true;
@@ -165,7 +165,7 @@ fn notification_retry_preserves_ids_and_staff_push_policy() {
 
 #[test]
 fn user_category_keeps_its_event_type_and_publication_identity() {
-    use quewd_event_broker::MacroEvent;
+    use quewd_event_broker::QuewdEvent;
     let context = context();
     let id = Uuid::now_v7();
     let action = crate::domain::models::mailbox_action::MailboxAction::Category {
@@ -188,7 +188,7 @@ fn user_category_keeps_its_event_type_and_publication_identity() {
 
 #[tokio::test]
 async fn persisted_projection_restores_invocation_when_publishing_later() {
-    use quewd_event_broker::MacroEvent;
+    use quewd_event_broker::QuewdEvent;
     let context = context();
     let id = Uuid::now_v7();
     let event: ProjectionEvent = serde_json::from_value(serde_json::json!({
@@ -288,15 +288,15 @@ impl MailboxProjectionRepository for OneEvent {
 struct Published(std::sync::Arc<std::sync::Mutex<Vec<quewd_event_broker::Event<EmailTopicEvent>>>>);
 
 impl MailboxProjectionEffects for Published {
-    async fn publish(&self, event: EmailMacroEvent) -> Result<(), MailboxError> {
-        use quewd_event_broker::MacroEvent;
+    async fn publish(&self, event: EmailQuewdEvent) -> Result<(), MailboxError> {
+        use quewd_event_broker::QuewdEvent;
         self.0.lock().unwrap().push(event.event().clone());
         Ok(())
     }
     async fn refresh(
         &self,
         _: Uuid,
-        _: &HashSet<MacroUserIdStr<'static>>,
+        _: &HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         Ok(())
     }
@@ -450,7 +450,7 @@ async fn imports_and_older_generations_report_no_categories() {
 }
 
 #[tokio::test]
-async fn a_category_written_in_macro_keeps_who_wrote_it() {
+async fn a_category_written_in_quewd_keeps_who_wrote_it() {
     let routine = Uuid::now_v7();
     let event = serde_json::json!({
         "kind": "organization", "thread_id": Uuid::now_v7(), "actor": "macro|owner@example.com",

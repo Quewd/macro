@@ -15,7 +15,7 @@ where
     R: InboxSyncRepository,
     G: InboxSyncGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher,
+    E: QuewdEventBroker + InboxSyncRefresher,
 {
     let mut tx = ctx.repository.begin_delete().await.map_err(|e| {
         ProcessingError::Retryable(DetailedError {
@@ -123,7 +123,7 @@ where
 
     publish_email_event(
         &ctx.effects,
-        &EmailMacroEvent::message_deleted(MessageDeletedMetadata {
+        &EmailQuewdEvent::message_deleted(MessageDeletedMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             message_id: message.db_id,

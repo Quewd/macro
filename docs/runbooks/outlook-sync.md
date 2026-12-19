@@ -356,6 +356,6 @@ projections) keeps retrying it, and no monitor counts it: search `"mailbox sync 
   `persistence` by their database error kind or SQLSTATE: lock timeouts and
   serialization failures point at contention; connection errors at the pool or
   the database.
-- Follow the [MacroDB runbook](macrodb.md) for locks, connections and load.
-- Levers: as in the MacroDB runbook. Each deferral retries after 30 seconds,
+- Follow the [QuewdDB runbook](macrodb.md) for locks, connections and load.
+- Levers: as in the QuewdDB runbook. Each deferral retries after 30 seconds,
   doubling for a message that keeps failing.

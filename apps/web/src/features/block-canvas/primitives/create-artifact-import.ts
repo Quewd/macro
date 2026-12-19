@@ -1,5 +1,5 @@
 import { beginInteraction } from '@app/observability/flow';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import {
   type GraphicsDocument,
   insertShapesCommand,

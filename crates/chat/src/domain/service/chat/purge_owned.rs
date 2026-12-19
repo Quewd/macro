@@ -10,13 +10,13 @@ use crate::domain::{
 };
 use entity_access::domain::models::EntityAccessReceipt;
 use entity_access_management::domain::ports::EntityAccessManagementService;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use model_entity::EntityType;
 use model_owner::Owner;
 use rootcause::{Report, prelude::*};
 use shared_entity_registry::{OwnedPurgeOutcome, PurgeOwnedEntity};
 
-impl<R: ChatRepo, ToolSetContext, Eam: EntityAccessManagementService, B: MacroEventBroker>
+impl<R: ChatRepo, ToolSetContext, Eam: EntityAccessManagementService, B: QuewdEventBroker>
     PurgeOwnedEntity for ChatServiceImpl<R, ToolSetContext, Eam, B>
 where
     ToolSetContext: Clone + Send + Sync + 'static,

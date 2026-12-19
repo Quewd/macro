@@ -7,7 +7,7 @@ use agent_mail_realtime::domain::{MailHint, MailHints};
 use async_graphql::{Context, ID, Subscription, Union};
 use futures::Stream;
 use graphql_common::{GraphqlCacheDeletion, require_authenticated_user};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use team_agents::domain::models::TeamAgentError;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
 
@@ -96,7 +96,7 @@ impl TeamAgentMailSubscriptionRoot {
         impl Stream<Item = async_graphql::Result<Vec<GraphqlTeamAgentMailUpdate>>> + 'static,
     > {
         let viewer = require_authenticated_user(ctx)?;
-        let agent = MacroUserIdStr::parse_from_str(agent_id.as_str())
+        let agent = QuewdUserIdStr::parse_from_str(agent_id.as_str())
             .map_err(|_| not_found())?
             .into_owned();
         let reads = ctx.data::<TeamAgentMailGraphqlContext>()?.0.clone();

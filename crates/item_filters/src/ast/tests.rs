@@ -800,7 +800,7 @@ fn it_expands_multiple_option_ids_as_or() {
 #[test]
 fn it_expands_entity_ref_filter() {
     let prop_def_id = Uuid::new_v4();
-    let entity_id = "macro|user@test.com".to_string();
+    let entity_id = "macro|user@test.example.com".to_string();
     let f = EntityFilters {
         property_filters: vec![PropertyFilter {
             property_definition_id: prop_def_id.to_string(),
@@ -1514,7 +1514,7 @@ fn crm_domains_expand_to_any_direction_or() {
 fn crm_addresses_expand_to_any_direction_or() {
     let f = EntityFilters {
         email_filters: crate::EmailFilters {
-            crm_addresses: vec!["alice@acme.com".to_string()],
+            crm_addresses: vec!["alice@acme.example.com".to_string()],
             ..Default::default()
         },
         ..Default::default()
@@ -1522,14 +1522,14 @@ fn crm_addresses_expand_to_any_direction_or() {
 
     let ast = EntityFilterAst::new_from_filters(f).unwrap().unwrap();
     let scope = ast.email_filter.crm_scope.expect("crm scope should be set");
-    assert_matches!(scope, CrmScope::Addresses(ref a) if a == &vec!["alice@acme.com".to_string()]);
+    assert_matches!(scope, CrmScope::Addresses(ref a) if a == &vec!["alice@acme.example.com".to_string()]);
 
     let tree = Arc::into_inner(ast.email_filter.tree.expect("email filter tree set")).unwrap();
     let json = serde_json::to_value(tree).unwrap();
     let s = json.to_string();
     assert!(s.contains("Sender"));
     assert!(s.contains("Recipient"));
-    assert!(s.contains("alice@acme.com"));
+    assert!(s.contains("alice@acme.example.com"));
 }
 
 fn crm_ast(email_filters: crate::EmailFilters) -> EntityFilterAst {
@@ -1610,7 +1610,7 @@ fn crm_domains_and_addresses_together_is_rejected() {
     let f = EntityFilters {
         email_filters: crate::EmailFilters {
             crm_domains: vec!["acme.com".to_string()],
-            crm_addresses: vec!["alice@acme.com".to_string()],
+            crm_addresses: vec!["alice@acme.example.com".to_string()],
             ..Default::default()
         },
         ..Default::default()
@@ -1692,7 +1692,7 @@ fn crm_addresses_are_lowercased_in_scope_tag() {
     let ast = EntityFilterAst::new_from_filters(f).unwrap().unwrap();
     let scope = ast.email_filter.crm_scope.expect("scope");
     match scope {
-        CrmScope::Addresses(a) => assert_eq!(a, vec!["alice@acme.com".to_string()]),
+        CrmScope::Addresses(a) => assert_eq!(a, vec!["alice@acme.example.com".to_string()]),
         CrmScope::Domains(_) => panic!("expected Addresses variant"),
     }
 }

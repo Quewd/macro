@@ -1,6 +1,6 @@
 import { voiceMode } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { ComposerEditor } from '@core/component/LexicalMarkdown/component/ComposerEditor';
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
@@ -24,8 +24,8 @@ import {
   updateDragInsertPreviewFromCoordinates,
 } from '@core/component/LexicalMarkdown/utils/dragInsertUtils';
 import { handleUserMention } from '@core/component/LexicalMarkdown/utils/mentionsUtils';
-import { isMacroAgentId } from '@core/constant/quewdAgent';
-import { isMacroNewId } from '@core/constant/quewdNew';
+import { isQuewdAgentId } from '@core/constant/quewdAgent';
+import { isQuewdNewId } from '@core/constant/quewdNew';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { createMessageComposer } from '@core/messages/create-message-composer';
 import { isMobile } from '@core/mobile/isMobile';
@@ -362,7 +362,7 @@ export function ChannelInput(props: ChannelInputProps) {
   const markdownEditor = createConfiguredChannelMarkdownEditor({
     groupMentions,
     namespace: props.markdownNamespace ?? 'channel-input-markdown',
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     enableMentions: initialFeatures.mentions !== false,
     mentionSources: participantsOnly ? ['users'] : undefined,
     disableMentionTracking: participantsOnly || undefined,
@@ -515,7 +515,7 @@ export function ChannelInput(props: ChannelInputProps) {
     (transformUsers
       ? transformUsers([])
       : mentionPeopleMembers(mentionUsers())
-    ).find((user) => isMacroAgentId(user.id) || isMacroNewId(user.id));
+    ).find((user) => isQuewdAgentId(user.id) || isQuewdNewId(user.id));
   const addMenuGroups = (): ComposerAddMenuGroup[] => {
     const create = (
       id: string,
@@ -633,7 +633,7 @@ export function ChannelInput(props: ChannelInputProps) {
             ? [
                 {
                   id: 'ask-macro',
-                  label: t('channelComposer.askMacro'),
+                  label: t('channelComposer.askQuewd'),
                   icon: <EntityIcon targetType="agent" size="xs" />,
                   hint: '@quewd',
                   onSelect: () =>

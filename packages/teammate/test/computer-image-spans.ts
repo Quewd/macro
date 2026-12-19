@@ -3,7 +3,7 @@
  * `commands.ts` does, from this process's environment, then makes the
  * `agent.start` and `captcha.solve_captcha` spans and flushes them.
  */
-import { Telemetry } from '@macro-inc/observability/core';
+import { Telemetry } from '@quewd/observability/core';
 import {
   startTelemetryAs,
   trace,

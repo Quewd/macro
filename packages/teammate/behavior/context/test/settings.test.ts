@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { join } from 'node:path';
 import { parseSettings, Settings, settingsSection } from '../settings.ts';
-import { MacroUserId } from '../user-id.ts';
+import { QuewdUserId } from '../user-id.ts';
 
 const file = '/agent/agent.json';
 const settings = {
-  owner: MacroUserId.parse('macro|owner@example.com'),
-  me: MacroUserId.parse('macro|agent@example.com'),
+  owner: QuewdUserId.parse('macro|owner@example.com'),
+  me: QuewdUserId.parse('macro|agent@example.com'),
   name: 'Agent',
   email: 'agent@example.com',
   timeZone: 'America/New_York',

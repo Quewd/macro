@@ -7,7 +7,7 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::spawn_in_current_span;
@@ -43,7 +43,7 @@ pub(super) enum ThreadAccess {
 /// lifetime parameter cannot show.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub(super) struct ThreadAccessKey {
-    pub(super) user_id: MacroUserIdStr<'static>,
+    pub(super) user_id: QuewdUserIdStr<'static>,
     pub(super) thread_id: Uuid,
 }
 
@@ -90,7 +90,7 @@ impl<A: EntityAccessService> ThreadAccessLoader<A> {
     )]
     async fn check(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         thread_ids: &[Uuid],
     ) -> HashMap<Uuid, ThreadAccess> {
         let thread_id_strings = thread_ids.iter().map(Uuid::to_string).collect::<Vec<_>>();
@@ -152,7 +152,7 @@ impl<A: EntityAccessService> Loader<ThreadAccessKey> for ThreadAccessLoader<A> {
         keys: &[ThreadAccessKey],
     ) -> Result<HashMap<ThreadAccessKey, ThreadAccess>, Infallible> {
         // A request's readers ask for one viewer, so this is one group.
-        let mut by_user: HashMap<&MacroUserIdStr<'static>, Vec<Uuid>> = HashMap::new();
+        let mut by_user: HashMap<&QuewdUserIdStr<'static>, Vec<Uuid>> = HashMap::new();
         for key in keys {
             by_user.entry(&key.user_id).or_default().push(key.thread_id);
         }

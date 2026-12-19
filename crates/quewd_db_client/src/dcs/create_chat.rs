@@ -4,14 +4,14 @@ use model::{IDWithTimeStamps, chat::NewChatAttachment};
 use model_entity::EntityType;
 use models_permissions::share_permission::SharePermissionV2;
 use models_permissions::share_permission::access_level::AccessLevel;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{Pool, Postgres};
 
 #[tracing::instrument(skip(db, name))]
 #[expect(clippy::too_many_arguments, reason = "too annoying to fix")]
 pub async fn create_chat_v2(
     db: &Pool<Postgres>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     name: &str,
     model: &str,
     project_id: Option<&str>,

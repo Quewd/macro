@@ -7,8 +7,8 @@
 use quewd_env_var::env_vars;
 
 env_vars! {
-/// MacroDB database url
+/// QuewdDB database url
 pub struct DatabaseUrl;
-/// MacroCache redis uri
+/// QuewdCache redis uri
 pub struct RedisUri;
 }

@@ -1,12 +1,12 @@
-import IconShareMacro from '@icon/share.svg';
+import IconShareQuewd from '@icon/share.svg';
 import IconChannels from '@icon/system/regular/chats-circle.svg';
 import IconEmail from '@icon/system/regular/envelope.svg';
 import IconFileMd from '@icon/system/regular/file.svg';
 import IconFolder from '@icon/system/regular/folder-simple.svg';
-import IconChannelMacro from '@icon/system/regular/hash-straight.svg';
+import IconChannelQuewd from '@icon/system/regular/hash-straight.svg';
 import IconHome from '@icon/system/regular/house.svg';
 import IconTasks from '@icon/system/regular/list-checks.svg';
-import IconTaskMacro from '@icon/system/regular/list-checks.svg';
+import IconTaskQuewd from '@icon/system/regular/list-checks.svg';
 import IconSearch from '@icon/system/regular/magnifying-glass.svg';
 import IconCall from '@icon/system/regular/phone-call.svg';
 import IconPlus from '@icon/system/regular/plus.svg';
@@ -249,7 +249,7 @@ function navIconStyle(props: {
   };
 }
 
-function MacroNavIcon(props: {
+function QuewdNavIcon(props: {
   name: string;
   active?: boolean;
   accent?: boolean;
@@ -1460,7 +1460,7 @@ export function HomeMobileDocsShot() {
                   agent chat
                 </span>
                 <span class="home-mobile-docs-mention">
-                  <IconChannelMacro
+                  <IconChannelQuewd
                     aria-hidden="true"
                     style={{
                       color: 'var(--c2)',
@@ -1491,7 +1491,7 @@ export function HomeMobileDocsShot() {
                   username
                 </span>
                 <span class="home-mobile-docs-mention home-mobile-docs-task-mention">
-                  <IconTaskMacro
+                  <IconTaskQuewd
                     aria-hidden="true"
                     style={{
                       color: 'var(--a2)',
@@ -3917,7 +3917,7 @@ export function PropertiesPanel() {
             padding: '4px 9px',
           }}
         >
-          <IconShareMacro
+          <IconShareQuewd
             style={{
               color: 'var(--c2)',
               display: 'block',
@@ -4352,7 +4352,7 @@ function _ImportGraphic() {
                 padding: '10px 14px',
               }}
             >
-              <MacroNavIcon name="files" size={14} />
+              <QuewdNavIcon name="files" size={14} />
               <span
                 style={{
                   color: 'var(--c1)',

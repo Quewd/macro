@@ -1,7 +1,7 @@
 //! A user's time zone is their calendar settings' default, else their primary calendar's.
 
 use calendar_events::domain::ports::CalendarOccurrenceService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::ports::UserTimeZones;
 
@@ -18,7 +18,7 @@ impl<Calendars> CalendarTimeZones<Calendars> {
 }
 
 impl<Calendars: CalendarOccurrenceService> UserTimeZones for CalendarTimeZones<Calendars> {
-    async fn time_zone(&self, user: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn time_zone(&self, user: &QuewdUserIdStr<'static>) -> Option<String> {
         self.calendars
             .time_zone(user.as_ref())
             .await

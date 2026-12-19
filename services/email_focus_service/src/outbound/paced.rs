@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use ai_usage::{UsageEvent, UsageRecorder, UsageTracking};
 use email::domain::focus::{ClassifierLane, FocusClassifier, FocusClassifierError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use tracing::{Instrument as _, field::Empty};
 use uuid::Uuid;
@@ -44,7 +44,7 @@ impl<C> PacedClassifier<C> {
 impl<C: FocusClassifier> FocusClassifier for PacedClassifier<C> {
     async fn answer(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
         input: &Value,
         questions: &[&'static str],

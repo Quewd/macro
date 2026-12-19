@@ -316,7 +316,7 @@ export function useEmailThreadTools(props: EmailThreadToolsOptions) {
       condition: () => isOwnThread() && emailCtx.isThreadMarkedUnread(),
       hotkeyToken: TOKENS.entity.action.markRead,
     },
-    askMacro: {
+    askQuewd: {
       label: 'Ask Quewd',
       icon: ChatWithAgentIcon,
       action: () => {

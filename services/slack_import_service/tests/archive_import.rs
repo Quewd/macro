@@ -19,7 +19,7 @@ use entity_access::{
 };
 use import::outbound::pg_import_repo::PgImportRepo;
 use quewd_queues::{SlackImportDlq, SlackImportQueue};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest, Sha256};
 use slack_import_worker::composition::{
     authorizer::WorkerAuthorizer, channel_sink::ChannelImportSink,
@@ -210,8 +210,8 @@ async fn resources(endpoint: &str) -> Resources {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|t17@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|t17@example.com").unwrap()
 }
 
 async fn team(pool: &PgPool) -> TeamId {
@@ -242,13 +242,13 @@ fn access(team: TeamId) -> EntityAccessReceipt<AdminTeamRole> {
 // all target IDs in public receipts; reference disclosure uses the real lookup.
 struct Admin(WorkerAuthorizer<Access>);
 impl ImportAuthorizer for Admin {
-    async fn require_admin(&self, team: TeamId, user: &MacroUserIdStr<'_>) -> PortResult<()> {
+    async fn require_admin(&self, team: TeamId, user: &QuewdUserIdStr<'_>) -> PortResult<()> {
         self.0.require_admin(team, user).await
     }
     async fn require_target(
         &self,
         team: TeamId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         metadata: &ConversationMetadata,
         target: Uuid,
     ) -> PortResult<()> {
@@ -258,7 +258,7 @@ impl ImportAuthorizer for Admin {
 impl ImportProgressAccess for Admin {
     async fn participating_targets(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: &[Uuid],
     ) -> PortResult<Vec<Uuid>> {
         Ok(vec![])
@@ -268,7 +268,7 @@ struct NoGateway;
 impl ImportNotifier for NoGateway {
     async fn invalidate(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: TeamId,
         _: JobId,
         _: u64,

@@ -2,8 +2,8 @@ use super::*;
 use quewd_user_id::cowlike::CowLike;
 use std::collections::BTreeMap;
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@test.com"))
         .unwrap()
         .into_owned()
 }
@@ -127,7 +127,7 @@ struct BackfillState {
 }
 
 impl FakeRepo {
-    fn syncing(user: MacroUserIdStr<'static>) -> Self {
+    fn syncing(user: QuewdUserIdStr<'static>) -> Self {
         let repo = Self::default();
         repo.connections.lock().unwrap().push(Connection {
             id: quewd_uuid::generate_uuid_v7(),
@@ -147,7 +147,7 @@ impl FakeRepo {
 
 #[async_trait]
 impl SyncRepository for FakeRepo {
-    async fn by_user(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Connection>> {
+    async fn by_user(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Connection>> {
         let connections = self.connections.lock().unwrap();
         Ok(connections.iter().find(|c| &c.user_id == user).cloned())
     }
@@ -367,7 +367,7 @@ struct Rollout(bool);
 
 #[async_trait]
 impl BackfillRollout for Rollout {
-    async fn enabled(&self, _user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn enabled(&self, _user: &QuewdUserIdStr<'static>) -> Result<bool> {
         Ok(self.0)
     }
 }
@@ -387,19 +387,19 @@ impl CallImportService for NoCalls {
     async fn ingest(&self, _call: ImportedCall) -> Result<Uuid> {
         Err(rootcause::report!("no calls in this test"))
     }
-    async fn list(&self, _user: &MacroUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
+    async fn list(&self, _user: &QuewdUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
         Ok(Vec::new())
     }
     async fn list_source_records(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _provider: CallProvider,
     ) -> Result<Vec<ImportedCallRecord>> {
         Ok(Vec::new())
     }
     async fn read(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _id: Uuid,
     ) -> Result<Option<CallEntityRecord>> {
         Ok(None)
@@ -477,7 +477,7 @@ async fn connecting_granola_without_api_access_starts_nothing() {
     let flagged = user("flagged");
     let fake = FakeConnectors::new()
         .with_connect_app("granola", false)
-        .with_macro_connect_enabled(&flagged)
+        .with_quewd_connect_enabled(&flagged)
         .with_connection(&flagged, FakeConnection::app("granola"));
     let service = service(FakeRepo::default(), &fake);
 
@@ -503,19 +503,19 @@ impl CallImportService for RecordedCalls {
         self.0.lock().unwrap().push(call);
         Ok(quewd_uuid::generate_uuid_v7())
     }
-    async fn list(&self, _user: &MacroUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
+    async fn list(&self, _user: &QuewdUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
         Ok(Vec::new())
     }
     async fn list_source_records(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _provider: CallProvider,
     ) -> Result<Vec<ImportedCallRecord>> {
         Ok(Vec::new())
     }
     async fn read(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _id: Uuid,
     ) -> Result<Option<CallEntityRecord>> {
         Ok(None)

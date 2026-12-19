@@ -2,16 +2,16 @@
 //!
 //! Follows the canonical pattern in `documents/src/domain/events.rs`:
 //! per-variant metadata structs, a [`TopicEvent`] enum tagged by `event_type`,
-//! and a [`MacroEvent`] wrapper keyed by channel id.
+//! and a [`QuewdEvent`] wrapper keyed by channel id.
 
 #[cfg(test)]
 mod test;
 
 use channel_sender::ChannelSender;
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroChannelsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdChannelsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -42,13 +42,13 @@ pub struct ChannelCreatedMetadata {
     pub actor: ChannelSender<'static>,
     /// User the actor created the channel for, when the actor is a bot.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
     /// Type of channel that was created.
     pub channel_type: ChannelType,
     /// Stored channel name; `None` for direct message / unnamed channels.
     pub channel_name: Option<String>,
     /// Active participants after creation (including the owner).
-    pub participant_user_ids: Vec<MacroUserIdStr<'static>>,
+    pub participant_user_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Metadata for [`ChannelTopicEvent::Updated`].
@@ -58,7 +58,7 @@ pub struct ChannelUpdatedMetadata {
     /// The id of the updated channel.
     pub channel_id: Uuid,
     /// The user who updated the channel.
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
     /// Stored channel name before the update.
     pub previous_name: Option<String>,
     /// Stored channel name after the update; equal to `previous_name` when
@@ -73,7 +73,7 @@ pub struct ChannelPictureChangedMetadata {
     /// Channel whose picture changed.
     pub channel_id: Uuid,
     /// User who changed the picture.
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
 }
 
 /// Metadata for [`ChannelTopicEvent::Deleted`].
@@ -88,7 +88,7 @@ pub struct ChannelDeletedMetadata {
     /// memberships are gone by the time this is consumed, so consumers that
     /// tell members about the delete cannot look them up.
     #[serde(default)]
-    pub participant_user_ids: Vec<MacroUserIdStr<'static>>,
+    pub participant_user_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// The channel-only shape of a posted message.
@@ -134,7 +134,7 @@ pub struct ChannelParticipantAddedMetadata {
     /// self-service join.
     pub added_by: ChannelSender<'static>,
     /// Users added by this mutation.
-    pub added_user_ids: Vec<MacroUserIdStr<'static>>,
+    pub added_user_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Metadata for [`ChannelTopicEvent::ParticipantRemoved`].
@@ -147,9 +147,9 @@ pub struct ChannelParticipantRemovedMetadata {
     pub channel_type: ChannelType,
     /// Actor who removed the participants; equals the sole removed user for a
     /// self-service leave.
-    pub removed_by: MacroUserIdStr<'static>,
+    pub removed_by: QuewdUserIdStr<'static>,
     /// Users removed by this mutation.
-    pub removed_user_ids: Vec<MacroUserIdStr<'static>>,
+    pub removed_user_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// Metadata for [`ChannelTopicEvent::AccessRequested`].
@@ -161,14 +161,14 @@ pub struct ChannelAccessRequestedMetadata {
     /// The attempt; channel participants read its current outcome by id.
     pub request_id: Uuid,
     /// Person asking to join.
-    pub requester_id: MacroUserIdStr<'static>,
+    pub requester_id: QuewdUserIdStr<'static>,
     /// The requester's profile name when they asked, if they had one. Absent
     /// on events from before it was added.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub requester_name: Option<String>,
 }
 
-/// Events that can be published to [`MacroChannelsTopic`].
+/// Events that can be published to [`QuewdChannelsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
@@ -199,18 +199,18 @@ pub enum ChannelTopicEvent {
 }
 
 impl TopicEvent for ChannelTopicEvent {
-    type Topic = MacroChannelsTopic;
+    type Topic = QuewdChannelsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroChannelsTopic`], keyed by channel id.
-pub struct ChannelMacroEvent {
+/// Publishable event for [`QuewdChannelsTopic`], keyed by channel id.
+pub struct ChannelQuewdEvent {
     key: String,
     event: Event<ChannelTopicEvent>,
 }
 
-impl ChannelMacroEvent {
+impl ChannelQuewdEvent {
     /// Build a picture update event keyed by the channel id.
     pub fn picture_changed(metadata: ChannelPictureChangedMetadata) -> Self {
         Self::new(
@@ -271,7 +271,7 @@ impl ChannelMacroEvent {
     }
 }
 
-impl MacroEvent for ChannelMacroEvent {
+impl QuewdEvent for ChannelQuewdEvent {
     type EventPayload = ChannelTopicEvent;
 
     fn key(&self) -> &str {

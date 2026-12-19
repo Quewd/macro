@@ -12,7 +12,7 @@ use item_filters::ast::{
     properties::{PropertiesLiteral, PropertyMatchValue},
     share_source::ShareSource,
 };
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_entity::EntityType;
 use recursion::CollapsibleExt;
 use sqlx::{PgPool, Postgres, QueryBuilder, postgres::PgRow, prelude::FromRow};
@@ -542,7 +542,7 @@ impl AggregateRow {
             recent_events,
         } = self;
 
-        let user_id = MacroUserIdStr::parse_from_str(&user_id)
+        let user_id = QuewdUserIdStr::parse_from_str(&user_id)
             .map(|id| id.into_owned())
             .map_err(|e| sqlx::Error::Decode(Box::new(e)))?;
 
@@ -564,7 +564,7 @@ impl AggregateRow {
 #[tracing::instrument(err, skip(db, filter))]
 pub async fn dynamic_get_top_entities(
     db: &PgPool,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     from_score: Option<f64>,
     limit: u32,
     filter: EntityFilterAst,

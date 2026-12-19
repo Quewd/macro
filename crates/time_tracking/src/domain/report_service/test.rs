@@ -5,7 +5,7 @@ use std::{
 
 use chrono::NaiveDate;
 use entity_access::domain::models::{AccessLevel, Entity, EntityAccessReceipt, EntityPermission};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -123,7 +123,7 @@ fn group_minutes(summary: &TimeSummary) -> Vec<(TimeGroupKey, u32)> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn team_time_leaves_out_tasks_the_viewer_cannot_see(pool: PgPool) -> anyhow::Result<()> {
@@ -168,7 +168,7 @@ async fn team_time_leaves_out_tasks_the_viewer_cannot_see(pool: PgPool) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn my_time_is_only_mine(pool: PgPool) -> anyhow::Result<()> {
@@ -191,7 +191,7 @@ async fn my_time_is_only_mine(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn a_projects_time_counts_everyone_on_its_visible_live_tasks(
@@ -225,7 +225,7 @@ async fn a_projects_time_counts_everyone_on_its_visible_live_tasks(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn a_project_report_needs_the_callers_own_project_receipt(
@@ -248,7 +248,7 @@ async fn a_project_report_needs_the_callers_own_project_receipt(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_project_past_the_task_cap_is_read_to_the_cap_and_marked_incomplete(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -276,7 +276,7 @@ async fn a_project_past_the_task_cap_is_read_to_the_cap_and_marked_incomplete(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn time_on_more_tasks_than_the_cap_is_read_to_the_cap_and_marked_incomplete(
@@ -318,7 +318,7 @@ async fn time_on_more_tasks_than_the_cap_is_read_to_the_cap_and_marked_incomplet
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("time_reports"))
 )]
 async fn an_export_lists_the_visible_entries_of_the_scope(pool: PgPool) -> anyhow::Result<()> {
@@ -347,7 +347,7 @@ async fn an_export_lists_the_visible_entries_of_the_scope(pool: PgPool) -> anyho
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_scope_with_nothing_visible_reads_no_entries(pool: PgPool) -> anyhow::Result<()> {
     let reports = service(pool, FakeAccess::default(), project_tasks());
 
@@ -385,16 +385,16 @@ impl TimeReportRepository for RecordingReports {
 
     async fn team_members(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         read: ReportRead,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         self.record(read);
         Ok(vec![user_id.clone()])
     }
 
     async fn people_task_ids(
         &self,
-        _people: &[MacroUserIdStr<'static>],
+        _people: &[QuewdUserIdStr<'static>],
         _period: TimePeriod,
         _limit: u16,
         read: ReportRead,

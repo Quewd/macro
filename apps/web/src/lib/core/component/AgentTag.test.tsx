@@ -8,7 +8,7 @@ vi.mock('@queries/team-agents/agent-owner', () => ({
     owners.get(userId() ?? ''),
 }));
 vi.mock('@core/user', () => ({
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
   getDisplayNameParts: (id: string) =>
     id === 'macro|wolf@example.com'
       ? { firstName: 'Wolf', lastName: 'Example', fullName: 'Wolf Example' }

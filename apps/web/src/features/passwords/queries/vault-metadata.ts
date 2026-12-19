@@ -12,7 +12,7 @@ import {
   update,
 } from '@graphql-cache/index';
 import { createLiveQuery } from '@graphql-cache/solid/create-live-query';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   ClearPasswordItemCredentialUseDocument,
   type ClearPasswordItemCredentialUseMutation,

@@ -12,10 +12,10 @@ use axum::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
 use feature_flags::FeatureFlags;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use model_error_response::ErrorResponse;
 use team_agents::domain::models::{TeamAgentError, VoiceModel};
 use team_agents::domain::voice::{Voice, VoiceProvider, Voices};
@@ -27,7 +27,7 @@ const SAMPLE_CACHE_CONTROL: &str = "private, max-age=86400";
 pub(crate) struct VoiceState<Provider, Flags, Creators, Access, Auth> {
     pub(crate) voices: Arc<Voices<Provider, Flags, Creators>>,
     pub(crate) access: Arc<Access>,
-    pub(crate) authorization: MacroAuthorizationState<Auth>,
+    pub(crate) authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Provider, Flags, Creators, Access, Auth> Clone
@@ -51,7 +51,7 @@ impl<Provider, Flags, Creators, Access, Auth>
 }
 
 impl<Provider, Flags, Creators, Access, Auth>
-    FromRef<VoiceState<Provider, Flags, Creators, Access, Auth>> for MacroAuthorizationState<Auth>
+    FromRef<VoiceState<Provider, Flags, Creators, Access, Auth>> for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &VoiceState<Provider, Flags, Creators, Access, Auth>) -> Self {
         state.authorization.clone()
@@ -68,7 +68,7 @@ where
     Flags: FeatureFlags + 'static,
     Creators: agent_credentials::AgentCreators + 'static,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -98,7 +98,7 @@ where
 )]
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn catalog<Provider, Flags, Creators, Access, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Access, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Access, Auth>,
     State(state): State<VoiceState<Provider, Flags, Creators, Access, Auth>>,
 ) -> Result<Json<Vec<Voice>>, TeamAgentError>
 where
@@ -106,7 +106,7 @@ where
     Flags: FeatureFlags + 'static,
     Creators: agent_credentials::AgentCreators + 'static,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state.voices.catalog(access.entity_access_receipt).await?,
@@ -132,7 +132,7 @@ where
 )]
 #[tracing::instrument(skip_all, err)]
 pub(crate) async fn sample<Provider, Flags, Creators, Access, Auth>(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, Access, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, Access, Auth>,
     State(state): State<VoiceState<Provider, Flags, Creators, Access, Auth>>,
     Path(model): Path<String>,
 ) -> Result<Response, TeamAgentError>
@@ -141,7 +141,7 @@ where
     Flags: FeatureFlags + 'static,
     Creators: agent_credentials::AgentCreators + 'static,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let model = VoiceModel::parse(model).map_err(|_| TeamAgentError::UnknownVoice)?;
     let audio = state

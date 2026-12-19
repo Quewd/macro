@@ -6,7 +6,7 @@ mod handler;
 use std::{str::FromStr, sync::Arc, time::Duration};
 
 use lambda_runtime::{Error, run, service_fn};
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env_var::env_vars;
 use notification::{
     domain::retention::NotificationRetentionService,
@@ -20,7 +20,7 @@ env_vars! {
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    let telemetry = Arc::new(MacroEntrypoint::default().init());
+    let telemetry = Arc::new(QuewdEntrypoint::default().init());
     let database_url = DatabaseUrl::new()?;
     // Bound preview queries as well as deletes. One maintenance connection per
     // process, and reserved Lambda concurrency of one, isolate foreground work.

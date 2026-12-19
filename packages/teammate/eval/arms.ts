@@ -4,7 +4,7 @@
  */
 import { join } from 'node:path';
 import type { ModelRuntime } from '@earendil-works/pi-coding-agent';
-import type { Agent } from '@macro-inc/muppet/core/agent';
+import type { Agent } from '@quewd/muppet/core/agent';
 import type { Guard } from '../behavior/agent/guard.ts';
 import { agentPi } from '../behavior/agent/pi/index.ts';
 import { modelName } from '../behavior/agent/pi/models.ts';

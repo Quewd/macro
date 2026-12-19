@@ -7,7 +7,7 @@ module; features compose non-trivially (`ai_tools` pulls in `outbound`).
 
 ## Checks
 
-- `cargo test -p documents --all-features` (a migrated local MacroDB, and Redis
+- `cargo test -p documents --all-features` (a migrated local QuewdDB, and Redis
   at `REDIS_URL` for editing-session tests).
 - `just -f crates/documents/justfile check` (all-features `cargo check`).
 

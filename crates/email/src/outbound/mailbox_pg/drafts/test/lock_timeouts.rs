@@ -1,6 +1,6 @@
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_checkpoint_behind_a_locked_draft_message_fails_fast_then_commits(db: PgPool) {
     let (sync, _, input, _) = setup(&db, true).await;
     let lease = sync
@@ -65,7 +65,7 @@ async fn a_checkpoint_behind_a_locked_draft_message_fails_fast_then_commits(db: 
     assert_eq!(committed, Some(serde_json::to_value(&cp).unwrap()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_conflict_resolution_runs_beside_a_population_and_gives_up_behind_a_worker(db: PgPool) {
     use crate::domain::models::{EmailErr, mailbox_operation::*};
     let (sync, repo, input, link) = setup(&db, true).await;
@@ -81,7 +81,7 @@ async fn a_conflict_resolution_runs_beside_a_population_and_gives_up_behind_a_wo
         .await
         .unwrap();
     let actor =
-        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await

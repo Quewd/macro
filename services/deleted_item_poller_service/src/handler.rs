@@ -6,8 +6,8 @@ use std::time::{Duration, SystemTime};
 use crate::context::{self};
 use anyhow::Context;
 use aws_lambda_events::eventbridge::EventBridgeEvent;
-use chat::domain::events::{ChatMacroEvent, ChatPermanentlyDeletedMetadata};
-use documents::domain::events::{DocumentMacroEvent, DocumentPurgedMetadata};
+use chat::domain::events::{ChatQuewdEvent, ChatPermanentlyDeletedMetadata};
+use documents::domain::events::{DocumentQuewdEvent, DocumentPurgedMetadata};
 use futures::{StreamExt, future::join_all};
 use lambda_runtime::{
     Error, LambdaEvent,
@@ -15,9 +15,9 @@ use lambda_runtime::{
 };
 use quewd_db_client::document::get_all_documents::{ExpiredDocument, get_documents_to_delete};
 use quewd_db_client::projects::ProjectToDelete;
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use model_owner::Owner;
-use projects::domain::events::{ProjectMacroEvent, ProjectPermanentlyDeletedMetadata};
+use projects::domain::events::{ProjectQuewdEvent, ProjectPermanentlyDeletedMetadata};
 
 /// How many expired documents one run purges, and in what steps.
 #[derive(Clone, Copy, Debug)]
@@ -134,13 +134,13 @@ pub async fn handler(
 /// Publish a purge event for each document and wait for every delivery.
 /// Returns the documents whose event was delivered.
 #[tracing::instrument(skip_all, fields(document.count = document_ids.len() as i64))]
-async fn publish_document_purge_events<B: MacroEventBroker>(
+async fn publish_document_purge_events<B: QuewdEventBroker>(
     event_broker: &B,
     document_ids: Vec<String>,
     run: &mut DocumentPurgeRun,
 ) -> Vec<String> {
     let publications = join_all(document_ids.into_iter().map(|document_id| async move {
-        let event = DocumentMacroEvent::purged(
+        let event = DocumentQuewdEvent::purged(
             document_id.clone(),
             DocumentPurgedMetadata {
                 document_id: document_id.clone(),
@@ -213,7 +213,7 @@ async fn enqueue_document_deletes<Q: DocumentDeleteQueue>(
 /// deletion, and a document whose event failed is not queued. Whatever fails
 /// stays in trash, so the next run finds it and tries again: a repeated purge
 /// event only removes the document from search again, which is harmless.
-async fn purge_expired_document_pages<B: MacroEventBroker, Q: DocumentDeleteQueue>(
+async fn purge_expired_document_pages<B: QuewdEventBroker, Q: DocumentDeleteQueue>(
     db: &sqlx::PgPool,
     event_broker: &B,
     delete_queue: &Q,
@@ -273,7 +273,7 @@ async fn purge_expired_document_pages<B: MacroEventBroker, Q: DocumentDeleteQueu
     ),
     err
 )]
-async fn purge_expired_documents<B: MacroEventBroker, Q: DocumentDeleteQueue>(
+async fn purge_expired_documents<B: QuewdEventBroker, Q: DocumentDeleteQueue>(
     db: &sqlx::PgPool,
     event_broker: &B,
     delete_queue: &Q,
@@ -308,7 +308,7 @@ async fn purge_expired_documents<B: MacroEventBroker, Q: DocumentDeleteQueue>(
 }
 
 #[tracing::instrument(skip(event_broker, projects_to_delete), err)]
-async fn publish_project_purge_events<B: MacroEventBroker>(
+async fn publish_project_purge_events<B: QuewdEventBroker>(
     event_broker: &B,
     projects_to_delete: &[ProjectToDelete],
 ) -> anyhow::Result<()> {
@@ -319,7 +319,7 @@ async fn publish_project_purge_events<B: MacroEventBroker>(
             let owner = Owner::from_principal_str(&project.user_id)
                 .with_context(|| format!("invalid owner for project {}", project.project_id))?;
 
-            Ok(ProjectMacroEvent::permanently_deleted(
+            Ok(ProjectQuewdEvent::permanently_deleted(
                 project_id.clone(),
                 ProjectPermanentlyDeletedMetadata {
                     project_id: project_id.clone(),
@@ -355,14 +355,14 @@ async fn publish_project_purge_events<B: MacroEventBroker>(
 }
 
 #[tracing::instrument(skip(event_broker, chat_ids), err)]
-async fn publish_chat_purge_events<B: MacroEventBroker>(
+async fn publish_chat_purge_events<B: QuewdEventBroker>(
     event_broker: &B,
     chat_ids: &[String],
 ) -> anyhow::Result<()> {
     let events = chat_ids
         .iter()
         .map(|chat_id| {
-            ChatMacroEvent::permanently_deleted(ChatPermanentlyDeletedMetadata {
+            ChatQuewdEvent::permanently_deleted(ChatPermanentlyDeletedMetadata {
                 chat_id: chat_id.clone(),
                 actor_user_id: None,
                 project_id: None,

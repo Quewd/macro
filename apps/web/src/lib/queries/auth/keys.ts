@@ -12,7 +12,7 @@ export const authKeys = createQueryKeys('auth', {
   cursorModels: null,
   githubLinkStatus: null,
   emailConnectionProviders: null,
-  macroAccount: (userId: string) => [userId],
+  quewdAccount: (userId: string) => [userId],
   userInfo: null,
   userLanguage: null,
   voiceVocabulary: null,

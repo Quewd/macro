@@ -2,7 +2,7 @@
 //! owner's connection shows new or changed (polling), or that the vendor
 //! pushed to a webhook registered for that owner.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -34,7 +34,7 @@ const MAX_NAME_CHARS: usize = 64;
 pub struct AppEventReceived {
     /// Whose connection saw it, or whose webhook it came to. Only their
     /// routines take it.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The app's catalog slug, such as `linear`.
     pub app: String,
     /// `created` or `updated` for polled items; the vendor's event type,

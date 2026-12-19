@@ -11,7 +11,7 @@ use axum::{
     routing::{get, post},
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -20,7 +20,7 @@ use uuid::Uuid;
 /// Shared replacement use case and authentication boundary.
 pub struct CalendarReplacementRouterState<S, Auth> {
     service: Arc<S>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 impl<S, Auth> Clone for CalendarReplacementRouterState<S, Auth> {
     fn clone(&self) -> Self {
@@ -32,14 +32,14 @@ impl<S, Auth> Clone for CalendarReplacementRouterState<S, Auth> {
 }
 impl<S, Auth> CalendarReplacementRouterState<S, Auth> {
     /// Compose the domain service with authentication at the application root.
-    pub fn new(service: Arc<S>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<S>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization_state,
         }
     }
 }
-impl<S, Auth> FromRef<CalendarReplacementRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<CalendarReplacementRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &CalendarReplacementRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -47,7 +47,7 @@ impl<S, Auth> FromRef<CalendarReplacementRouterState<S, Auth>> for MacroAuthoriz
 /// Routes used by preview, confirmation, and recovery UI.
 pub fn calendar_replacement_router<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 >(
     state: CalendarReplacementRouterState<S, Auth>,
@@ -154,10 +154,10 @@ pub struct CalendarEventProviderUrl {
     responses((status=200,body=CalendarReplacementView),(status=409,body=CalendarMutationApiError)))]
 pub async fn prepare_calendar_replacement<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CalendarReplacementRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(event_id): Path<Uuid>,
     Json(request): Json<PrepareCalendarReplacementRequest>,
 ) -> Result<Json<CalendarReplacementView>, CalendarMutationApiError> {
@@ -180,10 +180,10 @@ pub async fn prepare_calendar_replacement<
     params(("operation_id"=Uuid,Path)),responses((status=200,body=CalendarReplacementView),(status=409,body=CalendarMutationApiError)))]
 pub async fn confirm_calendar_replacement<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CalendarReplacementRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<CalendarReplacementView>, CalendarMutationApiError> {
     Ok(Json(
@@ -198,10 +198,10 @@ pub async fn confirm_calendar_replacement<
     params(("operation_id"=Uuid,Path)),responses((status=200,body=CalendarReplacementView),(status=404,body=CalendarMutationApiError)))]
 pub async fn calendar_replacement_status<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CalendarReplacementRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<CalendarReplacementView>, CalendarMutationApiError> {
     Ok(Json(
@@ -216,10 +216,10 @@ pub async fn calendar_replacement_status<
     params(("operation_id"=Uuid,Path)),responses((status=204),(status=409,body=CalendarMutationApiError)))]
 pub async fn discard_calendar_replacement<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CalendarReplacementRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, CalendarMutationApiError> {
     state
@@ -234,10 +234,10 @@ pub async fn discard_calendar_replacement<
     responses((status=200,body=CalendarEventProviderUrl),(status=404,body=CalendarMutationApiError)))]
 pub async fn calendar_event_provider_url<
     S: CalendarReplacementService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CalendarReplacementRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(event_id): Path<Uuid>,
     Query(request): Query<CalendarProviderEventQuery>,
 ) -> Result<Json<CalendarEventProviderUrl>, CalendarMutationApiError> {

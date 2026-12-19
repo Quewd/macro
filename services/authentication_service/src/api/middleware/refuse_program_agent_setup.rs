@@ -9,7 +9,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorization, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorization, QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
     is_program_run,
 };
 use model::response::ErrorResponse;
@@ -27,12 +27,12 @@ const PROGRAM_SETUP_REFUSAL: &str = "An agent's program cannot finish an agent a
 /// that does not verify is rejected here, so a failed check cannot let the
 /// request through.
 pub(in crate::api) async fn handler(
-    State(authorization): State<MacroAuthorizationState<AuthorizationService>>,
+    State(authorization): State<QuewdAuthorizationState<AuthorizationService>>,
     request: Request,
     next: Next,
 ) -> Response {
     let (mut parts, body) = request.into_parts();
-    let principal = match OptionalMacroAuthorizationExtractor::<AuthorizationService, AnyPrincipal>::from_request_parts(
+    let principal = match OptionalQuewdAuthorizationExtractor::<AuthorizationService, AnyPrincipal>::from_request_parts(
         &mut parts,
         &authorization,
     )
@@ -42,10 +42,10 @@ pub(in crate::api) async fn handler(
         Err(rejection) => return rejection.into_response(),
     };
     let attribution = match &principal {
-        Some(MacroAuthorization::User(user)) => Some(user.attribution()),
+        Some(QuewdAuthorization::User(user)) => Some(user.attribution()),
         _ => None,
     };
-    let bot = matches!(principal, Some(MacroAuthorization::Bot(_)));
+    let bot = matches!(principal, Some(QuewdAuthorization::Bot(_)));
     let program = bot
         || match attribution {
             Some(attribution) => is_program_run(attribution, &parts.headers),

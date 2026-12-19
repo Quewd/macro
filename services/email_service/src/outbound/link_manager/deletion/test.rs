@@ -15,8 +15,8 @@ fn refresh(
     (refresh, contacts)
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap()
 }
 
 #[tokio::test]

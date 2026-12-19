@@ -3,10 +3,10 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use anyhow::Context;
 use config::{Config, Environment};
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationState, NoopMacroAuthJwtValidator,
+    InternalAuthConfig, QuewdAuthorizationState, NoopQuewdAuthJwtValidator,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use process::runner::run_worker;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
@@ -63,7 +63,7 @@ fn smoke_test_lok(lok_path: &str) -> anyhow::Result<()> {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let env = Environment::new_or_prod();
-    MacroEntrypoint::new(env).init();
+    QuewdEntrypoint::new(env).init();
 
     // Parse our configuration from the environment.
     let config = Config::from_env().context("expected to be able to generate config")?;
@@ -79,8 +79,8 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("could not connect to db")?;
 
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        NoopMacroAuthJwtValidator, // we only have internal calls in this service.
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        NoopQuewdAuthJwtValidator, // we only have internal calls in this service.
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,

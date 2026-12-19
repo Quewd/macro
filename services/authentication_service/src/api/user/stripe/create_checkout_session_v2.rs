@@ -3,8 +3,8 @@ use crate::service::subscription_status::billing::BillingInterval;
 use axum::{Json, extract::State};
 use entity_access::domain::models::OwnerTeamRole;
 use entity_access::domain::ports::EntityAccessService;
-use entity_access::inbound::axum_extractors::OptionalMacroUserTeamExtractorV2;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use entity_access::inbound::axum_extractors::OptionalQuewdUserTeamExtractorV2;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use std::num::NonZeroU64;
 use teams::domain::model::BillingCadence;
@@ -79,8 +79,8 @@ pub struct CheckoutSessionV2Response {
 #[tracing::instrument(skip(ctx, user, optional_team), err, fields(seats = tracing::field::Empty))]
 pub async fn create_checkout_session<Eas: EntityAccessService>(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
-    optional_team: OptionalMacroUserTeamExtractorV2<OwnerTeamRole, Eas, AuthorizationService>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    optional_team: OptionalQuewdUserTeamExtractorV2<OwnerTeamRole, Eas, AuthorizationService>,
     Json(req): Json<CreateCheckoutSessionV2Request>,
 ) -> Result<Json<CheckoutSessionV2Response>, StripeOperationError> {
     // Build subscription metadata from optional tracking fields

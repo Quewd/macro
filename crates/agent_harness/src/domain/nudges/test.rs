@@ -14,8 +14,8 @@ fn session() -> AgentSessionNotificationRef {
     }
 }
 
-fn eric() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("eric@quewd.local").unwrap()
+fn eric() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("eric@quewd.local").unwrap()
 }
 
 fn candidate(kind: NudgeKind, turn_key: &str) -> NudgeCandidate {

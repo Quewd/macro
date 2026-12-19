@@ -1,12 +1,12 @@
 import type { CalendarTimeFormat } from '@app/features/calendar/types';
 import {
-  parseMacroAppLink,
+  parseQuewdAppLink,
   sanitizeCalendarDescription,
 } from '@app/features/calendar/utils/calendar-description';
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import {
   calendarMacroCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from '@app/features/calendar/utils/quewd-call-link';
 import { SharedEventActions } from '@app/features/calendar-view/components/SharedEventActions';
 import {
@@ -46,13 +46,13 @@ import {
   resolveBlockAlias,
 } from '@core/constant/allBlocks';
 import { COMMENT_LINK_PARAM } from '@core/messages/comment-link';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { copyBranchNameToClipboard } from '@core/util/branchName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { parseLocalDate } from '@core/util/local-date';
 import { matches } from '@core/util/match';
 import { buildSimpleEntityUrl, openExternalUrl } from '@core/util/url';
-import MacroEmbed from '@icon/quewd-embed.svg';
+import QuewdEmbed from '@icon/quewd-embed.svg';
 import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import CollapseInlinePreview from '@icon/system/regular/arrows-in-line-horizontal.svg';
 import ExpandInlinePreview from '@icon/system/regular/arrows-out-line-horizontal.svg';
@@ -417,12 +417,12 @@ function CalendarEventPreviewDetails(props: {
   const [calendarPreferences] = useCalendarPreferences();
   const organizer = () =>
     props.event.organizerName ?? props.event.organizerEmail;
-  const macroMeetingUrl = () => calendarMacroCallUrl(props.event);
+  const quewdMeetingUrl = () => calendarMacroCallUrl(props.event);
   // A channel share exposes the meeting, not a way into its call.
   const joinableMeetingUrl = () =>
-    props.event.viewerEventId ? macroMeetingUrl() : undefined;
+    props.event.viewerEventId ? quewdMeetingUrl() : undefined;
   const eventContent = createMemo(() =>
-    removeCalendarMacroCall(props.event, macroMeetingUrl())
+    removeCalendarQuewdCall(props.event, quewdMeetingUrl())
   );
   const descriptionHtml = () =>
     sanitizeCalendarDescription(eventContent().description);
@@ -433,7 +433,7 @@ function CalendarEventPreviewDetails(props: {
     if (!(anchor instanceof HTMLAnchorElement)) return;
     event.preventDefault();
     event.stopPropagation();
-    const target = parseMacroAppLink(anchor.href);
+    const target = parseQuewdAppLink(anchor.href);
     if (target) {
       openBlockDocument(
         target.blockName,
@@ -490,7 +490,7 @@ function CalendarEventPreviewDetails(props: {
                 props.onJoin?.();
               }}
             >
-              {t('calendar.joinMacroCall')}
+              {t('calendar.joinQuewdCall')}
               <ArrowSquareOutIcon class="size-3.5 shrink-0" />
             </Button>
           </MetadataInfo>
@@ -957,7 +957,7 @@ export function DocumentPreviewContent(props: DocumentPreviewContentProps) {
               <Dropdown.Item
                 onSelect={() => props.previewInfo?.handlePreviewToggle()}
               >
-                <MacroEmbed class="size-4" />
+                <QuewdEmbed class="size-4" />
                 {props.previewInfo?.isPreviewable
                   ? 'Convert to Embed'
                   : 'Convert to Card View'}
@@ -1100,7 +1100,7 @@ export function DocumentPreviewContent(props: DocumentPreviewContentProps) {
                             }
                           >
                             {(owner) =>
-                              getDisplayName(tryMacroId(owner())) ||
+                              getDisplayName(tryQuewdId(owner())) ||
                               owner().replace('macro|', '')
                             }
                           </Show>

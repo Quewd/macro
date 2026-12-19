@@ -12,7 +12,7 @@ use ::activity::{
     Action, Activity, ActivitySource, Actor, Attribution, CommonAction, DomainActivity, EntityType,
     Ingest, InitiativeTaskChange, PropertyChange, event_time,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::EntityType as PropertyEntityType;
 use models_properties::service::property_value::PropertyValue;
 use system_properties::SystemPropertyKey;
@@ -42,8 +42,8 @@ fn entity_type(property_entity: &PropertyEntityType) -> Option<EntityType> {
 
 fn event_attribution(
     actor: &Option<Actor<'static>>,
-    on_behalf_of: &Option<MacroUserIdStr<'static>>,
-    actor_user_id: &Option<MacroUserIdStr<'static>>,
+    on_behalf_of: &Option<QuewdUserIdStr<'static>>,
+    actor_user_id: &Option<QuewdUserIdStr<'static>>,
 ) -> Option<Attribution> {
     if let Some(actor) = actor.clone() {
         return Some(match on_behalf_of.clone() {

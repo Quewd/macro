@@ -3,21 +3,21 @@
 //!
 //! The domain layer validates user, bot, internal service, and user API key
 //! credentials and returns a typed principal with any authenticated or
-//! verified acting user. [`MacroAuthorizationServiceImpl::new`] requires bot
+//! verified acting user. [`QuewdAuthorizationServiceImpl::new`] requires bot
 //! and user API key authorization to be configured explicitly, just like
-//! internal authorization. Services backed by MacroDB should use
+//! internal authorization. Services backed by QuewdDB should use
 //! `PgBotAuthorizer` and, when they accept user API keys,
 //! `PgUserApiKeyAuthorizer`. Services that intentionally reject bot
 //! credentials must pass [`NoBotAuthorizer`]. User API key authorization is
 //! wired with [`PgUserApiKeyAuthorizer`] in every service that already has a
-//! MacroDB pool. Services without MacroDB (`image_proxy_service`), tests,
+//! QuewdDB pool. Services without QuewdDB (`image_proxy_service`), tests,
 //! and schema-only composition roots keep
 //! [`NoUserApiKeyAuthorizer`].
 //!
 //! # Choosing an Axum extractor
 //!
-//! The `axum` feature provides a required [`MacroAuthorizationExtractor`] and
-//! an [`OptionalMacroAuthorizationExtractor`] for endpoints that permit
+//! The `axum` feature provides a required [`QuewdAuthorizationExtractor`] and
+//! an [`OptionalQuewdAuthorizationExtractor`] for endpoints that permit
 //! anonymous requests. Both require an explicit [`AuthorizationPolicy`] type:
 //!
 //! | Policy | Admitted principals | Narrowed output |
@@ -26,13 +26,13 @@
 //! | [`AccountHolderOrInternal`] | Same as [`UserOrInternal`], refusing an account manager's credential and a scoped agent run's | [`UserOrInternalAuthorization`] |
 //! | [`UserOrInternalService`] | User or internal service, with optional acting user | [`UserOrInternalServiceAuthorization`] |
 //! | [`ActingUser`] | Any principal with an acting user | [`ActingUserAuthorization`] |
-//! | [`UserOnly`] | Directly authenticated user | [`MacroUserAuthentication`] |
+//! | [`UserOnly`] | Directly authenticated user | [`QuewdUserAuthentication`] |
 //! | [`UserOrBot`] | Directly authenticated user or bot | [`UserOrBotAuthorization`] |
 //! | [`BotOnly`] | Bot, with optional acting user | [`BotAuthentication`] |
 //! | [`UserBotOrHarness`] | Directly authenticated user, bot, or harness | [`UserBotOrHarnessAuthorization`] |
 //! | [`HarnessOnly`] | Harness, acting for its verified user | [`HarnessAuthentication`] |
 //! | [`InternalOnly`] | Internal service, with optional acting user | [`InternalAuthorization`] |
-//! | [`AnyPrincipal`] | Any authenticated principal | [`MacroAuthorization`] |
+//! | [`AnyPrincipal`] | Any authenticated principal | [`QuewdAuthorization`] |
 //!
 //! Bot requests must include `x-quewd-bot-scope` with the value `user` or
 //! `team`; a missing or invalid scope is rejected with `400 Bad Request`, and
@@ -66,16 +66,16 @@ pub use domain::{
         AccountManagerCredential, AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication,
         BotAuthorizationOwner, BotScope, BotTokenAuthorization, CredentialAttribution,
         CredentialOrigin, HarnessAuthentication, HarnessAuthorizationOwner,
-        HarnessTokenAuthorization, InternalAuthConfig, InternalIdentityClaims, MacroAuthorization,
-        MacroAuthorizationError, MacroUserAuthentication, ResolvedApiKeyUser,
+        HarnessTokenAuthorization, InternalAuthConfig, InternalIdentityClaims, QuewdAuthorization,
+        QuewdAuthorizationError, QuewdUserAuthentication, ResolvedApiKeyUser,
         ResolvedBotActingUser, ValidatedCredential, ValidatedIdentity,
     },
     ports::{
         BotAuthorizationRepo, BotAuthorizer, HarnessAuthorizationRepo, HarnessAuthorizer,
-        JwtValidator, MacroAuthorizationService, NoBotAuthorizer, NoHarnessAuthorizer,
+        JwtValidator, QuewdAuthorizationService, NoBotAuthorizer, NoHarnessAuthorizer,
         NoUserApiKeyAuthorizer, UserApiKeyAuthorizationRepo, UserApiKeyAuthorizer,
     },
-    service::MacroAuthorizationServiceImpl,
+    service::QuewdAuthorizationServiceImpl,
     user_api_key_authorizer::UserApiKeyAuthorizerService,
 };
 /// Service-backed Axum authorization extractors, state, headers, and rejection type.
@@ -83,14 +83,14 @@ pub use domain::{
 #[cfg(feature = "axum")]
 pub use inbound::{
     AccountHolderOrInternal, ActingEntity, ActingUser, ActingUserAuthorization, AnyPrincipal,
-    AuthorizationPolicy, BOT_FOR_FUSIONAUTH_USER_ID_HEADER, BOT_FOR_MACRO_USER_ID_HEADER,
+    AuthorizationPolicy, BOT_FOR_FUSIONAUTH_USER_ID_HEADER, BOT_FOR_QUEWD_USER_ID_HEADER,
     BOT_FOR_ORGANIZATION_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotOnly,
-    CODE_EXECUTION_HEADER, HARNESS_FOR_MACRO_USER_ID_HEADER, HARNESS_TOKEN_HEADER, HarnessOnly,
+    CODE_EXECUTION_HEADER, HARNESS_FOR_QUEWD_USER_ID_HEADER, HARNESS_TOKEN_HEADER, HarnessOnly,
     INTERNAL_API_KEY_HEADER, INTERNAL_FUSIONAUTH_USER_ID_HEADER,
-    INTERNAL_MACRO_ORGANIZATION_ID_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthorization,
+    INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalAuthorization,
     InternalEntity, InternalOnly, LEGACY_DSS_INTERNAL_API_KEY_HEADER,
-    LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorizationExtractor,
-    MacroAuthorizationRejection, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER, QuewdAuthorizationExtractor,
+    QuewdAuthorizationRejection, QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
     PROGRAM_SIGN_IN_REFUSAL, USER_API_KEY_HEADER, UserBotOrHarness, UserBotOrHarnessAuthorization,
     UserBotOrHarnessEntity, UserOnly, UserOrBot, UserOrBotAuthorization, UserOrBotEntity,
     UserOrInternal, UserOrInternalAuthorization, UserOrInternalCaller, UserOrInternalEntity,
@@ -99,7 +99,7 @@ pub use inbound::{
 };
 /// JWT validation adapters for user-authenticated and internal-only services.
 #[cfg(feature = "outbound")]
-pub use outbound::{MacroAuthJwtValidator, NoopMacroAuthJwtValidator};
+pub use outbound::{QuewdAuthJwtValidator, NoopQuewdAuthJwtValidator};
 /// PostgreSQL bot authorization repository and concrete authorizer.
 #[cfg(feature = "postgres")]
 pub use outbound::{

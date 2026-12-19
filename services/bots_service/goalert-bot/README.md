@@ -14,7 +14,7 @@ GoAlert webhook ──POST──> /goalert/{WEBHOOK_SECRET}
                               │ parse (Alert | AlertStatus | bundles | …)
                               │ KV ALERT_MESSAGES: alert:<AlertID> → message
                               ▼
-         @macro-inc/sdk → channel.send / message.reply / react / edit
+         @quewd/sdk → channel.send / message.reply / react / edit
          headers: x-quewd-bot-token: BOT_TOKEN, x-quewd-bot-scope: user,
                   x-quewd-bot-for-macro-user-id: ACTING_USER_ID
 ```
@@ -65,7 +65,7 @@ team-owned bot means dropping `ACTING_USER_ID` and `requestedAs` in
 ## Tracing
 
 `src/worker.ts` wraps the worker in otel-cf-workers' `instrument()` through
-`@macro-inc/observability/worker`, configured like `services/ai_editing_service`:
+`@quewd/observability/worker`, configured like `services/ai_editing_service`:
 spans go to `OTEL_EXPORTER_OTLP_ENDPOINT` (the prod OTLP proxy), with
 `DD_API_KEY` as `dd-api-key` when set. Each webhook is one
 `goalert_bot.webhook` span with `goalert.payload_type`, `goalert.alert_id`,

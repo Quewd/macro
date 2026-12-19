@@ -17,12 +17,12 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_user_id::{
-    cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr,
+    cowlike::CowLike, lowercased::Lowercase, user_id::QuewdUserId, user_id::QuewdUserIdStr,
 };
 use uuid::Uuid;
 
 use crate::domain::{
-    events::{TimeEntryEventPublisher, TimeEntryMacroEvent, TimeEntryTopicEvent},
+    events::{TimeEntryEventPublisher, TimeEntryQuewdEvent, TimeEntryTopicEvent},
     models::{EntryValues, LoggedTime, NewEntryRow, RunningTimer, TimeEntry, TimeEntryCursor},
     planned::{
         DayRange, NewSessionRow, PlannedSession, PlannedSessionCursor, ReplacedSession,
@@ -43,8 +43,8 @@ pub(crate) const OUTSIDER: &str = "macro|outsider@example.com";
 pub(crate) const TASK: &str = "00000000-0000-0000-0000-0000000000a1";
 pub(crate) const OTHER_TASK: &str = "00000000-0000-0000-0000-0000000000a2";
 
-pub(crate) fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+pub(crate) fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 pub(crate) fn noon() -> DateTime<Utc> {
@@ -229,7 +229,7 @@ impl TimeTrackingRepository for FakeRepo {
     async fn update_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         values: &EntryValues,
         read_updated_at: DateTime<Utc>,
     ) -> Result<UpdateEntryOutcome, Infallible> {
@@ -273,7 +273,7 @@ impl TimeTrackingRepository for FakeRepo {
     async fn delete_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<DeleteEntryOutcome, Infallible> {
         let mut state = self.0.lock().unwrap();
         let Some(task_id) = state
@@ -293,14 +293,14 @@ impl TimeTrackingRepository for FakeRepo {
 
     async fn timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<RunningTimer>, Infallible> {
         Ok(self.stored_timer(user_id.as_ref()))
     }
 
     async fn start_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer: &RunningTimer,
         previous: Option<PreviousTimer<'_>>,
         restore: Option<SessionSpan>,
@@ -389,7 +389,7 @@ impl TimeTrackingRepository for FakeRepo {
 
     async fn discard_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer_id: Uuid,
     ) -> Result<bool, Infallible> {
         let mut state = self.0.lock().unwrap();
@@ -457,7 +457,7 @@ impl PlannedSessionRepository for FakeRepo {
     async fn task_sessions(
         &self,
         task_id: &str,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: u16,
         after: Option<PlannedSessionCursor>,
         from: Option<DateTime<Utc>>,
@@ -482,7 +482,7 @@ impl PlannedSessionRepository for FakeRepo {
 
     async fn sessions_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         range: SessionRange,
         limit: u16,
     ) -> Result<Vec<PlannedSession>, Infallible> {
@@ -503,7 +503,7 @@ impl PlannedSessionRepository for FakeRepo {
 
     async fn entries_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         days: DayRange,
         limit: u16,
     ) -> Result<Vec<TimeEntry>, Infallible> {
@@ -545,7 +545,7 @@ impl PlannedSessionRepository for FakeRepo {
     async fn move_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         span: SessionSpan,
     ) -> Result<MoveSessionOutcome, Infallible> {
         let mut state = self.0.lock().unwrap();
@@ -574,7 +574,7 @@ impl PlannedSessionRepository for FakeRepo {
     async fn remove_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<RemoveSessionOutcome, Infallible> {
         let mut state = self.0.lock().unwrap();
         let Some(task_id) = state
@@ -630,7 +630,7 @@ impl PlannedSessionRepository for FakeRepo {
         &self,
         task_id: &str,
         after: DateTime<Utc>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Infallible> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Infallible> {
         let mut state = self.0.lock().unwrap();
         let Some(&closed_since) = state.closed_tasks.get(task_id) else {
             return Ok(Vec::new());
@@ -642,7 +642,7 @@ impl PlannedSessionRepository for FakeRepo {
             .filter(|session| session.task_id == task_id && session.starts_at > after)
             .map(|session| session.id)
             .collect();
-        let mut people: Vec<MacroUserIdStr<'static>> = Vec::new();
+        let mut people: Vec<QuewdUserIdStr<'static>> = Vec::new();
         for id in released {
             if let Some(session) = delete_session(&mut state, id)
                 && !people.contains(&session.user_id)
@@ -692,7 +692,7 @@ impl FakeAccess {
 impl EntityAccessService for FakeAccess {
     async fn generate_document_view_access_receipts(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         document_ids: &[String],
     ) -> Result<HashMap<String, EntityAccessReceipt<ViewAccessLevel>>, AccessError> {
         self.bulk_checks.lock().unwrap().push(document_ids.to_vec());
@@ -715,7 +715,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -751,7 +751,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -760,7 +760,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -779,7 +779,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -789,7 +789,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -800,7 +800,7 @@ impl EntityAccessService for FakeAccess {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         unimplemented!("time tracking lists no audiences")
     }
 
@@ -820,7 +820,7 @@ impl EntityAccessService for FakeAccess {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!("time tracking reads no teams")
     }
@@ -831,7 +831,7 @@ pub(crate) struct FixedRollout(pub(crate) bool);
 
 #[async_trait::async_trait]
 impl TimeTrackingRollout for FixedRollout {
-    async fn enabled_for(&self, _user_id: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _user_id: &QuewdUserIdStr<'_>) -> bool {
         self.0
     }
 }
@@ -847,8 +847,8 @@ impl RecordingPublisher {
 }
 
 impl TimeEntryEventPublisher for RecordingPublisher {
-    fn publish(&self, event: TimeEntryMacroEvent) {
-        use quewd_event_broker::MacroEvent;
+    fn publish(&self, event: TimeEntryQuewdEvent) {
+        use quewd_event_broker::QuewdEvent;
         self.0
             .lock()
             .unwrap()
@@ -867,7 +867,7 @@ impl RecordingUpdates {
 }
 
 impl TimeTrackingUpdates for RecordingUpdates {
-    fn changed(&self, user_id: &MacroUserIdStr<'static>, change: TimeTrackingChange) {
+    fn changed(&self, user_id: &QuewdUserIdStr<'static>, change: TimeTrackingChange) {
         self.0
             .lock()
             .unwrap()
@@ -902,17 +902,17 @@ impl Clock for TestClock {
 pub(crate) struct BearerIsUser;
 
 #[cfg(feature = "inbound")]
-impl quewd_authorization::MacroAuthorizationService for BearerIsUser {
+impl quewd_authorization::QuewdAuthorizationService for BearerIsUser {
     async fn authorize(
         &self,
         jwt: &str,
     ) -> Result<
         model_user::UserContext,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         if !jwt.starts_with("macro|") {
             return Err(rootcause::Report::new(
-                quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+                quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
             ));
         }
         Ok(model_user::UserContext {
@@ -928,7 +928,7 @@ impl quewd_authorization::MacroAuthorizationService for BearerIsUser {
         jwt: &str,
     ) -> Result<
         quewd_authorization::ValidatedCredential,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
@@ -941,10 +941,10 @@ impl quewd_authorization::MacroAuthorizationService for BearerIsUser {
         _claims: quewd_authorization::InternalIdentityClaims,
     ) -> Result<
         Option<model_user::UserContext>,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         Err(rootcause::Report::new(
-            quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+            quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
         ))
     }
 }

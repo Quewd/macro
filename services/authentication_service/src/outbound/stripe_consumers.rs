@@ -14,7 +14,7 @@ use ai_billing::outbound::stripe_gateway::{
 use analytics_client::{AnalyticsClient, MetaActionSource, MetaUserData};
 use gtm_invite::domain::ports::GtmInviteService;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::model::SubscriptionStatus as RoleStatus;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 use serde::Serialize;
@@ -165,7 +165,7 @@ where
     async fn customer_user(
         &self,
         customer: &CustomerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, ApplyError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, ApplyError> {
         if let Some(user) = self
             .identity
             .user_for_customer(customer)
@@ -177,7 +177,7 @@ where
         let facts = self.customers.fetch(customer).await?;
         let Some(user) = facts
             .email
-            .and_then(|email| MacroUserIdStr::try_from_email(&email.to_lowercase()).ok())
+            .and_then(|email| QuewdUserIdStr::try_from_email(&email.to_lowercase()).ok())
             .map(|user| user.into_owned())
         else {
             return Ok(None);
@@ -196,7 +196,7 @@ where
     async fn subscriber(
         &self,
         customer: &CustomerId,
-    ) -> Result<MacroUserIdStr<'static>, ApplyError> {
+    ) -> Result<QuewdUserIdStr<'static>, ApplyError> {
         self.customer_user(customer).await?.ok_or_else(|| {
             ApplyError::Reject(
                 rootcause::report!("stripe customer {customer} belongs to no account")
@@ -312,7 +312,7 @@ where
         &self,
         delivery: &Delivery,
         customer: &CustomerId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         update: PersonalUpdate,
     ) -> Result<(), ApplyError> {
         if update.started_trial {
@@ -369,7 +369,7 @@ where
 
     async fn sync_periods(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: Option<ai_billing::domain::BillingPeriod>,
         verified: Vec<ai_billing::domain::period::SubscriptionPeriod>,
     ) -> Result<(), ApplyError> {
@@ -660,7 +660,7 @@ where
             .metadata
             .get(PAYER_METADATA_KEY)
             .cloned()
-            .and_then(|payer| MacroUserIdStr::try_from(payer).ok())
+            .and_then(|payer| QuewdUserIdStr::try_from(payer).ok())
             .ok_or_else(|| {
                 ApplyError::Reject(
                     rootcause::report!("credit checkout session has no valid payer").into_dynamic(),

@@ -2,10 +2,10 @@
 // wherever it is awaited.
 #![recursion_limit = "256"]
 
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     authentication_service::run().await
 }

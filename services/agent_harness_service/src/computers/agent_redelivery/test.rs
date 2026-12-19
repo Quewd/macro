@@ -8,10 +8,10 @@ use hosted_runtimes::domain::agent_redelivery::{
 use hosted_runtimes::domain::enrollment::EnrollmentGeneration;
 use hosted_runtimes::domain::ids::ComputerId;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+    InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tower::ServiceExt as _;
 
 use super::router;
@@ -35,11 +35,11 @@ impl quewd_authorization::JwtValidator for TestIdentity {
         jwt: &str,
     ) -> Result<
         quewd_authorization::ValidatedCredential,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         if jwt != "person" {
             return Err(rootcause::Report::new(
-                quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+                quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
             ));
         }
         Ok(quewd_authorization::ValidatedCredential {
@@ -83,7 +83,7 @@ impl AgentRedeliveries for FakeRedeliveries {
 
     async fn redeliver_agent_of(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<AgentRedelivery, AgentRedeliveryError> {
         if agent.as_ref() != ADA {
             return Err(AgentRedeliveryError::NotFound);
@@ -97,7 +97,7 @@ async fn post(
     path: &str,
     credential: Option<(&str, &str)>,
 ) -> (StatusCode, serde_json::Value) {
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         TestIdentity,
         InternalAuthConfig {
             api_key: INTERNAL_KEY.to_owned(),
@@ -108,7 +108,7 @@ async fn post(
     );
     let app = router(
         redeliveries,
-        MacroAuthorizationState::new(Arc::new(authorization)),
+        QuewdAuthorizationState::new(Arc::new(authorization)),
     );
     let mut request = Request::builder().method("POST").uri(path);
     if let Some((header, value)) = credential {

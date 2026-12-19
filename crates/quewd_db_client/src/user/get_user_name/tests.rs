@@ -2,7 +2,7 @@
 use super::*;
 use crate::user::get_user_name::{get_user_names, get_user_names_with_email};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use non_empty::NonEmpty;
 use sqlx::{Pool, Postgres};
 
@@ -10,10 +10,10 @@ const NAMES_WITH_EMAIL_SQL: &str = include_str!("names_with_email.sql");
 
 fn parse_user_ids(
     ids: Vec<&str>,
-) -> anyhow::Result<NonEmpty<Vec<MacroUserId<quewd_user_id::lowercased::Lowercase<'static>>>>> {
+) -> anyhow::Result<NonEmpty<Vec<QuewdUserId<quewd_user_id::lowercased::Lowercase<'static>>>>> {
     NonEmpty::new(
         ids.into_iter()
-            .map(|id| MacroUserId::parse_from_str(id).map(|u| u.lowercase().into_owned()))
+            .map(|id| QuewdUserId::parse_from_str(id).map(|u| u.lowercase().into_owned()))
             .collect::<Result<Vec<_>, _>>()?,
     )
     .map_err(|e| anyhow::anyhow!("Empty user_ids: {}", e))
@@ -35,12 +35,12 @@ async fn test_get_user_names_with_email_basic(pool: Pool<Postgres>) -> anyhow::R
 
     // Sorted: macro|user_profile_1@quewd.com, macro|user_profile_2@quewd.com
     assert_eq!(names[0].id, "macro|user_profile_1@quewd.com");
-    assert_eq!(names[0].first_name, Some("JohnMacroContact".to_string()));
-    assert_eq!(names[0].last_name, Some("DoeMacroContact".to_string()));
+    assert_eq!(names[0].first_name, Some("JohnQuewdContact".to_string()));
+    assert_eq!(names[0].last_name, Some("DoeQuewdContact".to_string()));
 
     assert_eq!(names[1].id, "macro|user_profile_2@quewd.com");
-    assert_eq!(names[1].first_name, Some("JaneMacroContact".to_string()));
-    assert_eq!(names[1].last_name, Some("SmithMacroContact".to_string()));
+    assert_eq!(names[1].first_name, Some("JaneQuewdContact".to_string()));
+    assert_eq!(names[1].last_name, Some("SmithQuewdContact".to_string()));
 
     Ok(())
 }
@@ -103,8 +103,8 @@ async fn test_get_user_names_with_email_mixed(pool: Pool<Postgres>) -> anyhow::R
     assert_eq!(names[0].last_name, Some("WilliamsEmailContact".to_string()));
 
     assert_eq!(names[1].id, "macro|user_profile_1@quewd.com");
-    assert_eq!(names[1].first_name, Some("JohnMacroContact".to_string()));
-    assert_eq!(names[1].last_name, Some("DoeMacroContact".to_string()));
+    assert_eq!(names[1].first_name, Some("JohnQuewdContact".to_string()));
+    assert_eq!(names[1].last_name, Some("DoeQuewdContact".to_string()));
 
     assert_eq!(names[2].id, "macro|user_profile_3@quewd.com");
     assert_eq!(names[2].first_name, Some("BobEmailContact".to_string()));
@@ -147,7 +147,7 @@ async fn deduplicates_requested_user_ids(pool: Pool<Postgres>) -> anyhow::Result
 /// only fallback to using email contact names if the user has neither first nor last name set
 /// in quewd. don't use the email contact last name with the quewd first name if exists.
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("user_names_with_email")))]
-async fn uses_macro_names_if_either_first_or_last_present(
+async fn uses_quewd_names_if_either_first_or_last_present(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let user_profile_ids = parse_user_ids(vec![
@@ -164,7 +164,7 @@ async fn uses_macro_names_if_either_first_or_last_present(
         .iter()
         .find(|n| n.id == "macro|user_profile_4@quewd.com")
         .expect("user_profile_4 should be returned");
-    assert_eq!(u4.first_name.as_deref(), Some("OnlyFirstMacro"));
+    assert_eq!(u4.first_name.as_deref(), Some("OnlyFirstQuewd"));
     assert_eq!(u4.last_name.as_deref(), None);
 
     let u5 = names
@@ -172,7 +172,7 @@ async fn uses_macro_names_if_either_first_or_last_present(
         .find(|n| n.id == "macro|user_profile_5@quewd.com")
         .expect("user_profile_5 should be returned");
     assert_eq!(u5.first_name.as_deref(), None);
-    assert_eq!(u5.last_name.as_deref(), Some("OnlyLastMacro"));
+    assert_eq!(u5.last_name.as_deref(), Some("OnlyLastQuewd"));
 
     Ok(())
 }
@@ -286,7 +286,7 @@ async fn test_get_user_names_includes_accounts_without_a_name(
     assert_eq!(names[0].first_name, None);
     assert_eq!(names[0].last_name, None);
     assert_eq!(names[1].id, "macro|user_profile_1@quewd.com");
-    assert_eq!(names[1].first_name, Some("JohnMacroContact".to_string()));
+    assert_eq!(names[1].first_name, Some("JohnQuewdContact".to_string()));
 
     Ok(())
 }

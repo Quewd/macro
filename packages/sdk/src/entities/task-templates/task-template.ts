@@ -5,8 +5,8 @@ import type {
   TemplateDates,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import { PropertyDefinition } from '../properties/property-definition';
 import { Team } from '../teams/team';
 import { User } from '../users/user';
@@ -77,9 +77,9 @@ export function templateConfiguration(
 }
 
 /** Personal or team-owned task defaults; existing tasks never change with a template. */
-export class TaskTemplate extends MacroEntity<TaskTemplateRecord> {
+export class TaskTemplate extends QuewdEntity<TaskTemplateRecord> {
   /** A template handle; detail loads on first access using current permissions. */
-  static byId(client: MacroClient, id: string): TaskTemplate {
+  static byId(client: QuewdClient, id: string): TaskTemplate {
     return new TaskTemplate(client, id);
   }
 
@@ -91,7 +91,7 @@ export class TaskTemplate extends MacroEntity<TaskTemplateRecord> {
 
   /** List personal templates and, when supplied, a current team's templates. */
   static async list(
-    client: MacroClient,
+    client: QuewdClient,
     opts?: { team?: Team },
   ): Promise<TaskTemplate[]> {
     const records = unwrap(
@@ -104,7 +104,7 @@ export class TaskTemplate extends MacroEntity<TaskTemplateRecord> {
 
   /** Create a personal template, or a team-owned template while currently a member. */
   static async create(
-    client: MacroClient,
+    client: QuewdClient,
     opts: CreateTaskTemplateOptions,
   ): Promise<TaskTemplate> {
     const record = unwrap(

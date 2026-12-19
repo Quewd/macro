@@ -4,8 +4,8 @@
  * accessibility snapshot and act on its elements by ref; every action waits
  * for the page and returns what it looks like now.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { Page } from 'playwright-core';
 import { fill as fillPrompt } from '../../prompt/fill.ts';
 import { solveCaptcha } from '../captcha/index.ts';
@@ -14,7 +14,7 @@ import { onPage, type Stepped, type Target } from './browse.ts';
 import type { BrowserContext, Saved, SaveToVault } from './context.ts';
 import { type Outcome, runSubgoal as runFast } from './fast/loop.ts';
 import { beginMail } from './fast/mailbox.ts';
-import { decideThroughMacro } from './fast/platform.ts';
+import { decideThroughQuewd } from './fast/platform.ts';
 import docs from './prompt.md' with { type: 'text' };
 import type { Shot, ShotArea } from './shot.ts';
 
@@ -48,7 +48,7 @@ export const runSubgoal = (
   runFast(
     {
       step: needs.browser.step,
-      decide: decideThroughMacro(needs.macro),
+      decide: decideThroughQuewd(needs.macro),
       write: needs.writeBrowserField,
       mail: () =>
         beginMail({

@@ -1,4 +1,4 @@
-import { NOOP_SPAN } from '@macro-inc/observability';
+import { NOOP_SPAN } from '@quewd/observability';
 import {
   type UrlResolver,
   WebsocketBuilder,

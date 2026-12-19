@@ -8,9 +8,9 @@ import type { Accessor } from 'solid-js';
 import {
   codexMentionUser,
   cursorMentionUser,
-  isMacroAiId,
-  isMacroCoderId,
-  isMacroNewId,
+  isQuewdAiId,
+  isQuewdCoderId,
+  isQuewdNewId,
   macroMentionUser,
 } from './quewdAi';
 
@@ -44,14 +44,14 @@ export function useAgentMentionUserTransform(
 
   return (users) => {
     // Old participants and saved bot rows must not restore the retired coder.
-    const mentionable = users.filter((user) => !isMacroCoderId(user.id));
+    const mentionable = users.filter((user) => !isQuewdCoderId(user.id));
     if (!enabled()) return mentionable;
     const base = mentionable.filter(
       (user) =>
         (canUseCursor() || !isCursorBotId(user.id)) &&
         (canUseCodex() || !isCodexBotId(user.id)) &&
-        !isMacroAiId(user.id) &&
-        !isMacroNewId(user.id)
+        !isQuewdAiId(user.id) &&
+        !isQuewdNewId(user.id)
     );
     if (canUseCursor() && !base.some((user) => isCursorBotId(user.id))) {
       base.unshift(cursorMentionUser());

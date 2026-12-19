@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import type { Telemetry } from '@macro-inc/observability';
+import type { Telemetry } from '@quewd/observability';
 import {
   assertQueryAccount,
   isCurrentQueryAccount,

@@ -1,24 +1,24 @@
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use uuid::Uuid;
 
 use super::{
-    BotActingUserClaims, BotAuthentication, BotScope, MacroAuthorization, MacroAuthorizationError,
-    MacroUserAuthentication,
+    BotActingUserClaims, BotAuthentication, BotScope, QuewdAuthorization, QuewdAuthorizationError,
+    QuewdUserAuthentication,
 };
 
 const BOT_ID: BotId = BotId::new_from_uuid(Uuid::from_u128(1));
 const TOKEN_ID: Uuid = Uuid::from_u128(2);
 const TEAM_ID: Uuid = Uuid::from_u128(3);
 
-fn user_authentication() -> MacroUserAuthentication {
-    MacroUserAuthentication {
+fn user_authentication() -> QuewdUserAuthentication {
+    QuewdUserAuthentication {
         origin: crate::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: MacroUserIdStr::try_from("macro|user@example.com".to_string())
+        macro_user_id: QuewdUserIdStr::try_from("macro|user@example.com".to_string())
             .expect("valid Quewd user id"),
         user_context: UserContext {
             user_id: "macro|user@example.com".to_string(),
@@ -29,7 +29,7 @@ fn user_authentication() -> MacroUserAuthentication {
     }
 }
 
-fn assert_acting_user(user: &MacroUserAuthentication) {
+fn assert_acting_user(user: &QuewdUserAuthentication) {
     assert_eq!(user.macro_user_id.as_ref(), "macro|user@example.com");
     assert_eq!(user.user_context.user_id, "macro|user@example.com");
     assert_eq!(user.user_context.fusion_user_id, "fusion-user-id");
@@ -38,7 +38,7 @@ fn assert_acting_user(user: &MacroUserAuthentication) {
 
 #[test]
 fn user_authorization_exposes_its_acting_user() {
-    let authorization = MacroAuthorization::User(user_authentication());
+    let authorization = QuewdAuthorization::User(user_authentication());
 
     assert_acting_user(
         authorization
@@ -48,7 +48,7 @@ fn user_authorization_exposes_its_acting_user() {
     assert!(!authorization.is_internal());
     assert!(authorization.bot().is_none());
 
-    let MacroAuthorization::User(user) = authorization else {
+    let QuewdAuthorization::User(user) = authorization else {
         panic!("expected user authorization");
     };
     assert_acting_user(&user);
@@ -56,7 +56,7 @@ fn user_authorization_exposes_its_acting_user() {
 
 #[test]
 fn bot_authorization_exposes_the_bot_and_verified_acting_user() {
-    let authorization = MacroAuthorization::Bot(BotAuthentication {
+    let authorization = QuewdAuthorization::Bot(BotAuthentication {
         bot_id: BOT_ID,
         token_id: TOKEN_ID,
         bot_scope: BotScope::Team,
@@ -98,7 +98,7 @@ fn bot_authorization_exposes_the_bot_and_verified_acting_user() {
 
 #[test]
 fn bare_bot_authorization_has_no_acting_user() {
-    let authorization = MacroAuthorization::Bot(BotAuthentication {
+    let authorization = QuewdAuthorization::Bot(BotAuthentication {
         bot_id: BOT_ID,
         token_id: TOKEN_ID,
         bot_scope: BotScope::User,
@@ -113,7 +113,7 @@ fn bare_bot_authorization_has_no_acting_user() {
 
 #[test]
 fn internal_authorization_exposes_its_acting_user() {
-    let authorization = MacroAuthorization::Internal(Some(user_authentication()));
+    let authorization = QuewdAuthorization::Internal(Some(user_authentication()));
 
     assert_acting_user(
         authorization
@@ -123,7 +123,7 @@ fn internal_authorization_exposes_its_acting_user() {
     assert!(authorization.is_internal());
     assert!(authorization.bot().is_none());
 
-    let MacroAuthorization::Internal(Some(user)) = authorization else {
+    let QuewdAuthorization::Internal(Some(user)) = authorization else {
         panic!("expected internal authorization with an acting user");
     };
     assert_acting_user(&user);
@@ -131,7 +131,7 @@ fn internal_authorization_exposes_its_acting_user() {
 
 #[test]
 fn internal_authorization_can_have_no_acting_user() {
-    let authorization = MacroAuthorization::Internal(None);
+    let authorization = QuewdAuthorization::Internal(None);
 
     assert!(authorization.acting_user().is_none());
     assert!(authorization.is_internal());
@@ -163,14 +163,14 @@ fn bot_scopes_have_stable_header_values() {
 fn authorization_errors_remain_clone_and_copy() {
     fn assert_clone_and_copy<T: Clone + Copy>() {}
 
-    assert_clone_and_copy::<MacroAuthorizationError>();
+    assert_clone_and_copy::<QuewdAuthorizationError>();
 
     let errors = [
-        MacroAuthorizationError::CredentialsExpired,
-        MacroAuthorizationError::InvalidCredentials,
-        MacroAuthorizationError::ActingUserNotAuthorized,
-        MacroAuthorizationError::BotScopeNotAuthorized,
-        MacroAuthorizationError::Unavailable,
+        QuewdAuthorizationError::CredentialsExpired,
+        QuewdAuthorizationError::InvalidCredentials,
+        QuewdAuthorizationError::ActingUserNotAuthorized,
+        QuewdAuthorizationError::BotScopeNotAuthorized,
+        QuewdAuthorizationError::Unavailable,
     ];
     let copied_errors = errors;
 

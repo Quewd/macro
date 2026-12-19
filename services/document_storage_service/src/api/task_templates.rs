@@ -10,7 +10,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use serde::Deserialize;
 use task_templates::domain::{
@@ -70,7 +70,7 @@ pub struct DeleteTaskTemplateQuery {
 #[tracing::instrument(skip_all, err)]
 pub async fn list_task_templates(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(query): Query<ListTaskTemplatesQuery>,
 ) -> Result<Json<Vec<TaskTemplate>>, ApiError> {
     Ok(Json(
@@ -87,7 +87,7 @@ pub async fn list_task_templates(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub async fn get_task_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<TaskTemplate>, ApiError> {
     Ok(Json(
@@ -101,7 +101,7 @@ pub async fn get_task_template(
 #[tracing::instrument(skip_all, err)]
 pub async fn create_task_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(input): Json<CreateTaskTemplateRequest>,
 ) -> Result<(StatusCode, Json<TaskTemplate>), ApiError> {
     Ok((
@@ -118,7 +118,7 @@ pub async fn create_task_template(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub async fn update_task_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Json(input): Json<UpdateTaskTemplateRequest>,
 ) -> Result<Json<TaskTemplate>, ApiError> {
@@ -133,7 +133,7 @@ pub async fn update_task_template(
 #[tracing::instrument(skip_all, fields(template_id = %id), err)]
 pub async fn delete_task_template(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Query(query): Query<DeleteTaskTemplateQuery>,
 ) -> Result<StatusCode, ApiError> {

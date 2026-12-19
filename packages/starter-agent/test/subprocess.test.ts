@@ -8,12 +8,12 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { inSubprocess } from '@macro-inc/muppet/core/code';
-import { childEnvironment } from '@macro-inc/teammate/behavior/context/children.ts';
+import { inSubprocess } from '@quewd/muppet/core/code';
+import { childEnvironment } from '@quewd/teammate/behavior/context/children.ts';
 import {
   type Relay,
   startRelay,
-} from '@macro-inc/teammate/behavior/context/relay.ts';
+} from '@quewd/teammate/behavior/context/relay.ts';
 
 const realKey = 'mak_real_key_never_in_a_script';
 const agentId = 'macro|agent@example.com';
@@ -74,14 +74,14 @@ beforeAll(async () => {
   for (const name of linked)
     await symlink(join(packageRoot, name), join(workspace, name));
   if (installed === undefined)
-    throw new Error('no @macro-inc/teammate installed');
+    throw new Error('no @quewd/teammate installed');
   await symlink(installed, join(workspace, 'node_modules'));
   // One capability of the agent's own, as it would write one.
   await Bun.write(
     join(workspace, 'capabilities', 'hello', 'index.ts'),
     [
-      "import { module } from '@macro-inc/muppet/core/capability';",
-      "import type { Context } from '@macro-inc/teammate/behavior/index.ts';",
+      "import { module } from '@quewd/muppet/core/capability';",
+      "import type { Context } from '@quewd/teammate/behavior/index.ts';",
       '',
       '/** Greets someone, as the agent. */',
       'export const hello = async (context: Context, { name }: { readonly name: string }) =>',
@@ -145,7 +145,7 @@ test(
     });
     const executed = await run(
       [
-        `import type { Script } from ${JSON.stringify(Bun.resolveSync('@macro-inc/teammate/behavior/index.ts', workspace))};`,
+        `import type { Script } from ${JSON.stringify(Bun.resolveSync('@quewd/teammate/behavior/index.ts', workspace))};`,
         '',
         'export async function main({ context, log }: Script) {',
         "  const read = await context.credentials.get('MACRO_API_KEY').then(() => 'read', (error: unknown) => String(error));",
@@ -201,7 +201,7 @@ test("the agent's own capabilities are in its catalog beside the package's", asy
   const credentials = join(workspace, 'catalog.env');
   await Bun.write(
     credentials,
-    'MACRO_API_KEY="mak_real"\nMACRO_GATEWAY="https://gateway.example.com"\n'
+    'MACRO_API_KEY="mak_real"\nQUEWD_GATEWAY="https://gateway.example.com"\n'
   );
   const listed = await cli(
     {
@@ -228,7 +228,7 @@ test('a missing variable, or a credential file it can’t read, exits 78 and say
   const credentials = join(workspace, 'agent.env');
   await Bun.write(
     credentials,
-    'MACRO_GATEWAY="https://gateway.example.com"\nMACRO_API_KEY mak_leaked\n'
+    'MACRO_GATEWAY="https://gateway.example.com"\nQUEWD_API_KEY mak_leaked\n'
   );
   const malformed = await cli(
     { AGENT_WORKSPACE: workspace, MUPPET_CREDENTIALS_FILE: credentials },
@@ -239,7 +239,7 @@ test('a missing variable, or a credential file it can’t read, exits 78 and say
   expect(malformed.stderr).not.toContain('mak_leaked');
   await Bun.write(
     credentials,
-    'MACRO_API_KEY="mak_real"\nMACRO_GATEWAY="https://gateway.example.com"\n'
+    'MACRO_API_KEY="mak_real"\nQUEWD_GATEWAY="https://gateway.example.com"\n'
   );
   expect(
     await cli(

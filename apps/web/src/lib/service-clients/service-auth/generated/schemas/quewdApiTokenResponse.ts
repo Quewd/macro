@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface MacroApiTokenResponse {
+export interface QuewdApiTokenResponse {
   /** The newly created macro_api_token */
   macro_api_token: string;
 }

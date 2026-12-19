@@ -2,7 +2,7 @@ import {
   type Span,
   Telemetry,
   type TraceContext,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import {
   CombinedError,
   createClient,

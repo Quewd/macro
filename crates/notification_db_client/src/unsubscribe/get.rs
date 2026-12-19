@@ -37,18 +37,18 @@ pub async fn get_user_unsubscribes(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("user_unsubscribes"))
     )]
     async fn test_get_user_unsubscribes(pool: Pool<Postgres>) {
         let result = get_user_unsubscribes(&pool, "no-user").await.unwrap();
         assert_eq!(result.len(), 0);
 
-        let result = get_user_unsubscribes(&pool, "macro|user@user.com")
+        let result = get_user_unsubscribes(&pool, "macro|user@user.example.com")
             .await
             .unwrap();
         assert_eq!(result.len(), 1);

@@ -598,7 +598,7 @@ fn github_source() -> Value {
 }
 
 #[test]
-fn a_status_change_from_github_needs_no_macro_actor() {
+fn a_status_change_from_github_needs_no_quewd_actor() {
     let mut data = unattributed_status_change();
     data["source"] = github_source();
 
@@ -654,8 +654,8 @@ fn a_source_does_not_admit_a_change_made_by_a_bot_or_for_someone_else() {
 
 #[test]
 fn mention_trigger_is_only_for_the_mentioned_user() {
-    let owner = MacroUserIdStr::parse_from_str(HUMAN).unwrap();
-    let other = MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(HUMAN).unwrap();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap();
     let event = incoming("channel.mentioned", metadata());
     assert!(event.is_for_owner(&owner));
     assert!(!event.is_for_owner(&other));
@@ -700,9 +700,9 @@ fn started_calls_keep_only_ids_and_belong_to_who_created_them() {
     assert!(!stored.contains("example.com"));
     assert!(!stored.contains(OTHER_ID));
 
-    assert!(event.is_for_owner(&MacroUserIdStr::parse_from_str(HUMAN).unwrap()));
+    assert!(event.is_for_owner(&QuewdUserIdStr::parse_from_str(HUMAN).unwrap()));
     assert!(
-        !event.is_for_owner(&MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap())
+        !event.is_for_owner(&QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap())
     );
 }
 
@@ -718,9 +718,9 @@ fn ended_calls_keep_only_ids_and_belong_to_the_people_who_joined() {
     assert!(!stored.contains("example.com"));
     assert!(!stored.contains(OTHER_ID));
 
-    assert!(event.is_for_owner(&MacroUserIdStr::parse_from_str(HUMAN).unwrap()));
+    assert!(event.is_for_owner(&QuewdUserIdStr::parse_from_str(HUMAN).unwrap()));
     assert!(
-        !event.is_for_owner(&MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap())
+        !event.is_for_owner(&QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap())
     );
     assert_eq!(
         call_event("call.record_archived", &[]).normalize(),
@@ -737,7 +737,7 @@ fn ended_calls_keep_only_ids_and_belong_to_the_people_who_joined() {
 #[test]
 fn email_receipts_keep_only_ids_and_exclude_spam_and_backfills() {
     use email::domain::events::ThreadBackfilledMetadata;
-    let owner = MacroUserIdStr::parse_from_str(HUMAN).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(HUMAN).unwrap();
     let mut event = IncomingEvent {
         event_id: Uuid::parse_str(EVENT_ID).unwrap(),
         schema_version: 1,
@@ -763,7 +763,7 @@ fn email_receipts_keep_only_ids_and_exclude_spam_and_backfills() {
     assert!(!stored.contains("provider"));
     assert!(event.is_for_owner(&owner));
     assert!(
-        !event.is_for_owner(&MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap())
+        !event.is_for_owner(&QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap())
     );
     if let EventPayload::Email(EmailTopicEvent::MessageReceived(ref mut data)) = event.payload {
         data.is_spam_or_trash = true;
@@ -1164,8 +1164,8 @@ mod email_labels;
 /// vendor, is its owner's alone and matches by app and kind.
 #[test]
 fn app_events_reach_their_owner_and_match_by_app_and_kind() {
-    let owner = MacroUserIdStr::parse_from_str(HUMAN).unwrap();
-    let other = MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(HUMAN).unwrap();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap();
     let incoming = IncomingEvent {
         event_id: quewd_uuid::generate_uuid_v7(),
         schema_version: 1,

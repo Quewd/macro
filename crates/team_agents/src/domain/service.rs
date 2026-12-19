@@ -11,7 +11,7 @@ use hosted_runtimes::domain::{
     enrollment::EnrollmentGeneration,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, QuewdUserIdStr};
 use tracing::Instrument as _;
 use uuid::Uuid;
 
@@ -52,7 +52,7 @@ pub mod env_keys {
     /// The agent's display name; its workspace commits carry it.
     pub const AGENT_NAME: &str = "MACRO_AGENT_NAME";
     /// The agent's team.
-    pub const TEAM_ID: &str = "MACRO_TEAM_ID";
+    pub const TEAM_ID: &str = "QUEWD_TEAM_ID";
     /// The computer the brain runs on.
     pub const COMPUTER_ID: &str = "MACRO_COMPUTER_ID";
     /// The workspace repository's clone URL, without credentials.
@@ -220,7 +220,7 @@ pub(crate) fn team_id<Permission: RequiredPermission>(
 
 pub(crate) fn acting_user<Permission: RequiredPermission>(
     receipt: &EntityAccessReceipt<Permission>,
-) -> Result<MacroUserIdStr<'static>, TeamAgentError> {
+) -> Result<QuewdUserIdStr<'static>, TeamAgentError> {
     receipt
         .acting_user_id()
         .cloned()
@@ -231,7 +231,7 @@ pub(crate) fn acting_user<Permission: RequiredPermission>(
 /// a failed load or the flag off all refuse.
 pub(crate) async fn ensure_enabled<Flags: FeatureFlags>(
     flags: Option<&Flags>,
-    caller: &MacroUserIdStr<'_>,
+    caller: &QuewdUserIdStr<'_>,
 ) -> Result<(), TeamAgentError> {
     let Some(flags) = flags else {
         return Err(TeamAgentError::NotEnabled);
@@ -263,7 +263,7 @@ fn env_entry(
 /// What [`TeamAgentServiceImpl::prepare`] led to.
 enum Prepared {
     /// A new account, not on the team yet.
-    New(MacroUserIdStr<'static>, PersonaSeed),
+    New(QuewdUserIdStr<'static>, PersonaSeed),
     /// The invite's purchase key already made this agent.
     Repeat(TeamAgentRecord),
 }
@@ -278,7 +278,7 @@ enum InviteOutcome {
 /// What a failed invite must take back, newest first.
 #[derive(Default)]
 struct Undo {
-    account: Option<MacroUserIdStr<'static>>,
+    account: Option<QuewdUserIdStr<'static>>,
     joined_team: bool,
     repo: bool,
     /// The purchase started: its computer may have been handed the agent's
@@ -323,7 +323,7 @@ where
     Connections: AgentConnections,
 {
     #[tracing::instrument(name = "team_agents.ensure_enabled", skip_all, err)]
-    async fn ensure_enabled(&self, caller: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn ensure_enabled(&self, caller: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         ensure_enabled(self.flags.as_ref(), caller).await
     }
 
@@ -331,7 +331,7 @@ where
     async fn team_record<Permission: RequiredPermission>(
         &self,
         receipt: &EntityAccessReceipt<Permission>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentRecord, TeamAgentError> {
         let team_id = team_id(receipt)?;
         self.repository
@@ -385,7 +385,7 @@ where
     /// mailbox and repository.
     async fn undo_holdings(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         undo: &Undo,
     ) -> Result<(), TeamAgentError> {
         if undo.credentials {
@@ -407,7 +407,7 @@ where
     async fn prepare(
         &self,
         receipt: &EntityAccessReceipt<AdminTeamRole>,
-        created_by: &MacroUserIdStr<'static>,
+        created_by: &QuewdUserIdStr<'static>,
         request: &TeamAgentInvite,
         undo: &mut Undo,
     ) -> Result<Prepared, TeamAgentError> {
@@ -424,7 +424,7 @@ where
             "{}-{suffix}@{AGENT_EMAIL_DOMAIN}",
             slug(request.name.as_str())
         );
-        let user_id = MacroUserIdStr::parse_from_str(&format!("macro|{email}"))
+        let user_id = QuewdUserIdStr::parse_from_str(&format!("macro|{email}"))
             .map_err(|_| TeamAgentError::InvalidName)?
             .into_owned();
         tracing::Span::current().record(
@@ -547,7 +547,7 @@ where
     async fn join_and_buy(
         &self,
         receipt: &EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         purchase: ComputerPurchase,
         undo: &mut Undo,
     ) -> Result<ComputerId, TeamAgentError> {
@@ -561,7 +561,7 @@ where
     /// the agent's seat (its `team_agents` row), made in `prepare` before. Never fails the invite: a failure is retried
     /// in the background (agent_mailbox's reconciler) and shown in its Mail
     /// pane. A failed invite's undo releases it with its credentials.
-    async fn provision_mailbox(&self, agent: &MacroUserIdStr<'_>) {
+    async fn provision_mailbox(&self, agent: &QuewdUserIdStr<'_>) {
         let span = tracing::info_span!(
             "team_agents.invite.mailbox",
             outcome = tracing::field::Empty,
@@ -590,7 +590,7 @@ where
     /// computer may enroll before this answers, and enrollment's token must
     /// stay the live one. Best effort: enrollment creates a missing repo,
     /// so a failure here only moves that work onto the agent's start.
-    async fn seed_repo(&self, agent: &MacroUserIdStr<'_>, team_id: Uuid, seed: &PersonaSeed) {
+    async fn seed_repo(&self, agent: &QuewdUserIdStr<'_>, team_id: Uuid, seed: &PersonaSeed) {
         let seed_span = tracing::info_span!(
             "team_agents.invite.repo_seed",
             outcome = tracing::field::Empty,
@@ -765,7 +765,7 @@ where
     async fn delete(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         // Not gated: an admin can always remove an agent and release its
         // computer, even after the rollout is turned off.
@@ -781,7 +781,7 @@ where
     async fn finish_removal(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.finish(team_id, agent).await
     }
@@ -795,7 +795,7 @@ where
     async fn voice(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<AgentVoice, TeamAgentError> {
         self.ensure_enabled(&acting_user(&receipt)?).await?;
         let record = self.team_record(&receipt, agent).await?;
@@ -816,7 +816,7 @@ where
     async fn set_voice(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         voice: AgentVoice,
     ) -> Result<AgentVoice, TeamAgentError> {
         self.ensure_enabled(&acting_user(&receipt)?).await?;
@@ -836,7 +836,7 @@ where
     async fn browser_country(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<BrowserCountry, TeamAgentError> {
         self.ensure_enabled(&acting_user(&receipt)?).await?;
         let record = self.team_record(&receipt, agent).await?;
@@ -858,7 +858,7 @@ where
     async fn set_browser_country(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         country: BrowserCountry,
     ) -> Result<BrowserCountry, TeamAgentError> {
         self.ensure_enabled(&acting_user(&receipt)?).await?;
@@ -885,7 +885,7 @@ where
     async fn update(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         request: UpdateTeamAgent,
     ) -> Result<TeamAgent, TeamAgentError> {
         self.change_profile(receipt, agent, request).await
@@ -1061,7 +1061,7 @@ where
     async fn undo_invite(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         TeamAgentServiceImpl::undo_invite(self, team_id, agent).await
     }

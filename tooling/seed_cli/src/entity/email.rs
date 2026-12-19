@@ -423,7 +423,7 @@ async fn seed(args: SeedArgs, ctx: SeedCliContext) -> anyhow::Result<()> {
         id
     } else {
         let macro_id =
-            quewd_user_id::user_id::MacroUserIdStr::try_from_email(&seed_data.email_address)
+            quewd_user_id::user_id::QuewdUserIdStr::try_from_email(&seed_data.email_address)
                 .context("failed to create macro user id from email")?;
         let email_str = quewd_user_id::email::EmailStr::try_from(seed_data.email_address.clone())
             .context("failed to parse email address")?;

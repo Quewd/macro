@@ -20,7 +20,7 @@ use crate::domain::{
 use anyhow::Context;
 use bot_token::{HashedBotToken, hash_token};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -357,7 +357,7 @@ impl BotRepo for PgBotsRepo {
     async fn create_agent(
         &self,
         owner: BotOwner,
-        created_by: MacroUserIdStr<'static>,
+        created_by: QuewdUserIdStr<'static>,
         req: CreateAgentRequest,
     ) -> Result<Agent, Self::Err> {
         let bot_id = BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
@@ -635,7 +635,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn list_manageable_agents(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
     ) -> Result<Vec<Agent>, Self::Err> {
         let rows = sqlx::query_as!(
             AgentRow,
@@ -736,7 +736,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn user_has_channels(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         channel_ids: &[Uuid],
     ) -> Result<bool, Self::Err> {
         sqlx::query_scalar!(
@@ -764,7 +764,7 @@ impl BotRepo for PgBotsRepo {
     async fn create_owned_bot(
         &self,
         owner: BotOwner,
-        created_by: MacroUserIdStr<'static>,
+        created_by: QuewdUserIdStr<'static>,
         req: CreateBotRequest,
     ) -> Result<Bot, Self::Err> {
         let bot_id = BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
@@ -812,7 +812,7 @@ impl BotRepo for PgBotsRepo {
     async fn create_channel_scoped_bot(
         &self,
         owner: BotOwner,
-        created_by: MacroUserIdStr<'static>,
+        created_by: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         token: HashedBotToken,
         req: CreateChannelScopedBotRequest,
@@ -906,7 +906,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn list_manageable_bots(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
     ) -> Result<Vec<Bot>, Self::Err> {
         let rows = sqlx::query_as!(
             BotRow,
@@ -1084,7 +1084,7 @@ impl BotRepo for PgBotsRepo {
         Ok(profiles)
     }
 
-    async fn bot_audience(&self, bot_id: BotId) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    async fn bot_audience(&self, bot_id: BotId) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let user_ids = sqlx::query_scalar!(
             r#"
             WITH bot AS (
@@ -1120,7 +1120,7 @@ impl BotRepo for PgBotsRepo {
         user_ids
             .into_iter()
             .map(|user_id| {
-                MacroUserIdStr::try_from(user_id).context("bot audience holds an invalid user id")
+                QuewdUserIdStr::try_from(user_id).context("bot audience holds an invalid user id")
             })
             .collect()
     }
@@ -1262,7 +1262,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn user_has_team(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         team_id: Uuid,
     ) -> Result<bool, Self::Err> {
         let has_team = sqlx::query_scalar!(
@@ -1343,7 +1343,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn user_shares_channel_with_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<bool, Self::Err> {
         let shares = sqlx::query_scalar!(
@@ -1379,7 +1379,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn user_can_administer_team(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         team_id: Uuid,
     ) -> Result<bool, Self::Err> {
         let can_administer = sqlx::query_scalar!(
@@ -1403,7 +1403,7 @@ impl BotRepo for PgBotsRepo {
 
     async fn user_owns_team(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         team_id: Uuid,
     ) -> Result<bool, Self::Err> {
         let owns_team = sqlx::query_scalar!(

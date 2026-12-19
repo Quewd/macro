@@ -1,5 +1,5 @@
-use crate::{ColleagueJoinedMacro, InviteToTeamMetadata, NewEmailMetadata};
-use invite_email::InviteToMacro;
+use crate::{ColleagueJoinedQuewd, InviteToTeamMetadata, NewEmailMetadata};
+use invite_email::InviteToQuewd;
 use notification::domain::models::email_notification_digest::{
     EmailBlockList, NotificationSetBuilder,
 };
@@ -11,7 +11,7 @@ mod test;
 pub fn digest_email_block_list() -> EmailBlockList {
     EmailBlockList::new::<NewEmailMetadata>()
         .append::<InviteToTeamMetadata>()
-        .append::<InviteToMacro>()
+        .append::<InviteToQuewd>()
         .append::<invite_email::CallInvite>()
-        .append::<ColleagueJoinedMacro>()
+        .append::<ColleagueJoinedQuewd>()
 }

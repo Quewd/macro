@@ -7,7 +7,7 @@ use axum::{
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::get_profile_pictures;
 use model::response::ErrorResponse;
 use model::user::ProfilePictures;
@@ -32,7 +32,7 @@ pub struct GetProfilePicturesRequestBody {
 #[tracing::instrument(skip(ctx, _authorization))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    _authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<GetProfilePicturesRequestBody>,
 ) -> Result<Response, Response> {
     let user_id_list = req.user_id_list;

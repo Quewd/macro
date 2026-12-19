@@ -72,14 +72,14 @@ impl CallRtcClient for RecordingRtc {
     async fn generate_token<'a>(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'a>,
+        participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<String> {
         Ok(format!("token:{room_name}:{participant_identity}"))
     }
     async fn generate_named_token<'a>(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'a>,
+        participant_identity: QuewdUserIdStr<'a>,
         _name: &str,
     ) -> anyhow::Result<String> {
         self.generate_token(room_name, participant_identity).await
@@ -87,7 +87,7 @@ impl CallRtcClient for RecordingRtc {
     async fn generate_program_token<'a>(
         &self,
         room_name: &str,
-        participant_identity: MacroUserIdStr<'a>,
+        participant_identity: QuewdUserIdStr<'a>,
         _program: &str,
         _name: Option<String>,
     ) -> anyhow::Result<String> {
@@ -118,13 +118,13 @@ impl CallRtcClient for RecordingRtc {
     async fn build_voip_push_payloads<'a>(
         &self,
         _request: VoipPushPayloadRequest<'a>,
-    ) -> Vec<(MacroUserIdStr<'static>, VoipPushPayload)> {
+    ) -> Vec<(QuewdUserIdStr<'static>, VoipPushPayload)> {
         Vec::new()
     }
     async fn remove_participant<'a>(
         &self,
         _room_name: &str,
-        _participant_identity: MacroUserIdStr<'a>,
+        _participant_identity: QuewdUserIdStr<'a>,
     ) -> anyhow::Result<()> {
         Ok(())
     }
@@ -198,8 +198,8 @@ struct Harness {
     >,
     requests: mpsc::UnboundedReceiver<RtcRequest>,
     events: RecordingEventBroker,
-    host: MacroUserIdStr<'static>,
-    attendee: MacroUserIdStr<'static>,
+    host: QuewdUserIdStr<'static>,
+    attendee: QuewdUserIdStr<'static>,
 }
 
 impl Harness {
@@ -302,7 +302,7 @@ impl Harness {
     async fn leave(
         &self,
         call_id: Uuid,
-        who: MacroUserIdStr<'_>,
+        who: QuewdUserIdStr<'_>,
     ) -> anyhow::Result<LeaveCallResponse> {
         Ok(self.service.leave_call(&call_id, who).await?)
     }
@@ -327,7 +327,7 @@ async fn live_room(pool: &Pool<Postgres>, call_id: Uuid) -> anyhow::Result<Optio
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_scheduled_meeting_rejoined_before_its_end_is_one_call_in_two_rooms(
     pool: Pool<Postgres>,
@@ -468,7 +468,7 @@ async fn a_scheduled_meeting_rejoined_before_its_end_is_one_call_in_two_rooms(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn an_instant_meeting_rejoined_is_two_calls(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let harness = Harness::new(&pool).await?;
@@ -541,7 +541,7 @@ impl CallSummarizer for CountingSummarizer {
     async fn generate_custom_speakers(
         &self,
         _transcript: Vec<crate::domain::models::EnrichedCallTranscript>,
-        _candidate_speakers: Vec<MacroUserIdStr<'static>>,
+        _candidate_speakers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<crate::domain::models::CallTranscriptCustomSpeakerResult>, Self::Err> {
         Ok(Vec::new())
     }
@@ -564,7 +564,7 @@ fn transcript_line(segment_id: &str, speaker: &'static str) -> TranscriptSegment
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("call_repo")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn an_earlier_sessions_summary_never_describes_the_resumed_session(
     pool: Pool<Postgres>,

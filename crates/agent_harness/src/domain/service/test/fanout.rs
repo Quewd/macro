@@ -40,14 +40,14 @@ impl ScriptedSlots {
 impl FanoutSlots for ScriptedSlots {
     async fn is_teammate(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> agent_session::domain::error::Result<bool> {
         Ok(self.teammate)
     }
 
     async fn claim(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> agent_session::domain::error::Result<SlotClaim> {
         self.claims.lock().unwrap().push(session);
@@ -66,7 +66,7 @@ impl FanoutSlots for ScriptedSlots {
 
     async fn wakeable(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> agent_session::domain::error::Result<Vec<AgentSessionId>> {
         Ok(Vec::new())
     }
@@ -74,7 +74,7 @@ impl FanoutSlots for ScriptedSlots {
     async fn waiting_teammates(
         &self,
         _: u16,
-    ) -> agent_session::domain::error::Result<Vec<MacroUserIdStr<'static>>> {
+    ) -> agent_session::domain::error::Result<Vec<QuewdUserIdStr<'static>>> {
         Ok(Vec::new())
     }
 

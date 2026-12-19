@@ -3,7 +3,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::model::{
     NotionDataSource, NotionId, NotionPage, NotionUser, PageMarkdown, Paged, ReferenceKind,
@@ -274,6 +274,6 @@ pub trait NotionConnections: Send + Sync + 'static {
     /// Notion (or turned it off).
     fn for_user(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Self::Api>, NotionError>> + Send;
 }

@@ -1,11 +1,11 @@
 //! Kafka transport for addressed activity announcements.
 
-use quewd_event_broker::{Event, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{Event, QuewdEvent, QuewdEventBroker};
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio_util::task::AbortOnDropHandle;
 
 use crate::domain::{
-    events::{ActivityMacroEvent, ActivityTopicEvent},
+    events::{ActivityQuewdEvent, ActivityTopicEvent},
     ports::ActivityEventPublisher,
 };
 
@@ -21,11 +21,11 @@ impl<B> KafkaActivityRealtimePublisher<B> {
     }
 }
 
-impl<B: MacroEventBroker> ActivityEventPublisher for KafkaActivityRealtimePublisher<B> {
+impl<B: QuewdEventBroker> ActivityEventPublisher for KafkaActivityRealtimePublisher<B> {
     type Err = Report;
 
     async fn publish(&self, event: ActivityTopicEvent) -> Result<(), Report> {
-        let event = ActivityMacroEvent::from_event(event.key().to_owned(), Event::new(event));
+        let event = ActivityQuewdEvent::from_event(event.key().to_owned(), Event::new(event));
         let publish = AbortOnDropHandle::new(
             self.broker
                 .send_event(&event)

@@ -1,7 +1,7 @@
 //! Recording what a planning run has found in Notion so far, so the user
 //! sees the scan grow while the inventory walks the workspace.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::watch;
 use tokio::time::Instant;
 
@@ -18,7 +18,7 @@ mod test;
 /// sender is gone and everything sent is written.
 pub(in crate::domain::service) async fn record_scan<R: NotionPlanRepo>(
     repo: &R,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     mut counts: watch::Receiver<ScanCounts>,
     source: ImportSource,
     fence: Option<RunAttempt>,
@@ -47,7 +47,7 @@ pub(in crate::domain::service) async fn record_scan<R: NotionPlanRepo>(
 
 async fn write<R: NotionPlanRepo>(
     repo: &R,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     scanned: ScanCounts,
     source: ImportSource,
     fence: Option<RunAttempt>,

@@ -10,7 +10,7 @@ const SESSION = '0198a4cc-e138-7670-a308-a6b766602700';
 const EXECUTION = '0198a4cc-e138-7670-a308-a6b766602788';
 const DOC = '0198a4cc-e138-7670-a308-a6b766602799';
 
-function macroAnswering(outcome: unknown) {
+function quewdAnswering(outcome: unknown) {
   const requests: Array<{ url: string; body: unknown }> = [];
   globalThis.fetch = (async (input) => {
     const request = input instanceof Request ? input : new Request(input);
@@ -31,7 +31,7 @@ function macroAnswering(outcome: unknown) {
 
 describe('macro.ui', () => {
   test('opens an item beside the agent, sending its app path only', async () => {
-    const { macro, execution, requests } = macroAnswering({
+    const { macro, execution, requests } = quewdAnswering({
       status: 'sent',
       commandId: '0198a4cc-e138-7670-a308-a6b7666027aa',
     });
@@ -51,7 +51,7 @@ describe('macro.ui', () => {
   });
 
   test('opens a channel message at its place in the channel', async () => {
-    const { macro, execution, requests } = macroAnswering({
+    const { macro, execution, requests } = quewdAnswering({
       status: 'sent',
       commandId: '0198a4cc-e138-7670-a308-a6b7666027aa',
     });
@@ -71,12 +71,12 @@ describe('macro.ui', () => {
   test('answers no_client and declined with the link to reply with', async () => {
     const link = 'https://quewd.com/app/tasks?s0.tasks.tab=mine';
 
-    const none = macroAnswering({ status: 'no_client' });
+    const none = quewdAnswering({ status: 'no_client' });
     const noClient = await none.macro.ui.open(
       none.execution,
       none.macro.ui.link(link),
     );
-    const refused = macroAnswering({
+    const refused = quewdAnswering({
       status: 'declined',
       reason: 'rate_limited',
     });
@@ -100,7 +100,7 @@ describe('macro.ui', () => {
   });
 
   test('link refuses anything but a Quewd app link', () => {
-    const { macro } = macroAnswering({ status: 'no_client' });
+    const { macro } = quewdAnswering({ status: 'no_client' });
 
     for (const url of [
       'https://evil.example.com/app/md/x',

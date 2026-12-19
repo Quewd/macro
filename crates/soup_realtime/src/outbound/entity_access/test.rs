@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use entity_access::domain::models::{AccessError, EntityAudience};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 
@@ -11,7 +11,7 @@ type LookupCalls = Arc<Mutex<Vec<(EntityType, Vec<String>)>>>;
 #[derive(Clone)]
 struct RecordingLookup {
     calls: LookupCalls,
-    users: Vec<MacroUserIdStr<'static>>,
+    users: Vec<QuewdUserIdStr<'static>>,
 }
 
 impl EntityAudienceLookup for RecordingLookup {
@@ -37,7 +37,7 @@ impl EntityAudienceLookup for RecordingLookup {
     async fn get_current_channel_users(
         &self,
         channel_id: &str,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         self.calls
             .lock()
             .expect("calls lock")
@@ -49,7 +49,7 @@ impl EntityAudienceLookup for RecordingLookup {
         &self,
         entity_type: EntityType,
         entity_id: &str,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         self.calls
             .lock()
             .expect("calls lock")
@@ -58,8 +58,8 @@ impl EntityAudienceLookup for RecordingLookup {
     }
 }
 
-fn user(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid user id")
+fn user(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid user id")
 }
 
 #[tokio::test]

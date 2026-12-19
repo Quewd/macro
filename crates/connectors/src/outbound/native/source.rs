@@ -12,7 +12,7 @@ use crate::domain::ports::{
 };
 use crate::outbound::guarded_http::McpHttp;
 use crate::outbound::native::models::{
-    GITHUB_MCP_SERVER_URL, MacroUserIdStr, McpServer, McpServerRecord,
+    GITHUB_MCP_SERVER_URL, QuewdUserIdStr, McpServer, McpServerRecord,
 };
 use crate::outbound::native::models::{
     StoredCredentials, api_key_credentials, api_key_header_value,
@@ -65,7 +65,7 @@ where
     #[tracing::instrument(skip(self, user, name), err)]
     pub(crate) async fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -103,7 +103,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub(crate) async fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
         header: Option<&str>,
@@ -173,7 +173,7 @@ where
     /// URL does not parse and GitHub's, which the account link owns.
     async fn rows(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<(ServerUrl, McpServerRecord)>, Report> {
         let rows = self
             .store
@@ -197,7 +197,7 @@ where
     /// The user's row for `key`, which must be a server added by URL.
     async fn row(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<McpServerRecord, Report> {
         let ConnectorKey::Server(url) = key else {
@@ -250,7 +250,7 @@ where
 {
     async fn add_server(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         name: &str,
         added_by: AddedBy,
@@ -260,7 +260,7 @@ where
 
     async fn set_api_key(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         url: &ServerUrl,
         api_key: &str,
         header: Option<&str>,
@@ -283,7 +283,7 @@ where
     #[tracing::instrument(skip_all, err)]
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, Report> {
         Ok(self
             .rows(user)
@@ -305,7 +305,7 @@ where
 
     /// Native never provides an API, so no background sync reads its
     /// connections.
-    async fn holders(&self, _app: &ConnectorId) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    async fn holders(&self, _app: &ConnectorId) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(Vec::new())
     }
 
@@ -314,7 +314,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, Report> {
         let ConnectorKey::Server(url) = key else {
@@ -393,7 +393,7 @@ where
     /// sign-ins in `domain::sign_in`), never by app.
     async fn complete_connect(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, Report> {
         Err(SourceRefusal::Unsupported(ConnectorKey::App(app.clone())).into())
@@ -402,7 +402,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), Report> {
@@ -414,7 +414,7 @@ where
     #[tracing::instrument(skip(self, user, name), err)]
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), Report> {
@@ -432,7 +432,7 @@ where
     #[tracing::instrument(skip(self, user), err)]
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         let record = match self.row(user, key).await {
@@ -450,7 +450,7 @@ where
     /// provider to revoke it at.
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove(user, key).await

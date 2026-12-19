@@ -17,29 +17,29 @@ fn all_topic_names_is_non_empty_and_unique() {
 
 #[test]
 fn all_topic_names_includes_declared_topics() {
-    assert!(all_topic_names().contains(&MacroExampleTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroDocumentsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroSoupRealtimeTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroProjectsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroInitiativesTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroPropertiesTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroTeamsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroChannelsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroMessagesTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroChannelTimelineTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroBotsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroCallsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroCallNotificationsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroWebhooksTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroMentionsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroNotificationsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroChatsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroAgentSessionsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroAgentSessionLifecycleTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroDatabasesTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroFormsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroUsersTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroPasswordsTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroPasswordVaultTopic::TOPIC_STR));
-    assert!(all_topic_names().contains(&MacroTimeEntriesTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdExampleTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdDocumentsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdSoupRealtimeTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdProjectsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdInitiativesTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdPropertiesTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdTeamsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdChannelsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdMessagesTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdChannelTimelineTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdBotsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdCallsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdCallNotificationsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdWebhooksTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdMentionsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdNotificationsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdChatsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdAgentSessionsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdAgentSessionLifecycleTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdDatabasesTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdFormsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdUsersTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdPasswordsTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdPasswordVaultTopic::TOPIC_STR));
+    assert!(all_topic_names().contains(&QuewdTimeEntriesTopic::TOPIC_STR));
 }

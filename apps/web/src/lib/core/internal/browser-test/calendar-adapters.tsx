@@ -19,7 +19,7 @@ export const idToEmail = (id: string) => id.replace(/^macro\|/, '');
 export {
   emailToMacroId,
   macroIdToEmail,
-  tryMacroId,
+  tryQuewdId,
 } from '@core/user/quewdId';
 export {
   ENTITY_ICON_CONFIGS,

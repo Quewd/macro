@@ -4,7 +4,7 @@
 //! itself reads its name and job from its repository, which the persona seed
 //! creates.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::models::{AgentPicture, TeamAgentProfileChange, TeamAgentRecord};
@@ -86,7 +86,7 @@ where
     pub(super) async fn change_profile(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         request: UpdateTeamAgent,
     ) -> Result<TeamAgent, TeamAgentError> {
         self.ensure_enabled(&acting_user(&receipt)?).await?;

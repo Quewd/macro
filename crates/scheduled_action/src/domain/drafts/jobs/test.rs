@@ -58,7 +58,7 @@ impl DraftJobStore for Rows {
 
     async fn started(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         client_id: Uuid,
     ) -> Result<Option<DraftJob>> {
         Ok(self
@@ -96,7 +96,7 @@ impl DraftJobStore for Rows {
         })
     }
 
-    async fn jobs(&self, owner: &MacroUserIdStr<'static>, limit: u16) -> Result<Vec<DraftJob>> {
+    async fn jobs(&self, owner: &QuewdUserIdStr<'static>, limit: u16) -> Result<Vec<DraftJob>> {
         let mine: Vec<Uuid> = self
             .drafts
             .lock()
@@ -113,7 +113,7 @@ impl DraftJobStore for Rows {
 
     async fn job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<DraftJob>> {
         let mine = self
@@ -127,7 +127,7 @@ impl DraftJobStore for Rows {
 
     async fn cancel_job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<CancelledJob>> {
         let drafts = self.drafts.lock().unwrap();
@@ -194,7 +194,7 @@ impl DraftJobStore for Rows {
 impl Rows {
     /// `owner`'s live job the start with `client_id` began.
     /// How many of `owner`'s jobs started after `since` are drafting.
-    fn drafting(&self, owner: &MacroUserIdStr<'static>, since: DateTime<Utc>) -> u32 {
+    fn drafting(&self, owner: &QuewdUserIdStr<'static>, since: DateTime<Utc>) -> u32 {
         let drafts = self.drafts.lock().unwrap();
         self.jobs
             .lock()
@@ -209,7 +209,7 @@ impl Rows {
             .count() as u32
     }
 
-    fn live(&self, owner: &MacroUserIdStr<'static>, client_id: Uuid) -> Option<Uuid> {
+    fn live(&self, owner: &QuewdUserIdStr<'static>, client_id: Uuid) -> Option<Uuid> {
         let drafts = self.drafts.lock().unwrap();
         self.jobs
             .lock()
@@ -266,12 +266,12 @@ impl Rows {
 /// waits at `progress` while it is held, as a slow publish would.
 #[derive(Default)]
 struct Published {
-    updates: Mutex<Vec<(MacroUserIdStr<'static>, DraftUpdate)>>,
+    updates: Mutex<Vec<(QuewdUserIdStr<'static>, DraftUpdate)>>,
     progress: Gate,
 }
 
 impl RoutineDraftUpdates for Published {
-    async fn publish_draft(&self, owner: &MacroUserIdStr<'static>, update: DraftUpdate) {
+    async fn publish_draft(&self, owner: &QuewdUserIdStr<'static>, update: DraftUpdate) {
         if update.state == DraftUpdateState::Drafting {
             self.progress.pass().await;
         }
@@ -368,8 +368,8 @@ impl Replica {
 
 const TRACEPARENT: &str = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01";
 
-fn stranger() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|stranger@example.com").unwrap()
+fn stranger() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|stranger@example.com").unwrap()
 }
 
 /// A session whose turn checks `steps` once, then keeps running.

@@ -28,7 +28,7 @@ impl TestAdmission {
 impl ai_billing::AiAdmissionService for TestAdmission {
     fn admit<'a>(
         &'a self,
-        user: &'a quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &'a quewd_user_id::user_id::QuewdUserIdStr<'_>,
         feature: ai_usage::AiFeature,
     ) -> ai_billing::domain::admission::AdmissionFuture<'a> {
         self.calls.lock().unwrap().push((user.to_string(), feature));
@@ -335,7 +335,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
     );
     // Producer creation is lazy: nothing connects to Kafka unless an event
     // is published, so a dummy broker address is safe for tests.
-    let macro_event_broker = quewd_event_broker::MacroEventBrokerService::new(
+    let macro_event_broker = quewd_event_broker::QuewdEventBrokerService::new(
         quewd_event_broker::KafkaEventPublisher::new("localhost:9092")
             .expect("kafka producer config is valid"),
         TaskTracker::new(),
@@ -403,7 +403,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
             ),
             0,
         )
-        .with_macro_event_broker(macro_event_broker.clone()),
+        .with_quewd_event_broker(macro_event_broker.clone()),
     );
     let email_tool_context = email::inbound::toolset::EmailToolContext::new(
         user_email_service.clone(),
@@ -683,8 +683,8 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
     );
 
     let authorization_state =
-        MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
-            MacroAuthJwtValidator::new(
+        QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
+            QuewdAuthJwtValidator::new(
                 quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
             ),
             quewd_authorization::InternalAuthConfig {
@@ -697,7 +697,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
 
     let user_permissions_service = Arc::new(
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ),
     );
 

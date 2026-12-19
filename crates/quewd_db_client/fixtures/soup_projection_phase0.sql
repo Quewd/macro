@@ -43,7 +43,7 @@ INSERT INTO public.entity_access (
 VALUES (
     'ffffffff-ffff-ffff-ffff-ffffffffffff',
     'document',
-    'macro|user-1@test.com',
+    'macro|user-1@test.example.com',
     'user',
     'view',
     NULL

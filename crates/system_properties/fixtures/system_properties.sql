@@ -2,12 +2,12 @@
 
 -- Test macro_user (same as properties_db_client fixtures)
 INSERT INTO "macro_user" (id, username, email, stripe_customer_id)
-VALUES ('a1111111-1111-1111-1111-111111111111', 'user1@test.com', 'user1@test.com', 'cus_test1')
+VALUES ('a1111111-1111-1111-1111-111111111111', 'user1@test.example.com', 'user1@test.example.com', 'cus_test1')
 ON CONFLICT (id) DO NOTHING;
 
 -- Test user (same as properties_db_client fixtures)
 INSERT INTO "User" (id, email, name, "stripeCustomerId", macro_user_id)
-VALUES ('user1', 'user1@test.com', 'Test User 1', 'cus_test1', 'a1111111-1111-1111-1111-111111111111')
+VALUES ('user1', 'user1@test.example.com', 'Test User 1', 'cus_test1', 'a1111111-1111-1111-1111-111111111111')
 ON CONFLICT (id) DO NOTHING;
 
 -- Custom property definitions

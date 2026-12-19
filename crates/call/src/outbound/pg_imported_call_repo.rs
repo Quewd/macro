@@ -2,7 +2,7 @@
 use crate::domain::{imports::*, records::*};
 use async_trait::async_trait;
 use entity_access_db_utils::{AccessLevel, EntityAccessSourceType, EntityType};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -172,7 +172,7 @@ impl ImportedCallRepository for PgImportedCallRepository {
 
     async fn list_owned(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ImportedCallPreview>, rootcause::Report> {
         Ok(sqlx::query_as!(
             ImportedCallPreview,
@@ -187,7 +187,7 @@ impl ImportedCallRepository for PgImportedCallRepository {
 
     async fn list_source_records(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         provider: CallProvider,
     ) -> Result<Vec<ImportedCallRecord>, rootcause::Report> {
         let provider: &'static str = provider.into();
@@ -227,7 +227,7 @@ impl ImportedCallRepository for PgImportedCallRepository {
 
     async fn read_owned(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> Result<Option<CallEntityRecord>, rootcause::Report> {
         // One MVCC snapshot includes all children; no partially replaced transcript.

@@ -8,7 +8,7 @@ use models_search::unified::{
     UnifiedSearchIndex, UnifiedSearchRequest, UnifiedSearchResponseItem,
     entity_filters_from_include,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use search_service_client::SearchServiceClient;
 
 use crate::domain::model::{SkillError, SkillMatchType, SkillSummary};
@@ -36,7 +36,7 @@ impl SkillSearcher for SearchServiceSkillSearcher {
     #[tracing::instrument(skip(self, query), err)]
     async fn search_skills_by_name(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         query: &str,
         match_type: SkillMatchType,
     ) -> Result<Vec<SkillSummary>, SkillError> {

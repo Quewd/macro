@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Status } from '@macro-inc/muppet/utilities/schedules';
+import type { Status } from '@quewd/muppet/utilities/schedules';
 import { created, type Digest } from '../../jobs/digest.ts';
 import {
   ageBucket,

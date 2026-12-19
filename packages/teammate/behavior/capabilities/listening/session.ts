@@ -9,7 +9,7 @@
  * without sound, sockets or a model.
  */
 
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';
 import { errorClass } from '../../context/log.ts';
 import { fill } from '../../prompt/fill.ts';

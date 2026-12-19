@@ -1,11 +1,11 @@
 use std::sync::Arc;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::generate_uuid_v7;
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stop_sent_through_postgres_reaches_the_instance_listening(pool: PgPool) {
     let tracker = TaskTracker::new();
     let shutdown = CancellationToken::new();

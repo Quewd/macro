@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use foreign_entity::domain::models::{ForeignEntity, SourceId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::{models::CodeReviewStack, ports::GithubPullRequestRepository};
 
@@ -18,7 +18,7 @@ impl PgGithubPullRequestRepo {
         requesting_user: Option<&str>,
     ) -> Result<(), sqlx::Error> {
         let viewer =
-            requesting_user.and_then(|user| MacroUserIdStr::try_from(user.to_string()).ok());
+            requesting_user.and_then(|user| QuewdUserIdStr::try_from(user.to_string()).ok());
         let mut resolved = HashMap::<
             (String, String, String),
             std::collections::BTreeMap<String, uuid::Uuid>,
@@ -128,7 +128,7 @@ impl PgGithubPullRequestRepo {
                             resolved.insert(cache_key.clone(), ids);
                         }
                         let ids = &resolved[&cache_key];
-                        snapshot.set_macro_ids(&keys, ids);
+                        snapshot.set_quewd_ids(&keys, ids);
                         ids.contains_key(&entity.foreign_entity_id.to_ascii_lowercase())
                     } else {
                         false

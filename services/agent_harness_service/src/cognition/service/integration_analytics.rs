@@ -9,7 +9,7 @@ mod test;
 
 use connectors::ConnectorKey;
 use connectors::inbound::ConnectorChange;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Serialize;
 use sqlx::PgPool;
 
@@ -100,7 +100,7 @@ impl IntegrationAnalytics {
     /// the connect or disconnect request.
     pub fn record(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         change: IntegrationChange,
         event: IntegrationEvent,
     ) {

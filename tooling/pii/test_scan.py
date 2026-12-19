@@ -32,7 +32,7 @@ class ScanLineTest(unittest.TestCase):
         )
         self.assertEqual([finding.value for finding in findings], ["ada@customers-inc.com"])
 
-    def test_allows_macro_and_test_tlds(self):
+    def test_allows_quewd_and_test_tlds(self):
         empty = Exceptions(set(), set(), set())
         line = "wolf@quewd.com ops@notification.quewd.com qa@billing.test local@foo.localhost"
         self.assertEqual(scan_line("note.md", 1, line, empty), [])

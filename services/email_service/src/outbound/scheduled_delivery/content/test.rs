@@ -8,8 +8,8 @@ use email::domain::{
     send_attempt::{EmailSendRepo, PreparedSend, SendAttemptId, SendSnapshot},
 };
 use email::outbound::EmailPgRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 fn link() -> Uuid {
@@ -79,7 +79,7 @@ async fn admit(pool: &PgPool) -> anyhow::Result<SendAttemptId> {
     let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     EmailPgRepo::new(pool.clone())
         .admit_send(
-            &MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap(),
+            &QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").unwrap(),
             link(),
             attempt,
             PreparedSend {
@@ -101,7 +101,7 @@ async fn admit(pool: &PgPool) -> anyhow::Result<SendAttemptId> {
                 new_thread: None,
                 restore_html: None,
                 restore_text: None,
-                restore_macro: None,
+                restore_quewd: None,
             },
         )
         .await?;
@@ -109,7 +109,7 @@ async fn admit(pool: &PgPool) -> anyhow::Result<SendAttemptId> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../../crates/email/fixtures",
         scripts("email_draft")
@@ -162,7 +162,7 @@ async fn provider_sync_cannot_replace_approved_body_envelope_or_sender(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../../crates/email/fixtures",
         scripts("email_draft")
@@ -190,7 +190,7 @@ async fn older_graphql_attempt_without_prepared_content_requires_review(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../../crates/email_db_client/fixtures",
         scripts("get_process_scheduled_messages")

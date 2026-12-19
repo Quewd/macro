@@ -1,6 +1,6 @@
 //! Ports of the work log.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::models::{
@@ -23,7 +23,7 @@ pub trait WorkLogRepo: Send + Sync + 'static {
     /// each with every link.
     fn page(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
         limit: u8,
     ) -> impl Future<Output = Result<Vec<WorkLogEntry>, Self::Err>> + Send;
@@ -32,7 +32,7 @@ pub trait WorkLogRepo: Send + Sync + 'static {
     /// `limit` (one per self change at most).
     fn revert_requests(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
         limit: u8,
     ) -> impl Future<Output = Result<Vec<WorkLogEntry>, Self::Err>> + Send;
@@ -40,7 +40,7 @@ pub trait WorkLogRepo: Send + Sync + 'static {
     /// The kind of the teammate's row `id`, when it has one.
     fn kind_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> impl Future<Output = Result<Option<WorkLogKind>, Self::Err>> + Send;
 }
@@ -50,14 +50,14 @@ pub trait TeamMembership: Send + Sync + 'static {
     /// The team the teammate belongs to, when `reader` is on it too.
     fn shared_team(
         &self,
-        agent: &MacroUserIdStr<'_>,
-        reader: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Uuid>, rootcause::Report>> + Send;
 
     /// Whether the account is a teammate, not a person.
     fn is_teammate(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, rootcause::Report>> + Send;
 }
 
@@ -66,7 +66,7 @@ pub trait EntityVisibility: Send + Sync + 'static {
     /// Whether `user` can view the entity.
     fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         link: &EntityLink,
     ) -> impl Future<Output = Result<bool, rootcause::Report>> + Send;
 }

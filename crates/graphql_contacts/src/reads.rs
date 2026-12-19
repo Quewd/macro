@@ -7,7 +7,7 @@ use contacts::domain::{
     },
     ports::{ContactDirectory, PeopleNamingService},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::{future::Future, pin::Pin, sync::Arc};
 
@@ -16,25 +16,25 @@ type ReadFuture<'a, T> = Pin<Box<dyn Future<Output = Result<T, Report>> + Send +
 pub(crate) trait ContactsGraphqlReads: Send + Sync {
     fn page(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         after: Option<ContactCursor>,
         limit: ContactPageSize,
     ) -> ReadFuture<'_, ContactPage>;
     fn search(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         search: ContactSearch,
         after: Option<ContactCursor>,
         limit: ContactPageSize,
     ) -> ReadFuture<'_, ContactPage>;
     fn lookup(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         lookup: ContactLookup,
     ) -> ReadFuture<'_, Vec<Contact>>;
     fn named(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         query: NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> ReadFuture<'_, Vec<Contact>>;
@@ -65,7 +65,7 @@ struct ServiceReads<S, P> {
 impl<S: ContactDirectory, P: PeopleNamingService> ContactsGraphqlReads for ServiceReads<S, P> {
     fn page(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         after: Option<ContactCursor>,
         limit: ContactPageSize,
     ) -> ReadFuture<'_, ContactPage> {
@@ -77,7 +77,7 @@ impl<S: ContactDirectory, P: PeopleNamingService> ContactsGraphqlReads for Servi
     }
     fn search(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         search: ContactSearch,
         after: Option<ContactCursor>,
         limit: ContactPageSize,
@@ -90,14 +90,14 @@ impl<S: ContactDirectory, P: PeopleNamingService> ContactsGraphqlReads for Servi
     }
     fn lookup(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         lookup: ContactLookup,
     ) -> ReadFuture<'_, Vec<Contact>> {
         Box::pin(async move { self.directory.lookup_contacts(viewer, &lookup).await })
     }
     fn named(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         query: NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> ReadFuture<'_, Vec<Contact>> {

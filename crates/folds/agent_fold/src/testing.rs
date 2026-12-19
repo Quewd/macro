@@ -9,7 +9,7 @@ use agent_client_protocol::JsonRpcMessage;
 use agent_client_protocol::RawJsonRpcMessage;
 use agent_client_protocol::schema::v1::PromptRequest;
 use agent_runtime_protocol::domain::schema::v0::ToRuntimeMessage;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
 
@@ -119,12 +119,12 @@ fn parse_line(session: AgentSessionId, line: &str) -> AgentSessionLog {
     // line when the recording has one, so tests can tell them apart from a
     // session-applied set-model that has no user.
     let user_id = if is_prompt {
-        Some(MacroUserIdStr::try_from_email("eric@example.com").expect("test email parses"))
+        Some(QuewdUserIdStr::try_from_email("eric@example.com").expect("test email parses"))
     } else {
         value
             .get("user_id")
             .and_then(|id| id.as_str())
-            .and_then(|id| MacroUserIdStr::try_from(id.to_owned()).ok())
+            .and_then(|id| QuewdUserIdStr::try_from(id.to_owned()).ok())
     };
 
     AgentSessionLog {

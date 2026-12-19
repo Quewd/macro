@@ -128,7 +128,7 @@ beforeEach(() => {
 describe('editing event times', () => {
   function editorFor(
     overrides: Partial<CalendarEvent> = {},
-    macroCallsEnabled = false
+    quewdCallsEnabled = false
   ) {
     return createRoot((dispose) => {
       const event: CalendarEvent = {
@@ -145,7 +145,7 @@ describe('editing event times', () => {
       const editor = useEventEditor({
         event: () => event,
         onSaved,
-        macroCallsEnabled: () => macroCallsEnabled,
+        quewdCallsEnabled: () => quewdCallsEnabled,
       });
       const form = createCalendarEventFormController({
         initialValue: calendarEventToEditorInitialValues(event),
@@ -456,7 +456,7 @@ describe('scheduling a Quewd call', () => {
         (dispose) =>
           [
             useEventEditor({
-              macroCallsEnabled: () =>
+              quewdCallsEnabled: () =>
                 mocks.quickCalls && !mocks.quickCallsLoading,
               event: () => undefined,
               onSaved: saved,
@@ -485,7 +485,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: saved,
@@ -521,7 +521,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () => false,
+            quewdCallsEnabled: () => false,
             event: () => undefined,
             onCreated: created,
             onSaved: saved,
@@ -548,7 +548,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () => false,
+            quewdCallsEnabled: () => false,
             event: () => undefined,
             onCreated: created,
             onSaved: () => order.push('saved'),
@@ -577,7 +577,7 @@ describe('scheduling a Quewd call', () => {
         (dispose) =>
           [
             useEventEditor({
-              macroCallsEnabled: () =>
+              quewdCallsEnabled: () =>
                 mocks.quickCalls && !mocks.quickCallsLoading,
               event: () => savedEvent,
               onSaved: vi.fn(),
@@ -609,7 +609,7 @@ describe('scheduling a Quewd call', () => {
           useEventEditor({
             event: () => savedEvent,
             onSaved: vi.fn(),
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
           }),
           dispose,
@@ -639,7 +639,7 @@ describe('scheduling a Quewd call', () => {
         (dispose) =>
           [
             useEventEditor({
-              macroCallsEnabled: () =>
+              quewdCallsEnabled: () =>
                 mocks.quickCalls && !mocks.quickCallsLoading,
               event: () => event,
               onSaved: vi.fn(),
@@ -668,7 +668,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => event,
             onSaved: vi.fn(),
@@ -705,7 +705,7 @@ describe('scheduling a Quewd call', () => {
         (dispose) =>
           [
             useEventEditor({
-              macroCallsEnabled: () =>
+              quewdCallsEnabled: () =>
                 mocks.quickCalls && !mocks.quickCallsLoading,
               event: () => undefined,
               onSaved: saved,
@@ -745,7 +745,7 @@ describe('scheduling a Quewd call', () => {
         (dispose) =>
           [
             useEventEditor({
-              macroCallsEnabled: () =>
+              quewdCallsEnabled: () =>
                 mocks.quickCalls && !mocks.quickCallsLoading,
               event: () => event,
               onSaved: vi.fn(),
@@ -784,7 +784,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => event,
             onSaved: vi.fn(),
@@ -811,7 +811,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: vi.fn(),
@@ -849,7 +849,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: vi.fn(),
@@ -896,7 +896,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => event,
             onSaved: vi.fn(),
@@ -923,7 +923,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: vi.fn(),
@@ -951,7 +951,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: saved,
@@ -989,7 +989,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => undefined,
             onSaved: vi.fn(),
@@ -1019,7 +1019,7 @@ describe('scheduling a Quewd call', () => {
           useEventEditor({
             event: () => savedEvent,
             onSaved: vi.fn(),
-            macroCallsEnabled: () => true,
+            quewdCallsEnabled: () => true,
           }),
           dispose,
         ] as const
@@ -1051,7 +1051,7 @@ describe('scheduling a Quewd call', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () =>
+            quewdCallsEnabled: () =>
               mocks.quickCalls && !mocks.quickCallsLoading,
             event: () => savedEvent,
             onSaved: saved,
@@ -1104,7 +1104,7 @@ describe('closing once a save is queued', () => {
       (dispose) =>
         [
           useEventEditor({
-            macroCallsEnabled: () => macroCalls,
+            quewdCallsEnabled: () => macroCalls,
             event: () => event,
             onCreated: created,
             onSaved: saved,
@@ -1323,7 +1323,7 @@ describe('guests of an event the viewer was invited to', () => {
         event: () => event,
         syncedEvent,
         onSaved: vi.fn(),
-        macroCallsEnabled: () => false,
+        quewdCallsEnabled: () => false,
         guestInvitesEnabled: () => invitesEnabled,
         invitationForwardEnabled: () => forwardEnabled,
         onDetailsLocked,
@@ -1668,7 +1668,7 @@ describe('guest permissions', () => {
       editor: useEventEditor({
         event: () => event,
         onSaved: vi.fn(),
-        macroCallsEnabled: () => false,
+        quewdCallsEnabled: () => false,
         guestInvitesEnabled: () => invitesEnabled,
       }),
       dispose,
@@ -1790,7 +1790,7 @@ describe('replacing an Outlook event without Teams', () => {
       const editor = useEventEditor({
         event: () => event,
         onSaved: vi.fn(),
-        macroCallsEnabled: () => false,
+        quewdCallsEnabled: () => false,
       });
       const form = createCalendarEventFormController({
         initialValue: calendarEventToEditorInitialValues(event),
@@ -1833,7 +1833,7 @@ describe('replacing an Outlook event without Teams', () => {
       const editor = useEventEditor({
         event: () => event,
         onSaved: vi.fn(),
-        macroCallsEnabled: () => false,
+        quewdCallsEnabled: () => false,
       });
 
       const request = editor.replacementRequest(

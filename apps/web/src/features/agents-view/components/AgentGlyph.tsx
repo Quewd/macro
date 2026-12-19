@@ -2,7 +2,7 @@ import { CURSOR_BOT_ID } from '@core/constant/cursorAgent';
 import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
 import ClaudeLogo from '@icon/claude-color.svg';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import CodexLogo from '@icon/wide-codex-ide.svg';
@@ -12,7 +12,7 @@ import { cn } from '@ui';
 import { type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { localAgentKind } from '../core/local-agent-kinds';
-import { MACRO_PERSONA_ID } from '../core/roster';
+import { QUEWD_PERSONA_ID } from '../core/roster';
 
 /** What an agent's avatar shows when it has no picture of its own. */
 export type GlyphAgent = {
@@ -23,7 +23,7 @@ export type GlyphAgent = {
 };
 
 const MACRO_IDS: ReadonlySet<string> = new Set([
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   MACRO_AGENT_BOT_ID,
   MACRO_CODER_BOT_ID,
 ]);
@@ -84,7 +84,7 @@ export function AgentIcon(props: {
         </Show>
       }
     >
-      <MacroLogo class={cls()} />
+      <QuewdLogo class={cls()} />
     </Show>
   );
 }

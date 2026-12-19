@@ -6,7 +6,7 @@ use super::{
 };
 use ai_usage::{AiFeature, UsageContext, UsageRecorder};
 use bytes::Bytes;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{sync::Arc, time::Duration};
 use tokio::sync::Semaphore;
 
@@ -50,7 +50,7 @@ impl<P: TranscriptionProvider, I: RecordingInspector> DictationService
     ))]
     async fn transcribe(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         audio: Bytes,
         language: Option<LanguageHint>,
     ) -> Result<Transcript, DictationError> {

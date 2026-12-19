@@ -28,7 +28,7 @@ async fn deny_crm_access(pool: &PgPool, user: &str) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agents_name_the_records_of_a_pipeline_shared_with_a_member_without_crm_access(
     pool: PgPool,
 ) {
@@ -87,7 +87,7 @@ async fn agents_name_the_records_of_a_pipeline_shared_with_a_member_without_crm_
     assert_eq!(by_record[0].entries[0].record.as_ref(), Some(&acme_record));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_without_crm_access_cannot_import_another_crm(pool: PgPool) {
     let Fixture {
         workflows,

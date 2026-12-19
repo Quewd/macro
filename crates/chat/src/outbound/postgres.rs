@@ -21,7 +21,7 @@ use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::TeamShareFacts;
 use models_permissions::share_permission::{SharePermissionV2, TeamLinkShareDefault};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -199,7 +199,7 @@ impl<B: BotFacts + 'static> ChatRepo for PgChatRepo<B> {
     #[tracing::instrument(err, skip(self))]
     async fn get_access_level(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         chat_id: &str,
     ) -> Result<AccessLevel> {
         queries::get_access_level::get_access_level(&self.pool, user_id.as_ref(), chat_id)
@@ -307,7 +307,7 @@ impl<B: BotFacts + 'static> ChatRepo for PgChatRepo<B> {
     #[tracing::instrument(err, skip(self, args))]
     async fn patch(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         chat_id: &str,
         args: PatchChatRepoArgs,
     ) -> Result<()> {

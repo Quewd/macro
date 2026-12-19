@@ -1,5 +1,5 @@
 /**
- * The types of `@macro-inc/sdk/generated/agent-reviews`: the generated client's, plus
+ * The types of `@quewd/sdk/generated/agent-reviews`: the generated client's, plus
  * the names it had before the API renamed them. Runtime code is the generated
  * module's; this file only adds type aliases.
  */

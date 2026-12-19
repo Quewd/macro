@@ -5,10 +5,10 @@ use axum::http::{Request, StatusCode};
 use chrono::{DateTime, Utc};
 use hosted_runtimes::domain::service::ComputerError;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+    InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tower::ServiceExt as _;
 
 use super::{NextWakes, router};
@@ -24,14 +24,14 @@ impl quewd_authorization::JwtValidator for TestIdentity {
         jwt: &str,
     ) -> Result<
         quewd_authorization::ValidatedCredential,
-        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::QuewdAuthorizationError>,
     > {
         let user_id = match jwt {
             "agent" => "macro|ada@example.com",
             "person" => "macro|person@example.com",
             _ => {
                 return Err(rootcause::Report::new(
-                    quewd_authorization::MacroAuthorizationError::InvalidCredentials,
+                    quewd_authorization::QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
         };
@@ -59,7 +59,7 @@ struct FakeWakes {
 impl NextWakes for FakeWakes {
     async fn set_agent_next_wake(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         at: Option<DateTime<Utc>>,
     ) -> Result<bool, ComputerError> {
         if agent.as_ref() != "macro|ada@example.com" {
@@ -74,7 +74,7 @@ impl NextWakes for FakeWakes {
 }
 
 async fn put(wakes: Arc<FakeWakes>, bearer: Option<&str>, body: &str) -> (StatusCode, String) {
-    let authorization = MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationServiceImpl::new(
         TestIdentity,
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
@@ -83,7 +83,7 @@ async fn put(wakes: Arc<FakeWakes>, bearer: Option<&str>, body: &str) -> (Status
         NoBotAuthorizer,
         NoUserApiKeyAuthorizer,
     );
-    let app = router(wakes, MacroAuthorizationState::new(Arc::new(authorization)));
+    let app = router(wakes, QuewdAuthorizationState::new(Arc::new(authorization)));
     let mut request = Request::builder()
         .method("PUT")
         .uri("/computers/agents/me/next-wake")
@@ -126,7 +126,7 @@ async fn an_agent_records_its_own_next_wake_and_clears_it() {
 }
 
 #[tokio::test]
-async fn someone_without_a_macro_computer_records_nothing_and_strangers_are_refused() {
+async fn someone_without_a_quewd_computer_records_nothing_and_strangers_are_refused() {
     let wakes = Arc::new(FakeWakes::default());
     let (status, body) = put(
         Arc::clone(&wakes),

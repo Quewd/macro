@@ -11,7 +11,7 @@ use axum::{
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -24,7 +24,7 @@ mod test;
 /// Router state for the sections endpoints.
 pub struct SectionsRouterState<R, Auth> {
     repo: Arc<R>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<R, Auth> Clone for SectionsRouterState<R, Auth> {
@@ -38,7 +38,7 @@ impl<R, Auth> Clone for SectionsRouterState<R, Auth> {
 
 impl<R, Auth> SectionsRouterState<R, Auth> {
     /// Create router state from a repository and authorization state.
-    pub fn new(repo: Arc<R>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(repo: Arc<R>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             repo,
             authorization_state,
@@ -46,7 +46,7 @@ impl<R, Auth> SectionsRouterState<R, Auth> {
     }
 }
 
-impl<R, Auth> FromRef<SectionsRouterState<R, Auth>> for MacroAuthorizationState<Auth> {
+impl<R, Auth> FromRef<SectionsRouterState<R, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &SectionsRouterState<R, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -60,7 +60,7 @@ impl<R, Auth> FromRef<SectionsRouterState<R, Auth>> for MacroAuthorizationState<
 pub fn conversation_sections_router<R, Auth, T>(state: SectionsRouterState<R, Auth>) -> Router<T>
 where
     R: SectionsRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -116,11 +116,11 @@ pub struct PutSectionsResponse {
 #[tracing::instrument(err, skip_all)]
 pub async fn get_sections_handler<R, Auth>(
     State(state): State<SectionsRouterState<R, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<SectionsResponse>, SectionsError>
 where
     R: SectionsRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let stored = state
         .repo
@@ -156,12 +156,12 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn put_sections_handler<R, Auth>(
     State(state): State<SectionsRouterState<R, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<PutSectionsRequest>,
 ) -> Result<Json<PutSectionsResponse>, SectionsError>
 where
     R: SectionsRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     validate_document(&request.document)?;
     let version = state

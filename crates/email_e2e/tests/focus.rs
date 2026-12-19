@@ -447,7 +447,7 @@ async fn wait_for_logged(
 /// stopped using Quewd, or someone who comes back never has the mail of
 /// their time away classified.
 #[tokio::test(flavor = "multi_thread")]
-async fn gmail_an_owner_away_from_macro_gets_no_focus_until_they_come_back() -> Result<(), Report> {
+async fn gmail_an_owner_away_from_quewd_gets_no_focus_until_they_come_back() -> Result<(), Report> {
     let stack = Stack::start_with(StackOptions {
         document_storage: true,
         focus: true,

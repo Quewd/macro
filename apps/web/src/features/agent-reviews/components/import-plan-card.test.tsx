@@ -50,7 +50,7 @@ function renderCard(progress: ImportProgress) {
       sharingSummary=""
       totals={[]}
       planningStatus=""
-      alreadyInMacroSummary=""
+      alreadyInQuewdSummary=""
       alreadyInMacro={[]}
       entityHref={() => undefined}
       onOpenEntity={NOTHING}

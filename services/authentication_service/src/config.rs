@@ -63,7 +63,7 @@ maybe_env_vars! {
     /// deserializes this struct from Doppler alone — a required field it
     /// cannot see fails CI. The service still refuses to start without it;
     /// see [`Config::cursor_api_key_kms_key_id`], which also reads the
-    /// process environment because `MacroConfig` does not fall back to it
+    /// process environment because `QuewdConfig` does not fall back to it
     /// when `APP_SECRETS_JSON` is present.
     pub struct CursorApiKeyKmsKeyId;
     /// Dedicated CMK for encrypted Codex OAuth envelopes, injected by infrastructure.
@@ -145,7 +145,7 @@ maybe_env_vars! {
 /// populate the Docker container
 ///
 /// See `.env.sample` in document-storage-service root for details.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 // #[quewd_config::from_ref_all]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
@@ -409,7 +409,7 @@ impl Config {
     /// feature of the settings surface, and a service that cannot encrypt one
     /// should fail at startup rather than at the first user who tries.
     pub(crate) fn cursor_api_key_kms_key_id(&self) -> anyhow::Result<String> {
-        // `MacroConfig` will not see a Pulumi-injected process env var once
+        // `QuewdConfig` will not see a Pulumi-injected process env var once
         // Doppler's `APP_SECRETS_JSON` is present. Re-read through the env-var
         // type, which does fall back to process env.
         let from_process_env = CursorApiKeyKmsKeyId::new();
@@ -629,7 +629,7 @@ fn nonblank_value(value: Option<&str>) -> Option<&str> {
 }
 
 /// Pulumi injects `CURSOR_API_KEY_KMS_KEY_ID` as a container env var, not
-/// through Doppler. ECS always has `APP_SECRETS_JSON`, and `MacroConfig` will
+/// through Doppler. ECS always has `APP_SECRETS_JSON`, and `QuewdConfig` will
 /// not look at process env once that blob is present, so the field on `Config`
 /// is unset in deployed environments. `CursorApiKeyKmsKeyId::new()` still
 /// falls back to process env, which is what `process_env` is.

@@ -35,7 +35,7 @@ struct Source {
 impl EmailSearchSource for Source {
     async fn shared_threads(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         requested: &[Uuid],
         limit: usize,
@@ -56,7 +56,7 @@ impl EmailSearchSource for Source {
 
     async fn project_threads(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         _: &[Uuid],
         project_ids: &[String],
         requested: &[Uuid],
@@ -83,7 +83,7 @@ impl EmailSearchSource for Source {
 
     async fn project_shared_threads(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         _: &[Uuid],
         thread_ids: &[Uuid],
     ) -> Result<Vec<SharedThread>, Report> {
@@ -111,7 +111,7 @@ impl EmailSearchSource for Source {
 
     async fn threads_in_states(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         thread_ids: &[Uuid],
         states: &ThreadStates,
     ) -> Result<HashSet<Uuid>, Report> {
@@ -132,13 +132,13 @@ impl EmailSearchSource for Source {
 
     async fn favorite_threads(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
         limit: usize,
     ) -> Result<Vec<Uuid>, Report> {
         Ok(self.favorites.iter().take(limit).copied().collect())
     }
 
-    async fn tag_options(&self, _: &MacroUserId<Lowercase<'_>>) -> Result<Vec<TagOption>, Report> {
+    async fn tag_options(&self, _: &QuewdUserId<Lowercase<'_>>) -> Result<Vec<TagOption>, Report> {
         Ok(self.tags.clone())
     }
 
@@ -147,8 +147,8 @@ impl EmailSearchSource for Source {
     }
 }
 
-fn viewer() -> MacroUserId<Lowercase<'static>> {
-    MacroUserId::parse_from_str("macro|viewer@example.com")
+fn viewer() -> QuewdUserId<Lowercase<'static>> {
+    QuewdUserId::parse_from_str("macro|viewer@example.com")
         .unwrap()
         .lowercase()
 }

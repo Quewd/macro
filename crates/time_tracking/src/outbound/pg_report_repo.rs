@@ -12,7 +12,7 @@
 mod test;
 
 use chrono::NaiveDate;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::domain::{
@@ -76,15 +76,15 @@ fn grouping_name(grouping: TimeGrouping) -> &'static str {
     }
 }
 
-fn user_ids(people: &[MacroUserIdStr<'static>]) -> Vec<String> {
+fn user_ids(people: &[QuewdUserIdStr<'static>]) -> Vec<String> {
     people
         .iter()
         .map(|person| person.as_ref().to_owned())
         .collect()
 }
 
-fn parse_user(id: &str) -> Result<MacroUserIdStr<'static>, PgTimeReportError> {
-    MacroUserIdStr::parse_from_str(id)
+fn parse_user(id: &str) -> Result<QuewdUserIdStr<'static>, PgTimeReportError> {
+    QuewdUserIdStr::parse_from_str(id)
         .map(CowLike::into_owned)
         .map_err(|_| PgTimeReportError::InvalidRow(format!("user id {id}")))
 }
@@ -202,9 +202,9 @@ impl TimeReportRepository for PgTimeReportRepository {
     )]
     async fn team_members(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         read: ReportRead,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let mut tx = self.begin(read).await?;
         let rows = sqlx::query_scalar!(
             r#"
@@ -233,7 +233,7 @@ impl TimeReportRepository for PgTimeReportRepository {
     )]
     async fn people_task_ids(
         &self,
-        people: &[MacroUserIdStr<'static>],
+        people: &[QuewdUserIdStr<'static>],
         period: TimePeriod,
         limit: u16,
         read: ReportRead,

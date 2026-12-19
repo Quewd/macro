@@ -6,7 +6,7 @@ use crate::domain::{
     timeline::{view::StoredVote, *},
 };
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::{
     LinkShare, SharePermissionV2, UpdateSharePermissionRequestV2, access_level::AccessLevel,
 };
@@ -212,7 +212,7 @@ impl PgExternalChatRepository {
 impl TimelineRepository for PgExternalChatRepository {
     async fn visible_chats(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> ExternalChatResult<Vec<VisibleChat>> {
         let user = user.as_ref();
         self.chat_rows(user, None).await
@@ -248,7 +248,7 @@ impl TimelineRepository for PgExternalChatRepository {
     async fn mark_read(
         &self,
         chat: Uuid,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         message: Uuid,
     ) -> ExternalChatResult<()> {
         let user = user.as_ref();
@@ -302,7 +302,7 @@ impl TimelineRepository for PgExternalChatRepository {
     async fn update_permissions(
         &self,
         chat: Uuid,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         update: &UpdateSharePermissionRequestV2,
         command: Option<
             &models_permissions::share_permission::team_share::AuthorizedTeamShareCommand,

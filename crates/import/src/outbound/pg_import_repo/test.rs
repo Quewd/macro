@@ -5,10 +5,10 @@ use crate::domain::models::{
 use crate::domain::ports::{
     CanonicalImportRepo, NotionPlanRepo, NotionRunRepo, PlanRow, UnreviewableRun,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_members_returns_only_the_requested_roster(pool: PgPool) {
     let owner = ledger_actor(&pool, "roster-owner").await;
     let peer = ledger_actor(&pool, "roster-peer").await;
@@ -25,7 +25,7 @@ async fn team_members_returns_only_the_requested_roster(pool: PgPool) {
     assert!(repo.team_members(Uuid::now_v7()).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn run_inserts_running_without_an_error(pool: PgPool) {
     let actor = ledger_actor(&pool, "run-insert").await;
     let repo = PgImportRepo::new(pool);
@@ -43,7 +43,7 @@ async fn run_inserts_running_without_an_error(pool: PgPool) {
     assert!(runs[0].error.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn run_restarts_terminal_runs_and_clears_their_error(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let from = [
@@ -77,7 +77,7 @@ async fn run_restarts_terminal_runs_and_clears_their_error(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn run_does_not_take_over_a_running_run(pool: PgPool) {
     let actor = ledger_actor(&pool, "run-active").await;
     let repo = PgImportRepo::new(pool);
@@ -104,7 +104,7 @@ async fn run_does_not_take_over_a_running_run(pool: PgPool) {
     assert_eq!(after.updated_at, before.updated_at);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn runs_left_running_or_importing_are_reaped_once_stale(pool: PgPool) {
     let stale = ledger_actor(&pool, "stale-run").await;
     let legacy = ledger_actor(&pool, "legacy-run").await;
@@ -158,7 +158,7 @@ async fn runs_left_running_or_importing_are_reaped_once_stale(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn staged_manual_entity_round_trips(pool: PgPool) {
     let actor = ledger_actor(&pool, "manual-entity").await;
     let repo = PgImportRepo::new(pool);
@@ -182,7 +182,7 @@ async fn staged_manual_entity_round_trips(pool: PgPool) {
     assert_eq!(stored.metadata, metadata);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn read_only_targets_are_exact_scoped_and_never_reserve(pool: PgPool) {
     use crate::domain::{models::ImportTargetLookup, ports::ImportTargetReader};
     let admin = ledger_actor(&pool, "reader").await;
@@ -264,7 +264,7 @@ async fn read_only_targets_are_exact_scoped_and_never_reserve(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rows_record_their_kind_and_legacy_rows_read_as_the_source_default(pool: PgPool) {
     let actor = ledger_actor(&pool, "kinds").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -302,7 +302,7 @@ async fn rows_record_their_kind_and_legacy_rows_read_as_the_source_default(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_kind_from_another_source_is_rejected(pool: PgPool) {
     let actor = ledger_actor(&pool, "wrong-kind").await;
     let repo = PgImportRepo::new(pool);
@@ -323,7 +323,7 @@ async fn a_kind_from_another_source_is_rejected(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_team_keeps_one_copy_of_each_notion_object(pool: PgPool) {
     let owner = ledger_actor(&pool, "notion-owner").await;
     let teammate = ledger_actor(&pool, "notion-teammate").await;
@@ -398,7 +398,7 @@ async fn a_team_keeps_one_copy_of_each_notion_object(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recording_an_import_never_overwrites_a_row_a_running_import_holds(pool: PgPool) {
     let actor = ledger_actor(&pool, "held-row").await;
     let repo = PgImportRepo::new(pool);
@@ -442,7 +442,7 @@ async fn recording_an_import_never_overwrites_a_row_a_running_import_holds(pool:
     assert_eq!(stored.metadata, serde_json::json!({"title": "Handbook"}));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recording_an_import_over_a_staged_row_marks_it_imported(pool: PgPool) {
     let actor = ledger_actor(&pool, "staged-row").await;
     let repo = PgImportRepo::new(pool);
@@ -480,7 +480,7 @@ async fn recording_an_import_over_a_staged_row_marks_it_imported(pool: PgPool) {
     assert_eq!(row.entity_id.as_deref(), Some("doc-1"));
 }
 
-async fn ledger_actor(pool: &PgPool, label: &str) -> MacroUserIdStr<'static> {
+async fn ledger_actor(pool: &PgPool, label: &str) -> QuewdUserIdStr<'static> {
     let id = Uuid::now_v7();
     let email = format!("{label}@example.com");
     let user_id = format!("macro|{email}");
@@ -502,12 +502,12 @@ async fn ledger_actor(pool: &PgPool, label: &str) -> MacroUserIdStr<'static> {
     .execute(pool)
     .await
     .unwrap();
-    MacroUserIdStr::parse_from_str(&user_id)
+    QuewdUserIdStr::parse_from_str(&user_id)
         .unwrap()
         .into_owned()
 }
 
-async fn ledger_team(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn ledger_team(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> Uuid {
     let id = Uuid::now_v7();
     sqlx::query!(
         "INSERT INTO team (id, name, owner_id) VALUES ($1, 'Ledger test', $2)",
@@ -521,7 +521,7 @@ async fn ledger_team(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> Uuid {
     id
 }
 
-async fn join_ledger_team(pool: &PgPool, user: &MacroUserIdStr<'static>, team: Uuid) {
+async fn join_ledger_team(pool: &PgPool, user: &QuewdUserIdStr<'static>, team: Uuid) {
     sqlx::query!(
         r#"INSERT INTO team_user (user_id, team_id, team_role) VALUES ($1, $2, 'admin')
            ON CONFLICT (user_id) DO UPDATE SET team_id = EXCLUDED.team_id"#,
@@ -556,7 +556,7 @@ async fn ledger_channel(pool: &PgPool, id: Uuid, team: Option<Uuid>, kind: Impor
 
 async fn legacy_mapping(
     repo: &PgImportRepo,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     key: &ImportTargetKey,
     channel_id: Uuid,
 ) {
@@ -575,7 +575,7 @@ async fn legacy_mapping(
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_admins_reserve_one_recoverable_uuid(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let peer = ledger_actor(&pool, "peer").await;
@@ -637,7 +637,7 @@ async fn two_admins_reserve_one_recoverable_uuid(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reservations_find_own_and_explicit_team_mappings(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let peer = ledger_actor(&pool, "peer").await;
@@ -692,7 +692,7 @@ async fn reservations_find_own_and_explicit_team_mappings(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn conflicting_historical_rows_fail_closed(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let peer = ledger_actor(&pool, "peer").await;
@@ -740,7 +740,7 @@ async fn conflicting_historical_rows_fail_closed(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn names_cannot_claim_slack_ids_and_pending_ids_cannot_be_replaced(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let team = ledger_team(&pool, &admin).await;
@@ -774,7 +774,7 @@ async fn names_cannot_claim_slack_ids_and_pending_ids_cannot_be_replaced(pool: P
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn private_and_dm_provenance_stays_out_of_legacy_listing(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let peer = ledger_actor(&pool, "peer").await;
@@ -813,7 +813,7 @@ async fn private_and_dm_provenance_stays_out_of_legacy_listing(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn authorized_existing_claims_cannot_cross_teams(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let peer = ledger_actor(&pool, "peer").await;
@@ -887,7 +887,7 @@ async fn authorized_existing_claims_cannot_cross_teams(pool: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn private_legacy_mapping_requires_authorized_claim(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let team = ledger_team(&pool, &admin).await;
@@ -921,7 +921,7 @@ async fn private_legacy_mapping_requires_authorized_claim(pool: PgPool) {
     assert!(reserved.ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn source_binding_requires_confirmation_and_rejects_second_workspace(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let team = ledger_team(&pool, &admin).await;
@@ -961,7 +961,7 @@ async fn source_binding_requires_confirmation_and_rejects_second_workspace(pool:
     assert_eq!(repo.source_binding(team).await.unwrap().unwrap(), known);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_different_workspace_bindings_have_one_winner(pool: PgPool) {
     let admin = ledger_actor(&pool, "admin").await;
     let team = ledger_team(&pool, &admin).await;
@@ -997,7 +997,7 @@ fn plan_row(foreign_id: &str, parent: Option<&str>, title: &str) -> PlanRow {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_plan_replaces_the_staged_one_links_parents_and_keeps_imported_rows(pool: PgPool) {
     let actor = ledger_actor(&pool, "plan-replace").await;
     let repo = PgImportRepo::new(pool);
@@ -1059,7 +1059,7 @@ async fn a_new_plan_replaces_the_staged_one_links_parents_and_keeps_imported_row
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_review_ties_only_the_staged_plan_and_runs_move_only_from_the_given_states(pool: PgPool) {
     let actor = ledger_actor(&pool, "plan-review").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1153,7 +1153,7 @@ async fn a_review_ties_only_the_staged_plan_and_runs_move_only_from_the_given_st
     assert_eq!(runs[0].error.as_deref(), Some("Cancelled"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn scan_counts_show_only_while_the_run_is_running_and_reset_on_restart(pool: PgPool) {
     let actor = ledger_actor(&pool, "run-scan").await;
     let repo = PgImportRepo::new(pool);
@@ -1228,7 +1228,7 @@ async fn scan_counts_show_only_while_the_run_is_running_and_reset_on_restart(poo
     assert_eq!(repo.list_runs(&actor).await.unwrap()[0].scanned, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_review_is_refused_for_a_failed_or_missing_run_and_ties_nothing(pool: PgPool) {
     let actor = ledger_actor(&pool, "refused-review").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1303,7 +1303,7 @@ async fn a_review_is_refused_for_a_failed_or_missing_run_and_ties_nothing(pool: 
     assert_eq!(runs[0].review_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_ready_plan_a_review_holds_can_start_writing(pool: PgPool) {
     let actor = ledger_actor(&pool, "fenced-write").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1481,7 +1481,7 @@ async fn only_the_ready_plan_a_review_holds_can_start_writing(pool: PgPool) {
 /// A write that failed may be retried by the review whose write was admitted,
 /// and only by it: the admission is recorded with the first write, never
 /// inferred, and a new plan forgets it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_review_admitted_to_write_can_retry_its_failed_write(pool: PgPool) {
     let actor = ledger_actor(&pool, "write-retry").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1680,7 +1680,7 @@ async fn only_the_review_admitted_to_write_can_retry_its_failed_write(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_presented_while_ready_before_the_run_held_reviews_can_still_be_written(
     pool: PgPool,
 ) {
@@ -1751,7 +1751,7 @@ async fn a_plan_presented_while_ready_before_the_run_held_reviews_can_still_be_w
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_first_review_holds_a_plan_whatever_rows_an_older_review_left(pool: PgPool) {
     let actor = ledger_actor(&pool, "review-hold").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1856,7 +1856,7 @@ async fn the_first_review_holds_a_plan_whatever_rows_an_older_review_left(pool: 
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_second_review_while_planning_is_refused(pool: PgPool) {
     let actor = ledger_actor(&pool, "planning-hold").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -1911,7 +1911,7 @@ async fn a_second_review_while_planning_is_refused(pool: PgPool) {
 /// The discovery reapers leave every reviewed workspace import alone: its
 /// lease and heartbeat keep it alive, and resetting an aged row of a write in
 /// progress would drop its team claim and let a teammate copy it again.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discovery_reapers_skip_reviewed_workspace_imports(pool: PgPool) {
     for source in ImportSource::all() {
         if source == ImportSource::Slack {
@@ -1968,7 +1968,7 @@ async fn discovery_reapers_skip_reviewed_workspace_imports(pool: PgPool) {
 /// During a rollout an older binary reads rows a newer one wrote for a
 /// source it does not know (as ClickUp rows are to a build before it). They
 /// are skipped, not a failure of the whole tray or of a by-id read.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rows_of_a_source_this_build_does_not_know_are_skipped(pool: PgPool) {
     let actor = ledger_actor(&pool, "future-source").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -2021,7 +2021,7 @@ async fn rows_of_a_source_this_build_does_not_know_are_skipped(pool: PgPool) {
 /// all left active an hour ago: stale-row repair fails only the Slack run
 /// and restages only the Slack row. The ClickUp run belongs to its lease
 /// and adoption, and the unknown source to the binary that wrote it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_repair_touches_only_sources_this_build_manages(pool: PgPool) {
     let actor = ledger_actor(&pool, "mixed-sources").await;
     let repo = PgImportRepo::new(pool.clone());
@@ -2119,7 +2119,7 @@ async fn stale_repair_touches_only_sources_this_build_manages(pool: PgPool) {
     assert_eq!(future_run, "running");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_reviewed_lookup_traces_the_ledger_row_never_the_drive_file_id(pool: PgPool) {
     const FILE: &str = "1DriveFileTraceProbeZq9";
     let owner = ledger_actor(&pool, "drive-trace-lookup").await;

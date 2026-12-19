@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::StatusCode;
 use uuid::Uuid;
 
@@ -98,7 +98,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, err)]
     pub async fn create_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: PersonaSeed,
     ) -> Result<CreatedRepoResponse, AgentGitClientError> {
@@ -122,7 +122,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err)]
     pub async fn ensure_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: PersonaSeed,
         token: &RepoToken,
@@ -150,7 +150,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err)]
     pub async fn voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> Result<Option<VoiceConfig>, AgentGitClientError> {
         let response = self
@@ -174,7 +174,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err)]
     pub async fn set_voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         voice: VoiceConfig,
     ) -> Result<(), AgentGitClientError> {
@@ -197,7 +197,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err)]
     pub async fn set_profile(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         change: ProfileChange,
     ) -> Result<bool, AgentGitClientError> {
@@ -221,7 +221,7 @@ impl AgentGitClient {
         Ok(true)
     }
 
-    fn voice_url(&self, agent_user_id: &MacroUserIdStr<'_>) -> String {
+    fn voice_url(&self, agent_user_id: &QuewdUserIdStr<'_>) -> String {
         format!(
             "{}/internal/repos/{}/voice",
             self.base_url,
@@ -233,7 +233,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, err)]
     pub async fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), AgentGitClientError> {
         let response = self
             .http
@@ -284,7 +284,7 @@ impl AgentGitClient {
     #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref())), err)]
     pub async fn migrations(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<IndexedMigration>, AgentGitClientError> {
         self.internal_get(format!(
             "/internal/repos/{}/migrations",
@@ -299,7 +299,7 @@ impl AgentGitClient {
         &self,
         number: MigrationNumber,
         limit: u32,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AgentGitClientError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AgentGitClientError> {
         let answer: AgentsResponse = self
             .internal_get(format!(
                 "/internal/brain-migrations/{}/unanswered?limit={limit}",

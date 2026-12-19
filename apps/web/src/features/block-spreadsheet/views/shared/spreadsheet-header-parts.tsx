@@ -56,8 +56,8 @@ export function spreadsheetHeaderTools(props: SpreadsheetHeaderProps) {
     { op: 'delete' },
   ];
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () =>
       openChatWithAgent({
@@ -77,7 +77,7 @@ export function spreadsheetHeaderTools(props: SpreadsheetHeaderProps) {
     focusTarget: getShareDrawerRecipientInput,
   };
 
-  return { ops, actions: { askMacro, share } };
+  return { ops, actions: { askQuewd, share } };
 }
 
 /** Marks spreadsheets as a beta. */

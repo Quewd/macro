@@ -1,6 +1,6 @@
 import type { InitiativePageRow } from '../../../generated/storage/types.gen';
 import { type IterationOptions, iterate, paginate, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { User } from '../users/user';
 import { Initiative, type InitiativeOptions } from './initiative';
 
@@ -106,7 +106,7 @@ export interface InitiativeListing {
  * @routing Use when grouping tasks and members into initiatives, finding initiatives by status, priority, assignee or due date, reading an initiative's description, tasks or discussion, or setting its properties, such as the companies and contacts it is for; not a single task.
  */
 export class InitiativeNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** Construct a lazy initiative handle. */
   byId(id: string): Initiative {

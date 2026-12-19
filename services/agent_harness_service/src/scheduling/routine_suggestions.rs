@@ -9,7 +9,7 @@ use crm::domain::auth::CrmMemberAccess;
 use email_service_client::EmailServiceClient;
 use email_service_client::get_recent_inbox_messages::{InboxWindow, RecentMailFolder};
 use entity_access::domain::ports::AccessRepository;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::service::message::RecentInboxMessage;
 use scheduled_action::domain::suggestions::ports::{InboxMessage, SuggestionSources, WorkModel};
 use uuid::Uuid;
@@ -39,7 +39,7 @@ where
 {
     async fn inbox(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         limit: u16,
     ) -> anyhow::Result<Vec<InboxMessage>> {
         let response = self
@@ -51,7 +51,7 @@ where
 
     async fn inbox_window(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -62,7 +62,7 @@ where
 
     async fn sent_window(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -71,11 +71,11 @@ where
             .await
     }
 
-    async fn apps(&self, user: &MacroUserIdStr<'static>) -> anyhow::Result<Vec<String>> {
+    async fn apps(&self, user: &QuewdUserIdStr<'static>) -> anyhow::Result<Vec<String>> {
         self.apps.connected_app_slugs(user).await
     }
 
-    async fn crm(&self, user: &MacroUserIdStr<'static>) -> anyhow::Result<bool> {
+    async fn crm(&self, user: &QuewdUserIdStr<'static>) -> anyhow::Result<bool> {
         team_crm_access(&self.teams, &self.crm, user).await
     }
 }
@@ -84,7 +84,7 @@ impl<S, Teams, Crm> HarnessSuggestionSources<S, Teams, Crm> {
     /// The person's mail in `folder` over the last `days` days.
     async fn window(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: RecentMailFolder,
         days: u16,
         limit: u16,
@@ -130,7 +130,7 @@ pub struct RouterWorkModel {
 impl WorkModel for RouterWorkModel {
     async fn complete(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: Uuid,
         model: &str,
         prompt: String,
@@ -161,7 +161,7 @@ impl WorkModel for RouterWorkModel {
 async fn team_crm_access(
     teams: &impl AccessRepository,
     crm: &impl CrmMemberAccess,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
 ) -> anyhow::Result<bool> {
     let Some(team) = teams.get_user_team(&user.0).await? else {
         return Ok(false);

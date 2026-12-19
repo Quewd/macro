@@ -4,9 +4,9 @@
 use activity::Actor;
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroDatabasesTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdDatabasesTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::models::{DatabaseId, TableId, TableVersion};
@@ -19,12 +19,12 @@ pub struct Attribution {
     pub actor: Actor<'static>,
     /// The user the actor acted for, when different from the actor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub on_behalf_of: Option<MacroUserIdStr<'static>>,
+    pub on_behalf_of: Option<QuewdUserIdStr<'static>>,
 }
 
 impl Attribution {
     /// A user acting for themselves.
-    pub fn user(user: MacroUserIdStr<'static>) -> Self {
+    pub fn user(user: QuewdUserIdStr<'static>) -> Self {
         Self {
             actor: Actor::new_from_user(user),
             on_behalf_of: None,
@@ -32,7 +32,7 @@ impl Attribution {
     }
 
     /// `user` acting, or `bot` acting for them.
-    pub fn acting(user: MacroUserIdStr<'static>, bot: Option<BotId>) -> Self {
+    pub fn acting(user: QuewdUserIdStr<'static>, bot: Option<BotId>) -> Self {
         match bot {
             Some(bot) => Self {
                 actor: Actor::new_from_bot(bot),
@@ -49,7 +49,7 @@ pub struct DatabaseCreatedMetadata {
     /// The id of the created database.
     pub database_id: DatabaseId,
     /// The owner (creator) of the database.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The display name it was created with.
     pub name: String,
     /// Creation timestamp reported by the repository.
@@ -128,7 +128,7 @@ pub struct DatabaseTablesChangedMetadata {
     pub tables: Vec<TableVersionChange>,
 }
 
-/// Events that can be published to [`MacroDatabasesTopic`].
+/// Events that can be published to [`QuewdDatabasesTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum DatabaseTopicEvent {
@@ -167,18 +167,18 @@ pub enum DatabaseTopicEvent {
 }
 
 impl TopicEvent for DatabaseTopicEvent {
-    type Topic = MacroDatabasesTopic;
+    type Topic = QuewdDatabasesTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroDatabasesTopic`], keyed by database id.
-pub struct DatabaseMacroEvent {
+/// Publishable event for [`QuewdDatabasesTopic`], keyed by database id.
+pub struct DatabaseQuewdEvent {
     key: String,
     event: Event<DatabaseTopicEvent>,
 }
 
-impl DatabaseMacroEvent {
+impl DatabaseQuewdEvent {
     /// Build a created event keyed by the new database id.
     pub fn created(metadata: DatabaseCreatedMetadata) -> Self {
         Self::new(
@@ -249,7 +249,7 @@ impl DatabaseMacroEvent {
     }
 }
 
-impl MacroEvent for DatabaseMacroEvent {
+impl QuewdEvent for DatabaseQuewdEvent {
     type EventPayload = DatabaseTopicEvent;
 
     fn key(&self) -> &str {

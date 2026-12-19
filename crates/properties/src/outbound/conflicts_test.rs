@@ -10,7 +10,7 @@ use crate::domain::error::PropertiesErr;
 use crate::domain::ports::{MockNotificationService, MockPermissionService};
 use crate::domain::service::PropertiesService;
 use crate::domain::service_impl::PropertiesServiceImpl;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_properties::api::requests::{
     AddPropertyOptionRequest, AddStringOptionRequest, CreatePropertyDefinitionRequest,
     CreatePropertyScope, PropertyDataType, SelectStringOption, UpdatePropertyOptionRequest,
@@ -57,7 +57,7 @@ fn add(value: &str) -> AddPropertyOptionRequest {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_taken_definition_name_is_a_conflict(pool: Pool<Postgres>) {
@@ -72,7 +72,7 @@ async fn a_taken_definition_name_is_a_conflict(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn repeated_seed_options_are_a_conflict_and_write_nothing(pool: Pool<Postgres>) {
@@ -94,7 +94,7 @@ async fn repeated_seed_options_are_a_conflict_and_write_nothing(pool: Pool<Postg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn blank_seed_options_are_refused(pool: Pool<Postgres>) {
@@ -111,7 +111,7 @@ async fn blank_seed_options_are_refused(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn an_add_under_a_new_id_with_a_taken_value_is_a_conflict(pool: Pool<Postgres>) {
@@ -127,7 +127,7 @@ async fn an_add_under_a_new_id_with_a_taken_value_is_a_conflict(pool: Pool<Postg
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_replayed_add_answers_with_its_option_after_a_rename(pool: Pool<Postgres>) {
@@ -169,7 +169,7 @@ async fn a_replayed_add_answers_with_its_option_after_a_rename(pool: Pool<Postgr
 /// The conflict arms match taken names and values by index name, so a renamed
 /// or added unique index would turn a taken name into an internal failure. The
 /// primary keys are left out: their ids are minted by the server.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_conflict_arms_name_every_unique_index_but_the_keys(pool: Pool<Postgres>) {
     let indexes: Vec<(String, String)> = sqlx::query!(
         r#"SELECT table_class.relname::text AS "table_name!",
@@ -205,7 +205,7 @@ async fn the_conflict_arms_name_every_unique_index_but_the_keys(pool: Pool<Postg
 /// that names the option's old definition is told the option is elsewhere,
 /// not that it is gone.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_delete_naming_another_definition_is_told_the_option_lives_on(pool: Pool<Postgres>) {
@@ -233,7 +233,7 @@ async fn a_delete_naming_another_definition_is_told_the_option_lives_on(pool: Po
 /// A delete sent again after its definition went still finds an option that
 /// lives on under another definition.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_delete_after_its_definition_went_is_told_the_option_lives_on(pool: Pool<Postgres>) {
@@ -270,7 +270,7 @@ async fn a_delete_after_its_definition_went_is_told_the_option_lives_on(pool: Po
 /// A delete is told an option lives on only when the caller can see where:
 /// another account's option answers as gone, whatever definition is named.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_delete_of_someone_elses_option_is_told_it_is_gone(pool: Pool<Postgres>) {
@@ -304,7 +304,7 @@ async fn a_delete_of_someone_elses_option_is_told_it_is_gone(pool: Pool<Postgres
 /// another definition is told it lives on: an answer of gone would have a
 /// client drop a live built-in option from its catalog.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn a_delete_of_a_built_in_option_is_told_it_lives_on(pool: Pool<Postgres>) {

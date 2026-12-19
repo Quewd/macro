@@ -9,7 +9,7 @@ use crate::domain::service::CrmServiceImpl;
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -34,7 +34,7 @@ async fn count(pool: &PgPool, table: &str, team: Uuid) -> sqlx::Result<i64> {
         .await
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn files_each_contact_by_its_domain_and_counts_what_it_left(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -170,7 +170,7 @@ async fn files_each_contact_by_its_domain_and_counts_what_it_left(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn batches_page_through_the_team(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, "macro|owner@example.com").await?;
@@ -209,7 +209,7 @@ async fn batches_page_through_the_team(pool: PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_filed_contact_is_tied_to_its_company_like_a_synced_one(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -239,7 +239,7 @@ async fn a_filed_contact_is_tied_to_its_company_like_a_synced_one(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_archived_contact_stays_without_a_company(pool: PgPool) -> anyhow::Result<()> {
     let team = Uuid::now_v7();
     seed_team(&pool, team, "macro|owner@example.com").await?;

@@ -941,11 +941,11 @@ export default {
     personal: 'Personal',
   },
   bookingPage: {
-    backToMacro: 'Volver a Quewd',
+    backToQuewd: 'Volver a Quewd',
     brandLabel: 'Quewd Reservas',
     brandProduct: 'Reservas',
     language: 'Idioma',
-    schedulingByMacro: 'Reservas con Quewd',
+    schedulingByQuewd: 'Reservas con Quewd',
     pageLoading: 'Cargando la página de reservas…',
     pageUnavailable: 'Esta página de reservas no está disponible.',
     pageUnreachable: 'No se pudo cargar esta página de reservas.',
@@ -1611,7 +1611,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Tu calendario te mostrará como ausente durante este tiempo; las invitaciones en conflicto no se modifican.',
     guestEditsRestricted: 'Solo el organizador puede cambiar este evento.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Dale una duración a este evento antes de añadir una llamada de Quewd.',
     callDetailsNotUpdated:
       'Evento guardado, pero no se pudieron actualizar los detalles de la llamada',
@@ -1808,7 +1808,7 @@ export default {
     detailsOutOfOffice: 'Fuera de la oficina',
     detailsSnapshot:
       'Tu copia de un evento compartido. No se actualiza cuando el organizador cambia el evento.',
-    joinMacroCall: 'Unirse a la llamada de Quewd',
+    joinQuewdCall: 'Unirse a la llamada de Quewd',
     joinGoogleMeet: 'Unirse a Google Meet',
     joinMicrosoftTeams: 'Unirse a Microsoft Teams',
     joinMeeting: 'Unirse a la reunión',

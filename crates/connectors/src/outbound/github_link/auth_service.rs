@@ -4,7 +4,7 @@
 use super::{GithubAccountLink, LinkToken};
 use crate::domain::models::Availability;
 use crate::domain::ports::{AvailabilityReader, DirectApps};
-use crate::outbound::native::models::MacroUserIdStr;
+use crate::outbound::native::models::QuewdUserIdStr;
 use authentication_service_client::AuthServiceClient;
 use authentication_service_client::github_access_token::GithubLink;
 use rootcause::Report;
@@ -31,7 +31,7 @@ impl AuthServiceGithubLink {
 #[async_trait::async_trait]
 impl GithubAccountLink for AuthServiceGithubLink {
     #[tracing::instrument(skip_all, err)]
-    async fn token(&self, user: &MacroUserIdStr<'static>) -> Result<LinkToken, Report> {
+    async fn token(&self, user: &QuewdUserIdStr<'static>) -> Result<LinkToken, Report> {
         Ok(match self.client.get_github_link(user.as_ref()).await? {
             GithubLink::Linked(token) => LinkToken::Working(token.access_token),
             GithubLink::ReauthenticationRequired => LinkToken::NeedsReauth,
@@ -40,7 +40,7 @@ impl GithubAccountLink for AuthServiceGithubLink {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn unlink(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn unlink(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         Ok(self.client.delete_github_link(user.as_ref()).await?)
     }
 }

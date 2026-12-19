@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use uuid::Uuid;
 
@@ -236,7 +236,7 @@ impl OwnersZone {
 }
 
 impl OwnerZones for OwnersZone {
-    async fn zone(&self, _owner: &MacroUserIdStr<'static>) -> Option<Tz> {
+    async fn zone(&self, _owner: &QuewdUserIdStr<'static>) -> Option<Tz> {
         *self.0.lock().unwrap()
     }
 }

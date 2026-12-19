@@ -6,9 +6,9 @@
  * process and reached through its relay. The owner connects apps and their
  * sign-in. Every refusal and failure is a value.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { match } from 'ts-pattern';
 import type { Guard } from '../../agent/guard.ts';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';

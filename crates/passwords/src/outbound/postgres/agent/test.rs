@@ -4,7 +4,7 @@ use crate::{
     domain::{agent::ports::RequestLimits, ports::Repository},
     outbound::postgres::test::support::folder_fixture,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const LIMITS: RequestLimits = RequestLimits {
     denied_cooldown: chrono::TimeDelta::hours(1),
@@ -12,7 +12,7 @@ const LIMITS: RequestLimits = RequestLimits {
     window: chrono::TimeDelta::hours(1),
 };
 
-async fn account(pool: &PgPool, id: &str, agent: bool) -> MacroUserIdStr<'static> {
+async fn account(pool: &PgPool, id: &str, agent: bool) -> QuewdUserIdStr<'static> {
     let email = id.strip_prefix("macro|").expect("fixture prefix");
     let account = Uuid::now_v7();
     sqlx::query!(
@@ -34,12 +34,12 @@ async fn account(pool: &PgPool, id: &str, agent: bool) -> MacroUserIdStr<'static
     .execute(pool)
     .await
     .expect("user");
-    MacroUserIdStr::parse_from_str(id)
+    QuewdUserIdStr::parse_from_str(id)
         .expect("fixture")
         .into_owned()
 }
 
-fn request(record: &Record, agent: &MacroUserIdStr<'static>, limits: RequestLimits) -> NewRequest {
+fn request(record: &Record, agent: &QuewdUserIdStr<'static>, limits: RequestLimits) -> NewRequest {
     NewRequest {
         team: record.metadata.team_id,
         item: record.metadata.id,
@@ -54,7 +54,7 @@ fn request(record: &Record, agent: &MacroUserIdStr<'static>, limits: RequestLimi
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn requests_dedupe_rate_limit_and_notify_only_current_reviewers(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -123,7 +123,7 @@ async fn requests_dedupe_rate_limit_and_notify_only_current_reviewers(pool: PgPo
     assert!(matches!(limited, RequestOutcome::RetryAt(_)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn one_agents_access_lists_its_grants_and_pending_requests_by_item(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -207,7 +207,7 @@ async fn one_agents_access_lists_its_grants_and_pending_requests_by_item(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn approval_commits_grant_audit_and_event_together_and_is_compare_and_set(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -283,7 +283,7 @@ async fn approval_commits_grant_audit_and_event_together_and_is_compare_and_set(
     assert_eq!(events, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agent_intents_bind_their_publisher_and_audit_with_completion(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -376,7 +376,7 @@ async fn agent_intents_bind_their_publisher_and_audit_with_completion(pool: PgPo
     assert!(completed);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agent_enrollment_staging_rejects_foreign_or_settled_keys(pool: PgPool) {
     let (repository, _, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -441,7 +441,7 @@ async fn agent_enrollment_staging_rejects_foreign_or_settled_keys(pool: PgPool) 
     assert!(matches!(settled, Err(Error::Conflict)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deferred_event_yields_to_due_events(pool: PgPool) {
     let (repository, _, record) = folder_fixture(pool.clone()).await;
     let agent = account(&pool, "macro|agent@example.test", true).await;
@@ -469,7 +469,7 @@ async fn a_deferred_event_yields_to_due_events(pool: PgPool) {
     assert_eq!(due[0].id, events[1].id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn staging_refuses_an_operation_id_already_naming_an_audit_entry(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -568,7 +568,7 @@ async fn staging_refuses_an_operation_id_already_naming_an_audit_entry(pool: PgP
         .expect("fresh operation stages");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn human_and_agent_publication_never_share_an_enrollment_or_intent_id(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -752,7 +752,7 @@ async fn overlap<First, Second>(
     assert_eq!(refused, 1, "exactly one writer is refused");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_overlapping_human_intent_and_enrollment_reserve_one_operation(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let repository = Arc::new(repository);
@@ -801,7 +801,7 @@ async fn an_overlapping_human_intent_and_enrollment_reserve_one_operation(pool: 
     .await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_overlapping_agent_update_and_enrollment_reserve_one_operation(pool: PgPool) {
     let (repository, _, mut record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -844,7 +844,7 @@ async fn an_overlapping_agent_update_and_enrollment_reserve_one_operation(pool: 
     .await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_held_operation_lock_is_busy_after_the_lock_budget_with_no_journal(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -871,7 +871,7 @@ async fn a_held_operation_lock_is_busy_after_the_lock_budget_with_no_journal(poo
     assert_eq!(reservations(&pool, team, operation).await, (0, 0));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pinned_use_round_trips_and_item_changes_hint_granted_agents(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -961,7 +961,7 @@ async fn a_pinned_use_round_trips_and_item_changes_hint_granted_agents(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn credential_fetches_are_audited_and_limited_per_agent_and_item(pool: PgPool) {
     let (repository, _, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -973,7 +973,7 @@ async fn credential_fetches_are_audited_and_limited_per_agent_and_item(pool: PgP
         window: chrono::TimeDelta::hours(1),
     };
     let run = Uuid::now_v7();
-    let fetch = |by: &MacroUserIdStr<'static>| AgentAudit {
+    let fetch = |by: &QuewdUserIdStr<'static>| AgentAudit {
         team,
         item,
         actor: by.clone(),
@@ -1027,7 +1027,7 @@ async fn credential_fetches_are_audited_and_limited_per_agent_and_item(pool: PgP
     assert!(human.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agents_search_ranks_resembling_names_and_pages_in_that_order(pool: PgPool) {
     let (repository, _owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;

@@ -11,7 +11,7 @@ import {
   type AgentMailSendResult,
   type Quewd,
   QueuedSendInProgressError,
-} from '@macro-inc/sdk';
+} from '@quewd/sdk';
 import { match } from 'ts-pattern';
 import type { Trace } from '../../agent/trace.ts';
 

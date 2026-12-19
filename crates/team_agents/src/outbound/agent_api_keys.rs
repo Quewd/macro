@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use user_api_key::domain::{
     models::{UserApiKey, UserApiKeyError},
     ports::UserApiKeyService,
@@ -31,7 +31,7 @@ impl<S> UserApiKeys<S> {
 
 impl<S: UserApiKeyService> AgentApiKeys for UserApiKeys<S> {
     #[tracing::instrument(skip_all, err)]
-    async fn revoke_all(&self, agent_user_id: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn revoke_all(&self, agent_user_id: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         let keys = self
             .service
             .list_keys(agent_user_id)
@@ -49,7 +49,7 @@ impl<S: UserApiKeyService> AgentApiKeys for UserApiKeys<S> {
 
     async fn mint(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<AgentApiKey, TeamAgentError> {
         let created = self
             .service
@@ -62,7 +62,7 @@ impl<S: UserApiKeyService> AgentApiKeys for UserApiKeys<S> {
 
     async fn mint_alongside(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<AgentApiKey, TeamAgentError> {
         let created = self
             .service
@@ -76,7 +76,7 @@ impl<S: UserApiKeyService> AgentApiKeys for UserApiKeys<S> {
     #[tracing::instrument(skip_all, err)]
     async fn retire_superseded(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         key: &AgentApiKey,
     ) -> Result<u64, TeamAgentError> {
         self.service

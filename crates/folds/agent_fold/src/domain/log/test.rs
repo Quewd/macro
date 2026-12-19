@@ -38,8 +38,8 @@ fn opening_frame(method: &str) -> ToRuntimeMessage {
                 },
             ],
             "_meta": {
-                MACRO_AGENT_SESSION_META_KEY: "session",
-                MACRO_PERMISSION_POLICY_META_KEY: "prompt",
+                QUEWD_AGENT_SESSION_META_KEY: "session",
+                QUEWD_PERMISSION_POLICY_META_KEY: "prompt",
                 "futureSecret": CREDENTIAL,
             },
         },
@@ -75,8 +75,8 @@ fn a_stored_session_opening_keeps_what_the_fold_reads() {
             "additionalDirectories": [],
             "mcpServers": [],
             "_meta": {
-                MACRO_AGENT_SESSION_META_KEY: "session",
-                MACRO_PERMISSION_POLICY_META_KEY: "prompt",
+                QUEWD_AGENT_SESSION_META_KEY: "session",
+                QUEWD_PERMISSION_POLICY_META_KEY: "prompt",
             },
         }),
     );

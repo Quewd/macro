@@ -8,7 +8,7 @@ import {
 } from './event-schedule';
 import {
   calendarMacroCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from './quewd-call-link';
 import { eventRecurrenceDescriptionInEnglish } from './recurrence';
 
@@ -33,7 +33,7 @@ export function eventForwardSummary(
   event: CalendarEvent,
   timeFormat: CalendarTimeFormat
 ): string {
-  const content = removeCalendarMacroCall(event, calendarMacroCallUrl(event));
+  const content = removeCalendarQuewdCall(event, calendarMacroCallUrl(event));
   const schedule = formatEventScheduleInEnglish(event, timeFormat);
   const zone = event.allDay
     ? undefined

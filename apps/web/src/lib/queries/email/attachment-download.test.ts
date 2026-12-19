@@ -1,4 +1,4 @@
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { emailAttachmentDownloadSource } from './attachment-download';
 

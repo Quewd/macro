@@ -5,21 +5,21 @@ use ::axum::{
 use rootcause::Report;
 
 use crate::{
-    CredentialOrigin, InternalIdentityClaims, MacroAuthorization, MacroAuthorizationError,
-    MacroAuthorizationService,
+    CredentialOrigin, InternalIdentityClaims, QuewdAuthorization, QuewdAuthorizationError,
+    QuewdAuthorizationService,
 };
 
 use super::{
-    MacroAuthorizationRejection, MacroAuthorizationState, authenticated_user,
+    QuewdAuthorizationRejection, QuewdAuthorizationState, authenticated_user,
     log_authorization_failure, rejection,
 };
 
 /// Header carrying the shared key for standard internal service authorization.
 pub use quewd_auth::credential::INTERNAL_API_KEY_HEADER;
 /// Header carrying the acting Quewd user ID for standard internal authorization.
-pub const INTERNAL_MACRO_USER_ID_HEADER: &str = "x-internal-macro-user-id";
+pub const INTERNAL_QUEWD_USER_ID_HEADER: &str = "x-internal-macro-user-id";
 /// Header carrying the acting organization ID for standard internal authorization.
-pub const INTERNAL_MACRO_ORGANIZATION_ID_HEADER: &str = "x-internal-macro-organization-id";
+pub const INTERNAL_QUEWD_ORGANIZATION_ID_HEADER: &str = "x-internal-macro-organization-id";
 /// Header carrying the acting FusionAuth user ID for standard internal authorization.
 pub const INTERNAL_FUSIONAUTH_USER_ID_HEADER: &str = "x-internal-fusionauth-user-id";
 
@@ -28,8 +28,8 @@ pub const INTERNAL_FUSIONAUTH_USER_ID_HEADER: &str = "x-internal-fusionauth-user
 pub const LEGACY_DSS_INTERNAL_API_KEY_HEADER: &str =
     quewd_auth::credential::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
 /// Legacy DSS header carrying the acting Quewd user ID.
-#[deprecated(note = "migrate callers to INTERNAL_MACRO_USER_ID_HEADER")]
-pub const LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER: &str = "x-document-storage-service-user-id";
+#[deprecated(note = "migrate callers to INTERNAL_QUEWD_USER_ID_HEADER")]
+pub const LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER: &str = "x-document-storage-service-user-id";
 
 pub(super) struct InternalHeaderConvention {
     key_header: &'static str,
@@ -42,13 +42,13 @@ pub(super) struct InternalHeaderConvention {
 static INTERNAL_HEADER_CONVENTIONS: [InternalHeaderConvention; 2] = [
     InternalHeaderConvention {
         key_header: INTERNAL_API_KEY_HEADER,
-        user_id_header: INTERNAL_MACRO_USER_ID_HEADER,
-        organization_id_header: Some(INTERNAL_MACRO_ORGANIZATION_ID_HEADER),
+        user_id_header: INTERNAL_QUEWD_USER_ID_HEADER,
+        organization_id_header: Some(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER),
         fusion_user_id_header: Some(INTERNAL_FUSIONAUTH_USER_ID_HEADER),
     },
     InternalHeaderConvention {
         key_header: LEGACY_DSS_INTERNAL_API_KEY_HEADER,
-        user_id_header: LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER,
+        user_id_header: LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER,
         organization_id_header: None,
         fusion_user_id_header: None,
     },
@@ -58,10 +58,10 @@ pub(super) async fn authorize_internal_request<S, Svc>(
     parts: &Parts,
     state: &S,
     convention: &InternalHeaderConvention,
-) -> Result<Option<MacroAuthorization>, MacroAuthorizationRejection>
+) -> Result<Option<QuewdAuthorization>, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     let provided_key = parts
@@ -70,7 +70,7 @@ where
         .and_then(|header| header.to_str().ok())
         .ok_or_else(|| rejection("unauthorized"))?;
     let claims = internal_identity_claims(&parts.headers, convention);
-    let authorization = MacroAuthorizationState::<Svc>::from_ref(state);
+    let authorization = QuewdAuthorizationState::<Svc>::from_ref(state);
     let user_context = authorization
         .service
         .authorize_internal(provided_key, claims)
@@ -80,7 +80,7 @@ where
         .map(|user_context| authenticated_user(user_context, CredentialOrigin::Internal))
         .transpose()?;
 
-    Ok(Some(MacroAuthorization::Internal(acting_user)))
+    Ok(Some(QuewdAuthorization::Internal(acting_user)))
 }
 
 pub(super) fn internal_header_convention(headers: &HeaderMap) -> Option<&InternalHeaderConvention> {
@@ -108,8 +108,8 @@ fn header_string(headers: &HeaderMap, name: Option<&str>) -> Option<String> {
 }
 
 fn internal_authorization_rejection(
-    error: Report<MacroAuthorizationError>,
-) -> MacroAuthorizationRejection {
+    error: Report<QuewdAuthorizationError>,
+) -> QuewdAuthorizationRejection {
     log_authorization_failure(&error, "internal authorization failed");
     rejection("unauthorized")
 }

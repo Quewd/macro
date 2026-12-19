@@ -67,8 +67,8 @@ check() { # check <name> <command...>
 # A fresh case: the agent's repo on the remote (template commit), the image's runtime, state files.
 fresh() {
   rm -rf "$root/case" "$root/remote.git" "$root/bun.ran" "$root/patches.ran"
-  mkdir -p "$root/case/state" "$root/case/runtime/node_modules/@macro-inc/teammate" "$root/case/runtime/transpiler-cache"
-  echo '// stands in for the teammate package' >"$root/case/runtime/node_modules/@macro-inc/teammate/patches.ts"
+  mkdir -p "$root/case/state" "$root/case/runtime/node_modules/@quewd/teammate" "$root/case/runtime/transpiler-cache"
+  echo '// stands in for the teammate package' >"$root/case/runtime/node_modules/@quewd/teammate/patches.ts"
   git init -q --bare "$root/remote.git"
   local seed=$root/case/seed
   git init -q "$seed"
@@ -204,8 +204,8 @@ check 'B9 a crash on a new head counts' bash -c "[[ \$(cat '$root/case/state/fai
 # The template declares the muppet API it needs (package.json `muppetApi`);
 # the image's muppet declares the level it has (its package.json `apiLevel`).
 image_muppet() { # image_muppet <level>: the image's muppet package
-  mkdir -p "$root/case/runtime/node_modules/@macro-inc/muppet"
-  echo "{\"name\":\"@macro-inc/muppet\",\"apiLevel\":$1}" >"$root/case/runtime/node_modules/@macro-inc/muppet/package.json"
+  mkdir -p "$root/case/runtime/node_modules/@quewd/muppet"
+  echo "{\"name\":\"@quewd/muppet\",\"apiLevel\":$1}" >"$root/case/runtime/node_modules/@quewd/muppet/package.json"
 }
 needs_muppet() { # needs_muppet <level>: the agent's code, committed
   ws checkout -q main
@@ -297,8 +297,8 @@ check 'B10 a land on a last-good that also needs more stops with 79, not a rollb
 fresh
 start
 needs_muppet 1
-mkdir -p "$root/case/runtime/node_modules/@macro-inc/muppet"
-echo '{"name":"@macro-inc/muppet"}' >"$root/case/runtime/node_modules/@macro-inc/muppet/package.json"
+mkdir -p "$root/case/runtime/node_modules/@quewd/muppet"
+echo '{"name":"@quewd/muppet"}' >"$root/case/runtime/node_modules/@quewd/muppet/package.json"
 MUPPET_CREDENTIALS_FILE=$root/case/agent.env bash "$root/case/start-agent" run 2>"$root/case/stderr" && code=0 || code=$?
 check 'B10 a muppet package.json without apiLevel has level 0' bash -c "[[ $code == 79 ]] && grep -q 'the image has 0' '$root/case/stderr'"
 image_muppet '"one"'
@@ -524,7 +524,7 @@ start
 check 'B16 a change to the patches turns them back on' bash -c "! grep -q -- '--off' '$root/patches.ran'"
 
 fresh
-rm "$root/case/runtime/node_modules/@macro-inc/teammate/patches.ts"
+rm "$root/case/runtime/node_modules/@quewd/teammate/patches.ts"
 start
 check 'B16 a runtime from before patches links its packages as one' bash -c "[[ \$(readlink '$root/case/workspace/node_modules') == '$root/case/runtime/node_modules' ]]"
 check 'B16 and its status says why every patch is off' grep -q 'this runtime has no patches.ts' "$root/case/workspace/state/run/patches/status.json"

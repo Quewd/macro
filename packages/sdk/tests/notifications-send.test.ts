@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { Quewd } from '../src/macro';
-import { MacroApiError, MacroForbiddenError } from '../src/utils';
+import { QuewdApiError, QuewdForbiddenError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -136,7 +136,7 @@ test('a link the sender cannot see is refused', async () => {
     to: sdk.users.byId('macro|teammate@example.com'),
   });
 
-  await expect(sending).rejects.toBeInstanceOf(MacroApiError);
+  await expect(sending).rejects.toBeInstanceOf(QuewdApiError);
 });
 
 test('a link to an entity notifications cannot open is rejected before sending', async () => {
@@ -208,7 +208,7 @@ test('a sender without the feature is told it is not enabled', async () => {
     link: sdk.documents.byId('doc-1'),
   });
 
-  await expect(sending).rejects.toBeInstanceOf(MacroForbiddenError);
+  await expect(sending).rejects.toBeInstanceOf(QuewdForbiddenError);
   await expect(sending).rejects.toThrow(`Quewd API error 403: ${message}`);
 });
 

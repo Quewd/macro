@@ -459,7 +459,7 @@ const MICROSOFT_TEAMS_OPTION: EventComposerConferenceOption = {
   value: 'microsoft_teams',
   label: 'Microsoft Teams',
 };
-const MACRO_CALL_OPTION: EventComposerConferenceOption = {
+const QUEWD_CALL_OPTION: EventComposerConferenceOption = {
   value: 'macro',
   label: 'Qonnect',
 };
@@ -476,7 +476,7 @@ export interface EventComposerConferencePillProps {
   provider?: 'google_meet' | 'microsoft_teams' | 'other' | null;
   value: EventEditorConferenceChoice;
   canKeepExisting: boolean;
-  macroCallsEnabled: boolean;
+  quewdCallsEnabled: boolean;
   onChange: (value: EventEditorConferenceChoice) => void;
   disabled?: boolean;
   /**
@@ -490,8 +490,8 @@ export interface EventComposerConferencePillProps {
 export function EventComposerConferencePill(
   props: EventComposerConferencePillProps
 ) {
-  const includesMacroCall = createMemo(
-    () => props.macroCallsEnabled || props.value === 'macro'
+  const includesQuewdCall = createMemo(
+    () => props.quewdCallsEnabled || props.value === 'macro'
   );
   // The list must keep its identity while its contents do. A fresh array makes
   // the select re-assert its selection, which calls `onChange` again; with an
@@ -502,7 +502,7 @@ export function EventComposerConferencePill(
   const canKeepExisting = createMemo(() => props.canKeepExisting);
   const keepOrRemoveOnly = createMemo(() => props.keepOrRemoveOnly === true);
   const anyConferenceOptions = () => [
-    ...(includesMacroCall() ? [MACRO_CALL_OPTION] : []),
+    ...(includesQuewdCall() ? [QUEWD_CALL_OPTION] : []),
     ...(provider() === 'microsoft_teams'
       ? [MICROSOFT_TEAMS_OPTION]
       : provider() === null || provider() === 'other'

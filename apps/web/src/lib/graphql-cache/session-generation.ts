@@ -1,6 +1,6 @@
 import { perfMark } from '@app/observability/perf-marks';
 import { clearCachedResults } from '@core/util/cache';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createSignal } from 'solid-js';
 import {
   startupAuthorityHint,

@@ -5,7 +5,7 @@
 //! Q thread. Deleting the session forgets it, so the next open starts a new one.
 
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::auto_archive::session_id;
 use super::error::{AgentSessionError, Result};
@@ -19,13 +19,13 @@ pub trait QThreadRepo: Send + Sync + 'static {
     /// The user's Q thread, or `None` when they have not opened Q yet.
     fn user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<AgentSessionId>>> + Send;
 
     /// Make `session` the user's Q thread, replacing any earlier one.
     fn set_user_q_thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -35,7 +35,7 @@ pub trait QThread: Send + Sync + 'static {
     /// The caller's Q thread, or `None` when they have not opened Q yet.
     fn thread(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<AgentSessionId>>> + Send;
 
     /// Make the session `access` covers its owner's Q thread. The session it now is.
@@ -58,7 +58,7 @@ impl<R> QThreadService<R> {
 }
 
 impl<R: QThreadRepo> QThread for QThreadService<R> {
-    async fn thread(&self, user: &MacroUserIdStr<'static>) -> Result<Option<AgentSessionId>> {
+    async fn thread(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<AgentSessionId>> {
         self.repo.user_q_thread(user).await
     }
 

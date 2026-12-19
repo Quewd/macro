@@ -49,7 +49,7 @@ fn named_instance_is_isolated_and_deterministic() {
         a1.port_base() + Port::SdkWebhookSsh.offset()
     );
     assert_eq!(a1.network_databases(), "databases-agent-a");
-    assert_eq!(a1.volume_postgres(), "macro_postgres_data_agent-a");
+    assert_eq!(a1.volume_postgres(), "quewd_postgres_data_agent-a");
 }
 
 #[test]

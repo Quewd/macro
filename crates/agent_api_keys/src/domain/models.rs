@@ -2,7 +2,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use zeroize::Zeroizing;
 
@@ -158,7 +158,7 @@ pub struct EncryptedProviderApiKey {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AgentOwner {
     /// A person's own agent.
-    User(MacroUserIdStr<'static>),
+    User(QuewdUserIdStr<'static>),
     /// A team's agent.
     Team(Uuid),
 }

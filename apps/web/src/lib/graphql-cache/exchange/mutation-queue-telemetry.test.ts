@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { CombinedError } from '@urql/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ClaimedMutation } from '../protocol';
@@ -76,7 +76,7 @@ const telemetry = vi.hoisted(() => {
   };
 });
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     span: telemetry.span,
     captureContext: telemetry.captureContext,

@@ -27,10 +27,10 @@ use entity_access::{
 };
 use quewd_authorization::{
     AnyPrincipal, BOT_TOKEN_HEADER, BotAuthentication, BotOnly, CredentialAttribution,
-    MacroAuthorization, MacroAuthorizationExtractor, MacroAuthorizationRejection,
-    MacroAuthorizationService, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
+    QuewdAuthorization, QuewdAuthorizationExtractor, QuewdAuthorizationRejection,
+    QuewdAuthorizationService, QuewdAuthorizationState, OptionalQuewdAuthorizationExtractor,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::{
     api::MessageCommands,
     models::{MessageAttribution, PostMessage},
@@ -49,7 +49,7 @@ pub struct ChannelBotWebhookRouterState<BotSvc, AccessSvc, Auth> {
     bot_service: Arc<BotSvc>,
     channel_poster: Arc<dyn MessageCommands>,
     access_service: Arc<AccessSvc>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<BotSvc, AccessSvc, Auth> Clone for ChannelBotWebhookRouterState<BotSvc, AccessSvc, Auth> {
@@ -73,7 +73,7 @@ where
         bot_service: BotSvc,
         channel_poster: Arc<dyn MessageCommands>,
         access_service: AccessSvc,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             bot_service: Arc::new(bot_service),
@@ -93,7 +93,7 @@ impl<BotSvc, AccessSvc, Auth> FromRef<ChannelBotWebhookRouterState<BotSvc, Acces
 }
 
 impl<BotSvc, AccessSvc, Auth> FromRef<ChannelBotWebhookRouterState<BotSvc, AccessSvc, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &ChannelBotWebhookRouterState<BotSvc, AccessSvc, Auth>) -> Self {
         state.authorization_state.clone()
@@ -107,24 +107,24 @@ struct ChannelWebhookAuthorizationExtractor<Auth> {
 
 impl<S, Auth> FromRequestParts<S> for ChannelWebhookAuthorizationExtractor<Auth>
 where
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
-    type Rejection = MacroAuthorizationRejection;
+    type Rejection = QuewdAuthorizationRejection;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         if parts.headers.contains_key(BOT_TOKEN_HEADER)
             && parts.headers.contains_key(CHANNEL_BOT_TOKEN_HEADER)
         {
-            return Err(MacroAuthorizationRejection {
+            return Err(QuewdAuthorizationRejection {
                 status: StatusCode::BAD_REQUEST,
                 message: "ambiguous credentials".into(),
             });
         }
 
         let authorization =
-            OptionalMacroAuthorizationExtractor::<Auth, BotOnly>::from_request_parts(parts, state)
+            OptionalQuewdAuthorizationExtractor::<Auth, BotOnly>::from_request_parts(parts, state)
                 .await?
                 .authorization;
         Ok(Self {
@@ -148,7 +148,7 @@ pub fn channel_scoped_bot_router<BotSvc, AccessSvc, Auth, T>(
 where
     BotSvc: BotService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync,
 {
     Router::new()
@@ -166,7 +166,7 @@ pub fn channel_bot_webhook_router<BotSvc, AccessSvc, Auth, T>(
 where
     BotSvc: BotService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync,
 {
     Router::new()
@@ -179,7 +179,7 @@ where
 
 fn caller_from_receipt(
     receipt: &EntityAccessReceipt<MemberParticipantRole>,
-) -> Result<MacroUserIdStr<'static>, ChannelBotWebhookHandlerErr> {
+) -> Result<QuewdUserIdStr<'static>, ChannelBotWebhookHandlerErr> {
     receipt
         .get_authenticated_user()
         .cloned()
@@ -210,7 +210,7 @@ pub async fn create_channel_scoped_bot_handler<BotSvc, AccessSvc, Auth>(
     access: ChannelAccessLevelExtractor<MemberParticipantRole, AccessSvc, Auth>,
     // The channel receipt drops the credential's attribution, which the mint
     // refusal needs.
-    authorization: MacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    authorization: QuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     headers: HeaderMap,
     Path(path): Path<ChannelPath>,
     Json(req): Json<CreateChannelScopedBotRequest>,
@@ -218,10 +218,10 @@ pub async fn create_channel_scoped_bot_handler<BotSvc, AccessSvc, Auth>(
 where
     BotSvc: BotService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let attribution = match &authorization.authorization {
-        MacroAuthorization::User(user) => user.attribution(),
+        QuewdAuthorization::User(user) => user.attribution(),
         _ => CredentialAttribution::Person,
     };
     if super::axum_router::refuses_program_mint(attribution, &headers) {
@@ -285,7 +285,7 @@ pub async fn post_channel_webhook_handler<BotSvc, AccessSvc, Auth>(
 where
     BotSvc: BotService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     tracing::Span::current().record("channel_id", tracing::field::display(path.channel_id));
 

@@ -12,7 +12,7 @@ use std::path::PathBuf;
 
 use serde_json::{Map, Value};
 
-use crate::config::MacroApi;
+use crate::config::QuewdApi;
 
 #[cfg(test)]
 mod test;
@@ -37,7 +37,7 @@ const SESSION_METHODS: &[&str] = &[
 pub const ENROLLED_MARKER: &str = "/var/lib/macrod/enrolled";
 
 /// Whether this machine is an enrolled Quewd computer.
-pub fn is_macro_computer() -> bool {
+pub fn is_quewd_computer() -> bool {
     cfg!(unix) && std::path::Path::new(ENROLLED_MARKER).exists()
 }
 
@@ -49,7 +49,7 @@ pub struct Computer {
 
 impl Computer {
     /// The enrolled computer's settings.
-    pub fn new(macro_api: &MacroApi, workspace: &std::path::Path) -> Self {
+    pub fn new(macro_api: &QuewdApi, workspace: &std::path::Path) -> Self {
         Self {
             workspace: workspace.to_owned(),
             egress_url: macro_api.egress_url.clone(),

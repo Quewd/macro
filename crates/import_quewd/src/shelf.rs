@@ -13,7 +13,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use connectors::McpConnectionsService;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -80,9 +80,9 @@ async fn shelf<S, Auth>(
 
 /// The person's starred files and folders.
 #[tracing::instrument(skip_all)]
-pub(crate) async fn starred_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn starred_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<ShelfResponse>, Error> {
     shelf(
         &state,
@@ -96,9 +96,9 @@ pub(crate) async fn starred_handler<S: McpConnectionsService, Auth: MacroAuthori
 /// What the person moved to Trash: the items they chose, not what a trashed
 /// folder took with it.
 #[tracing::instrument(skip_all)]
-pub(crate) async fn trash_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn trash_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<ShelfResponse>, Error> {
     shelf(
         &state,
@@ -292,10 +292,10 @@ async fn blocking(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn folder_zip_handler<
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ZipQuery>,
 ) -> Result<Response, Error> {
     let owner = user_key(&authorization);

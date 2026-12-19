@@ -1,5 +1,5 @@
 use futures::{SinkExt, StreamExt};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use uuid::Uuid;
@@ -46,7 +46,7 @@ fn computer(phase: crate::domain::lifecycle::Phase) -> Computer {
         host: crate::domain::ids::HostId::new(Uuid::nil()),
         state: crate::domain::fakes::state(phase),
         harness_id: None,
-        created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+        created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
         created_at: "2026-11-05T10:00:00Z".parse().unwrap(),
         enrolled_at: None,
         hibernated_at: None,
@@ -551,7 +551,7 @@ async fn exec_server(expect_uid: u32) -> (String, tokio::task::JoinHandle<ExecRe
 }
 
 #[tokio::test]
-async fn exec_streams_stdin_to_stdout_as_the_macro_user_and_reports_the_exit_code() {
+async fn exec_streams_stdin_to_stdout_as_the_quewd_user_and_reports_the_exit_code() {
     let (url, served) = exec_server(GUEST_USER.uid).await;
     let fleet = FirecrackerFleet::over_plain_http(&url, config()).unwrap();
 

@@ -1,4 +1,4 @@
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import type { SoupUpdatesSubscription } from '@service-storage/graphql/generated/graphql';
 import {
   type GraphqlSoupFirstPagesRead,

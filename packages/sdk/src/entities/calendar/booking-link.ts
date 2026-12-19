@@ -2,9 +2,9 @@ import type {
   BookingLinkDraft,
   BookingLink as BookingLinkRecord,
 } from '../../../generated/calendar/types.gen';
-import { MacroNotFoundError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import { QuewdNotFoundError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import type { Team } from '../teams/team';
 
 /**
@@ -13,9 +13,9 @@ import type { Team } from '../teams/team';
  * guests book through. Paused links (`enabled: false`) stay listed but accept
  * no bookings.
  */
-export class BookingLink extends MacroEntity<BookingLinkRecord> {
+export class BookingLink extends QuewdEntity<BookingLinkRecord> {
   private constructor(
-    client: MacroClient,
+    client: QuewdClient,
     id: string,
     /** The team owning the link; undefined for a personal link. */
     readonly team: Team | undefined,
@@ -32,18 +32,18 @@ export class BookingLink extends MacroEntity<BookingLinkRecord> {
     );
     const found = links.find((link) => link.eventTypeId === this.id);
     if (!found)
-      throw new MacroNotFoundError(`booking link ${this.id} not found`);
+      throw new QuewdNotFoundError(`booking link ${this.id} not found`);
     return found;
   }
 
   /** A handle to a personal link, or a team's when `team` is given. Detail loads on first access. */
-  static byId(client: MacroClient, id: string, team?: Team): BookingLink {
+  static byId(client: QuewdClient, id: string, team?: Team): BookingLink {
     return new BookingLink(client, id, team);
   }
 
   /** A handle seeded with a link record the service returned. */
   static fromRecord(
-    client: MacroClient,
+    client: QuewdClient,
     record: BookingLinkRecord,
     team?: Team,
   ): BookingLink {
@@ -106,7 +106,7 @@ export class BookingLink extends MacroEntity<BookingLinkRecord> {
 
 /** The public booking page of a profile, or of one link on it. */
 export function bookingPageUrl(
-  client: MacroClient,
+  client: QuewdClient,
   profileId: string,
   slug?: string,
 ): string {
@@ -114,6 +114,6 @@ export function bookingPageUrl(
   return slug === undefined ? page : `${page}/${slug}`;
 }
 
-function linkUrl(client: MacroClient, record: BookingLinkRecord): string {
+function linkUrl(client: QuewdClient, record: BookingLinkRecord): string {
   return bookingPageUrl(client, record.profileId, record.draft.event.slug);
 }

@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_cut_short_by_shutdown_is_finished_by_the_next_process_without_duplicates(
     pool: PgPool,
 ) {
@@ -61,7 +61,7 @@ async fn a_write_cut_short_by_shutdown_is_finished_by_the_next_process_without_d
     assert_eq!(writer.documents.lock().unwrap().len(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_doc_whose_content_was_never_written_is_written_again_on_resume(pool: PgPool) {
     let owner = teammate(&pool, "drive-doc-pending", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -91,7 +91,7 @@ async fn a_doc_whose_content_was_never_written_is_written_again_on_resume(pool: 
     assert_eq!(writer.documents.lock().unwrap().len(), 4);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_file_whose_upload_never_finished_is_written_again_on_resume(pool: PgPool) {
     let owner = teammate(&pool, "drive-file-pending", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -111,7 +111,7 @@ async fn a_file_whose_upload_never_finished_is_written_again_on_resume(pool: PgP
     assert_eq!(writer.live(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_doc_finished_before_the_stop_is_settled_without_reading_drive(pool: PgPool) {
     let owner = teammate(&pool, "drive-doc-done", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -142,7 +142,7 @@ async fn a_doc_finished_before_the_stop_is_settled_without_reading_drive(pool: P
     assert_eq!(writer.documents.lock().unwrap().len(), 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_copy_whose_row_could_not_be_marked_is_settled_later_never_copied_twice(pool: PgPool) {
     let owner = teammate(&pool, "drive-settle-failed", Uuid::now_v7()).await;
     // Marking the Doc imported fails once, after its copy is made.
@@ -191,7 +191,7 @@ async fn a_copy_whose_row_could_not_be_marked_is_settled_later_never_copied_twic
     assert_eq!(reader.fetched.lock().unwrap().len(), fetched);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_doc_stored_but_never_marked_ready_is_finished_in_place_whatever_drive_says(
     pool: PgPool,
 ) {
@@ -236,7 +236,7 @@ async fn a_doc_stored_but_never_marked_ready_is_finished_in_place_whatever_drive
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unfinished_copy_is_kept_until_drive_gives_its_replacement(pool: PgPool) {
     // The row the attempt made, or only the content it stored for a row the
     // document creator then removed.
@@ -306,7 +306,7 @@ fn copies(writer: &Macro, name: &str) -> (usize, usize) {
     (ready, left)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_replacement_never_costs_the_old_copy_and_a_retry_leaves_one(pool: PgPool) {
     for case in ["upload", "orphan", "settle"] {
         let owner = teammate(&pool, &format!("drive-replace-{case}"), Uuid::now_v7()).await;

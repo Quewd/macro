@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { GraphicsEditor, ObjectSnapStats } from '@quewd/graphics';
 import { onCleanup } from 'solid-js';
 

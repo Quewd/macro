@@ -301,7 +301,7 @@ export function ComparisonTable(props: ComparisonTableProps) {
   const columns = () => props.columns;
   const rows = () =>
     props.sortRows === false ? props.rows : orderComparisonRows(props.rows);
-  const isMacro = (column: ComparisonColumn, index: number) =>
+  const isQuewd = (column: ComparisonColumn, index: number) =>
     column.macro ?? index === 0;
   const gridTemplate = () =>
     mobile()
@@ -345,7 +345,7 @@ export function ComparisonTable(props: ComparisonTableProps) {
         />
         <For each={columns()}>
           {(column, index) => {
-            const macro = () => isMacro(column, index());
+            const macro = () => isQuewd(column, index());
             return (
               <div
                 style={{
@@ -424,7 +424,7 @@ export function ComparisonTable(props: ComparisonTableProps) {
                     <ComparisonCell
                       value={cell}
                       description={row.cellNotes?.[cellIndex()]}
-                      macro={isMacro(columns()[cellIndex()]!, cellIndex())}
+                      macro={isQuewd(columns()[cellIndex()]!, cellIndex())}
                       valueWrap={props.valueWrap ?? 'nowrap'}
                     />
                   </div>

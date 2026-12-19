@@ -12,11 +12,11 @@ use std::time::Duration;
 use chrono::Utc;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
-use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
+use properties::domain::events::{PropertyQuewdEvent, PropertyTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rootcause::Report;
 use tracing::Instrument as _;
@@ -37,9 +37,9 @@ impl GroupName for TaskDateFiringsGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: PropertyQuewdEvent);
 
-type FiringsKafkaAdapter = KafkaConsumerAdapter<TaskDateFiringsGroup, DeclaredMacroEvent>;
+type FiringsKafkaAdapter = KafkaConsumerAdapter<TaskDateFiringsGroup, DeclaredQuewdEvent>;
 
 const MAX_ATTEMPTS: u32 = 5;
 // Four delays (1+2+4+8 seconds) before the fifth and last attempt.
@@ -142,11 +142,11 @@ pub async fn run_task_date_consumer<R: FiringRepo>(
 ) -> Result<(), Report> {
     let consumer = KafkaEventConsumer::<TaskDateFiringsGroup>::from_env(brokers)?;
     let consumer = KafkaConsumerAdapter::<TaskDateFiringsGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()?;
-    let consumer: MacroEventConsumerService<DeclaredMacroEvent, FiringsKafkaAdapter> =
-        MacroEventConsumerService::new(consumer);
+        .subscribe::<DeclaredQuewdEvent>()?;
+    let consumer: QuewdEventConsumerService<DeclaredQuewdEvent, FiringsKafkaAdapter> =
+        QuewdEventConsumerService::new(consumer);
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = TaskDateFiringsGroup::GROUP_NAME,
         "task date firings consumer listening"
     );
@@ -162,7 +162,7 @@ pub async fn run_task_date_consumer<R: FiringRepo>(
         let span = kafka_util::consumer_span(message.inner(), TaskDateFiringsGroup::GROUP_NAME);
         let handled = async {
             let change = match message.decode_payload() {
-                Ok(DeclaredMacroEvent::PropertyMacroEvent(event)) => {
+                Ok(DeclaredQuewdEvent::PropertyQuewdEvent(event)) => {
                     let envelope = event.event();
                     tracing::Span::current()
                         .record("macro.event.id", tracing::field::display(envelope.event_id));

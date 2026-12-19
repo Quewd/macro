@@ -27,7 +27,7 @@ pub(in super::super::super) async fn prepare_database<
 >(
     api: &Api,
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     folder: Option<Uuid>,
     progress: &Progress<'_, Store>,

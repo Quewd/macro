@@ -105,7 +105,7 @@ async fn composer_tag_write_hydrates_the_committed_parent_from_the_primary() {
             }}) {{ effect {{ ... on SoupUpdated {{ item {{ __typename id }} }} }} }} }}"
         ))
         .data(Writer(primary.clone()))
-        .data(MacroUserIdStr::parse_from_str(VALID_USER_ID).expect("test user"))
+        .data(QuewdUserIdStr::parse_from_str(VALID_USER_ID).expect("test user"))
         .data(PrimarySoupItemLoader::new(
             primary.clone(),
             Arc::new(NoOpEmailService),
@@ -143,7 +143,7 @@ async fn composer_tag_write_reports_an_unavailable_effect_after_commit() {
         }}) {{ effect {{ __typename }} }} }}"
     ))
     .data(Writer(writer))
-    .data(MacroUserIdStr::parse_from_str(VALID_USER_ID).expect("test user"))
+    .data(QuewdUserIdStr::parse_from_str(VALID_USER_ID).expect("test user"))
     .data(PrimarySoupItemLoader::new(
         empty_primary.clone(),
         Arc::new(NoOpEmailService),
@@ -215,7 +215,7 @@ async fn composer_tag_write_rejects_unbounded_or_duplicate_deltas_before_access(
                         "properties": properties,
                     }
                 })))
-                .data(MacroUserIdStr::parse_from_str(VALID_USER_ID).expect("test user")),
+                .data(QuewdUserIdStr::parse_from_str(VALID_USER_ID).expect("test user")),
             )
             .await;
         assert_eq!(response.errors.len(), 1);

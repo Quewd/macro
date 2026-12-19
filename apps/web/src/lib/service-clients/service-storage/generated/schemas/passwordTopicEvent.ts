@@ -10,7 +10,7 @@ import type { PasswordTopicEventOneOfSeven } from './passwordTopicEventOneOfSeve
 import type { PasswordTopicEventOneOfThree } from './passwordTopicEventOneOfThree';
 
 /**
- * Events that can be published to [`MacroPasswordsTopic`].
+ * Events that can be published to [`QuewdPasswordsTopic`].
  */
 export type PasswordTopicEvent =
   | PasswordTopicEventOneOf

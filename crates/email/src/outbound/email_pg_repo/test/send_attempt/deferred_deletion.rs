@@ -4,7 +4,7 @@ use crate::domain::scheduled_delivery::state as delivery;
 use email_db_client::messages::delete::delete_db_message;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn deletion_retains_delivery_and_reconciliation_after_submission(
@@ -48,7 +48,7 @@ async fn deletion_retains_delivery_and_reconciliation_after_submission(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn failed_send_keeps_recoverable_content_until_cancel(
@@ -98,7 +98,7 @@ async fn failed_send_keeps_recoverable_content_until_cancel(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn deferred_deletion_cannot_delete_a_resend_with_the_same_provider_identity(
@@ -141,7 +141,7 @@ async fn deferred_deletion_cannot_delete_a_resend_with_the_same_provider_identit
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn terminal_deletion_applies_only_to_the_captured_provider_identity(
@@ -185,7 +185,7 @@ async fn terminal_deletion_applies_only_to_the_captured_provider_identity(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn confirmed_delivery_with_unchanged_provider_identity_finishes_deferred_deletion(
@@ -232,7 +232,7 @@ async fn confirmed_delivery_with_unchanged_provider_identity_finishes_deferred_d
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn explicit_inbox_removal_revokes_authority_without_blocking_the_parent_cascade(
@@ -270,7 +270,7 @@ async fn explicit_inbox_removal_revokes_authority_without_blocking_the_parent_ca
 
 #[cfg(feature = "mailbox")]
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn explicit_inbox_purge_removes_an_accepted_send_and_its_retained_deletion(

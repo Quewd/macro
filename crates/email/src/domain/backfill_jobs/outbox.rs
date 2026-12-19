@@ -1,5 +1,5 @@
 //! Durable backfill publication with a row lock held through each queue send.
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::backfill::{
     BackfillOperation, BackfillPubsubMessage, FinalizeBackfillPayload, JobScopedPayload,
     PopulateCrmForUserPayload, PopulateCrmPolicyPayload,
@@ -206,7 +206,7 @@ pub async fn drain_crm<R: BackfillOutboxRepository, Q: BackfillOutboxPublisher>(
         async {
             let enabled = tx.enabled(&row).await?;
             if enabled {
-                let macro_id = MacroUserIdStr::try_from(row.user_id.clone())?;
+                let macro_id = QuewdUserIdStr::try_from(row.user_id.clone())?;
                 let operation = match (
                     row.link_id,
                     row.consent_incarnation,

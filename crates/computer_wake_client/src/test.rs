@@ -4,7 +4,7 @@ use axum::Json;
 use axum::extract::Path;
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::post;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::{AgentWakeOutcome, ComputerWakeClient, WakeCause, WakeError};
 
@@ -34,8 +34,8 @@ async fn harness(status: StatusCode, outcome: &'static str) -> (String, Seen) {
     (format!("http://{address}/agent-harness"), seen)
 }
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap()
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap()
 }
 
 #[tokio::test]

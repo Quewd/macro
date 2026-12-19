@@ -5,9 +5,9 @@ import type {
   Surface,
 } from '../../../generated/scheduled-action/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
-import type { MacroEntityType } from '../entity';
+import type { QuewdEntityType } from '../entity';
 import {
   appsBody,
   Routine,
@@ -47,7 +47,7 @@ const SPAWN_OPTIONS: Record<keyof SpawnOptions, true> = {
 /** Something created for a routine to use: any handle with an entity type, such as a `Database`. */
 export interface CreatedEntity {
   readonly id: string;
-  readonly entityType: MacroEntityType;
+  readonly entityType: QuewdEntityType;
 }
 
 /**
@@ -100,7 +100,7 @@ export interface CreatedEntity {
  * - `call.ended`: a call you joined ends. The routine gets the call's participants and transcript.
  */
 export class RoutineNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** Construct a lazy routine handle. */
   byId(id: string): Routine {
@@ -119,7 +119,7 @@ export class RoutineNamespace {
    * 7-field schedule that names one date runs once. A code step's `source`
    * exports `async function main({ macro, run, trigger, steps, knobs })` and
    * is type-checked against this SDK when saved. A rejected routine throws a
-   * `MacroApiError` whose message says what the server refused, including
+   * `QuewdApiError` whose message says what the server refused, including
    * type-check errors.
    *
    * Inside a routine's run, the new routine is that routine's sub-routine
@@ -234,7 +234,7 @@ export class RoutineNamespace {
    * `at`) unless `trigger` replaces it, and is the routine's sub-routine:
    * capped, paused and deleted with it. Pass `key` so a run that repeats
    * updates the one it spawned before instead of adding another. Throws a
-   * `MacroApiError` naming an unknown sub-routine or an input that doesn't fit.
+   * `QuewdApiError` naming an unknown sub-routine or an input that doesn't fit.
    *
    * @example
    * // In a code step of a routine that defines `check_replies`.

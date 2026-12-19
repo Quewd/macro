@@ -6,8 +6,8 @@
  * token request evicts the agent from whatever call it's in. Starting the
  * call is what rings: its first caller rings every other channel member.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { MacroUserId, userIdOf } from '../../context/user-id.ts';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { QuewdUserId, userIdOf } from '../../context/user-id.ts';
 import { mention } from '../later/task-text.ts';
 import { finished, mayPlace, type Target } from './arbiter.ts';
 import { elapsed, placedLedgerId } from './config.ts';
@@ -37,8 +37,8 @@ const calling = /\b(call(s|ed|ing)?|ring|phone|dial)\b/i;
 const email = /^[^@\s]+@[^@\s]+$/;
 
 /** `who` as a person: their Quewd user id, or the email it is `macro|<email>` of. Anything else is a channel id. */
-const userTarget = (who: string): MacroUserId | null => {
-  const id = MacroUserId.safeParse(who);
+const userTarget = (who: string): QuewdUserId | null => {
+  const id = QuewdUserId.safeParse(who);
   if (id.success) return id.data;
   return email.test(who) ? userIdOf(who, 'target') : null;
 };
@@ -290,7 +290,7 @@ export const placeCall = async (
 };
 
 /** What placing needs to know, from Quewd. */
-export const macroPlaceFacts = (
+export const quewdPlaceFacts = (
   api: Pick<
     CallApi,
     'me' | 'members' | 'channel' | 'dmChannel' | 'message' | 'isAgent'

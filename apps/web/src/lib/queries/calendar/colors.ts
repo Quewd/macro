@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { VisibleCalendar } from '@service-calendar/generated/schemas/visibleCalendar';
 import { emailClient } from '@service-email/client';
 import { useMutation } from '@tanstack/solid-query';

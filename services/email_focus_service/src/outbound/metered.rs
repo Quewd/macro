@@ -15,7 +15,7 @@ use email::domain::focus::{
     ClassifierLane, FocusClassifier, FocusClassifierError, FocusInbox, FocusInboxOwner, FocusMail,
     FocusRecord, FocusStore, StaleThread, ThreadFocus,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use tokio::time::Instant;
@@ -179,7 +179,7 @@ impl<C> MeteredClassifier<C> {
 impl<C: FocusClassifier> FocusClassifier for MeteredClassifier<C> {
     async fn answer(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
         input: &Value,
         questions: &[&'static str],
@@ -294,7 +294,7 @@ impl<S: FocusStore> FocusStore for TimedStore<S> {
 
     async fn focus_thread_ids(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         since: DateTime<Utc>,
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,
@@ -307,7 +307,7 @@ impl<S: FocusStore> FocusStore for TimedStore<S> {
 
     async fn focus_for_threads(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_ids: &[Uuid],
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,

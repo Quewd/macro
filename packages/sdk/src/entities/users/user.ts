@@ -1,8 +1,8 @@
 import type { UserName } from '../../../generated/auth/types.gen';
 import type { Activity } from '../../../generated/cognition/types.gen';
 import { type Mentionable, type MentionPart, wrapXml } from '../../mentions';
-import { MacroNotFoundError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdNotFoundError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { Channel } from '../channels/channel';
 import { PropertiedEntity } from '../entity';
 import { type ProfilePicture, toProfilePicture } from './profile-picture';
@@ -29,17 +29,17 @@ export class User extends PropertiedEntity<UserName> implements Mentionable {
       }),
     );
     const entry = names.find((n: UserName) => n.id === this.id);
-    if (!entry) throw new MacroNotFoundError(`user ${this.id} not found`);
+    if (!entry) throw new QuewdNotFoundError(`user ${this.id} not found`);
     return entry;
   }
 
   /** A handle to a user by id. */
-  static byId(client: MacroClient, id: string): User {
+  static byId(client: QuewdClient, id: string): User {
     return new User(client, id);
   }
 
   /** A user handle seeded with an already loaded auth-service name. */
-  static fromName(client: MacroClient, name: UserName): User {
+  static fromName(client: QuewdClient, name: UserName): User {
     return new User(client, name.id, name);
   }
 
@@ -48,7 +48,7 @@ export class User extends PropertiedEntity<UserName> implements Mentionable {
    * auth-service request, in the order given. An id the auth service does not
    * name gets a plain handle that loads on first access.
    */
-  static async named(client: MacroClient, ids: string[]): Promise<User[]> {
+  static async named(client: QuewdClient, ids: string[]): Promise<User[]> {
     if (ids.length === 0) return [];
     const { names } = unwrap(
       await client.auth.getUserNamesWithEmail({ body: { user_ids: ids } }),
@@ -61,7 +61,7 @@ export class User extends PropertiedEntity<UserName> implements Mentionable {
   }
 
   /** A handle to the current authenticated user. */
-  static async me(client: MacroClient): Promise<User> {
+  static async me(client: QuewdClient): Promise<User> {
     const { user_id } = unwrap(await client.auth.getUserInfo());
     return new User(client, user_id);
   }

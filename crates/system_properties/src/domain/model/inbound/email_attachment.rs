@@ -2,7 +2,7 @@
 
 use super::source_entity::SourceEntity;
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 
 /// Email attachment properties to set on an entity.
 #[derive(Debug, Clone, Default)]
@@ -12,9 +12,9 @@ pub struct EmailAttachmentProperty<'a> {
     /// Company entity IDs.
     pub companies: Option<Vec<String>>,
     /// Sender user ID.
-    pub sender: Option<MacroUserId<Lowercase<'a>>>,
+    pub sender: Option<QuewdUserId<Lowercase<'a>>>,
     /// Recipient user IDs.
-    pub recipients: Option<Vec<MacroUserId<Lowercase<'a>>>>,
+    pub recipients: Option<Vec<QuewdUserId<Lowercase<'a>>>>,
     /// Subject line.
     pub subject: Option<String>,
 }

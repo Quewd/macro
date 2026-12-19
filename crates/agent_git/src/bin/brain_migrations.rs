@@ -8,7 +8,7 @@ use agent_git::client::AgentGitClient;
 use agent_git::domain::migrations::MigrationNumber;
 use clap::{Parser, Subcommand};
 use quewd_service_urls::AgentGitServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, report};
 
 #[derive(Parser)]
@@ -50,7 +50,7 @@ async fn main() -> Result<(), Report> {
     match args.command {
         Command::Status { agent } => {
             let agent =
-                MacroUserIdStr::try_from(agent).map_err(|_| report!("not a Quewd user id"))?;
+                QuewdUserIdStr::try_from(agent).map_err(|_| report!("not a Quewd user id"))?;
             let rows = client.migrations(&agent).await?;
             println!("{}", serde_json::to_string_pretty(&rows)?);
         }

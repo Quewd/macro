@@ -14,7 +14,7 @@ import type {
 } from '../../../generated/storage/types.gen';
 import { type RichMessage, toBody } from '../../mentions';
 import { iterate, paginate, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { AgentConversation } from '../agent-sessions/conversation';
 import type { StaticAudio } from '../audio/audio';
 import { Bot } from '../bots/bot';
@@ -208,7 +208,7 @@ export class Channel extends PropertiedEntity<ChannelDetail> {
   }
 
   /** A handle to a channel by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): Channel {
+  static byId(client: QuewdClient, id: string): Channel {
     return new Channel(client, id);
   }
 
@@ -218,7 +218,7 @@ export class Channel extends PropertiedEntity<ChannelDetail> {
    * unnamed private channels; those are named after the members, so they load.
    */
   static fromListing(
-    client: MacroClient,
+    client: QuewdClient,
     record: ApiChannelWithLatest,
   ): Channel {
     const named =
@@ -230,7 +230,7 @@ export class Channel extends PropertiedEntity<ChannelDetail> {
   }
 
   /** Open (creating if needed) the DM channel with a user. */
-  static async dm(client: MacroClient, recipient: User): Promise<Channel> {
+  static async dm(client: QuewdClient, recipient: User): Promise<Channel> {
     const { channel_id } = unwrap(
       await client.storage.getOrCreateDm({
         body: { recipient_id: recipient.id },
@@ -241,7 +241,7 @@ export class Channel extends PropertiedEntity<ChannelDetail> {
 
   /** Open (creating if needed) the group direct message with exactly these people, excluding the caller. */
   static async private(
-    client: MacroClient,
+    client: QuewdClient,
     recipients: User[],
   ): Promise<Channel> {
     const { channel_id } = unwrap(
@@ -254,7 +254,7 @@ export class Channel extends PropertiedEntity<ChannelDetail> {
 
   /** Create a channel. The caller becomes the owner. */
   static async create(
-    client: MacroClient,
+    client: QuewdClient,
     opts: {
       type: ChannelType;
       name?: string;

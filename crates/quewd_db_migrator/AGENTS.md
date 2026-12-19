@@ -1,6 +1,6 @@
 # macro_db_migrator
 
-Exposes MacroDB's embedded SQLx migrator (`MACRO_DB_MIGRATIONS`) without pulling
+Exposes QuewdDB's embedded SQLx migrator (`QUEWD_DB_MIGRATIONS`) without pulling
 in the database client, and tests migration sequencing and atomicity. Migration
 files belong in `../quewd_db_client/migrations/`; see the [database
 guide](../../docs/development/database.md).

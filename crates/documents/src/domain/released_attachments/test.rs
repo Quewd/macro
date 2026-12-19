@@ -1,5 +1,5 @@
 use super::*;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
+use quewd_event_broker::{EventBrokerError, QuewdEvent};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -45,8 +45,8 @@ impl ReleasedAttachmentRepo for ScriptedQueue {
 #[derive(Clone, Default)]
 struct RecordingBroker(Arc<Mutex<Vec<(String, serde_json::Value)>>>);
 
-impl MacroEventBroker for RecordingBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {

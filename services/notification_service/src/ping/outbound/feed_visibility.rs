@@ -4,7 +4,7 @@
 
 use attention_feed::domain::ports::CandidateSource;
 use attention_feed::inbound::viewers::{FeedViewerResolver, resolve_viewer};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use models_soup::comms::ChannelType;
 use models_soup::item::SoupItem;
@@ -31,7 +31,7 @@ where
 {
     async fn listing(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         link: &Entity<'static>,
     ) -> Result<Option<Listing>, rootcause::Report> {
         let viewer = resolve_viewer(&self.viewers, viewer.clone()).await?;

@@ -1,5 +1,5 @@
 import { handleFileFolderDrop } from '@core/util/upload';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { EditorType } from '@quewd/lexical-core';
 import type { SerializedEditorState } from 'lexical';
 import { createSignal } from 'solid-js';

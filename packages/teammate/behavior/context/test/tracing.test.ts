@@ -6,8 +6,8 @@
  * (to the model gateway, to a script), as W3C trace context.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { spanRing } from '@macro-inc/muppet/utilities/telemetry';
-import { Telemetry } from '@macro-inc/observability/core';
+import { spanRing } from '@quewd/muppet/utilities/telemetry';
+import { Telemetry } from '@quewd/observability/core';
 import { context, trace as otelTrace, propagation } from '@opentelemetry/api';
 import { startTelemetryAs, trace, watchedRing } from '../telemetry.ts';
 

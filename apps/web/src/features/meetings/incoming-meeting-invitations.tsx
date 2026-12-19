@@ -110,7 +110,7 @@ function IncomingMeetingInvitationsReceiver() {
 
 declare global {
   interface Window {
-    macroDebugMeetingInvitation?: (options: {
+    quewdDebugMeetingInvitation?: (options: {
       createdBy: string;
       title?: string;
     }) => void;
@@ -118,14 +118,14 @@ declare global {
 }
 
 /**
- * Dev-only `window.macroDebugMeetingInvitation({ createdBy })`: rings a
+ * Dev-only `window.quewdDebugMeetingInvitation({ createdBy })`: rings a
  * meeting invitation with no server record, to check the incoming call
  * stack. Its Join opens a meeting link that does not exist.
  */
 function installDebugMeetingInvitation(
   receive: (invitation: MeetingInvitation) => void
 ) {
-  window.macroDebugMeetingInvitation = (options) => {
+  window.quewdDebugMeetingInvitation = (options) => {
     const now = Date.now();
     receive({
       meetingId: `debug-${crypto.randomUUID()}`,
@@ -137,6 +137,6 @@ function installDebugMeetingInvitation(
     });
   };
   onCleanup(() => {
-    delete window.macroDebugMeetingInvitation;
+    delete window.quewdDebugMeetingInvitation;
   });
 }

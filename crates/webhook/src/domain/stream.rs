@@ -36,7 +36,7 @@ use entity_access::domain::models::{AccessError, EntityType};
 use entity_access::domain::ports::EntityAccessService;
 use futures::StreamExt as _;
 use futures::stream::BoxStream;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::trace::TraceContextExt as _;
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;
@@ -324,7 +324,7 @@ pub trait WebhookEventStreamService: Clone + Send + Sync + 'static {
     /// cursor, through the same filters and access checks.
     fn open_stream(
         &self,
-        subscriber: MacroUserIdStr<'static>,
+        subscriber: QuewdUserIdStr<'static>,
         scope: WebhookScope,
         filters: WebhookFilters,
         after: Option<StreamCursor>,
@@ -382,7 +382,7 @@ struct StreamState<A, R, C> {
     entity_access_service: Arc<A>,
     workspace_resolver: R,
     contact_checker: C,
-    subscriber: MacroUserIdStr<'static>,
+    subscriber: QuewdUserIdStr<'static>,
     /// Whether the subscriber is an agent teammate, so its deliveries carry
     /// the publisher's trace.
     traced: bool,
@@ -432,7 +432,7 @@ where
                     return Ok(true);
                 }
                 // An unparseable id cannot be anyone's contact.
-                let Ok(user) = MacroUserIdStr::try_from(user_id.clone()) else {
+                let Ok(user) = QuewdUserIdStr::try_from(user_id.clone()) else {
                     return Ok(false);
                 };
                 // The subscriber sees the event when the user is in the
@@ -610,7 +610,7 @@ where
     )]
     async fn open_stream(
         &self,
-        subscriber: MacroUserIdStr<'static>,
+        subscriber: QuewdUserIdStr<'static>,
         scope: WebhookScope,
         filters: WebhookFilters,
         after: Option<StreamCursor>,

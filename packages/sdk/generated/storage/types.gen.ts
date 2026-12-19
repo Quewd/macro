@@ -538,7 +538,7 @@ export type AgentSessionFilters = {
 };
 
 /**
- * Events publishable to [`MacroAgentSessionLifecycleTopic`].
+ * Events publishable to [`QuewdAgentSessionLifecycleTopic`].
  *
  * The serde tag and [`AgentSessionLifecycleEventName`] spell the same wire
  * names: subscribers filter on them, so they are API. The
@@ -3744,12 +3744,12 @@ export type ChannelAccessRequest = {
     /**
      * Person asking to join.
      */
-    requester_id: MacroUserIdStr;
+    requester_id: QuewdUserIdStr;
     /**
      * When the attempt stopped being pending.
      */
     resolved_at?: string | null;
-    resolved_by?: null | MacroUserIdStr;
+    resolved_by?: null | QuewdUserIdStr;
     /**
      * Current outcome.
      */
@@ -3795,7 +3795,7 @@ export type ChannelAccessRequestedMetadata = {
     /**
      * Person asking to join.
      */
-    requester_id: MacroUserIdStr;
+    requester_id: QuewdUserIdStr;
     /**
      * The requester's profile name when they asked, if they had one. Absent
      * on events from before it was added.
@@ -3849,11 +3849,11 @@ export type ChannelCreatedMetadata = {
      * Type of channel that was created.
      */
     channel_type: ChannelType;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
     /**
      * Active participants after creation (including the owner).
      */
-    participant_user_ids: Array<MacroUserIdStr>;
+    participant_user_ids: Array<QuewdUserIdStr>;
 };
 
 /**
@@ -3873,7 +3873,7 @@ export type ChannelDeletedMetadata = {
      * memberships are gone by the time this is consumed, so consumers that
      * tell members about the delete cannot look them up.
      */
-    participant_user_ids?: Array<MacroUserIdStr>;
+    participant_user_ids?: Array<QuewdUserIdStr>;
 };
 
 /**
@@ -4096,7 +4096,7 @@ export type ChannelParticipantAddedMetadata = {
     /**
      * Users added by this mutation.
      */
-    added_user_ids: Array<MacroUserIdStr>;
+    added_user_ids: Array<QuewdUserIdStr>;
     /**
      * Channel receiving new participants.
      */
@@ -4123,11 +4123,11 @@ export type ChannelParticipantRemovedMetadata = {
      * Actor who removed the participants; equals the sole removed user for a
      * self-service leave.
      */
-    removed_by: MacroUserIdStr;
+    removed_by: QuewdUserIdStr;
     /**
      * Users removed by this mutation.
      */
-    removed_user_ids: Array<MacroUserIdStr>;
+    removed_user_ids: Array<QuewdUserIdStr>;
 };
 
 /**
@@ -4137,7 +4137,7 @@ export type ChannelPictureChangedMetadata = {
     /**
      * User who changed the picture.
      */
-    actor: MacroUserIdStr;
+    actor: QuewdUserIdStr;
     /**
      * Channel whose picture changed.
      */
@@ -4227,7 +4227,7 @@ export type ChannelThreadFilters = {
 };
 
 /**
- * Events that can be published to [`MacroChannelsTopic`].
+ * Events that can be published to [`QuewdChannelsTopic`].
  */
 export type ChannelTopicEvent = {
     event_type: 'channel.picture_changed';
@@ -4287,7 +4287,7 @@ export type ChannelUpdatedMetadata = {
     /**
      * The user who updated the channel.
      */
-    actor: MacroUserIdStr;
+    actor: QuewdUserIdStr;
     /**
      * The id of the updated channel.
      */
@@ -4958,7 +4958,7 @@ export type CommandRejectedMetadata = {
      * The command that will not execute.
      */
     action_id: AgentActionId;
-    actor?: null | MacroUserIdStr;
+    actor?: null | QuewdUserIdStr;
     /**
      * The command's thread announcement, when one was created.
      */
@@ -7027,7 +7027,7 @@ export type CropMode = 'fill' | 'fit';
  *
  * `custom_speaker = None` clears any existing override for this
  * `diarized_speaker_id`; `Some(macro_user_id)` sets it. The string is
- * expected to parse as a `MacroUserId` (e.g. `macro|alice@example.com`);
+ * expected to parse as a `QuewdUserId` (e.g. `macro|alice@example.com`);
  * the service layer rejects malformed values with `400 Bad Request`.
  */
 export type CustomSpeakerAssignment = {
@@ -7533,7 +7533,7 @@ export type DocumentCopiedMetadata = {
      */
     document_name: string;
     file_type?: null | FileType;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
     /**
      * The principal who owns the new copy.
      */
@@ -7576,7 +7576,7 @@ export type DocumentCreatedMetadata = {
      */
     document_name: string;
     file_type?: null | FileType;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
     /**
      * The principal who owns the document.
      */
@@ -7598,12 +7598,12 @@ export type DocumentDeletedMetadata = {
      * [`Self::actor_user_id`]).
      */
     actor?: string | null;
-    actor_user_id?: null | MacroUserIdStr;
+    actor_user_id?: null | QuewdUserIdStr;
     /**
      * The id of the deleted document.
      */
     document_id: string;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
     /**
      * Project the document belonged to, when any.
      */
@@ -7834,7 +7834,7 @@ export type DocumentPermissionsToken = {
      * The issuer of the token
      */
     iss: string;
-    user_id?: null | MacroUserIdStr;
+    user_id?: null | QuewdUserIdStr;
 };
 
 export type DocumentPermissionsTokenRequest = {
@@ -8043,7 +8043,7 @@ export type DocumentSyncContentUpdatedMetadata = {
      * File type of the sync document, resolved by the document backend.
      */
     file_type: FileType;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
 };
 
 /**
@@ -8058,7 +8058,7 @@ export type DocumentSyncEditor = {
      * Invocation from the editor's signed document grant.
      */
     agent_correlation_id?: string | null;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
 };
 
 /**
@@ -8089,7 +8089,7 @@ export type DocumentTextContent = {
 };
 
 /**
- * Events that can be published to [`MacroDocumentsTopic`].
+ * Events that can be published to [`QuewdDocumentsTopic`].
  */
 export type DocumentTopicEvent = {
     event_type: 'document.created';
@@ -8160,7 +8160,7 @@ export type DocumentUpdatedMetadata = {
      * [`Self::actor_user_id`]).
      */
     actor?: string | null;
-    actor_user_id?: null | MacroUserIdStr;
+    actor_user_id?: null | QuewdUserIdStr;
     /**
      * Previous and new presentation overrides, in that order; no content edit occurred.
      */
@@ -8174,7 +8174,7 @@ export type DocumentUpdatedMetadata = {
      */
     document_name?: string | null;
     file_type?: null | FileTypeUpdate;
-    on_behalf_of?: null | MacroUserIdStr;
+    on_behalf_of?: null | QuewdUserIdStr;
     /**
      * The owner of the document.
      */
@@ -14040,7 +14040,7 @@ export type Harness = {
      * Teams it is a team machine for: their every member is a user of it.
      */
     shared_team_ids?: Array<string>;
-    team_agent_user_id?: null | MacroUserIdStr;
+    team_agent_user_id?: null | QuewdUserIdStr;
     /**
      * Update timestamp.
      */
@@ -14395,7 +14395,7 @@ export type InFlightTurnSummary = {
      * The action that opened the turn.
      */
     action_id: AgentActionId;
-    actor?: null | MacroUserIdStr;
+    actor?: null | QuewdUserIdStr;
     /**
      * The magic-chip message posted for this turn, when one was.
      */
@@ -14530,7 +14530,7 @@ export type InitiativeDetail = {
     /**
      * Member user ids. The owner is never stored here.
      */
-    memberIds: Array<MacroUserIdStr>;
+    memberIds: Array<QuewdUserIdStr>;
     /**
      * Display name.
      */
@@ -14538,7 +14538,7 @@ export type InitiativeDetail = {
     /**
      * Owner of the initiative.
      */
-    ownerId: MacroUserIdStr;
+    ownerId: QuewdUserIdStr;
     /**
      * Current share permission.
      */
@@ -15273,7 +15273,7 @@ export type LoggedTime = {
     totalMinutes: number;
 };
 
-export type MacroUserIdStr = string;
+export type QuewdUserIdStr = string;
 
 /**
  * Metadata for [`AgentMailTopicEvent::Received`].
@@ -17156,7 +17156,7 @@ export type OutsideTeamPeopleResponse = {
     /**
      * Their user ids, the people it is shared with by name first.
      */
-    user_ids: Array<MacroUserIdStr>;
+    user_ids: Array<QuewdUserIdStr>;
 };
 
 /**
@@ -18414,7 +18414,7 @@ export type PasswordShareBody = {
 export type PasswordTeamId = string;
 
 /**
- * Events that can be published to [`MacroPasswordsTopic`].
+ * Events that can be published to [`QuewdPasswordsTopic`].
  */
 export type PasswordTopicEvent = {
     event_type: 'passwords.access_request.resolved';
@@ -21331,7 +21331,7 @@ export type SessionIdentity = {
      * who has prompted or answered this session. Resolved by the emitter so
      * a consumer fanning out never has to read the session's log.
      */
-    audience?: Array<MacroUserIdStr>;
+    audience?: Array<QuewdUserIdStr>;
     /**
      * Bot the session runs for.
      */
@@ -21344,7 +21344,7 @@ export type SessionIdentity = {
     /**
      * User who owns the session.
      */
-    owner_id: MacroUserIdStr;
+    owner_id: QuewdUserIdStr;
     /**
      * The session.
      */
@@ -26231,7 +26231,7 @@ export type TurnEndedMetadata = {
      * The action that opened the turn.
      */
     action_id: AgentActionId;
-    actor?: null | MacroUserIdStr;
+    actor?: null | QuewdUserIdStr;
     /**
      * The magic-chip message posted for this turn, when one was.
      */
@@ -26262,7 +26262,7 @@ export type TurnStartedMetadata = {
      * The action that opened the turn.
      */
     action_id: AgentActionId;
-    actor?: null | MacroUserIdStr;
+    actor?: null | QuewdUserIdStr;
     /**
      * The magic-chip message posted for this turn, when one was.
      */
@@ -26285,7 +26285,7 @@ export type TurnSummary = {
      * The action that opened the turn.
      */
     action_id: AgentActionId;
-    actor?: null | MacroUserIdStr;
+    actor?: null | QuewdUserIdStr;
     /**
      * The magic-chip message posted for this turn, when one was.
      */
@@ -26998,7 +26998,7 @@ export type UserPictureChangedMetadata = {
     /**
      * User whose profile picture changed.
      */
-    user_id: MacroUserIdStr;
+    user_id: QuewdUserIdStr;
 };
 
 export type UserPinsResponse = {

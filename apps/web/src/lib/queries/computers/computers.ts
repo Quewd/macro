@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import {
   invalidateHarnesses,
@@ -225,7 +225,7 @@ type ComputersRollout = { enabled: boolean; loading: boolean };
  * plus the dev-only allowlist), so the web never shows computers the backend
  * would refuse. Any failure reads as off.
  */
-export function useMacroComputersRollout(): () => ComputersRollout {
+export function useQuewdComputersRollout(): () => ComputersRollout {
   const query = useQuery(() => computerRolloutQueryOptions());
   return () => ({
     enabled: query.isSuccess && query.data.enabled,

@@ -95,7 +95,7 @@ vi.mock('@queries/share/outside-team-people', () => ({
   },
 }));
 vi.mock('@queries/auth/quewd-account', () => ({
-  useMacroAccountQuery: (userId: () => string | undefined) => ({
+  useQuewdAccountQuery: (userId: () => string | undefined) => ({
     get isPending() {
       return userId() === undefined;
     },

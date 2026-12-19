@@ -7,7 +7,7 @@
  * checkout as it runs its own. It runs only a fetch or a push to the agent's
  * remote, with no option that names a program and no forced move of main.
  */
-import { errorMessage } from '@macro-inc/muppet/core/error';
+import { errorMessage } from '@quewd/muppet/core/error';
 import { z } from 'zod';
 import type { Trace } from '../../agent/trace.ts';
 import type { Ran } from '../../context/shell.ts';

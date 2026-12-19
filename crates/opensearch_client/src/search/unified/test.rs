@@ -500,7 +500,7 @@ fn test_deserialization() -> anyhow::Result<()> {
             "highlight": {
               "content": [
                 ":\n* N/A\n* 🤖 Automated\n#### You can view, comment on, or merge this pull request online at:\nhttps://<macro_em>github.com</macro_em>",
-                "to pg frecency\n* 3c44249 use secret macro_db connection string\n#### File Changes\n(14 files)\n* **M** .<macro_em>github</macro_em>",
+                "to pg frecency\n* 3c44249 use secret quewd_db connection string\n#### File Changes\n(14 files)\n* **M** .<macro_em>github</macro_em>",
                 "connection-gateway/index.ts (12)\n* **M** cloud-storage/remote_env_var/src/lib.rs (16)\n#### Patch Links:\n* https://<macro_em>github.com</macro_em>",
                 "/Quewd/macro-api/pull/2457.patch\n* https://<macro_em>github.com</macro_em>/Quewd/macro-api/pull/2457.diff\n—\nReply",
                 "to this email directly, view it on <macro_em>GitHub</macro_em>, or unsubscribe.",
@@ -1153,7 +1153,7 @@ fn calendar_source_routes_by_matched_clause_not_shape() -> anyhow::Result<()> {
     let source = serde_json::json!({
         "entity_id": "0197a863-0000-7000-8000-0000000000c1",
         "name": "Standup",
-        "owner_id": "macro|user@user.com",
+        "owner_id": "macro|user@user.example.com",
         "source_link_id": "0197a863-0000-7000-8000-0000000000c2",
         "ical_uid": "abc123@google.com",
         "status": "confirmed",
@@ -1181,7 +1181,7 @@ fn an_unknown_clause_is_rejected_not_guessed() {
     let source = serde_json::json!({
         "entity_id": "0197a863-0000-7000-8000-0000000000c1",
         "name": "Something",
-        "owner_id": "macro|user@user.com"
+        "owner_id": "macro|user@user.example.com"
     });
     assert!(
         UnifiedSearchIndex::from_matched(&["reminders".to_string()], source.clone()).is_err(),
@@ -1204,7 +1204,7 @@ fn calendar_hit_carries_its_title_highlight() -> anyhow::Result<()> {
         source: serde_json::json!({
             "entity_id": "0197a863-0000-7000-8000-0000000000c1",
             "name": "Standup",
-            "owner_id": "macro|user@user.com",
+            "owner_id": "macro|user@user.example.com",
             "source_link_id": "0197a863-0000-7000-8000-0000000000c2",
             "ical_uid": "abc123@google.com",
             "updated_at_millis": 1783000000000_i64
@@ -1236,7 +1236,7 @@ fn an_unplaceable_hit_is_dropped_without_failing_the_page() {
         source: serde_json::json!({
             "entity_id": "0197a863-0000-7000-8000-000000000001",
             "name": "Mobile Redesign",
-            "owner_id": "macro|user@user.com",
+            "owner_id": "macro|user@user.example.com",
             "updated_at_millis": 1783000000000_i64
         }),
         highlight: None,
@@ -1522,7 +1522,7 @@ fn project_hit_deserializes_and_converts() -> anyhow::Result<()> {
             "_source": {
               "entity_id": "0197a863-0000-7000-8000-000000000001",
               "name": "Mobile Redesign",
-              "owner_id": "macro|user@user.com",
+              "owner_id": "macro|user@user.example.com",
               "parent_project_id": "0197a863-0000-7000-8000-000000000002",
               "created_at_millis": 1770000000000_i64,
               "updated_at_millis": 1783000000000_i64,

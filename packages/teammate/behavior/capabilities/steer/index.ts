@@ -6,8 +6,8 @@
  * with `steerJob`.
  */
 
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { passthrough, type Trace } from '../../agent/trace.ts';
 import { fill } from '../../prompt/fill.ts';
 import checkedText from './checked.md' with { type: 'text' };

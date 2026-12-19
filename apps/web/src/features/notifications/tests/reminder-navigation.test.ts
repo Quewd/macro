@@ -32,7 +32,7 @@ vi.mock('@core/constant/allBlocks', () => ({
 }));
 vi.mock('@core/constant/featureFlags', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@core/constant/featureFlags')>()),
-  USE_MACRO_PR_SUMMARY_BLOCK: true,
+  USE_QUEWD_PR_SUMMARY_BLOCK: true,
 }));
 vi.mock('@core/util/url', () => ({
   buildSimpleEntityUrl: ({ type, id }: { type: string; id: string }) =>

@@ -4,7 +4,7 @@ import { createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const attributes = new Map<string, unknown>();
-vi.mock('@macro-inc/observability', () => {
+vi.mock('@quewd/observability', () => {
   const span = {
     setAttr: (key: string, value: unknown) => attributes.set(key, value),
     error: () => attributes.set('error', true),

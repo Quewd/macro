@@ -1,6 +1,6 @@
 use anyhow::Context;
 use document_sub_type::DocumentSubType;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_owner::Owner;
 
 use crate::{chat::get_basic_chat, projects::get_project::get_basic_project::get_basic_project};
@@ -13,7 +13,7 @@ pub mod project;
 pub struct BasicCloudStorageItemMetadata {
     pub item_id: String,
     pub item_name: String,
-    pub item_owner: MacroUserIdStr<'static>,
+    pub item_owner: QuewdUserIdStr<'static>,
     pub file_type: Option<String>,
     /// Raw sub_type string from DB (e.g. "task"). None for non-task documents.
     pub sub_type: Option<String>,
@@ -49,7 +49,7 @@ pub async fn get_basic_cloud_storage_item_metadata(
             .await
             .context("unable to get document metadata")?;
 
-            let owner = MacroUserIdStr::parse_from_str(&row.owner)
+            let owner = QuewdUserIdStr::parse_from_str(&row.owner)
                 .map_err(|e| anyhow::anyhow!("invalid owner id: {e}"))?
                 .into_owned();
 
@@ -134,7 +134,7 @@ pub async fn get_basic_cloud_storage_documents_metadata(
     let result = rows
         .into_iter()
         .map(|row| {
-            MacroUserIdStr::parse_from_str(&row.owner)
+            QuewdUserIdStr::parse_from_str(&row.owner)
                 .map_err(|e| anyhow::anyhow!("invalid owner id: {e}"))
                 .map(|owner| BasicCloudStorageItemMetadata {
                     item_id: row.document_id,

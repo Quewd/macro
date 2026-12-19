@@ -3,9 +3,9 @@
  * owns that part, as it is now. Built once the other areas are, in
  * `behavior/index.ts`.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { Module } from '@macro-inc/muppet/core/capability';
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { Module } from '@quewd/muppet/core/capability';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
 import { agentLedger, type CreditsTold, dayAt } from '../../agent/budget.ts';
 import { devToolsAnswer } from '../../context/desktop-ready.ts';
 import { parseLines } from '../../context/disk.ts';

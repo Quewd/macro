@@ -9,10 +9,10 @@ use entity_registry::NonUserOwners;
 use http_body_util::BodyExt;
 use quewd_authorization::{
     BotActingUserClaims, BotAuthentication, BotScope, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
-    MacroUserAuthentication,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
+    QuewdUserAuthentication,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::chat::ChatBasic;
 use model::response::StringIDResponse;
 use model::user::UserContext;
@@ -36,7 +36,7 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 
 #[derive(Clone, Default)]
 struct MockService {
@@ -397,7 +397,7 @@ impl EntityAccessService for MockAccessService {
         T: entity_access::domain::models::RequiredPermission,
     >(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: EntityType,
@@ -421,7 +421,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> std::result::Result<Option<AccessLevel>, AccessError> {
@@ -430,7 +430,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -449,7 +449,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -461,7 +461,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> std::result::Result<(EntityPermission, uuid::Uuid, TeamRole), AccessError> {
@@ -472,7 +472,7 @@ impl EntityAccessService for MockAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> std::result::Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> std::result::Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(vec![])
     }
 
@@ -494,7 +494,7 @@ impl EntityAccessService for MockAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> std::result::Result<Option<UserTeamInfo>, AccessError> {
         unimplemented!()
     }
@@ -506,13 +506,13 @@ const TEAM_ID: Uuid = Uuid::from_u128(0x7EA3);
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
+impl QuewdAuthorizationService for FakeAuthorizationService {
     async fn authorize(
         &self,
         jwt: &str,
-    ) -> std::result::Result<UserContext, Report<MacroAuthorizationError>> {
+    ) -> std::result::Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(UserContext {
@@ -528,7 +528,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         jwt: &str,
     ) -> std::result::Result<
         quewd_authorization::ValidatedCredential,
-        Report<MacroAuthorizationError>,
+        Report<QuewdAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
@@ -539,8 +539,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> std::result::Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> std::result::Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_bot(
@@ -548,9 +548,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> std::result::Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> std::result::Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         if bot_token != BOT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(BotAuthentication {
@@ -560,12 +560,12 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             team_id: Some(TEAM_ID),
             acting_user: acting_user
                 .and_then(|claims| claims.user_id)
-                .map(|user_id| MacroUserAuthentication {
+                .map(|user_id| QuewdUserAuthentication {
                     origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
                     routine_id: None,
-                    macro_user_id: MacroUserIdStr::try_from(user_id.clone())
+                    macro_user_id: QuewdUserIdStr::try_from(user_id.clone())
                         .expect("test user id should be valid"),
                     user_context: UserContext {
                         user_id,
@@ -578,8 +578,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     }
 }
 
-fn authorization_state() -> MacroAuthorizationState<FakeAuthorizationService> {
-    MacroAuthorizationState::new(Arc::new(FakeAuthorizationService))
+fn authorization_state() -> QuewdAuthorizationState<FakeAuthorizationService> {
+    QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService))
 }
 
 /// Fake roles-and-permissions service granting no permissions (free tier).
@@ -591,7 +591,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 {
     async fn get_user_roles(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> std::result::Result<
         std::collections::HashSet<roles_and_permissions::domain::model::RoleId>,
         roles_and_permissions::domain::model::UserRolesAndPermissionsError,
@@ -601,7 +601,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn get_user_permissions(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> std::result::Result<
         std::collections::HashSet<roles_and_permissions::domain::model::PermissionId>,
         roles_and_permissions::domain::model::UserRolesAndPermissionsError,
@@ -611,7 +611,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn update_user_roles_and_permissions_for_subscription(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _subscription_status: roles_and_permissions::domain::model::SubscriptionStatus,
         _product_tier: roles_and_permissions::domain::model::ProductTier,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
@@ -621,7 +621,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn dangerous_upsert_roles_for_user(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _role_ids: non_empty::NonEmpty<&[roles_and_permissions::domain::model::RoleId]>,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
     {
@@ -630,7 +630,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn dangerous_remove_roles_from_user(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _role_ids: &non_empty::NonEmpty<&[roles_and_permissions::domain::model::RoleId]>,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
     {

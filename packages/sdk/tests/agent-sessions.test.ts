@@ -168,7 +168,7 @@ describe('AgentSession', () => {
           .status(),
     ]) {
       await expect(read()).rejects.toMatchObject({
-        name: 'MacroForbiddenError',
+        name: 'QuewdForbiddenError',
         status: 403,
         data: { message: 'Forbidden' },
       });
@@ -513,7 +513,7 @@ describe('AgentSession', () => {
         repoUrl: 'https://github.com/Quewd/macro',
       }),
     ).rejects.toMatchObject({
-      name: 'MacroApiError',
+      name: 'QuewdApiError',
       status: 422,
       message:
         'Quewd API error 422: repoUrl needs a Cursor coding agent; choose a Cursor agent persona or omit repoUrl',

@@ -12,7 +12,7 @@ use crate::{
     },
 };
 use email_api_client::domain::models::{MailboxState, SendRequest};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 mod delivery_status;
 mod lock_timeouts;
@@ -21,7 +21,7 @@ mod sent_view;
 
 const ACTOR: &str = "macro|outlook-test@example.com";
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sent_sync_settles_uncertainty_and_fences_a_late_coordinator(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     sqlx::query!("INSERT INTO email_scheduled_messages (link_id,message_id,send_time,actor_id,processing) VALUES ($1,$2,now(),$3,true)",link,input.db_id,ACTOR).execute(&db).await.unwrap();
@@ -66,8 +66,8 @@ async fn sent_sync_settles_uncertainty_and_fences_a_late_coordinator(db: PgPool)
     assert_eq!(events[0].payload["actor"], ACTOR);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn sending_in_outlook_is_not_attributed_to_the_last_macro_editor(db: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn sending_in_outlook_is_not_attributed_to_the_last_quewd_editor(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     let lease = sync
         .claim_draft(
@@ -95,7 +95,7 @@ async fn sending_in_outlook_is_not_attributed_to_the_last_macro_editor(db: PgPoo
     assert!(event.payload["actor"].is_null());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn explicit_retry_and_read_only_recheck_have_different_delivery_effects(db: PgPool) {
     use crate::domain::models::mailbox_operation::*;
     let (sync, repo, input, link) = setup(&db, true).await;
@@ -114,7 +114,7 @@ async fn explicit_retry_and_read_only_recheck_have_different_delivery_effects(db
         .await
         .unwrap();
     let actor =
-        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await
@@ -172,7 +172,7 @@ async fn explicit_retry_and_read_only_recheck_have_different_delivery_effects(db
     assert_eq!(row.stage.as_deref(), Some("ready"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn conflict_resolution_rechecks_version_at_commit_and_requires_a_fresh_send(db: PgPool) {
     use crate::domain::models::mailbox_operation::*;
     let (sync, repo, input, link) = setup(&db, true).await;
@@ -189,7 +189,7 @@ async fn conflict_resolution_rechecks_version_at_commit_and_requires_a_fresh_sen
         .await
         .unwrap();
     let actor =
-        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await
@@ -277,7 +277,7 @@ async fn conflict_resolution_rechecks_version_at_commit_and_requires_a_fresh_sen
     assert_eq!(body.as_deref(), Some("Provider's chosen revision"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_new_save_keeps_the_acknowledged_version_before_sync_catches_up(db: PgPool) {
     let (sync, repo, mut input, link) = setup(&db, true).await;
     let lease = sync
@@ -309,7 +309,7 @@ async fn a_new_save_keeps_the_acknowledged_version_before_sync_catches_up(db: Pg
     assert_eq!(row.base_version.as_deref(), Some("v2"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn confirmed_sent_copy_uses_provider_content_and_retains_local_recovery_data(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     let lease = sync
@@ -418,13 +418,13 @@ async fn sync_draft(sync: &PgMailboxSync, link: Uuid) {
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unsynced_draft_only_thread_stays_out_of_the_inbox(db: PgPool) {
     let (_, _, input, _) = setup(&db, false).await;
     assert_eq!(inbox_state(&db, input.thread_db_id).await, (false, None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_synced_draft_only_thread_stays_out_of_the_inbox(db: PgPool) {
     let (sync, _, input, link) = setup(&db, false).await;
     sync_draft(&sync, link).await;
@@ -439,7 +439,7 @@ async fn a_synced_draft_only_thread_stays_out_of_the_inbox(db: PgPool) {
     assert_eq!(inbox_state(&db, input.thread_db_id).await, (false, None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_synced_reply_draft_returns_archived_received_mail_to_the_inbox(db: PgPool) {
     let (sync, _, input, link) = setup(&db, false).await;
     sqlx::query!(
@@ -466,7 +466,7 @@ async fn a_synced_reply_draft_returns_archived_received_mail_to_the_inbox(db: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn saving_an_imported_draft_keeps_its_provider_identity_and_baseline(db: PgPool) {
     let (_, _, input, _) = setup(&db, true).await;
     let row=sqlx::query!("SELECT m.provider_id,d.base_version,d.revision,d.desired_content FROM email_messages m JOIN email_mailbox_drafts d ON d.message_id = m.id WHERE m.id = $1",input.db_id).fetch_one(&db).await.unwrap();
@@ -476,7 +476,7 @@ async fn saving_an_imported_draft_keeps_its_provider_identity_and_baseline(db: P
     assert_eq!(row.desired_content["body_text"], "Local body");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn remote_ingestion_preserves_an_unsynced_local_edit_and_records_remote_content(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     let stream = sync
@@ -509,7 +509,7 @@ async fn remote_ingestion_preserves_an_unsynced_local_edit_and_records_remote_co
     assert_eq!(row.remote_snapshot.unwrap()["body_text"], "Outlook edit");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn acknowledgement_of_an_older_revision_leaves_a_newer_save_pending(db: PgPool) {
     let (sync, repo, mut input, link) = setup(&db, true).await;
     let lease = sync
@@ -545,7 +545,7 @@ async fn acknowledgement_of_an_older_revision_leaves_a_newer_save_pending(db: Pg
     assert_eq!(row.desired_content["body_text"], "Newer local edit");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn send_marker_and_schedule_claim_commit_together_and_survive_worker_reclaim(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     sqlx::query!("INSERT INTO email_scheduled_messages (link_id,message_id,send_time,actor_id) VALUES ($1,$2,now() - interval '1 second',$3)",link,input.db_id,ACTOR).execute(&db).await.unwrap();
@@ -589,7 +589,7 @@ async fn send_marker_and_schedule_claim_commit_together_and_survive_worker_recla
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn cancellation_that_wins_before_submission_prevents_delivery(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     sqlx::query!("INSERT INTO email_scheduled_messages (link_id,message_id,send_time,actor_id) VALUES ($1,$2,now() - interval '1 second',$3)",link,input.db_id,ACTOR).execute(&db).await.unwrap();
@@ -615,7 +615,7 @@ async fn cancellation_that_wins_before_submission_prevents_delivery(db: PgPool) 
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deletion_retains_a_fenced_remote_cleanup_intent(db: PgPool) {
     let (sync, repo, input, link) = setup(&db, true).await;
     assert!(
@@ -649,7 +649,7 @@ async fn deletion_retains_a_fenced_remote_cleanup_intent(db: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_discard_while_the_worker_writes_a_save_runs_after_that_write(db: PgPool) {
     let (sync, repo, input, link) = setup(&db, false).await;
     let second = ResolvedDraftInput {
@@ -704,8 +704,8 @@ async fn a_discard_while_the_worker_writes_a_save_runs_after_that_write(db: PgPo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn sync_before_creation_response_binds_the_existing_macro_message(db: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn sync_before_creation_response_binds_the_existing_quewd_message(db: PgPool) {
     let (sync, _, input, link) = setup(&db, false).await;
     let lease = sync
         .claim_draft(
@@ -751,7 +751,7 @@ async fn sync_before_creation_response_binds_the_existing_macro_message(db: PgPo
     assert_eq!(messages[0].provider_id.as_deref(), Some("a"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn paused_writes_still_claim_uncertain_outcomes_without_claiming_new_drafts(db: PgPool) {
     let (sync, _, _, _) = setup(&db, true).await;
     assert!(
@@ -781,7 +781,7 @@ async fn paused_writes_still_claim_uncertain_outcomes_without_claiming_new_draft
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn draft_organization_waits_for_binding_and_rebases_queued_edits(db: PgPool) {
     use crate::domain::mailbox::commands::{CommandCompletion, MailboxCommandRepository};
     use crate::domain::models::mailbox_action::MailboxAction;
@@ -790,7 +790,7 @@ async fn draft_organization_waits_for_binding_and_rebases_queued_edits(db: PgPoo
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::QuewdUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     let first = repo
         .enqueue_mailbox_action(
             link,
@@ -949,7 +949,7 @@ async fn draft_organization_waits_for_binding_and_rebases_queued_edits(db: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn queued_local_draft_command_cannot_resurrect_a_discarded_draft(db: PgPool) {
     use crate::domain::mailbox::commands::MailboxCommandRepository;
     use crate::domain::models::mailbox_action::MailboxAction;
@@ -958,7 +958,7 @@ async fn queued_local_draft_command_cannot_resurrect_a_discarded_draft(db: PgPoo
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::QuewdUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,
@@ -996,7 +996,7 @@ async fn queued_local_draft_command_cannot_resurrect_a_discarded_draft(db: PgPoo
     assert_eq!(row.status, "failed");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn late_organization_confirmation_preserves_a_transferred_source_tombstone(db: PgPool) {
     use crate::domain::mailbox::commands::MailboxCommandRepository;
     use crate::domain::models::mailbox_action::MailboxAction;
@@ -1005,7 +1005,7 @@ async fn late_organization_confirmation_preserves_a_transferred_source_tombstone
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::QuewdUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,
@@ -1044,7 +1044,7 @@ async fn late_organization_confirmation_preserves_a_transferred_source_tombstone
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn native_draft_first_edit_adopts_proven_organization_versions_before_projection(db: PgPool) {
     use crate::domain::mailbox::commands::MailboxCommandRepository;
     use crate::domain::models::mailbox_action::MailboxAction;
@@ -1060,7 +1060,7 @@ async fn native_draft_first_edit_adopts_proven_organization_versions_before_proj
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::QuewdUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,
@@ -1133,7 +1133,7 @@ async fn native_draft_first_edit_adopts_proven_organization_versions_before_proj
 /// A reply waiting on delivery is still a draft at Outlook: restoring its
 /// conversation to the inbox leaves it where it is, whether the send is queued
 /// or has lost its schedule but not its attempt, and moves it once it is sent.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn restoring_a_conversation_leaves_a_reply_waiting_to_send_in_drafts(db: PgPool) {
     use crate::domain::models::mailbox_action::MailboxAction;
     let (sync, repo, input, link) = setup(&db, false).await;
@@ -1207,7 +1207,7 @@ async fn restoring_a_conversation_leaves_a_reply_waiting_to_send_in_drafts(db: P
     assert_eq!(restored().await, both, "sent correspondence is restored");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_link_graph_serves_no_mailbox_for_holds_its_drafts(db: PgPool) {
     let (sync, _, input, link) = setup(&db, true).await;
     sqlx::query!("INSERT INTO email_scheduled_messages (link_id,message_id,send_time,actor_id,processing) VALUES ($1,$2,now(),$3,true)",link,input.db_id,ACTOR).execute(&db).await.unwrap();

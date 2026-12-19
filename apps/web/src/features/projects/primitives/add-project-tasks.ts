@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import type { ProjectsContext } from '../context/projects-context';
 import { canEditProject, type ProjectDetail } from '../core/project';

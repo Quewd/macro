@@ -204,7 +204,7 @@ function HomeMarkdownBreadcrumb(props: {
           tools={[
             actions.history,
             actions.wideMode,
-            actions.askMacro,
+            actions.askQuewd,
             actions.codeActions,
           ]}
           entityKind={blockType()}

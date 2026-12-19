@@ -1,7 +1,7 @@
 //! Where an agent may ask for a credential: current channel participants,
 //! read fresh from the channel's participant rows on every ask, and the team
 //! a team channel belongs to.
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use passwords::domain::{
     agent::ports::AgentChannels,
     models::{Error, TeamId},
@@ -20,8 +20,8 @@ impl AgentChannels for PgAgentChannels {
     async fn participants(
         &self,
         channel: Uuid,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Error> {
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Error> {
         let users: Vec<String> = users.iter().map(ToString::to_string).collect();
         let present = sqlx::query_scalar!(
             "SELECT user_id FROM comms_channel_participants WHERE channel_id=$1 AND user_id=ANY($2) AND left_at IS NULL",
@@ -34,7 +34,7 @@ impl AgentChannels for PgAgentChannels {
         present
             .into_iter()
             .map(|user| {
-                MacroUserIdStr::parse_from_str(&user)
+                QuewdUserIdStr::parse_from_str(&user)
                     .map(CowLike::into_owned)
                     .map_err(|_| Error::Unavailable)
             })

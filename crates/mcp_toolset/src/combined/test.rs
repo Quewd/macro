@@ -1,6 +1,6 @@
 use super::*;
 use ai_toolset::ToolCallFuture;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 
 struct Catalog;
@@ -99,6 +99,6 @@ fn an_absent_eager_tool_is_not_advertised() {
     assert_eq!(tools.searchable_catalog().len(), 4);
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|test@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|test@example.com").unwrap()
 }

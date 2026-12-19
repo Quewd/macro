@@ -17,7 +17,7 @@ use super::ics::{
 use super::join_requests::{CalendarJoinRequest, CalendarJoinRequestStatus};
 use super::labels::{EventCopy, EventLabels};
 use super::meeting_links::{
-    MacroCallEventError, MeetingLink, MeetingLinkError, MeetingLinkRequest,
+    QuewdCallEventError, MeetingLink, MeetingLinkError, MeetingLinkRequest,
 };
 use super::models::{
     ActorInboxes, AlignedGuestCopy, AppliedGoogleGrant, AttendeeResponseStatus, CalendarAttendee,
@@ -1293,28 +1293,28 @@ pub trait CalendarEventForwardSource: Send + Sync + 'static {
 /// update attendees receive already names the call, and its join link travels
 /// in the event's description and location. Hosts that mint meetings compose a
 /// [`CalendarMutationService`] with a [`MeetingLinkProvider`] through
-/// [`super::meeting_links::create_event_with_macro_call`] and
-/// [`super::meeting_links::update_event_with_macro_call`]; hosts that are not
+/// [`super::meeting_links::create_event_with_quewd_call`] and
+/// [`super::meeting_links::update_event_with_quewd_call`]; hosts that are not
 /// the calendar write authority forward the request to the calendar service.
-pub trait CalendarMacroCallService: Send + Sync + 'static {
+pub trait CalendarQuewdCallService: Send + Sync + 'static {
     /// Mint a Quewd call for `draft` and create the event carrying its link.
-    fn create_event_with_macro_call(
+    fn create_event_with_quewd_call(
         &self,
         requester_id: &str,
         email_link_id: Option<Uuid>,
         calendar_id: Option<Uuid>,
         draft: CalendarEventDraft,
-    ) -> impl Future<Output = Result<CalendarEvent, MacroCallEventError>> + Send;
+    ) -> impl Future<Output = Result<CalendarEvent, QuewdCallEventError>> + Send;
 
     /// Switch an event to a Quewd call, applying `patch` in the same write.
-    fn update_event_with_macro_call(
+    fn update_event_with_quewd_call(
         &self,
         requester_id: &str,
         event_id: Uuid,
         calendar_id: Option<Uuid>,
         patch: CalendarEventPatch,
         scope: CalendarUpdateScope,
-    ) -> impl Future<Output = Result<CalendarEvent, MacroCallEventError>> + Send;
+    ) -> impl Future<Output = Result<CalendarEvent, QuewdCallEventError>> + Send;
 }
 
 /// Outbound port minting Quewd meetings for calendar events.

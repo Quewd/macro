@@ -3,7 +3,7 @@ use std::{
     hash::{Hash, Hasher},
 };
 
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use sqlx::{Postgres, Transaction};
 
 #[cfg(test)]
@@ -20,7 +20,7 @@ const SUBSCRIPTION_LOCK_NAMESPACE: i64 = 2 << 32;
 
 /// Computes an advisory lock key from a namespace and user ID. The namespace occupies
 /// the high bits and the user-id hash occupies the low 31 bits so namespaces are disjoint.
-fn compute_lock_key(namespace: i64, user_id: &MacroUserId<Lowercase<'_>>) -> i64 {
+fn compute_lock_key(namespace: i64, user_id: &QuewdUserId<Lowercase<'_>>) -> i64 {
     let mut hasher = DefaultHasher::new();
     user_id.as_ref().hash(&mut hasher);
     let hash = hasher.finish();
@@ -35,7 +35,7 @@ fn compute_lock_key(namespace: i64, user_id: &MacroUserId<Lowercase<'_>>) -> i64
 #[tracing::instrument(skip(transaction), err)]
 pub async fn try_acquire_user_refresh_xact_lock(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> anyhow::Result<bool> {
     let lock_key = compute_lock_key(REFRESH_TOKEN_LOCK_NAMESPACE, user_id);
 
@@ -60,7 +60,7 @@ pub async fn try_acquire_user_refresh_xact_lock(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn try_acquire_user_subscription_xact_lock(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<bool, sqlx::Error> {
     let lock_key = compute_lock_key(SUBSCRIPTION_LOCK_NAMESPACE, user_id);
 

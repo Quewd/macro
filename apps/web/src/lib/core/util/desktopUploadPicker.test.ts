@@ -22,7 +22,7 @@ vi.mock('@core/util/platformFetch', () => ({ webviewFetch }));
 vi.mock('@core/util/hashFile', () => ({ hashFile: vi.fn() }));
 vi.mock('@core/util/hash', () => ({ contentHash: vi.fn() }));
 vi.mock('@core/component/Toast/Toast', () => ({ toast }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: telemetryError, warn: vi.fn() },
 }));
 

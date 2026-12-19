@@ -2,8 +2,8 @@ use connectors::fake::{FakeConnection, FakeConnectors};
 
 use super::*;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
 }
 
 fn app(slug: &str) -> AgentMcpServer {
@@ -57,7 +57,7 @@ async fn usable_app_connections_are_connected() {
 async fn a_flagged_owners_connect_connection_is_connected() {
     let fake = FakeConnectors::new()
         .with_connect_app("linear", true)
-        .with_macro_connect_enabled(&owner())
+        .with_quewd_connect_enabled(&owner())
         .with_connection(&owner(), held("linear"));
 
     assert_eq!(sorted_slugs(&apps(&fake)).await, ["linear"]);

@@ -14,7 +14,7 @@ use entity_access::domain::{
 };
 use futures::future::join_all;
 use lexical_client::LexicalClient;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::DocumentBasic;
 use model_entity::{Entity, EntityType};
 use model_file_type::{FileAssociation, FileType};
@@ -54,7 +54,7 @@ impl<DSvc: DocumentService, ESvc: EntityAccessService> AttachmentService
     #[tracing::instrument(skip_all)]
     async fn resolve_attachments<'a>(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         ids: NonEmpty<&[&'a Entity<'a>]>,
     ) -> Attachments<'a> {
         let user_id = &user_id;
@@ -90,7 +90,7 @@ impl<DSvc: DocumentService, ESvc: EntityAccessService> DocumentAttachmentService
     #[tracing::instrument(skip(self), err)]
     async fn resolve_project(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: &str,
     ) -> Result<AttachmentContent<'static>, AttachmentError> {
         self.entity_access_service
@@ -136,7 +136,7 @@ impl<DSvc: DocumentService, ESvc: EntityAccessService> DocumentAttachmentService
     #[tracing::instrument(skip(self), err)]
     async fn resolve_skill(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: &str,
     ) -> Result<AttachmentContent<'static>, AttachmentError> {
         if let Some(skill) = uuid::Uuid::from_str(id)
@@ -178,7 +178,7 @@ impl<DSvc: DocumentService, ESvc: EntityAccessService> DocumentAttachmentService
     #[tracing::instrument(skip(self), err)]
     async fn resolve_document(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: &str,
     ) -> Result<AttachmentContent<'static>, AttachmentError> {
         let receipt = self

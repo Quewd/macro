@@ -4,8 +4,8 @@
  * that does it in steps. The agent finds one by the job it has, reads its
  * contract, and runs it with input; it gets back a closed outcome.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { Section } from '../../events/handlers/prompt.ts';
 import {
   contract,

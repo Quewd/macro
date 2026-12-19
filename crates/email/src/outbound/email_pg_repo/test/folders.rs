@@ -5,7 +5,7 @@ use quewd_user_id::cowlike::CowLike;
 type ExpectedWrite = (&'static [&'static str], &'static [&'static str]);
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -24,7 +24,7 @@ async fn gmail_folder_restore_refreshes_all_mail_before_provider_sync(
 
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let link = uuid::uuid!("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
 
     // Restoring from Trash and Not spam are moves to the inbox, as Gmail's
@@ -147,7 +147,7 @@ async fn gmail_folder_restore_refreshes_all_mail_before_provider_sync(
 /// it out of the inbox, as Gmail's own button does; Not spam on a thread
 /// that was never spam leaves an archived thread archived.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -166,7 +166,7 @@ async fn gmail_report_spam_moves_the_thread_out_of_the_inbox(
 
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let link = uuid::uuid!("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     let thread = uuid::uuid!("0b000000-0000-0000-0000-000000000101");
     let message = uuid::uuid!("0c000000-0000-0000-0000-000000000101");
@@ -296,7 +296,7 @@ async fn gmail_report_spam_moves_the_thread_out_of_the_inbox(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -311,7 +311,7 @@ async fn provider_folders_match_messages_before_pagination(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool.clone());
-    let viewer = MacroUserIdStr::parse_from_str("macro|mail@example.com")?;
+    let viewer = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?;
     for (link, prefix) in [
         (uuid::uuid!("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"), 100u128),
         (uuid::uuid!("0a000000-0000-0000-0000-000000000001"), 200u128),
@@ -382,7 +382,7 @@ async fn provider_folders_match_messages_before_pagination(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -406,7 +406,7 @@ async fn folder_candidates_respect_pending_moves_and_provider_absence(
         sqlx::query!("INSERT INTO email_pending_mailbox_state (message_id,attribute,command_id,desired) VALUES ($1,'in_trash',$2,$3)", message, command, serde_json::json!(desired)).execute(&pool).await?;
     }
     let repo = EmailPgRepo::new(pool.clone());
-    let viewer = MacroUserIdStr::parse_from_str("macro|mail@example.com")?;
+    let viewer = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?;
     let query = || PreviewCursorQuery {
         view: PreviewView::StandardLabel(PreviewViewStandardLabel::Trash),
         link_ids: vec![link],
@@ -431,7 +431,7 @@ async fn folder_candidates_respect_pending_moves_and_provider_absence(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -446,7 +446,7 @@ async fn folder_dates_and_shared_scope_use_the_selected_folder(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let thread = uuid::uuid!("0b000000-0000-0000-0000-000000000202");
-    let viewer = MacroUserIdStr::parse_from_str("macro|user1@example.com")?;
+    let viewer = QuewdUserIdStr::parse_from_str("macro|user1@example.com")?;
     let repo = EmailPgRepo::new(pool.clone());
     let filter = Arc::new(Expr::and(
         Expr::val(EmailLiteral::Shared(item_filters::SharedEmailFilter::Only)),
@@ -494,7 +494,7 @@ async fn folder_dates_and_shared_scope_use_the_selected_folder(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_outlook_threads", "email_all_mail")
@@ -508,7 +508,7 @@ async fn outlook_mailbox_states_report_the_messages_they_change(
 
     let service = service_with_enqueuer(pool.clone(), RecordingEnqueuer::default());
     // `email_all_mail` gives the Outlook inbox this owner.
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let thread = uuid::uuid!("0a000000-0000-0000-0000-0000000000a1");
     // A second received message in the same conversation, also read and in
     // the Inbox.
@@ -533,7 +533,7 @@ async fn outlook_mailbox_states_report_the_messages_they_change(
 /// projection worker publishes the trash, as it leaves out a Gmail thread
 /// whose latest message carries TRASH, and brings it back on a restore.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_outlook_threads", "email_all_mail")
@@ -546,7 +546,7 @@ async fn outlook_trash_leaves_search_before_its_projection_runs(
 
     let service = super::thread_unread::service(pool.clone());
     // `email_all_mail` gives the Outlook inbox this owner.
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let link = uuid::uuid!("0a000000-0000-0000-0000-000000000001");
     let thread = uuid::uuid!("0a000000-0000-0000-0000-0000000000a1");
     let message = uuid::uuid!("0a000000-0000-0000-0000-0000000000b1");
@@ -597,7 +597,7 @@ async fn outlook_trash_leaves_search_before_its_projection_runs(
 /// As with Not spam, mail the user sent leaves Trash without going to the
 /// inbox, even addressed to themselves.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -616,7 +616,7 @@ async fn gmail_restore_from_trash_keeps_own_sent_mail_out_of_the_inbox(
 
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let link = uuid::uuid!("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     let thread = uuid::uuid!("0b000000-0000-0000-0000-000000000101");
     let message = uuid::uuid!("0c000000-0000-0000-0000-000000000101");
@@ -681,7 +681,7 @@ async fn gmail_restore_from_trash_keeps_own_sent_mail_out_of_the_inbox(
 /// at Gmail, so an Undo made before Gmail's sync arrives still has an INBOX
 /// write to send and brings the thread back to the inbox, not to Archived.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -700,7 +700,7 @@ async fn gmail_trash_and_an_early_undo_move_the_thread_out_of_and_back_to_the_in
 
     let enqueuer = RecordingEnqueuer::default();
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     let link = uuid::uuid!("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     let thread = uuid::uuid!("0b000000-0000-0000-0000-000000000101");
     let message = uuid::uuid!("0c000000-0000-0000-0000-000000000101");
@@ -845,7 +845,7 @@ async fn put_folder_thread_in_inbox(pool: &PgPool) -> anyhow::Result<()> {
 /// label is sent.
 async fn folder_thread_state(
     pool: &PgPool,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> anyhow::Result<(bool, Vec<String>, Vec<(String, bool)>)> {
     let repo = EmailPgRepo::new(pool.clone());
     let visible = repo
@@ -885,7 +885,7 @@ async fn undo_sent_while_a_gmail_move_runs(
 
     let enqueuer = HeldEnqueuer::new(folder);
     let service = service_with_enqueuer(pool.clone(), enqueuer.clone());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     put_folder_thread_in_inbox(&pool).await?;
 
     let undo = async {
@@ -915,7 +915,7 @@ async fn undo_sent_while_a_gmail_move_runs(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -934,7 +934,7 @@ async fn gmail_undo_sent_while_its_trash_runs_brings_the_thread_back_to_the_inbo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -972,7 +972,7 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for LockRequests {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts(
@@ -992,7 +992,7 @@ async fn gmail_restore_waits_for_a_trash_that_holds_the_thread(
     use tracing_subscriber::layer::SubscriberExt;
 
     let service = service_with_enqueuer(pool.clone(), RecordingEnqueuer::default());
-    let owner = MacroUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str("macro|mail@example.com")?.into_owned();
     put_folder_thread_in_inbox(&pool).await?;
     let (lock_requests, mut lock_requested) = tokio::sync::watch::channel(0);
     let _guard = tracing::subscriber::set_default(

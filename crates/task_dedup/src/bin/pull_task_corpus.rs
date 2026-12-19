@@ -181,7 +181,7 @@ fn fake_for(token: &str) -> String {
 /// Collects every `…@quewd.com` email token in `text`, including a leading
 /// `macro|` prefix when present, longest first so replacements don't clobber
 /// each other (the prefixed form is replaced before its bare substring).
-fn collect_macro_emails(text: &str) -> Vec<String> {
+fn collect_quewd_emails(text: &str) -> Vec<String> {
     const DOMAIN: &str = "@quewd.com";
     let is_local = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '%' | '+' | '-');
 
@@ -218,7 +218,7 @@ fn collect_macro_emails(text: &str) -> Vec<String> {
 /// Replaces every `…@quewd.com` email in `text` with its fictitious mapping.
 fn anonymize(text: &str) -> String {
     let mut out = text.to_string();
-    for token in collect_macro_emails(text) {
+    for token in collect_quewd_emails(text) {
         out = out.replace(&token, &fake_for(&token));
     }
     out

@@ -18,20 +18,20 @@ const TEST_PEM: &str = include_str!("../installation_tokens/test_key.pem");
 const INSTALLATION: u64 = 42;
 const REPOSITORY_ID: u64 = 99;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").expect("a valid user id")
 }
 
-fn teammate() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("teammate@example.com").expect("a valid user id")
+fn teammate() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("teammate@example.com").expect("a valid user id")
 }
 
 fn team() -> uuid::Uuid {
     uuid::Uuid::parse_str("dddddddd-dddd-dddd-dddd-dddddddddddd").unwrap()
 }
 
-fn task() -> MacroTaskId {
-    MacroTaskId::from_short_uuid("2BuyvtY3ae").unwrap()
+fn task() -> QuewdTaskId {
+    QuewdTaskId::from_short_uuid("2BuyvtY3ae").unwrap()
 }
 
 fn pull_request() -> GithubPullRequestNumber {
@@ -60,7 +60,7 @@ struct FakeRepo {
     sources: Vec<GithubAppInstallationSource>,
     owner_teams: Vec<uuid::Uuid>,
     fail_link: bool,
-    links: Mutex<Vec<(String, Vec<MacroTaskId>)>>,
+    links: Mutex<Vec<(String, Vec<QuewdTaskId>)>>,
 }
 
 impl FakeRepo {
@@ -73,7 +73,7 @@ impl FakeRepo {
         }
     }
 
-    fn links(&self) -> Vec<(String, Vec<MacroTaskId>)> {
+    fn links(&self) -> Vec<(String, Vec<QuewdTaskId>)> {
         self.links.lock().unwrap().clone()
     }
 }
@@ -84,7 +84,7 @@ impl GithubSyncRepo for FakeRepo {
     async fn upsert_task_ids(
         &self,
         github_key: GithubKey,
-        task_ids: &[MacroTaskId],
+        task_ids: &[QuewdTaskId],
     ) -> Result<(), Self::Err> {
         if self.fail_link {
             anyhow::bail!("database unavailable");
@@ -112,20 +112,20 @@ impl GithubSyncRepo for FakeRepo {
     async fn get_team_member_ids(
         &self,
         team_id: uuid::Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         assert_eq!(team_id, team());
         Ok(vec![owner(), teammate()])
     }
 
-    async fn get_task_ids(&self, _github_key: GithubKey) -> Result<Vec<MacroTaskId>, Self::Err> {
+    async fn get_task_ids(&self, _github_key: GithubKey) -> Result<Vec<QuewdTaskId>, Self::Err> {
         unimplemented!("linking does not read tasks")
     }
 
     async fn filter_duplicate_tasks(
         &self,
         _github_key: GithubKey,
-        _task_ids: &[MacroTaskId],
-    ) -> Result<Vec<MacroTaskId>, Self::Err> {
+        _task_ids: &[QuewdTaskId],
+    ) -> Result<Vec<QuewdTaskId>, Self::Err> {
         unimplemented!("linking does not filter tasks")
     }
 
@@ -137,14 +137,14 @@ impl GithubSyncRepo for FakeRepo {
         unimplemented!("linking does not resolve task references")
     }
 
-    async fn get_macro_ids_by_github_user_ids(
+    async fn get_quewd_ids_by_github_user_ids(
         &self,
         _github_user_ids: &[String],
     ) -> Result<HashMap<String, Vec<String>>, Self::Err> {
         unimplemented!("linking does not map github users")
     }
 
-    async fn get_macro_ids_by_github_logins(
+    async fn get_quewd_ids_by_github_logins(
         &self,
         _github_logins: &[String],
     ) -> Result<HashMap<String, Vec<String>>, Self::Err> {
@@ -417,13 +417,13 @@ impl GithubPullRequestService for FakePullRequests {
 /// Records who each saved record was sent to.
 #[derive(Default)]
 struct FakeRealtime {
-    sent: Mutex<Vec<(Vec<MacroUserIdStr<'static>>, ForeignEntity)>>,
+    sent: Mutex<Vec<(Vec<QuewdUserIdStr<'static>>, ForeignEntity)>>,
 }
 
 impl GithubSyncRealtime for FakeRealtime {
     async fn publish_pull_request(
         &self,
-        recipients: &[MacroUserIdStr<'static>],
+        recipients: &[QuewdUserIdStr<'static>],
         entity: &ForeignEntity,
     ) -> Result<(), GithubError> {
         self.sent

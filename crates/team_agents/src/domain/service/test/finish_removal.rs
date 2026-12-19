@@ -68,7 +68,7 @@ async fn finishing_refuses_a_person_and_an_agent_of_another_team() {
     let created = service.create(receipt(), request()).await.unwrap();
     let team_id: Uuid = TEAM.parse().unwrap();
     let before = journal.entries().len();
-    let person = MacroUserIdStr::parse_from_str("macro|admin@example.com").unwrap();
+    let person = QuewdUserIdStr::parse_from_str("macro|admin@example.com").unwrap();
 
     assert!(matches!(
         service.finish_removal(team_id, &person).await,

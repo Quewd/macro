@@ -5,14 +5,14 @@ use crate::domain::{
 use ai_billing::domain::admission::AdmissionFuture;
 use ai_usage::UsageEvent;
 use entity_access::domain::models::{Entity, EntityPermission, EntityType};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 
 const DOCUMENT: &str = "019fd3b9-3c6c-7c05-89c2-a27f0121813b";
 const SECRET: &str = "local-spreadsheet-test-secret";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|sheets@quewd.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|sheets@quewd.com".to_owned()).unwrap()
 }
 
 fn receipt() -> EntityAccessReceipt<EditAccessLevel> {
@@ -41,7 +41,7 @@ struct Admission(Result<(), AiAdmissionError>);
 impl AiAdmissionService for Admission {
     fn admit<'a>(
         &'a self,
-        caller: &'a MacroUserIdStr<'_>,
+        caller: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         Box::pin(async move {

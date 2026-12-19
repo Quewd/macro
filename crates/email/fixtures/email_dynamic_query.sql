@@ -3,21 +3,21 @@
 
 -- Insert test user for project ownership
 INSERT INTO "macro_user" (id, username, email, stripe_customer_id)
-VALUES ('a1111111-1111-1111-1111-111111111111', 'user1@test.com', 'user1@test.com', 'stripe_user1');
+VALUES ('a1111111-1111-1111-1111-111111111111', 'user1@test.example.com', 'user1@test.example.com', 'stripe_user1');
 
 INSERT INTO "User" (id, email, name, macro_user_id)
-VALUES ('macro|user1@test.com', 'user1@test.com', 'Test User 1', 'a1111111-1111-1111-1111-111111111111');
+VALUES ('macro|user1@test.example.com', 'user1@test.example.com', 'Test User 1', 'a1111111-1111-1111-1111-111111111111');
 
 -- Insert test projects
 INSERT INTO "Project" (id, name, "userId", "createdAt", "updatedAt")
 VALUES
-    ('proj-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Project Alpha', 'macro|user1@test.com', NOW(), NOW()),
-    ('proj-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Project Beta', 'macro|user1@test.com', NOW(), NOW());
+    ('proj-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Project Alpha', 'macro|user1@test.example.com', NOW(), NOW()),
+    ('proj-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Project Beta', 'macro|user1@test.example.com', NOW(), NOW());
 
 -- Insert test link
 INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider, is_sync_active, created_at, updated_at)
 VALUES
-    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'macro|user1@test.com', 'user1', 'user1@test.com', 'GMAIL', true, NOW(), NOW());
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'macro|user1@test.example.com', 'user1', 'user1@test.example.com', 'GMAIL', true, NOW(), NOW());
 
 -- Insert test contacts
 INSERT INTO email_contacts (id, link_id, email_address, name, created_at, updated_at)

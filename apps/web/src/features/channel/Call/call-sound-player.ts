@@ -6,7 +6,7 @@ import { createSoundPlayer } from '@app/features/notification-sounds/primitives/
 import { createSavedNotificationSoundSettings } from '@app/features/notification-sounds/primitives/sound-settings';
 import { createSoundUnlock } from '@app/features/notification-sounds/primitives/sound-unlock';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createEffect,

@@ -6,7 +6,7 @@
 use std::time::Duration;
 
 use quewd_service_urls::EmailServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use team_agents::domain::{models::TeamAgentError, ports::AgentMailboxes};
 
@@ -42,26 +42,26 @@ impl EmailServiceAgentMailboxes {
 
     /// Make the agent's mailbox now. Safe to repeat.
     #[tracing::instrument(name = "agent_mailbox.provision_request", skip_all, err)]
-    pub async fn provision(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    pub async fn provision(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         self.cleanup.put(agent).await
     }
 
     /// Delete the agent's mailbox and its mail. Safe to repeat; an agent
     /// without one is success.
     #[tracing::instrument(name = "agent_mailbox.release_request", skip_all, err)]
-    pub async fn release(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    pub async fn release(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         self.cleanup.delete(agent).await
     }
 }
 
 impl AgentMailboxes for EmailServiceAgentMailboxes {
-    async fn provision(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn provision(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         EmailServiceAgentMailboxes::provision(self, agent)
             .await
             .map_err(TeamAgentError::Internal)
     }
 
-    async fn release(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn release(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         EmailServiceAgentMailboxes::release(self, agent)
             .await
             .map_err(TeamAgentError::Internal)

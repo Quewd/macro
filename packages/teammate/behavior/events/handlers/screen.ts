@@ -1,4 +1,4 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
 import { logStream } from '../../capabilities/screen/config.ts';
 import type { ScreenPorts } from '../../capabilities/screen/context.ts';
 import { returnedWake } from '../../capabilities/screen/wake.ts';

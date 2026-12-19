@@ -10,7 +10,7 @@ use entity_access::domain::{models::AccessError, ports::EntityAccessService};
 use graphql_common::require_authenticated_user;
 use graphql_entity_mutation::GraphqlEntityMutationResult;
 use graphql_soup::SoupEntityEdges;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -362,25 +362,25 @@ type WriteFuture<'a, T> = Pin<Box<dyn Future<Output = async_graphql::Result<T>> 
 trait CrmWriteApi: Send + Sync {
     fn rename_company(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RenameCrmCompanyInput,
     ) -> WriteFuture<'_, ID>;
 
     fn edit_company_domain(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: EditCrmCompanyDomainInput,
     ) -> WriteFuture<'_, crm::domain::model::CrmCompany>;
 
     fn create_company(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CreateCrmCompanyInput,
     ) -> WriteFuture<'_, Uuid>;
 
     fn create_contact(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CreateCrmContactInput,
     ) -> WriteFuture<'_, CrmContact>;
 }
@@ -393,7 +393,7 @@ struct CrmWriteAdapter<C, A> {
 impl<C: CrmService, A: EntityAccessService> CrmWriteApi for CrmWriteAdapter<C, A> {
     fn rename_company(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RenameCrmCompanyInput,
     ) -> WriteFuture<'_, ID> {
         Box::pin(async move {
@@ -412,7 +412,7 @@ impl<C: CrmService, A: EntityAccessService> CrmWriteApi for CrmWriteAdapter<C, A
 
     fn edit_company_domain(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: EditCrmCompanyDomainInput,
     ) -> WriteFuture<'_, crm::domain::model::CrmCompany> {
         Box::pin(async move {
@@ -437,7 +437,7 @@ impl<C: CrmService, A: EntityAccessService> CrmWriteApi for CrmWriteAdapter<C, A
 
     fn create_company(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CreateCrmCompanyInput,
     ) -> WriteFuture<'_, Uuid> {
         Box::pin(async move {
@@ -461,7 +461,7 @@ impl<C: CrmService, A: EntityAccessService> CrmWriteApi for CrmWriteAdapter<C, A
 
     fn create_contact(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: CreateCrmContactInput,
     ) -> WriteFuture<'_, CrmContact> {
         Box::pin(async move {

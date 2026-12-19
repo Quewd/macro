@@ -92,7 +92,7 @@ vi.mock('@app/features/home/components/HomeEntityIcon', () => ({
 vi.mock('@core/context/user', () => ({ useUserId: () => () => 'me' }));
 vi.mock('@core/user', () => ({
   getDisplayName: () => '',
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
 }));
 
 let motionStyles: HTMLStyleElement;

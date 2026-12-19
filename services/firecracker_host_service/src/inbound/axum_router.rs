@@ -95,7 +95,7 @@ pub fn host_router<Operations: HostOperations>(state: HostRouterState<Operations
             post(power::<Operations>),
         )
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_secs(5))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_secs(5))
                 .into_inner(),
         )
         .with_state(state)

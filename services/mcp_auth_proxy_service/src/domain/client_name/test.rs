@@ -68,7 +68,7 @@ fn a_name_with_nothing_left_is_no_name() {
 }
 
 #[test]
-fn names_claiming_to_be_macro_itself_are_reserved() {
+fn names_claiming_to_be_quewd_itself_are_reserved() {
     for name in [
         "Macro",
         "macro",
@@ -97,14 +97,14 @@ fn names_claiming_to_be_macro_itself_are_reserved() {
 }
 
 #[test]
-fn a_name_that_only_mentions_macro_is_allowed() {
+fn a_name_that_only_mentions_quewd_is_allowed() {
     assert_eq!(
         ClientName::parse("Claude Code (macro)"),
         Ok(Some(ClientName("Claude Code (macro)".to_owned())))
     );
     assert_eq!(
-        ClientName::parse("MacroBot"),
-        Ok(Some(ClientName("MacroBot".to_owned())))
+        ClientName::parse("QuewdBot"),
+        Ok(Some(ClientName("QuewdBot".to_owned())))
     );
     assert_eq!(
         ClientName::parse("Security Team"),

@@ -23,7 +23,7 @@ env_vars! {
 }
 
 /// The configuration parameters for the agent schedule service.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Default-off quota admission and prospective usage counting.

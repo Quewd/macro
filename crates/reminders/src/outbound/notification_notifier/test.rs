@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use notification::domain::models::request::NotificationResult;
 use notification::domain::models::{Notification, SendNotificationRequest};
 use notification::domain::service::SendNotificationError;
@@ -19,8 +19,8 @@ fn now() -> DateTime<Utc> {
         .expect("unambiguous instant")
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(OWNER)
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(OWNER)
         .expect("valid user id")
         .into_owned()
 }

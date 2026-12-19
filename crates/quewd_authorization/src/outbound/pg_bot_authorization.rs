@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
@@ -86,7 +86,7 @@ impl TryFrom<ActingUserRow> for ResolvedBotActingUser {
 
     fn try_from(row: ActingUserRow) -> Result<Self, Self::Error> {
         Ok(Self {
-            macro_user_id: MacroUserIdStr::try_from_email(&row.email)
+            macro_user_id: QuewdUserIdStr::try_from_email(&row.email)
                 .map_err(|_| PgBotAuthorizationRepoError::InvalidUserEmail)?,
             fusion_user_id: row.fusion_user_id,
             organization_id: row.organization_id,
@@ -146,7 +146,7 @@ impl BotAuthorizationRepo for PgBotAuthorizationRepo {
         claims: &BotActingUserClaims,
     ) -> Result<Option<ResolvedBotActingUser>, Self::Err> {
         let row = if let Some(macro_user_id) = claims.user_id.as_deref() {
-            let Ok(macro_user_id) = MacroUserIdStr::try_from(macro_user_id) else {
+            let Ok(macro_user_id) = QuewdUserIdStr::try_from(macro_user_id) else {
                 return Ok(None);
             };
 

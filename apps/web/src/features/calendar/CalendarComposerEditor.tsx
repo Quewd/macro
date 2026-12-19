@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { Spinner } from '@ui';
@@ -36,7 +36,7 @@ export interface StandaloneComposerProps {
 
 /** One data owner beneath the readiness gate; layouts only compose its model. */
 export function CalendarComposerEditor(props: StandaloneComposerProps) {
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
   const [attachHotkeys] = useHotkeyDOMScope('event-composer');
   const setup = createStandaloneComposerSetup(props);
   const footerLeading = () => (

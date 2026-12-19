@@ -1,11 +1,11 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::num::NonZeroU16;
 
 /// An agent teammate's account: a user with a `team_agents` row.
-async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> {
+async fn teammate_account(pool: &PgPool, name: &str) -> QuewdUserIdStr<'static> {
     let email = format!("{name}@agents.example.com");
-    let user = MacroUserIdStr::try_from_email(&email).unwrap();
+    let user = QuewdUserIdStr::try_from_email(&email).unwrap();
     let macro_user = quewd_uuid::generate_uuid_v7();
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)",
@@ -42,8 +42,8 @@ async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> 
     user
 }
 
-fn person() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("person@example.com").unwrap()
+fn person() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("person@example.com").unwrap()
 }
 
 fn slots(pool: &PgPool, max_live: u16) -> PgFanoutSlots {
@@ -92,7 +92,7 @@ async fn finished(pool: &PgPool, session: AgentSessionId) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_runs_up_to_the_cap_and_the_rest_wait_in_order(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 2);
@@ -146,7 +146,7 @@ async fn a_teammate_runs_up_to_the_cap_and_the_rest_wait_in_order(pool: PgPool) 
     assert!(slots.wakeable(&teammate).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_still_running_holds_its_slot_past_the_grace(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -171,7 +171,7 @@ async fn a_turn_still_running_holds_its_slot_past_the_grace(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_released_session_lets_the_next_one_go_first(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -205,7 +205,7 @@ async fn a_released_session_lets_the_next_one_go_first(pool: PgPool) {
     assert!(slots.waiting_teammates(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn teammates_have_separate_caps(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -223,7 +223,7 @@ async fn teammates_have_separate_caps(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_archived_waiter_holds_no_place_in_line(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -256,7 +256,7 @@ async fn an_archived_waiter_holds_no_place_in_line(pool: PgPool) {
     assert_eq!(slots.wakeable(&teammate).await.unwrap(), vec![next]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_whose_only_waiter_is_archived_is_not_swept(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -280,7 +280,7 @@ async fn a_teammate_whose_only_waiter_is_archived_is_not_swept(pool: PgPool) {
     assert!(slots.waiting_teammates(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_slot_claimed_for_a_starting_sandbox_holds_before_its_turn_shows(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -308,7 +308,7 @@ async fn a_slot_claimed_for_a_starting_sandbox_holds_before_its_turn_shows(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_slot_given_back_frees_it_and_its_session_is_retried_later_at_the_back(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);
@@ -345,7 +345,7 @@ async fn a_slot_given_back_frees_it_and_its_session_is_retried_later_at_the_back
     assert_eq!(slots.wakeable(&teammate).await.unwrap(), vec![running]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_teammate_s_account_is_a_teammate(pool: PgPool) {
     let teammate = teammate_account(&pool, "ada").await;
     let slots = slots(&pool, 1);

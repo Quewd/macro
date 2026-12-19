@@ -124,7 +124,7 @@ function DatabaseTitleMenu(
 
   const tools = (): BlockTool[] => [
     {
-      label: t('entityActions.askMacro'),
+      label: t('entityActions.askQuewd'),
       icon: ChatWithAgentIcon,
       group: 'macro',
       disabledReason: props.openingChat ? 'Opening the chat…' : undefined,

@@ -10,7 +10,7 @@ use crate::domain::model::{
 use agent_session::domain::model::TurnPrompter;
 use ai_toolset::actor::{ToolActor, add_actor_schema};
 use connectors::Selection;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use tracing::Instrument as _;
 
@@ -71,7 +71,7 @@ where
         let public = matches!(destination, McpDestination::Macro)
             && !listing
             && !spends_owner_access(
-                MACRO_SERVER_SLUG,
+                QUEWD_SERVER_SLUG,
                 request["params"]["name"].as_str().unwrap_or_default(),
             );
         let (actor, user) = if listing || public {
@@ -140,7 +140,7 @@ where
     async fn resolve_upstream(
         &self,
         grant: &SessionGrant,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         destination: &McpDestination,
         listing: bool,
     ) -> Result<Reach, EgressError> {
@@ -163,7 +163,7 @@ where
     /// call the app or server.
     pub(super) async fn reach(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: McpCaller,
         selection: &Selection,
         destination: &McpDestination,
@@ -250,7 +250,7 @@ where
     async fn exchange_as(
         &self,
         grant: &SessionGrant,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         destination: &McpDestination,
         request: Value,
     ) -> Result<Value, EgressError> {
@@ -324,7 +324,7 @@ where
     async fn hold_owner_call(
         &self,
         grant: &SessionGrant,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         destination: &McpDestination,
         request: &Value,
     ) -> Result<Option<String>, EgressError> {
@@ -379,7 +379,7 @@ const RATE_LIMITED: &str = "The app is rate limiting the selected account; this 
 pub(super) async fn traced_exchange(
     transport: &dyn crate::domain::ports::ActorMcpTransport,
     caller: McpCaller,
-    actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+    actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
     upstream: UpstreamCall,
     destination: &McpDestination,
     request: Value,
@@ -387,7 +387,7 @@ pub(super) async fn traced_exchange(
     let (app_kind, app_key) = match destination {
         McpDestination::Connected(slug) => ("connected", slug.as_str()),
         McpDestination::Custom(key) => ("custom", key.as_str()),
-        McpDestination::Macro => ("macro", MACRO_SERVER_SLUG),
+        McpDestination::Macro => ("macro", QUEWD_SERVER_SLUG),
         McpDestination::Preview => ("preview", "preview"),
     };
     let span = tracing::info_span!(
@@ -472,7 +472,7 @@ pub(super) const UNKNOWN_OUTCOME: &str = "The selected account's tool could not 
 async fn exchange_result(
     transport: &dyn crate::domain::ports::ActorMcpTransport,
     caller: McpCaller,
-    actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+    actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
     upstream: UpstreamCall,
     destination: &McpDestination,
     request: Value,
@@ -515,7 +515,7 @@ fn listing_response(
         for tool in tools {
             if macro_tools
                 && !spends_owner_access(
-                    MACRO_SERVER_SLUG,
+                    QUEWD_SERVER_SLUG,
                     tool["name"].as_str().unwrap_or_default(),
                 )
             {

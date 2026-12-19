@@ -11,14 +11,14 @@ import { useEmail, useUserContext, useUserId } from '@core/context/user';
 import { noteAppReviewMoment } from '@core/mobile/appReview';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { trackMention } from '@core/signal/mention';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { deviceLooksOffline } from '@core/util/connectivity';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { interceptMailtoLinks } from '@core/util/interceptMailtoLinks';
 import { handleFileFolderDrop } from '@core/util/upload';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import ExclamationIcon from '@icon/system/regular/exclamation-mark.svg?component-solid';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { useContactRecipientSource } from '@queries/contacts/recipient-source';
 import {
@@ -136,7 +136,7 @@ export function createEmailComposeContext(): EmailComposeContext {
   const viewerEmail = useEmail();
   const viewerId = useUserId();
   const inboxSource = createEmailInboxSource(viewerEmail, accounts, (email) =>
-    getDisplayName(tryMacroId(`macro|${email}`))
+    getDisplayName(tryQuewdId(`macro|${email}`))
   );
   const primaryId = () =>
     findPrimaryEmailLinkId(inboxSource.inboxes(), viewerId());
@@ -215,7 +215,7 @@ export function createEmailComposeContext(): EmailComposeContext {
     calendarEvents,
     draftLifecycle: emailDraftLifecycleSource,
     operations: createMessageOperationSource,
-    recipientName: (id) => getDisplayName(tryMacroId(id)),
+    recipientName: (id) => getDisplayName(tryQuewdId(id)),
     recordMention: (sourceId, targetId) => {
       void trackMention(sourceId, 'document', targetId).catch(reportError);
     },

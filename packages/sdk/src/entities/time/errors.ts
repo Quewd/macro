@@ -1,6 +1,6 @@
 import { match, P } from 'ts-pattern';
 import type { RunningTimer } from '../../../generated/storage/types.gen';
-import { MacroApiError, unwrap } from '../../utils/unwrap';
+import { QuewdApiError, unwrap } from '../../utils/unwrap';
 import type { Timer } from './timer';
 
 /**
@@ -8,7 +8,7 @@ import type { Timer } from './timer';
  * nobody else can, the task's owner included. Tell the user whose entry it
  * is; don't request access, since no access level allows it.
  */
-export class NotTimeEntryAuthorError extends MacroApiError {
+export class NotTimeEntryAuthorError extends QuewdApiError {
   constructor(data: unknown) {
     super(403, data);
     this.name = 'NotTimeEntryAuthorError';
@@ -23,7 +23,7 @@ export class NotTimeEntryAuthorError extends MacroApiError {
  * A refused `task.startTimer()` names the timer that was already running;
  * resolve it first, then start again.
  */
-export class TimerOverLimitError extends MacroApiError {
+export class TimerOverLimitError extends QuewdApiError {
   constructor(
     data: unknown,
     /** The timer that ran past the limit. */

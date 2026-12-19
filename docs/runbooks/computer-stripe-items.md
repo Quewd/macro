@@ -12,7 +12,7 @@ billed.
 
 ## Find the billed computers
 
-On MacroDB (read only):
+On QuewdDB (read only):
 
 ```sql
 SELECT computer.id AS computer_id, computer.team_id, computer.name,

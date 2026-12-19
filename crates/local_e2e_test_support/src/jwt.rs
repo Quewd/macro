@@ -1,5 +1,5 @@
 use anyhow::Context;
-use quewd_auth::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use quewd_auth::quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token};
 
 use crate::{LocalE2eConfig, SeedUser};
 
@@ -93,7 +93,7 @@ pub fn encode_local_jwt_claims_with(
             .unwrap_or(DEFAULT_EXPIRY_SECONDS),
     };
 
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         agent_correlation_id: None,
         agent_session_id: None,
         agent_id: None,

@@ -13,7 +13,7 @@ mod test;
 use std::sync::Arc;
 
 use ai_billing::{AiAdmissionError, AiAdmissionService, AiFeature};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use tracing::Instrument as _;
 
@@ -49,7 +49,7 @@ struct Unconfigured;
 impl AiAdmissionService for Unconfigured {
     fn admit<'a>(
         &'a self,
-        _user: &'a MacroUserIdStr<'_>,
+        _user: &'a QuewdUserIdStr<'_>,
         _feature: AiFeature,
     ) -> ai_billing::AdmissionFuture<'a> {
         Box::pin(async { Err(AiAdmissionError::Unavailable) })
@@ -145,7 +145,7 @@ impl SessionFunding {
     pub async fn admit(
         &self,
         agent: Option<Uuid>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> Result<Funder, AiAdmissionError> {
         let provider = self
@@ -165,7 +165,7 @@ impl SessionFunding {
     pub async fn fund_turn(
         &self,
         agent: Option<Uuid>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         feature: AiFeature,
         model: &str,
     ) -> Result<TurnFunding, TurnFundingError> {
@@ -194,7 +194,7 @@ impl SessionFunding {
     pub async fn key_provider(
         &self,
         agent: Option<Uuid>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ModelProvider>, AgentKeyError> {
         let Some(agent) = agent else {
             return Ok(None);

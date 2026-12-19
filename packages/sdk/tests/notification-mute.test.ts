@@ -5,7 +5,7 @@ import type {
 } from '../generated/notification/types.gen';
 import { Channel } from '../src/entities/channels/channel';
 import { Document } from '../src/entities/documents/document';
-import type { MacroClient } from '../src/utils/client';
+import type { QuewdClient } from '../src/utils/client';
 
 function notificationClient() {
   const muted: Pick<UnsubscribeItemData, 'path' | 'query'>[] = [];
@@ -25,7 +25,7 @@ function notificationClient() {
         return { data: {} };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { client, muted, unmuted };
 }
 
@@ -82,7 +82,7 @@ describe('channel notification settings', () => {
           },
         }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     expect(
       await Channel.byId(client, 'channel-1').notificationSettings(),
@@ -113,7 +113,7 @@ describe('channel notification settings', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const settings = await Channel.byId(
       client,

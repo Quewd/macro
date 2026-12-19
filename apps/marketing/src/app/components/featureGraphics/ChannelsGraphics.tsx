@@ -1,11 +1,11 @@
 import IconChannels from '@icon/system/regular/chats-circle.svg';
 import IconEmail from '@icon/system/regular/envelope.svg';
-import IconFileMacro from '@icon/system/regular/file.svg';
+import IconFileQuewd from '@icon/system/regular/file.svg';
 import IconFolder from '@icon/system/regular/folder-simple.svg';
-import IconChannelMacro from '@icon/system/regular/hash-straight.svg';
+import IconChannelQuewd from '@icon/system/regular/hash-straight.svg';
 import IconHome from '@icon/system/regular/house.svg';
 import IconTasks from '@icon/system/regular/list-checks.svg';
-import IconTaskMacro from '@icon/system/regular/list-checks.svg';
+import IconTaskQuewd from '@icon/system/regular/list-checks.svg';
 import IconSearch from '@icon/system/regular/magnifying-glass.svg';
 import IconCall from '@icon/system/regular/phone-call.svg';
 import IconPlus from '@icon/system/regular/plus.svg';
@@ -254,7 +254,7 @@ function navIconStyle(props: {
   };
 }
 
-function MacroNavIcon(props: {
+function QuewdNavIcon(props: {
   name: string;
   active?: boolean;
   accent?: boolean;
@@ -369,7 +369,7 @@ function SparkleGlyph(props: { size?: number; color?: string }) {
 function HashGlyph(props: { size?: number; color?: string }) {
   const s = props.size ?? 15;
   return (
-    <IconChannelMacro
+    <IconChannelQuewd
       aria-hidden="true"
       style={{
         color: props.color ?? 'var(--c4)',
@@ -408,7 +408,7 @@ function PaperclipGlyph(props: { size?: number }) {
 function DocFileGlyph(props: { size?: number; color?: string }) {
   const s = props.size ?? 16;
   return (
-    <IconFileMacro
+    <IconFileQuewd
       aria-hidden="true"
       style={{
         color: props.color ?? DOC_BLUE,
@@ -425,7 +425,7 @@ function DocFileGlyph(props: { size?: number; color?: string }) {
 function TaskListGlyph(props: { size?: number; color?: string }) {
   const s = props.size ?? 16;
   return (
-    <IconTaskMacro
+    <IconTaskQuewd
       aria-hidden="true"
       style={{
         color: props.color ?? TASK_GREEN,
@@ -1238,7 +1238,7 @@ export function HeroChannelWindow() {
                       width: '36px',
                     }}
                   >
-                    <IconFileMacro
+                    <IconFileQuewd
                       style={{
                         color: 'var(--c3)',
                         height: '17px',
@@ -1730,7 +1730,7 @@ function ChatHeroEmailCard(props: { compact: boolean }) {
             width: '32px',
           }}
         >
-          <MacroNavIcon name="email" size={16} accent />
+          <QuewdNavIcon name="email" size={16} accent />
         </span>
         <div style={{ display: 'grid', gap: '2px', 'min-width': 0 }}>
           <span
@@ -3026,7 +3026,7 @@ export function InboxGraphic() {
   const compact = () => mobile();
   const iconFor = (kind: string) => {
     if (kind === 'channel') return <HashGlyph size={15} />;
-    if (kind === 'email') return <MacroNavIcon name="email" size={15} />;
+    if (kind === 'email') return <QuewdNavIcon name="email" size={15} />;
     if (kind === 'task') return <TaskListGlyph size={15} />;
     return <span style={{ color: 'var(--a0)', 'font-weight': '500' }}>@</span>;
   };
@@ -3061,7 +3061,7 @@ export function InboxGraphic() {
             padding: '11px 14px',
           }}
         >
-          <MacroNavIcon name="inbox" active size={15} />
+          <QuewdNavIcon name="inbox" active size={15} />
           <span
             style={{
               color: 'var(--c1)',

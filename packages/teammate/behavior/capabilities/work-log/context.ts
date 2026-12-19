@@ -2,7 +2,7 @@
  * The work log's context: the agent's relay, its spans and log, and the wake
  * a script runs in. The only file of the area that touches the world.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import { harnessTimeoutMs } from '../../context/harness.ts';
 import type { Base } from '../../context/index.ts';
 import { type Digest, safeId } from '../jobs/digest.ts';
@@ -63,7 +63,7 @@ type Jobs = {
 const jobIdMax = 64;
 
 /** `macroTask` over the agent's jobs. */
-export const macroTaskOf =
+export const quewdTaskOf =
   (jobs: Jobs) =>
   async (taskId: string): Promise<NoteTask> => {
     const job =
@@ -80,7 +80,7 @@ export const workLogContext = (base: Base, jobs: Jobs) =>
   behavior<Base>().decorate({
     workLog: {
       ...workLogPorts(base),
-      macroTask: macroTaskOf(jobs),
+      macroTask: quewdTaskOf(jobs),
     } satisfies WorkLogNotePorts,
   });
 

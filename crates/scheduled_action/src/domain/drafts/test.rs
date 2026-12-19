@@ -17,8 +17,8 @@ use quewd_uuid::Uuid;
 pub(super) const OWNER: &str = "macro|owner@example.com";
 pub(super) const BUG_REPORTS: &str = "every time a message gets sent in bug-reports make a task";
 
-pub(super) fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(OWNER).unwrap()
+pub(super) fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(OWNER).unwrap()
 }
 
 /// Drafts in memory, as the table keeps them; a background draft's row
@@ -26,7 +26,7 @@ pub(super) fn owner() -> MacroUserIdStr<'static> {
 #[derive(Default)]
 pub(super) struct Rows {
     pub(super) drafts:
-        Mutex<HashMap<Uuid, (MacroUserIdStr<'static>, BotId, HandedBack, DateTime<Utc>)>>,
+        Mutex<HashMap<Uuid, (QuewdUserIdStr<'static>, BotId, HandedBack, DateTime<Utc>)>>,
     pub(super) jobs: Mutex<HashMap<Uuid, JobRow>>,
     pub(super) finished: Mutex<Vec<Uuid>>,
     /// How many writes of a job's result fail before one succeeds.
@@ -54,7 +54,7 @@ impl DraftHandBacks for Rows {
     async fn begin(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         agent: BotId,
     ) -> Result<()> {
         self.drafts.lock().unwrap().insert(
@@ -67,7 +67,7 @@ impl DraftHandBacks for Rows {
     async fn record(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         check: &RoutineCheck,
         created: &[CreatedItem],
     ) -> Result<bool> {
@@ -888,7 +888,7 @@ const NATIVE_APP: &str = "sentry";
 
 #[async_trait::async_trait]
 impl DraftApps for Connected {
-    async fn connected(&self, _owner: &MacroUserIdStr<'static>) -> Result<Vec<AgentMcpServer>> {
+    async fn connected(&self, _owner: &QuewdUserIdStr<'static>) -> Result<Vec<AgentMcpServer>> {
         self.0
             .clone()
             .ok_or_else(|| anyhow::anyhow!("connections unreadable"))
@@ -896,7 +896,7 @@ impl DraftApps for Connected {
 
     async fn requirable(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         apps: Vec<AgentMcpServer>,
     ) -> Result<Vec<AgentMcpServer>> {
         Ok(apps
@@ -1005,13 +1005,13 @@ struct Vetting {
 
 #[async_trait::async_trait]
 impl DraftApps for Vetting {
-    async fn connected(&self, _owner: &MacroUserIdStr<'static>) -> Result<Vec<AgentMcpServer>> {
+    async fn connected(&self, _owner: &QuewdUserIdStr<'static>) -> Result<Vec<AgentMcpServer>> {
         Ok(Vec::new())
     }
 
     async fn requirable(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         apps: Vec<AgentMcpServer>,
     ) -> Result<Vec<AgentMcpServer>> {
         self.asked.lock().unwrap().extend(apps.iter().cloned());

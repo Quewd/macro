@@ -16,13 +16,13 @@ use entity_access::domain::{
 use messages::domain::{
     api::MessageReader, models::MessageParent, ports::MessageError, service::MessageWrite,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 trait ContextAuthorizer: Send + Sync + 'static {
     fn capability(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         parent: &MessageParent,
     ) -> impl Future<Output = Result<EntityAccessReceipt<MessageWrite>>> + Send;
 }
@@ -30,7 +30,7 @@ trait ContextAuthorizer: Send + Sync + 'static {
 impl<Access: EntityAccessService> ContextAuthorizer for Access {
     async fn capability(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         parent: &MessageParent,
     ) -> Result<EntityAccessReceipt<MessageWrite>> {
         self.generate_entity_access_receipt::<MessageWrite>(
@@ -96,7 +96,7 @@ impl<Access> MessagePromptContextAdapter<Access> {
 impl<Access: ContextAuthorizer> MessagePromptContext for MessagePromptContextAdapter<Access> {
     async fn authorize_origin(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         origin: &AnnounceOrigin,
     ) -> Result<()> {
         let access = self

@@ -2,8 +2,8 @@ use super::*;
 use feature_flags::{FlagSnapshot, FlagValue};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user@example.com").unwrap()
 }
 
 /// Answers every load with `answer`, counting the loads.
@@ -22,11 +22,11 @@ impl CountingFlags {
 }
 
 impl FeatureFlags for CountingFlags {
-    async fn load(&self, _user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
+    async fn load(&self, _user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, rootcause::Report> {
         self.loads.fetch_add(1, Ordering::SeqCst);
         match &self.answer {
             Ok(on) => Ok(FlagSnapshot::new([(
-                MACRO_CONNECT_ENABLED_FLAG_KEY.to_owned(),
+                QUEWD_CONNECT_ENABLED_FLAG_KEY.to_owned(),
                 FlagValue::Boolean(*on),
             )])),
             Err(message) => Err(rootcause::report!("{message}")),
@@ -34,8 +34,8 @@ impl FeatureFlags for CountingFlags {
     }
 }
 
-fn loads(macro_connect_enabled: &CachedMacroConnectEnabledFlag<CountingFlags>) -> usize {
-    macro_connect_enabled
+fn loads(quewd_connect_enabled: &CachedQuewdConnectEnabledFlag<CountingFlags>) -> usize {
+    quewd_connect_enabled
         .flags
         .as_ref()
         .unwrap()
@@ -45,35 +45,35 @@ fn loads(macro_connect_enabled: &CachedMacroConnectEnabledFlag<CountingFlags>) -
 
 #[tokio::test]
 async fn reads_the_flag_once_per_user_within_the_cache_window() {
-    let macro_connect_enabled =
-        CachedMacroConnectEnabledFlag::new(Some(CountingFlags::new(Ok(true))));
+    let quewd_connect_enabled =
+        CachedQuewdConnectEnabledFlag::new(Some(CountingFlags::new(Ok(true))));
 
-    assert!(macro_connect_enabled.read(&user()).await.unwrap());
-    assert!(macro_connect_enabled.read(&user()).await.unwrap());
-    assert_eq!(loads(&macro_connect_enabled), 1);
+    assert!(quewd_connect_enabled.read(&user()).await.unwrap());
+    assert!(quewd_connect_enabled.read(&user()).await.unwrap());
+    assert_eq!(loads(&quewd_connect_enabled), 1);
 }
 
 #[tokio::test]
 async fn a_failed_read_is_an_error_and_is_not_cached() {
-    let macro_connect_enabled =
-        CachedMacroConnectEnabledFlag::new(Some(CountingFlags::new(Err("down".to_owned()))));
+    let quewd_connect_enabled =
+        CachedQuewdConnectEnabledFlag::new(Some(CountingFlags::new(Err("down".to_owned()))));
 
-    assert!(macro_connect_enabled.read(&user()).await.is_err());
-    assert!(macro_connect_enabled.read(&user()).await.is_err());
-    assert_eq!(loads(&macro_connect_enabled), 2);
+    assert!(quewd_connect_enabled.read(&user()).await.is_err());
+    assert!(quewd_connect_enabled.read(&user()).await.is_err());
+    assert_eq!(loads(&quewd_connect_enabled), 2);
 }
 
 #[tokio::test]
-async fn a_macro_connect_off_reads_off() {
-    let macro_connect_enabled =
-        CachedMacroConnectEnabledFlag::new(Some(CountingFlags::new(Ok(false))));
+async fn a_quewd_connect_off_reads_off() {
+    let quewd_connect_enabled =
+        CachedQuewdConnectEnabledFlag::new(Some(CountingFlags::new(Ok(false))));
 
-    assert!(!macro_connect_enabled.read(&user()).await.unwrap());
+    assert!(!quewd_connect_enabled.read(&user()).await.unwrap());
 }
 
 #[tokio::test]
 async fn without_a_flag_provider_nobody_is_flagged() {
-    let macro_connect_enabled = CachedMacroConnectEnabledFlag::<CountingFlags>::new(None);
+    let quewd_connect_enabled = CachedQuewdConnectEnabledFlag::<CountingFlags>::new(None);
 
-    assert!(!macro_connect_enabled.read(&user()).await.unwrap());
+    assert!(!quewd_connect_enabled.read(&user()).await.unwrap());
 }

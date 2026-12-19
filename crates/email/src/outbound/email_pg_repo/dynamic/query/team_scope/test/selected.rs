@@ -87,7 +87,7 @@ async fn parity(pool: &sqlx::PgPool, expected: bool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn all_five_selectors_share_the_whole_thread(pool: sqlx::PgPool) -> anyhow::Result<()> {
@@ -130,7 +130,7 @@ async fn all_five_selectors_share_the_whole_thread(pool: sqlx::PgPool) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn contacts_resolve_live_with_record_visibility(pool: sqlx::PgPool) -> anyhow::Result<()> {
@@ -199,7 +199,7 @@ async fn contacts_resolve_live_with_record_visibility(pool: sqlx::PgPool) -> any
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn companies_resolve_live_and_domain_matches_have_dot_boundaries(
@@ -244,7 +244,7 @@ async fn companies_resolve_live_and_domain_matches_have_dot_boundaries(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn exceptions_and_domain_denials_override_all_contribution_modes(
@@ -314,7 +314,7 @@ async fn exceptions_and_domain_denials_override_all_contribution_modes(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn sender_to_cc_bcc_match_but_drafts_do_not(pool: sqlx::PgPool) -> anyhow::Result<()> {
@@ -342,7 +342,7 @@ async fn sender_to_cc_bcc_match_but_drafts_do_not(pool: sqlx::PgPool) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn revisions_mailbox_copies_and_lifecycle_stay_scoped(
@@ -531,7 +531,7 @@ async fn mode_transition_snapshot(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn selected_to_all_keeps_resolution_probe_and_page_in_one_snapshot(
@@ -541,7 +541,7 @@ async fn selected_to_all_keeps_resolution_probe_and_page_in_one_snapshot(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn all_to_selected_keeps_resolution_probe_and_page_in_one_snapshot(
@@ -551,7 +551,7 @@ async fn all_to_selected_keeps_resolution_probe_and_page_in_one_snapshot(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn general_selected_to_all_keeps_resolution_and_page_in_one_snapshot(
@@ -561,7 +561,7 @@ async fn general_selected_to_all_keeps_resolution_and_page_in_one_snapshot(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn general_all_to_selected_keeps_resolution_and_page_in_one_snapshot(
@@ -601,7 +601,7 @@ impl crm::domain::email_rule_discovery::EmailRuleDiscoveryService<sqlx::PgConnec
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn general_page_keeps_the_live_sources_checked_by_discovery(
@@ -644,7 +644,7 @@ async fn general_page_keeps_the_live_sources_checked_by_discovery(
         ),
         team_id: Some(S_TEAM),
     };
-    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(S_USER)?.into_owned();
     let normal = crate::outbound::EmailPgRepo::new(pool.clone()).with_rule_discovery(Arc::new(
         crm::outbound::email_rule_discovery::PgEmailRuleDiscovery,
     ));
@@ -714,7 +714,7 @@ async fn general_page_keeps_the_live_sources_checked_by_discovery(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn general_withdrawal_and_exclusion_apply_to_the_next_request(
@@ -797,7 +797,7 @@ impl crm::domain::email_rule_discovery::EmailRuleDiscoveryService<sqlx::PgConnec
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn discovery_runs_once_for_probe_and_page_and_never_for_all_mail(
@@ -842,7 +842,7 @@ async fn discovery_runs_once_for_probe_and_page_and_never_for_all_mail(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn general_owner_filter_skips_unrelated_selected_discovery(
@@ -860,7 +860,7 @@ async fn general_owner_filter_skips_unrelated_selected_discovery(
     let discovery = Arc::new(CountDiscovery::default());
     let repo =
         crate::outbound::EmailPgRepo::new(pool.clone()).with_rule_discovery(discovery.clone());
-    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(S_USER)?.into_owned();
     sqlx::query!(
         "INSERT INTO email_user_history (link_id, thread_id, updated_at) VALUES ($1, $2, NOW())",
         S_COPY_LINK,
@@ -898,7 +898,7 @@ async fn general_owner_filter_skips_unrelated_selected_discovery(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn live_growth_returns_a_typed_limit_instead_of_a_partial_email_page(
@@ -921,7 +921,7 @@ async fn live_growth_returns_a_typed_limit_instead_of_a_partial_email_page(
         ),
         team_id: Some(S_TEAM),
     };
-    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(S_USER)?.into_owned();
     assert!(
         !repo
             .previews_for_view_cursor(query(), user.clone())
@@ -951,7 +951,7 @@ async fn live_growth_returns_a_typed_limit_instead_of_a_partial_email_page(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn selected_queries_refuse_to_run_without_complete_discovery(

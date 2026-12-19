@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 import sharp from 'sharp';
 import { invoke } from '../../../../test/invoke.ts';
 import { keyHeader, startRelay } from '../../../context/relay.ts';
@@ -144,7 +144,7 @@ test('a download that stalls is stopped at its deadline', async () => {
 });
 
 /** Just enough of the SDK for attachments: a document, its extracted text, and its stored file. */
-const fakeMacro = (document: {
+const fakeQuewd = (document: {
   fileType: string | null;
   name?: string;
   /** Quewd's extracted text; null when it has none. */
@@ -244,7 +244,7 @@ test('a static image that fails to download throws', async () => {
 });
 
 test('an image file is read from its signed URL, up to the cap', async () => {
-  const image = fakeMacro({
+  const image = fakeQuewd({
     fileType: 'PNG',
     name: 'shot.png',
     file: new Uint8Array([7]),
@@ -259,7 +259,7 @@ test('an image file is read from its signed URL, up to the cap', async () => {
   ).toEqual({ kind: 'image', bytes: new Uint8Array([7]), name: 'shot.png' });
   expect(image.reads).toEqual(['export d', 'get https://signed.test/d']);
 
-  const huge = fakeMacro({ fileType: 'jpg' });
+  const huge = fakeQuewd({ fileType: 'jpg' });
   expect(
     await fetchAttachment(
       huge.macro,
@@ -274,7 +274,7 @@ test('an image file is read from its signed URL, up to the cap', async () => {
 });
 
 test("a file is Quewd's extracted text, else the stored file when it is text", async () => {
-  const pdf = fakeMacro({ fileType: 'pdf', name: 'q.pdf', extracted: 'Q3' });
+  const pdf = fakeQuewd({ fileType: 'pdf', name: 'q.pdf', extracted: 'Q3' });
   expect(
     await fetchAttachment(
       pdf.macro,
@@ -285,7 +285,7 @@ test("a file is Quewd's extracted text, else the stored file when it is text", a
   ).toEqual({ kind: 'text', text: 'Q3', name: 'q.pdf' });
   expect(pdf.reads).toEqual(['text d']);
 
-  const csv = fakeMacro({
+  const csv = fakeQuewd({
     fileType: 'csv',
     extracted: null,
     file: Buffer.from('a,b\n1,2'),
@@ -299,7 +299,7 @@ test("a file is Quewd's extracted text, else the stored file when it is text", a
     )
   ).toEqual({ kind: 'text', text: 'a,b\n1,2' });
 
-  const binary = fakeMacro({
+  const binary = fakeQuewd({
     fileType: 'dat',
     extracted: null,
     file: new Uint8Array([97, 0, 98]),
@@ -313,7 +313,7 @@ test("a file is Quewd's extracted text, else the stored file when it is text", a
     )
   ).toEqual({ kind: 'unsupported', type: 'dat file' });
 
-  const video = fakeMacro({ fileType: 'mp4' });
+  const video = fakeQuewd({ fileType: 'mp4' });
   expect(
     await fetchAttachment(
       video.macro,
@@ -363,7 +363,7 @@ test("an email thread's subjects and texts are wrapped as untrusted", async () =
 });
 
 test('an email thread is read as one, and other kinds are unsupported', async () => {
-  const { macro } = fakeMacro({ fileType: null });
+  const { macro } = fakeQuewd({ fileType: null });
   const line = { from: 'a@b.c', at: undefined, subject: 's', text: 't' };
   expect(
     await fetchAttachment(

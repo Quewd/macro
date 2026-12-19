@@ -2,7 +2,7 @@
 //! and storage.
 use super::crm_contact_access::{contact_router, insert_user};
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const OWNER: &str = "macro|owner@example.com";
@@ -42,7 +42,7 @@ async fn read(app: &Router, user: &str, company_id: Uuid) -> (StatusCode, serde_
     (status, serde_json::from_str(&body).unwrap_or_default())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_old_id_reads_and_writes_the_company_it_was_merged_into(
     pool: PgPool,
 ) -> anyhow::Result<()> {

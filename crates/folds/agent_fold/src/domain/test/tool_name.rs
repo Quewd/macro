@@ -42,7 +42,7 @@ fn display_drops_the_server_namespace() {
 }
 
 #[test]
-fn only_macro_mcp_names_are_macro_tools() {
+fn only_quewd_mcp_names_are_quewd_tools() {
     assert_eq!(
         macro_tools::mcp_tool(&parse("mcp__macro__ReadContent")),
         Some("ReadContent")

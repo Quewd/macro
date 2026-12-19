@@ -3,7 +3,7 @@
 
 use entity_access::domain::models::{AccessError, AccessLevel};
 use entity_access::domain::ports::EntityAccessService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
 use sqlx::PgPool;
@@ -39,7 +39,7 @@ impl<S: EntityAccessService> SuggestionAccess for EntitySuggestionAccess<S> {
 
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         target: &Target,
     ) -> Result<bool, Self::Err> {
         match self

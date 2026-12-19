@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, SubsecRound as _, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -47,7 +47,7 @@ async fn row(pool: &PgPool, task_id: Uuid) -> Option<(DateTime<Utc>, DateTime<Ut
     .map(|row| (row.date_at, row.wake_at, row.claimed))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_older_write_never_replaces_a_newer_date(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let newer = TaskDate::new(at("2026-12-06T15:00:00Z"), true);
@@ -71,7 +71,7 @@ async fn an_older_write_never_replaces_a_newer_date(pool: PgPool) {
     assert_eq!(row(&pool, TASK).await.unwrap().0, newer.at());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_date_moved_while_claimed_stays_scheduled_at_its_new_moment(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let first = TaskDate::new(at("2026-12-05T15:00:00Z"), true);
@@ -96,7 +96,7 @@ async fn a_date_moved_while_claimed_stays_scheduled_at_its_new_moment(pool: PgPo
     assert_eq!(repo.next_wake().await.unwrap(), Some(moved.at()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_claim_is_taken_over_only_once_its_lease_ran_out(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let date = TaskDate::new(at("2026-12-05T15:00:00Z"), true);
@@ -142,7 +142,7 @@ async fn wake(pool: &PgPool, task_id: Uuid, kind: TaskDateKind) -> DateTime<Utc>
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_recheck_brings_only_later_wakes_forward(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let ahead = TaskDate::new(at("2026-12-05T15:00:00Z"), true);
@@ -172,7 +172,7 @@ async fn a_recheck_brings_only_later_wakes_forward(pool: PgPool) {
     assert_eq!(row(&pool, overdue).await.unwrap().1, ahead.at());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_held_claim_keeps_its_wake_and_is_taken_again_when_its_lease_lapses(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let date = TaskDate::new(at("2026-12-05T15:00:00Z"), true);
@@ -195,7 +195,7 @@ async fn a_held_claim_keeps_its_wake_and_is_taken_again_when_its_lease_lapses(po
     assert_eq!(again[0].wake_at, date.at());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_retry_is_claimed_with_the_moment_it_pinned(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let date = TaskDate::new(at("2026-12-05T00:00:00Z"), false);
@@ -236,13 +236,13 @@ async fn a_retry_is_claimed_with_the_moment_it_pinned(pool: PgPool) {
     assert_eq!((rewritten[0].date, rewritten[0].retry), (moved, false));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_sweeps_fire_each_due_date_exactly_once(pool: PgPool) {
     let repo = PgFiringRepo::new(pool.clone());
     let tasks = MemoryTasks::default();
     let moment = at("2026-12-05T15:00:00Z");
     let owner = Owner::User(
-        MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
     );
@@ -305,7 +305,7 @@ fn backfill() -> &'static str {
     &MIGRATION[start..]
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_backfill_schedules_dates_still_ahead_and_keeps_newer_rows(pool: PgPool) {
     let timed = Uuid::now_v7();
     let whole_day = Uuid::now_v7();

@@ -3,7 +3,7 @@
  * own handler builds for it, the Quewd and repository it starts from, and how
  * its outcome is graded.
  */
-import type { EventContext } from '@macro-inc/muppet/core/agent';
+import type { EventContext } from '@quewd/muppet/core/agent';
 import type { Site, SiteState } from './site.ts';
 import type { Effect, Handed, Seed } from './world/state.ts';
 

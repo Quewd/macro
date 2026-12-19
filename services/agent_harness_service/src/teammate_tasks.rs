@@ -9,14 +9,14 @@
 //! logged and skipped, as the pane reads its list again on its next load.
 
 use document_sub_type::DocumentSubType;
-use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent};
+use documents::domain::events::{DocumentQuewdEvent, DocumentTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
-use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
+use properties::domain::events::{PropertyQuewdEvent, PropertyTopicEvent};
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::BorrowedMessage;
 use system_properties::SystemPropertyKey;
@@ -41,15 +41,15 @@ impl GroupName for TeammateTasksConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-quewd_event_broker::declare_topics!(TaskEvents: PropertyMacroEvent, DocumentMacroEvent);
+quewd_event_broker::declare_topics!(TaskEvents: PropertyQuewdEvent, DocumentQuewdEvent);
 
 type TasksKafkaAdapter = KafkaConsumerAdapter<TeammateTasksConsumerGroup, TaskEvents>;
-type TasksConsumer = MacroEventConsumerService<TaskEvents, TasksKafkaAdapter>;
+type TasksConsumer = QuewdEventConsumerService<TaskEvents, TasksKafkaAdapter>;
 
 /// The task an event changed, if it changed one; `None` for anything else.
 fn task_change(event: &TaskEvents) -> Option<TaskChange> {
     match event {
-        TaskEvents::PropertyMacroEvent(event) => match &event.event().event {
+        TaskEvents::PropertyQuewdEvent(event) => match &event.event().event {
             PropertyTopicEvent::EntityPropertyUpdated(updated)
                 if updated.entity_type == EntityType::Task =>
             {
@@ -79,7 +79,7 @@ fn task_change(event: &TaskEvents) -> Option<TaskChange> {
             }
             _ => None,
         },
-        TaskEvents::DocumentMacroEvent(event) => match &event.event().event {
+        TaskEvents::DocumentQuewdEvent(event) => match &event.event().event {
             // Any document's rename: only a task has assignees to find.
             DocumentTopicEvent::Updated(updated) if updated.document_name.is_some() => {
                 Some(TaskChange {

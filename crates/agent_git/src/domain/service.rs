@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use agent_credentials::AgentCreators;
 use feature_flags::FeatureFlags;
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::git_slots::GitSlots;
@@ -80,7 +80,7 @@ impl<Repos: RepoRepository, Store, Admins, Limiter, Backend, Creators, Flags>
     /// The agent's repo row, which must belong to `team_id`.
     async fn team_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> Result<(), AgentGitError> {
         let repo = self
@@ -132,7 +132,7 @@ fn limit_body(body: GitBody, limit: u64, message: &'static str) -> GitBody {
 impl<Repos, Store, Admins, Limiter, Backend, Creators: AgentCreators, Flags: FeatureFlags>
     AgentGitServiceImpl<Repos, Store, Admins, Limiter, Backend, Creators, Flags>
 {
-    async fn rollout_on(&self, agent_user_id: &MacroUserIdStr<'_>) -> bool {
+    async fn rollout_on(&self, agent_user_id: &QuewdUserIdStr<'_>) -> bool {
         agent_credentials::agent_teammates_enabled(
             &self.adapters.creators,
             self.adapters.flags.as_ref(),
@@ -156,7 +156,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(name = "agent_git.create_repo", skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err))]
     async fn create_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: &PersonaSeed,
     ) -> Result<CreatedRepo, AgentGitError> {
@@ -228,7 +228,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err))]
     async fn ensure_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: &PersonaSeed,
         token: RepoToken,
@@ -276,7 +276,7 @@ where
         })
     }
 
-    async fn delete_repo(&self, agent_user_id: &MacroUserIdStr<'_>) -> Result<(), AgentGitError> {
+    async fn delete_repo(&self, agent_user_id: &QuewdUserIdStr<'_>) -> Result<(), AgentGitError> {
         let _lock = self
             .adapters
             .repos
@@ -300,7 +300,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id), err))]
     async fn voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> Result<VoiceConfig, AgentGitError> {
         self.team_repo(agent_user_id, team_id).await?;
@@ -319,7 +319,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id, voice = %voice.model), err))]
     async fn set_voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         voice: &VoiceConfig,
     ) -> Result<(), AgentGitError> {
@@ -349,7 +349,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(name = "agent_git.profile.set", skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), %team_id, rename = change.name.is_some(), job_description = change.job_description.is_some()), err))]
     async fn set_profile(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         change: &ProfileChange,
     ) -> Result<(), AgentGitError> {
@@ -407,8 +407,8 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(name = "agent_git.clone_token.mint", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), minted_by = %agent_credentials::telemetry_id(minted_by.as_ref())), err))]
     async fn mint_clone_token(
         &self,
-        minted_by: &MacroUserIdStr<'_>,
-        agent_user_id: &MacroUserIdStr<'_>,
+        minted_by: &QuewdUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<MintedCloneToken, AgentGitError> {
         let repo = self
             .adapters
@@ -443,7 +443,7 @@ where
     async fn serve_git(
         &self,
         credential: GitCredential,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         mut request: GitRequest,
     ) -> Result<GitResponse, AgentGitError> {
         // A clone token is looked up before the repo, so a missing repo and
@@ -653,7 +653,7 @@ where
     #[cfg_attr(any(feature = "inbound", feature = "outbound"), tracing::instrument(name = "agent_git.index_jobs", skip_all, fields(repo_id = %agent_credentials::telemetry_id(agent_user_id.as_ref()), changed, invalid, removed), err))]
     async fn index_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<IndexOutcome, AgentGitError> {
         // Under the repo's lock, across replicas: passes never interleave,
         // and none runs during a push, so each reads `main` as it is now and

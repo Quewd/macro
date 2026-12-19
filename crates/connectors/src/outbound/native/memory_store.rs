@@ -1,6 +1,6 @@
 //! An in-memory [`McpServerStore`] for the sources' tests.
 
-use crate::outbound::native::models::{MacroUserIdStr, McpServerRecord};
+use crate::outbound::native::models::{QuewdUserIdStr, McpServerRecord};
 use crate::outbound::native::ports::McpServerStore;
 use std::sync::Mutex;
 
@@ -43,7 +43,7 @@ impl McpServerStore for MemoryStore {
 
     async fn load(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> Result<Option<McpServerRecord>, Self::Err> {
         Ok(self
@@ -54,7 +54,7 @@ impl McpServerStore for MemoryStore {
 
     async fn delete(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> Result<(), Self::Err> {
         self.rows
@@ -66,7 +66,7 @@ impl McpServerStore for MemoryStore {
 
     async fn clear_credentials(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
     ) -> Result<(), Self::Err> {
         for row in self.rows.lock().unwrap().iter_mut() {
@@ -79,7 +79,7 @@ impl McpServerStore for MemoryStore {
 
     async fn list(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<McpServerRecord>, Self::Err> {
         Ok(self
             .rows()

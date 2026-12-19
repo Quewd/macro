@@ -1,6 +1,6 @@
 # macro_entrypoint
 
-`MacroEntrypoint::init` (`src/lib.rs`), the first call in nearly every Rust
+`QuewdEntrypoint::init` (`src/lib.rs`), the first call in nearly every Rust
 service's `main.rs`: tracing, logging and OTel setup per `Environment`, plus the
 graceful `shutdown_signal` (`src/shutdown.rs`). Per-service spans live in each
 service.

@@ -7,7 +7,7 @@ use crate::domain::section_settings::{
 use crate::outbound::channel_settings::{event_types, parse_kinds};
 use chrono::{DateTime, Utc};
 use cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, HashMap};
@@ -68,7 +68,7 @@ fn write_error(error: sqlx::Error) -> SectionSettingsWriteError {
 impl SectionNotificationSettingsRepository for PgSectionNotificationSettingsRepository {
     async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<BTreeMap<ChannelSection, SectionNotificationSettings>, Report> {
         let rows = sqlx::query!(
@@ -96,7 +96,7 @@ impl SectionNotificationSettingsRepository for PgSectionNotificationSettingsRepo
 
     async fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         section: ChannelSection,
         change: &SectionNotificationSettingsChange,
     ) -> Result<SectionNotificationSettings, SectionSettingsWriteError> {
@@ -170,9 +170,9 @@ impl SectionNotificationSettingsRepository for PgSectionNotificationSettingsRepo
 /// are omitted; snoozes are returned as stored, ended or not.
 pub(crate) async fn section_settings_for_recipients(
     pool: &PgPool,
-    user_ids: &[MacroUserIdStr<'_>],
+    user_ids: &[QuewdUserIdStr<'_>],
 ) -> Result<
-    HashMap<MacroUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
+    HashMap<QuewdUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
     Report,
 > {
     let ids: Vec<String> = user_ids.iter().map(|id| id.to_string()).collect();
@@ -187,7 +187,7 @@ pub(crate) async fn section_settings_for_recipients(
 
     let mut settings: HashMap<_, BTreeMap<_, _>> = HashMap::new();
     for row in rows {
-        let Ok(user_id) = MacroUserIdStr::parse_from_str(&row.user_id).map(CowLike::into_owned)
+        let Ok(user_id) = QuewdUserIdStr::parse_from_str(&row.user_id).map(CowLike::into_owned)
         else {
             continue;
         };

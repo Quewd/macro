@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use agent_session::domain::model::AgentSessionId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{ImportEntityDbRow, PgImportRepo, decode_error_kind, run_status_strings};
@@ -48,7 +48,7 @@ impl PgImportRepo {
     /// plan or attempt took the run.
     pub(super) async fn stage_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         fence: Option<(Uuid, crate::domain::ports::RunAttempt)>,
         rows: &[PlanRow],
@@ -182,7 +182,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(review_id = %review), err)]
     async fn dependency_ids(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
     ) -> Result<Vec<Uuid>> {
         let mut tx = self.pool.begin().await?;
@@ -206,7 +206,7 @@ impl NotionPlanRepo for PgImportRepo {
 
     async fn require_replan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         reason: &str,
     ) -> Result<bool> {
@@ -215,7 +215,7 @@ impl NotionPlanRepo for PgImportRepo {
 
     async fn clear_stale_link(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> Result<bool> {
         self.clear_stale_team_link(user, import_id).await
@@ -223,7 +223,7 @@ impl NotionPlanRepo for PgImportRepo {
 
     async fn renew_deleted_copy<F, Fut>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         entity_id: &str,
         reason: Option<&str>,
@@ -241,7 +241,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, rows, user), fields(rows = rows.len()), err)]
     async fn replace_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         rows: &[PlanRow],
     ) -> Result<Vec<ImportEntity>> {
@@ -254,7 +254,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, rows, user), fields(rows = rows.len()), err)]
     async fn update_plan_rows(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         rows: &[PlanRow],
     ) -> Result<u64> {
@@ -294,7 +294,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn attach_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         session_id: AgentSessionId,
@@ -362,7 +362,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn release_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
     ) -> Result<()> {
@@ -401,7 +401,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn start_reviewed_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
     ) -> Result<RunStatus> {
@@ -429,7 +429,7 @@ impl NotionPlanRepo for PgImportRepo {
     )]
     async fn approve_reviewed_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         approval: &ReviewedApproval,
@@ -516,7 +516,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, error), err)]
     async fn transition_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         from: &[RunStatus],
         to: RunStatus,
@@ -545,7 +545,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), fields(pages = scanned.pages, data_sources = scanned.data_sources), err)]
     async fn record_scan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         scanned: ScanCounts,
         fence: Option<crate::domain::ports::RunAttempt>,
@@ -573,7 +573,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, warnings), fields(warnings = warnings.len()), err)]
     async fn set_plan_warnings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         warnings: &[String],
     ) -> Result<bool> {
@@ -595,7 +595,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, foreign_ids, user), fields(objects = foreign_ids.len()), err)]
     async fn team_copies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         foreign_ids: &[String],
     ) -> Result<Vec<ImportEntity>> {
         // Google Drive imports are personal: nothing is shared with the team to link.
@@ -729,7 +729,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, shared, personal, user), fields(shared = shared.len(), personal = personal.len()), err)]
     async fn set_plan_sharing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         shared: &[Uuid],
         personal: &[Uuid],
     ) -> Result<u64> {
@@ -756,7 +756,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, ids, shared, user), fields(rows = ids.len(), shared = shared.len()), err)]
     async fn claim_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
         shared: &[Uuid],
         team_id: Option<Uuid>,
@@ -770,7 +770,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, ids, shared), fields(rows = ids.len()), err)]
     async fn claim_reviewed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review_id: Uuid,
         ids: &[Uuid],
@@ -784,7 +784,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn claim_team_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         team_id: Uuid,
         claim: bool,
@@ -817,7 +817,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, object), fields(import_id = %object.import_id), err)]
     async fn record_held_written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         object: &WrittenObject,
         held: HeldClaim,
     ) -> Result<HeldWrite<()>> {
@@ -827,7 +827,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn mark_held_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         entity_id: &str,
         entity_type: &str,
@@ -840,7 +840,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, error), err)]
     async fn fail_held(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         error: &str,
         lease: crate::domain::ports::RunLease,
@@ -851,7 +851,7 @@ impl NotionPlanRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn wait_on(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         holder: Uuid,
     ) -> Result<bool> {
@@ -916,7 +916,7 @@ impl PgImportRepo {
     /// then the rows, the order a cancel takes them in.
     async fn claim_rows(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         reviewed: Option<(ImportSource, Uuid)>,
         ids: &[Uuid],
         shared: &[Uuid],
@@ -1008,7 +1008,7 @@ impl PgImportRepo {
     /// stops one object, not the rest of the write.
     async fn try_claim_team_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         team_id: Uuid,
         claim: bool,
@@ -1111,7 +1111,7 @@ async fn claim_own(
 /// the write started from, or `None` when nothing moved.
 async fn fence_reviewed_write(
     connection: &mut sqlx::PgConnection,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     source: ImportSource,
     review_id: Uuid,
 ) -> Result<Option<RunStatus>> {
@@ -1157,7 +1157,7 @@ impl PgImportRepo {
     /// Why the run refused to start a write, from the run as it is now.
     async fn write_refusal(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> ImportError {
         let explain = async {

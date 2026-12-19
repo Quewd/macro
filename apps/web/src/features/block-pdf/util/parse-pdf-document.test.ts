@@ -1,4 +1,4 @@
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import type { PDFDocumentProxy } from 'pdfjs-dist/types/src/display/api';
 import { describe, expect, it, vi } from 'vitest';
 import { parsePdfDocument } from './parse-pdf-document';

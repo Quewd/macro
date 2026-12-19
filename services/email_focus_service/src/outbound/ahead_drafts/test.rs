@@ -12,7 +12,7 @@ async fn asks_the_email_service_to_draft_as_the_owner() {
         .and(path(format!("/internal/threads/{thread_id}/draft-reply")))
         .and(header(INTERNAL_API_KEY_HEADER, "internal-key"))
         .and(header(
-            INTERNAL_MACRO_USER_ID_HEADER,
+            INTERNAL_QUEWD_USER_ID_HEADER,
             "macro|owner@example.com",
         ))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
@@ -34,7 +34,7 @@ async fn asks_the_email_service_to_draft_as_the_owner() {
     .unwrap();
 
     ahead.request(
-        MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+        QuewdUserIdStr::try_from_email("owner@example.com").unwrap(),
         thread_id,
     );
     tracker.close();
@@ -63,7 +63,7 @@ async fn drops_a_request_while_too_many_wait() {
         1,
     )
     .unwrap();
-    let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@example.com").unwrap();
 
     ahead.request(owner.clone(), Uuid::now_v7());
     ahead.request(owner, Uuid::now_v7());
@@ -89,7 +89,7 @@ async fn asks_only_for_owners_with_draft_reply() {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .and(header(
-            INTERNAL_MACRO_USER_ID_HEADER,
+            INTERNAL_QUEWD_USER_ID_HEADER,
             "macro|ada@acme.example",
         ))
         .respond_with(
@@ -119,11 +119,11 @@ async fn asks_only_for_owners_with_draft_reply() {
     .unwrap();
 
     ahead.request(
-        MacroUserIdStr::try_from_email("ada@acme.example").unwrap(),
+        QuewdUserIdStr::try_from_email("ada@acme.example").unwrap(),
         Uuid::now_v7(),
     );
     ahead.request(
-        MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+        QuewdUserIdStr::try_from_email("owner@example.com").unwrap(),
         Uuid::now_v7(),
     );
     tracker.close();

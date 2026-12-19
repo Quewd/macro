@@ -19,11 +19,11 @@ struct FakeLink {
 
 #[async_trait::async_trait]
 impl GithubAccountLink for FakeLink {
-    async fn token(&self, _user: &MacroUserIdStr<'static>) -> Result<LinkToken, Report> {
+    async fn token(&self, _user: &QuewdUserIdStr<'static>) -> Result<LinkToken, Report> {
         Ok(self.state.lock().unwrap().clone())
     }
 
-    async fn unlink(&self, _user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn unlink(&self, _user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         *self.unlinked.lock().unwrap() += 1;
         *self.state.lock().unwrap() = LinkToken::NotLinked;
         Ok(())
@@ -35,17 +35,17 @@ struct BrokenLink;
 
 #[async_trait::async_trait]
 impl GithubAccountLink for BrokenLink {
-    async fn token(&self, _user: &MacroUserIdStr<'static>) -> Result<LinkToken, Report> {
+    async fn token(&self, _user: &QuewdUserIdStr<'static>) -> Result<LinkToken, Report> {
         Err(rootcause::report!("authentication service unavailable"))
     }
 
-    async fn unlink(&self, _user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn unlink(&self, _user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         Err(rootcause::report!("authentication service unavailable"))
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned()
 }

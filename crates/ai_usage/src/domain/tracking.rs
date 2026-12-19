@@ -3,7 +3,7 @@
 use super::financial::*;
 use super::ports::{AiFeature, FinancialFuture};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use std::sync::Arc;
 
@@ -15,7 +15,7 @@ pub struct TrackedInvocation {
     /// Unique provider execution identity; delivery retries retain this identity.
     pub invocation_id: InvocationId,
     /// Trusted originating user; the system identity is internal work, not a payer.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// Host-selected feature, including existing excluded features.
     pub feature: AiFeature,
     /// Related entity.

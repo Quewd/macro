@@ -18,7 +18,7 @@ import {
   savedNew,
   savedReply,
   scheduleElsewhere,
-  sentFromMacro,
+  sentFromQuewd,
   setScheduledUnconfirmed,
   unscheduleElsewhere,
 } from './harness/states-send2';
@@ -137,7 +137,7 @@ test('an open draft follows what another tab does to it', async ({
 
   await makeDue(mailbox, first);
   await mailbox.stack.runScheduledSweep();
-  await expect.poll(() => sentFromMacro(mailbox, 'Quarter close')).toBe(true);
+  await expect.poll(() => sentFromQuewd(mailbox, 'Quarter close')).toBe(true);
   await returnToTab(page);
   await expect(notice(page, 'Scheduled email sent')).toBeVisible();
   saw('STC-075');

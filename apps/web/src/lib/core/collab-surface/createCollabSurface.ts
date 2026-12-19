@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import { createLoroManager } from '@quewd/collaboration/collab/manager';
 import type { RawUpdate } from '@quewd/collaboration/collab/shared';

@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::super::lease::{
@@ -23,7 +23,7 @@ pub(super) struct ProxyRow {
     pub(super) failures: i16,
     pub(super) generation: i64,
     pub(super) last_checked: Option<DateTime<Utc>>,
-    pub(super) lease: Option<(MacroUserIdStr<'static>, DateTime<Utc>)>,
+    pub(super) lease: Option<(QuewdUserIdStr<'static>, DateTime<Utc>)>,
 }
 
 #[derive(Default)]
@@ -31,13 +31,13 @@ pub(super) struct PoolState {
     pub(super) clock: DateTime<Utc>,
     pub(super) proxies: Vec<ProxyRow>,
     /// Agent and when it got in line, in no particular order.
-    pub(super) waiting: Vec<(MacroUserIdStr<'static>, DateTime<Utc>)>,
-    pub(super) asked: Vec<(MacroUserIdStr<'static>, DateTime<Utc>)>,
-    pub(super) last: Vec<(MacroUserIdStr<'static>, Uuid)>,
-    pub(super) countries: Vec<(MacroUserIdStr<'static>, ProxyCountry)>,
-    pub(super) events: Vec<(MacroUserIdStr<'static>, BrowserNetworkEvent)>,
+    pub(super) waiting: Vec<(QuewdUserIdStr<'static>, DateTime<Utc>)>,
+    pub(super) asked: Vec<(QuewdUserIdStr<'static>, DateTime<Utc>)>,
+    pub(super) last: Vec<(QuewdUserIdStr<'static>, Uuid)>,
+    pub(super) countries: Vec<(QuewdUserIdStr<'static>, ProxyCountry)>,
+    pub(super) events: Vec<(QuewdUserIdStr<'static>, BrowserNetworkEvent)>,
     /// Fallback ids recorded, by agent.
-    pub(super) fallback_ids: Vec<(MacroUserIdStr<'static>, Uuid)>,
+    pub(super) fallback_ids: Vec<(QuewdUserIdStr<'static>, Uuid)>,
     /// Browser network key hashes, with the computer each was issued to.
     pub(super) keys: Vec<(
         crate::domain::browser_network::key::BrowserNetworkKeyHash,
@@ -55,7 +55,7 @@ pub(super) struct FakeError;
 impl PoolState {
     fn event(
         &mut self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         kind: BrowserNetworkEventKind,
         reason: Option<BrowserNetworkEventReason>,
         country: Option<ProxyCountry>,
@@ -81,7 +81,7 @@ impl PoolState {
                 .is_none_or(|expiry| expiry > self.clock)
     }
 
-    fn leases(&self, agent: &MacroUserIdStr<'_>) -> Option<usize> {
+    fn leases(&self, agent: &QuewdUserIdStr<'_>) -> Option<usize> {
         self.proxies.iter().position(|row| {
             row.lease
                 .as_ref()
@@ -89,7 +89,7 @@ impl PoolState {
         })
     }
 
-    fn country_of(&self, agent: &MacroUserIdStr<'_>) -> ProxyCountry {
+    fn country_of(&self, agent: &QuewdUserIdStr<'_>) -> ProxyCountry {
         self.countries
             .iter()
             .find(|(holder, _)| holder.as_ref() == agent.as_ref())
@@ -99,7 +99,7 @@ impl PoolState {
 
     fn release(
         &mut self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         proxy_id: Uuid,
         reason: BrowserNetworkEventReason,
     ) {
@@ -108,7 +108,7 @@ impl PoolState {
         self.event(agent, BrowserNetworkEventKind::Released, Some(reason), None);
     }
 
-    fn get_in_line(&mut self, agent: &MacroUserIdStr<'static>) -> bool {
+    fn get_in_line(&mut self, agent: &QuewdUserIdStr<'static>) -> bool {
         let waiting = self.waiting.iter().any(|(waiter, _)| waiter == agent);
         if waiting || self.leases(agent).is_some() {
             return false;
@@ -120,7 +120,7 @@ impl PoolState {
 
     fn take(
         &mut self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         index: usize,
         moved_for: Option<BrowserNetworkEventReason>,
     ) {
@@ -210,7 +210,7 @@ impl PoolState {
     }
 
     /// Tell agents who got in line and still wait that they browse directly.
-    fn announce(&mut self, entered: Vec<MacroUserIdStr<'static>>) {
+    fn announce(&mut self, entered: Vec<QuewdUserIdStr<'static>>) {
         if !entered.is_empty() {
             self.serve_line();
         }
@@ -226,7 +226,7 @@ impl PoolState {
         }
     }
 
-    fn lapse_due(&mut self) -> (u32, Vec<MacroUserIdStr<'static>>) {
+    fn lapse_due(&mut self) -> (u32, Vec<QuewdUserIdStr<'static>>) {
         let due: Vec<Uuid> = lease::round(&self.pool(), self.clock)
             .into_iter()
             .filter_map(|action| match action {
@@ -271,7 +271,7 @@ impl BrowserProxyStore for FakeStore {
             .map(|(_, caller)| caller.clone()))
     }
 
-    async fn renew_kept(&self, _: &MacroUserIdStr<'_>) -> Result<Option<HeldLease>, FakeError> {
+    async fn renew_kept(&self, _: &QuewdUserIdStr<'_>) -> Result<Option<HeldLease>, FakeError> {
         // The fake always takes the locked path; the Postgres store's
         // lockless renewal is tested against Postgres.
         Ok(None)
@@ -279,7 +279,7 @@ impl BrowserProxyStore for FakeStore {
 
     async fn settle(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         pause: ComputerPause,
     ) -> Result<Option<HeldLease>, FakeError> {
         let mut state = self.0.lock().unwrap();
@@ -345,7 +345,7 @@ impl BrowserProxyStore for FakeStore {
 
     async fn record_observation(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         on: Option<(Uuid, i64)>,
         observation: Observation,
     ) -> Result<Option<NewestEvent>, FakeError> {
@@ -476,7 +476,7 @@ impl BrowserProxyStore for FakeStore {
 
     async fn lease_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProxyAtGeneration>, FakeError> {
         let state = self.0.lock().unwrap();
         Ok(state
@@ -618,7 +618,7 @@ impl BrowserProxyStore for FakeStore {
         &self,
         proxy_id: Uuid,
         generation: i64,
-        holder: Option<&MacroUserIdStr<'_>>,
+        holder: Option<&QuewdUserIdStr<'_>>,
         passed: bool,
         weight: CheckWeight,
     ) -> Result<CheckRecorded, FakeError> {
@@ -722,7 +722,7 @@ impl BrowserProxyStore for FakeStore {
 
     async fn events(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<EventCursor>,
         limit: u16,
     ) -> Result<Vec<BrowserNetworkEvent>, FakeError> {

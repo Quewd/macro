@@ -25,7 +25,7 @@ fn table_accesses(node: &serde_json::Value, accesses: &mut Vec<(String, String, 
 /// and filter every item in the team, most of all when the version guard
 /// fails. Under custom and generic plans, matching and failing guards alike,
 /// the guarded update must touch only the primary-key row.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_guarded_update_reads_one_row_without_statistics(pool: PgPool) {
     let (_, actor, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id.0;

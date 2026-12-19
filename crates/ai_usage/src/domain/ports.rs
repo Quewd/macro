@@ -1,7 +1,7 @@
 //! Cost model types and the ports the crate is built around.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::pin::Pin;
@@ -18,12 +18,12 @@ use super::financial::{
 /// The reserved system user recorded for completions with no originating
 /// end-user (background tasks, internal summarization, …).
 ///
-/// Building a [`MacroUserIdStr`] parses the id at runtime (there is no
+/// Building a [`QuewdUserIdStr`] parses the id at runtime (there is no
 /// `const fn` constructor), so this is a `LazyLock` rather than a literal
-/// `const`. Deref yields a `&'static MacroUserIdStr`; clone it when an owned
+/// `const`. Deref yields a `&'static QuewdUserIdStr`; clone it when an owned
 /// value is needed.
-pub static SYSTEM_USER_ID: LazyLock<MacroUserIdStr<'static>> = LazyLock::new(|| {
-    MacroUserIdStr::try_from("macro|ai-system@quewd.com".to_string())
+pub static SYSTEM_USER_ID: LazyLock<QuewdUserIdStr<'static>> = LazyLock::new(|| {
+    QuewdUserIdStr::try_from("macro|ai-system@quewd.com".to_string())
         .expect("system user id is valid")
 });
 
@@ -279,7 +279,7 @@ pub struct CompletionUsage {
     pub feature: AiFeature,
     /// The user the completion was performed for (the [system user](SYSTEM_USER_ID)
     /// for background work).
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The entity the completion related to, if any.
     pub entity: Option<Uuid>,
     /// The agent's own API key that paid for the completion, if Quewd
@@ -289,7 +289,7 @@ pub struct CompletionUsage {
     pub agent_session_id: Option<Uuid>,
     /// The agent teammate that made the call, when it is billed to `user`
     /// (its creator), if any.
-    pub agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// The routine run the completion was part of, if any.
     pub routine: Option<RoutineUsage>,
     /// Token/audio/credit usage and cost.
@@ -324,7 +324,7 @@ pub struct UsageApiParams {
     /// Exclusive upper bound on `created_at`.
     pub until: Option<DateTime<Utc>>,
     /// If empty, include all users.
-    pub include_users: Vec<MacroUserIdStr<'static>>,
+    pub include_users: Vec<QuewdUserIdStr<'static>>,
     /// If empty, include all features.
     pub features: Vec<AiFeature>,
 }
@@ -336,7 +336,7 @@ pub struct UsageEvent {
     /// The feature that performed the completion.
     pub feature: AiFeature,
     /// The user the completion was performed for.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The entity the completion related to, if any.
     pub entity: Option<Uuid>,
     /// The model api id.
@@ -348,7 +348,7 @@ pub struct UsageEvent {
     /// The agent session whose work made the completion, if any.
     pub agent_session_id: Option<Uuid>,
     /// The agent teammate that made the call, if any.
-    pub agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// The routine run the completion was part of, if any.
     pub routine: Option<RoutineUsage>,
 }
@@ -381,7 +381,7 @@ pub struct UsageContext {
     /// The feature performing the completion.
     pub feature: AiFeature,
     /// The user the completion is for.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The entity the completion relates to, if any.
     pub entity: Option<Uuid>,
     /// The agent's own API key the completion runs on, when Quewd is
@@ -392,14 +392,14 @@ pub struct UsageContext {
     pub agent_session_id: Option<Uuid>,
     /// The agent teammate that made the call, when it is billed to `user`
     /// (its creator).
-    pub agent_user_id: Option<MacroUserIdStr<'static>>,
+    pub agent_user_id: Option<QuewdUserIdStr<'static>>,
     /// The routine run the completion is part of.
     pub routine: Option<RoutineUsage>,
 }
 
 impl UsageContext {
     /// A context for a user-attributed completion.
-    pub fn new(feature: AiFeature, user: MacroUserIdStr<'static>) -> Self {
+    pub fn new(feature: AiFeature, user: QuewdUserIdStr<'static>) -> Self {
         Self {
             feature,
             user,
@@ -438,7 +438,7 @@ impl UsageContext {
 
     /// Bill an agent teammate's call to `user` (its creator), keeping the
     /// agent that made it.
-    pub fn with_agent_user(mut self, agent: MacroUserIdStr<'static>) -> Self {
+    pub fn with_agent_user(mut self, agent: QuewdUserIdStr<'static>) -> Self {
         self.agent_user_id = Some(agent);
         self
     }
@@ -653,14 +653,14 @@ pub trait UsageService: Send + Sync + 'static {
     /// Summarize recorded usage matching `params`.
     fn get_usage(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         params: UsageApiParams,
     ) -> impl Future<Output = Result<UsageSummary>> + Send;
 
     /// Set the pricing for a model and recompute all of its recorded rows.
     fn set_pricing(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         model: String,
         pricing: ModelPricing,
     ) -> impl Future<Output = Result<()>> + Send;

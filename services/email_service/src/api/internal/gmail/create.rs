@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Json, Response},
 };
 use email::domain::backfill_jobs::BackfillCreateError;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::response::ErrorResponse;
 use sqlx::types::Uuid;
 use utoipa::ToSchema;
@@ -31,7 +31,7 @@ pub struct LinkJobPair {
 #[tracing::instrument(skip(ctx))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Json(req_body): Json<BackfillParams>,
 ) -> Result<Response, Response> {
     let pairs = ctx

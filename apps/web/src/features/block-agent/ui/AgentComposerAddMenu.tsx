@@ -290,7 +290,7 @@ export function AgentComposerAddMenu(props: {
                           }
                         : undefined
                     }
-                    onOpenMacroMcp={() => {
+                    onOpenQuewdMcp={() => {
                       setTarget(undefined);
                       settings.openSettings('Agent');
                     }}

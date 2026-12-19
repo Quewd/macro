@@ -1,18 +1,18 @@
 #[cfg(test)]
 mod test;
 
-use documents_hex::domain::events::{DocumentMacroEvent, DocumentPurgedMetadata};
-use quewd_event_broker::{EventBrokerError, MacroEventBroker};
+use documents_hex::domain::events::{DocumentQuewdEvent, DocumentPurgedMetadata};
+use quewd_event_broker::{EventBrokerError, QuewdEventBroker};
 
 /// Schedules a document-purged event for asynchronous broker delivery.
 #[tracing::instrument(skip(event_broker), err)]
-pub(crate) fn publish_document_purged_event<B: MacroEventBroker>(
+pub(crate) fn publish_document_purged_event<B: QuewdEventBroker>(
     event_broker: &B,
     document_id: &str,
 ) -> Result<(), EventBrokerError> {
     let document_id = document_id.to_owned();
     let event =
-        DocumentMacroEvent::purged(document_id.clone(), DocumentPurgedMetadata { document_id });
+        DocumentQuewdEvent::purged(document_id.clone(), DocumentPurgedMetadata { document_id });
 
     drop(event_broker.send_event(&event)?);
     Ok(())

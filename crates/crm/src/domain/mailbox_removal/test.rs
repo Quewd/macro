@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use entity_access::domain::models::{
     Entity, EntityAccessReceipt, EntityPermission, EntityType, MemberTeamRole, TeamRole,
 };
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 use super::service::{
@@ -257,7 +257,7 @@ impl RemovalNotices for Notices {
 fn receipt(user: &str, role: TeamRole) -> CrmTeamReceipt<MemberTeamRole> {
     CrmTeamReceipt::from_team_receipt(
         EntityAccessReceipt::<MemberTeamRole>::try_new_authenticated_user(
-            MacroUserIdStr::parse_from_str(user).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str(user).unwrap().into_owned(),
             Entity {
                 entity_id: id(1).to_string(),
                 entity_type: EntityType::Team,

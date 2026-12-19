@@ -23,7 +23,7 @@ changing signatures. Grant writes: `crates/entity_access_management`; raw querie
   `queries/thread_access/test/batch.rs`, CRM imports `test/import_access.rs`).
 - A failed chunk of a batched thread check marks only its own threads failed
   (`Unavailable`/`Internal`); never answer them from the statements that ran.
-- Spans never record a user id (a `MacroUserId` is an email). New checks that fetch source
+- Spans never record a user id (a `QuewdUserId` is an email). New checks that fetch source
   ids go through `user_source_ids` so spans get `source_id_count`.
 - `get_user_source_ids` and channel rosters are cached ~10 s per process; callers reacting
   to their own access change use the uncached `get_current_*` reads. Route new errors

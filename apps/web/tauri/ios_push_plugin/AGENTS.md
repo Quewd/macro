@@ -33,7 +33,7 @@ notification taps durably across cold launches and WebView reloads.
   prompt from registration; `check_permissions` waits for that request.
   Provisional reports `granted` with `provisional: true`, so the frontend
   still offers the full-alert prompt.
-- Gate new frontend commands on `__MACRO_IOS_NOTIFICATION_LAUNCH__` and pass
+- Gate new frontend commands on `__QUEWD_IOS_NOTIFICATION_LAUNCH__` and pass
   `launchAware: true` when watching, so older binaries and bundles keep the
   legacy delivery.
 

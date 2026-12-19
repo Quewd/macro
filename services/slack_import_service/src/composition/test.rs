@@ -6,7 +6,7 @@ use channels::domain::historical::{HistoricalChannel, HistoricalChannelKind};
 use channels::outbound::pg_channels_repo::PgChannelsRepo;
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use import::{domain::ports::CanonicalImportRepo, outbound::pg_import_repo::PgImportRepo};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use slack_integration::{
     domain::{
         importer::targets::{ImportTargets, TargetPlan},
@@ -197,11 +197,11 @@ async fn prior_archived_unselected_channels_resolve_but_selected_absent_targets_
 type Access = EntityAccessServiceImpl<PgAccessRepository>;
 type Sink = ChannelImportSink<Access>;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|t17@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|t17@example.com").unwrap()
 }
-fn other() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap()
+fn other() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap()
 }
 fn authorizer(pool: &PgPool) -> WorkerAuthorizer<Access> {
     WorkerAuthorizer::new(
@@ -656,7 +656,7 @@ async fn new_dm_has_exact_pair_and_no_importing_admin(pool: PgPool) {
     let team = team(&pool).await;
     let context = claim(&pool, team, ConversationKind::DirectMessage, 0).await;
     let mut plan = plan(&pool, &context).await;
-    let stranger = MacroUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
+    let stranger = QuewdUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
     plan.owner = other();
     plan.members = HashSet::from([other(), stranger]);
     let sink = sink(&pool);
@@ -801,7 +801,7 @@ async fn unrelated_dm_pair_is_not_granted_provenance_and_pair_races_fail_closed(
     let team = team(&pool).await;
     let context = claim(&pool, team, ConversationKind::DirectMessage, 0).await;
     let mut plan = plan(&pool, &context).await;
-    let stranger = MacroUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
+    let stranger = QuewdUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
     plan.owner = other();
     plan.members = HashSet::from([other(), stranger.clone()]);
     let pair = DmPair::new(other(), stranger.clone()).unwrap();
@@ -851,7 +851,7 @@ async fn discovery_skips_a_live_dm_a_bot_was_removed_from(pool: PgPool) {
     let team = team(&pool).await;
     let context = claim(&pool, team, ConversationKind::DirectMessage, 0).await;
     let mut plan = plan(&pool, &context).await;
-    let stranger = MacroUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
+    let stranger = QuewdUserIdStr::parse_from_str("macro|stranger@example.com").unwrap();
     plan.owner = other();
     plan.members = HashSet::from([other(), stranger.clone()]);
     let mut tx = pool.begin().await.unwrap();

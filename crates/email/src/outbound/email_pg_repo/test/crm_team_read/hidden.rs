@@ -110,7 +110,7 @@ const NOBODY: [bool; 3] = [false, false, false];
 /// hidden; the owner and an admin do. When this fails a member lists
 /// threads the CRM does not let them open.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_member_lists_no_teammate_thread_copying_a_hidden_contact(
@@ -125,7 +125,7 @@ async fn a_member_lists_no_teammate_thread_copying_a_hidden_contact(
 
 /// The same for a visible contact of a company the team has hidden.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_member_lists_no_teammate_thread_copying_a_contact_of_a_hidden_company(
@@ -141,7 +141,7 @@ async fn a_member_lists_no_teammate_thread_copying_a_contact_of_a_hidden_company
 /// The same when only the owner's unsent draft copies the hidden contact:
 /// the CRM's check reads drafts too.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_member_lists_no_teammate_thread_whose_draft_copies_a_hidden_contact(
@@ -159,7 +159,7 @@ async fn a_member_lists_no_teammate_thread_whose_draft_copies_a_hidden_contact(
 /// the owner lists it only from their own inbox. When this fails a reader
 /// lists a teammate's thread the CRM does not let them open.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn nobody_lists_a_teammate_thread_copying_a_contact_of_a_sync_off_company(
@@ -175,7 +175,7 @@ async fn nobody_lists_a_teammate_thread_copying_a_contact_of_a_sync_off_company(
 /// contact row (here the reading member's own): the rule follows the address,
 /// not the inbox the row belongs to.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_member_lists_no_teammate_thread_naming_a_hidden_contact_through_another_inbox(
@@ -188,7 +188,7 @@ async fn a_member_lists_no_teammate_thread_naming_a_hidden_contact_through_anoth
 /// A plain member still lists the other threads, a hidden contact at their
 /// own domain, and their own thread copying a hidden contact.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_member_still_lists_their_own_and_the_other_threads(
@@ -204,7 +204,7 @@ async fn a_member_still_lists_their_own_and_the_other_threads(
 /// Every reader's whole list is the same when the owner contributes through
 /// a selected policy that includes the company.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_crm_hidden_contacts"))
 )]
 async fn a_selected_contribution_follows_the_same_rules(
@@ -271,7 +271,7 @@ async fn a_selected_contribution_follows_the_same_rules(
 /// and read; the owner and the admin each list their own copy. When this
 /// fails a member lists a copy they cannot open, or loses the conversation.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../fixtures",
         scripts("email_crm_hidden_contacts", "email_crm_hidden_contact_copies")

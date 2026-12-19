@@ -7,7 +7,7 @@ use ai_usage::{AiFeature, UsageContext};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use futures::{SinkExt, StreamExt};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 use team_agents::domain::models::TeamAgentError;
 use team_agents::domain::models::VoiceModel;
@@ -205,7 +205,7 @@ impl VoiceProvider for VoiceCatalog {
     #[tracing::instrument(name = "speech_gateway.voice_sample", skip_all, fields(voice = %model, cached = tracing::field::Empty), err)]
     async fn sample(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         team: Uuid,
         model: &VoiceModel,
     ) -> Result<Vec<u8>, TeamAgentError> {

@@ -1,6 +1,6 @@
 import { AuthButton } from '@app/features/auth/components/form-fields';
 import { OnboardingShell } from '@app/features/onboarding/components/onboarding-shell';
-import { MacroMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
+import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { StepFallback } from '@app/features/onboarding/components/step-fallback';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { type JSX, type ParentProps, Show } from 'solid-js';
@@ -28,7 +28,7 @@ export function InviteMessage(props: {
 }) {
   return (
     <>
-      <MacroMarkTile />
+      <QuewdMarkTile />
       <h1 class="mt-8 w-full font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] wrap-anywhere [text-wrap:balance] sm:text-[36px]">
         {props.title}
       </h1>

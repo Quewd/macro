@@ -16,10 +16,10 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike as _, user_id::QuewdUserIdStr};
 use teammate_work_log::{
     domain::{
         models::{
@@ -60,7 +60,7 @@ pub(crate) struct HarnessEntityVisibility {
 impl EntityVisibility for HarnessEntityVisibility {
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         link: &EntityLink,
     ) -> Result<bool, rootcause::Report> {
         match self
@@ -296,7 +296,7 @@ pub(super) async fn revert_requests(
 /// What the people's teammate routes need.
 pub(crate) struct WorkLogReads<Auth> {
     pub(crate) work_log: Arc<WorkLog>,
-    pub(crate) authorization_state: MacroAuthorizationState<Auth>,
+    pub(crate) authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Auth> Clone for WorkLogReads<Auth> {
@@ -308,7 +308,7 @@ impl<Auth> Clone for WorkLogReads<Auth> {
     }
 }
 
-impl<Auth> FromRef<WorkLogReads<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<WorkLogReads<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &WorkLogReads<Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -319,7 +319,7 @@ impl<Auth> FromRef<WorkLogReads<Auth>> for MacroAuthorizationState<Auth> {
 /// /teammates/{agent_user_id}/work-log/{log_id}/revert`.
 pub(crate) fn work_log_reads_router<Auth>(state: WorkLogReads<Auth>) -> Router
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -346,12 +346,12 @@ struct WorkLogQuery {
 
 async fn read_work_log<Auth>(
     State(state): State<WorkLogReads<Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path(agent_user_id): Path<String>,
     Query(query): Query<WorkLogQuery>,
 ) -> Result<Json<WorkLogPage>, Response>
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let span = tracing::info_span!(
         "teammate.work_log.read_request",
@@ -361,7 +361,7 @@ where
         otel.status_code = Empty,
     );
     async {
-        let Ok(agent) = MacroUserIdStr::parse_from_str(&agent_user_id) else {
+        let Ok(agent) = QuewdUserIdStr::parse_from_str(&agent_user_id) else {
             return Err(refusal(
                 &span,
                 StatusCode::NOT_FOUND,
@@ -430,11 +430,11 @@ where
 /// twice stores one request. 202: the teammate acts on its next poll.
 async fn request_revert<Auth>(
     State(state): State<WorkLogReads<Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     Path((agent_user_id, log_id)): Path<(String, Uuid)>,
 ) -> Response
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let span = tracing::info_span!(
         "teammate.work_log.revert_request",
@@ -445,7 +445,7 @@ where
         otel.status_code = Empty,
     );
     async {
-        let Ok(agent) = MacroUserIdStr::parse_from_str(&agent_user_id) else {
+        let Ok(agent) = QuewdUserIdStr::parse_from_str(&agent_user_id) else {
             return refusal(
                 &span,
                 StatusCode::NOT_FOUND,

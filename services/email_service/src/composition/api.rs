@@ -28,10 +28,10 @@ use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccess
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use static_file_service_client::StaticFileServiceClient;
 use std::sync::Arc;
 use system_properties::{PgSystemPropertiesRepository, SystemPropertiesServiceImpl};
@@ -54,7 +54,7 @@ pub(crate) struct ApiDependencies {
     pub dss_client: DocumentStorageServiceClient,
     pub connection_gateway_client: connection_gateway_client::client::ConnectionGatewayClient,
     pub jwt_args: JwtValidationArgs,
-    pub macro_event_broker: MacroEventBrokerService<KafkaEventPublisher, TaskTracker>,
+    pub macro_event_broker: QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>,
     /// Drained at shutdown with the broker's publishes: calendar refreshes
     /// follow a committed write, so they go out on it too.
     pub event_broker_tracker: TaskTracker,
@@ -90,8 +90,8 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
         PgSystemPropertiesRepository::new(db.clone()),
     ));
 
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(jwt_args.clone()),
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(jwt_args.clone()),
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: Some("macro|INTERNAL@quewd.com".to_string()),
@@ -130,7 +130,7 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
                 Arc::new(auth_service_client.clone()),
             ),
         ))
-        .with_macro_event_broker(macro_event_broker.clone()),
+        .with_quewd_event_broker(macro_event_broker.clone()),
     );
     let draft_replies = Arc::new(email::domain::draft_reply::DraftReplyService::new(
         email::outbound::draft_reply_pg::DraftReplyPg::new(db.clone()),

@@ -10,7 +10,7 @@ use computer_screen::{
     domain::models::DriveEnd,
     outbound::pg::{AgentDrive, PgScreenRepo},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use teammate_billing::domain::ports::Clock;
 use teammate_work_log::domain::models::{
     Driver, HandBack, HandBackReason, NewWorkLog, WorkLogEvent, WriteOutcome,
@@ -102,7 +102,7 @@ impl<C: Clock> TakeOverSync<C> {
             .agent_drives_since(self.clock.now() - TAKE_OVER_LOOKBACK, TAKE_OVERS_PER_PASS)
             .await
             .map_err(|error| rootcause::Report::new(error).into_dynamic())?;
-        let mut teams: HashMap<MacroUserIdStr<'static>, Option<Uuid>> = HashMap::new();
+        let mut teams: HashMap<QuewdUserIdStr<'static>, Option<Uuid>> = HashMap::new();
         let (mut written, mut not_teammates, mut failed) = (0usize, 0usize, 0usize);
         for drive in &drives {
             let team = match teams.get(&drive.agent) {

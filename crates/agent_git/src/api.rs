@@ -1,6 +1,6 @@
 //! Wire contract of the internal API, shared by the router and the client.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -14,7 +14,7 @@ use crate::domain::voice::VoiceConfig;
 #[serde(rename_all = "camelCase")]
 pub struct CreateRepoRequest {
     /// The agent's Quewd user.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The team whose admins may read the repo.
     pub team_id: Uuid,
     /// Who the agent is; written into the repo's charter.
@@ -75,7 +75,7 @@ impl std::fmt::Debug for EnsureRepoRequest {
 #[serde(rename_all = "camelCase")]
 pub struct CreatedRepoResponse {
     /// The agent's Quewd user.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// Repo token: the HTTP Basic password for clone and push.
     pub token: RepoToken,
     /// Smart-HTTP clone URL.
@@ -97,7 +97,7 @@ impl std::fmt::Debug for CreatedRepoResponse {
 #[serde(rename_all = "camelCase")]
 pub struct CreateCloneTokenRequest {
     /// The agent whose repo to clone.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
 }
 
 /// A clone URL carrying a fresh clone token, returned once.
@@ -136,5 +136,5 @@ pub struct UnansweredQuery {
 #[serde(rename_all = "camelCase")]
 pub struct AgentsResponse {
     /// The agents' Quewd users.
-    pub agents: Vec<MacroUserIdStr<'static>>,
+    pub agents: Vec<QuewdUserIdStr<'static>>,
 }

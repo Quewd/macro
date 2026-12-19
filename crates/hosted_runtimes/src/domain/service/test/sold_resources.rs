@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[tokio::test]
 async fn catalog_changes_only_apply_to_new_purchases() {
@@ -19,7 +19,7 @@ async fn catalog_changes_only_apply_to_new_purchases() {
         .purchase(PurchaseRequest {
             purchase_key: key("buy-dialog-1"),
             team_id: TEAM,
-            created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+            created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
             name: None,
         })
         .await
@@ -37,7 +37,7 @@ async fn catalog_changes_only_apply_to_new_purchases() {
         .purchase(PurchaseRequest {
             purchase_key: key("buy-dialog-2"),
             team_id: TEAM,
-            created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+            created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
             name: None,
         })
         .await

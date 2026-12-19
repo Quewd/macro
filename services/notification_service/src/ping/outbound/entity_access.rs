@@ -6,7 +6,7 @@ mod test;
 
 use entity_access::domain::models::AccessError;
 use entity_access::domain::ports::EntityAccessService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use notification::domain::agent_session_settings::AgentSessionVisibility;
 use uuid::Uuid;
@@ -21,7 +21,7 @@ pub(crate) struct EntityAccessLinks<Access>(pub Access);
 impl<Access: EntityAccessService> LinkAccess for EntityAccessLinks<Access> {
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         entity: &Entity<'_>,
     ) -> Result<bool, rootcause::Report> {
         let level = self
@@ -35,7 +35,7 @@ impl<Access: EntityAccessService> LinkAccess for EntityAccessLinks<Access> {
 impl<Access: EntityAccessService> AgentSessionVisibility for EntityAccessLinks<Access> {
     async fn can_view(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         session_id: Uuid,
     ) -> Result<bool, rootcause::Report> {
         let level = self

@@ -1,7 +1,7 @@
 import { emailToId } from '@core/user';
 import type { IUser } from '@core/user/types';
 import { debouncedDependent } from '@core/util/debounce';
-import { useMacroAccountQuery } from '@queries/auth/quewd-account';
+import { useQuewdAccountQuery } from '@queries/auth/quewd-account';
 import * as EmailValidator from 'email-validator';
 import { type Accessor, createMemo } from 'solid-js';
 import { type CombinedEntity, userToEntity } from './entityUtils';
@@ -55,7 +55,7 @@ export function createAddressLookup(options: {
     return address && !options.listed(address) ? address : undefined;
   });
   const settled = debouncedDependent(unlisted, LOOKUP_DEBOUNCE_MS);
-  const account = useMacroAccountQuery(() => {
+  const account = useQuewdAccountQuery(() => {
     const address = settled();
     return address && address === unlisted() ? emailToId(address) : undefined;
   });

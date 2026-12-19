@@ -5,7 +5,7 @@ use ai_billing::domain::admission::{AiAdmissionError, AiAdmissionService};
 use ai_usage::{AiFeature, UsageAmount, UsageContext, UsageRecorder};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
 use quewd_sync_service_jwt::DocumentPermissionToken;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -60,7 +60,7 @@ impl<W: EditingWorkerService> AiEditingService<W> {
     pub async fn edit(
         &self,
         receipt: EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         request: AiEditRequest<'_>,
     ) -> Result<EditResult, AiEditError> {
         self.admission.admit(caller, AiFeature::AiEditing).await?;

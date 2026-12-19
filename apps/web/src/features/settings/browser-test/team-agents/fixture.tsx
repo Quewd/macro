@@ -36,8 +36,8 @@ import { Dropdown, ImperativeDialogHost } from '@ui';
 import { Layer } from '@ui/components/Layer';
 import { createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { CloneBrainMenuItem } from '../../components/clone-brain-item';
 import { SettingsPage } from '../../primitives';
@@ -80,7 +80,7 @@ function DmMenu(props: { userId: string }) {
 // `?dark` renders the page in the dark theme.
 const dark = new URLSearchParams(window.location.search).has('dark');
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

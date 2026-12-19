@@ -1,7 +1,7 @@
-import type { Wake } from '@macro-inc/muppet/core/behavior';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Fired } from '@macro-inc/muppet/utilities/schedules';
+import type { Wake } from '@quewd/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Fired } from '@quewd/muppet/utilities/schedules';
 import {
   checkAccessRequests,
   decidedNote,

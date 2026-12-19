@@ -53,7 +53,7 @@ mod tests {
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("update_legacy_user")))]
     async fn test_update_legacy_user_simple(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        update_legacy_user_id(&pool, "legacy|user2@user.com", "macro|user2@user.com").await?;
+        update_legacy_user_id(&pool, "legacy|user2@user.example.com", "macro|user2@user.example.com").await?;
 
         let result = sqlx::query!(
             r#"
@@ -62,18 +62,18 @@ mod tests {
             FROM "User"
             WHERE "email" = $1
         "#,
-            "user2@user.com"
+            "user2@user.example.com"
         )
         .fetch_one(&pool)
         .await?;
 
-        assert_eq!(result.id, "macro|user2@user.com");
+        assert_eq!(result.id, "macro|user2@user.example.com");
         Ok(())
     }
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("update_legacy_user")))]
     async fn test_update_legacy_user_with_documnets(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        update_legacy_user_id(&pool, "legacy|user@user.com", "macro|user@user.com").await?;
+        update_legacy_user_id(&pool, "legacy|user@user.example.com", "macro|user@user.example.com").await?;
 
         let result = sqlx::query!(
             r#"
@@ -82,12 +82,12 @@ mod tests {
             FROM "User"
             WHERE "email" = $1
         "#,
-            "user@user.com"
+            "user@user.example.com"
         )
         .fetch_one(&pool)
         .await?;
 
-        assert_eq!(result.id, "macro|user@user.com");
+        assert_eq!(result.id, "macro|user@user.example.com");
         Ok(())
     }
 }

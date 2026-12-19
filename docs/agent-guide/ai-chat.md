@@ -250,7 +250,7 @@ inspect mail is not permission to contribute it.
 
 ### Requesting access the user lacks
 
-A write the user can only view fails in code mode with `MacroForbiddenError`
+A write the user can only view fails in code mode with `QuewdForbiddenError`
 (a 403). The agent should say the user can only view the item and offer to
 ask its owner for edit access; only after the user agrees does it call
 `<item>.access.request('edit')`. The owner gets the same request the Share

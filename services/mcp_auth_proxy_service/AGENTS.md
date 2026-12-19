@@ -18,7 +18,7 @@ the token minter port); see also [MCP surfaces](../../docs/architecture/mcp-surf
 
 ## Checks
 
-- `cargo test -p mcp_auth_proxy --all-features` (needs a migrated local MacroDB).
+- `cargo test -p mcp_auth_proxy --all-features` (needs a migrated local QuewdDB).
 
 ## Gotchas
 
@@ -28,7 +28,7 @@ the token minter port); see also [MCP surfaces](../../docs/architecture/mcp-surf
   refusing breaks live grants on refresh.
 - Never add an MCP client's host to FusionAuth's authorized origins
   (`infra/stacks/fusionauth-instance/origins.ts`); see README "Origin versus redirect URI".
-- `/oauth/callback` requires the `__Host-macro_mcp_oauth` cookie; never drop the check or
+- `/oauth/callback` requires the `__Host-quewd_mcp_oauth` cookie; never drop the check or
   relax it to `SameSite=None`.
 - A new `AuthorizeRequest` field needs a hidden input in `templates/consent.html` (the
   consent form re-posts the request).

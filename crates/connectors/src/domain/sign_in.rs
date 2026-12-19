@@ -8,7 +8,7 @@
 use crate::domain::catalog::Overlays;
 use crate::domain::models::{ConnectorKey, Result, ServerUrl};
 use crate::domain::ports::OverlayCatalog;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -17,13 +17,13 @@ mod test;
 /// A finished sign-in.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SignedIn {
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     keys: Vec<ConnectorKey>,
 }
 
 impl SignedIn {
     /// The user who signed in.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.user
     }
 
@@ -45,7 +45,7 @@ pub(crate) trait ServerAuthorization: Send + Sync {
         &self,
         code: &str,
         state: &str,
-    ) -> Result<(MacroUserIdStr<'static>, ServerUrl), rootcause::Report>;
+    ) -> Result<(QuewdUserIdStr<'static>, ServerUrl), rootcause::Report>;
 
     /// Quewd's public OAuth client metadata document, which authorization
     /// servers fetch by the client id URL.

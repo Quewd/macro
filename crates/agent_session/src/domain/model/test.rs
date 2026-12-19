@@ -19,7 +19,7 @@ fn an_unknown_kinds_turn_acts_for_nobody() {
     let prompter = TurnPrompter {
         kind: PrompterKind::from_stored("bogus"),
         action_id: AgentActionId::mint(),
-        user: Some(MacroUserIdStr::try_from_email("owner@example.com").unwrap()),
+        user: Some(QuewdUserIdStr::try_from_email("owner@example.com").unwrap()),
         client: None,
     };
     assert_eq!(prompter.acting_user(), None);
@@ -72,7 +72,7 @@ fn only_an_assignment_session_follows_its_owner_from_creation() {
     use trigger_context::TriggerOrigin;
     use trigger_context::origin::Caller;
 
-    let owner = MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap();
+    let owner = QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap();
     let by = Caller::Person {
         user: owner.clone(),
     };

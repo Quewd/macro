@@ -23,7 +23,7 @@ import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { TabOption } from '@ui';
 import { type ComponentProps, For, type JSX, Show } from 'solid-js';
 import { CHANNEL_ACTION_VIEW_CONTEXT } from './channel-actions';
-import { useChannelAskMacroEntity } from './channel-ask-quewd';
+import { useChannelAskQuewdEntity } from './channel-ask-quewd';
 import { useChannelEntity } from './channel-entity';
 import type { ChannelTabId } from './channel-tabs';
 
@@ -36,17 +36,17 @@ function useChannelTitleActions(channelId: () => string) {
     return resolved && withEntityNotifications(resolved, notificationSource);
   };
   const list = toSingleEntityActionListState(entity);
-  const askMacroEntity = useChannelAskMacroEntity(
+  const askQuewdEntity = useChannelAskQuewdEntity(
     channelId,
     () => channel()?.name
   );
-  const askMacro = () => {
-    const seed = askMacroEntity();
+  const askQuewd = () => {
+    const seed = askQuewdEntity();
     if (seed) fireAndForget(openChatWithAgent(seed), 'channel-title-menu');
   };
   // In a DM with an agent teammate, its team's admins can clone its brain.
   const cloneBrainAgent = useDmCloneBrainAgent(channelId);
-  return { entity, list, askMacroEntity, askMacro, cloneBrainAgent };
+  return { entity, list, askQuewdEntity, askQuewd, cloneBrainAgent };
 }
 
 type ChannelTitleMenuProps = {
@@ -105,11 +105,11 @@ export function ChannelTitleMenu(props: ChannelTitleMenuProps) {
                   }}
                 />
               </Show>
-              <Show when={actions.askMacroEntity()}>
+              <Show when={actions.askQuewdEntity()}>
                 <MenuItem
-                  text={t('entityActions.askMacro')}
+                  text={t('entityActions.askQuewd')}
                   icon={ChatWithAgentIcon}
-                  onClick={actions.askMacro}
+                  onClick={actions.askQuewd}
                 />
               </Show>
               <Show when={actions.cloneBrainAgent()}>
@@ -152,12 +152,12 @@ export function ChannelTitleSheet(
                   },
                 ]
               : []),
-            ...(actions.askMacroEntity()
+            ...(actions.askQuewdEntity()
               ? [
                   {
                     id: 'ask-macro',
-                    label: t('entityActions.askMacro'),
-                    onClick: actions.askMacro,
+                    label: t('entityActions.askQuewd'),
+                    onClick: actions.askQuewd,
                   },
                 ]
               : []),

@@ -12,7 +12,7 @@ use std::collections::HashSet;
 
 use documents::domain::ports::DocumentService;
 use github_pull_requests::domain::ports::GithubPullRequestService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_notifications::{
     GithubPrComment, GithubPrCommentKind, GithubPrMention, GithubPrMentionLocation,
     GithubPrNotificationCommon, GithubPrReview, GithubPrReviewState, GithubReviewRequested,
@@ -67,7 +67,7 @@ impl<
         };
 
         let reviewers = self
-            .macro_users_for_github_user_id(&reviewer_github_user_id)
+            .quewd_users_for_github_user_id(&reviewer_github_user_id)
             .await;
         if reviewers.is_empty() {
             tracing::trace!(
@@ -142,9 +142,9 @@ impl<
             _ => (GithubPrCommentKind::Issue, GithubPrMentionLocation::Comment),
         };
 
-        let mentioned_users = self.mentioned_macro_users(&body).await;
+        let mentioned_users = self.mentioned_quewd_users(&body).await;
         let participant_users = self
-            .pull_request_participant_macro_user_ids(pull_request, upserts)
+            .pull_request_participant_quewd_user_ids(pull_request, upserts)
             .await;
         let snippet = GithubPrNotificationCommon::snippet(&body);
         let sender = self.notification_sender(event).await;
@@ -236,7 +236,7 @@ impl<
             }
         };
 
-        let authors = self.pull_request_author_macro_users(event).await;
+        let authors = self.pull_request_author_quewd_users(event).await;
         let review_github_id = event
             .payload
             .get("review")
@@ -246,7 +246,7 @@ impl<
         let review_snippet =
             (!body.trim().is_empty()).then(|| GithubPrNotificationCommon::snippet(&body));
 
-        let mentioned_users = self.mentioned_macro_users(&body).await;
+        let mentioned_users = self.mentioned_quewd_users(&body).await;
         let sender = self.notification_sender(event).await;
         for upsert in upserts {
             let recipients = self.notification_recipient_ids(&upsert.source).await;
@@ -339,7 +339,7 @@ impl<
             return;
         }
 
-        let mentioned_users = self.macro_users_for_logins(&logins).await;
+        let mentioned_users = self.quewd_users_for_logins(&logins).await;
         if mentioned_users.is_empty() {
             return;
         }
@@ -376,10 +376,10 @@ impl<
     /// users linked to that GitHub account via `github_links`. Returns an empty
     /// set (with a trace) when unmapped; a single GitHub account may be linked
     /// to several Quewd users, so all of them are returned.
-    async fn pull_request_author_macro_users(
+    async fn pull_request_author_quewd_users(
         &self,
         event: &ValidatedGithubWebhookEvent,
-    ) -> HashSet<MacroUserIdStr<'static>> {
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         let Some(author_github_user_id) = event
             .payload
             .get("pull_request")
@@ -392,7 +392,7 @@ impl<
         };
 
         let authors = self
-            .macro_users_for_github_user_id(&author_github_user_id)
+            .quewd_users_for_github_user_id(&author_github_user_id)
             .await;
         if authors.is_empty() {
             tracing::trace!(
@@ -407,13 +407,13 @@ impl<
     /// Resolve a single GitHub user ID to the Quewd users linked to it via
     /// `github_links`. Unmapped GitHub user IDs and invalid Quewd IDs are
     /// skipped. A GitHub account may be linked to several Quewd users.
-    async fn macro_users_for_github_user_id(
+    async fn quewd_users_for_github_user_id(
         &self,
         github_user_id: &str,
-    ) -> HashSet<MacroUserIdStr<'static>> {
+    ) -> HashSet<QuewdUserIdStr<'static>> {
         let links = match self
             .repo
-            .get_macro_ids_by_github_user_ids(std::slice::from_ref(&github_user_id.to_string()))
+            .get_quewd_ids_by_github_user_ids(std::slice::from_ref(&github_user_id.to_string()))
             .await
         {
             Ok(links) => links,
@@ -434,7 +434,7 @@ impl<
         macro_ids
             .iter()
             .filter_map(
-                |macro_id| match MacroUserIdStr::try_from(macro_id.clone()) {
+                |macro_id| match QuewdUserIdStr::try_from(macro_id.clone()) {
                     Ok(user_id) => Some(user_id),
                     Err(error) => {
                         tracing::warn!(
@@ -452,19 +452,19 @@ impl<
 
     /// Resolve the Quewd users @mentioned in `text` via their `github_links`
     /// login mappings. Unmapped logins and invalid Quewd IDs are skipped.
-    async fn mentioned_macro_users(&self, text: &str) -> HashSet<MacroUserIdStr<'static>> {
-        self.macro_users_for_logins(&extract_github_mentions(text))
+    async fn mentioned_quewd_users(&self, text: &str) -> HashSet<QuewdUserIdStr<'static>> {
+        self.quewd_users_for_logins(&extract_github_mentions(text))
             .await
     }
 
     /// Resolve GitHub logins to Quewd users via their `github_links` login
     /// mappings. Unmapped logins and invalid Quewd IDs are skipped.
-    async fn macro_users_for_logins(&self, logins: &[String]) -> HashSet<MacroUserIdStr<'static>> {
+    async fn quewd_users_for_logins(&self, logins: &[String]) -> HashSet<QuewdUserIdStr<'static>> {
         if logins.is_empty() {
             return HashSet::new();
         }
 
-        let links = match self.repo.get_macro_ids_by_github_logins(logins).await {
+        let links = match self.repo.get_quewd_ids_by_github_logins(logins).await {
             Ok(links) => links,
             Err(error) => {
                 tracing::warn!(
@@ -479,7 +479,7 @@ impl<
             .into_values()
             .flatten()
             .filter_map(
-                |macro_id| match MacroUserIdStr::try_from(macro_id.clone()) {
+                |macro_id| match QuewdUserIdStr::try_from(macro_id.clone()) {
                     Ok(user_id) => Some(user_id),
                     Err(error) => {
                         tracing::warn!(

@@ -1,4 +1,4 @@
-# macro_middleware
+# quewd_middleware
 
 Axum middleware shared by several services, each piece behind its own Cargo feature
 (`cloud_storage`, `tracking`). A catch-all crate that must shrink, not grow (CS-23):

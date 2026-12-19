@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
+import type { Woke } from '@quewd/muppet/core/agent';
+import type { Started } from '@quewd/muppet/utilities/boot';
 import { patchesBooted } from '../../../events/handlers/patches.ts';
 import {
   outcomeLine,

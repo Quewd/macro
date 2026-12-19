@@ -1,4 +1,4 @@
-import type { MacroOpts } from '@macro-inc/sdk';
+import type { MacroOpts } from '@quewd/sdk';
 import type { Configured } from './startup.ts';
 
 /** A service the SDK talks to. */
@@ -11,7 +11,7 @@ export type Addresses = {
   readonly hosts: Hosts;
   readonly presence: string;
   /**
-   * A call's speech gateway (`MACRO_SPEECH_URL`): the relay opens `…/stt`
+   * A call's speech gateway (`QUEWD_SPEECH_URL`): the relay opens `…/stt`
    * and `…/tts` under it.
    */
   readonly speech: string;
@@ -28,7 +28,7 @@ const websocketKey = 'OVERRIDE_CONNECTION_GATEWAY_WEBSOCKET_URL';
 const egressKey = 'OVERRIDE_AGENT_HARNESS_EGRESS_URL';
 const egressRoute = '/agent-harness-egress';
 /** The speech gateway enrollment gives (`team_agents` `outbound::agent_addresses`). */
-const speechKey = 'MACRO_SPEECH_URL';
+const speechKey = 'QUEWD_SPEECH_URL';
 /** `macro_service_urls::AppServiceUrl`'s override, which enrollment writes. */
 const webAppKey = 'OVERRIDE_APP_SERVICE_URL';
 /** Where speech is on the egress listener, for an enrollment that names none. */

@@ -6,17 +6,17 @@ use crate::domain::{
     },
     ports::AccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
 const TEAM_ALPHA: &str = "00000000-0000-0000-0000-0000000ea001";
 const TEAM_BETA: &str = "00000000-0000-0000-0000-0000000ea002";
-const TEAM_MEMBER: &str = "macro|member@team.com";
+const TEAM_MEMBER: &str = "macro|member@team.example.com";
 const TEAM_ADMIN: &str = "macro|admin@team.com";
 const TEAM_OWNER: &str = "macro|owner@team.com";
-const USER_WITHOUT_TEAM: &str = "macro|noteam@team.com";
+const USER_WITHOUT_TEAM: &str = "macro|noteam@team.example.com";
 const TEAM_BETA_OWNER: &str = "macro|multi@team.com";
 
 mod agent_session_parent;
@@ -26,8 +26,8 @@ mod import_access;
 mod pipelines_access;
 mod telemetry;
 
-fn user_id(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).unwrap()
+fn user_id(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).unwrap()
 }
 
 async fn insert_foreign_entity(
@@ -61,7 +61,7 @@ async fn insert_foreign_entity(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn grants_direct_user_access(pool: PgPool) -> anyhow::Result<()> {
@@ -80,7 +80,7 @@ async fn grants_direct_user_access(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn grants_team_access(pool: PgPool) -> anyhow::Result<()> {
@@ -99,7 +99,7 @@ async fn grants_team_access(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn denies_unrelated_user_and_team_access(pool: PgPool) -> anyhow::Result<()> {
@@ -125,7 +125,7 @@ async fn denies_unrelated_user_and_team_access(pool: PgPool) -> anyhow::Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn denies_unauthenticated_access(pool: PgPool) -> anyhow::Result<()> {
@@ -143,7 +143,7 @@ async fn denies_unauthenticated_access(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn denies_auth_namespace_mismatch(pool: PgPool) -> anyhow::Result<()> {
@@ -162,7 +162,7 @@ async fn denies_auth_namespace_mismatch(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn rejects_invalid_uuid(pool: PgPool) -> anyhow::Result<()> {
@@ -219,7 +219,7 @@ async fn insert_crm_contact(pool: &PgPool, company_id: Uuid, hidden: bool) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_company_access_maps_team_role_to_access_level(pool: PgPool) -> anyhow::Result<()> {
@@ -264,7 +264,7 @@ async fn crm_company_access_maps_team_role_to_access_level(pool: PgPool) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_company_access_hides_from_member_when_hidden(pool: PgPool) -> anyhow::Result<()> {
@@ -299,7 +299,7 @@ async fn crm_company_access_hides_from_member_when_hidden(pool: PgPool) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_company_access_denies_other_team(pool: PgPool) -> anyhow::Result<()> {
@@ -315,7 +315,7 @@ async fn crm_company_access_denies_other_team(pool: PgPool) -> anyhow::Result<()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_company_access_denies_anonymous(pool: PgPool) -> anyhow::Result<()> {
@@ -330,7 +330,7 @@ async fn crm_company_access_denies_anonymous(pool: PgPool) -> anyhow::Result<()>
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_company_access_rejects_invalid_uuid(pool: PgPool) -> anyhow::Result<()> {
@@ -347,7 +347,7 @@ async fn crm_company_access_rejects_invalid_uuid(pool: PgPool) -> anyhow::Result
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_contact_access_maps_team_role_to_access_level(pool: PgPool) -> anyhow::Result<()> {
@@ -393,7 +393,7 @@ async fn crm_contact_access_maps_team_role_to_access_level(pool: PgPool) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_contact_access_hidden_contact_blocks_member(pool: PgPool) -> anyhow::Result<()> {
@@ -420,7 +420,7 @@ async fn crm_contact_access_hidden_contact_blocks_member(pool: PgPool) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_contact_access_hidden_company_cascades_to_contact(pool: PgPool) -> anyhow::Result<()> {
@@ -437,7 +437,7 @@ async fn crm_contact_access_hidden_company_cascades_to_contact(pool: PgPool) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_contact_access_denies_other_team(pool: PgPool) -> anyhow::Result<()> {
@@ -453,7 +453,7 @@ async fn crm_contact_access_denies_other_team(pool: PgPool) -> anyhow::Result<()
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("user_team"))
 )]
 async fn crm_contact_access_rejects_invalid_uuid(pool: PgPool) -> anyhow::Result<()> {
@@ -679,7 +679,7 @@ async fn insert_pg_link_shared_document(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_includes_team_channels_and_bot_grants(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -727,7 +727,7 @@ async fn team_item_access_includes_team_channels_and_bot_grants(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_resolves_bot_typed_grant(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -759,7 +759,7 @@ async fn team_item_access_resolves_bot_typed_grant(pool: PgPool) -> anyhow::Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_allows_public_link_sharing(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -788,7 +788,7 @@ async fn team_item_access_allows_public_link_sharing(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_allows_team_link_for_document_owner_team(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -813,7 +813,7 @@ async fn team_item_access_allows_team_link_for_document_owner_team(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_denies_team_link_for_another_document_owner_team(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -858,7 +858,7 @@ async fn team_item_access_denies_team_link_for_another_document_owner_team(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_rejects_another_team(pool: PgPool) -> anyhow::Result<()> {
     let owning_team_id = Uuid::new_v4();
     let other_team_id = Uuid::new_v4();
@@ -889,7 +889,7 @@ async fn team_item_access_rejects_another_team(pool: PgPool) -> anyhow::Result<(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_thread_access_does_not_inherit_inbox_ownership(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -928,7 +928,7 @@ async fn team_thread_access_does_not_inherit_inbox_ownership(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_channel_role_uses_scoped_channel_rules(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -999,7 +999,7 @@ async fn insert_pg_direct_agent_conversation(
 /// conversation one teammate has with the persona must stay out of it: its
 /// channel, and everything shared there, including the conversation's
 /// sessions.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_scope_does_not_reach_a_direct_agent_conversation(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -1073,7 +1073,7 @@ async fn team_scope_does_not_reach_a_direct_agent_conversation(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_foreign_entity_access_uses_only_team_and_bot_pairs(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -1116,7 +1116,7 @@ async fn team_foreign_entity_access_uses_only_team_and_bot_pairs(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_crm_access_is_view_only_for_visible_owned_rows(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::new_v4();
     insert_pg_bot_team(&pool, team_id).await?;
@@ -1154,7 +1154,7 @@ async fn team_crm_access_is_view_only_for_visible_owned_rows(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_scoped_repository_methods_reject_malformed_ids(pool: PgPool) -> anyhow::Result<()> {
     let repo = PgAccessRepository::new(pool);
     let bot_id = BotId::new_from_uuid(Uuid::new_v4());
@@ -1181,7 +1181,7 @@ async fn team_scoped_repository_methods_reject_malformed_ids(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_item_access_rejects_unsupported_entity_type(pool: PgPool) -> anyhow::Result<()> {
     let error = PgAccessRepository::new(pool)
         .get_team_entity_access(
@@ -1238,7 +1238,7 @@ async fn insert_reminder(pool: &PgPool, owner: &str) -> anyhow::Result<Uuid> {
 
 /// Reminder access is ownership and nothing else — the boundary
 /// `ReminderAccessExtractor` relies on to gate every reminder item route.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reminder_access_is_owner_for_the_owner_and_nothing_for_anyone_else(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -1311,7 +1311,7 @@ async fn insert_calendar_event(pool: &PgPool, owner_id: &str, visibility: &str) 
     event_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn calendar_event_channel_share_grants_current_participants_view(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -1384,7 +1384,7 @@ async fn calendar_event_channel_share_grants_current_participants_view(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn direct_recipients_exclude_inherited_grants(pool: PgPool) -> anyhow::Result<()> {
     let entity_id = Uuid::now_v7();
     for (source, kind) in [

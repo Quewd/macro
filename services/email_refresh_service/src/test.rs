@@ -2,16 +2,16 @@ use crate::outbound::postgres::{
     fetch_inactive_link_ids, fetch_ownerless_link_ids, fetch_unused_link_ids,
 };
 use anyhow::Result;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("fetch_inactive_links"))
 )]
 async fn fetch_inactive_link_ids_returns_unused_links(pool: Pool<Postgres>) -> Result<()> {
-    const _: &sqlx::migrate::Migrator = &MACRO_DB_MIGRATIONS;
+    const _: &sqlx::migrate::Migrator = &QUEWD_DB_MIGRATIONS;
 
     // Link created 40 days ago with no history should be returned (threshold: 30 days)
     let result = fetch_unused_link_ids(&pool, 30).await?;
@@ -26,7 +26,7 @@ async fn fetch_inactive_link_ids_returns_unused_links(pool: Pool<Postgres>) -> R
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("fetch_inactive_links"))
 )]
 async fn fetch_inactive_link_ids_returns_stale_history_links(pool: Pool<Postgres>) -> Result<()> {
@@ -43,7 +43,7 @@ async fn fetch_inactive_link_ids_returns_stale_history_links(pool: Pool<Postgres
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("fetch_inactive_links"))
 )]
 async fn fetch_inactive_link_ids_excludes_active_links(pool: Pool<Postgres>) -> Result<()> {
@@ -68,10 +68,10 @@ async fn fetch_inactive_link_ids_excludes_active_links(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("fetch_inactive_links"))
 )]
-async fn fetch_inactive_link_ids_excludes_macro_internal_links(pool: Pool<Postgres>) -> Result<()> {
+async fn fetch_inactive_link_ids_excludes_quewd_internal_links(pool: Pool<Postgres>) -> Result<()> {
     let unused_result = fetch_unused_link_ids(&pool, 30).await?;
     let inactive_result = fetch_inactive_link_ids(&pool, 60).await?;
 
@@ -86,7 +86,7 @@ async fn fetch_inactive_link_ids_excludes_macro_internal_links(pool: Pool<Postgr
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("fetch_inactive_links"))
 )]
 async fn fetch_inactive_link_ids_respects_threshold_parameters(pool: Pool<Postgres>) -> Result<()> {
@@ -109,7 +109,7 @@ async fn fetch_inactive_link_ids_respects_threshold_parameters(pool: Pool<Postgr
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn ownerless_links_are_only_those_whose_owner_account_is_gone(
     pool: Pool<Postgres>,
 ) -> Result<()> {
@@ -205,7 +205,7 @@ async fn ownerless_links_are_only_those_whose_owner_account_is_gone(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_removal_sweeps_skip_links_of_a_provider_this_binary_does_not_know(
     pool: Pool<Postgres>,
 ) -> Result<()> {

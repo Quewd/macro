@@ -5,8 +5,8 @@ use serde_json::json;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|batches@example.com".to_owned()).unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|batches@example.com".to_owned()).unwrap()
 }
 
 /// Answers each question with its index over 1000, and fails any request
@@ -20,7 +20,7 @@ struct Indexed {
 impl DecisionService for Indexed {
     async fn decide(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         request: DecisionRequest,
     ) -> Result<DecisionResponse, DecisionError> {
         self.sizes.lock().unwrap().push(request.questions.len());

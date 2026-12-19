@@ -49,7 +49,7 @@ import {
   fileTypeToBlockName,
   resolveBlockAlias,
 } from '@core/constant/allBlocks';
-import { USE_MACRO_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
+import { USE_QUEWD_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
 import {
   ENTITY_ID_DATA_ATTRIBUTE,
   entityIdSelector,
@@ -83,7 +83,7 @@ import {
   type WithNotification,
   type WithSearch,
 } from '@entity';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   compositeEntity,
   documentCommentLocation,
@@ -726,7 +726,7 @@ const openEntity = async (
   }
 
   if (isGithubPrEntity(entity)) {
-    if (USE_MACRO_PR_SUMMARY_BLOCK) {
+    if (USE_QUEWD_PR_SUMMARY_BLOCK) {
       const content = { type: 'pr' as const, id: entity.id };
       const result = splitManager.openWithSplit(
         reviewsHostedContent(content) ?? content,

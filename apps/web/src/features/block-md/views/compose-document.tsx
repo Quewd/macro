@@ -1,6 +1,6 @@
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { toast } from '@core/component/Toast/Toast';
 import { blockNameToDefaultFile } from '@core/constant/allBlocks';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
@@ -113,7 +113,7 @@ export function ComposeDocument(props: ComposeDocumentProps) {
 
   let submitButton: HTMLButtonElement | undefined;
   const editorConfig = createDocumentEditor({
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     tags: tags.composerTags,
     onChange: setContent,
   })

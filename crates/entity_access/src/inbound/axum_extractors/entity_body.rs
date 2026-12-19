@@ -10,8 +10,8 @@ use axum::{
     extract::{FromRef, FromRequest, Request},
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorization, QuewdAuthorizationService, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor,
 };
 use serde::{Deserialize, de::DeserializeOwned};
 use tracing::Level;
@@ -48,8 +48,8 @@ where
     T: RequiredPermission,
     Arc<Svc>: FromRef<S>,
     Svc: EntityAccessService,
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     V: DeserializeOwned + Send,
     S: Send + Sync + 'static,
 {
@@ -58,7 +58,7 @@ where
     #[tracing::instrument(err(level = Level::INFO), skip(req, state))]
     async fn from_request(mut req: Request, state: &S) -> Result<Self, Self::Rejection> {
         let authorization = req
-            .extract_parts_with_state::<OptionalMacroAuthorizationExtractor<Auth, AnyPrincipal>, _>(
+            .extract_parts_with_state::<OptionalQuewdAuthorizationExtractor<Auth, AnyPrincipal>, _>(
                 state,
             )
             .await
@@ -66,7 +66,7 @@ where
             .authorization
             .ok_or(ExtractorError::Unauthorized)?;
 
-        if matches!(authorization, MacroAuthorization::Internal(None)) {
+        if matches!(authorization, QuewdAuthorization::Internal(None)) {
             return Err(ExtractorError::Unauthorized);
         }
 
@@ -81,7 +81,7 @@ where
             .map_err(|_| ExtractorError::BadRequest("Invalid entity body"))?;
 
         let service = Arc::<Svc>::from_ref(state);
-        if let MacroAuthorization::Bot(authentication) = &authorization {
+        if let QuewdAuthorization::Bot(authentication) = &authorization {
             let inner = deserialize_body(json)?;
             let entity_access_receipt = generate_bot_entity_access_receipt::<T>(
                 service.as_ref(),
@@ -99,12 +99,12 @@ where
         }
 
         let (user, user_org_id) = match authorization {
-            MacroAuthorization::User(user) | MacroAuthorization::Internal(Some(user)) => {
+            QuewdAuthorization::User(user) | QuewdAuthorization::Internal(Some(user)) => {
                 let org_id = user.user_context.organization_id.map(i64::from);
                 (user.macro_user_id, org_id)
             }
-            MacroAuthorization::Harness(_) => return Err(ExtractorError::Unauthorized),
-            MacroAuthorization::Bot(_) | MacroAuthorization::Internal(None) => {
+            QuewdAuthorization::Harness(_) => return Err(ExtractorError::Unauthorized),
+            QuewdAuthorization::Bot(_) | QuewdAuthorization::Internal(None) => {
                 unreachable!("bot and identity-less internal access returned above")
             }
         };

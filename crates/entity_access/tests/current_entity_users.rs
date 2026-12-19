@@ -11,7 +11,7 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -20,7 +20,7 @@ const DOCUMENT_ID: Uuid = uuid::uuid!("00000000-0000-0000-0000-00000000d0c1");
 const STAYS: &str = "macro|stays@example.com";
 const LEAVES: &str = "macro|leaves@example.com";
 
-fn sorted(users: Vec<MacroUserIdStr<'static>>) -> Vec<String> {
+fn sorted(users: Vec<QuewdUserIdStr<'static>>) -> Vec<String> {
     let mut users = users
         .into_iter()
         .map(|user| user.to_string())
@@ -29,7 +29,7 @@ fn sorted(users: Vec<MacroUserIdStr<'static>>) -> Vec<String> {
     users
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn the_current_audience_sees_a_revoked_grant_that_the_cached_audience_has_not(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -84,7 +84,7 @@ async fn the_current_audience_sees_a_revoked_grant_that_the_cached_audience_has_
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn an_initiatives_current_audience_includes_its_team_link(
     pool: PgPool,
 ) -> anyhow::Result<()> {

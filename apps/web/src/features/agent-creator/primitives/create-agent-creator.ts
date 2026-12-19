@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { CreateTeamAgent, TeamAgent } from '@service-auth/team-agents';
 import { onCleanup } from 'solid-js';
 import { createStore } from 'solid-js/store';

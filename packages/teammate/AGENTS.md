@@ -1,6 +1,6 @@
 # teammate
 
-`@macro-inc/teammate`: everything an agent teammate does (capabilities, prompts,
+`@quewd/teammate`: everything an agent teammate does (capabilities, prompts,
 charter, guards, the Pi brain) as one versioned package, read as TypeScript
 source from each agent's image. An agent's own repository, rendered from
 `../starter-agent`, holds who it is and imports `cli.ts`. Read `ARCHITECTURE.md`

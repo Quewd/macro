@@ -1,7 +1,7 @@
 use base64::Engine;
 use livekit_api::access_token::AccessToken;
 use livekit_api::services::{ServiceError, TwirpError, TwirpErrorCode};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sha2::{Digest, Sha256};
 
 use super::*;
@@ -78,7 +78,7 @@ fn room_composite_egress_uses_speaker_layout() {
 #[tokio::test]
 async fn verify_access_token_round_trips_identity_and_room() {
     let client = client();
-    let identity = MacroUserIdStr::try_from_email("alice@example.com").unwrap();
+    let identity = QuewdUserIdStr::try_from_email("alice@example.com").unwrap();
 
     let token = client
         .generate_token("room-1", identity.clone())
@@ -92,7 +92,7 @@ async fn verify_access_token_round_trips_identity_and_room() {
 
 #[tokio::test]
 async fn verify_access_token_rejects_token_signed_with_a_different_secret() {
-    let identity = MacroUserIdStr::try_from_email("alice@example.com").unwrap();
+    let identity = QuewdUserIdStr::try_from_email("alice@example.com").unwrap();
     let token = client()
         .generate_token("room-1", identity)
         .await
@@ -148,7 +148,7 @@ fn receive_webhook_accepts_livekit_agent_participant_identity() {
 }
 
 #[test]
-fn receive_webhook_parses_macro_user_participant_identity() {
+fn receive_webhook_parses_quewd_user_participant_identity() {
     let event = receive_participant_joined(&client(), "macro|alice@example.com")
         .expect("user join must parse identity");
 

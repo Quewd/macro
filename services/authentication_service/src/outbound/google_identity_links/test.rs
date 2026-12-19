@@ -48,7 +48,7 @@ fn find_idp_link_returns_none_when_absent() {
     assert!(find_idp_link(links, "missing@quewd.com").is_none());
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_link_is_still_needed_by_the_addresss_account_or_the_requesters_inbox(
     pool: sqlx::PgPool,
 ) {
@@ -113,7 +113,7 @@ async fn a_link_is_still_needed_by_the_addresss_account_or_the_requesters_inbox(
     );
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_retry_of_the_same_address_defers_the_release_until_it_ends(pool: sqlx::PgPool) {
     use quewd_db_client::in_progress_user_link as attempts_db;
     let requester = Uuid::from_u128(0xa1);
@@ -197,7 +197,7 @@ async fn a_retry_of_the_same_address_defers_the_release_until_it_ends(pool: sqlx
     );
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_google_grant_is_in_use_while_another_live_inbox_holds_it(pool: sqlx::PgPool) {
     sqlx::query(
         "INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,deleting_at)

@@ -14,7 +14,7 @@ use entity_access::domain::{
 };
 use entity_registry::OwnedPurgeOutcome;
 use github::domain::{models::GithubError, ports::GithubInstallationClaims};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::{CreationPrincipal, Owner};
@@ -91,7 +91,7 @@ pub struct ScheduledActionServiceImpl<
 pub struct FreePlans;
 
 impl RoutinePlans for FreePlans {
-    async fn plan(&self, _owner: &MacroUserIdStr<'static>) -> Result<PlanTier> {
+    async fn plan(&self, _owner: &QuewdUserIdStr<'static>) -> Result<PlanTier> {
         Ok(PlanTier::Free)
     }
 }
@@ -108,13 +108,13 @@ struct DraftChecks {
 pub struct NoGithubLinks;
 
 impl GithubInstallationClaims for NoGithubLinks {
-    async fn is_linked(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, GithubError> {
+    async fn is_linked(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, GithubError> {
         Ok(false)
     }
 
     async fn has_claim(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _installation_id: u64,
     ) -> Result<bool, GithubError> {
         Ok(false)
@@ -365,7 +365,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     async fn check_event_management(
         &self,
         trigger: &ActionTrigger,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<()>
     where
         Rollout: EventRoutineRollout,
@@ -433,7 +433,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
         &self,
         task: &serde_json::Value,
         previous: Option<&serde_json::Value>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<()>
     where
         Rollout: EventRoutineRollout,
@@ -592,7 +592,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     /// makes, and the routine as it would be stored. Nothing is saved.
     async fn check(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         input: ActionConfiguration,
     ) -> Result<RoutineCheck>
     where
@@ -657,7 +657,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     /// answer alone.
     async fn hand_back(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         correlation: Option<Uuid>,
         check: &RoutineCheck,
         created: &[CreatedItem],
@@ -684,7 +684,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     }
 
     /// An enabled GitHub trigger needs its owner to have linked GitHub.
-    async fn check_github(&self, trigger: &ActionTrigger, owner: &MacroUserIdStr<'_>) -> Result<()>
+    async fn check_github(&self, trigger: &ActionTrigger, owner: &QuewdUserIdStr<'_>) -> Result<()>
     where
         Github: GithubInstallationClaims,
     {
@@ -702,7 +702,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     async fn check_inboxes(
         &self,
         trigger: &ActionTrigger,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<()> {
         let picked: BTreeSet<Uuid> = trigger
             .event_filters()
@@ -735,7 +735,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     async fn check_picked_inboxes(
         &self,
         picked: &BTreeSet<Uuid>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<()> {
         let span = tracing::Span::current();
         let unknown = self.unknown_inboxes(picked, owner).await;
@@ -761,7 +761,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
     async fn unknown_inboxes(
         &self,
         picked: &BTreeSet<Uuid>,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<usize> {
         let Some(inboxes) = &self.inboxes else {
             return Ok(picked.len());
@@ -1196,7 +1196,7 @@ fn next_run(
 pub(crate) async fn list_accessible_actions<R, G>(
     repo: &R,
     grants: &G,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
 ) -> Result<Vec<ScheduledAction>>
 where
     R: SubRoutines,
@@ -1267,7 +1267,7 @@ where
         self.load_granted(receipt).await
     }
 
-    async fn delete_user_actions(&self, user_id: MacroUserIdStr<'static>) -> Result<()> {
+    async fn delete_user_actions(&self, user_id: QuewdUserIdStr<'static>) -> Result<()> {
         // Use the repository list, not the legacy cron-only service list, so
         // event-triggered actions are also removed regardless of rollout gates.
         for action in self.repo.get_owned_actions(&user_id).await? {
@@ -1493,7 +1493,7 @@ where
 
     async fn get_actions(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         include_events: bool,
         scope: ListScope,
     ) -> Result<Vec<ListedAction>> {

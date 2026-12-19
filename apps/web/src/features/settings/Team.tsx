@@ -1,7 +1,7 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import { confirmJoiningTeam } from '@app/features/team-invitations/confirm-join-team';
 import { useUserId } from '@core/context/user';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
@@ -203,7 +203,7 @@ function InviteEmailsInput(props: {
 }
 
 function InviterName(props: { inviterId: string }) {
-  const displayName = () => getDisplayName(tryMacroId(props.inviterId));
+  const displayName = () => getDisplayName(tryQuewdId(props.inviterId));
   return <span class="font-medium">{displayName()}</span>;
 }
 

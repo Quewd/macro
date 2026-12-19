@@ -2,10 +2,10 @@ use contacts::domain::models::messages::ContactConnection;
 use contacts::domain::ports::{ContactListIngress, ContactsIngress};
 use email_service::composition::ContactsProducer;
 use email_service::outbound::inbox_source::inbox_source;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Process contacts for a single Quewd ID
-pub async fn process_macro_id(
+pub async fn process_quewd_id(
     db_pool: &sqlx::PgPool,
     contacts_ingress: &ContactsProducer,
     macro_id: &str,
@@ -28,7 +28,7 @@ pub async fn process_macro_id(
 
     let contacts = contact_emails
         .iter()
-        .map(|email| MacroUserIdStr::try_from_email(email))
+        .map(|email| QuewdUserIdStr::try_from_email(email))
         .collect::<Result<Vec<_>, _>>()?;
 
     let connections = contacts

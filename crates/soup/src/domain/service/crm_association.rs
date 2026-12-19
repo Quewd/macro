@@ -505,7 +505,7 @@ where
     )]
     pub(super) async fn resolve_crm_associations(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         team_receipt: Option<&EntityAccessReceipt<MemberTeamRole>>,
         ast: Option<&EntityFilterAst>,
     ) -> Result<Option<ResolvedAssociations>, SoupErr> {
@@ -566,7 +566,7 @@ where
     /// scope, so Soup never holds the scope's ids.
     async fn resolve_activity(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         access: Option<&CrmTeamReceipt<MemberTeamRole>>,
         reads: &ActivityReads,
     ) -> Result<(Option<Arc<Expr<EmailLiteral>>>, AssociatedEntities), SoupErr> {
@@ -610,7 +610,7 @@ where
     /// company or contact, the references to them.
     async fn resolve_record(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         access: Option<&CrmTeamReceipt<MemberTeamRole>>,
         record: CrmAssociation,
     ) -> Result<(CrmRecordAssociation, AssociatedEntities), SoupErr> {

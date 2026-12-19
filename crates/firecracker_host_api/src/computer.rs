@@ -291,7 +291,7 @@ pub struct LaunchTimings {
     /// `macro-restore`, all attempts.
     pub macro_restore_ms: Option<u64>,
     /// Starts of `macro-restore`.
-    pub macro_restore_attempts: Option<u8>,
+    pub quewd_restore_attempts: Option<u8>,
     /// The whole launch, request to answer; for a create, the whole
     /// handler. The phases above plus `otherMs` add up to it.
     pub total_ms: u64,

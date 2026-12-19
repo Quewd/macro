@@ -12,7 +12,7 @@ const native = vi.hoisted(() => ({
   held: false,
   toastFailure: vi.fn(),
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: native.telemetryError },
 }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: native.invoke }));

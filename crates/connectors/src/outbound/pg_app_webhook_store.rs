@@ -7,7 +7,7 @@ use aes_gcm::{
     aead::{Aead, AeadCore, KeyInit, OsRng, Payload},
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
@@ -82,14 +82,14 @@ impl PgAppWebhookStore {
     }
 }
 
-fn owner(value: &str) -> Result<MacroUserIdStr<'static>, Report> {
-    MacroUserIdStr::parse_from_str(value)
+fn owner(value: &str) -> Result<QuewdUserIdStr<'static>, Report> {
+    QuewdUserIdStr::parse_from_str(value)
         .map(CowLike::into_owned)
         .map_err(|_| rootcause::report!("a webhook endpoint's owner is not a user id"))
 }
 
 impl AppWebhookStore for PgAppWebhookStore {
-    async fn registered(&self, owner: &MacroUserIdStr<'static>, app: &str) -> Result<bool, Report> {
+    async fn registered(&self, owner: &QuewdUserIdStr<'static>, app: &str) -> Result<bool, Report> {
         Ok(sqlx::query_scalar!(
             r#"SELECT 1 AS "one!" FROM app_webhook_endpoints WHERE owner = $1 AND app = $2"#,
             owner.as_ref(),

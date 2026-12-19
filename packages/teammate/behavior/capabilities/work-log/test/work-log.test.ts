@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { passthrough } from '../../../agent/trace.ts';
 import type { Digest } from '../../jobs/digest.ts';
-import { macroTaskOf, type WorkLogNotePorts } from '../context.ts';
+import { quewdTaskOf, type WorkLogNotePorts } from '../context.ts';
 import { logSeen, logWork } from '../index.ts';
 
 const ports = (answer: () => Response | Promise<Response>) => {
@@ -145,7 +145,7 @@ test('a job’s own task id stands for its Quewd task, or for none', async () =>
     ['ebe67b40-0f40-48f0-b0e6-7df1799c5882', { macroTaskId: 'macro-task-1' }],
     ['c0ac80e8-4d74-4267-aa29-0edf092adf8c', {}],
   ]);
-  const macroTask = macroTaskOf({
+  const macroTask = quewdTaskOf({
     read: async (id) => jobs.get(id),
   });
   const { sent, workLog } = ports(() => Response.json({ written: true }));

@@ -2,9 +2,9 @@
 
 use std::borrow::Cow;
 
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroNotificationsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdNotificationsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::prelude::{Report, ResultExt as _};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use uuid::Uuid;
@@ -18,7 +18,7 @@ pub struct WebSocketNotificationMetadata<T> {
     pub notifications: Vec<UserNotificationRow<T>>,
 }
 
-/// Events published to [`MacroNotificationsTopic`].
+/// Events published to [`QuewdNotificationsTopic`].
 ///
 /// `T` is the notification metadata type carried inside each [`UserNotificationRow`], typically
 /// `NotifEvent` in application code.
@@ -32,7 +32,7 @@ pub enum NotificationTopicEvent<'a, T: Clone> {
     #[serde(rename = "notification.status_updated_for_users")]
     NotificationStatusUpdatedForUsers {
         /// Users who own the notification deletion.
-        users: Vec<MacroUserIdStr<'a>>,
+        users: Vec<QuewdUserIdStr<'a>>,
         /// Notification deletion shared by the users.
         update: Box<NotificationDelete<Uuid>>,
     },
@@ -40,7 +40,7 @@ pub enum NotificationTopicEvent<'a, T: Clone> {
     #[serde(rename = "notification.statuses_updated_for_user")]
     NotificationStatusesUpdatedForUser {
         /// User who owns the notification updates.
-        user: MacroUserIdStr<'a>,
+        user: QuewdUserIdStr<'a>,
         /// Notification row patches and deletions for the user.
         updates: Vec<PatchDelete<Uuid, Cow<'a, UserNotificationRow<T>>>>,
     },
@@ -122,21 +122,21 @@ where
 impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> TopicEvent
     for NotificationTopicEvent<'a, T>
 {
-    type Topic = MacroNotificationsTopic;
+    type Topic = QuewdNotificationsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// Publishable realtime notification event carrying notification metadata of type `T`.
-pub struct NotificationMacroEvent<'a, T: Clone> {
+pub struct NotificationQuewdEvent<'a, T: Clone> {
     key: String,
     event: Event<NotificationTopicEvent<'a, T>>,
 }
 
-impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> NotificationMacroEvent<'a, T> {
+impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> NotificationQuewdEvent<'a, T> {
     /// Creates an event for one notification deletion shared by several users.
     pub fn status_updated_for_users(
-        users: Vec<MacroUserIdStr<'a>>,
+        users: Vec<QuewdUserIdStr<'a>>,
         update: Box<NotificationDelete<Uuid>>,
     ) -> Self {
         let event =
@@ -148,7 +148,7 @@ impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> NotificationMacr
 
     /// Creates an event for several notification status updates belonging to one user.
     pub fn statuses_updated_for_user(
-        user: MacroUserIdStr<'a>,
+        user: QuewdUserIdStr<'a>,
         updates: Vec<PatchDelete<Uuid, Cow<'a, UserNotificationRow<T>>>>,
     ) -> Self {
         let event = Event::new(NotificationTopicEvent::NotificationStatusesUpdatedForUser {
@@ -175,7 +175,7 @@ impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> NotificationMacr
 }
 
 impl<T: Clone + Serialize + DeserializeOwned + Send + Sync + 'static>
-    NotificationMacroEvent<'static, T>
+    NotificationQuewdEvent<'static, T>
 {
     /// Creates a WebSocket delivery event keyed by its generated event ID.
     pub fn new(notifications: Vec<UserNotificationRow<T>>) -> Self {
@@ -187,8 +187,8 @@ impl<T: Clone + Serialize + DeserializeOwned + Send + Sync + 'static>
     }
 }
 
-impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> MacroEvent
-    for NotificationMacroEvent<'a, T>
+impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> QuewdEvent
+    for NotificationQuewdEvent<'a, T>
 {
     type EventPayload = NotificationTopicEvent<'a, T>;
 
@@ -206,4 +206,4 @@ impl<'a, T: Clone + Serialize + DeserializeOwned + Send + Sync> MacroEvent
 }
 
 /// Realtime notification event decoded with arbitrary JSON notification metadata.
-pub type JsonNotificationMacroEvent = NotificationMacroEvent<'static, serde_json::Value>;
+pub type JsonNotificationQuewdEvent = NotificationQuewdEvent<'static, serde_json::Value>;

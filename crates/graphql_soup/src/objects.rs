@@ -9,7 +9,7 @@ use graphql_email::GraphqlEmailLabel;
 use graphql_permission::GraphqlEntityPermission;
 
 use crate::share_provenance::GraphqlShareProvenance;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use models_pagination::PaginatedOpaqueCursor;
 use models_soup::{
@@ -3449,7 +3449,7 @@ impl<E: SoupEntityEdges> SoupPatch<E> {
     /// Neither outcome is interpreted as a deletion. Entity kinds Soup does not
     /// represent, such as users, have no record to patch and are omitted.
     pub async fn hydrate_updated(
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         entity: Entity<'static>,
         loader: Option<&SoupItemDataLoader>,
     ) -> async_graphql::Result<Option<Self>> {

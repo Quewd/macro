@@ -38,7 +38,7 @@ fn app() -> App {
     let router = time_tracking_router(TimeTrackingRouterState::new(
         Arc::new(service),
         access,
-        MacroAuthorizationState::new(Arc::new(BearerIsUser)),
+        QuewdAuthorizationState::new(Arc::new(BearerIsUser)),
     ));
     App { router, clock }
 }

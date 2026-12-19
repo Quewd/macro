@@ -49,7 +49,7 @@ test('a usable enrollment starts one relay, which stop stops', async () => {
   const models = enrolledModels(
     await enrollment(
       'agent.env',
-      'MACRO_GATEWAY=https://gateway.example.com\nMACRO_API_KEY=key\nANTHROPIC_BASE_URL=https://gateway.example.com/brain/anthropic\nANTHROPIC_AUTH_TOKEN=key\n'
+      'MACRO_GATEWAY=https://gateway.example.com\nQUEWD_API_KEY=key\nANTHROPIC_BASE_URL=https://gateway.example.com/brain/anthropic\nANTHROPIC_AUTH_TOKEN=key\n'
     )
   );
   const first = await models.runtime();

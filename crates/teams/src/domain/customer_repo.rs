@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::model::{
     CustomerError, ScheduledSeatPlan, SeatDowngrade, SeatPlan, SubscriptionTerms,
@@ -29,7 +29,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
         &self,
         subscription: &stripe::SubscriptionId,
         schedule: &stripe::SubscriptionScheduleId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ScheduledSeatPlan>, CustomerError>> + Send;
 
     /// Read this member's pending change from the subscription's attached schedule.
@@ -37,7 +37,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
     fn pending_seat_plan(
         &self,
         subscription: &stripe::SubscriptionId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ScheduledSeatPlan>, CustomerError>> + Send;
 
     /// Read all pending seat changes from the attached, Quewd-owned schedule.
@@ -52,7 +52,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
         &self,
         subscription_id: &stripe::SubscriptionId,
         team_id: &uuid::Uuid,
-        team_owner_id: &MacroUserIdStr<'_>,
+        team_owner_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), CustomerError>> + Send;
 
     /// The customer's active subscription, or their trialing one when none is
@@ -113,7 +113,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
     fn schedule_seat_plan(
         &self,
         subscription: &stripe::SubscriptionId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         downgrade: Option<SeatDowngrade>,
     ) -> impl Future<Output = Result<(), CustomerError>> + Send;
 

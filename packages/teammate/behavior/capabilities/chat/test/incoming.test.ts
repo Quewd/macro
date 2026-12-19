@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 import type { Incoming } from '../entry.ts';
 import { type StreamCursor, sdkChat } from '../macro.ts';
 
@@ -27,7 +27,7 @@ const now = new Date('2026-11-19T12:00:00Z');
  * its history, and the stream's options so a test can open, drop and reopen
  * it, and hand it event ids.
  */
-const fakeMacro = () => {
+const fakeQuewd = () => {
   const posted: Posted[] = [];
   const activeSince: string[] = [];
   let meCalls = 0;
@@ -183,7 +183,7 @@ const fakeMacro = () => {
 };
 
 const listening = (
-  backend: ReturnType<typeof fakeMacro>,
+  backend: ReturnType<typeof fakeQuewd>,
   stored: StreamCursor | undefined | 'unreadable',
   spans: Record<string, unknown>[] = []
 ) => {
@@ -237,7 +237,7 @@ const nothingWithin = async (next: Promise<Incoming>): Promise<string> =>
   ]);
 
 test('after a restart the stream resumes from the stored id and the gap is caught up once it is open', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   // Posted while the agent restarted: after the stored cursor.
   backend.post({ id: 'gap', at: '2026-11-19T11:59:30Z', text: 'you there?' });
   const { chat, next } = listening(backend, {
@@ -263,7 +263,7 @@ test('after a restart the stream resumes from the stored id and the gap is caugh
 });
 
 test('a stored cursor older than a day catches up only the last day', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next } = listening(backend, { at: '2026-11-10T00:00:00Z' });
 
   const pending = next();
@@ -276,7 +276,7 @@ test('a stored cursor older than a day catches up only the last day', async () =
 });
 
 test('each handled event moves the cursor, and a first start records one when the stream opens', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next, written } = listening(backend, undefined);
 
   const first = next();
@@ -295,7 +295,7 @@ test('each handled event moves the cursor, and a first start records one when th
 });
 
 test('a message both replayed and caught up reaches the agent once, and a reply in a thread is caught up', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next } = listening(backend, { at: '2026-11-19T11:00:00Z' });
 
   const first = next();
@@ -322,7 +322,7 @@ test('a message both replayed and caught up reaches the agent once, and a reply 
 
 test("a live message carries its poster's trace, a malformed or all-zero one is dropped, and history has none", async () => {
   const traceparent = `00-${'1'.repeat(32)}-${'2'.repeat(16)}-01`;
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next } = listening(backend, { at: '2026-11-19T11:00:00Z' });
 
   const first = next();
@@ -355,7 +355,7 @@ test("a live message carries its poster's trace, a malformed or all-zero one is 
 });
 
 test('the agent is listening only once the stream is open and a round trip worked', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { chat, next } = listening(backend, undefined);
   void next();
   await Bun.sleep(10);
@@ -373,7 +373,7 @@ test('the agent is listening only once the stream is open and a round trip worke
 });
 
 test('a stream that dropped while the computer was hibernated catches up what was posted once it is woken', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next } = listening(backend, { at: '2026-11-19T11:00:00Z' });
 
   const first = next();
@@ -396,7 +396,7 @@ test('a stream that dropped while the computer was hibernated catches up what wa
 });
 
 test('a channel that cannot be read is skipped, and a later catch-up still runs', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { next } = listening(backend, { at: '2026-11-19T11:59:00Z' });
 
   const pending = next();
@@ -415,7 +415,7 @@ test('a channel that cannot be read is skipped, and a later catch-up still runs'
 });
 
 test('the cursor stays at the oldest message not handled yet, so a restart reads it again', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { chat, next, written } = listening(backend, {
     at: '2026-11-19T11:00:00Z',
   });
@@ -443,7 +443,7 @@ test('the cursor stays at the oldest message not handled yet, so a restart reads
   expect(written.at(-1)?.at).toBe(now.toISOString());
 
   // A restart from the middle cursor reads q2 again.
-  const restarted = fakeMacro();
+  const restarted = fakeQuewd();
   restarted.post({ id: 'q2', at: '2026-11-19T11:55:00Z', text: 'two' });
   const again = listening(restarted, { at: '2026-11-19T11:55:00.000Z' });
   const replayed = again.next();
@@ -453,7 +453,7 @@ test('the cursor stays at the oldest message not handled yet, so a restart reads
 });
 
 test('a round trip that fails at first is tried again, so a good boot still becomes healthy', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const { chat, next } = listening(backend, undefined);
   void next();
   await Bun.sleep(10);
@@ -466,7 +466,7 @@ test('a round trip that fails at first is tried again, so a good boot still beco
 });
 
 test('a cursor that cannot be read catches up the whole window, and says so', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   backend.post({ id: 'old', at: '2026-11-19T01:00:00Z', text: 'earlier' });
   const spans: Record<string, unknown>[] = [];
   const { next } = listening(backend, 'unreadable', spans);
@@ -480,7 +480,7 @@ test('a cursor that cannot be read catches up the whole window, and says so', as
 });
 
 test('a root deleted during the restart is not delivered, its new reply is', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   backend.post({
     id: 'gone',
     at: '2026-11-19T11:59:30Z',
@@ -505,7 +505,7 @@ test('a root deleted during the restart is not delivered, its new reply is', asy
 });
 
 test('while a catch-up is still reading, the cursor stays before its gap', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   const release = backend.hold();
   const { next, written } = listening(backend, { at: '2026-11-19T11:00:00Z' });
 
@@ -529,7 +529,7 @@ test('while a catch-up is still reading, the cursor stays before its gap', async
 });
 
 test('a catch-up the backend fails is tried again, and what it missed still arrives', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   backend.post({ id: 'gap', at: '2026-11-19T11:59:30Z', text: 'you there?' });
   backend.failReads(1);
   const { next } = listening(backend, { at: '2026-11-19T11:59:20Z' });
@@ -544,7 +544,7 @@ test('a catch-up the backend fails is tried again, and what it missed still arri
 });
 
 test('a channel the backend always fails is given up on, and the rest is still caught up', async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   backend.breakChannel();
   backend.post({ id: 'gap', at: '2026-11-19T11:59:30Z', text: 'you there?' });
   const spans: Record<string, unknown>[] = [];
@@ -568,7 +568,7 @@ test('a channel the backend always fails is given up on, and the rest is still c
 });
 
 test("a first lookup of the agent's own id that fails is tried again", async () => {
-  const backend = fakeMacro();
+  const backend = fakeQuewd();
   backend.failMe(1);
   const { chat, next } = listening(backend, undefined);
   void next();

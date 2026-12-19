@@ -193,8 +193,8 @@ export interface ArtifactDocumentContext {
 /** The editing script for one document. It runs before the artifact's own. */
 export const editBridge = (token: string, kind: ArtifactKind) =>
   editBridgeSource
-    .replace('__MACRO_EDIT_TOKEN__', JSON.stringify(token))
-    .replace('__MACRO_EDIT_KIND__', JSON.stringify(kind));
+    .replace('__QUEWD_EDIT_TOKEN__', JSON.stringify(token))
+    .replace('__QUEWD_EDIT_KIND__', JSON.stringify(kind));
 
 export const isArtifactEditMessage = (
   data: unknown,

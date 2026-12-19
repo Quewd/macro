@@ -17,7 +17,7 @@ mod test;
 /// docs page is also served as plain Markdown (append `.md` to its URL), so the
 /// model can read any page with the WebFetch tool — no special docs integration
 /// is needed.
-static ABOUT_MACRO: &str = r##"# About Quewd
+static ABOUT_QUEWD: &str = r##"# About Quewd
 
 Quewd is a single, fast workspace that unifies the tools a team uses to get work
 done — email, messaging, tasks, documents, and more — into one linked database.
@@ -175,7 +175,7 @@ impl AsyncTool<ToolServiceContext> for SelfKnowledge {
         _request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
         Ok(SelfKnowledgeResponse {
-            about: ABOUT_MACRO.to_string(),
+            about: ABOUT_QUEWD.to_string(),
         })
     }
 }

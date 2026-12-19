@@ -2,7 +2,7 @@
 use super::*;
 use crate::{PermissionServiceImpl, PropertiesPgRepo};
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const OWNER: &str = "macro|owner@example.com";
@@ -18,7 +18,7 @@ impl JwtValidator for TokenIsUser {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         Ok(quewd_authorization::ValidatedCredential {
             origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
@@ -76,7 +76,7 @@ pub(super) fn contact_router(pool: &PgPool) -> Router {
         Some(PermissionServiceImpl::new(pool.clone(), access.clone())),
         None::<MockNotificationService>,
     );
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         TokenIsUser,
         InternalAuthConfig {
             api_key: INTERNAL_API_KEY.to_string(),
@@ -147,7 +147,7 @@ async fn read_phone(
     (status, phone)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn contact_properties_follow_crm_record_access(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
     for user in [OWNER, EDITOR, DENIED, OUTSIDER] {
@@ -242,7 +242,7 @@ async fn contact_properties_follow_crm_record_access(pool: PgPool) -> anyhow::Re
 }
 
 /// A shared entity grants no access to another user's property definition or values.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn personal_property_values_require_definition_access(pool: PgPool) -> anyhow::Result<()> {
     use crate::PropertiesService;
     use crate::domain::model::{EditReceipt, EntityPropertyOptionUpdate, ViewReceipt};
@@ -319,8 +319,8 @@ async fn personal_property_values_require_definition_access(pool: PgPool) -> any
         None::<MockPermissionService>,
         None::<MockNotificationService>,
     );
-    let owner = MacroUserIdStr::parse_from_str(OWNER)?.into_owned();
-    let teammate = MacroUserIdStr::parse_from_str(EDITOR)?.into_owned();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER)?.into_owned();
+    let teammate = QuewdUserIdStr::parse_from_str(EDITOR)?.into_owned();
     // Historical values use the same current definition policy, independently
     // of access to the record that holds the event.
     use activity::domain::property_visibility::ActivityPropertyVisibility;

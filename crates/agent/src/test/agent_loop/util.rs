@@ -14,7 +14,7 @@ use crate::stream::{ChatCompletionStream, StreamPart, ToolCall, ToolResponse};
 use ai_toolset::{AsyncTool, AsyncToolCollection, ToolAnnotated, ToolSet as AiToolSet};
 use ai_usage::{AiFeature, UsageContext, UsageEvent, UsageRecorder};
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rig_core::completion::{CompletionModel, GetTokenUsage};
 use rig_core::message::Message;
 use schemars::JsonSchema;
@@ -37,8 +37,8 @@ pub(crate) fn test_loop() -> AgentLoop {
 }
 
 /// A stable test user id.
-pub(crate) fn test_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("test@quewd.com").expect("valid user id")
+pub(crate) fn test_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("test@quewd.com").expect("valid user id")
 }
 
 /// The usage context every test session runs under.

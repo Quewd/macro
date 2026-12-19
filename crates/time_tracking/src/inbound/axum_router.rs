@@ -24,7 +24,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
@@ -45,7 +45,7 @@ use crate::domain::{
 pub struct TimeTrackingRouterState<S, Eas, Auth> {
     service: Arc<S>,
     entity_access_service: Arc<Eas>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Eas, Auth> Clone for TimeTrackingRouterState<S, Eas, Auth> {
@@ -63,7 +63,7 @@ impl<S, Eas, Auth> TimeTrackingRouterState<S, Eas, Auth> {
     pub fn new(
         service: Arc<S>,
         entity_access_service: Arc<Eas>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             service,
@@ -74,7 +74,7 @@ impl<S, Eas, Auth> TimeTrackingRouterState<S, Eas, Auth> {
 }
 
 impl<S, Eas, Auth> FromRef<TimeTrackingRouterState<S, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &TimeTrackingRouterState<S, Eas, Auth>) -> Self {
         state.authorization_state.clone()
@@ -104,7 +104,7 @@ pub fn time_tracking_router<S, Eas, Auth, T>(
 where
     S: TimeTrackingService + PlannedSessionService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -287,10 +287,10 @@ impl From<AccessError> for TimeTrackingApiError {
 async fn task_receipt<
     T: RequiredPermission,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: &Eas,
-    user: &MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: &QuewdAuthorizationExtractor<Auth, UserOnly>,
     task_id: &str,
 ) -> Result<EntityAccessReceipt<T>, TimeTrackingApiError> {
     Ok(access
@@ -452,14 +452,14 @@ pub struct DiscardTimerRequest {
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn list_time_entries_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TaskPathParams>,
     Query(query): Query<ListTimeEntriesQuery>,
 ) -> Result<Json<TimeEntryPage>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let after = match (query.cursor_date, query.cursor_id) {
         (None, None) => None,
@@ -507,14 +507,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn log_time_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TaskPathParams>,
     Json(request): Json<LogTimeRequest>,
 ) -> Result<Json<LoggedTime>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let receipt = task_receipt(&*state.entity_access_service, &user, &params.task_id).await?;
     let logged = state
@@ -555,14 +555,14 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn update_time_entry_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TimeEntryPathParams>,
     Json(request): Json<UpdateTimeEntryRequest>,
 ) -> Result<Json<LoggedTime>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let logged = state
         .service
@@ -600,13 +600,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn delete_time_entry_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(params): Path<TimeEntryPathParams>,
 ) -> Result<Json<TaskTimeTotal>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let total = state
         .service
@@ -630,12 +630,12 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn get_timer_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
 ) -> Result<Json<TimerState>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -668,13 +668,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn start_timer_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<StartTimerRequest>,
 ) -> Result<Json<StartedTimer>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let time_zone = parse_time_zone(request.time_zone.as_deref())?;
     let receipt = task_receipt(&*state.entity_access_service, &user, &request.task_id).await?;
@@ -717,13 +717,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn stop_timer_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<StopTimerRequest>,
 ) -> Result<Json<StoppedTimer>, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let stop = StopTimer {
         timer_id: request.timer_id,
@@ -755,13 +755,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn discard_timer_handler<S, Eas, Auth>(
     State(state): State<TimeTrackingRouterState<S, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<DiscardTimerRequest>,
 ) -> Result<StatusCode, TimeTrackingApiError>
 where
     S: TimeTrackingService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service

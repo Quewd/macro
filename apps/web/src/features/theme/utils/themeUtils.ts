@@ -1,5 +1,5 @@
 import { toast } from '@core/component/Toast/Toast';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { batch, createEffect, on } from 'solid-js';
 import {
   currentThemeIdFor,

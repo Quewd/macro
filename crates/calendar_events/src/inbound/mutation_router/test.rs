@@ -147,20 +147,20 @@ fn attendee_body_defaults_to_required_attendance() {
 }
 
 #[test]
-fn macro_call_failures_map_to_transport_semantics() {
-    let failed = CalendarMutationApiError::from(MacroCallEventError::MeetingLink(
+fn quewd_call_failures_map_to_transport_semantics() {
+    let failed = CalendarMutationApiError::from(QuewdCallEventError::MeetingLink(
         MeetingLinkError::Failed("call service at 10.0.0.9 returned 502".to_string()),
     ));
     assert_eq!(
         (failed.status, failed.code),
         (
             StatusCode::SERVICE_UNAVAILABLE,
-            CalendarMutationErrorCode::MacroCallFailed
+            CalendarMutationErrorCode::QuewdCallFailed
         )
     );
     assert!(!failed.message.contains("10.0.0.9"));
 
-    let invalid = CalendarMutationApiError::from(MacroCallEventError::MeetingLink(
+    let invalid = CalendarMutationApiError::from(QuewdCallEventError::MeetingLink(
         MeetingLinkError::InvalidInput("title too long".to_string()),
     ));
     assert_eq!(
@@ -172,7 +172,7 @@ fn macro_call_failures_map_to_transport_semantics() {
     );
     assert_eq!(invalid.message, "title too long");
 
-    let calendar = CalendarMutationApiError::from(MacroCallEventError::Calendar(
+    let calendar = CalendarMutationApiError::from(QuewdCallEventError::Calendar(
         CalendarMutationError::ReadOnly,
     ));
     assert_eq!(
@@ -182,7 +182,7 @@ fn macro_call_failures_map_to_transport_semantics() {
 }
 
 #[test]
-fn create_requests_carry_no_macro_call_unless_asked() {
+fn create_requests_carry_no_quewd_call_unless_asked() {
     let time = serde_json::to_value(EventTime::AllDay {
         start_date: chrono::NaiveDate::from_ymd_opt(2026, 10, 6).unwrap(),
         end_date: chrono::NaiveDate::from_ymd_opt(2026, 10, 7).unwrap(),

@@ -11,7 +11,7 @@ use crm::domain::{
 use entity_access::domain::ports::EntityAccessService;
 use graphql_entity_mutation::GraphqlEntityMutationResult;
 use graphql_soup::SoupEntityEdges;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -143,13 +143,13 @@ fn entities<'a>(
 pub(super) trait CrmRemovalWriteApi: Send + Sync {
     fn remove(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RemoveCrmMailboxRecordsInput,
     ) -> WriteFuture<'_, RemovalOutcome>;
 
     fn restore(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RestoreCrmTrashRecordsInput,
     ) -> WriteFuture<'_, RestoreOutcome>;
 }
@@ -162,7 +162,7 @@ pub(super) struct CrmRemovalWriteAdapter<R, A> {
 impl<R: MailboxRemovals, A: EntityAccessService> CrmRemovalWriteAdapter<R, A> {
     async fn receipt(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
     ) -> async_graphql::Result<CrmTeamReceipt<entity_access::domain::models::MemberTeamRole>> {
         CrmTeamReceipt::for_user(self.access.as_ref(), viewer)
             .await
@@ -175,7 +175,7 @@ impl<R: MailboxRemovals, A: EntityAccessService> CrmRemovalWriteApi
 {
     fn remove(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RemoveCrmMailboxRecordsInput,
     ) -> WriteFuture<'_, RemovalOutcome> {
         Box::pin(async move {
@@ -194,7 +194,7 @@ impl<R: MailboxRemovals, A: EntityAccessService> CrmRemovalWriteApi
 
     fn restore(
         &self,
-        viewer: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
         input: RestoreCrmTrashRecordsInput,
     ) -> WriteFuture<'_, RestoreOutcome> {
         Box::pin(async move {

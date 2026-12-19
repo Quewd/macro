@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 
 const telemetry = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({ Telemetry: telemetry }));
+vi.mock('@quewd/observability', () => ({ Telemetry: telemetry }));
 
 const {
   reportUntranslatableSoupList,

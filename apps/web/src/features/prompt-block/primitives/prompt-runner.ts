@@ -1,5 +1,5 @@
 import {
-  MACRO_PERSONA_ID,
+  QUEWD_PERSONA_ID,
   type RosterAgent,
 } from '@app/features/agents-view/core/roster';
 import { createMemo, createSignal } from 'solid-js';
@@ -7,7 +7,7 @@ import type { PromptBlockContext } from '../context/prompt-block-context';
 import {
   AUTO_AGENT_CHOICE,
   autoCoder,
-  macroAgent,
+  quewdAgent,
   runnableAgents,
 } from '../core/prompt-agents';
 
@@ -23,7 +23,7 @@ export function createPromptRunner(context: PromptBlockContext) {
   const [running, setRunning] = createSignal(false);
   const agents = createMemo(() => runnableAgents(context.roster()));
   const autoChoice = () =>
-    context.autoAvailable() ? AUTO_AGENT_CHOICE : MACRO_PERSONA_ID;
+    context.autoAvailable() ? AUTO_AGENT_CHOICE : QUEWD_PERSONA_ID;
   const choice = () => {
     const id = picked();
     if (!id || id === AUTO_AGENT_CHOICE) return autoChoice();
@@ -34,7 +34,7 @@ export function createPromptRunner(context: PromptBlockContext) {
   const agentIdFor = async (prompt: string): Promise<string | undefined> => {
     const id = choice();
     if (id !== AUTO_AGENT_CHOICE) return id;
-    const macro = macroAgent(agents());
+    const macro = quewdAgent(agents());
     const coder = autoCoder(agents(), context.recentAgentIds());
     if (!coder) return macro?.id;
     return (await context.chooseMode(prompt)) === 'code' ? coder.id : macro?.id;

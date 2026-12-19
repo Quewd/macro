@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Fired, Schedules } from '@macro-inc/muppet/utilities/schedules';
+import type { Fired, Schedules } from '@quewd/muppet/utilities/schedules';
 import { passthrough } from '../../../agent/trace.ts';
 import { batches } from '../../../context/stream.ts';
 import { join, memoryDisk } from '../../../context/test/fakes.ts';

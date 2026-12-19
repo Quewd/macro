@@ -1,5 +1,5 @@
 use channels::domain::models::ChannelType;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use utoipa::ToSchema;
@@ -21,7 +21,7 @@ pub struct Message {
     pub thread_id: Option<Uuid>,
     /// id of the user who sent the message
     #[schema(value_type = String)]
-    pub sender_id: MacroUserIdStr<'static>,
+    pub sender_id: QuewdUserIdStr<'static>,
     /// String content of the message.
     pub content: String,
     pub created_at: chrono::DateTime<chrono::Utc>,

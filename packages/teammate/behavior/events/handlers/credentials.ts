@@ -1,4 +1,4 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
 import type { credentialsSources } from '../sources/credentials.ts';
 
 /** A listener's wake: the request it built, masked, as is. */

@@ -2,7 +2,7 @@ import { SERVER_HOSTS } from '@core/constant/servers';
 import { fetchWithToken } from '@core/util/fetchWithToken';
 import { statusError } from '@core/util/safeFetch';
 import { sleep } from '@core/util/sleep';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { PasswordActivity as ActivityDto } from '@service-storage/generated/schemas/passwordActivity';
 import { PasswordErrorCode } from '@service-storage/generated/schemas/passwordErrorCode';
 import type { PasswordGrant as GrantDto } from '@service-storage/generated/schemas/passwordGrant';

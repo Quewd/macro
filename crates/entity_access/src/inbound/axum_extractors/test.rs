@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::MacroAuthorizationRejection;
+use quewd_authorization::QuewdAuthorizationRejection;
 
 use super::ExtractorError;
 
@@ -22,7 +22,7 @@ async fn response_parts(response: Response) -> (StatusCode, String) {
 
 #[tokio::test]
 async fn authorization_rejection_preserves_status_and_owned_message() {
-    let rejection = MacroAuthorizationRejection {
+    let rejection = QuewdAuthorizationRejection {
         status: StatusCode::FORBIDDEN,
         message: Cow::Owned("access forbidden".to_string()),
     };
@@ -36,7 +36,7 @@ async fn authorization_rejection_preserves_status_and_owned_message() {
 
 #[tokio::test]
 async fn authorization_rejection_preserves_jwt_expired_response() {
-    let rejection = MacroAuthorizationRejection {
+    let rejection = QuewdAuthorizationRejection {
         status: StatusCode::UNAUTHORIZED,
         message: Cow::Borrowed("jwt expired"),
     };

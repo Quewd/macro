@@ -5,7 +5,7 @@
 
 use anyhow::Context as _;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use properties::outbound::properties_pg_repo::PropertiesPgRepo;
 use sqlx::PgPool;
 
@@ -89,7 +89,7 @@ pub async fn backfill_table(
             changed: false,
         });
     };
-    let owner = MacroUserIdStr::parse_from_str(&database.owner_id)
+    let owner = QuewdUserIdStr::parse_from_str(&database.owner_id)
         .context("the database's owner is not a user id")?
         .into_owned();
     let outcome = PgCellStore::new(pool.clone(), properties)

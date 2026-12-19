@@ -10,7 +10,7 @@ use entity_mutation::{
     DeleteEntityPermanently, EntityMutationEffect, EntityMutationErrorCode, RenameEntity,
     UpdateEntitySharePolicy,
 };
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use model_entity::Entity;
 use models_permissions::share_permission::UpdateSharePermissionRequestV2;
 
@@ -95,7 +95,7 @@ where
     Sm: CallSummarizer,
     V: VoipPushSender,
     Vr: VoiceRepository,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     Self: CallService,
 {
     // Any viewer reaches the service, which admits only the creator and an
@@ -134,7 +134,7 @@ where
     Sm: CallSummarizer,
     V: VoipPushSender,
     Vr: VoiceRepository,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     Self: CallService,
 {
     // Resharing a call is its creator's alone: channel members (outside
@@ -176,7 +176,7 @@ where
     Sm: CallSummarizer,
     V: VoipPushSender,
     Vr: VoiceRepository,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     Self: CallService,
 {
     // Any viewer reaches the service, which admits only the creator and an

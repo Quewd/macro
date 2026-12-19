@@ -1,11 +1,11 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// The seeded table comes back as the domain's overlays: `sentry` is at its
 /// vendor's server, any spelling of that URL finds it, and an app the table
 /// does not list is not overlaid.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reads_the_overlay_table(pool: PgPool) {
     let overlays = PgOverlayCatalog::new(pool, Pipedream::Configured)
         .overlays()
@@ -24,7 +24,7 @@ async fn reads_the_overlay_table(pool: PgPool) {
 
 /// Apps whose vendor refuses Quewd's client (registration or metadata
 /// document), checked 2026-11-22: they are served by Pipedream, not overlaid.
-const REFUSE_MACRO: &[&str] = &[
+const REFUSE_QUEWD: &[&str] = &[
     "air",
     "alegra",
     "alpha_vantage",
@@ -101,14 +101,14 @@ const REFUSE_MACRO: &[&str] = &[
 /// An app whose vendor refuses Quewd's client is not overlaid: an overlay row
 /// made it unconnectable and hid its Pipedream connections. Figma's server
 /// goes with it, so nothing at that URL is an app.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn apps_that_refuse_macro_are_not_overlaid(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn apps_that_refuse_quewd_are_not_overlaid(pool: PgPool) {
     let overlays = PgOverlayCatalog::new(pool, Pipedream::Configured)
         .overlays()
         .await
         .unwrap();
 
-    for slug in REFUSE_MACRO {
+    for slug in REFUSE_QUEWD {
         assert!(
             !overlays.is_overlaid(&ConnectorId::parse(slug).unwrap()),
             "{slug} is still overlaid"
@@ -124,7 +124,7 @@ async fn apps_that_refuse_macro_are_not_overlaid(pool: PgPool) {
 
 /// With Pipedream, ClickUp is served by Pipedream so its grant backs the
 /// ClickUp importer's REST reads; nothing at ClickUp's MCP server is an app.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn clickup_is_handed_back_to_pipedream(pool: PgPool) {
     let overlays = PgOverlayCatalog::new(pool, Pipedream::Configured)
         .overlays()
@@ -148,7 +148,7 @@ fn app(slug: &str) -> ConnectorId {
 /// the vendor's MCP server directly, including those whose Pipedream grant
 /// backs an importer (Linear, Notion, Jira): there is no grant to back it.
 /// With Pipedream those stay Pipedream's, as the importers need.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_pipedream_importer_apps_connect_directly(pool: PgPool) {
     let without = PgOverlayCatalog::new(pool.clone(), Pipedream::Unset)
         .overlays()
@@ -190,10 +190,10 @@ async fn without_pipedream_importer_apps_connect_directly(pool: PgPool) {
 
 /// Without Pipedream the catalog is the apps verified to connect directly,
 /// by name; seeded rows nobody checked recently are not listed.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_direct_directory_lists_named_apps(pool: PgPool) {
     let directory = DirectAppDirectory::new(PgOverlayCatalog::new(pool, Pipedream::Unset));
-    let user = MacroUserIdStr::parse_from_str("macro|someone@example.com").unwrap();
+    let user = QuewdUserIdStr::parse_from_str("macro|someone@example.com").unwrap();
 
     let all = directory.search(&user, None, None, 50).await.unwrap();
     let names: Vec<&str> = all.apps.iter().map(|app| app.name.as_str()).collect();
@@ -246,7 +246,7 @@ async fn the_direct_directory_lists_named_apps(pool: PgPool) {
 /// unless the user already holds the new one. The migration is re-runnable,
 /// so it is run again over rows at the old URLs.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("users"))
 )]
 #[expect(

@@ -92,16 +92,16 @@ fn the_wire_names_each_period() {
     assert_eq!(json["days"][0]["date"], "2026-11-05");
 }
 
-/// The read over MacroDB, as the auth service composes it.
+/// The read over QuewdDB, as the auth service composes it.
 #[cfg(feature = "outbound")]
 mod postgres {
     use agent_credentials::rollout::PgAgentCreators;
     use ai_billing::outbound::PgUsageReader;
     use entity_access::domain::models::EntityType;
     use feature_flags::{FlagSnapshot, FlagValue};
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use quewd_user_id::cowlike::CowLike;
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use rootcause::Report;
     use sqlx::PgPool;
 
@@ -119,7 +119,7 @@ mod postgres {
     struct Flags(bool);
 
     impl FeatureFlags for Flags {
-        async fn load(&self, _: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+        async fn load(&self, _: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
             Ok(FlagSnapshot::new([(
                 AGENT_TEAMMATES_FLAG.to_owned(),
                 FlagValue::Boolean(self.0),
@@ -145,13 +145,13 @@ mod postgres {
 
     fn receipt(user: &str, team: &str) -> EntityAccessReceipt<MemberTeamRole> {
         EntityAccessReceipt::dangerously_assert_authenticated_user(
-            MacroUserIdStr::parse_from_str(user).unwrap().into_owned(),
+            QuewdUserIdStr::parse_from_str(user).unwrap().into_owned(),
             team,
             EntityType::Team,
         )
     }
 
-    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
     async fn an_agent_reads_its_own_costs(pool: PgPool) {
         let costs = reads(&pool, true)
             .own_costs(receipt(ADA, TEAM))
@@ -187,7 +187,7 @@ mod postgres {
         );
     }
 
-    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
     async fn another_agent_reads_only_its_own(pool: PgPool) {
         let costs = reads(&pool, true)
             .own_costs(receipt(BO, TEAM))
@@ -198,21 +198,21 @@ mod postgres {
         assert_eq!(costs.last30_days.model_cost_cents, 700);
     }
 
-    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
     async fn an_agent_with_another_teams_receipt_reads_nothing(pool: PgPool) {
         let refused = reads(&pool, true).own_costs(receipt(ADA, OTHER_TEAM)).await;
 
         assert!(matches!(refused, Err(TeamAgentError::NotFound)));
     }
 
-    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_person_is_not_an_agent(pool: PgPool) {
         let refused = reads(&pool, true).own_costs(receipt(PERSON, TEAM)).await;
 
         assert!(matches!(refused, Err(TeamAgentError::NotFound)));
     }
 
-    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(fixtures("test/own_costs.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
     async fn nothing_is_read_outside_the_creators_rollout(pool: PgPool) {
         let refused = reads(&pool, false).own_costs(receipt(ADA, TEAM)).await;
 

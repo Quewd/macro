@@ -13,7 +13,7 @@ use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Serialize;
 use tokio::time::Instant;
 use tracing::{Instrument as _, field::Empty};
@@ -42,7 +42,7 @@ pub struct TaskChange {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskTeammate {
     /// The agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Its team.
     pub team_id: Uuid,
 }
@@ -55,7 +55,7 @@ pub struct TaskTeammate {
 pub struct DmTasksChanged {
     /// The agent (its user id, the team agent's id).
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub team_agent_id: MacroUserIdStr<'static>,
+    pub team_agent_id: QuewdUserIdStr<'static>,
     /// The direct message.
     pub channel_id: Uuid,
 }
@@ -64,7 +64,7 @@ pub struct DmTasksChanged {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DmTasksPush {
     /// The direct message's viewers.
-    pub users: Vec<MacroUserIdStr<'static>>,
+    pub users: Vec<QuewdUserIdStr<'static>>,
     /// What they get.
     pub message: DmTasksChanged,
 }
@@ -115,14 +115,14 @@ struct AgentPushes {
 /// Per agent: when it may be pushed to next, and whether a push waits.
 #[derive(Debug, Default)]
 pub struct PushThrottle {
-    agents: HashMap<MacroUserIdStr<'static>, AgentPushes>,
+    agents: HashMap<QuewdUserIdStr<'static>, AgentPushes>,
 }
 
 impl PushThrottle {
     /// Decide when the agent's push for a change at `now` goes. A change
     /// while a push waits rides on it; one within [`PUSH_INTERVAL`] of the
     /// last push waits for the interval to end.
-    pub fn admit(&mut self, agent: &MacroUserIdStr<'static>, now: Instant) -> Admission {
+    pub fn admit(&mut self, agent: &QuewdUserIdStr<'static>, now: Instant) -> Admission {
         // Agents neither waiting nor inside their interval are forgotten.
         self.agents
             .retain(|_, pushes| pushes.waiting || pushes.next_at > now);
@@ -147,7 +147,7 @@ impl PushThrottle {
     }
 
     /// The agent's waiting push goes at `now`.
-    pub fn sent(&mut self, agent: &MacroUserIdStr<'static>, now: Instant) {
+    pub fn sent(&mut self, agent: &QuewdUserIdStr<'static>, now: Instant) {
         self.agents.insert(
             agent.clone(),
             AgentPushes {

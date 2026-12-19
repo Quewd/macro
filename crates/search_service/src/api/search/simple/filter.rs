@@ -15,7 +15,7 @@ use opensearch_client::search::unified::{
 };
 
 use crate::domain::email_search::{EmailScope, MAX_EMAIL_PROJECTS, ThreadStates, ViewerInboxes};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use uuid::Uuid;
 
 use crate::api::{
@@ -206,7 +206,7 @@ fn text_condition(text_match: &EmailTextMatch) -> EmailTextCondition {
 /// them: where `from:me` mail comes from.
 async fn own_inbox_addresses(
     ctx: &SearchHandlerState,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Vec<String>, SearchError> {
     let links = email_db_client::links::get::fetch_inboxes_for_macro_id(&ctx.db, user_id.as_ref())
         .await
@@ -292,7 +292,7 @@ fn mail_senders(from_me: Option<bool>, addresses: Vec<String>, joined: &[MailFro
 /// `joined` for mail from one of the senders of each `from:` joined by `OR`.
 pub(super) async fn email_search(
     ctx: &SearchHandlerState,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     filters: &item_filters::EmailFilters,
     should_include: bool,
     from_me: Option<bool>,
@@ -305,7 +305,7 @@ pub(super) async fn email_search(
     // Every inbox the caller can reach: their own plus those delegated to them.
     let (links, own_addresses) = tokio::try_join!(
         async {
-            email_db_client::links::get::fetch_search_inboxes_for_macro_id(
+            email_db_client::links::get::fetch_search_inboxes_for_quewd_id(
                 &ctx.db,
                 user_id.as_ref(),
             )

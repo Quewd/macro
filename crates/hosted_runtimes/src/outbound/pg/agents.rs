@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -30,7 +30,7 @@ impl ComputerAgents for PgComputerRepo {
     async fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, PgComputerError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, PgComputerError> {
         PgComputerAgents::new(self.pool.clone())
             .agent_of(computer)
             .await
@@ -39,7 +39,7 @@ impl ComputerAgents for PgComputerRepo {
     async fn computer_for_agent(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, PgComputerError> {
         PgComputerAgents::new(self.pool.clone())
             .computer_for_agent(team_id, agent)
@@ -49,7 +49,7 @@ impl ComputerAgents for PgComputerRepo {
     async fn has_live_computer(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, PgComputerError> {
         PgComputerAgents::new(self.pool.clone())
             .has_live_computer(team_id, agent)
@@ -58,7 +58,7 @@ impl ComputerAgents for PgComputerRepo {
 
     async fn live_computer_of_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, PgComputerError> {
         PgComputerAgents::new(self.pool.clone())
             .live_computer_of_agent(agent)
@@ -74,7 +74,7 @@ impl harnesses::domain::ports::ComputerTeamAgents for PgComputerAgents {
     async fn team_agents_of(
         &self,
         computers: &[ComputerId],
-    ) -> Result<HashMap<ComputerId, MacroUserIdStr<'static>>, PgComputerError> {
+    ) -> Result<HashMap<ComputerId, QuewdUserIdStr<'static>>, PgComputerError> {
         let ids: Vec<Uuid> = computers
             .iter()
             .map(|computer| computer.as_uuid())
@@ -97,7 +97,7 @@ impl harnesses::domain::ports::ComputerTeamAgents for PgComputerAgents {
         .await?;
         rows.into_iter()
             .map(|row| {
-                let agent = MacroUserIdStr::try_from(row.agent_user_id).map_err(|_| {
+                let agent = QuewdUserIdStr::try_from(row.agent_user_id).map_err(|_| {
                     PgComputerError::Corrupt("agent_user_id is not a Quewd user id".to_owned())
                 })?;
                 Ok((ComputerId::new_from_uuid(row.id), agent))
@@ -113,7 +113,7 @@ impl ComputerAgents for PgComputerAgents {
     async fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, PgComputerError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, PgComputerError> {
         use harnesses::domain::ports::ComputerTeamAgents;
         // A converted reservation is deleted with the insert, so the two
         // tables never both hold `computer`.
@@ -124,7 +124,7 @@ impl ComputerAgents for PgComputerAgents {
     async fn computer_for_agent(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, PgComputerError> {
         // A purchase still confirming counts: its id is the future computer's.
         let id = sqlx::query_scalar!(
@@ -146,7 +146,7 @@ impl ComputerAgents for PgComputerAgents {
     async fn has_live_computer(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, PgComputerError> {
         Ok(sqlx::query_scalar!(
             r#"
@@ -166,7 +166,7 @@ impl ComputerAgents for PgComputerAgents {
     #[tracing::instrument(skip(self, agent), err)]
     async fn live_computer_of_agent(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, PgComputerError> {
         let id = sqlx::query_scalar!(
             r#"

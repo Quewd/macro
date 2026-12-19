@@ -28,11 +28,11 @@ use axum::{
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOrInternal,
 };
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -44,12 +44,12 @@ mod test;
 pub trait ImportFlags: Send + Sync + 'static {
     /// The user's flags, or `None` when they cannot be read: every flagged
     /// import then reads as off.
-    async fn load(&self, user: &MacroUserIdStr<'static>) -> Option<feature_flags::FlagSnapshot>;
+    async fn load(&self, user: &QuewdUserIdStr<'static>) -> Option<feature_flags::FlagSnapshot>;
 }
 
 #[async_trait::async_trait]
 impl<F: feature_flags::FeatureFlags + 'static> ImportFlags for F {
-    async fn load(&self, user: &MacroUserIdStr<'static>) -> Option<feature_flags::FlagSnapshot> {
+    async fn load(&self, user: &QuewdUserIdStr<'static>) -> Option<feature_flags::FlagSnapshot> {
         feature_flags::FeatureFlags::load(self, user)
             .await
             .inspect_err(|error| {
@@ -63,7 +63,7 @@ impl<F: feature_flags::FeatureFlags + 'static> ImportFlags for F {
 pub struct ConnectorsRouterState<S, C, Auth> {
     connectors: Arc<S>,
     catalog: Arc<C>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
     importable: Arc<Importable>,
     import_flags: Option<Arc<dyn ImportFlags>>,
     on_connected: Option<ConnectorHook>,
@@ -88,7 +88,7 @@ impl<S, C, Auth> Clone for ConnectorsRouterState<S, C, Auth> {
     }
 }
 
-impl<S, C, Auth> FromRef<ConnectorsRouterState<S, C, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, C, Auth> FromRef<ConnectorsRouterState<S, C, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &ConnectorsRouterState<S, C, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -97,7 +97,7 @@ impl<S, C, Auth> FromRef<ConnectorsRouterState<S, C, Auth>> for MacroAuthorizati
 impl<S, C, Auth> ConnectorsRouterState<S, C, Auth> {
     /// What `user` can import from, reading their flags only when an import
     /// waits on one.
-    async fn importable_for(&self, user: &MacroUserIdStr<'static>) -> Importable {
+    async fn importable_for(&self, user: &QuewdUserIdStr<'static>) -> Importable {
         let snapshot = match (&self.import_flags, self.importable.flags().next()) {
             (Some(flags), Some(_)) => flags.load(user).await,
             _ => None,
@@ -114,14 +114,14 @@ impl<S, C, Auth> ConnectorsRouterState<S, C, Auth>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     /// The routes over the connection services and the catalog. No app is
     /// importable until [`with_importable`](Self::with_importable).
     pub fn new(
         connectors: S,
         catalog: C,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             connectors: Arc::new(connectors),
@@ -187,7 +187,7 @@ pub fn connectors_router<S, C, Auth, Global>(
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Global: Send + Sync,
 {
     Router::new()
@@ -303,12 +303,12 @@ impl IntoResponse for ConnectorsHttpError {
 #[tracing::instrument(skip_all, err)]
 pub async fn list_connectors<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<Vec<ConnectorResponse>>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     list_for(&state, &authorization.authorization.user.macro_user_id).await
 }
@@ -318,7 +318,7 @@ where
 /// change never waits on, or fails with, the directory of managed accounts.
 async fn refuse_managed<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
 ) -> Result<(), ConnectorsHttpError> {
     let Some(managed) = &state.managed else {
         return Ok(());
@@ -339,7 +339,7 @@ async fn refuse_managed<S, C, Auth>(
 /// [`list_connectors`] for `user`.
 pub(crate) async fn list_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
 ) -> Result<Json<Vec<ConnectorResponse>>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
@@ -375,13 +375,13 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn add_server<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(body): Json<AddServerRequest>,
 ) -> Result<(StatusCode, Json<ConnectorResponse>), ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     refuse_managed(&state, user).await?;
@@ -391,7 +391,7 @@ where
 /// [`add_server`] for `user`, added by `added_by`.
 pub(crate) async fn add_server_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     body: AddServerRequest,
     added_by: AddedBy,
 ) -> Result<(StatusCode, Json<ConnectorResponse>), ConnectorsHttpError>
@@ -469,12 +469,12 @@ where
 /// working client for catalog apps and for GitHub.
 pub async fn connector_availability<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    _authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    _authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Json<ConnectorAvailabilityResponse>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Json(state.availability.availability().await.into())
 }
@@ -495,13 +495,13 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn browse_catalog<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(params): Query<CatalogParams>,
 ) -> Result<Json<CatalogPageResponse>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     let page = state
@@ -540,13 +540,13 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn start_connect<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(path): Path<ConnectorPath>,
 ) -> Result<Json<ConnectStepResponse>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     refuse_managed(&state, user).await?;
@@ -556,7 +556,7 @@ where
 /// [`start_connect`] for `user`.
 pub(crate) async fn start_connect_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     path: &ConnectorPath,
     connecting: ConnectingFor,
 ) -> Result<Json<ConnectStepResponse>, ConnectorsHttpError>
@@ -594,13 +594,13 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn complete_connect<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(path): Path<ConnectorPath>,
 ) -> Result<Json<ConnectorResponse>, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     refuse_managed(&state, user).await?;
@@ -610,7 +610,7 @@ where
 /// [`complete_connect`] for `user`.
 pub(crate) async fn complete_connect_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     path: &ConnectorPath,
 ) -> Result<Json<ConnectorResponse>, ConnectorsHttpError>
 where
@@ -663,14 +663,14 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn update_connector<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(path): Path<ConnectorPath>,
     Json(body): Json<UpdateConnectorRequest>,
 ) -> Result<StatusCode, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     refuse_managed(&state, user).await?;
@@ -680,7 +680,7 @@ where
 /// [`update_connector`] for `user`.
 pub(crate) async fn update_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     path: &ConnectorPath,
     body: UpdateConnectorRequest,
 ) -> Result<StatusCode, ConnectorsHttpError>
@@ -724,13 +724,13 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn remove_connector<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(path): Path<ConnectorPath>,
 ) -> Result<StatusCode, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = &authorization.authorization.user.macro_user_id;
     refuse_managed(&state, user).await?;
@@ -740,7 +740,7 @@ where
 /// [`remove_connector`] for `user`.
 pub(crate) async fn remove_for<S, C, Auth>(
     state: &ConnectorsRouterState<S, C, Auth>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     path: &ConnectorPath,
 ) -> Result<StatusCode, ConnectorsHttpError>
 where
@@ -762,15 +762,15 @@ where
 #[tracing::instrument(skip_all, err)]
 pub async fn remove_account_connectors<S, C, Auth>(
     State(state): State<ConnectorsRouterState<S, C, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(user): Path<String>,
 ) -> Result<StatusCode, ConnectorsHttpError>
 where
     S: ConnectionManagementService,
     C: ConnectorCatalogService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
-    let user = MacroUserIdStr::parse_from_str(&user)
+    let user = QuewdUserIdStr::parse_from_str(&user)
         .map_err(|_| ConnectorsHttpError::InvalidRequest("not a user id".to_owned()))?
         .into_owned();
     let account = AgentAccount::new(user).ok_or(ConnectorsHttpError::NotAnAgent)?;

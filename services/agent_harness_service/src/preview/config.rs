@@ -1,7 +1,7 @@
-//! Typed deployment configuration, loaded through macro_env_var by MacroConfig.
+//! Typed deployment configuration, loaded through macro_env_var by QuewdConfig.
 use quewd_env::Environment;
 
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     #[macro_config_default(Environment::new_or_prod())]

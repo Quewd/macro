@@ -72,7 +72,7 @@ impl<B: BotFacts + 'static> SessionLineageRepo for PgAgentSessionRepo<B> {
     }
 
     #[tracing::instrument(err, skip_all)]
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         let teammate = sqlx::query_scalar!(
             r#"SELECT EXISTS (SELECT 1 FROM team_agents WHERE user_id = $1) AS "teammate!""#,
             user.as_ref(),

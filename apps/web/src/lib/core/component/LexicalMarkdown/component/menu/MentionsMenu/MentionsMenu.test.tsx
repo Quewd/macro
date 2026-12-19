@@ -816,7 +816,7 @@ const acmeContacts = Array.from(
       },
     }) as import('@core/context/quickAccess').EntityItem
 );
-const macroAgent: IUser = {
+const quewdAgent: IUser = {
   id: 'bot|00000000-0000-0000-0000-00000000a2a2',
   name: 'Quewd',
   email: 'Quewd',
@@ -930,8 +930,8 @@ const placeholderRows = (label: string) =>
 const contactRows = () => screen.queryAllByText(/^Acme contact \d$/).length;
 
 it.each([
-  ['Quewd and Codex', [codex, macroAgent]],
-  ['Quewd alone', [macroAgent]],
+  ['Quewd and Codex', [codex, quewdAgent]],
+  ['Quewd alone', [quewdAgent]],
 ])(
   'keeps the People rows for people still loading, so nothing moves under the highlight when they land (%s)',
   (_, agents) => {
@@ -968,7 +968,7 @@ it('lists nothing below Quewd on phones until the people it pins arrive, at the 
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(256);
   vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(384);
   const people = openWhilePeopleLoad({
-    agents: [codex, macroAgent],
+    agents: [codex, quewdAgent],
     phone: true,
   });
   const listed = () =>
@@ -1001,7 +1001,7 @@ it('keeps the highlighted row while people land above it', () => {
   // Quewd holds the letter but not at the start: it waits with Codex, so
   // People lists nobody yet and the first contact is highlighted.
   const people = openWhilePeopleLoad({
-    agents: [codex, macroAgent],
+    agents: [codex, quewdAgent],
     term: 'c',
     onPick,
   });
@@ -1017,7 +1017,7 @@ it('keeps the highlighted row while people land above it', () => {
 });
 
 it('waits for the re-read when a later read fails, instead of moving the rows below up', () => {
-  const people = openWhilePeopleLoad({ agents: [codex, macroAgent] });
+  const people = openWhilePeopleLoad({ agents: [codex, quewdAgent] });
   people.land();
   expect(screen.getByText('Ana Lima')).toBeTruthy();
 
@@ -1038,7 +1038,7 @@ it('waits for the re-read when a later read fails, instead of moving the rows be
 it('keeps People in place while its first answer loads even when no agent matches, holding the highlighted row', () => {
   const onPick = vi.fn();
   const people = openWhilePeopleLoad({
-    agents: [codex, macroAgent],
+    agents: [codex, quewdAgent],
     term: 'te',
     onPick,
   });
@@ -1062,7 +1062,7 @@ it('lists booking links that arrive late below People, leaving the highlighted r
   >([]);
   mocks.bookingLinks = links;
   const people = openWhilePeopleLoad({
-    agents: [macroAgent],
+    agents: [quewdAgent],
     sources: ['users', 'bookingLinks', 'crm'],
     onPick,
   });
@@ -1091,7 +1091,7 @@ it('lists booking links that arrive late below People, leaving the highlighted r
 });
 
 it('reads a failed people window again by itself, holding the People rows meanwhile', () => {
-  const people = openWhilePeopleLoad({ agents: [codex, macroAgent] });
+  const people = openWhilePeopleLoad({ agents: [codex, quewdAgent] });
 
   // A busy cache timed the read out: the menu reads it again and keeps waiting.
   people.fail();
@@ -1111,7 +1111,7 @@ it('reads a failed people window again by itself, holding the People rows meanwh
 });
 
 it('offers Retry when the people read fails again, and waits for the retried read as on opening', async () => {
-  const people = openWhilePeopleLoad({ agents: [codex, macroAgent] });
+  const people = openWhilePeopleLoad({ agents: [codex, quewdAgent] });
 
   people.fail();
   await Promise.resolve();

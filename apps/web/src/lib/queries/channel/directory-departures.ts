@@ -5,7 +5,7 @@ import {
   type Span,
   Telemetry,
   type TraceContext,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import type { ChannelDirectoryState, PrimaryChannelRead } from './directory';
 
 /** When a channel the viewer was seen leaving is checked again, after the

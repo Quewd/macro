@@ -3,7 +3,7 @@ import type { EntityData } from '@app/features/entity/types/entity';
 import { startUiOperation } from '@app/observability/ui-operation';
 import { URL_PARAMS as CHANNEL_PARAMS } from '@block-channel/constants';
 import { itemToBlockName } from '@core/constant/allBlocks';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { $getRoot, type LexicalEditor } from 'lexical';
 import { createSignal, createUniqueId, onCleanup } from 'solid-js';

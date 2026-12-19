@@ -6,7 +6,7 @@ use std::time::Duration;
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::models::{
     Access, AgentNotPaused, EndReason, Lease, Mode, NoticeClaim, PendingNotice, Person,
@@ -92,7 +92,7 @@ pub trait ScreenRepo: Send + Sync + 'static {
     /// The lease on the computer that runs `agent`, expired or not.
     fn agent_lease(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Lease>, Self::Err>> + Send;
 
     /// End `computer`'s socket rows not seen within `fresh` as
@@ -120,7 +120,7 @@ pub trait ScreenRepo: Send + Sync + 'static {
     fn open_sockets(
         &self,
         computer: ComputerId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         fresh: Duration,
     ) -> impl Future<Output = Result<(u32, u32), Self::Err>> + Send;
 
@@ -130,7 +130,7 @@ pub trait ScreenRepo: Send + Sync + 'static {
     /// never carry the same notice.
     fn claim_notices(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         kept: Duration,
         claim_for: Duration,
     ) -> impl Future<Output = Result<Vec<PendingNotice>, Self::Err>> + Send;
@@ -160,12 +160,12 @@ pub trait ScreenAccess: Send + Sync + 'static {
     type Err: std::error::Error + Send + Sync + 'static;
 
     /// Whether the computer rollout admits `user`.
-    fn rollout(&self, user: &MacroUserIdStr<'static>) -> impl Future<Output = bool> + Send;
+    fn rollout(&self, user: &QuewdUserIdStr<'static>) -> impl Future<Output = bool> + Send;
 
     /// Whether `user` may use `harness`'s screen in `mode`.
     fn authorize(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         harness: HarnessId,
         mode: Mode,
     ) -> impl Future<Output = Result<Access, Self::Err>> + Send;
@@ -174,7 +174,7 @@ pub trait ScreenAccess: Send + Sync + 'static {
     fn agent_of(
         &self,
         computer: ComputerId,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 }
 
 /// What the screen needs to know about people, from the crate that owns
@@ -186,7 +186,7 @@ pub trait People: Send + Sync + 'static {
     /// `user`'s name and kind; `None` when there is no such account.
     fn person(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Person>, Self::Err>> + Send;
 }
 

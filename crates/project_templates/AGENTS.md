@@ -27,5 +27,5 @@ Composition with the initiative, document and property services lives in
 
 ## Checks
 
-- `cargo test -p project_templates` against migrated local MacroDB;
+- `cargo test -p project_templates` against migrated local QuewdDB;
   `src/application/test.rs` covers date planning without a database.

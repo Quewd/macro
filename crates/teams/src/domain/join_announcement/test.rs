@@ -10,14 +10,14 @@ use super::*;
 
 const TEAM: Uuid = Uuid::from_u128(0x1111_1111_1111_1111_1111_1111_1111_1111);
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 fn announce(candidates: &[&str]) -> AnnounceJoin {
     AnnounceJoin {
         team_id: TEAM,
-        joined: user("alice@acme.com"),
+        joined: user("alice@acme.example.com"),
         joined_name: Some("Alice Example".to_owned()),
         candidates: candidates.iter().map(|email| user(email)).collect(),
     }
@@ -49,7 +49,7 @@ impl JoinAnnouncementRepository for FakeRepository {
     async fn claim(
         &self,
         _team_id: Uuid,
-        candidates: &[MacroUserIdStr<'static>],
+        candidates: &[QuewdUserIdStr<'static>],
         team_limit: u32,
     ) -> Result<Vec<ClaimedJoinEmail>, Report<JoinAnnouncementError>> {
         self.claim_calls.lock().unwrap().push(
@@ -79,7 +79,7 @@ impl JoinAnnouncementRepository for FakeRepository {
     async fn release(
         &self,
         _team_id: Uuid,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> Result<(), Report<JoinAnnouncementError>> {
         self.claimed.lock().unwrap().remove(recipient.email_str());
         self.released
@@ -138,14 +138,14 @@ async fn nobody_claimed_means_no_email() {
         JoinAnnouncementServiceImpl::new(FakeRepository::default(), FakeIngress::default());
 
     let report = service
-        .announce_join(announce(&["bob@acme.com"]))
+        .announce_join(announce(&["bob@acme.example.com"]))
         .await
         .unwrap();
 
     assert_eq!(report, AnnounceReport::default());
     assert_eq!(
         *service.repository.claim_calls.lock().unwrap(),
-        vec![strings(&["bob@acme.com"])]
+        vec![strings(&["bob@acme.example.com"])]
     );
     assert!(service.ingress.requests.lock().unwrap().is_empty());
 }
@@ -157,30 +157,30 @@ async fn the_joiner_and_duplicates_are_dropped_before_the_claim() {
 
     service
         .announce_join(announce(&[
-            "carol@acme.com",
+            "carol@acme.example.com",
             "ALICE@acme.com",
             "Bob@Acme.com",
-            "carol@acme.com",
-            "bob@acme.com",
+            "carol@acme.example.com",
+            "bob@acme.example.com",
         ]))
         .await
         .unwrap();
 
     assert_eq!(
         *service.repository.claim_calls.lock().unwrap(),
-        vec![strings(&["bob@acme.com", "carol@acme.com"])]
+        vec![strings(&["bob@acme.example.com", "carol@acme.example.com"])]
     );
 }
 
 #[tokio::test]
 async fn a_claimed_colleague_gets_one_email_from_the_joiner() {
     let service = JoinAnnouncementServiceImpl::new(
-        FakeRepository::eligible(&["bob@acme.com"]),
+        FakeRepository::eligible(&["bob@acme.example.com"]),
         FakeIngress::default(),
     );
 
     let report = service
-        .announce_join(announce(&["bob@acme.com", "dave@other.com"]))
+        .announce_join(announce(&["bob@acme.example.com", "dave@other.example.com"]))
         .await
         .unwrap();
 
@@ -208,10 +208,10 @@ async fn a_claimed_colleague_gets_one_email_from_the_joiner() {
         request["req"]["secondary_notification_entity"],
         serde_json::Value::Null
     );
-    assert_eq!(request["req"]["sender_id"], "macro|alice@acme.com");
+    assert_eq!(request["req"]["sender_id"], "macro|alice@acme.example.com");
     assert_eq!(
         request["req"]["recipient_ids"],
-        json!(["macro|bob@acme.com"])
+        json!(["macro|bob@acme.example.com"])
     );
     assert_eq!(
         request["req"]["notification"],
@@ -219,9 +219,9 @@ async fn a_claimed_colleague_gets_one_email_from_the_joiner() {
             "tag": "colleague_joined_macro",
             "content": {
                 "team_name": "Acme",
-                "joined_by": "macro|alice@acme.com",
+                "joined_by": "macro|alice@acme.example.com",
                 "joined_name": "Alice Example",
-                "recipient_email": "bob@acme.com",
+                "recipient_email": "bob@acme.example.com",
             },
         })
     );
@@ -236,12 +236,12 @@ async fn a_claimed_colleague_gets_one_email_from_the_joiner() {
 #[tokio::test]
 async fn a_failed_enqueue_releases_only_that_claim() {
     let service = JoinAnnouncementServiceImpl::new(
-        FakeRepository::eligible(&["bob@acme.com", "carol@acme.com"]),
-        FakeIngress::failing_for("macro|bob@acme.com"),
+        FakeRepository::eligible(&["bob@acme.example.com", "carol@acme.example.com"]),
+        FakeIngress::failing_for("macro|bob@acme.example.com"),
     );
 
     let report = service
-        .announce_join(announce(&["bob@acme.com", "carol@acme.com"]))
+        .announce_join(announce(&["bob@acme.example.com", "carol@acme.example.com"]))
         .await
         .unwrap();
 
@@ -255,11 +255,11 @@ async fn a_failed_enqueue_releases_only_that_claim() {
     );
     assert_eq!(
         *service.repository.released.lock().unwrap(),
-        strings(&["bob@acme.com"])
+        strings(&["bob@acme.example.com"])
     );
     assert_eq!(
         *service.repository.claimed.lock().unwrap(),
-        HashSet::from(["carol@acme.com".to_owned()])
+        HashSet::from(["carol@acme.example.com".to_owned()])
     );
 }
 
@@ -303,13 +303,13 @@ async fn a_storage_failure_is_an_error_and_sends_nothing() {
     let service = JoinAnnouncementServiceImpl::new(
         FakeRepository {
             fail_claims: true,
-            ..FakeRepository::eligible(&["bob@acme.com"])
+            ..FakeRepository::eligible(&["bob@acme.example.com"])
         },
         FakeIngress::default(),
     );
 
     let error = service
-        .announce_join(announce(&["bob@acme.com"]))
+        .announce_join(announce(&["bob@acme.example.com"]))
         .await
         .unwrap_err();
 

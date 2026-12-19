@@ -9,8 +9,8 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quewd_authorization::{
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
 use rootcause::Report;
 use serde_json::json;
@@ -27,7 +27,7 @@ impl JwtValidator for BearerIsUser {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         Ok(quewd_authorization::ValidatedCredential {
             origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
@@ -44,7 +44,7 @@ impl JwtValidator for BearerIsUser {
 }
 
 fn router(pool: &PgPool) -> Router {
-    let auth = MacroAuthorizationServiceImpl::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
         BearerIsUser,
         InternalAuthConfig {
             api_key: "test-internal-key".into(),
@@ -60,7 +60,7 @@ fn router(pool: &PgPool) -> Router {
                 entity_access::outbound::PgAccessRepository::new(pool.clone()),
             ),
         ),
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     ))
 }
 
@@ -93,7 +93,7 @@ fn put(caller: Option<&str>, body: serde_json::Value) -> Request<Body> {
     request.body(Body::from(body.to_string())).unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn iq_character_round_trips_and_is_forgotten_with_its_user(pool: PgPool) {
     let repo = test_repo(&pool);
     insert_user(&pool, OTHER).await;
@@ -115,7 +115,7 @@ async fn iq_character_round_trips_and_is_forgotten_with_its_user(pool: PgPool) {
     assert_eq!(repo.user_iq_character(&other).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_devices_of_one_person_show_the_same_iq_character(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     insert_user(&pool, OTHER).await;

@@ -523,7 +523,7 @@ fn event_with_call(title: &str) -> email_e2e::gmail_emulator::NewEvent {
 /// rest of the description stays. Fails when the exported file carries the
 /// join link. (cal-invitation-mail)
 #[tokio::test(flavor = "multi_thread")]
-async fn an_exported_event_file_leaves_out_the_macro_call_link() -> Result<(), Report> {
+async fn an_exported_event_file_leaves_out_the_quewd_call_link() -> Result<(), Report> {
     let stack = calendar_stack().await?;
     let ada = stack.user("ada").await?;
     add_google_mailbox(&stack, &ada)?;
@@ -559,7 +559,7 @@ async fn an_exported_event_file_leaves_out_the_macro_call_link() -> Result<(), R
 /// the link. Fails when sharing an event in a channel hands every member
 /// the way into the call. (cal-invitation-mail)
 #[tokio::test(flavor = "multi_thread")]
-async fn a_channel_shared_event_shows_others_no_macro_call_link() -> Result<(), Report> {
+async fn a_channel_shared_event_shows_others_no_quewd_call_link() -> Result<(), Report> {
     let stack = calendar_stack().await?;
     let ada = stack.user("ada").await?;
     let ben = stack.user("ben").await?;

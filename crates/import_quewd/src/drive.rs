@@ -11,7 +11,7 @@ use axum::{
     extract::{Query, State},
 };
 use connectors::McpConnectionsService;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationService, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use sqlx::{Postgres, QueryBuilder};
@@ -203,9 +203,9 @@ fn split(fid: &str) -> (String, String) {
 }
 
 #[tracing::instrument(skip_all)]
-pub(crate) async fn search_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn search_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<SearchQuery>,
 ) -> Result<Json<SearchResponse>, Error> {
     let kind = q.kind.filter(|k| !k.is_empty());
@@ -385,9 +385,9 @@ fn path_of(metadata: &Value) -> Option<String> {
 }
 
 #[tracing::instrument(skip_all, fields(changes = request.changes.len()))]
-pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService>(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<EditRequest>,
 ) -> Result<Json<EditResponse>, Error> {
     let changes = request.changes;
@@ -666,10 +666,10 @@ pub struct NewFolder {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn new_folder_handler<
     S: McpConnectionsService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<QuewdRouterState<S, Auth>>,
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(request): Json<NewFolder>,
 ) -> Result<Json<ItemResponse>, Error> {
     let name = check_name(&request.name)?;

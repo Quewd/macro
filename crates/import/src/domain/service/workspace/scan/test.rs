@@ -14,7 +14,7 @@ struct Recorder(mpsc::UnboundedSender<(Instant, ScanCounts)>);
 impl NotionPlanRepo for Recorder {
     async fn approve_reviewed_write(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: &crate::domain::ports::ReviewedApproval,
@@ -24,28 +24,28 @@ impl NotionPlanRepo for Recorder {
 
     async fn set_plan_warnings(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: &[String],
     ) -> Result<bool> {
         unreachable!("recording a scan never plans")
     }
 
-    async fn dependency_ids(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> Result<Vec<Uuid>> {
+    async fn dependency_ids(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> Result<Vec<Uuid>> {
         unreachable!("scan does not review dependencies")
     }
 
-    async fn require_replan(&self, _: &MacroUserIdStr<'static>, _: Uuid, _: &str) -> Result<bool> {
+    async fn require_replan(&self, _: &QuewdUserIdStr<'static>, _: Uuid, _: &str) -> Result<bool> {
         unreachable!("recording a scan never defers objects")
     }
 
-    async fn clear_stale_link(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> Result<bool> {
+    async fn clear_stale_link(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> Result<bool> {
         unreachable!("recording a scan never replaces links")
     }
 
     async fn renew_deleted_copy<F, Fut>(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: Option<&str>,
@@ -61,7 +61,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn replace_plan(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: &[PlanRow],
     ) -> Result<Vec<ImportEntity>> {
@@ -70,7 +70,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn update_plan_rows(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: &[PlanRow],
     ) -> Result<u64> {
@@ -79,7 +79,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn attach_review(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: agent_session::domain::model::AgentSessionId,
@@ -89,7 +89,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn release_review(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
     ) -> Result<()> {
@@ -98,7 +98,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn start_reviewed_write(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
     ) -> Result<RunStatus> {
@@ -107,7 +107,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn transition_run(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: &[RunStatus],
         _: RunStatus,
@@ -118,7 +118,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn team_copies(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[String],
     ) -> Result<Vec<ImportEntity>> {
         unreachable!("recording a scan never reads team copies")
@@ -126,7 +126,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn set_plan_sharing(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Uuid],
         _: &[Uuid],
     ) -> Result<u64> {
@@ -135,7 +135,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn claim_importing(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Uuid],
         _: &[Uuid],
         _: Option<Uuid>,
@@ -145,7 +145,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn claim_reviewed(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: &[Uuid],
@@ -157,7 +157,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn claim_team_object(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: Uuid,
         _: bool,
@@ -167,7 +167,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn record_held_written(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &crate::domain::models::WrittenObject,
         _: crate::domain::ports::HeldClaim,
     ) -> Result<crate::domain::ports::HeldWrite<()>> {
@@ -176,7 +176,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn mark_held_imported(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: &str,
@@ -187,7 +187,7 @@ impl NotionPlanRepo for Recorder {
 
     async fn fail_held(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: crate::domain::ports::RunLease,
@@ -195,13 +195,13 @@ impl NotionPlanRepo for Recorder {
         unreachable!("recording a scan never writes objects")
     }
 
-    async fn wait_on(&self, _: &MacroUserIdStr<'static>, _: Uuid, _: Uuid) -> Result<bool> {
+    async fn wait_on(&self, _: &QuewdUserIdStr<'static>, _: Uuid, _: Uuid) -> Result<bool> {
         unreachable!("recording a scan never waits")
     }
 
     async fn record_scan(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         source: ImportSource,
         scanned: ScanCounts,
         _: Option<crate::domain::ports::RunAttempt>,
@@ -214,7 +214,7 @@ impl NotionPlanRepo for Recorder {
 
 #[tokio::test(start_paused = true)]
 async fn scan_counts_are_written_at_most_every_two_seconds_and_once_at_the_end() {
-    let user = MacroUserIdStr::parse_from_str("macro|owner@acme.test")
+    let user = QuewdUserIdStr::parse_from_str("macro|owner@acme.test")
         .unwrap()
         .into_owned();
     let (writes, mut written) = mpsc::unbounded_channel();

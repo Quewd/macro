@@ -411,12 +411,12 @@ export function calculateSpreadsheetForAi(
       throw new Error(
         'Scratch formulas must start with = and contain at most 10,000 characters.'
       );
-    let name = `__MacroScratch_${index}`;
+    let name = `__QuewdScratch_${index}`;
     while (
       workbook.some((item) => item.name.toLowerCase() === name.toLowerCase())
     )
       name += '_';
-    const scratchId = `__macro_scratch_${crypto.randomUUID()}`;
+    const scratchId = `__quewd_scratch_${crypto.randomUUID()}`;
     const scratch: SpreadsheetWorkbookSheet = {
       id: scratchId,
       name,

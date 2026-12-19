@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { LoroManager } from '@quewd/collaboration/collab/manager';
 import type { RawUpdate } from '@quewd/collaboration/collab/shared';
 import {

@@ -9,7 +9,7 @@ use crate::domain::{
 use async_trait::async_trait;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn setup_rows_record_states_backoff_and_count_as_team_data(pool: PgPool) {
     let (team, _) = another_team(&pool).await;
     let repository = PgRepository::new(pool).expect("repository");
@@ -95,7 +95,7 @@ async fn setup_rows_record_states_backoff_and_count_as_team_data(pool: PgPool) {
     assert_eq!(repository.vault_setup(team).await.expect("state"), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn drift_is_recorded_without_a_request_and_outcomes_only_finish_open_requests(pool: PgPool) {
     let (team, _) = another_team(&pool).await;
     let repository = PgRepository::new(pool).expect("repository");
@@ -120,7 +120,7 @@ async fn drift_is_recorded_without_a_request_and_outcomes_only_finish_open_reque
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_items_intents_and_enrollments_prove_a_namespace_existed(pool: PgPool) {
     let (team, actor) = another_team(&pool).await;
     let (repository, _, mut record) = folder_fixture(pool).await;
@@ -201,7 +201,7 @@ fn login(operation_id: Uuid) -> WriteItem {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_first_writes_ask_the_provisioner_once(pool: PgPool) {
     // A member's team with no items yet: its first write sets the vault up.
     let (team, actor) = another_team(&pool).await;
@@ -251,7 +251,7 @@ async fn concurrent_first_writes_ask_the_provisioner_once(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_timed_out_first_write_releases_the_lease_before_it_returns(pool: PgPool) {
     // A member's team with no items yet: its first write sets the vault up.
     let (team, actor) = another_team(&pool).await;
@@ -287,7 +287,7 @@ async fn a_timed_out_first_write_releases_the_lease_before_it_returns(pool: PgPo
         .expect("the lease is free at once");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_resume_worker_gets_the_trace_of_the_write_that_requested_setup(pool: PgPool) {
     use opentelemetry::trace::{TraceContextExt, TracerProvider};
     use tracing::Instrument;
@@ -319,7 +319,7 @@ async fn the_resume_worker_gets_the_trace_of_the_write_that_requested_setup(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_backfill_requests_setup_once_for_each_live_team_without_one(pool: PgPool) {
     let fresh = owned_team(&pool, "fresh").await;
     let closed = owned_team(&pool, "closed").await;

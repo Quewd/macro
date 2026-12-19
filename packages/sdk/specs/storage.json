@@ -36259,7 +36259,7 @@
             }
           }
         ],
-        "description": "Events that can be published to [`MacroAgentMailTopic`]."
+        "description": "Events that can be published to [`QuewdAgentMailTopic`]."
       },
       "AgentMcpServer": {
         "type": "object",
@@ -36497,7 +36497,7 @@
             }
           }
         ],
-        "description": "Events publishable to [`MacroAgentSessionLifecycleTopic`].\n\nThe serde tag and [`AgentSessionLifecycleEventName`] spell the same wire\nnames: subscribers filter on them, so they are API. The\n`event_names_match_the_wire` test holds the two in step. Exhaustive on\npurpose: a consumer's match should break when a variant is added."
+        "description": "Events publishable to [`QuewdAgentSessionLifecycleTopic`].\n\nThe serde tag and [`AgentSessionLifecycleEventName`] spell the same wire\nnames: subscribers filter on them, so they are API. The\n`event_names_match_the_wire` test holds the two in step. Exhaustive on\npurpose: a consumer's match should break when a variant is added."
       },
       "AgentSessionSource": {
         "type": "string",
@@ -40956,7 +40956,7 @@
             "description": "Attempt id."
           },
           "requester_id": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "Person asking to join."
           },
           "resolved_at": {
@@ -40970,7 +40970,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Participant who approved or denied it."
               }
             ]
@@ -41033,7 +41033,7 @@
             "description": "The attempt; channel participants read its current outcome by id."
           },
           "requester_id": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "Person asking to join."
           },
           "requester_name": {
@@ -41106,7 +41106,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User the actor created the channel for, when the actor is a bot."
               }
             ]
@@ -41114,7 +41114,7 @@
           "participant_user_ids": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Active participants after creation (including the owner)."
           }
@@ -41137,7 +41137,7 @@
           "participant_user_ids": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Active participants just before the delete. The channel and its\nmemberships are gone by the time this is consumed, so consumers that\ntell members about the delete cannot look them up."
           }
@@ -41442,7 +41442,7 @@
           "added_user_ids": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Users added by this mutation."
           },
@@ -41477,13 +41477,13 @@
             "description": "Type of channel the participants were removed from."
           },
           "removed_by": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "Actor who removed the participants; equals the sole removed user for a\nself-service leave."
           },
           "removed_user_ids": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Users removed by this mutation."
           }
@@ -41495,7 +41495,7 @@
         "required": ["channel_id", "actor"],
         "properties": {
           "actor": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "User who changed the picture."
           },
           "channel_id": {
@@ -41766,7 +41766,7 @@
             }
           }
         ],
-        "description": "Events that can be published to [`MacroChannelsTopic`]."
+        "description": "Events that can be published to [`QuewdChannelsTopic`]."
       },
       "ChannelType": {
         "type": "string",
@@ -41779,7 +41779,7 @@
         "required": ["channel_id", "actor"],
         "properties": {
           "actor": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "The user who updated the channel."
           },
           "channel_id": {
@@ -42900,7 +42900,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Who submitted the command, if acting on a user's behalf."
               }
             ]
@@ -45533,7 +45533,7 @@
       },
       "CustomSpeakerAssignment": {
         "type": "object",
-        "description": "One per-diarized-speaker override, used in [`EditCallTranscriptRequest`].\n\n`custom_speaker = None` clears any existing override for this\n`diarized_speaker_id`; `Some(macro_user_id)` sets it. The string is\nexpected to parse as a `MacroUserId` (e.g. `macro|alice@example.com`);\nthe service layer rejects malformed values with `400 Bad Request`.",
+        "description": "One per-diarized-speaker override, used in [`EditCallTranscriptRequest`].\n\n`custom_speaker = None` clears any existing override for this\n`diarized_speaker_id`; `Some(macro_user_id)` sets it. The string is\nexpected to parse as a `QuewdUserId` (e.g. `macro|alice@example.com`);\nthe service layer rejects malformed values with `400 Bad Request`.",
         "required": ["diarizedSpeakerId", "customSpeaker"],
         "properties": {
           "customSpeaker": {
@@ -46312,7 +46312,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose feed this copy belongs on, when different from the actor."
               }
             ]
@@ -46386,7 +46386,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose feed this creation belongs on, when different from\n[`Self::actor`]. Absent means the actor is also the subject."
               }
             ]
@@ -46427,7 +46427,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The authenticated user who deleted the document; `None` for\nunauthenticated or internal callers."
               }
             ]
@@ -46442,7 +46442,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose feed this delete belongs on, when different from\n[`Self::actor`]."
               }
             ]
@@ -46751,7 +46751,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The users id if present"
               }
             ]
@@ -47125,7 +47125,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose feed this edit belongs on, when different from\n[`Self::actor`]."
               }
             ]
@@ -47152,7 +47152,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User represented by an agent, if any."
               }
             ]
@@ -47324,7 +47324,7 @@
             }
           }
         ],
-        "description": "Events that can be published to [`MacroDocumentsTopic`]."
+        "description": "Events that can be published to [`QuewdDocumentsTopic`]."
       },
       "DocumentUpdatedMetadata": {
         "type": "object",
@@ -47341,7 +47341,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The authenticated user who performed the update; `None` for\nunauthenticated or internal callers."
               }
             ]
@@ -47378,7 +47378,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose feed this update belongs on, when different from\n[`Self::actor`]."
               }
             ]
@@ -57213,7 +57213,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The agent teammate whose computer this is, when it is one. People\nreach the agent by message; nothing else may run on its computer.\nSet on the caller-facing listings, a patch's answer and\n`authorize_harness`."
               }
             ]
@@ -57768,7 +57768,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User who prompted it, absent when a bot acted on nobody's behalf."
               }
             ]
@@ -57966,7 +57966,7 @@
           "memberIds": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Member user ids. The owner is never stored here."
           },
@@ -57975,7 +57975,7 @@
             "description": "Display name."
           },
           "ownerId": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "Owner of the initiative."
           },
           "sharePermission": {
@@ -59060,7 +59060,7 @@
           }
         }
       },
-      "MacroUserIdStr": {
+      "QuewdUserIdStr": {
         "type": "string"
       },
       "MailReceivedMetadata": {
@@ -61947,7 +61947,7 @@
           "user_ids": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Their user ids, the people it is shared with by name first."
           }
@@ -63937,7 +63937,7 @@
             }
           }
         ],
-        "description": "Events that can be published to [`MacroPasswordsTopic`]."
+        "description": "Events that can be published to [`QuewdPasswordsTopic`]."
       },
       "PasswordTotpBody": {
         "type": "object",
@@ -68688,7 +68688,7 @@
           "audience": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MacroUserIdStr"
+              "$ref": "#/components/schemas/QuewdUserIdStr"
             },
             "description": "Everyone with a stake in what happens next: the owner plus every user\nwho has prompted or answered this session. Resolved by the emitter so\na consumer fanning out never has to read the session's log."
           },
@@ -68712,7 +68712,7 @@
             ]
           },
           "owner_id": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "User who owns the session."
           },
           "session_id": {
@@ -76268,7 +76268,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User who prompted it, absent when a bot acted on nobody's behalf."
               }
             ]
@@ -76314,7 +76314,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User who prompted it, absent when a bot acted on nobody's behalf."
               }
             ]
@@ -76351,7 +76351,7 @@
                 "type": "null"
               },
               {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "User who prompted it, absent when a bot acted on nobody's behalf."
               }
             ]
@@ -77401,7 +77401,7 @@
             "description": "URL of the new picture; `None` when the picture was removed."
           },
           "user_id": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "User whose profile picture changed."
           }
         }
@@ -77437,7 +77437,7 @@
             }
           }
         ],
-        "description": "Events that can be published to [`MacroUsersTopic`]."
+        "description": "Events that can be published to [`QuewdUsersTopic`]."
       },
       "UserViewsResponse": {
         "type": "object",

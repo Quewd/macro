@@ -2,7 +2,7 @@
 //! links they own and those delegated to them.
 
 use email::domain::ports::EmailRepo;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 
@@ -30,7 +30,7 @@ where
     )]
     async fn among(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         inboxes: &[Uuid],
     ) -> Result<Vec<Uuid>, OwnerInboxesError> {
         let theirs = self

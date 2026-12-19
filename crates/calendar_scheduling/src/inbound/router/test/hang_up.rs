@@ -193,7 +193,7 @@ async fn a_visitor_who_hangs_up_mid_booking_is_booked_without_recovery(pool: sql
     ));
     let app: Router = router(RouterState::new(
         service,
-        MacroAuthorizationState::new(Arc::new(Identity)),
+        QuewdAuthorizationState::new(Arc::new(Identity)),
     ))
     .layer(axum::middleware::from_fn_with_state(
         HangUp::new(Mutex::new(Some(hang_up))),

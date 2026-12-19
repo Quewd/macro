@@ -55,7 +55,7 @@ use agent_session::domain::service::AgentSessionServiceImpl;
 use agent_session::domain::session::StopReason;
 use agent_session::testing::{InMemoryAgentSessionRepo, RecordingLifecyclePublisher};
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use tokio::sync::mpsc;
 use trigger_context::{
@@ -94,8 +94,8 @@ fn admitting_funding() -> agent_api_keys::domain::SessionFunding {
     )
 }
 
-fn sender() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("asker@example.com").expect("a valid user id")
+fn sender() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("asker@example.com").expect("a valid user id")
 }
 
 #[test]
@@ -108,8 +108,8 @@ fn disconnected_harness_errors_keep_the_session_error_classification() {
 
 /// A sender holding the admin role - the identity the Daytona staff gate
 /// admits. Staff is the role, never an email domain.
-fn staff_sender() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("staff@example.com").expect("a valid user id")
+fn staff_sender() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("staff@example.com").expect("a valid user id")
 }
 
 /// The staff list every test harness is built with: only [`staff_sender`].
@@ -203,7 +203,7 @@ fn forward_message(content: &str) -> DeliverAction {
 #[derive(Clone, Default)]
 struct PromptContextMock {
     unauthorized: Arc<Mutex<Option<String>>>,
-    authorized: Arc<Mutex<Vec<(MacroUserIdStr<'static>, AnnounceOrigin)>>>,
+    authorized: Arc<Mutex<Vec<(QuewdUserIdStr<'static>, AnnounceOrigin)>>>,
     /// Messages deleted since they were posted.
     deleted: Arc<Mutex<Vec<quewd_uuid::Uuid>>>,
 }
@@ -216,7 +216,7 @@ impl PromptContextMock {
         }
     }
 
-    fn authorized(&self) -> Vec<(MacroUserIdStr<'static>, AnnounceOrigin)> {
+    fn authorized(&self) -> Vec<(QuewdUserIdStr<'static>, AnnounceOrigin)> {
         self.authorized.lock().unwrap().clone()
     }
 
@@ -229,7 +229,7 @@ impl PromptContextMock {
 impl MessagePromptContext for PromptContextMock {
     async fn authorize_origin(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         origin: &AnnounceOrigin,
     ) -> crate::domain::error::Result<()> {
         if let Some(message) = self.unauthorized.lock().unwrap().clone() {
@@ -337,7 +337,7 @@ impl crate::domain::ports::HarnessBindings for MirrorBindings {
     async fn access_facts(
         &self,
         _bot: BotId,
-        _actor: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _actor: Option<&quewd_user_id::user_id::QuewdUserIdStr<'static>>,
     ) -> anyhow::Result<Option<crate::domain::model::RuntimeAccessFacts>> {
         Ok(self.facts.lock().unwrap().clone())
     }
@@ -452,7 +452,7 @@ struct TurnSignals {
 }
 
 /// A session and who followed it when one of its updates was published.
-type FollowersAtUpdate = (AgentSessionId, Vec<MacroUserIdStr<'static>>);
+type FollowersAtUpdate = (AgentSessionId, Vec<QuewdUserIdStr<'static>>);
 
 /// Session realtime that records, for each session update it publishes, who followed the session
 /// at that moment: what a viewer's list re-read of the session would find.
@@ -471,7 +471,7 @@ impl FollowersAtPublish {
     }
 
     /// Followers of `session` at each of its updates so far, in order.
-    fn followers_at_updates(&self, session: AgentSessionId) -> Vec<Vec<MacroUserIdStr<'static>>> {
+    fn followers_at_updates(&self, session: AgentSessionId) -> Vec<Vec<QuewdUserIdStr<'static>>> {
         self.seen
             .lock()
             .expect("published updates lock")
@@ -2162,7 +2162,7 @@ async fn an_old_domain_account_without_the_admin_role_cannot_drive_a_sandboxed_c
             ControlEvent {
                 action: AgentAction::prompt("spend daytona credits"),
                 action_id: None,
-                actor: Some(MacroUserIdStr::try_from_email("someone@quewd.com").unwrap()),
+                actor: Some(QuewdUserIdStr::try_from_email("someone@quewd.com").unwrap()),
                 context: None,
                 client: None,
                 prompter: agent_session::domain::model::PrompterKind::User,
@@ -4794,7 +4794,7 @@ impl SelectedRepositories {
 impl crate::domain::ports::ReachableRepositories for SelectedRepositories {
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> crate::domain::error::Result<Vec<crate::domain::model::ReachableRepository>> {
         Ok(self.0.clone())
     }

@@ -617,7 +617,7 @@ Instances on one machine do not share sessions, even though browsers ignore the
 port when they scope cookies. The HTTPS proxy stores each instance's cookies
 under its own prefix, after any `__Host-` or `__Secure-`
 (`macro-<instance>--local-macro-access-token`,
-`__Host-macro-<instance>--macro_mcp_oauth`). It forwards a service only that
+`__Host-macro-<instance>--quewd_mcp_oauth`). It forwards a service only that
 instance's cookies, under their real names, so services and the app behave as
 usual on `localhost`, the machine hostname, a tailnet name, or a tunnel. Every
 other cookie stays in the browser: other instances' cookies, and unprefixed ones
@@ -650,7 +650,7 @@ use that same HTTPS origin for attached local stacks.
 If your host firewall blocks Docker-to-host traffic, allow the instance's
 Docker network to reach the Vite port through `host.docker.internal`.
 Startup waits up to 300 seconds for Vite to serve `/app/` on the host (a cold
-dev server optimizes its dependencies first; set `MACRO_LOCAL_FRONTEND_READY_SECS`
+dev server optimizes its dependencies first; set `QUEWD_LOCAL_FRONTEND_READY_SECS`
 to wait longer), then verifies `/app/` through the HTTPS proxy within 45 seconds
 before printing “ready”; a listening Vite port alone is insufficient. A failure
 at **Checking frontend through HTTPS proxy**, with proxy logs such as

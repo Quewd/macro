@@ -4,7 +4,7 @@
  * possessive of the owner whose access the call spends ("your", "Alice's").
  */
 
-import type { ToolName as MacroToolName } from '@service-cognition/generated/tools/tool';
+import type { ToolName as QuewdToolName } from '@service-cognition/generated/tools/tool';
 
 type Wording = (whose: string) => string;
 
@@ -12,7 +12,7 @@ type Wording = (whose: string) => string;
  * Every Quewd tool, so a new one does not type-check until it is worded.
  * `null` for the tools that use nobody's access and so are never held.
  */
-const MACRO_TOOLS: Record<MacroToolName, Wording | null> = {
+const MACRO_TOOLS: Record<QuewdToolName, Wording | null> = {
   AddCompanyDomain: (whose) => `add a domain to a company in ${whose} CRM`,
   AddSharedCalendarEvent: (whose) => `add a shared event to ${whose} calendar`,
   AddToPipeline: (whose) => `add deals to ${whose} pipelines`,
@@ -213,7 +213,7 @@ const MACRO_TOOLS: Record<MacroToolName, Wording | null> = {
   WebSearch: null,
 };
 
-function isMacroTool(tool: string): tool is MacroToolName {
+function isQuewdTool(tool: string): tool is QuewdToolName {
   return Object.hasOwn(MACRO_TOOLS, tool);
 }
 
@@ -236,7 +236,7 @@ export function describeToolCall(
     return `use ${whose} ${server.name} account (${toolWords(tool)})`;
   }
   // A tool newer than this build, or one never held, reads by its name.
-  const wording = isMacroTool(tool) ? MACRO_TOOLS[tool] : null;
+  const wording = isQuewdTool(tool) ? MACRO_TOOLS[tool] : null;
   return wording ? wording(whose) : `use ${whose} Quewd (${toolWords(tool)})`;
 }
 

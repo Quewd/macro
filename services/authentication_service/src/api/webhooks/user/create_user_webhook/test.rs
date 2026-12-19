@@ -11,7 +11,7 @@ use model::authentication::webhooks::{
 };
 use serde_json::Value;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use roles_and_permissions::domain::{
     model::UserRolesAndPermissionsError,
@@ -27,12 +27,12 @@ use super::{
 struct FixedStaff(Result<Vec<&'static str>, ()>);
 
 impl StaffDirectory for FixedStaff {
-    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<MacroUserIdStr<'static>>> {
+    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<QuewdUserIdStr<'static>>> {
         Box::pin(async {
             match &self.0 {
                 Ok(ids) => Ok(ids
                     .iter()
-                    .map(|id| MacroUserIdStr::try_from(id.to_string()).unwrap())
+                    .map(|id| QuewdUserIdStr::try_from(id.to_string()).unwrap())
                     .collect()),
                 Err(()) => Err(UserRolesAndPermissionsError::UserDoesNotExist),
             }
@@ -41,14 +41,14 @@ impl StaffDirectory for FixedStaff {
 
     fn staff_among<'a>(
         &'a self,
-        _users: &'a [MacroUserIdStr<'static>],
-    ) -> StaffFuture<'a, std::collections::HashSet<MacroUserIdStr<'static>>> {
+        _users: &'a [QuewdUserIdStr<'static>],
+    ) -> StaffFuture<'a, std::collections::HashSet<QuewdUserIdStr<'static>>> {
         unreachable!("the support channel reads the whole staff list")
     }
 }
 
-fn uid(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).unwrap()
+fn uid(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).unwrap()
 }
 
 /// The support channel's members are exactly the Quewd staff accounts.

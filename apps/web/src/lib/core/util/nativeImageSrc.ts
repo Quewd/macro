@@ -2,7 +2,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isImageProxyUrl } from '@core/util/imageProxy';
 import { isTauri } from '@core/util/platform';
 import { platformFetch } from '@core/util/platformFetch';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import {
   type Accessor,

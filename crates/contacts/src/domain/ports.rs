@@ -15,7 +15,7 @@ use crate::domain::models::people::{
 };
 use crate::domain::models::query::{ContactLookup, ContactSearch};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::collections::HashSet;
 use uuid::Uuid;
@@ -25,13 +25,13 @@ pub trait ContactsRepository: Send + Sync + 'static {
     /// Gets the list of contact user IDs for a given user.
     fn get_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        user_id: QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// Creates connection pairs between users within a transaction.
     fn create_connections(
         &self,
-        connections: Vec<(MacroUserIdStr<'_>, MacroUserIdStr<'_>)>,
+        connections: Vec<(QuewdUserIdStr<'_>, QuewdUserIdStr<'_>)>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 }
 
@@ -43,10 +43,10 @@ pub trait ContactListRepository: Send + Sync + 'static {
     /// Returns the added (owner, contact) pairs.
     fn record_interactions(
         &self,
-        users: &[MacroUserIdStr<'static>],
-        peers: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
+        peers: &[QuewdUserIdStr<'static>],
     ) -> impl Future<
-        Output = Result<Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>, Report>,
+        Output = Result<Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>, Report>,
     > + Send;
 
     /// Add contacts to the inbox owner's list for that inbox, skipping the
@@ -55,23 +55,23 @@ pub trait ContactListRepository: Send + Sync + 'static {
     fn record_inbox_contacts(
         &self,
         inbox: &InboxSource,
-        contacts: &[MacroUserIdStr<'static>],
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        contacts: &[QuewdUserIdStr<'static>],
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// Add `contact` to `owner`'s `invited` list, skipping a self-invite.
     /// Directed: the contact's directory is unchanged. Returns whether the row
     /// was added.
     fn record_invite(
         &self,
-        owner: &MacroUserIdStr<'static>,
-        contact: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
+        contact: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// The ids among `ids` that have no profile (deleted accounts).
     fn missing_profiles(
         &self,
-        ids: &[MacroUserIdStr<'static>],
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        ids: &[QuewdUserIdStr<'static>],
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// Remove the user's own lists and every list entry naming them. Returns
     /// the other owners who lost them. Fails while the user's profile still
@@ -79,8 +79,8 @@ pub trait ContactListRepository: Send + Sync + 'static {
     /// them back.
     fn delete_user_lists(
         &self,
-        user: &MacroUserIdStr<'static>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        user: &QuewdUserIdStr<'static>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 /// Bounded reads of the directed, list-aware directory: a person is in a
@@ -93,7 +93,7 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// order after the cursor.
     fn list_directory_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> impl Future<Output = Result<ContactIdPage, Report>> + Send;
@@ -101,15 +101,15 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// The requested ids that are in the viewer's directory, in request order.
     fn lookup_listed_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// The viewer's lists each requested contact is in, in request order.
     /// Contacts in none, including the viewer, are left out.
     fn contact_lists(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> impl Future<Output = Result<Vec<ListedContact>, Report>> + Send;
 
@@ -117,7 +117,7 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// the subject, in user-id order after the cursor.
     fn audience_page(
         &self,
-        subject: MacroUserIdStr<'_>,
+        subject: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> impl Future<Output = Result<ContactIdPage, Report>> + Send;
@@ -129,7 +129,7 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// matches first. Each match carries its lists. Return at most `limit`.
     fn search_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         needle: &str,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -141,7 +141,7 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// lists. Return at most `limit`.
     fn name_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -150,15 +150,15 @@ pub trait ContactListReader: Send + Sync + 'static {
     /// `outlook` lists), each once, in no particular order.
     fn inbox_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        viewer: QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// One page of the members of one of the viewer's lists, in contact-id
     /// order after the cursor. The viewer is never a member of their own
     /// lists, `teammates` included.
     fn list_members(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
@@ -170,16 +170,16 @@ pub trait ContactsPageRepository: Send + Sync + 'static {
     /// Select only requested graph neighbors or self, preserving request order.
     fn lookup_contact_ids(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// Return only the viewer's graph neighbors and self, in stable contact-ID
     /// order, after the cursor. Apply the bound in storage, not after loading all
     /// contacts. Preserve continuation progress when skipping invalid legacy IDs.
     fn contact_id_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> impl Future<Output = Result<ContactIdPage, Report>> + Send;
@@ -190,16 +190,16 @@ pub trait ContactsPageService: Send + Sync + 'static {
     /// Authorize exact IDs against the authenticated viewer's directory.
     fn lookup_contact_ids(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 
     /// Read the authenticated viewer's contacts, including self, without an
     /// in-memory full-directory intermediate. The adapter supplies the viewer
     /// from authentication, never from a request body or cursor.
     fn contact_id_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> impl Future<Output = Result<ContactIdPage, Report>> + Send;
@@ -212,7 +212,7 @@ pub trait PeopleSearchRepository: Send + Sync + 'static {
     /// Rank teammates first, then prefix matches, and return at most `limit`.
     fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         needle: &str,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -223,7 +223,7 @@ pub trait PeopleSearchRepository: Send + Sync + 'static {
     /// `limit`.
     fn name_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -235,7 +235,7 @@ pub trait PeopleSearchService: Send + Sync + 'static {
     /// too short to search returns no people without reading storage.
     fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &PeopleSearchQuery,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -249,7 +249,7 @@ pub trait ContactListMembersService: Send + Sync + 'static {
     /// other reads: only it records lists.
     fn list_members(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
@@ -264,7 +264,7 @@ pub trait PeopleNamingService: Send + Sync + 'static {
     /// nobody returns no people without reading storage.
     fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> impl Future<Output = Result<Vec<PersonMatch>, Report>> + Send;
@@ -277,8 +277,8 @@ pub trait CorrespondentsService: Send + Sync + 'static {
     /// user's whole directory.
     fn correspondents(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Report>> + Send;
+        user_id: QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 /// Resolves names only for the authorized, bounded IDs selected by the directory.
@@ -287,8 +287,8 @@ pub trait ContactNameReader: Send + Sync + 'static {
     /// precedence over this viewer's address book. Missing names are not errors.
     fn contact_names(
         &self,
-        viewer: MacroUserIdStr<'_>,
-        contacts: &[MacroUserIdStr<'static>],
+        viewer: QuewdUserIdStr<'_>,
+        contacts: &[QuewdUserIdStr<'static>],
     ) -> impl Future<Output = Result<Vec<ContactName>, Report>> + Send;
 }
 
@@ -298,7 +298,7 @@ pub trait ContactDirectory: Send + Sync + 'static {
     /// means more source rows remain, even when no matches were returned.
     fn search_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         search: &ContactSearch,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
@@ -308,14 +308,14 @@ pub trait ContactDirectory: Send + Sync + 'static {
     /// or unrelated people and retaining first-requested order.
     fn lookup_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> impl Future<Output = Result<Vec<Contact>, Report>> + Send;
 
     /// Read and enrich only one authorized page, preserving its continuation.
     fn contact_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> impl Future<Output = Result<ContactPage, Report>> + Send;
@@ -337,8 +337,8 @@ pub trait UserPictureNotifier: Send + Sync + 'static {
     /// picture changed so they refetch it.
     fn notify_picture_changed(
         &self,
-        user_id: &MacroUserIdStr<'_>,
-        recipients: &[MacroUserIdStr<'static>],
+        user_id: &QuewdUserIdStr<'_>,
+        recipients: &[QuewdUserIdStr<'static>],
     ) -> impl Future<Output = Result<(), Report>> + Send;
 }
 
@@ -368,7 +368,7 @@ pub trait ContactsIngress: Send + Sync + 'static {
     /// Enqueues a set of user IDs to have their pairwise connections upserted.
     fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// Enqueues only the supplied contact relationships for upsert.
@@ -386,8 +386,8 @@ pub trait ContactListIngress: Send + Sync + 'static {
     /// gains the other. Pass the same set as both to pair a whole channel.
     fn record_interactions(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        peers: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        peers: Vec<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// Record the people the inbox owner knows through that inbox. Directed:
@@ -395,21 +395,21 @@ pub trait ContactListIngress: Send + Sync + 'static {
     fn record_inbox_contacts(
         &self,
         inbox: InboxSource,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// Tell each user's clients to re-read `changed`. Empty, or more than one
     /// lookup holds, means unknown: the clients fall back to their scan.
     fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 
     /// Drop the deleted user's directory and remove them from every other.
     fn user_deleted(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 }
 
@@ -418,17 +418,17 @@ pub trait ContactsService: Send + Sync + 'static {
     /// Queries a user's contacts.
     fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, rootcause::Report>> + Send;
+        user_id: QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report>> + Send;
 
     /// The requested ids that are in the user's contacts, the user included.
     /// By default the whole directory is read and filtered; an implementation
     /// that can look ids up directly should.
     fn query_contacts_among(
         &self,
-        user_id: MacroUserIdStr<'_>,
-        ids: &[MacroUserIdStr<'static>],
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, rootcause::Report>> + Send {
+        user_id: QuewdUserIdStr<'_>,
+        ids: &[QuewdUserIdStr<'static>],
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report>> + Send {
         async move {
             let wanted: HashSet<_> = ids.iter().collect();
             let mut contacts = self.query_contacts(user_id).await?;
@@ -447,8 +447,8 @@ pub trait ContactsService: Send + Sync + 'static {
     /// and only the inviter is told to re-read them.
     fn invite_contact(
         &self,
-        inviter: MacroUserIdStr<'static>,
-        invitee: MacroUserIdStr<'static>,
+        inviter: QuewdUserIdStr<'static>,
+        invitee: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<(), rootcause::Report>> + Send;
 }
 
@@ -462,7 +462,7 @@ pub(crate) struct ContactsBackfillOutboxMessage {
     pub(crate) id: u64,
     #[allow(dead_code)]
     pub(crate) channel_id: Uuid,
-    pub(crate) channel_participants: HashSet<MacroUserIdStr<'static>>,
+    pub(crate) channel_participants: HashSet<QuewdUserIdStr<'static>>,
 }
 
 pub(crate) trait ContactsBackfillOutboxRepo: Send + Sync + 'static {

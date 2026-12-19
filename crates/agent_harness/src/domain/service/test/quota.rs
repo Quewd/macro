@@ -13,7 +13,7 @@ struct AdmissionMock {
 impl AiAdmissionService for AdmissionMock {
     fn admit<'a>(
         &'a self,
-        user: &'a MacroUserIdStr<'_>,
+        user: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         self.calls.lock().unwrap().push((user.to_string(), feature));
@@ -36,7 +36,7 @@ impl agent_api_keys::domain::AgentKeys for AnthropicKeys {
     async fn usable_provider(
         &self,
         _bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Ok(Some(agent_api_keys::domain::ModelProvider::Anthropic))
     }
@@ -44,7 +44,7 @@ impl agent_api_keys::domain::AgentKeys for AnthropicKeys {
     async fn usable_key(
         &self,
         _bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Ok(None)
     }
@@ -58,7 +58,7 @@ impl agent_api_keys::domain::AgentKeys for UnreadableKeys {
     async fn usable_provider(
         &self,
         _bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Err(agent_api_keys::domain::AgentKeyError::Cipher)
     }
@@ -66,7 +66,7 @@ impl agent_api_keys::domain::AgentKeys for UnreadableKeys {
     async fn usable_key(
         &self,
         _bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Err(agent_api_keys::domain::AgentKeyError::Cipher)
     }

@@ -4,7 +4,7 @@
  * conversations. Which messages deserve a reply, and when to wake the agent,
  * are the agent's own handlers' to decide.
  *
- *     behavior().use(chat({ chat: macroChat }))
+ *     behavior().use(chat({ chat: quewdChat }))
  *       .on((sources) => sources.messages, async (message, { wake, chat }) => …)
  */
 import { behavior } from '../../../core/behavior.ts';

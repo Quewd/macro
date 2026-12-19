@@ -33,7 +33,7 @@ use agent_session::domain::routines::{
 use chrono::{DateTime, TimeDelta, Utc};
 use chrono_tz::Tz;
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use routine_program::Surface;
 use scheduled_action::domain::suggestions::model::RoutineGenerationReport;
@@ -134,7 +134,7 @@ struct Runner<Repo, Sessions, Routines, SuggestionFeed> {
 struct Run {
     generation: Uuid,
     started_at: DateTime<Utc>,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     trigger: GenerationTrigger,
     timezone: Tz,
     suggestions: bool,
@@ -298,7 +298,7 @@ where
     }
 
     /// The person's plan; without plans, nobody pays.
-    async fn plan(&self, user: &MacroUserIdStr<'static>) -> Plan {
+    async fn plan(&self, user: &QuewdUserIdStr<'static>) -> Plan {
         let Some(plans) = &self.plans else {
             return Plan::Unpaid;
         };
@@ -313,7 +313,7 @@ where
     }
 
     /// Which kinds are on for the person.
-    async fn kinds(&self, user: &MacroUserIdStr<'_>) -> Kinds {
+    async fn kinds(&self, user: &QuewdUserIdStr<'_>) -> Kinds {
         let Some(flags) = &self.flags else {
             return Kinds::default();
         };
@@ -337,7 +337,7 @@ where
     /// for the others.
     pub async fn start(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         trigger: GenerationTrigger,
         timezone: Tz,
     ) -> Result<StartOutcome, GenerationError> {
@@ -349,7 +349,7 @@ where
     /// within [`super::generation::REGENERATE_EVERY`] of their last.
     pub async fn regenerate(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         timezone: Tz,
     ) -> Result<(), GenerationError> {
         match self
@@ -376,7 +376,7 @@ where
     /// and when they may ask for fresh suggestions.
     pub async fn overview(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<GenerationOverview, GenerationError> {
         if !self.kinds(user).await.suggestions {
             return Err(GenerationError::NotFound);
@@ -401,7 +401,7 @@ where
     ), err)]
     async fn launch(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         trigger: GenerationTrigger,
         timezone: Tz,
         permit: Option<OwnedSemaphorePermit>,
@@ -618,7 +618,7 @@ where
 
     /// Start one person's nightly run with one of this process's nightly
     /// places; what became of them.
-    async fn start_nightly(&self, user: &MacroUserIdStr<'static>, timezone: Tz) -> NightlyOutcome {
+    async fn start_nightly(&self, user: &QuewdUserIdStr<'static>, timezone: Tz) -> NightlyOutcome {
         let Ok(permit) = Arc::clone(&self.nightly).try_acquire_owned() else {
             // The tick is the only one taking places, and runs only free
             // them; never expected.
@@ -723,7 +723,7 @@ where
     /// paid plan, they count as active for nightly runs.
     pub async fn seen(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         timezone: Tz,
     ) -> Result<(), GenerationError> {
         if !self.kinds(user).await.suggestions || self.plan(user).await != Plan::Paid {
@@ -745,7 +745,7 @@ where
     /// The person's routine suggestions: AI's, then Quewd's templates.
     pub async fn routine_suggestions(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<scheduled_action::domain::suggestions::model::RoutineSuggestions, GenerationError>
     {
         self.runner

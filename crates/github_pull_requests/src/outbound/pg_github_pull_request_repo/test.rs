@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::PgGithubPullRequestRepo;
@@ -55,7 +55,7 @@ fn row(github_key: &str, repository_id: Option<i64>) -> GithubPullRequestRow {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn upsert_stores_a_row_found_by_repository_and_number(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
 
@@ -70,7 +70,7 @@ async fn upsert_stores_a_row_found_by_repository_and_number(pool: PgPool) {
     assert_eq!(repo.github_key_for(99, 8).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn upsert_without_a_repository_id_keeps_the_one_the_row_has(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
 
@@ -101,7 +101,7 @@ async fn upsert_without_a_repository_id_keeps_the_one_the_row_has(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rename_moves_the_row_or_drops_it_when_the_new_key_has_one(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
     repo.upsert_row(&(&row("macro/app/pull/7", Some(99)).into()))
@@ -143,7 +143,7 @@ async fn rename_moves_the_row_or_drops_it_when_the_new_key_has_one(pool: PgPool)
     assert!(stored_row(&pool, "macro/renamed/pull/8").await.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn upsert_stores_assignees_labels_and_reviews(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
 
@@ -199,7 +199,7 @@ async fn upsert_stores_assignees_labels_and_reviews(pool: PgPool) {
     assert_eq!(stored.3.as_deref(), Some("approved"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_sparse_writes_merge_on_missing_row(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
     let base = row("macro/app/pull/7", Some(99));
@@ -235,7 +235,7 @@ async fn concurrent_sparse_writes_merge_on_missing_row(pool: PgPool) {
     assert_eq!(stored.requested_reviewer_github_user_ids, vec!["8"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sparse_update_preserves_rich_row_and_supplied_empty_collections_replace_it(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool.clone());
     let mut original = row("macro/app/pull/7", Some(99));
@@ -298,7 +298,7 @@ async fn sparse_update_preserves_rich_row_and_supplied_empty_collections_replace
     assert_eq!(stored.review_decision.as_deref(), Some("approved"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lookup_reads_back_the_stored_row(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool);
     let stored = GithubPullRequestRow {
@@ -358,7 +358,7 @@ async fn lookup_reads_back_the_stored_row(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn partial_git_refs_replace_name_and_sha_together(pool: PgPool) {
     let repo = PgGithubPullRequestRepo::new(pool);
     let original = GithubPullRequestRow {
@@ -417,10 +417,10 @@ async fn partial_git_refs_replace_name_and_sha_together(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn linked_people_stay_source_scoped_and_resolve_current_links(pool: PgPool) {
     use foreign_entity::domain::models::SourceId;
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use std::collections::BTreeMap;
 
     let team_id = uuid::Uuid::now_v7();
@@ -481,8 +481,8 @@ async fn linked_people_stay_source_scoped_and_resolve_current_links(pool: PgPool
         .execute(&pool).await.unwrap();
 
     let repo = PgGithubPullRequestRepo::new(pool.clone());
-    let viewer = MacroUserIdStr::try_from("macro|viewer@example.com".to_string()).unwrap();
-    let outside = MacroUserIdStr::try_from("macro|outside@example.com".to_string()).unwrap();
+    let viewer = QuewdUserIdStr::try_from("macro|viewer@example.com".to_string()).unwrap();
+    let outside = QuewdUserIdStr::try_from("macro|outside@example.com".to_string()).unwrap();
     let source = SourceId::team(team_id);
     let ids = vec!["42".to_string(), "43".to_string(), "999".to_string()];
     assert_eq!(
@@ -595,7 +595,7 @@ async fn linked_people_stay_source_scoped_and_resolve_current_links(pool: PgPool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_snapshots_change_only_supplied_existing_rows_and_clear_canonical_ids(pool: PgPool) {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackItem, CodeReviewStackSource, CodeReviewStackStatus,
@@ -733,7 +733,7 @@ async fn stack_snapshots_change_only_supplied_existing_rows_and_clear_canonical_
     assert_eq!(repo.stored_stack("macro/app/pull/8").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_payload_chunks_commit_atomically(pool: PgPool) {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackSource, GithubPullRequestStackUpdate,
@@ -783,7 +783,7 @@ async fn stack_payload_chunks_commit_atomically(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_guards_leave_single_connection_data_pool_available(pool: PgPool) {
     use crate::domain::models::GithubPullRequestStackUpdate;
     use std::time::Duration;
@@ -842,7 +842,7 @@ async fn stack_guards_leave_single_connection_data_pool_available(pool: PgPool) 
     data.close().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_batch_resolves_case_variants_to_stored_keys(pool: PgPool) {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackSource, GithubPullRequestStackUpdate,
@@ -914,7 +914,7 @@ async fn stack_batch_resolves_case_variants_to_stored_keys(pool: PgPool) {
     assert_eq!(repo.stored_stack("Quewd/App/pull/7").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_batch_resolves_by_verified_repository_and_number(pool: PgPool) {
     sqlx::query!("INSERT INTO github_pull_request (github_key, repository_id, number, owner, repo) VALUES ('Quewd/App/pull/7', 99, 7, 'Quewd', 'App'), ('macro/app/pull/7', 99, 8, 'macro', 'app')")
         .execute(&pool).await.unwrap();
@@ -929,7 +929,7 @@ async fn stack_batch_resolves_by_verified_repository_and_number(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_updates_reject_reused_repository_names_and_unknown_identity(pool: PgPool) {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackSource, GithubPullRequestStackUpdate,
@@ -972,7 +972,7 @@ async fn stack_updates_reject_reused_repository_names_and_unknown_identity(pool:
     assert_eq!(repo.stored_stack("Quewd/App/pull/7").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stack_batch_scopes_case_ambiguity_to_verified_repository(pool: PgPool) {
     sqlx::query!("INSERT INTO github_pull_request (github_key, repository_id, number, owner, repo) VALUES ('Quewd/App/pull/7',99,7,'Quewd','App'), ('macro/app/pull/7',100,7,'macro','app')")
         .execute(&pool).await.unwrap();

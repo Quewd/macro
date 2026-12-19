@@ -296,7 +296,7 @@ function startImport() {
   render(() => (
     <IntegrationsView
       onOpenEmailSettings={() => {}}
-      onOpenMacroMcp={() => {}}
+      onOpenQuewdMcp={() => {}}
       onOpenLocalAgents={() => {}}
     />
   ));
@@ -378,7 +378,7 @@ describe('Slack channel import handoff', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
         onOpenLocalAgents={() => {}}
       />
     ));
@@ -395,7 +395,7 @@ describe('GitHub connect requests', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
         onOpenLocalAgents={() => {}}
       />
     ));
@@ -440,7 +440,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     openBrowse();
@@ -453,12 +453,12 @@ describe('unified Integrations page', () => {
   });
 
   it('opens the matching setup flow for each callout', () => {
-    const onOpenMacroMcp = vi.fn();
+    const onOpenQuewdMcp = vi.fn();
     const onOpenLocalAgents = vi.fn();
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={onOpenMacroMcp}
+        onOpenQuewdMcp={onOpenQuewdMcp}
         onOpenLocalAgents={onOpenLocalAgents}
       />
     ));
@@ -466,7 +466,7 @@ describe('unified Integrations page', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Set up Quewd in AI apps' })
     );
-    expect(onOpenMacroMcp).toHaveBeenCalledOnce();
+    expect(onOpenQuewdMcp).toHaveBeenCalledOnce();
     expect(onOpenLocalAgents).not.toHaveBeenCalled();
     fireEvent.click(
       screen.getByRole('button', { name: 'Set up local agents' })
@@ -482,7 +482,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     expect(names()).toEqual(['Granola']);
@@ -513,7 +513,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -547,7 +547,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -579,7 +579,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -607,7 +607,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -636,7 +636,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -665,7 +665,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     await openTab('MCPs');
@@ -683,7 +683,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     expect(names().filter((name) => name === 'Granola')).toHaveLength(1);
@@ -695,7 +695,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     openBrowse();
@@ -715,7 +715,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     openBrowse();
@@ -732,7 +732,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     openBrowse();
@@ -754,7 +754,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     window.dispatchEvent(
@@ -772,7 +772,7 @@ describe('unified Integrations page', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
       />
     ));
     openBrowse();
@@ -796,7 +796,7 @@ describe('integrations without a Quewd app', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
         onOpenLocalAgents={() => {}}
       />
     ));
@@ -816,7 +816,7 @@ describe('plugins (MCP servers) by URL', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
         onOpenLocalAgents={() => {}}
       />
     ));
@@ -1081,7 +1081,7 @@ describe('the pairing row', () => {
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={() => {}}
+        onOpenQuewdMcp={() => {}}
         onOpenLocalAgents={() => {}}
       />
     ));
@@ -1137,12 +1137,12 @@ describe('must not break: every connector stays reachable', () => {
     mocks.connectors = [custom];
     mocks.addServer.mockResolvedValue({ key: 'server/linear-key' });
     mocks.connect.mockResolvedValue('connected');
-    const onOpenMacroMcp = vi.fn();
+    const onOpenQuewdMcp = vi.fn();
     const onOpenLocalAgents = vi.fn();
     render(() => (
       <IntegrationsView
         onOpenEmailSettings={() => {}}
-        onOpenMacroMcp={onOpenMacroMcp}
+        onOpenQuewdMcp={onOpenQuewdMcp}
         onOpenLocalAgents={onOpenLocalAgents}
       />
     ));
@@ -1171,7 +1171,7 @@ describe('must not break: every connector stays reachable', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Set up Quewd in AI apps' })
     );
-    expect(onOpenMacroMcp).toHaveBeenCalledOnce();
+    expect(onOpenQuewdMcp).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
     await waitFor(() =>
       expect(mocks.connect).toHaveBeenCalledWith(

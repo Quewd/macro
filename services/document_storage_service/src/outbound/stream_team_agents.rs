@@ -1,6 +1,6 @@
 //! Whether a live-stream subscriber is an agent teammate, from `team_agents`.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 use team_agents::domain::ports::TeamAgentRepository;
 use webhook::domain::ports::WebhookTeamAgentChecker;
@@ -30,7 +30,7 @@ impl<R> Clone for TeamAgentStreamChecker<R> {
 impl<R: TeamAgentRepository> WebhookTeamAgentChecker for TeamAgentStreamChecker<R> {
     type Err = anyhow::Error;
 
-    async fn is_team_agent(&self, user: MacroUserIdStr<'static>) -> Result<bool, Self::Err> {
+    async fn is_team_agent(&self, user: QuewdUserIdStr<'static>) -> Result<bool, Self::Err> {
         Ok(self.repository.get(&user).await?.is_some())
     }
 }

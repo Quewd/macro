@@ -25,7 +25,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { getTeamShareScope } from '@core/component/TopBar/linkShare';
 import { createShareTriggerControls } from '@core/component/TopBar/ShareButton';
 import { useDocumentShareModal } from '@core/component/TopBar/shareModal';
-import { USE_MACRO_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
+import { USE_QUEWD_PR_SUMMARY_BLOCK } from '@core/constant/featureFlags';
 import { compareDateDesc } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl, openExternalUrl } from '@core/util/url';
@@ -689,7 +689,7 @@ function ListPopover(
   });
   const openPullRequest = (pr: GithubPullRequestWithDetails) => {
     props.onOpened();
-    if (USE_MACRO_PR_SUMMARY_BLOCK && pr.foreignEntityId) {
+    if (USE_QUEWD_PR_SUMMARY_BLOCK && pr.foreignEntityId) {
       openWithSplit({ type: 'pr', id: pr.foreignEntityId });
       return;
     }

@@ -36,7 +36,7 @@ export function DocxHeader(props: DocxHeaderProps) {
           <HeaderActionGroup label={t('entityActions.documentActions')}>
             <ChatWithAgentButton
               grouped
-              label={t('entityActions.askMacro')}
+              label={t('entityActions.askQuewd')}
               entity={chatEntity(props)}
             />
           </HeaderActionGroup>

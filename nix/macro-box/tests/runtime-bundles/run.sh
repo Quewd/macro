@@ -45,11 +45,11 @@ version_e=$(printf 'e%.0s' {1..40})
 version_f=$(printf 'f%.0s' {1..40})
 version_g=$(printf '9%.0s' {1..40})
 work="$base/archive"
-mkdir -p "$work/node_modules/@macro-inc/muppet/"{host,core}
-cp "$base/docker/host/maintenance.ts" "$work/node_modules/@macro-inc/muppet/host/"
-cp "$base/docker/core/maintenance.ts" "$work/node_modules/@macro-inc/muppet/core/"
+mkdir -p "$work/node_modules/@quewd/muppet/"{host,core}
+cp "$base/docker/host/maintenance.ts" "$work/node_modules/@quewd/muppet/host/"
+cp "$base/docker/core/maintenance.ts" "$work/node_modules/@quewd/muppet/core/"
 echo '{"name":"agent-fixture","muppetApi":4,"dependencies":{"x":"1.0.0"}}' >"$work/template.json"
-echo '{"apiLevel":4}' >"$work/node_modules/@macro-inc/muppet/package.json"
+echo '{"apiLevel":4}' >"$work/node_modules/@quewd/muppet/package.json"
 echo '{}' >"$work/bun.lock"
 package() {
   tar --hard-dereference --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$work" -cf - bun.lock template.json node_modules |
@@ -160,11 +160,11 @@ expect_exit 1 submit "$version_c" "$(printf 0%.0s {1..64})"
 assert_unchanged "$baseline"
 
 echo 'Incompatible behavior refuses the update before fencing'
-echo '{"apiLevel":3}' >"$work/node_modules/@macro-inc/muppet/package.json"
+echo '{"apiLevel":3}' >"$work/node_modules/@quewd/muppet/package.json"
 package
 expect_exit 6 submit "$version_e" "$digest"
 assert_unchanged "$baseline"
-echo '{"apiLevel":4}' >"$work/node_modules/@macro-inc/muppet/package.json"
+echo '{"apiLevel":4}' >"$work/node_modules/@quewd/muppet/package.json"
 package
 
 echo 'Active work timeout releases the fence without a restart'

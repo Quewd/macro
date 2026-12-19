@@ -4,14 +4,14 @@ use super::properties_pg_repo::PropertiesPgRepo;
 use super::{entity_properties_get_query, entity_property_queries, property_option_queries};
 use crate::domain::ports::PropertiesRepo;
 use chrono::Datelike;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_properties::service::property_value::PropertyValue;
 use models_properties::{DataType, EntityReference, EntityType};
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn requested_property_values_are_scoped_to_entity_and_ids(
@@ -68,7 +68,7 @@ async fn requested_property_values_are_scoped_to_entity_and_ids(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn requested_property_values_preserve_date_precision(
@@ -95,7 +95,7 @@ async fn requested_property_values_preserve_date_precision(
     Ok(())
 }
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_values_sorted(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -120,7 +120,7 @@ async fn get_entity_properties_values_sorted(pool: Pool<Postgres>) -> anyhow::Re
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_values_value_kinds(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -176,7 +176,7 @@ async fn get_entity_properties_values_value_kinds(pool: Pool<Postgres>) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_values_null_values(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -198,7 +198,7 @@ async fn get_entity_properties_values_null_values(pool: Pool<Postgres>) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_values_empty(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -215,7 +215,7 @@ async fn get_entity_properties_values_empty(pool: Pool<Postgres>) -> anyhow::Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_entity_references(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -240,7 +240,7 @@ async fn get_entity_properties_entity_references(pool: Pool<Postgres>) -> anyhow
         panic!("Expected EntityReference value");
     };
     assert_eq!(refs.len(), 1);
-    assert_eq!(refs[0].entity_id, "macro|user1@test.com");
+    assert_eq!(refs[0].entity_id, "macro|user1@test.example.com");
     assert_eq!(refs[0].entity_type, EntityType::User);
 
     // Multiple entity references on doc2.
@@ -259,8 +259,8 @@ async fn get_entity_properties_entity_references(pool: Pool<Postgres>) -> anyhow
     };
     assert_eq!(refs.len(), 2);
     let user_ids: Vec<&str> = refs.iter().map(|r| r.entity_id.as_str()).collect();
-    assert!(user_ids.contains(&"macro|user1@test.com"));
-    assert!(user_ids.contains(&"macro|user2@test.com"));
+    assert!(user_ids.contains(&"macro|user1@test.example.com"));
+    assert!(user_ids.contains(&"macro|user2@test.example.com"));
 
     // Null entity reference on doc3.
     let properties = entity_properties_get_query::get_entity_properties_values(
@@ -280,7 +280,7 @@ async fn get_entity_properties_entity_references(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_multi_select_string(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -315,7 +315,7 @@ async fn get_entity_properties_multi_select_string(pool: Pool<Postgres>) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_entity_properties_link_and_number_values(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -347,7 +347,7 @@ async fn get_entity_properties_link_and_number_values(pool: Pool<Postgres>) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_bulk_entity_properties(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -368,7 +368,7 @@ async fn get_bulk_entity_properties(pool: Pool<Postgres>) -> anyhow::Result<()> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_bulk_entity_properties_includes_empty_entities(
@@ -393,7 +393,7 @@ async fn get_bulk_entity_properties_includes_empty_entities(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_bulk_entity_properties_empty_input(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -407,7 +407,7 @@ async fn get_bulk_entity_properties_empty_input(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn lookup_entity_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -439,7 +439,7 @@ async fn lookup_entity_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn tagdoc_definition_ids(
     pool: &Pool<Postgres>,
     property_ids: &[Uuid],
-    tag_viewer: Option<&quewd_user_id::user_id::MacroUserIdStr<'_>>,
+    tag_viewer: Option<&quewd_user_id::user_id::QuewdUserIdStr<'_>>,
 ) -> anyhow::Result<Vec<Uuid>> {
     let entity_refs = vec![EntityReference {
         entity_id: "tagdoc1".to_string(),
@@ -460,7 +460,7 @@ async fn tagdoc_definition_ids(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties", "tags"))
 )]
 async fn get_bulk_filtered_includes_caller_visible_tags(
@@ -474,9 +474,9 @@ async fn get_bulk_filtered_includes_caller_visible_tags(
     // user1 sees the requested id plus their own and their team's tags,
     // never another user's personal tags.
     let user1 =
-        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").unwrap();
     let user3 =
-        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user3@test.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user3@test.example.com").unwrap();
 
     let ids = tagdoc_definition_ids(&pool, &[priority], Some(&user1)).await?;
     assert_eq!(ids.len(), 3);
@@ -505,7 +505,7 @@ async fn get_bulk_filtered_includes_caller_visible_tags(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties", "tags"))
 )]
 async fn get_entity_properties_scopes_tags_to_viewer(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -520,7 +520,7 @@ async fn get_entity_properties_scopes_tags_to_viewer(pool: Pool<Postgres>) -> an
         &pool,
         "tagdoc1",
         EntityType::Document,
-        "macro|user1@test.com",
+        "macro|user1@test.example.com",
     )
     .await?;
     let ids: Vec<Uuid> = props.iter().map(|p| p.property_definition_id).collect();
@@ -535,7 +535,7 @@ async fn get_entity_properties_scopes_tags_to_viewer(pool: Pool<Postgres>) -> an
         &pool,
         "tagdoc1",
         EntityType::Document,
-        "macro|user2@test.com",
+        "macro|user2@test.example.com",
     )
     .await?;
     let ids: Vec<Uuid> = props.iter().map(|p| p.property_definition_id).collect();
@@ -547,7 +547,7 @@ async fn get_entity_properties_scopes_tags_to_viewer(pool: Pool<Postgres>) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn delete_entity_property_removes_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -581,7 +581,7 @@ async fn delete_entity_property_removes_property(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn delete_entity_properties_only_deletes_specific_entity(
@@ -643,7 +643,7 @@ async fn delete_entity_properties_only_deletes_specific_entity(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn get_property_options_batch(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -674,7 +674,7 @@ async fn get_property_options_batch(pool: Pool<Postgres>) -> anyhow::Result<()> 
 async fn company1_definition_ids(
     pool: &Pool<Postgres>,
     property_ids: &[Uuid],
-    viewer: Option<&quewd_user_id::user_id::MacroUserIdStr<'_>>,
+    viewer: Option<&quewd_user_id::user_id::QuewdUserIdStr<'_>>,
 ) -> anyhow::Result<Vec<Uuid>> {
     let entity_refs = vec![EntityReference {
         entity_id: "company1".to_string(),
@@ -694,13 +694,13 @@ async fn company1_definition_ids(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties", "team_stage"))
 )]
 async fn get_bulk_filtered_leaves_out_team_deal_stage(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team1_region = Uuid::parse_str("dd333333-3333-3333-3333-333333333333")?;
     let user1 =
-        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").unwrap();
 
     // Companies' own stages live on pipeline entries: a viewer gets no Deal Stage.
     assert!(

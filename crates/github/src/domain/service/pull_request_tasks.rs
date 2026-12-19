@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use foreign_entity::domain::models::SourceId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::task::JoinHandle;
 use tracing::Instrument;
 
@@ -23,7 +23,7 @@ use github_pull_requests::domain::ports::GithubPullRequestService;
 
 use crate::domain::models::{
     AppJwt, EnrichedGithubPullRequest, GithubAppInstallationSource, GithubError, GithubKey,
-    GithubPullRequestDetails, GithubPullRequestNumber, MacroTaskId, app_jwt,
+    GithubPullRequestDetails, GithubPullRequestNumber, QuewdTaskId, app_jwt,
 };
 use crate::domain::ports::{GithubSyncClient, GithubSyncRealtime, GithubSyncRepo};
 
@@ -124,8 +124,8 @@ where
     pub async fn link(
         &self,
         pull_request: &GithubPullRequestNumber,
-        task: MacroTaskId,
-        owner: &MacroUserIdStr<'static>,
+        task: QuewdTaskId,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<(), GithubError> {
         self.link_then_store_record(pull_request, task, owner)
             .await
@@ -136,8 +136,8 @@ where
     async fn link_then_store_record(
         &self,
         pull_request: &GithubPullRequestNumber,
-        task: MacroTaskId,
-        owner: &MacroUserIdStr<'static>,
+        task: QuewdTaskId,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<JoinHandle<()>, GithubError> {
         self.records
             .repo
@@ -207,7 +207,7 @@ where
     async fn store_record(
         &self,
         pull_request: &GithubPullRequestNumber,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) {
         let outcome = self.fetch_and_store_record(pull_request, owner).await;
         tracing::Span::current().record("outcome", outcome.label());
@@ -216,7 +216,7 @@ where
     async fn fetch_and_store_record(
         &self,
         pull_request: &GithubPullRequestNumber,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> StoreOutcome {
         let stored_sources = match self
             .pull_requests
@@ -340,7 +340,7 @@ where
     /// so they can open the pull request in Quewd.
     async fn owner_has_record(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         stored_sources: &[SourceId],
     ) -> Result<bool, GithubError> {
         if stored_sources.is_empty() {
@@ -370,7 +370,7 @@ where
         &self,
         jwt: &AppJwt,
         pull_request: &GithubPullRequestNumber,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<LinkedInstallation, GithubError> {
         let Some(id) = self
             .client

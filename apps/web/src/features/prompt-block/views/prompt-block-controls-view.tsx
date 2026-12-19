@@ -1,4 +1,4 @@
-import { MACRO_PERSONA_ID } from '@app/features/agents-view/core/roster';
+import { QUEWD_PERSONA_ID } from '@app/features/agents-view/core/roster';
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
@@ -19,7 +19,7 @@ export function PromptBlockControlsView(props: { prompt: () => string }) {
     if (choice === AUTO_AGENT_CHOICE) return t('promptBlock.auto');
     const agent = runner.agents().find((option) => option.id === choice);
     if (agent) return agent.name;
-    return choice === MACRO_PERSONA_ID ? MACRO_AGENT_NAME : '';
+    return choice === QUEWD_PERSONA_ID ? MACRO_AGENT_NAME : '';
   };
 
   const confirmAndRun = async () => {

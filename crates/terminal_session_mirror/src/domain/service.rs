@@ -1,6 +1,6 @@
 //! The mirrored session list service.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{
     ComputerName, ComputerSession, MAX_COMPUTERS, MAX_CWD_LEN, MAX_SESSIONS, MAX_STARTED_IN_LEN,
@@ -54,7 +54,7 @@ fn internal(error: impl std::error::Error + Send + Sync + 'static) -> MirrorErro
 impl<R: MirrorRepo> SessionMirror for MirrorService<R> {
     async fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: ComputerName,
         sessions: Vec<MirroredSession>,
     ) -> Result<(), MirrorError> {
@@ -77,7 +77,7 @@ impl<R: MirrorRepo> SessionMirror for MirrorService<R> {
         }
     }
 
-    async fn list(&self, user_id: &MacroUserIdStr<'_>) -> Result<Vec<ComputerSession>, MirrorError> {
+    async fn list(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Vec<ComputerSession>, MirrorError> {
         self.repo.list(user_id, MAX_SESSIONS).await.map_err(internal)
     }
 }

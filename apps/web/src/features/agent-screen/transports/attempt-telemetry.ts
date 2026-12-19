@@ -1,4 +1,4 @@
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { match } from 'ts-pattern';
 import { BOOT_TIMEOUT_MS } from '../core/screen-status';
 import type { ScreenClientEndReason, ScreenEndReason } from './types';

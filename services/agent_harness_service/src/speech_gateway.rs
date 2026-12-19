@@ -206,7 +206,7 @@ pub(crate) fn router(gateway: Arc<SpeechGateway>) -> Router {
         .route("/brain/inference/tts", get(tts))
         .with_state(gateway)
         .layer(
-            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }

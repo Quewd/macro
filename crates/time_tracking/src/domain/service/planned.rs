@@ -17,7 +17,7 @@ use entity_access::domain::{
     models::{AccessError, EditAccessLevel, EntityType, RequiredPermission, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
 
@@ -61,7 +61,7 @@ pub trait PlannedSessionService: Send + Sync + 'static {
     /// out of the Trash, earliest start first.
     fn sessions_between(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         range: SessionRange,
     ) -> impl Future<Output = Result<PlannedSessions, TimeTrackingError>> + Send;
 
@@ -69,21 +69,21 @@ pub trait PlannedSessionService: Send + Sync + 'static {
     /// of the Trash, oldest day first.
     fn logged_between(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         days: DayRange,
     ) -> impl Future<Output = Result<LoggedEntries, TimeTrackingError>> + Send;
 
     /// One of the caller's sessions.
     fn session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> impl Future<Output = Result<PlannedSession, TimeTrackingError>> + Send;
 
     /// Move or resize the caller's session to a new span.
     fn move_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         starts_at: DateTime<Utc>,
         ends_at: DateTime<Utc>,
@@ -92,7 +92,7 @@ pub trait PlannedSessionService: Send + Sync + 'static {
     /// Remove the caller's session.
     fn remove_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> impl Future<Output = Result<(), TimeTrackingError>> + Send;
 
@@ -101,7 +101,7 @@ pub trait PlannedSessionService: Send + Sync + 'static {
     /// takes its place. Logging a session already logged returns its entry.
     fn log_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         log: LogPlannedSession,
     ) -> impl Future<Output = Result<LoggedTime, TimeTrackingError>> + Send;
@@ -144,7 +144,7 @@ where
     /// The session, when the caller planned it and can still see its task.
     async fn own_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> Result<PlannedSession, TimeTrackingError> {
         let session = PlannedSessionRepository::session(&self.repo, session_id)
@@ -172,7 +172,7 @@ where
     /// The task ids among `task_ids` the caller can see.
     async fn visible_tasks<'a>(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         task_ids: impl Iterator<Item = &'a String>,
     ) -> Result<HashSet<String>, TimeTrackingError> {
         let mut task_ids: Vec<String> = task_ids.cloned().collect();
@@ -193,7 +193,7 @@ where
     /// still see its task.
     async fn logged_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> Result<LoggedTime, TimeTrackingError> {
         let logged = self
@@ -221,7 +221,7 @@ where
         self.total_with(logged).await
     }
 
-    fn sessions_changed(&self, user_id: &MacroUserIdStr<'static>, task_id: &str) {
+    fn sessions_changed(&self, user_id: &QuewdUserIdStr<'static>, task_id: &str) {
         self.updates.changed(
             user_id,
             TimeTrackingChange {
@@ -363,7 +363,7 @@ where
     )]
     async fn sessions_between(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         range: SessionRange,
     ) -> Result<PlannedSessions, TimeTrackingError> {
         let mut sessions = self
@@ -398,7 +398,7 @@ where
     )]
     async fn logged_between(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         days: DayRange,
     ) -> Result<LoggedEntries, TimeTrackingError> {
         let mut entries = self
@@ -428,7 +428,7 @@ where
     )]
     async fn session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> Result<PlannedSession, TimeTrackingError> {
         self.own_session(user_id, session_id).await
@@ -442,7 +442,7 @@ where
     )]
     async fn move_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         starts_at: DateTime<Utc>,
         ends_at: DateTime<Utc>,
@@ -484,7 +484,7 @@ where
     )]
     async fn remove_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
     ) -> Result<(), TimeTrackingError> {
         self.require_enabled(user_id).await?;
@@ -522,7 +522,7 @@ where
     )]
     async fn log_session(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         log: LogPlannedSession,
     ) -> Result<LoggedTime, TimeTrackingError> {

@@ -58,7 +58,7 @@ fn client(api_url: &str) -> PipedreamClient {
 
 fn connection() -> PipedreamConnection {
     PipedreamConnection {
-        user_id: MacroUserIdStr::try_from_email("sensitive-owner@example.com").unwrap(),
+        user_id: QuewdUserIdStr::try_from_email("sensitive-owner@example.com").unwrap(),
         app_slug: "clickup".into(),
         server_name: "ClickUp".into(),
         account_id: "apn_test".into(),
@@ -235,7 +235,7 @@ mod bytes {
         response::IntoResponse,
         routing::{any, post},
     };
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use serde_json::json;
     use std::collections::HashMap;
 
@@ -295,7 +295,7 @@ mod bytes {
 
     fn connection() -> PipedreamConnection {
         PipedreamConnection {
-            user_id: MacroUserIdStr::try_from_email("caller@example.com").unwrap(),
+            user_id: QuewdUserIdStr::try_from_email("caller@example.com").unwrap(),
             app_slug: "google_drive".into(),
             server_name: "Google Drive".into(),
             account_id: "apn_fixture".into(),

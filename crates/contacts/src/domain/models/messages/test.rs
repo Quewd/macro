@@ -1,7 +1,7 @@
 use super::*;
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 #[test]
@@ -75,7 +75,7 @@ fn consumer_rejects_an_unknown_directory_change() {
 }
 
 #[test]
-fn consumer_rejects_a_directory_change_with_a_non_macro_id() {
+fn consumer_rejects_a_directory_change_with_a_non_quewd_id() {
     let message = serde_json::from_str::<ContactsMessage>(
         r#"{"type":"interacted","users":["macro|owner@example.com"],"peers":["bot|helper"]}"#,
     );

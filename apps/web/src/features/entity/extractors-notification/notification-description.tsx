@@ -1,5 +1,5 @@
 import type { NotificationType } from '@core/types';
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import type { NotificationStack } from '@notifications';
 import {
   entityDiscussionVerb,
@@ -76,8 +76,8 @@ export function NotificationDescription(props: NotificationDescriptionProps) {
     return 1;
   };
 
-  const macroFirstName = (id: string) => {
-    const parts = getDisplayNameParts(tryMacroId(id), {
+  const quewdFirstName = (id: string) => {
+    const parts = getDisplayNameParts(tryQuewdId(id), {
       emailFallback: 'local-part',
     });
     return parts.firstName || parts.fullName;
@@ -105,7 +105,7 @@ export function NotificationDescription(props: NotificationDescriptionProps) {
         return login ? [login] : [];
       }
       if (props.notification.sender_id) {
-        return [macroFirstName(props.notification.sender_id)];
+        return [quewdFirstName(props.notification.sender_id)];
       }
       const agent = getNotificationAgentSender(props.notification);
       return agent ? [agent.name] : [];
@@ -125,7 +125,7 @@ export function NotificationDescription(props: NotificationDescriptionProps) {
               )
                 return [meta.content.senderDisplayName];
               return notification.sender_id
-                ? [macroFirstName(notification.sender_id)]
+                ? [quewdFirstName(notification.sender_id)]
                 : [];
             })
           ),
@@ -137,7 +137,7 @@ export function NotificationDescription(props: NotificationDescriptionProps) {
       const macroIds = getUniqueSenderIds(props.stack.notifications);
       const agents = getUniqueAgentSenders(props.stack.notifications);
       return [
-        ...macroIds.map(macroFirstName),
+        ...macroIds.map(quewdFirstName),
         ...agents.map((agent) => agent.name),
       ];
     }

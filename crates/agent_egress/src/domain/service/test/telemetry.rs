@@ -27,7 +27,7 @@ impl ActorMcpTransport for AnsweringTransport {
     async fn exchange(
         &self,
         _: McpCaller,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: UpstreamCall,
         _: Value,
     ) -> Result<Value, EgressError> {

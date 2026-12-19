@@ -1,13 +1,13 @@
 //! A small, retry-safe first database. Blueprint and provisioning policy live here.
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use models_databases::OptionId;
 use models_databases::position::{Position, PositionError, key_between};
 use models_databases::views::{Lane, LaneKey, ViewLayout, ViewQuery};
 use serde::Serialize;
 
-use super::events::{Attribution, DatabaseCreatedMetadata, DatabaseMacroEvent};
+use super::events::{Attribution, DatabaseCreatedMetadata, DatabaseQuewdEvent};
 use super::models::{ColumnId, DatabaseError, DatabaseId, DatabaseView, TableId, ViewId, Viewer};
 
 /// Starter result. A missing database means the user already started or removed it.
@@ -154,7 +154,7 @@ impl<Repository, Broker> DatabaseStarterServiceImpl<Repository, Broker> {
     }
 }
 
-impl<Repository: DatabaseStarterRepo, Broker: MacroEventBroker> DatabaseStarterService
+impl<Repository: DatabaseStarterRepo, Broker: QuewdEventBroker> DatabaseStarterService
     for DatabaseStarterServiceImpl<Repository, Broker>
 {
     async fn ensure_starter(&self, viewer: Viewer) -> Result<StarterDatabase, DatabaseError> {
@@ -165,7 +165,7 @@ impl<Repository: DatabaseStarterRepo, Broker: MacroEventBroker> DatabaseStarterS
             .await
             .map_err(|error| DatabaseError::Repo(rootcause::Report::new(error).into_dynamic()))?;
         if outcome.created {
-            let event = DatabaseMacroEvent::created(DatabaseCreatedMetadata {
+            let event = DatabaseQuewdEvent::created(DatabaseCreatedMetadata {
                 database_id: blueprint.database_id,
                 owner: viewer.user_id.clone(),
                 name: blueprint.name.into(),

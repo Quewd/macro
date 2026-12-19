@@ -4,7 +4,7 @@
  * exporting `capability`, a muppet `module(...)` whose functions take the
  * agent's context (`Context` from the package's `behavior/index.ts`).
  */
-import type { Catalog, Module } from '@macro-inc/muppet/core/capability';
+import type { Catalog, Module } from '@quewd/muppet/core/capability';
 import type { Disk } from './disk.ts';
 
 const capabilitiesDirectory = 'capabilities';

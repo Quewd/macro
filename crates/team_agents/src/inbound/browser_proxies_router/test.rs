@@ -4,8 +4,8 @@ use axum::body::Body;
 use axum::http::{Request, header};
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -77,7 +77,7 @@ impl BrowserProxyService for Recording {
     }
     async fn exit_of(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<crate::domain::browser_network::ProxyUpstream>, TeamAgentError> {
         unreachable!("not a route")
     }
@@ -85,7 +85,7 @@ impl BrowserProxyService for Recording {
     async fn events(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<EventCursor>,
         _: u16,
     ) -> Result<BrowserNetworkEvents, TeamAgentError> {
@@ -97,8 +97,8 @@ impl BrowserProxyService for Recording {
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "agent-key" {
             return Ok(UserContext {
                 user_id: "macro|agent@agents.example.com".to_owned(),
@@ -107,16 +107,16 @@ impl MacroAuthorizationService for FakeAuthorization {
                 permissions: None,
             });
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let context = self.authorize(jwt).await?;
         let mut credential = quewd_authorization::ValidatedCredential::session(context);
-        credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+        credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
         Ok(credential)
     }
 
@@ -124,18 +124,18 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 fn router(service: Arc<Recording>) -> Router {
     browser_proxies_router(BrowserProxiesRouterState {
         service,
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     })
 }
 

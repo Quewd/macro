@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { Company } from '../crm/company';
 import { Contact } from '../crm/contact';
 import { Link } from '../email/link';
@@ -108,7 +108,7 @@ function recording() {
         };
       },
     },
-  } as unknown as MacroClient;
+  } as unknown as QuewdClient;
   return { calls, client, detailReads: () => detailReads };
 }
 

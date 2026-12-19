@@ -4,7 +4,7 @@ use axum::{Json, extract::State};
 use entity_access::domain::models::ViewAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::InitiativeAccessExtractor;
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use model_error_response::ErrorResponse;
 use serde::Serialize;
 
@@ -41,7 +41,7 @@ pub async fn get_initiative_description_handler<S, Eas, Auth>(
 where
     S: InitiativeService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let markdown = state
         .service

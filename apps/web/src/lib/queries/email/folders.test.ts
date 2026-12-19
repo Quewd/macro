@@ -47,7 +47,7 @@ vi.mock('../client', () => ({
 vi.mock('../soup/normalized-cache', () => ({
   invalidateAllSoup: mocks.invalidateSoup,
 }));
-vi.mock('@macro-inc/observability', () => {
+vi.mock('@quewd/observability', () => {
   // Match the browser context manager: active context ends at an await.
   const run = <T>(work: () => T): T => {
     const previous = mocks.spanActive;

@@ -5,7 +5,7 @@ use crate::domain::scheduled_delivery::deletion::{
 use email_db_client::messages::get_simple_messages::get_simple_message_by_provider_and_link_for_update;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn provider_delete_lookup_locks_the_snapshot_until_deletion_is_deferred(
@@ -69,7 +69,7 @@ async fn provider_delete_lookup_locks_the_snapshot_until_deletion_is_deferred(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn provider_delete_lookup_does_not_adopt_a_replacement_sent_identity(

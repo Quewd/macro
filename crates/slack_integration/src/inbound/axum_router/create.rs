@@ -3,9 +3,9 @@
 use axum::{Json, extract::State};
 use entity_access::{
     domain::{models::AdminTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 use serde::Deserialize;
 use utoipa::ToSchema;
 
@@ -41,13 +41,13 @@ impl TryFrom<CreateImport> for CreateRequest {
         (status = 503, description = "Slack imports disabled or temporarily unavailable")))]
 pub async fn create<T, Eas, Auth>(
     State(state): State<SlackRouterState<T, Eas, Auth>>,
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     Json(request): Json<CreateRequest>,
 ) -> Result<Json<ImportProgress>, ApiError>
 where
     T: ImportService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state

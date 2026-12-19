@@ -7,7 +7,7 @@
 
 use activity::{SeenLog, outbound::pg_activity_repo::PgActivityRepo};
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::Method;
 use rootcause::prelude::*;
 use serde_json::{Value, json};
@@ -110,7 +110,7 @@ impl User {
     /// signed-in tab of theirs connects, so jobs that ask whether someone
     /// uses Quewd (`activity::UserActivity`) count them in again.
     pub async fn opens_macro(&self) -> Result<(), Report> {
-        let id = MacroUserIdStr::try_from_email(&self.email)
+        let id = QuewdUserIdStr::try_from_email(&self.email)
             .map_err(|error| report!("{error}"))
             .context("the user's address makes no Quewd id")?;
         PgActivityRepo::new(self.db.clone())

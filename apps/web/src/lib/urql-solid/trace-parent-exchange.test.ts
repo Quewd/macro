@@ -16,7 +16,7 @@ import {
 
 const { active } = vi.hoisted(() => ({ active: [] as string[] }));
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     captureContext: () => {
       const captured = active.at(-1);

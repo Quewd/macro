@@ -1,7 +1,7 @@
 use async_graphql::{Context, ErrorExtensions, Object};
 use calendar_events::domain::{
     changes::CalendarEventChange,
-    meeting_links::{MacroCallEventError, MeetingLinkError},
+    meeting_links::{QuewdCallEventError, MeetingLinkError},
     ports::CalendarMutationError,
 };
 use graphql_common::require_authenticated_user;
@@ -46,14 +46,14 @@ impl CalendarMutationRoot {
         let request = input.into_request().map_err(invalid_input)?;
         let event = if request.macro_call {
             writes
-                .create_event_with_macro_call(
+                .create_event_with_quewd_call(
                     viewer.clone(),
                     request.email_link_id,
                     request.calendar_id,
                     request.draft,
                 )
                 .await
-                .map_err(macro_call_error)?
+                .map_err(quewd_call_error)?
         } else {
             writes
                 .create_event(
@@ -317,13 +317,13 @@ pub(crate) fn mutation_error(error: CalendarMutationError) -> async_graphql::Err
 /// Map a failure creating an event together with its Quewd call. A meeting
 /// that could not be minted leaves the calendar untouched, so the client may
 /// retry the same create.
-fn macro_call_error(error: MacroCallEventError) -> async_graphql::Error {
+fn quewd_call_error(error: QuewdCallEventError) -> async_graphql::Error {
     match error {
-        MacroCallEventError::Calendar(error) => mutation_error(error),
-        MacroCallEventError::MeetingLink(MeetingLinkError::InvalidInput(message)) => {
+        QuewdCallEventError::Calendar(error) => mutation_error(error),
+        QuewdCallEventError::MeetingLink(MeetingLinkError::InvalidInput(message)) => {
             invalid_input(async_graphql::Error::new(message))
         }
-        MacroCallEventError::MeetingLink(error) => {
+        QuewdCallEventError::MeetingLink(error) => {
             tracing::error!(error = ?error, "calendar event Quewd call creation failed");
             async_graphql::Error::new(
                 "the Quewd call for the event could not be created; the event was not saved",

@@ -9,12 +9,12 @@ import { Comment } from '../../entities/documents/comment';
 import { Document } from '../../entities/documents/document';
 import { DiscussionComment } from '../../entities/messages/discussion';
 import type { SimpleMention } from '../../mentions';
-import type { MacroClient } from '../../utils/client';
-import type { MacroEvent } from '../types';
+import type { QuewdClient } from '../../utils/client';
+import type { QuewdEvent } from '../types';
 import { userFromPrincipal } from './channel';
 
 export type MessageEvent = Extract<
-  MacroEvent,
+  QuewdEvent,
   { event_type: `message.${string}` }
 >;
 
@@ -57,7 +57,7 @@ export type MessageEventTarget =
     };
 
 function target(
-  client: MacroClient,
+  client: QuewdClient,
   metadata: {
     parent: MessageParent;
     message_id: string;
@@ -109,7 +109,7 @@ function target(
 }
 
 /** Attach SDK entity handles to a message webhook event. */
-export function hydrateMessageEvent(client: MacroClient, event: MessageEvent) {
+export function hydrateMessageEvent(client: QuewdClient, event: MessageEvent) {
   return match(event)
     .with({ event_type: 'message.posted' }, ({ metadata }) => ({
       event_type: 'message.posted' as const,

@@ -1,4 +1,4 @@
-"""no_macro_store_links fails on the mistakes it guards against, in a throwaway tree."""
+"""no_quewd_store_links fails on the mistakes it guards against, in a throwaway tree."""
 
 import contextlib
 import io
@@ -11,19 +11,19 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "checks" / "python"))
 
-import no_macro_store_links  # noqa: E402
+import no_quewd_store_links  # noqa: E402
 
 LINK = "apps/web/src/lib/core/mobile/native-update-link.ts"
 
 
-class NoMacroStoreLinks(unittest.TestCase):
+class NoQuewdStoreLinks(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         self.write(LINK, "'https://apps.apple.com/app/id6849313898'")
         self.write("apps/marketing/src/legacy.ts", "'https://quewd.com/app/book/x/macro-demo'")
         allowed = mock.patch.object(
-            no_macro_store_links, "ALLOWED", {"apps/marketing/src/legacy.ts": "reason"}
+            no_quewd_store_links, "ALLOWED", {"apps/marketing/src/legacy.ts": "reason"}
         )
         allowed.start()
         self.addCleanup(allowed.stop)
@@ -35,25 +35,25 @@ class NoMacroStoreLinks(unittest.TestCase):
     def run_check(self) -> tuple[int, str]:
         out = io.StringIO()
         with contextlib.chdir(self.root), contextlib.redirect_stdout(out):
-            code = no_macro_store_links.main()
+            code = no_quewd_store_links.main()
         return code, out.getvalue()
 
     def test_quewd_listings_and_allowlisted_files_pass(self) -> None:
         self.assertEqual(self.run_check(), (0, ""))
 
-    def test_macro_app_store_listing_fails(self) -> None:
+    def test_quewd_app_store_listing_fails(self) -> None:
         self.write(LINK, "'https://apps.apple.com/us/app/macro-app/id6743133649'")
         code, out = self.run_check()
         self.assertEqual(code, 1)
         self.assertIn(f"{LINK}: links Macro's App Store listing", out)
 
-    def test_macro_play_listing_fails(self) -> None:
+    def test_quewd_play_listing_fails(self) -> None:
         self.write("README.md", "details?id=com.macro.workspace.mobile")
         code, out = self.run_check()
         self.assertEqual(code, 1)
         self.assertIn("README.md: links Macro's Google Play listing", out)
 
-    def test_macro_demo_booking_fails(self) -> None:
+    def test_quewd_demo_booking_fails(self) -> None:
         self.write("apps/web/src/a.tsx", "href='/app/book/x/macro-demo'")
         code, out = self.run_check()
         self.assertEqual(code, 1)

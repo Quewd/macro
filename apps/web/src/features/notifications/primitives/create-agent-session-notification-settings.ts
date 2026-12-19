@@ -4,7 +4,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { enableAgentSessionNotificationSettings } from '@core/constant/featureFlags';
 import { useIsAuthenticated } from '@core/context/user';
 import { catchToResult } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryReadyGate } from '@queries/gate';
 import {
   useAgentSessionNotificationSettingsMutation,

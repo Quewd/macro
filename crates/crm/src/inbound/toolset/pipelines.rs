@@ -23,7 +23,7 @@ use ai_toolset::{AsyncToolCollection, ToolCallError};
 use bot_id::BotId;
 use databases::domain::models::{DatabaseError, Viewer};
 use entity_access::domain::models::{AccessError, AccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -71,7 +71,7 @@ impl<Workflows> PipelineToolContext<Workflows> {
     }
 
     /// The requesting user, with this context's agent acting for them.
-    fn viewer(&self, user_id: MacroUserIdStr<'static>) -> Viewer {
+    fn viewer(&self, user_id: QuewdUserIdStr<'static>) -> Viewer {
         Viewer {
             user_id,
             acting_bot: Some(self.actor),

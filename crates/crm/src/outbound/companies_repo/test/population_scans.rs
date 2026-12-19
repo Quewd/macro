@@ -7,7 +7,7 @@ use crate::domain::{
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use chrono::{DateTime, Duration, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::{future::Future, sync::Arc};
 use uuid::Uuid;
@@ -77,7 +77,7 @@ async fn contact_interactions(
     .collect())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_job_that_writes_scans_the_mailbox_history_once(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, gate, service) = setup(&pool).await?;
     let first = Utc::now() - Duration::days(30);
@@ -109,7 +109,7 @@ async fn a_job_that_writes_scans_the_mailbox_history_once(pool: PgPool) -> anyho
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_job_that_changes_nothing_scans_no_history(pool: PgPool) -> anyhow::Result<()> {
     let (team, link, gate, service) = setup(&pool).await?;
     let first = Utc::now() - Duration::days(30);
@@ -171,7 +171,7 @@ async fn a_job_that_changes_nothing_scans_no_history(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_address_the_team_keeps_out_scans_no_history(
     pool: PgPool,
 ) -> anyhow::Result<()> {

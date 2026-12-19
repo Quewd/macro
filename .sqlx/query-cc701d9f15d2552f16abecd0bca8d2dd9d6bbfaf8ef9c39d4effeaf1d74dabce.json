@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT owner_id AS \"owner_id: QuewdUserIdStr\"\n            FROM agent_session\n            WHERE id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "owner_id: QuewdUserIdStr",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "cc701d9f15d2552f16abecd0bca8d2dd9d6bbfaf8ef9c39d4effeaf1d74dabce"
+}

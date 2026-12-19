@@ -227,8 +227,8 @@ impl InboxSyncNotificationFacts for Fake {
     }
     async fn staff_among(
         &self,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<std::collections::HashSet<MacroUserIdStr<'static>>, Failure> {
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<std::collections::HashSet<QuewdUserIdStr<'static>>, Failure> {
         self.io("staff_among", ())?;
         let staff = self.0.lock().unwrap().import.staff.clone();
         Ok(users
@@ -240,7 +240,7 @@ impl InboxSyncNotificationFacts for Fake {
     async fn previews(
         &self,
         _: PreviewCursorQuery,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
     ) -> Result<Vec<EmailThreadPreview>, Failure> {
         self.io("previews", ())?;
         let yes = self
@@ -427,7 +427,7 @@ impl InboxSyncContacts for Fake {
     fn connect<'a>(
         &'a self,
         _: &'a service::link::Link,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> BoxFuture<'a, anyhow::Result<()>> {
         Box::pin(async move {
             self.io("connect", contacts)

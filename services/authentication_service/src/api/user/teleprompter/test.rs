@@ -13,13 +13,13 @@ use axum::{
 use chrono::{DateTime, TimeZone, Utc};
 use quewd_auth::{
     middleware::decode_jwt::JwtValidationArgs,
-    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
+    quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
 };
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState, NoBotAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState, NoBotAuthorizer,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::Value;
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -46,7 +46,7 @@ const PUBLIC: &str = include_str!(
 #[derive(Clone)]
 struct TestState {
     teleprompter: TeleprompterType,
-    authorization: MacroAuthorizationState<AuthorizationService>,
+    authorization: QuewdAuthorizationState<AuthorizationService>,
 }
 
 impl FromRef<TestState> for TeleprompterType {
@@ -55,7 +55,7 @@ impl FromRef<TestState> for TeleprompterType {
     }
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<AuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<AuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization.clone()
     }
@@ -166,7 +166,7 @@ async fn seed(pool: &PgPool) {
 }
 
 fn bearer(user: &str) -> String {
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: user.into(),
         organization_id: None,
@@ -190,8 +190,8 @@ async fn get_scripts(
     owner: Option<&str>,
     caller: Option<&str>,
 ) -> (StatusCode, String) {
-    let authorization = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(JwtValidationArgs::testing_macro_token("fixture", PUBLIC)),
+    let authorization = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(JwtValidationArgs::testing_quewd_token("fixture", PUBLIC)),
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
             default_user_id: None,
@@ -222,7 +222,7 @@ async fn get_scripts(
 
 /// The one thing that must not break: a client's script reaches no account but
 /// the owner's, not even the client who wrote it or another seller.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_the_owner_reads_a_clients_script(pool: PgPool) {
     seed(&pool).await;
     for caller in [CLIENT, STRANGER] {
@@ -241,7 +241,7 @@ async fn only_the_owner_reads_a_clients_script(pool: PgPool) {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unset_owner_turns_it_off_for_everyone(pool: PgPool) {
     seed(&pool).await;
     for owner in [None, Some(""), Some("  ")] {
@@ -251,7 +251,7 @@ async fn an_unset_owner_turns_it_off_for_everyone(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owner_gets_the_orders_to_film_soonest_due_first(pool: PgPool) {
     seed(&pool).await;
     let (status, body) = get_scripts(&pool, Some(OWNER), Some(OWNER)).await;

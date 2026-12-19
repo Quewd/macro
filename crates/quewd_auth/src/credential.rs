@@ -20,7 +20,7 @@ use std::sync::LazyLock;
 use axum::http::{HeaderMap, header, request::Parts};
 use quewd_env::Environment;
 
-use crate::constant::MACRO_ACCESS_TOKEN_COOKIE;
+use crate::constant::QUEWD_ACCESS_TOKEN_COOKIE;
 
 /// The query parameter a user token may travel in.
 pub const USER_TOKEN_QUERY_KEY: &str = "macro-api-token";
@@ -38,9 +38,9 @@ pub const LEGACY_DSS_INTERNAL_API_KEY_HEADER: &str = "x-document-storage-service
 /// The access-token cookie's name in this environment.
 pub fn access_token_cookie_name() -> &'static str {
     static NAME: LazyLock<String> = LazyLock::new(|| match Environment::new_or_prod() {
-        Environment::Production => MACRO_ACCESS_TOKEN_COOKIE.to_string(),
-        Environment::Develop => format!("dev-{MACRO_ACCESS_TOKEN_COOKIE}"),
-        Environment::Local => format!("local-{MACRO_ACCESS_TOKEN_COOKIE}"),
+        Environment::Production => QUEWD_ACCESS_TOKEN_COOKIE.to_string(),
+        Environment::Develop => format!("dev-{QUEWD_ACCESS_TOKEN_COOKIE}"),
+        Environment::Local => format!("local-{QUEWD_ACCESS_TOKEN_COOKIE}"),
     });
     &NAME
 }

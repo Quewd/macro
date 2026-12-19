@@ -4,7 +4,7 @@ use super::*;
 use activity::{Activity, Actor, CommonAction, EntityType, SeenLog};
 use chrono::{Duration, NaiveTime, Utc};
 use memory::domain::models::MemoryKind;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::sync::Mutex;
 use uuid::Uuid;
@@ -12,8 +12,8 @@ use uuid::Uuid;
 const ADA: &str = "macro|ada@example.com";
 const BEA: &str = "macro|bea@example.com";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_owned()).unwrap()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_owned()).unwrap()
 }
 
 /// Records whom it generated for.
@@ -21,11 +21,11 @@ fn user(id: &str) -> MacroUserIdStr<'static> {
 struct Generator(Mutex<Vec<String>>);
 #[async_trait::async_trait]
 impl MemoryGenerator for Generator {
-    async fn research(&self, user: MacroUserIdStr<'static>, _: &str) -> Result<String> {
+    async fn research(&self, user: QuewdUserIdStr<'static>, _: &str) -> Result<String> {
         self.0.lock().unwrap().push(user.as_ref().to_owned());
         Ok("Reviewed the launch plan".into())
     }
-    async fn summarize(&self, user: MacroUserIdStr<'static>, _: &str, _: &str) -> Result<String> {
+    async fn summarize(&self, user: QuewdUserIdStr<'static>, _: &str, _: &str) -> Result<String> {
         self.0.lock().unwrap().push(user.as_ref().to_owned());
         Ok("Launch preparation".into())
     }
@@ -34,7 +34,7 @@ impl MemoryGenerator for Generator {
 struct Passing;
 #[async_trait::async_trait]
 impl MemoryJudge for Passing {
-    async fn review(&self, _: MacroUserIdStr<'static>, _: MemoryKind, _: &str) -> Result<()> {
+    async fn review(&self, _: QuewdUserIdStr<'static>, _: MemoryKind, _: &str) -> Result<()> {
         Ok(())
     }
 }
@@ -81,7 +81,7 @@ fn routine_edits(owner: &str, days: i64, source: u128) -> Vec<Activity> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_away_user_with_daily_agent_work_gets_no_memory_and_an_active_one_does(pool: PgPool) {
     for id in [ADA, BEA] {
         insert_user(&pool, id).await;

@@ -1,6 +1,6 @@
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { enableAgentTeammates } from '@core/constant/featureFlags';
-import { getDisplayName, getShownEmailFor, tryMacroId } from '@core/user';
+import { getDisplayName, getShownEmailFor, tryQuewdId } from '@core/user';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { queryReadyGate } from '@queries/gate';
 import {
@@ -27,7 +27,7 @@ export function sortTeamMembers(members: TeamMember[]): TeamMember[] {
 }
 
 export function memberName(member: TeamMember) {
-  return getDisplayName(tryMacroId(member.user_id));
+  return getDisplayName(tryQuewdId(member.user_id));
 }
 
 /** The member's email, when their name is something else. */

@@ -46,7 +46,7 @@ fn build_thread_email_filter(ast: &Expr<EmailLiteral>, sort_ts_field: &str) -> S
     super::filters::build_thread_email_filter(ast, sort_ts_field, &ResolvedFilters::empty())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn date_literals_match_nothing_and_preserve_negation(pool: sqlx::PgPool) {
     use item_filters::ast::properties::{DateRange, PropertiesLiteral, PropertyMatchValue};
 
@@ -1278,14 +1278,14 @@ fn test_matching_threads_ctes_or_of_kinds_merges_recipient_roles() {
     let expr = Expr::or(
         Expr::or(
             Expr::or(
-                Expr::Literal(EmailLiteral::Sender(complete("x@y.com"))),
-                Expr::Literal(EmailLiteral::Cc(complete("x@y.com"))),
+                Expr::Literal(EmailLiteral::Sender(complete("x@y.example.com"))),
+                Expr::Literal(EmailLiteral::Cc(complete("x@y.example.com"))),
             ),
-            Expr::Literal(EmailLiteral::Bcc(complete("x@y.com"))),
+            Expr::Literal(EmailLiteral::Bcc(complete("x@y.example.com"))),
         ),
-        Expr::Literal(EmailLiteral::Recipient(complete("x@y.com"))),
+        Expr::Literal(EmailLiteral::Recipient(complete("x@y.example.com"))),
     );
-    let resolved = resolved_with(&[("x@y.com", id)]);
+    let resolved = resolved_with(&[("x@y.example.com", id)]);
     let body = build_matching_threads_ctes(&expr, &resolved, None).expect("body present");
     let debug = body.to_debug_sql();
 
@@ -1305,10 +1305,10 @@ fn test_matching_threads_ctes_recipient_role_subset_keeps_type_filter() {
     // branch keeps an IN filter over exactly the requested types.
     let id = Uuid::new_v4();
     let expr = Expr::or(
-        Expr::Literal(EmailLiteral::Cc(complete("x@y.com"))),
-        Expr::Literal(EmailLiteral::Bcc(complete("x@y.com"))),
+        Expr::Literal(EmailLiteral::Cc(complete("x@y.example.com"))),
+        Expr::Literal(EmailLiteral::Bcc(complete("x@y.example.com"))),
     );
-    let resolved = resolved_with(&[("x@y.com", id)]);
+    let resolved = resolved_with(&[("x@y.example.com", id)]);
     let body = build_matching_threads_ctes(&expr, &resolved, None).expect("body present");
     let debug = body.to_debug_sql();
 

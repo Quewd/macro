@@ -66,8 +66,8 @@ export function useCallRecordingHeaderTools(record: () => CallRecord) {
     { op: 'delete', allowed: canManage() },
   ];
 
-  const askMacro: BlockTool = {
-    label: () => t('entityActions.askMacro'),
+  const askQuewd: BlockTool = {
+    label: () => t('entityActions.askQuewd'),
     icon: ChatWithAgentIcon,
     action: () =>
       openChatWithAgent({
@@ -102,6 +102,6 @@ export function useCallRecordingHeaderTools(record: () => CallRecord) {
     ops,
     openShare,
     entity,
-    actions: { askMacro, share },
+    actions: { askQuewd, share },
   };
 }

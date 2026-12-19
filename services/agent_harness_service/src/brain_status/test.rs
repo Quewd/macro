@@ -3,8 +3,8 @@ use std::sync::Mutex;
 use axum::{body::Body, http::Request};
 use chrono::{DateTime, DurationRound as _};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use team_agents::domain::activity::{Activity, DirectMessageViewers, DmPush};
@@ -25,9 +25,9 @@ impl BrainAuthenticator for OneAgent {
     fn authenticate<'a>(&'a self, key: &'a str) -> BrainLookup<'a> {
         Box::pin(async move {
             Ok((key == "mak_agent").then(|| BrainCaller {
-                user_id: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                user_id: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
                 team_id: TEAM,
-                payer: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+                payer: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
             }))
         })
     }
@@ -51,7 +51,7 @@ impl ActivityStore for RecordingStore {
 
     async fn write(
         &self,
-        _agent: &MacroUserIdStr<'_>,
+        _agent: &QuewdUserIdStr<'_>,
         line: &ActivityLine,
         kind: ActivityKind,
         listening_until: Option<DateTime<chrono::Utc>>,
@@ -68,7 +68,7 @@ impl ActivityStore for RecordingStore {
         }))
     }
 
-    async fn read(&self, _agent: &MacroUserIdStr<'_>) -> Result<Option<Activity>, FakeError> {
+    async fn read(&self, _agent: &QuewdUserIdStr<'_>) -> Result<Option<Activity>, FakeError> {
         Ok(None)
     }
 }
@@ -79,13 +79,13 @@ struct AdaViewsTheDm;
 impl DirectMessageViewers for AdaViewsTheDm {
     type Err = FakeError;
 
-    async fn direct_messages(&self, _agent: &MacroUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
+    async fn direct_messages(&self, _agent: &QuewdUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
         Ok(vec![WITH_ADA])
     }
 
-    async fn viewers(&self, _channel: Uuid) -> Result<Vec<MacroUserIdStr<'static>>, FakeError> {
+    async fn viewers(&self, _channel: Uuid) -> Result<Vec<QuewdUserIdStr<'static>>, FakeError> {
         Ok(vec![
-            MacroUserIdStr::parse_from_str("macro|ada@example.com")
+            QuewdUserIdStr::parse_from_str("macro|ada@example.com")
                 .unwrap()
                 .into_owned(),
         ])
@@ -96,7 +96,7 @@ impl ActivityAudience for AdaViewsTheDm {
     async fn screen_watched(
         &self,
         _team_id: Uuid,
-        _agent: &MacroUserIdStr<'_>,
+        _agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, FakeError> {
         Ok(false)
     }
@@ -112,14 +112,14 @@ const CREATOR: &str = "macro|admin@example.com";
 async fn an_agent_reports_its_line_and_learns_who_watches() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -166,14 +166,14 @@ async fn an_agent_reports_its_line_and_learns_who_watches() {
 async fn a_null_line_only_asks_who_watches() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -215,14 +215,14 @@ async fn a_null_line_only_asks_who_watches() {
 async fn a_bad_line_or_kind_is_refused_and_writes_nothing() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -273,14 +273,14 @@ async fn a_bad_line_or_kind_is_refused_and_writes_nothing() {
 async fn only_an_agents_key_may_report() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -327,14 +327,14 @@ async fn only_an_agents_key_may_report() {
 async fn an_agent_whose_creator_has_teammates_off_is_refused() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -368,7 +368,7 @@ async fn an_agent_whose_creator_has_teammates_off_is_refused() {
 /// The route as `run` builds it, on the agent's real key, answers at once
 /// while a person drives the agent's computer: every other brain route
 /// would wait for the hand-back.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_report_is_not_held_while_a_person_drives(pool: PgPool) {
     use user_api_key::domain::models::{UserApiKey, UserApiKeyId};
     use user_api_key::domain::ports::UserApiKeysRepo as _;
@@ -419,7 +419,7 @@ async fn a_report_is_not_held_while_a_person_drives(pool: PgPool) {
     .unwrap();
     user_api_key::outbound::pg_user_api_keys_repo::PgUserApiKeysRepo::new(pool.clone())
         .insert_key(
-            &MacroUserIdStr::parse_from_str(AGENT).unwrap(),
+            &QuewdUserIdStr::parse_from_str(AGENT).unwrap(),
             UserApiKeyId::generate(),
             "agent",
             &UserApiKey::from_raw("mak_bot").hash(),
@@ -452,14 +452,14 @@ async fn a_report_is_not_held_while_a_person_drives(pool: PgPool) {
     .unwrap();
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(
@@ -502,14 +502,14 @@ async fn a_report_is_not_held_while_a_person_drives(pool: PgPool) {
 async fn an_agent_listening_reports_until_when_and_a_far_end_is_refused() {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     creators.set(
-        MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
     );
     let mut flags = FakeFeatureFlags::default();
     flags.set(
-        MacroUserIdStr::parse_from_str(CREATOR)
+        QuewdUserIdStr::parse_from_str(CREATOR)
             .unwrap()
             .into_owned(),
         Ok(FlagSnapshot::new([(

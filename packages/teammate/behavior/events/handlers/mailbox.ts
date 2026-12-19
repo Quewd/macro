@@ -1,6 +1,6 @@
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Woke } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import type { Trace, TraceSpan } from '../../agent/trace.ts';
 import type { Wakes } from '../../agent/wakes.ts';
 import type { Chat } from '../../capabilities/chat/macro.ts';

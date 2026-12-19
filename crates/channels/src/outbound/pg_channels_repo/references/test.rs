@@ -1,6 +1,6 @@
 use crate::domain::models::{MessageParent, ReferenceSource, ReferenceTarget, ReferencingMessage};
 use crate::outbound::pg_channels_repo::PgChannelsRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
@@ -44,14 +44,14 @@ async fn mention(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("channels_repo"))
 )]
 async fn resolves_live_documents_and_messages_once(pool: Pool<Postgres>) {
     sqlx::query!(
         r#"INSERT INTO comms_messages
             (id, parent_entity_type, parent_entity_id, sender_id, content)
-           VALUES ($1, 'document', 'doc-with-discussion', 'macro|user-a@test.com', 'discussion')"#,
+           VALUES ($1, 'document', 'doc-with-discussion', 'macro|user-a@test.example.com', 'discussion')"#,
         DISCUSSION_MSG,
     )
     .execute(&pool)
@@ -134,7 +134,7 @@ async fn resolves_live_documents_and_messages_once(pool: Pool<Postgres>) {
     assert_eq!(sources, expected);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn no_targets_reads_nothing(pool: Pool<Postgres>) {
     assert!(
         PgChannelsRepo::new(pool)

@@ -21,8 +21,8 @@ use uuid::Uuid;
 use super::*;
 use crate::{
     AccountManagerCredential, AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication,
-    BotScope, InternalIdentityClaims, MacroAuthorization, MacroAuthorizationError,
-    MacroAuthorizationService, MacroUserAuthentication,
+    BotScope, InternalIdentityClaims, QuewdAuthorization, QuewdAuthorizationError,
+    QuewdAuthorizationService, QuewdUserAuthentication,
 };
 
 const VALID_USER_ID: &str = "macro|valid@example.com";
@@ -72,8 +72,8 @@ impl FakeAuthorizationService {
     }
 }
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -88,19 +88,19 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             "organization" => Ok(user_context(VALID_USER_ID, Some(42))),
             "malformed-user" => Ok(user_context("not-a-macro-user-id", None)),
             "empty-user" => Ok(user_context("", None)),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<crate::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<crate::ValidatedCredential, Report<QuewdAuthorizationError>> {
         if jwt == SCOPED_JWT {
             let mut credential =
                 crate::ValidatedCredential::session(user_context(VALID_USER_ID, None));
-            credential.origin = crate::CredentialOrigin::ScopedMacroApiJwt;
+            credential.origin = crate::CredentialOrigin::ScopedQuewdApiJwt;
             return Ok(credential);
         }
         self.authorize(jwt)
@@ -111,7 +111,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_user_api_key(
         &self,
         api_key: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -126,7 +126,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
                 user_context: user_context(API_KEY_USER_ID, Some(42)),
                 account_manager: Some(AccountManagerCredential {
                     grant_id: Uuid::nil(),
-                    manager_user_id: MacroUserIdStr::parse_from_str("macro|agent@example.com")
+                    manager_user_id: QuewdUserIdStr::parse_from_str("macro|agent@example.com")
                         .expect("valid Quewd user id")
                         .into_owned(),
                 }),
@@ -135,8 +135,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
                 user_context: user_context(AGENT_USER_ID, Some(42)),
                 account_manager: None,
             }),
-            "mak_unavailable" => Err(Report::new(MacroAuthorizationError::Unavailable)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "mak_unavailable" => Err(Report::new(QuewdAuthorizationError::Unavailable)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
@@ -145,7 +145,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         token: &str,
         bot_scope: BotScope,
         claims: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -158,15 +158,15 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         match token {
             "bot-bare" => Ok(bot_authentication(bot_scope, None)),
             "bot-acting" => Ok(bot_authentication(bot_scope, Some(BOT_ACTING_USER_ID))),
-            "bot-expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
+            "bot-expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
             "bot-forbidden" => Err(Report::new(
-                MacroAuthorizationError::ActingUserNotAuthorized,
+                QuewdAuthorizationError::ActingUserNotAuthorized,
             )),
             "bot-scope-forbidden" => {
-                Err(Report::new(MacroAuthorizationError::BotScopeNotAuthorized))
+                Err(Report::new(QuewdAuthorizationError::BotScopeNotAuthorized))
             }
-            "bot-unavailable" => Err(Report::new(MacroAuthorizationError::Unavailable)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "bot-unavailable" => Err(Report::new(QuewdAuthorizationError::Unavailable)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
@@ -174,7 +174,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         self.calls
             .lock()
             .expect("calls lock poisoned")
@@ -184,7 +184,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             });
 
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         let Some(user_id) = claims.user_id else {
@@ -215,12 +215,12 @@ fn bot_authentication(bot_scope: BotScope, acting_user_id: Option<&str>) -> BotA
         token_id: BOT_TOKEN_ID,
         bot_scope,
         team_id: (bot_scope == BotScope::Team).then_some(BOT_TEAM_ID),
-        acting_user: acting_user_id.map(|user_id| MacroUserAuthentication {
+        acting_user: acting_user_id.map(|user_id| QuewdUserAuthentication {
             origin: crate::CredentialOrigin::Bot,
             agent_id: None,
             agent_via: None,
             routine_id: None,
-            macro_user_id: MacroUserIdStr::try_from(user_id.to_owned())
+            macro_user_id: QuewdUserIdStr::try_from(user_id.to_owned())
                 .expect("valid bot acting user id"),
             user_context: user_context(user_id, Some(42)),
         }),
@@ -229,18 +229,18 @@ fn bot_authentication(bot_scope: BotScope, acting_user_id: Option<&str>) -> BotA
 
 #[derive(Clone)]
 struct TestState {
-    authorization: MacroAuthorizationState<FakeAuthorizationService>,
+    authorization: QuewdAuthorizationState<FakeAuthorizationService>,
     _unrelated_state: &'static str,
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<FakeAuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<FakeAuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization.clone()
     }
 }
 
 async fn required_handler(
-    extractor: MacroAuthorizationExtractor<FakeAuthorizationService, UserOrInternal>,
+    extractor: QuewdAuthorizationExtractor<FakeAuthorizationService, UserOrInternal>,
 ) -> Json<Value> {
     let extractor = extractor.clone();
     let acting_entity = extractor.acting_entity().to_string();
@@ -264,7 +264,7 @@ async fn required_handler(
 }
 
 async fn optional_handler(
-    extractor: OptionalMacroAuthorizationExtractor<FakeAuthorizationService, UserOrInternalService>,
+    extractor: OptionalQuewdAuthorizationExtractor<FakeAuthorizationService, UserOrInternalService>,
 ) -> Json<Value> {
     let extractor = extractor.clone();
     let acting_entity = extractor
@@ -307,7 +307,7 @@ fn user_or_internal_service_json(authorization: &UserOrInternalServiceAuthorizat
 }
 
 async fn user_handler(
-    extractor: MacroAuthorizationExtractor<FakeAuthorizationService, UserOnly>,
+    extractor: QuewdAuthorizationExtractor<FakeAuthorizationService, UserOnly>,
 ) -> Json<Value> {
     let extractor = extractor.clone();
     let acting_entity = extractor.acting_entity().to_string();
@@ -321,7 +321,7 @@ async fn user_handler(
 }
 
 async fn internal_handler(
-    extractor: MacroAuthorizationExtractor<FakeAuthorizationService, InternalOnly>,
+    extractor: QuewdAuthorizationExtractor<FakeAuthorizationService, InternalOnly>,
 ) -> Json<Value> {
     let extractor = extractor.clone();
     Json(json!({
@@ -331,7 +331,7 @@ async fn internal_handler(
 }
 
 async fn bot_handler(
-    extractor: MacroAuthorizationExtractor<FakeAuthorizationService, BotOnly>,
+    extractor: QuewdAuthorizationExtractor<FakeAuthorizationService, BotOnly>,
 ) -> Json<Value> {
     let extractor = extractor.clone();
     let acting_entity = extractor.acting_entity().to_string();
@@ -339,7 +339,7 @@ async fn bot_handler(
 }
 
 async fn optional_bot_handler(
-    extractor: OptionalMacroAuthorizationExtractor<FakeAuthorizationService, BotOnly>,
+    extractor: OptionalQuewdAuthorizationExtractor<FakeAuthorizationService, BotOnly>,
 ) -> Json<Value> {
     Json(
         extractor
@@ -350,7 +350,7 @@ async fn optional_bot_handler(
 }
 
 async fn policy_handler<Policy>(
-    extractor: MacroAuthorizationExtractor<FakeAuthorizationService, Policy>,
+    extractor: QuewdAuthorizationExtractor<FakeAuthorizationService, Policy>,
 ) -> Json<Value>
 where
     Policy: AuthorizationPolicy,
@@ -359,7 +359,7 @@ where
 }
 
 async fn optional_policy_handler<Policy>(
-    extractor: OptionalMacroAuthorizationExtractor<FakeAuthorizationService, Policy>,
+    extractor: OptionalQuewdAuthorizationExtractor<FakeAuthorizationService, Policy>,
 ) -> Json<Value>
 where
     Policy: AuthorizationPolicy,
@@ -388,7 +388,7 @@ fn bot_json(bot: &BotAuthentication, acting_entity: &str) -> Value {
 fn test_router() -> (Router, FakeAuthorizationService) {
     let service = FakeAuthorizationService::default();
     let state = TestState {
-        authorization: MacroAuthorizationState::new(Arc::new(service.clone())),
+        authorization: QuewdAuthorizationState::new(Arc::new(service.clone())),
         _unrelated_state: "composite state",
     };
     let router = Router::new()
@@ -492,9 +492,9 @@ fn assert_display_and_error<T: std::fmt::Display + std::error::Error>() {}
 
 #[test]
 fn rejection_is_displayable_error_with_client_safe_message() {
-    assert_display_and_error::<MacroAuthorizationRejection>();
+    assert_display_and_error::<QuewdAuthorizationRejection>();
 
-    let rejection = MacroAuthorizationRejection {
+    let rejection = QuewdAuthorizationRejection {
         status: StatusCode::INTERNAL_SERVER_ERROR,
         message: Cow::Borrowed("client-safe message"),
     };
@@ -505,11 +505,11 @@ fn rejection_is_displayable_error_with_client_safe_message() {
 #[tokio::test]
 async fn rejection_response_preserves_status_and_cow_message() {
     let cases = [
-        MacroAuthorizationRejection {
+        QuewdAuthorizationRejection {
             status: StatusCode::IM_A_TEAPOT,
             message: Cow::Borrowed("borrowed message"),
         },
-        MacroAuthorizationRejection {
+        QuewdAuthorizationRejection {
             status: StatusCode::FORBIDDEN,
             message: Cow::Owned("owned message".to_string()),
         },
@@ -536,9 +536,9 @@ async fn rejection_response_preserves_status_and_cow_message() {
 fn state_and_extractors_are_clone_without_requiring_service_clone() {
     struct NotClone;
 
-    assert_clone_without_service_clone::<MacroAuthorizationState<NotClone>>();
-    assert_clone_without_service_clone::<MacroAuthorizationExtractor<NotClone, AnyPrincipal>>();
-    assert_clone_without_service_clone::<OptionalMacroAuthorizationExtractor<NotClone, AnyPrincipal>>(
+    assert_clone_without_service_clone::<QuewdAuthorizationState<NotClone>>();
+    assert_clone_without_service_clone::<QuewdAuthorizationExtractor<NotClone, AnyPrincipal>>();
+    assert_clone_without_service_clone::<OptionalQuewdAuthorizationExtractor<NotClone, AnyPrincipal>>(
     );
 }
 
@@ -558,7 +558,7 @@ async fn extractors_report_the_authenticating_entity() {
             empty_body(
                 request("/required")
                     .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-                    .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
+                    .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
             ),
             Some("internal".to_string()),
         ),
@@ -637,8 +637,8 @@ async fn internal_forwards_identity_headers_to_create_user_context() {
     let request = empty_body(
         request("/internal")
             .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
-            .header(INTERNAL_MACRO_ORGANIZATION_ID_HEADER, "42")
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+            .header(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, "42")
             .header(INTERNAL_FUSIONAUTH_USER_ID_HEADER, "fusion-user"),
     );
 
@@ -1001,8 +1001,8 @@ async fn standard_internal_headers_authorize_matching_claims() {
     let request = empty_body(
         request("/required")
             .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
-            .header(INTERNAL_MACRO_ORGANIZATION_ID_HEADER, "42")
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+            .header(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, "42")
             .header(INTERNAL_FUSIONAUTH_USER_ID_HEADER, "standard-fusion-id"),
     );
 
@@ -1040,7 +1040,7 @@ async fn legacy_dss_headers_authorize_matching_claims() {
         request("/required")
             .header(LEGACY_DSS_INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
             .header(
-                LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER,
+                LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER,
                 LEGACY_INTERNAL_USER_ID,
             ),
     );
@@ -1073,7 +1073,7 @@ async fn internal_identity_headers_are_not_mixed_between_conventions() {
         request("/optional")
             .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
             .header(
-                LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER,
+                LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER,
                 LEGACY_INTERNAL_USER_ID,
             ),
     );
@@ -1085,8 +1085,8 @@ async fn internal_identity_headers_are_not_mixed_between_conventions() {
     let legacy_request = empty_body(
         request("/optional")
             .header(LEGACY_DSS_INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
-            .header(INTERNAL_MACRO_ORGANIZATION_ID_HEADER, "42")
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+            .header(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, "42")
             .header(INTERNAL_FUSIONAUTH_USER_ID_HEADER, "standard-fusion-id"),
     );
     let (status, body) = send(&router, legacy_request).await;
@@ -1161,8 +1161,8 @@ async fn malformed_internal_organization_is_ignored() {
     let request = empty_body(
         request("/required")
             .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
-            .header(INTERNAL_MACRO_ORGANIZATION_ID_HEADER, "not-an-integer"),
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID)
+            .header(INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, "not-an-integer"),
     );
 
     let (status, body) = send(&router, request).await;
@@ -1188,7 +1188,7 @@ fn bot_header_constants_use_the_resolved_names() {
     assert_eq!(BOT_TOKEN_HEADER, "x-quewd-bot-token");
     assert_eq!(BOT_SCOPE_HEADER, "x-quewd-bot-scope");
     assert_eq!(
-        BOT_FOR_MACRO_USER_ID_HEADER,
+        BOT_FOR_QUEWD_USER_ID_HEADER,
         "x-quewd-bot-for-macro-user-id"
     );
     assert_eq!(
@@ -1434,7 +1434,7 @@ async fn acting_user_and_any_principal_accept_bot_with_verified_acting_user() {
     for path in ["/required/acting-user", "/optional/any-principal"] {
         let request = empty_body(
             bot_request(path, "bot-acting")
-                .header(BOT_FOR_MACRO_USER_ID_HEADER, BOT_ACTING_USER_ID)
+                .header(BOT_FOR_QUEWD_USER_ID_HEADER, BOT_ACTING_USER_ID)
                 .header(BOT_FOR_FUSIONAUTH_USER_ID_HEADER, "fusion-claimed")
                 .header(BOT_FOR_ORGANIZATION_ID_HEADER, "42"),
         );
@@ -1630,7 +1630,7 @@ async fn bot_claim_headers_are_strictly_parsed_before_authorization() {
     let malformed_header = HeaderValue::from_bytes(b"\xff").unwrap();
 
     for header in [
-        BOT_FOR_MACRO_USER_ID_HEADER,
+        BOT_FOR_QUEWD_USER_ID_HEADER,
         BOT_FOR_FUSIONAUTH_USER_ID_HEADER,
         BOT_FOR_ORGANIZATION_ID_HEADER,
     ] {
@@ -1768,7 +1768,7 @@ fn principal_request(path: &str, credentials: PrincipalCredentials) -> Request<B
         PrincipalCredentials::BotWithoutActingUser => bot_request(path, "bot-bare"),
         PrincipalCredentials::InternalWithActingUser => request(path)
             .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-            .header(INTERNAL_MACRO_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, STANDARD_INTERNAL_USER_ID),
         PrincipalCredentials::InternalWithoutActingUser => {
             request(path).header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
         }
@@ -1999,11 +1999,11 @@ async fn assert_policy_matrix<const N: usize>(policies: [(&str, [StatusCode; 6])
 
 #[test]
 fn policies_report_typed_acting_entity_variants_with_display_parity() {
-    let user = macro_user_authentication(VALID_USER_ID);
-    let internal_user = macro_user_authentication(STANDARD_INTERNAL_USER_ID);
+    let user = quewd_user_authentication(VALID_USER_ID);
+    let internal_user = quewd_user_authentication(STANDARD_INTERNAL_USER_ID);
     let bot = bot_authentication(BotScope::User, Some(BOT_ACTING_USER_ID));
 
-    let direct_user = MacroAuthorization::User(user.clone());
+    let direct_user = QuewdAuthorization::User(user.clone());
     let user_or_internal = UserOrInternal::narrow(direct_user.clone()).unwrap();
     assert_eq!(
         UserOrInternal::acting_entity(&user_or_internal),
@@ -2011,7 +2011,7 @@ fn policies_report_typed_acting_entity_variants_with_display_parity() {
     );
     assert_display_parity::<UserOrInternal>(direct_user);
 
-    let internal = MacroAuthorization::Internal(Some(internal_user.clone()));
+    let internal = QuewdAuthorization::Internal(Some(internal_user.clone()));
     let user_or_internal = UserOrInternal::narrow(internal.clone()).unwrap();
     assert_eq!(
         UserOrInternal::acting_entity(&user_or_internal),
@@ -2033,9 +2033,9 @@ fn policies_report_typed_acting_entity_variants_with_display_parity() {
     );
     assert_display_parity::<UserOrInternalService>(internal.clone());
 
-    let bot_principal = MacroAuthorization::Bot(bot.clone());
+    let bot_principal = QuewdAuthorization::Bot(bot.clone());
     let acting_user = ActingUser::narrow(bot_principal.clone()).unwrap();
-    assert!(matches!(acting_user.principal, MacroAuthorization::Bot(_)));
+    assert!(matches!(acting_user.principal, QuewdAuthorization::Bot(_)));
     assert_eq!(acting_user.user.macro_user_id.as_ref(), BOT_ACTING_USER_ID);
     assert_eq!(
         ActingUser::acting_entity(&acting_user),
@@ -2043,9 +2043,9 @@ fn policies_report_typed_acting_entity_variants_with_display_parity() {
     );
     assert_display_parity::<ActingUser>(bot_principal.clone());
 
-    let user_only = UserOnly::narrow(MacroAuthorization::User(user.clone())).unwrap();
+    let user_only = UserOnly::narrow(QuewdAuthorization::User(user.clone())).unwrap();
     assert_eq!(UserOnly::acting_entity(&user_only), VALID_USER_ID);
-    assert_display_parity::<UserOnly>(MacroAuthorization::User(user));
+    assert_display_parity::<UserOnly>(QuewdAuthorization::User(user));
 
     let bot_only = BotOnly::narrow(bot_principal.clone()).unwrap();
     assert_eq!(BotOnly::acting_entity(&bot_only), BOT_ID);
@@ -2070,18 +2070,18 @@ fn policies_report_typed_acting_entity_variants_with_display_parity() {
     assert_display_parity::<AnyPrincipal>(bot_principal);
 }
 
-fn macro_user_authentication(user_id: &str) -> MacroUserAuthentication {
-    MacroUserAuthentication {
+fn quewd_user_authentication(user_id: &str) -> QuewdUserAuthentication {
+    QuewdUserAuthentication {
         origin: crate::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: MacroUserIdStr::try_from(user_id.to_owned()).expect("valid Quewd user ID"),
+        macro_user_id: QuewdUserIdStr::try_from(user_id.to_owned()).expect("valid Quewd user ID"),
         user_context: user_context(user_id, None),
     }
 }
 
-fn assert_display_parity<Policy: AuthorizationPolicy>(authorization: MacroAuthorization) {
+fn assert_display_parity<Policy: AuthorizationPolicy>(authorization: QuewdAuthorization) {
     let expected = ActingEntity::from(&authorization).to_string();
     let output = Policy::narrow(authorization).expect("principal should satisfy policy");
 
@@ -2398,15 +2398,15 @@ async fn a_refused_credential_records_no_principal() {
 fn every_credential_origin_has_a_stable_kind() {
     let manager = AccountManagerCredential {
         grant_id: Uuid::nil(),
-        manager_user_id: MacroUserIdStr::parse_from_str("macro|agent@example.com")
+        manager_user_id: QuewdUserIdStr::parse_from_str("macro|agent@example.com")
             .expect("valid Quewd user id")
             .into_owned(),
     };
     assert_eq!(
         [
             crate::CredentialOrigin::Session,
-            crate::CredentialOrigin::MacroApiJwt,
-            crate::CredentialOrigin::ScopedMacroApiJwt,
+            crate::CredentialOrigin::QuewdApiJwt,
+            crate::CredentialOrigin::ScopedQuewdApiJwt,
             crate::CredentialOrigin::UserApiKey,
             crate::CredentialOrigin::AccountManager(manager),
             crate::CredentialOrigin::Bot,

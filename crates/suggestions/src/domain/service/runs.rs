@@ -10,7 +10,7 @@
 
 use chrono::{TimeDelta, Utc};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
 
@@ -62,7 +62,7 @@ where
     ), err)]
     pub(super) async fn start_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         suggestion: &Suggestion,
         prompt: &str,
         sends: Option<&str>,

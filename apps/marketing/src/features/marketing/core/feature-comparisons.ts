@@ -9,7 +9,7 @@ export type FeatureComparison = {
     feature: string;
     macro: boolean | 'partial';
     competitor: boolean | 'partial';
-    macroNote?: string;
+    quewdNote?: string;
     competitorNote?: string;
   }[];
   article?: { label: string; href: string };
@@ -311,7 +311,7 @@ export const crmComparisons: readonly FeatureComparison[] = [
         feature: 'Sales reporting',
         macro: 'partial',
         competitor: true,
-        macroNote:
+        quewdNote:
           'Agent-generated pipeline summaries; no dedicated sales reporting dashboard.',
       },
       {
@@ -349,7 +349,7 @@ export const crmComparisons: readonly FeatureComparison[] = [
         feature: 'Sales reporting',
         macro: 'partial',
         competitor: true,
-        macroNote:
+        quewdNote:
           'Agent-generated pipeline summaries; no dedicated sales reporting dashboard.',
       },
       {
@@ -387,7 +387,7 @@ export const crmComparisons: readonly FeatureComparison[] = [
         feature: 'Sales reporting',
         macro: 'partial',
         competitor: true,
-        macroNote:
+        quewdNote:
           'Agent-generated pipeline summaries; no dedicated sales reporting dashboard.',
       },
       {

@@ -8,7 +8,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use agent_egress::domain::approval::{
-    InProcessCall, MACRO_SERVER_SLUG, OwnerApprovals, ToolApprovalService, owner_confirms_native,
+    InProcessCall, QUEWD_SERVER_SLUG, OwnerApprovals, ToolApprovalService, owner_confirms_native,
     refusal, spends_owner_access,
 };
 use agent_egress::domain::ports::{ToolApprovalAnnouncer, ToolApprovalSignals, ToolApprovalStore};
@@ -58,7 +58,7 @@ where
     ) -> anyhow::Result<NativeToolVerdict> {
         // Money and permanent deletes wait for the owner even in their own turn.
         let owner_must_say_yes = owner_confirms_native(tool, arguments).is_some();
-        if !spends_owner_access(MACRO_SERVER_SLUG, tool) && !owner_must_say_yes {
+        if !spends_owner_access(QUEWD_SERVER_SLUG, tool) && !owner_must_say_yes {
             return Ok(NativeToolVerdict::Run);
         }
         let row = self.sessions.get(session).await?;
@@ -106,7 +106,7 @@ where
                 session,
                 owner: owner.clone(),
                 prompter,
-                server_slug: MACRO_SERVER_SLUG.to_owned(),
+                server_slug: QUEWD_SERVER_SLUG.to_owned(),
                 server_name: "Quewd".to_owned(),
                 tool_name: tool.to_owned(),
                 arguments: arguments.clone(),

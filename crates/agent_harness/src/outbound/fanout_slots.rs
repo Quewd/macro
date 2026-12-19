@@ -2,7 +2,7 @@
 
 use agent_session::domain::{error::Result, model::AgentSessionId};
 use anyhow::Context as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::fanout::{FanoutSlots, MaxLiveFanout, SlotClaim};
@@ -42,7 +42,7 @@ impl PgFanoutSlots {
 #[async_trait::async_trait]
 impl FanoutSlots for PgFanoutSlots {
     #[tracing::instrument(err, skip_all)]
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         let teammate = sqlx::query_scalar!(
             r#"SELECT EXISTS (SELECT 1 FROM team_agents WHERE user_id = $1) AS "teammate!""#,
             user.as_ref(),
@@ -56,7 +56,7 @@ impl FanoutSlots for PgFanoutSlots {
     #[tracing::instrument(err, skip(self, teammate))]
     async fn claim(
         &self,
-        teammate: &MacroUserIdStr<'static>,
+        teammate: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> Result<SlotClaim> {
         let mut transaction = self
@@ -189,7 +189,7 @@ impl FanoutSlots for PgFanoutSlots {
     }
 
     #[tracing::instrument(err, skip(self, teammate))]
-    async fn wakeable(&self, teammate: &MacroUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
+    async fn wakeable(&self, teammate: &QuewdUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
         // As many of the oldest waiters as the teammate has slots free,
         // counting held slots as a claim does.
         let sessions = sqlx::query_scalar!(
@@ -230,7 +230,7 @@ impl FanoutSlots for PgFanoutSlots {
     }
 
     #[tracing::instrument(err, skip(self))]
-    async fn waiting_teammates(&self, limit: u16) -> Result<Vec<MacroUserIdStr<'static>>> {
+    async fn waiting_teammates(&self, limit: u16) -> Result<Vec<QuewdUserIdStr<'static>>> {
         let teammates = sqlx::query_scalar!(
             r#"
             SELECT slot.user_id AS "user_id!"
@@ -251,7 +251,7 @@ impl FanoutSlots for PgFanoutSlots {
         // not parse is corrupt: say so, and wake the rest.
         Ok(teammates
             .into_iter()
-            .filter_map(|teammate| match MacroUserIdStr::try_from(teammate) {
+            .filter_map(|teammate| match QuewdUserIdStr::try_from(teammate) {
                 Ok(teammate) => Some(teammate),
                 Err(error) => {
                     tracing::error!(?error, "a fan-out line names an id that is not a user");

@@ -43,7 +43,7 @@ import { beginInteraction } from '@app/observability/flow';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import GearIcon from '@icon/system/regular/gear.svg';
 import { Popover } from '@kobalte/core/popover';
@@ -556,7 +556,7 @@ function CalendarTeamOooSources(props: {
                   showTooltip={false}
                 />
                 <Checkbox.Label class="min-w-0 flex-1 truncate">
-                  {getDisplayName(tryMacroId(member().user_id)) ||
+                  {getDisplayName(tryQuewdId(member().user_id)) ||
                     member().user_id}
                 </Checkbox.Label>
               </Checkbox>

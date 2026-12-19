@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
-import { simple } from '@macro-inc/muppet/runtimes/simple';
+import type { Agent } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
+import { simple } from '@quewd/muppet/runtimes/simple';
 import { sectionsInOrder } from '../../events/handlers/prompt.ts';
 
 test('sections end the system prompt in their order, and a failing one costs only its own text', async () => {

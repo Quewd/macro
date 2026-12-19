@@ -1,4 +1,4 @@
-//! `Migrate Quewd Database` — manually applies MacroDB's migrations to the dev
+//! `Migrate Quewd Database` — manually applies QuewdDB's migrations to the dev
 //! or prod database from the in-VPC migrator runner, through the
 //! `migrate-cloud-storage-db` composite action.
 

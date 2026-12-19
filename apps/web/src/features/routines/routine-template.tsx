@@ -12,11 +12,11 @@ import {
 } from '@core/constant/featureFlags';
 import { useEmail, useUserId } from '@core/context/user';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { ActionTrigger } from '@service-scheduled-action/generated/schemas';
 import { type ManagedDialogProps, openDialog } from '@ui';
 import {
@@ -75,7 +75,7 @@ function useViewer(): Accessor<TemplateViewer | undefined> {
     return {
       userId: id,
       email: address,
-      displayName: getDisplayName(tryMacroId(id)) || undefined,
+      displayName: getDisplayName(tryQuewdId(id)) || undefined,
       timezone: defaultTimeZone(),
     };
   };
@@ -344,7 +344,7 @@ export function RoutineTemplateCard(props: { routineId: string }) {
           name={template().name}
           description={template().description}
           authorName={
-            getDisplayName(tryMacroId(template().author)) ||
+            getDisplayName(tryQuewdId(template().author)) ||
             t('routineTemplates.someone')
           }
           triggers={triggerLines(template().trigger)}

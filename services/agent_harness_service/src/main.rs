@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 //! Starts the agent harness service; see the library for what it is.
 
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 
 /// glibc malloc spreads allocations over per-thread arenas and gives memory
 /// back to the system only from the top of each heap, and tokio frees a value
@@ -13,7 +13,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = agent_harness_service::run().await;
     entrypoint.shutdown();
     result

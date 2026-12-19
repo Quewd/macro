@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::port::StaffList;
 
 use super::SystemStatusServiceImpl;
@@ -8,8 +8,8 @@ use crate::domain::{
     ports::SystemStatusService,
 };
 
-fn staff() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|oncall@example.com").unwrap()
+fn staff() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|oncall@example.com").unwrap()
 }
 
 /// The admin-role accounts: only [`staff`].
@@ -112,7 +112,7 @@ async fn set_status_succeeds_when_the_broadcast_fails() {
 #[tokio::test]
 async fn non_staff_cannot_set_status_or_read_history() {
     let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
-    let outsider = MacroUserIdStr::parse_from_str("macro|someone@example.com").unwrap();
+    let outsider = QuewdUserIdStr::parse_from_str("macro|someone@example.com").unwrap();
 
     let set = service
         .set_status(&outsider, degraded("Search is slow"))
@@ -173,7 +173,7 @@ fn wire_shape_is_flat_and_omits_message_when_operational() {
 #[tokio::test]
 async fn an_old_domain_account_without_the_admin_role_is_refused() {
     let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
-    let old_domain = MacroUserIdStr::parse_from_str("macro|someone@quewd.com").unwrap();
+    let old_domain = QuewdUserIdStr::parse_from_str("macro|someone@quewd.com").unwrap();
 
     let set = service
         .set_status(&old_domain, degraded("Search is slow"))

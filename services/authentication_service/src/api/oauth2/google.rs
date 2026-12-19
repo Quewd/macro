@@ -219,7 +219,7 @@ async fn link_user(
     // account — attaching it to the requester would capture the owner's sign-in. Only
     // mailboxes with no macro user of their own link under the requester.
     let mailbox_account =
-        quewd_db_client::user::get::get_macro_user_id_by_email(&ctx.db, &user_info_email)
+        quewd_db_client::user::get::get_quewd_user_id_by_email(&ctx.db, &user_info_email)
             .await
             .map_err(|e| {
                 (

@@ -1,4 +1,4 @@
-import { isAgentAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, tryQuewdId } from '@core/user';
 import type { Accessor } from 'solid-js';
 import { useCurrentTeamAgents } from './current-team-agents';
 
@@ -13,7 +13,7 @@ export function useAgentOwnerId(
   // Only an agent account can be a teammate: bots and people read nothing.
   const { team, agents } = useCurrentTeamAgents(() => {
     const id = userId();
-    return !!id && isAgentAccount(tryMacroId(id));
+    return !!id && isAgentAccount(tryQuewdId(id));
   });
 
   return () => {

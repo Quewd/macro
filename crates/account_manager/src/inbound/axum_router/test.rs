@@ -5,8 +5,8 @@ use crate::domain::{
 };
 use axum::{body::Body, http::Request};
 use quewd_authorization::{
-    CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
-    MacroAuthorizationServiceImpl, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
+    CredentialOrigin, InternalAuthConfig, JwtValidator, QuewdAuthorizationError,
+    QuewdAuthorizationServiceImpl, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
     ValidatedIdentity,
 };
 use rootcause::Report;
@@ -31,29 +31,29 @@ impl Reached {
 impl AccountManagerService for Reached {
     async fn request(
         &self,
-        _: &MacroUserIdStr<'static>,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: AccountManagerRole,
     ) -> Result<AccountManagerGrant, AccountManagerError> {
         self.reached()
     }
     async fn get(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<AccountManagerGrant, AccountManagerError> {
         self.reached()
     }
     async fn list_managers(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<AccountManagerGrant>, AccountManagerError> {
         self.reached()
     }
     async fn get_pair(
         &self,
-        _: &MacroUserIdStr<'static>,
-        counterparty: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
+        counterparty: &QuewdUserIdStr<'static>,
     ) -> Result<Option<AccountManagerGrant>, AccountManagerError> {
         self.0.fetch_add(1, Ordering::SeqCst);
         if counterparty.as_ref() == NOBODY {
@@ -63,7 +63,7 @@ impl AccountManagerService for Reached {
     }
     async fn respond(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: AccountManagerDecision,
     ) -> Result<AccountManagerGrant, AccountManagerError> {
@@ -71,14 +71,14 @@ impl AccountManagerService for Reached {
     }
     async fn claim(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<ClaimedCredential, AccountManagerError> {
         self.reached()
     }
     async fn revoke(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<AccountManagerGrant, AccountManagerError> {
         self.reached()
@@ -94,7 +94,7 @@ impl JwtValidator for Validator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         let agent = jwt.strip_prefix("agent:");
         let routine = jwt.strip_prefix("routine:");
         let user_id = agent.or(routine).unwrap_or(jwt);
@@ -102,7 +102,7 @@ impl JwtValidator for Validator {
             origin: if user_id == jwt {
                 CredentialOrigin::Session
             } else {
-                CredentialOrigin::MacroApiJwt
+                CredentialOrigin::QuewdApiJwt
             },
             identity: ValidatedIdentity {
                 agent_id: agent.map(|_| bot_id::MACRO_AI_BOT_ID),
@@ -118,7 +118,7 @@ impl JwtValidator for Validator {
 }
 
 fn router(service: Arc<Reached>) -> axum::Router {
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         Validator,
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),

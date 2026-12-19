@@ -3,10 +3,10 @@ use std::sync::{Arc, Mutex};
 
 use chrono::Utc;
 use quewd_event_broker::{
-    EventBrokerError, EventPublisher, MacroEvent, MacroEventBrokerService, Spawner,
+    EventBrokerError, EventPublisher, QuewdEvent, QuewdEventBrokerService, Spawner,
 };
 use quewd_event_topics::Topic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 
 use super::*;
@@ -62,12 +62,12 @@ impl Spawner for TokioSpawner {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user ID")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user ID")
 }
 
 fn row(
-    owner_id: MacroUserIdStr<'static>,
+    owner_id: QuewdUserIdStr<'static>,
     notification_id: uuid::Uuid,
 ) -> UserNotificationRow<serde_json::Value> {
     UserNotificationRow {
@@ -89,8 +89,8 @@ fn row(
 fn publisher(
     records: Arc<Mutex<Vec<PublishedRecord>>>,
     fail: bool,
-) -> KafkaNotificationRealtimePublisher<MacroEventBrokerService<RecordingPublisher, TokioSpawner>> {
-    KafkaNotificationRealtimePublisher::new(MacroEventBrokerService::new(
+) -> KafkaNotificationRealtimePublisher<QuewdEventBrokerService<RecordingPublisher, TokioSpawner>> {
+    KafkaNotificationRealtimePublisher::new(QuewdEventBrokerService::new(
         RecordingPublisher { records, fail },
         TokioSpawner,
     ))
@@ -139,7 +139,7 @@ async fn publishes_one_notification_for_many_users_event() {
     );
 
     let decoded =
-        NotificationMacroEvent::<serde_json::Value>::decode(record.key.clone(), &record.payload)
+        NotificationQuewdEvent::<serde_json::Value>::decode(record.key.clone(), &record.payload)
             .expect("event round-trips");
     let NotificationTopicEvent::NotificationStatusUpdatedForUsers { users, update } =
         decoded.into_topic_event()
@@ -188,7 +188,7 @@ async fn publishes_many_notifications_for_one_user_event() {
     assert_eq!(payload["metadata"]["updates"].as_array().unwrap().len(), 2);
 
     let decoded =
-        NotificationMacroEvent::<serde_json::Value>::decode(record.key.clone(), &record.payload)
+        NotificationQuewdEvent::<serde_json::Value>::decode(record.key.clone(), &record.payload)
             .expect("event round-trips");
     let NotificationTopicEvent::NotificationStatusesUpdatedForUser { user, updates } =
         decoded.into_topic_event()

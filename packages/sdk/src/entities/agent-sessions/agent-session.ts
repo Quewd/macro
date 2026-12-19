@@ -17,11 +17,11 @@ import type {
 } from '../../../generated/agent-harness/types.gen';
 import type { AgentSessionNotificationKind } from '../../../generated/notification/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Agent } from '../agents/agent';
 import type { Channel } from '../channels/channel';
 import { shareWithChannel } from '../channels/share';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import { EntityAccess } from '../sharing/access';
 import {
   type SharePermissionOptions,
@@ -216,7 +216,7 @@ export type CreateManagedSessionOptions = {
 };
 
 /** A managed or externally hosted coding-agent session. */
-export class AgentSession extends MacroEntity<AgentSessionResponse> {
+export class AgentSession extends QuewdEntity<AgentSessionResponse> {
   /** Access requests and direct user grants. */
   readonly access = new EntityAccess(this.client, 'agent_session', this);
 
@@ -284,7 +284,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
   }
 
   /** A handle to an agent session by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): AgentSession {
+  static byId(client: QuewdClient, id: string): AgentSession {
     return new AgentSession(client, id);
   }
 
@@ -297,7 +297,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * and it starts as Cursor.
    */
   static async createManaged(
-    client: MacroClient,
+    client: QuewdClient,
     opts?: CreateManagedSessionOptions,
   ): Promise<AgentSession> {
     const { session } = unwrap(
@@ -323,7 +323,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * nowhere they reach.
    */
   static async repositories(
-    client: MacroClient,
+    client: QuewdClient,
   ): Promise<SelectableRepository[]> {
     const { repositories } = unwrap(
       await client.agentHarness.listAgentRepositories(),
@@ -341,7 +341,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * lists.
    */
   static async repositoryBranches(
-    client: MacroClient,
+    client: QuewdClient,
     repoUrl: string,
   ): Promise<string[]> {
     const { branches } = unwrap(
@@ -359,7 +359,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * caller is out of AI quota.
    */
   static async chooseMode(
-    client: MacroClient,
+    client: QuewdClient,
     prompt: string,
   ): Promise<AgentMode> {
     const { mode } = unwrap(
@@ -439,7 +439,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * can view, oldest link first.
    */
   static async forPullRequest(
-    client: MacroClient,
+    client: QuewdClient,
     url: string,
   ): Promise<AgentSession[]> {
     const { sessionIds } = unwrap(
@@ -453,7 +453,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
    * for over 20 minutes. Newest activity comes first. Only the 25 most recent such
    * sessions are inspected.
    */
-  static async updates(client: MacroClient): Promise<AgentSessionUpdates> {
+  static async updates(client: QuewdClient): Promise<AgentSessionUpdates> {
     const { items, truncated, truncationNotice } = unwrap(
       await client.agentHarness.listAgentSessionUpdates(),
     );
@@ -734,13 +734,13 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
   }
 
   /** The caller's default sandbox size for new `@coder` sessions. */
-  static async defaultSandboxSize(client: MacroClient): Promise<SandboxSize> {
+  static async defaultSandboxSize(client: QuewdClient): Promise<SandboxSize> {
     return unwrap(await client.agentHarness.getAgentSandboxSize()).size;
   }
 
   /** Set the caller's default sandbox size for the next `@coder` mention. */
   static async setDefaultSandboxSize(
-    client: MacroClient,
+    client: QuewdClient,
     size: SandboxSize,
   ): Promise<SandboxSize> {
     return unwrap(
@@ -752,27 +752,27 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
 
   /** What the caller's new coding sessions are told to do beyond their assignment. */
   static async codingPreferences(
-    client: MacroClient,
+    client: QuewdClient,
   ): Promise<CodingPreferencesBody> {
     return unwrap(await client.agentHarness.getAgentCodingPreferences());
   }
 
   /** Which triggers archive the caller's sessions by default. Each is off unless chosen. */
   static async autoArchivePreferences(
-    client: MacroClient,
+    client: QuewdClient,
   ): Promise<AutoArchivePreferencesBody> {
     return unwrap(await client.agentHarness.getAgentAutoArchivePreferences());
   }
 
   /** The caller's thread with Q, or undefined before they first open Q. */
-  static async qThread(client: MacroClient): Promise<AgentSession | undefined> {
+  static async qThread(client: QuewdClient): Promise<AgentSession | undefined> {
     const { sessionId } = unwrap(await client.agentHarness.getAgentQThread());
     return sessionId ? AgentSession.byId(client, sessionId) : undefined;
   }
 
   /** Replace which triggers archive the caller's sessions by default. */
   static async setAutoArchivePreferences(
-    client: MacroClient,
+    client: QuewdClient,
     preferences: AutoArchivePreferencesBody,
   ): Promise<AutoArchivePreferencesBody> {
     return unwrap(
@@ -784,7 +784,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
 
   /** Replace the caller's coding preferences. */
   static async setCodingPreferences(
-    client: MacroClient,
+    client: QuewdClient,
     preferences: CodingPreferencesBody,
   ): Promise<CodingPreferencesBody> {
     return unwrap(

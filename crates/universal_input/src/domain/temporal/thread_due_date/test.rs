@@ -808,8 +808,8 @@ fn request(messages: Vec<ThreadMessage>) -> ThreadDueDateRequest {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@quewd.com".to_owned()).unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@quewd.com".to_owned()).unwrap()
 }
 
 #[tokio::test]

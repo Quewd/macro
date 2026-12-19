@@ -28,7 +28,7 @@ test("the agent's own mailbox sends only through its capability", () => {
       'export async function main({ context }) {\n  const macro = await context.macro();\n  return macro.agentMailbox.send({ to: ["a@example.org"], subject: "x", textBody: "x" });\n}'
     ),
     run(
-      'import { AgentMailMessage } from "@macro-inc/sdk";\nexport async function main({ context }) {\n  const macro = await context.macro();\n  return AgentMailMessage.byId(macro._client, "in-1").reply({ textBody: "x", idempotencyKey: "k" });\n}'
+      'import { AgentMailMessage } from "@quewd/sdk";\nexport async function main({ context }) {\n  const macro = await context.macro();\n  return AgentMailMessage.byId(macro._client, "in-1").reply({ textBody: "x", idempotencyKey: "k" });\n}'
     ),
     run(
       'export async function main({ context }) {\n  const page = await (await context.macro()).agentMailbox.messages();\n  return page.messages[0]?.reply({ textBody: "x", idempotencyKey: "k" });\n}'

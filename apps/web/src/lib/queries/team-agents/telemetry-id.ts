@@ -1,5 +1,5 @@
 import { contentHash } from '@core/util/hash';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { ResultAsync } from 'neverthrow';
 
 /**

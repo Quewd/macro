@@ -4,7 +4,7 @@ import { Tooltip } from '@ui';
 import type { JSX } from 'solid-js';
 import { useUnifiedModelSelector } from '../../components/unified-model-selector/root';
 import { speedTier } from '../../core/model-selection';
-import { MACRO_PERSONA_ID } from '../../core/roster';
+import { QUEWD_PERSONA_ID } from '../../core/roster';
 
 export function UnifiedModelTrigger(props: {
   children: JSX.Element;
@@ -12,7 +12,7 @@ export function UnifiedModelTrigger(props: {
   menuOpen?: boolean;
 }) {
   const state = useUnifiedModelSelector();
-  const custom = () => state.agent && state.agent.id !== MACRO_PERSONA_ID;
+  const custom = () => state.agent && state.agent.id !== QUEWD_PERSONA_ID;
   const model = () => catalogModelLabel(state.model, state.models);
   // A custom agent's label may hide its model, so the tooltip names both.
   const name = () => {

@@ -7,6 +7,6 @@
 import type { AgentMailTopicEventOneOf } from './agentMailTopicEventOneOf';
 
 /**
- * Events that can be published to [`MacroAgentMailTopic`].
+ * Events that can be published to [`QuewdAgentMailTopic`].
  */
 export type AgentMailTopicEvent = AgentMailTopicEventOneOf;

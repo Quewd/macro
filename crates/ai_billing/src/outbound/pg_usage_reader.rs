@@ -11,7 +11,7 @@ use crate::domain::{
     BillingError, BillingPeriod, DailyUsageCost, DailyUsageCostReader, FALLBACK_TOKEN_PRICES,
     PlanTier, Result, SeatUsage, UsageReader, cost_cents,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::collections::HashMap;
 
@@ -31,7 +31,7 @@ impl PgUsageReader {
 impl UsageReader for PgUsageReader {
     async fn usage_cost_cents_by_user(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         period: BillingPeriod,
     ) -> Result<Vec<SeatUsage>> {
         if users.is_empty() {
@@ -103,7 +103,7 @@ impl UsageReader for PgUsageReader {
                 continue;
             }
             result.push(SeatUsage {
-                user: MacroUserIdStr::try_from(id).map_err(|e| BillingError::Storage(e.into()))?,
+                user: QuewdUserIdStr::try_from(id).map_err(|e| BillingError::Storage(e.into()))?,
                 used_cents: usage.used_cents,
                 chargeable_cost_cents: (!history.is_empty()).then_some(usage.chargeable_cents),
             });
@@ -121,7 +121,7 @@ impl DailyUsageCostReader for PgUsageReader {
     )]
     async fn daily_usage_cost_cents(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         period: BillingPeriod,
     ) -> Result<Vec<DailyUsageCost>> {
         let rows = sqlx::query_file!(

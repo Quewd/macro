@@ -57,9 +57,9 @@ import {
   viewerReplacesGuests,
 } from '../utils/event-guest-editing';
 import {
-  attachCalendarMacroCall,
+  attachCalendarQuewdCall,
   calendarMacroCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from '../utils/quewd-call-link';
 import { useCalendarSources } from './use-calendar-sources';
 
@@ -123,8 +123,8 @@ function callPlan(
   values: EventEditorSubmitValues
 ) {
   const existingMeetingUrl = event ? calendarMacroCallUrl(event) : undefined;
-  const cleanContent = removeCalendarMacroCall(values, existingMeetingUrl);
-  const wantsMacroCall =
+  const cleanContent = removeCalendarQuewdCall(values, existingMeetingUrl);
+  const wantsQuewdCall =
     values.conferenceChoice === 'macro' &&
     !values.outOfOffice &&
     event?.eventType !== 'out_of_office';
@@ -144,7 +144,7 @@ function callPlan(
   return {
     existingMeetingUrl,
     cleanContent,
-    wantsMacroCall,
+    wantsQuewdCall,
     canManageCall,
     conference,
   };
@@ -158,7 +158,7 @@ interface UseEventEditorProps {
    * A create saved locally first closes the editor before this runs.
    */
   onCreated?: (created: CreatedCalendarEvent) => void;
-  macroCallsEnabled: Accessor<boolean>;
+  quewdCallsEnabled: Accessor<boolean>;
   /**
    * Whether the guest-invites rollout is on: a guest the organizer lets
    * invite may add guests, and the organizer may set guest permissions. Off
@@ -338,7 +338,7 @@ export function useEventEditor(props: UseEventEditorProps) {
     values: EventEditorSubmitValues
   ) => {
     const meeting = await fetchMeeting(shareToken);
-    if (!props.macroCallsEnabled()) return;
+    if (!props.quewdCallsEnabled()) return;
     const event = props.event();
     const preservesPoint =
       event && isTimedPointEvent(event) && !hasTimeChanged(event, values.time);
@@ -360,23 +360,23 @@ export function useEventEditor(props: UseEventEditorProps) {
     scope: CalendarUpdateScope | undefined,
     metadata: ComposerMetadataChanges = {}
   ) => {
-    const { existingMeetingUrl, cleanContent, wantsMacroCall, conference } =
+    const { existingMeetingUrl, cleanContent, wantsQuewdCall, conference } =
       callPlan(event, values);
     const effectiveScope: CalendarUpdateScope = scope ?? 'all';
     const targetsOneOccurrence = effectiveScope === 'this_event';
-    const initialContent = removeCalendarMacroCall(event, existingMeetingUrl);
+    const initialContent = removeCalendarQuewdCall(event, existingMeetingUrl);
     const content =
       event.eventType === 'out_of_office' ||
       (existingMeetingUrl &&
-        wantsMacroCall &&
+        wantsQuewdCall &&
         cleanContent.location === initialContent.location &&
         cleanContent.description === initialContent.description)
         ? {
             location: event.location ?? '',
             description: event.description ?? '',
           }
-        : existingMeetingUrl && wantsMacroCall
-          ? attachCalendarMacroCall(
+        : existingMeetingUrl && wantsQuewdCall
+          ? attachCalendarQuewdCall(
               cleanContent,
               existingMeetingUrl,
               existingMeetingUrl
@@ -495,11 +495,11 @@ export function useEventEditor(props: UseEventEditorProps) {
     const {
       existingMeetingUrl,
       cleanContent,
-      wantsMacroCall,
+      wantsQuewdCall,
       canManageCall,
       conference,
     } = callPlan(event, values);
-    const needsCall = () => props.macroCallsEnabled() && wantsMacroCall;
+    const needsCall = () => props.quewdCallsEnabled() && wantsQuewdCall;
     if (
       needsCall() &&
       canManageCall &&
@@ -507,7 +507,7 @@ export function useEventEditor(props: UseEventEditorProps) {
       values.time.kind === 'timed' &&
       Date.parse(values.time.endsAt) <= Date.parse(values.time.startsAt)
     ) {
-      setSaveError(t('calendar.macroCallNeedsDuration'));
+      setSaveError(t('calendar.quewdCallNeedsDuration'));
       setPending(false);
       return;
     }
@@ -598,7 +598,7 @@ export function useEventEditor(props: UseEventEditorProps) {
 
       if (addsCall) {
         const meetingUrl = await createScheduledMeeting(values);
-        const linkedContent = attachCalendarMacroCall(cleanContent, meetingUrl);
+        const linkedContent = attachCalendarQuewdCall(cleanContent, meetingUrl);
         if (needsCall())
           await update.mutateAsync({
             ...updateArgs,

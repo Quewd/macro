@@ -5,7 +5,7 @@ use std::future::Future;
 
 use anyhow::Result;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use routine_program::Surface;
 use serde::Serialize;
@@ -59,7 +59,7 @@ pub trait WorkModel: Send + Sync + 'static {
     /// `user`, recorded with session `session`.
     async fn complete(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: Uuid,
         model: &str,
         prompt: String,
@@ -72,7 +72,7 @@ pub trait SuggestionRepo: Send + Sync + 'static {
     /// How many suggestions session `session` handed back and kept.
     fn kept_by(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         session: Uuid,
     ) -> impl Future<Output = Result<u32>> + Send;
 
@@ -87,7 +87,7 @@ pub trait SuggestionRepo: Send + Sync + 'static {
     /// [`MAX_KEPT_PER_SESSION`]: super::MAX_KEPT_PER_SESSION
     fn add(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         session: Uuid,
         generation: Uuid,
         suggestion: &CheckedSuggestion,
@@ -101,7 +101,7 @@ pub trait SuggestionRepo: Send + Sync + 'static {
     /// [`RoutineSuggestionState::on`]: super::state::RoutineSuggestionState::on
     fn retire(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         id: Uuid,
         session: Uuid,
         generation: Uuid,
@@ -113,13 +113,13 @@ pub trait SuggestionRepo: Send + Sync + 'static {
     /// too.
     fn suggestions(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<StoredSuggestion>>> + Send;
 
     /// Catalog routines the person dismissed as Quewd's templates, by key.
     fn dismissed_templates(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<String>>> + Send;
 
     /// Dismiss the person's suggestion `id` and its card for good, as
@@ -129,28 +129,28 @@ pub trait SuggestionRepo: Send + Sync + 'static {
     /// [`RoutineSuggestionState::on`]: super::state::RoutineSuggestionState::on
     fn dismiss(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> impl Future<Output = Result<Option<Transition>>> + Send;
 
     /// Dismiss catalog routine `key` as a template for the person, for good.
     fn dismiss_template(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         key: &str,
     ) -> impl Future<Output = Result<()>> + Send;
 
     /// The suggestions the person's routines were saved from.
     fn saved_from(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<Uuid>>> + Send;
 
     /// The routines AI drafted in the person's suggestions `ids`, by
     /// suggestion; catalog picks and suggestions not theirs are left out.
     fn drafted(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<(Uuid, ActionConfiguration)>>> + Send;
 }
@@ -177,7 +177,7 @@ pub trait SuggestionSources: Send + Sync + 'static {
     /// their mail has synchronized.
     fn inbox(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         limit: u16,
     ) -> impl Future<Output = Result<Vec<InboxMessage>>> + Send;
 
@@ -186,7 +186,7 @@ pub trait SuggestionSources: Send + Sync + 'static {
     /// the newest `texts`. Read from the provider, like [`Self::inbox`].
     fn inbox_window(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -196,7 +196,7 @@ pub trait SuggestionSources: Send + Sync + 'static {
     /// accounts, newest first, read like [`Self::inbox_window`].
     fn sent_window(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         days: u16,
         limit: u16,
         texts: u16,
@@ -205,12 +205,12 @@ pub trait SuggestionSources: Send + Sync + 'static {
     /// The apps the person connected for tool use, by slug.
     fn apps(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<String>>> + Send;
 
     /// Whether the person may add companies to a team's CRM: they are in a
     /// team, and its CRM is open to them.
-    fn crm(&self, user: &MacroUserIdStr<'static>) -> impl Future<Output = Result<bool>> + Send;
+    fn crm(&self, user: &QuewdUserIdStr<'static>) -> impl Future<Output = Result<bool>> + Send;
 }
 
 /// Routine suggestions as the API serves them.
@@ -219,7 +219,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// surface (only `surface`, when given). Reading never generates.
     fn suggestions(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         surface: Option<Surface>,
     ) -> impl Future<Output = Result<RoutineSuggestions>> + Send;
 
@@ -229,7 +229,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// what they dismissed.
     fn brief(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         surfaces: &[Surface],
         trigger: GenerationTrigger,
         timezone: chrono_tz::Tz,
@@ -241,7 +241,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// stored nowhere.
     fn find_work(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> impl Future<Output = Result<WorkList>> + Send;
 
@@ -251,7 +251,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// own flag.
     fn texts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
         timezone: chrono_tz::Tz,
     ) -> impl Future<Output = Result<Vec<(Uuid, RoutineText)>>> + Send;
@@ -260,7 +260,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// suggested and kept; retirements don't count.
     fn suggested(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> impl Future<Output = Result<u32>> + Send;
 
@@ -269,7 +269,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// `routine_suggestions.surface` per surface, the dashboard's contract.
     fn record(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         report: RoutineGenerationReport,
     ) -> impl Future<Output = ()> + Send;
 
@@ -295,7 +295,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
     /// it is never suggested again.
     fn dismiss(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
 
@@ -316,7 +316,7 @@ pub trait RoutineSuggestionApi: Send + Sync + 'static {
 pub trait GenerationStatuses: Send + Sync + 'static {
     /// The status of the person's latest generation; none when they never
     /// had one.
-    async fn latest(&self, user: &MacroUserIdStr<'_>) -> Result<Option<GenerationStatus>>;
+    async fn latest(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<GenerationStatus>>;
 }
 
 /// What keeping a suggestion did.

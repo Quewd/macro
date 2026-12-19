@@ -14,7 +14,7 @@ import {
   applyInlineFormat,
   applyNodeFormat,
 } from '@channel/Input/utils/formatting';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { ComposerEditor } from '@core/component/LexicalMarkdown/component/ComposerEditor';
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import type { ItemMention } from '@core/component/LexicalMarkdown/plugins';
@@ -28,7 +28,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import type { IUser } from '@core/user/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { isIOS } from '@solid-primitives/platform';
 import { CollapsedInput, ComposerSurface } from '@ui';
 import {
@@ -140,7 +140,7 @@ export function DiscussionInput(props: DiscussionInputProps) {
   const markdownEditor = createConfiguredDiscussionMarkdownEditor({
     type: 'markdown',
     namespace: props.markdownNamespace ?? 'discussion-input-markdown',
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     enableMentions: true,
     users: props.participants,
     scrollContainer,

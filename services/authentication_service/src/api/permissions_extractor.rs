@@ -6,7 +6,7 @@ use axum::{
     http::{StatusCode, request::Parts},
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationState, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationState, UserOrInternal};
 use model::response::ErrorResponse;
 use sqlx::PgPool;
 
@@ -14,7 +14,7 @@ use crate::api::context::AuthorizationService;
 
 /// An authorized user and their current database-backed permissions.
 pub(crate) struct DbPermissionsExtractor {
-    pub(crate) authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    pub(crate) authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     pub(crate) permissions: HashSet<String>,
 }
 
@@ -22,13 +22,13 @@ impl<S> FromRequestParts<S> for DbPermissionsExtractor
 where
     S: Send + Sync + 'static,
     PgPool: FromRef<S>,
-    MacroAuthorizationState<AuthorizationService>: FromRef<S>,
+    QuewdAuthorizationState<AuthorizationService>: FromRef<S>,
 {
     type Rejection = Response;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let authorization =
-            MacroAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
+            QuewdAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
                 parts, state,
             )
                 .await

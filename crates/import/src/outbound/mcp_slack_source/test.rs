@@ -6,8 +6,8 @@ use std::collections::VecDeque;
 use std::pin::Pin;
 use std::sync::Mutex;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|import@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|import@example.com").unwrap()
 }
 
 #[derive(Default)]
@@ -641,7 +641,7 @@ async fn the_counted_slack_connection_opens_with_its_channel_tools() {
     // A user on Quewd Connect reads Slack through Connect.
     let flagged = FakeConnectors::new()
         .with_connect_app("slack", true)
-        .with_macro_connect_enabled(&user())
+        .with_quewd_connect_enabled(&user())
         .with_connection(
             &user(),
             FakeConnection::app("slack").with_tools(&["slack-list-channels"]),

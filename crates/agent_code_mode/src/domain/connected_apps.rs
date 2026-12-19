@@ -13,7 +13,7 @@ use connectors::inbound::toolset::DiscoverConnectorsResponse;
 use connectors::inbound::toolset::DiscoveryRequest;
 use connectors::inbound::toolset::{ConnectMcpServer, ConnectMcpServerResponse};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tracing::Instrument as _;
@@ -133,9 +133,9 @@ pub struct ConnectedToolResult {
 #[derive(Clone, Debug)]
 pub struct SessionAccounts {
     /// The session owner.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The person behind the running turn; `None` for a system turn.
-    pub requester: Option<MacroUserIdStr<'static>>,
+    pub requester: Option<QuewdUserIdStr<'static>>,
 }
 
 /// A running execution's admitted use: the account its calls spend.
@@ -146,7 +146,7 @@ pub struct ConnectedAppUse {
     /// The account choice the execution was approved for.
     pub acting_as: ToolActor,
     /// That choice resolved against the current turn.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
 }
 
 /// The session agent's connected apps, reached through the harness egress.
@@ -216,7 +216,7 @@ impl ConnectedAppService {
     async fn admit(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<ConnectedAppUse, CodeModeError> {
         let session =
@@ -251,7 +251,7 @@ impl ConnectedAppService {
     pub async fn apps(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<Vec<ConnectedApp>, CodeModeError> {
         let usage = self.admit(access, caller, execution).await?;
@@ -262,7 +262,7 @@ impl ConnectedAppService {
     pub async fn tools(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         app: ConnectedAppRef,
     ) -> Result<Vec<ConnectedTool>, CodeModeError> {
@@ -274,7 +274,7 @@ impl ConnectedAppService {
     pub async fn call(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         app: ConnectedAppRef,
         call: CallConnectedTool,
@@ -287,7 +287,7 @@ impl ConnectedAppService {
     pub async fn discover(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         request: DiscoveryRequest,
     ) -> Result<DiscoverConnectorsResponse, CodeModeError> {
@@ -299,7 +299,7 @@ impl ConnectedAppService {
     pub async fn add_server(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         server: ConnectMcpServer,
     ) -> Result<ConnectMcpServerResponse, CodeModeError> {
@@ -314,7 +314,7 @@ impl ConnectedAppService {
     pub async fn search_tools(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         query: &str,
     ) -> Result<ConnectedToolSearch, CodeModeError> {

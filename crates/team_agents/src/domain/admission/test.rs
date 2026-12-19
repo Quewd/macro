@@ -7,15 +7,15 @@ use hosted_runtimes::domain::ids::ComputerId;
 const TEAM: Uuid = Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00aa);
 const OTHER_TEAM: Uuid = Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00bb);
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
-fn agent() -> MacroUserIdStr<'static> {
+fn agent() -> QuewdUserIdStr<'static> {
     user("macro|sam-rivera-abc123@agents.macro.invalid")
 }
 
-fn admin() -> MacroUserIdStr<'static> {
+fn admin() -> QuewdUserIdStr<'static> {
     user("macro|admin@example.com")
 }
 
@@ -45,7 +45,7 @@ impl AgentAccounts for FakeAccounts {
 
     async fn account_facts(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AgentAccountFacts>, Down> {
         *self.reads.lock().unwrap() += 1;
         if self.down {
@@ -65,19 +65,19 @@ struct FakeComputers {
 impl ComputerAgents for FakeComputers {
     type Error = Down;
 
-    async fn agent_of(&self, _: ComputerId) -> Result<Option<MacroUserIdStr<'static>>, Down> {
+    async fn agent_of(&self, _: ComputerId) -> Result<Option<QuewdUserIdStr<'static>>, Down> {
         unreachable!("admission looks computers up by agent")
     }
 
     async fn computer_for_agent(
         &self,
         _: Uuid,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, Down> {
         unreachable!("admission asks only whether one is live")
     }
 
-    async fn has_live_computer(&self, _: Uuid, _: &MacroUserIdStr<'_>) -> Result<bool, Down> {
+    async fn has_live_computer(&self, _: Uuid, _: &QuewdUserIdStr<'_>) -> Result<bool, Down> {
         *self.calls.lock().unwrap() += 1;
         if self.down {
             return Err(Down);
@@ -87,7 +87,7 @@ impl ComputerAgents for FakeComputers {
 
     async fn live_computer_of_agent(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, Down> {
         unreachable!("admission asks only whether one is live")
     }
@@ -307,7 +307,7 @@ async fn resolving_reads_the_account_once() {
     assert_eq!(*reads.lock().unwrap(), 1);
 }
 
-fn owner() -> MacroUserIdStr<'static> {
+fn owner() -> QuewdUserIdStr<'static> {
     user("macro|owner@example.com")
 }
 
@@ -378,8 +378,8 @@ struct DownCreators;
 impl AgentCreators for DownCreators {
     async fn creator_of(
         &self,
-        _: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, rootcause::Report> {
+        _: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, rootcause::Report> {
         Err(rootcause::report!("storage is down"))
     }
 }

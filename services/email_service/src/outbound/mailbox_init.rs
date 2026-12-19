@@ -2,7 +2,7 @@
 
 use authentication_service_client::{AuthServiceClient, error::AuthServiceClientError};
 use email::domain::{mailbox::initialization::*, models::UserProvider};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 
@@ -164,7 +164,7 @@ async fn snapshot(
             .is_some();
             Some(ExistingMailbox {
                 id: row.id,
-                owner: MacroUserIdStr::try_from(row.macro_id).map_err(unavailable)?,
+                owner: QuewdUserIdStr::try_from(row.macro_id).map_err(unavailable)?,
                 grant_id: row.grant_id,
                 grant_generation: row.grant_generation,
                 sync_generation: row.sync_generation,
@@ -183,7 +183,7 @@ async fn snapshot(
     .fetch_optional(&mut *conn)
     .await
     .map_err(unavailable)?
-    .map(MacroUserIdStr::try_from)
+    .map(QuewdUserIdStr::try_from)
     .transpose()
     .map_err(unavailable)?;
     let facts=sqlx::query!(r#"SELECT
@@ -337,7 +337,7 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
                 .map_err(unavailable)?;
                 (
                     existing.id,
-                    MacroUserIdStr::try_from(promoted.mailbox_macro_id).map_err(unavailable)?,
+                    QuewdUserIdStr::try_from(promoted.mailbox_macro_id).map_err(unavailable)?,
                     true,
                 )
             }

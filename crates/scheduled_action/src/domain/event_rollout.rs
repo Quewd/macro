@@ -3,7 +3,7 @@
 use std::future::Future;
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]
@@ -30,27 +30,27 @@ pub trait EventRoutineRollout: Send + Sync + 'static {
     /// A failed flag load is an error; each caller decides its fallback.
     fn enabled_for(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// Whether a user may save `email.labeled` triggers and have them run.
     fn email_labels_enabled_for(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// Whether a user may save `task.due` and `task.starting` triggers and
     /// have them run.
     fn task_dates_enabled_for(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 
     /// Whether a user may save routines that define sub-routines, and spawn
     /// them ([`SUB_ROUTINES_FLAG`]).
     fn sub_routines_enabled_for(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
 }
 
@@ -59,19 +59,19 @@ pub trait EventRoutineRollout: Send + Sync + 'static {
 pub struct EventRoutinesOff;
 
 impl EventRoutineRollout for EventRoutinesOff {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 
-    async fn email_labels_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 
-    async fn task_dates_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 
-    async fn sub_routines_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 }
@@ -120,12 +120,12 @@ impl<F> FlaggedEventRoutines<F> {
 
 impl<F: FeatureFlags + 'static> EventRoutineRollout for FlaggedEventRoutines<F> {
     #[tracing::instrument(name = "routine.event_routines_flag", err, skip_all)]
-    async fn enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(self.flags.load(user).await?.is_enabled(EVENT_ROUTINES_FLAG))
     }
 
     #[tracing::instrument(name = "routine.email_labeled_flag", err, skip_all)]
-    async fn email_labels_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         let snapshot = self.flags.load(user).await?;
         Ok(match snapshot.get(EMAIL_LABELED_FLAG) {
             Some(_) => snapshot.is_enabled(EMAIL_LABELED_FLAG),
@@ -134,7 +134,7 @@ impl<F: FeatureFlags + 'static> EventRoutineRollout for FlaggedEventRoutines<F> 
     }
 
     #[tracing::instrument(name = "routine.task_date_triggers_flag", err, skip_all)]
-    async fn task_dates_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         let snapshot = self.flags.load(user).await?;
         Ok(match snapshot.get(TASK_DATE_TRIGGERS_FLAG) {
             Some(_) => snapshot.is_enabled(TASK_DATE_TRIGGERS_FLAG),
@@ -143,7 +143,7 @@ impl<F: FeatureFlags + 'static> EventRoutineRollout for FlaggedEventRoutines<F> 
     }
 
     #[tracing::instrument(name = "routine.sub_routines_flag", err, skip_all)]
-    async fn sub_routines_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         let snapshot = match self.flags.load(user).await {
             Ok(snapshot) => snapshot,
             // A local stack often has no working PostHog key; its flag
@@ -163,28 +163,28 @@ impl<F: FeatureFlags + 'static> EventRoutineRollout for FlaggedEventRoutines<F> 
 
 /// A deployment without a flag source keeps event triggers off.
 impl<R: EventRoutineRollout> EventRoutineRollout for Option<R> {
-    async fn enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         match self {
             Some(rollout) => rollout.enabled_for(user).await,
             None => Ok(false),
         }
     }
 
-    async fn email_labels_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         match self {
             Some(rollout) => rollout.email_labels_enabled_for(user).await,
             None => Ok(false),
         }
     }
 
-    async fn task_dates_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         match self {
             Some(rollout) => rollout.task_dates_enabled_for(user).await,
             None => Ok(false),
         }
     }
 
-    async fn sub_routines_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         match self {
             Some(rollout) => rollout.sub_routines_enabled_for(user).await,
             None => Ok(false),

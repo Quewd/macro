@@ -65,7 +65,7 @@ pub mod generic;
 /// Nous Research's Hermes agent.
 pub mod hermes;
 /// Quewd's own in-process agent (`agent_inmem`).
-pub mod macro_inmem;
+pub mod quewd_inmem;
 /// Quewd's tools: their names and what they return.
 pub mod macro_tools;
 /// MCP's result envelope.
@@ -82,7 +82,7 @@ use agent_client_protocol::schema::v1::{
     Content, ContentBlock, Meta, ToolCall, ToolCallContent, ToolCallLocation, ToolCallUpdate,
     ToolKind,
 };
-use macro_tools::MacroTool;
+use macro_tools::QuewdTool;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -239,7 +239,7 @@ pub trait HarnessReader: Sync {
     /// For most harnesses that means a tool reached over Quewd's own MCP
     /// server; Quewd's in-process agent calls the same tools natively and
     /// says so by being the harness it is.
-    fn macro_tool<'name>(&self, name: &'name ToolName) -> Option<&'name str> {
+    fn quewd_tool<'name>(&self, name: &'name ToolName) -> Option<&'name str> {
         macro_tools::mcp_tool(name)
     }
 
@@ -380,7 +380,7 @@ impl Harness {
     pub fn reader(self) -> &'static dyn HarnessReader {
         match self {
             Self::ClaudeCode => &claude_code::ClaudeCode,
-            Self::Macro => &macro_inmem::MacroInmem,
+            Self::Macro => &quewd_inmem::QuewdInmem,
             Self::OpenCode => &opencode::OpenCode,
             Self::Codex => &codex::Codex,
             Self::Cursor => &cursor::Cursor,
@@ -441,11 +441,11 @@ pub fn tool_shape<'name>(
     name: &'name ToolName,
     frame: &ToolFrame<'_>,
 ) -> ToolShape<'name> {
-    match reader.macro_tool(name).map(MacroTool::of) {
-        Some(MacroTool::User(tool)) => ToolShape::UserTool(tool),
-        Some(MacroTool::Subagent) => ToolShape::Subagent,
-        Some(MacroTool::View) => ToolShape::View,
-        Some(MacroTool::Other(tool)) => ToolShape::Macro(tool),
+    match reader.quewd_tool(name).map(QuewdTool::of) {
+        Some(QuewdTool::User(tool)) => ToolShape::UserTool(tool),
+        Some(QuewdTool::Subagent) => ToolShape::Subagent,
+        Some(QuewdTool::View) => ToolShape::View,
+        Some(QuewdTool::Other(tool)) => ToolShape::Macro(tool),
         None if reader.is_subagent(name, frame) => ToolShape::Subagent,
         None => ToolShape::Harness,
     }
@@ -462,7 +462,7 @@ pub fn subagent_result(
     name: &ToolName,
     frame: &ToolFrame<'_>,
 ) -> Option<SubagentResult> {
-    if reader.macro_tool(name).map(MacroTool::of) == Some(MacroTool::Subagent) {
+    if reader.quewd_tool(name).map(QuewdTool::of) == Some(QuewdTool::Subagent) {
         let (value, error) = reader.unwrap_tool_output(frame.raw_output?);
         return macro_tools::subagent_result(&value, error);
     }

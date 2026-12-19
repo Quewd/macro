@@ -11,7 +11,7 @@ use agent_mailbox::wire::{
 };
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
 use quewd_service_urls::EmailServiceUrl;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, prelude::ResultExt};
 
 use crate::domain::{
@@ -57,7 +57,7 @@ impl EmailServiceMailReader {
     /// context and the internal key.
     async fn read(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         path: &str,
         query: &[(&str, String)],
     ) -> Result<reqwest::Response, Report> {
@@ -182,7 +182,7 @@ impl AgentMailboxReader for EmailServiceMailReader {
     )]
     async fn mailbox(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentMailbox, TeamAgentError> {
         let response = self
             .read(agent, "", &[])
@@ -208,7 +208,7 @@ impl AgentMailboxReader for EmailServiceMailReader {
     )]
     async fn messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: &MailPageRequest,
     ) -> Result<MailList, TeamAgentError> {
         let mut query = Vec::new();
@@ -251,7 +251,7 @@ impl AgentMailboxReader for EmailServiceMailReader {
     )]
     async fn message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<TeamAgentMail>, TeamAgentError> {
         let path = format!("/messages/{}", urlencoding::encode(message_id));
@@ -286,7 +286,7 @@ impl AgentMailboxReader for EmailServiceMailReader {
     )]
     async fn index(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&TeamAgentMailCursor>,
     ) -> Result<TeamAgentMailIndexPage, TeamAgentError> {
         let query = match after {
@@ -331,7 +331,7 @@ impl AgentMailboxReader for EmailServiceMailReader {
     )]
     async fn index_entry(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<TeamAgentMailEntry>, TeamAgentError> {
         let path = format!("/index/{}", urlencoding::encode(message_id));

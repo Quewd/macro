@@ -30,7 +30,7 @@ async fn computer_with_a_pending_update(
     let id = paid_computer(operator).await;
     operator.repo.agents.lock().unwrap().insert(
         id,
-        MacroUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap(),
+        QuewdUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap(),
     );
     {
         let mut computers = operator.repo.computers.lock().unwrap();

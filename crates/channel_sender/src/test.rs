@@ -1,4 +1,5 @@
 use quewd_user_id::email::ReadEmailParts;
+use quewd_user_id::user_id::QuewdUserIdStr as MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;

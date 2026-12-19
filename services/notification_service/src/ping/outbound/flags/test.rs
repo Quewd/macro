@@ -1,13 +1,13 @@
 use feature_flags::FeatureFlags;
 use quewd_env::Environment;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::NotificationFlags;
 use crate::ping::AGENT_NOTIFICATIONS_FLAG;
 
 async fn enabled(flags: &NotificationFlags) -> bool {
-    let user = MacroUserIdStr::parse_from_str("macro|sender@quewd.com")
+    let user = QuewdUserIdStr::parse_from_str("macro|sender@quewd.com")
         .unwrap()
         .into_owned();
     flags

@@ -9,7 +9,7 @@
 //! [`super::desktop_release_watch`] covers the runs that never end, or never
 //! start.
 //!
-//! It reads the repository variable [`vars::MACRO_BUILD_ALERT_WEBHOOK_URL`]
+//! It reads the repository variable [`vars::QUEWD_BUILD_ALERT_WEBHOOK_URL`]
 //! and the secret [`vars::MACRO_BUILD_ALERT_BOT_TOKEN`], a channel-scoped
 //! webhook credential for the Alerts channel.
 
@@ -90,6 +90,6 @@ fn notify() -> Step<Run> {
             "SOURCE_REF",
             github().event::<Str>("workflow_run.head_branch"),
         ))
-        .add_env(("QUEWD_WEBHOOK_URL", vars::MACRO_BUILD_ALERT_WEBHOOK_URL))
+        .add_env(("QUEWD_WEBHOOK_URL", vars::QUEWD_BUILD_ALERT_WEBHOOK_URL))
         .add_env(("MACRO_BOT_TOKEN", vars::MACRO_BUILD_ALERT_BOT_TOKEN))
 }

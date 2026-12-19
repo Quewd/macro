@@ -14,7 +14,7 @@ use crate::domain::ports::{ActivityFeedPage, ActivityRange, ActivityReads, Entit
 use crate::{ActivityOverview, ActivityRecord, ActivityWindow, EntityType};
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use std::{collections::HashSet, num::NonZeroU32, sync::Arc};
 use uuid::Uuid;
@@ -71,7 +71,7 @@ impl<R, A> VisibleActivityReads<R, A> {
 impl<R, A: ActivityAudienceExpander> VisibleActivityReads<R, A> {
     async fn visible_keys(
         &self,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
         keys: Vec<(EntityType, String)>,
     ) -> Result<HashSet<(EntityType, String)>, VisibleActivityError> {
         let keys: Vec<_> = keys
@@ -92,7 +92,7 @@ impl<R, A: ActivityAudienceExpander> VisibleActivityReads<R, A> {
         records: Vec<ActivityRecord>,
         needs_check: fn(EntityType) -> bool,
     ) -> Result<Vec<ActivityRecord>, VisibleActivityError> {
-        let viewer = MacroUserIdStr::parse_from_str(subject)
+        let viewer = QuewdUserIdStr::parse_from_str(subject)
             .map_err(|_| VisibleActivityError::InvalidViewer)?;
         let visible = self
             .visible_keys(
@@ -201,7 +201,7 @@ impl<R: ActivityReads + Send + Sync, A: ActivityAudienceExpander> ActivityReads
             .subject_overview(subject_id, window)
             .await
             .map_err(|error| VisibleActivityError::Read(Box::new(error)))?;
-        let viewer = MacroUserIdStr::parse_from_str(subject_id)
+        let viewer = QuewdUserIdStr::parse_from_str(subject_id)
             .map_err(|_| VisibleActivityError::InvalidViewer)?;
         let visible = self
             .visible_keys(
@@ -230,7 +230,7 @@ impl<R: ActivityReads + Send + Sync, A: ActivityAudienceExpander> ActivityReads
 
     async fn entity_activity(
         &self,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
         keys: &[(EntityType, String)],
         per_entity_limit: u32,
     ) -> Result<EntityActivityMap, Self::Err> {

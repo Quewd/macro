@@ -22,7 +22,7 @@ use agent_session::domain::{
 };
 use agent_session::outbound::topic_judge::FastTopicJudge;
 use ai_usage::{AiFeature, UsageAmount, UsageContext, UsageEvent, UsageRecorder};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 
 /// Past chats of other cases shown next to the labelled one.
@@ -125,7 +125,7 @@ async fn answer<'a>(
     let usage = || {
         UsageContext::new(
             AiFeature::AgentActivitySummary,
-            MacroUserIdStr::try_from("macro|merge-eval@example.com".to_owned())
+            QuewdUserIdStr::try_from("macro|merge-eval@example.com".to_owned())
                 .expect("a valid user id"),
         )
     };

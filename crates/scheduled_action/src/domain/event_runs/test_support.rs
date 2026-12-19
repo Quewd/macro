@@ -12,8 +12,8 @@ use serde_json::json;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-pub fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|routine-owner@quewd.com").unwrap()
+pub fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|routine-owner@quewd.com").unwrap()
 }
 
 pub fn incoming() -> IncomingEvent {
@@ -58,7 +58,7 @@ pub fn pending(configuration: &EventActionConfiguration) -> PendingEventRun {
     }
 }
 
-pub fn capability(owner: MacroUserIdStr<'static>, event: &EventReference) -> EventAccessCapability {
+pub fn capability(owner: QuewdUserIdStr<'static>, event: &EventReference) -> EventAccessCapability {
     match event.source() {
         EventSource::Github(delivery) => {
             return EventAccessCapability::GithubInstallation {
@@ -131,12 +131,12 @@ pub struct Access {
     pub denied: Mutex<bool>,
     pub unavailable: Mutex<bool>,
     pub override_receipt: Mutex<Option<EventAccessCapability>>,
-    pub calls: Mutex<Vec<MacroUserIdStr<'static>>>,
+    pub calls: Mutex<Vec<QuewdUserIdStr<'static>>>,
 }
 impl CurrentOwnerAccess for Access {
     async fn authorize(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         event: &EventReference,
     ) -> Result<Option<EventAccessCapability>, Report> {
         self.calls.lock().unwrap().push(owner.clone());
@@ -159,16 +159,16 @@ impl CurrentOwnerAccess for Access {
 /// Inbox delegations as (owner, inbox, delegate) edges.
 #[derive(Default)]
 pub struct Delegates {
-    pub edges: Mutex<Vec<(MacroUserIdStr<'static>, Uuid, MacroUserIdStr<'static>)>>,
+    pub edges: Mutex<Vec<(QuewdUserIdStr<'static>, Uuid, QuewdUserIdStr<'static>)>>,
     pub unavailable: Mutex<bool>,
-    pub calls: Mutex<Vec<(MacroUserIdStr<'static>, Uuid)>>,
+    pub calls: Mutex<Vec<(QuewdUserIdStr<'static>, Uuid)>>,
 }
 impl InboxDelegates for Delegates {
     async fn delegates(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         link_id: Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.calls.lock().unwrap().push((owner.clone(), link_id));
         if *self.unavailable.lock().unwrap() {
             return Err(rootcause::report!("delegations unavailable"));
@@ -481,7 +481,7 @@ pub struct Conditions {
 impl EventConditionCheck for Conditions {
     async fn check(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
         conditions: &[jev::domain::YesNoQuestion],
         usage: ai_usage::RoutineUsage,
@@ -519,19 +519,19 @@ pub const ROLLED_OUT: Rollout = Rollout(Some(true));
 pub struct EmailLabelsOff;
 
 impl crate::domain::event_rollout::EventRoutineRollout for EmailLabelsOff {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn email_labels_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 
-    async fn task_dates_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn sub_routines_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 }
@@ -541,40 +541,40 @@ impl crate::domain::event_rollout::EventRoutineRollout for EmailLabelsOff {
 pub struct TaskDatesOff;
 
 impl crate::domain::event_rollout::EventRoutineRollout for TaskDatesOff {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn email_labels_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn task_dates_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 
-    async fn sub_routines_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 }
 
 impl crate::domain::event_rollout::EventRoutineRollout for Rollout {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         self.0
             .ok_or_else(|| rootcause::report!("flags unavailable"))
     }
 
-    async fn email_labels_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         self.enabled_for(user).await
     }
 
-    async fn task_dates_enabled_for(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         self.enabled_for(user).await
     }
 
     /// Sub-routines are their own rollout: on here whatever event routines
     /// are, so tests of other gates can define them ([`SubRoutinesOff`]).
-    async fn sub_routines_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 }
@@ -584,19 +584,19 @@ impl crate::domain::event_rollout::EventRoutineRollout for Rollout {
 pub struct SubRoutinesOff;
 
 impl crate::domain::event_rollout::EventRoutineRollout for SubRoutinesOff {
-    async fn enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn email_labels_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn email_labels_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn task_dates_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn task_dates_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(true)
     }
 
-    async fn sub_routines_enabled_for(&self, _user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn sub_routines_enabled_for(&self, _user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(false)
     }
 }

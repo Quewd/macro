@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use async_graphql::{EmptyMutation, EmptySubscription, Schema};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::{
     DataType, PropertyOwner,
     service::{
@@ -25,7 +25,7 @@ struct TestReader;
 impl EntityPropertyReader for TestReader {
     async fn get_definitions(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _scope: GraphqlPropertyDefinitionScope,
         _for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<Vec<PropertyDefinition>, rootcause::Report> {
@@ -34,7 +34,7 @@ impl EntityPropertyReader for TestReader {
 
     async fn get_definitions_with_options(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _scope: GraphqlPropertyDefinitionScope,
         _for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<
@@ -46,7 +46,7 @@ impl EntityPropertyReader for TestReader {
 
     async fn get_options(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _property_definition_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, Vec<PropertyOption>>, rootcause::Report> {
         Ok(HashMap::new())
@@ -54,7 +54,7 @@ impl EntityPropertyReader for TestReader {
 
     async fn get_tag_sets(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<TagSet>, rootcause::Report> {
         assert_eq!(user_id.as_ref(), VIEWER);
         let now = chrono::Utc::now();
@@ -96,7 +96,7 @@ impl EntityPropertyReader for TestReader {
 
     async fn get_properties(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _keys: &[model_entity::Entity<'static>],
     ) -> Result<
         HashMap<model_entity::Entity<'static>, Vec<EntityPropertyWithDefinition>>,
@@ -123,7 +123,7 @@ impl Query {
 fn schema() -> Schema<Query, EmptyMutation, EmptySubscription> {
     Schema::build(Query, EmptyMutation, EmptySubscription)
         .data(entity_properties_loader(
-            MacroUserIdStr::parse_from_str(VIEWER).expect("valid user"),
+            QuewdUserIdStr::parse_from_str(VIEWER).expect("valid user"),
             TestReader,
         ))
         .finish()
@@ -158,7 +158,7 @@ async fn tag_sets_list_provisioned_and_unprovisioned_sets_with_labels() {
 
 #[tokio::test]
 async fn schema_only_reader_fails_closed_for_tag_sets() {
-    let user = MacroUserIdStr::parse_from_str(VIEWER).expect("valid user");
+    let user = QuewdUserIdStr::parse_from_str(VIEWER).expect("valid user");
     assert!(NoOpEntityPropertyReader.get_tag_sets(&user).await.is_err());
 }
 
@@ -180,7 +180,7 @@ impl FailingQuery {
 async fn a_failed_tag_set_read_answers_a_coded_generic_error() {
     let response = Schema::build(FailingQuery, EmptyMutation, EmptySubscription)
         .data(entity_properties_loader(
-            MacroUserIdStr::parse_from_str(VIEWER).expect("valid user"),
+            QuewdUserIdStr::parse_from_str(VIEWER).expect("valid user"),
             NoOpEntityPropertyReader,
         ))
         .finish()

@@ -35,7 +35,7 @@ fn a_handed_agent_environment_is_staged_whole_for_the_guest_to_install() {
 
     assert_eq!(
         std::fs::read_to_string(&path).unwrap(),
-        "MACRO_AGENT_NAME=\"Ada\"\nMACRO_API_KEY=\"mak_\\\"ada\\\"\"\n"
+        "MACRO_AGENT_NAME=\"Ada\"\nQUEWD_API_KEY=\"mak_\\\"ada\\\"\"\n"
     );
     assert_eq!(
         std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,

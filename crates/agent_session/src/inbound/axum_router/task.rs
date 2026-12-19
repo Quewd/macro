@@ -10,7 +10,7 @@ use axum::{
     routing::put,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -27,7 +27,7 @@ pub fn agent_session_task_router<Access, Auth, S>(
 ) -> Router<S>
 where
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -79,10 +79,10 @@ pub struct LinkedTaskResponse {
 #[tracing::instrument(skip_all, err(Debug))]
 pub async fn link_agent_session_task<
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<AgentSessionRouterState<Arc<dyn SessionTasks>, Access, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, ActingUser>,
+    caller: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Path(session_id): Path<Uuid>,
     Json(request): Json<LinkTaskRequest>,
 ) -> Result<Json<LinkedTaskResponse>, SessionTaskApiError> {

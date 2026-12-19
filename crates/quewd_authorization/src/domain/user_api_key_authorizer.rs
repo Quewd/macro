@@ -8,7 +8,7 @@ use rootcause::Report;
 use tracing::Level;
 
 use super::{
-    models::{AuthorizedUserApiKey, MacroAuthorizationError, ResolvedApiKeyUser},
+    models::{AuthorizedUserApiKey, QuewdAuthorizationError, ResolvedApiKeyUser},
     ports::{UserApiKeyAuthorizationRepo, UserApiKeyAuthorizer},
 };
 
@@ -37,13 +37,13 @@ where
     async fn authorize_user_api_key(
         &self,
         api_key: &str,
-    ) -> Result<AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+    ) -> Result<AuthorizedUserApiKey, Report<QuewdAuthorizationError>> {
         let owner = self
             .repo
             .find_key_owner(api_key)
             .await
             .map_err(|error| repository_error(error, "find key owner"))?
-            .ok_or_else(|| Report::new(MacroAuthorizationError::InvalidCredentials))?;
+            .ok_or_else(|| Report::new(QuewdAuthorizationError::InvalidCredentials))?;
 
         if let Some(manager) = &owner.account_manager {
             tracing::Span::current().record(
@@ -75,11 +75,11 @@ fn user_context(owner: ResolvedApiKeyUser) -> UserContext {
 fn repository_error(
     error: impl std::fmt::Debug,
     operation: &'static str,
-) -> Report<MacroAuthorizationError> {
+) -> Report<QuewdAuthorizationError> {
     tracing::error!(
         error=?error,
         operation,
         "user api key authorization repository failed"
     );
-    Report::new(MacroAuthorizationError::Unavailable)
+    Report::new(QuewdAuthorizationError::Unavailable)
 }

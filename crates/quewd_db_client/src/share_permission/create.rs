@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::thread::EmailThreadPermission;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::{LinkShare, SharePermissionV2};
@@ -149,7 +149,7 @@ pub async fn create_chat_permission(
 #[tracing::instrument(skip(transaction))]
 pub async fn create_thread_permission(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     thread_id: &str,
     share_permission: &SharePermissionV2,
 ) -> anyhow::Result<EmailThreadPermission> {

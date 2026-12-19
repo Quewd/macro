@@ -16,7 +16,7 @@ use crate::domain::model::{
     RepoSlug, SessionGrant, SessionToken, UpstreamCall,
 };
 use connectors::Selection;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Turn a sandbox's session token into what it is allowed to spend.
 ///
@@ -63,7 +63,7 @@ pub trait McpCredentials: Send + Sync {
     /// when the destination names nothing that could be connected.
     fn resolve(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         caller: McpCaller,
         selection: &Selection,
         destination: &McpDestination,
@@ -88,7 +88,7 @@ pub trait GithubTokens: Send + Sync {
     /// access to it.
     fn resolve(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         repo: &RepoSlug,
     ) -> impl Future<Output = Result<UpstreamCall, EgressError>> + Send;
 }
@@ -127,7 +127,7 @@ pub trait ToolApprovalStore: Send + Sync + 'static {
         &self,
         id: ToolApprovalId,
         status: ToolApprovalStatus,
-        resolved_by: Option<&MacroUserIdStr<'static>>,
+        resolved_by: Option<&QuewdUserIdStr<'static>>,
         remembered: bool,
     ) -> impl Future<Output = Result<Option<ToolApproval>, EgressError>> + Send;
 
@@ -162,7 +162,7 @@ pub trait ToolApprovalStore: Send + Sync + 'static {
     fn is_standing(
         &self,
         session: AgentSessionId,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         server_slug: &str,
         tool: &str,
     ) -> impl Future<Output = Result<bool, EgressError>> + Send;
@@ -200,7 +200,7 @@ pub trait ToolApprovalAnnouncer: Send + Sync + 'static {
     fn requested(
         &self,
         approval: &ToolApproval,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = ()> + Send;
 
     /// A held call was resolved.
@@ -217,7 +217,7 @@ pub trait ActorMcpTransport: Send + Sync {
     async fn exchange(
         &self,
         caller: McpCaller,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         upstream: UpstreamCall,
         request: serde_json::Value,
     ) -> Result<serde_json::Value, EgressError>;

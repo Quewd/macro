@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::{PgStaffAdminRepo, like_pattern};
@@ -47,7 +47,7 @@ fn like_pattern_escapes_wildcards() {
     assert_eq!(like_pattern("a_b%c"), "%a\\_b\\%c%");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_role_holders_have_the_admin_permission(pool: PgPool) {
     let repo = seeded(pool).await;
     assert!(
@@ -69,7 +69,7 @@ async fn only_role_holders_have_the_admin_permission(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lists_and_searches_users(pool: PgPool) {
     let repo = seeded(pool).await;
 
@@ -106,7 +106,7 @@ async fn lists_and_searches_users(pool: PgPool) {
     assert_eq!((first.items.len(), first.total), (1, 3));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sums_ai_usage_inside_the_window(pool: PgPool) {
     let repo = seeded(pool).await;
 
@@ -137,7 +137,7 @@ async fn sums_ai_usage_inside_the_window(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lists_paypal_subscriptions(pool: PgPool) {
     let repo = seeded(pool).await;
     let page = repo.paypal_subscriptions(10).await.unwrap();

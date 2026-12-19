@@ -6,7 +6,7 @@ use agent_session::domain::routines::{
     RoutinePromptAccepted, RoutineSessionAction, RoutineSessions, ValidateRoutineSession,
     ValidatedRoutineSession,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -122,13 +122,13 @@ struct PanickingHandBacks;
 
 #[async_trait::async_trait]
 impl DraftHandBacks for PanickingHandBacks {
-    async fn begin(&self, _: Uuid, _: &MacroUserIdStr<'static>, _: bot_id::BotId) -> Result<()> {
+    async fn begin(&self, _: Uuid, _: &QuewdUserIdStr<'static>, _: bot_id::BotId) -> Result<()> {
         unreachable!()
     }
     async fn record(
         &self,
         _: Uuid,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &crate::domain::models::RoutineCheck,
         _: &[crate::domain::models::CreatedItem],
     ) -> Result<bool> {
@@ -149,7 +149,7 @@ impl DraftHandBacks for PanickingHandBacks {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_draft_sessions_own_check_is_kept_as_its_answer(pool: PgPool) {
     let hand_backs = Arc::new(PgDraftHandBacks::new(pool));
     let invocations = Arc::new(Invocations::default());
@@ -167,7 +167,7 @@ async fn only_a_draft_sessions_own_check_is_kept_as_its_answer(pool: PgPool) {
 
     // Someone else's program can't answer this draft...
     let stranger = CreationPrincipal::User(
-        MacroUserIdStr::try_from("macro|stranger@quewd.com".to_owned()).unwrap(),
+        QuewdUserIdStr::try_from("macro|stranger@quewd.com".to_owned()).unwrap(),
     );
     svc.check_action(
         &stranger,
@@ -285,7 +285,7 @@ impl<Check: ScheduledActionService> RoutineSessions for SessionOnAnotherReplica<
 /// The drafter and the session's check run in different processes: each
 /// replica has its own service and its own store over one database, and
 /// nothing in memory passes between them.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_check_made_on_one_replica_answers_a_draft_waiting_on_another(pool: PgPool) {
     let invocations = Arc::new(Invocations::default());
     // Replica B serves the check route the session's program calls.
@@ -354,7 +354,7 @@ fn app(slug: &str, name: &str) -> AgentMcpServer {
 /// A draft's session names the apps its routine needs that its owner hasn't
 /// connected. The check keeps each one once, as an app, never one the
 /// routine already requires, and the draft's row keeps them with the check.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_drafts_check_keeps_the_apps_it_needs_that_arent_connected(pool: PgPool) {
     let hand_backs = Arc::new(PgDraftHandBacks::new(pool));
     let invocations = Arc::new(Invocations::default());

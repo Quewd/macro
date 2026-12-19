@@ -6,8 +6,8 @@ use super::*;
 
 const KEY: &str = "mak_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-async fn api(server: &MockServer) -> MacroApi {
-    MacroApi::new(&format!("{}/", server.uri()), KEY).expect("a valid key")
+async fn api(server: &MockServer) -> QuewdApi {
+    QuewdApi::new(&format!("{}/", server.uri()), KEY).expect("a valid key")
 }
 
 #[tokio::test]
@@ -117,5 +117,5 @@ async fn an_answer_of_the_wrong_shape_is_undecodable() {
 
 #[test]
 fn a_key_that_cannot_be_a_header_is_refused() {
-    assert!(MacroApi::new("https://gateway", "bad\nkey").is_err());
+    assert!(QuewdApi::new("https://gateway", "bad\nkey").is_err());
 }

@@ -7,7 +7,7 @@ import { withOptimisticMutationDisposition } from '@graphql-cache/exchange/optim
 import type { CacheHost } from '@graphql-cache/host/types';
 import { parseCacheRevision } from '@graphql-cache/protocol';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type Client,
   CombinedError,

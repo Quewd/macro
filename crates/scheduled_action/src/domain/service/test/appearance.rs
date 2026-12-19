@@ -1,6 +1,6 @@
 use super::*;
 use activity::Action;
-use model_entity::{AppearanceColor, AppearanceIcon, macro_icon_names};
+use model_entity::{AppearanceColor, AppearanceIcon, quewd_icon_names};
 
 #[tokio::test]
 async fn appearance_records_only_real_changes_without_dispatching() {
@@ -54,7 +54,7 @@ async fn invalid_or_foreign_appearance_writes_do_not_mutate_the_routine() {
             .is_err()
     );
     let foreign = EntityAccessReceipt::dangerously_assert_authenticated_user(
-        MacroUserIdStr::parse_from_str(FOREIGN_USER).unwrap(),
+        QuewdUserIdStr::parse_from_str(FOREIGN_USER).unwrap(),
         &id.to_string(),
         EntityType::ScheduledAction,
     );
@@ -104,7 +104,7 @@ async fn bot_appearance_changes_retain_actor_and_require_the_owner_scope() {
 
     for scope in [
         BotReceiptScope::User {
-            acting_user: MacroUserIdStr::parse_from_str(FOREIGN_USER).unwrap(),
+            acting_user: QuewdUserIdStr::parse_from_str(FOREIGN_USER).unwrap(),
         },
         BotReceiptScope::Team {
             team_id: Uuid::from_u128(78),
@@ -147,7 +147,7 @@ fn picking(appearance: EntityAppearance) -> ActionConfiguration {
 #[tokio::test]
 async fn an_agent_picks_a_new_routines_look() {
     let service = service(false);
-    let pick = icon(macro_icon_names()[0]);
+    let pick = icon(quewd_icon_names()[0]);
     let created = service
         .create_action(&user_principal(), picking(pick.clone()))
         .await
@@ -165,7 +165,7 @@ async fn an_unknown_icon_is_refused_with_the_names_to_use() {
         .unwrap_err()
         .to_string();
     assert!(refused.contains("not-an-icon"), "{refused}");
-    assert!(refused.contains(macro_icon_names()[0]), "{refused}");
+    assert!(refused.contains(quewd_icon_names()[0]), "{refused}");
     assert!(stored_actions(&service).is_empty());
 
     let check = service
@@ -184,7 +184,7 @@ async fn an_unknown_icon_is_refused_with_the_names_to_use() {
             .problems
             .iter()
             .any(|problem| problem.contains("not-an-icon")
-                && problem.contains(macro_icon_names()[0])),
+                && problem.contains(quewd_icon_names()[0])),
         "{:?}",
         check.problems
     );
@@ -193,7 +193,7 @@ async fn an_unknown_icon_is_refused_with_the_names_to_use() {
 #[tokio::test]
 async fn an_agent_picks_again_on_change_but_never_over_the_owners_choice() {
     let service = service(false);
-    let names = macro_icon_names();
+    let names = quewd_icon_names();
     let created = service
         .create_action(&user_principal(), picking(icon(names[0])))
         .await
@@ -250,7 +250,7 @@ async fn an_agent_picks_again_on_change_but_never_over_the_owners_choice() {
 #[tokio::test]
 async fn a_refused_pick_answers_with_the_owners_choice_that_won_the_row() {
     let service = service(false);
-    let names = macro_icon_names();
+    let names = quewd_icon_names();
     let created = service
         .create_action(&user_principal(), picking(icon(names[0])))
         .await

@@ -6,7 +6,7 @@
 import { dlopen, FFIType } from 'bun:ffi';
 import { closeSync, mkdirSync, openSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { jsonLine, parseLines } from '../../../context/disk.ts';
 import type { Base } from '../../../context/index.ts';
 import type { Side } from '../../../context/side.ts';
@@ -51,7 +51,7 @@ import type { CallApi } from '../macro.ts';
 import {
   type Held,
   lockWaitMs,
-  macroPlaceFacts,
+  quewdPlaceFacts,
   placeCall,
   placedFor,
   type Tell,
@@ -197,7 +197,7 @@ export const ledgerPorts = (
       purpose: 'calls.judge',
       outcome: (answer) => switchOutcome(parseSwitch(answer)),
     });
-  const facts = macroPlaceFacts(api);
+  const facts = quewdPlaceFacts(api);
   const lock = fileLock({
     file: paths.outboundLock,
     waitMs: lockWaitMs,

@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rate_limit::RateLimitExceeded;
 use rootcause::Report;
 use std::collections::HashMap;
@@ -77,7 +77,7 @@ const MACRO_USER: &str = "macro|user@example.com";
 fn stream_budget(counters: &Counters, admission: Admission) -> StreamBudget<Counters> {
     StreamBudget::new(
         SyncStreamBudget::new(counters.clone()),
-        MacroUserIdStr::try_from(MACRO_USER.to_owned()).unwrap(),
+        QuewdUserIdStr::try_from(MACRO_USER.to_owned()).unwrap(),
         admission,
     )
 }

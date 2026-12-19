@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 const VIEWER: &str = "macro|unread-viewer@example.com";
@@ -86,7 +86,7 @@ async fn unread(
     types: &[EntityType],
     limit: u16,
 ) -> anyhow::Result<Vec<(EntityType, String)>> {
-    let viewer = MacroUserIdStr::parse_from_str(VIEWER)?;
+    let viewer = QuewdUserIdStr::parse_from_str(VIEWER)?;
     let mut found: Vec<(EntityType, String)> =
         attention_unread_entities(pool, viewer, types, limit)
             .await?
@@ -99,7 +99,7 @@ async fn unread(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn finds_each_entity_with_an_unseen_notification_once(
     pool: Pool<Postgres>,
@@ -144,7 +144,7 @@ async fn finds_each_entity_with_an_unseen_notification_once(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn limit_and_types_bound_what_is_found(pool: Pool<Postgres>) -> anyhow::Result<()> {
     notify(&pool, VIEWER, ("document", DOC_UNSEEN), "unseen", 1, false).await?;
@@ -177,7 +177,7 @@ async fn limit_and_types_bound_what_is_found(pool: Pool<Postgres>) -> anyhow::Re
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn unread_mail_is_found_whatever_its_notifications_state(
     pool: Pool<Postgres>,
@@ -267,7 +267,7 @@ async fn unread_mail_is_found_whatever_its_notifications_state(
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("work_feed")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn unread_mail_is_looked_for_among_the_newest_pending_notifications(
     pool: Pool<Postgres>,

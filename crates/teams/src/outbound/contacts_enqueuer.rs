@@ -9,7 +9,7 @@ use contacts::domain::{
     models::messages::ContactConnection,
     ports::{ContactListIngress, ContactsIngress},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::contacts_enqueuer::ContactsEnqueuer;
 
@@ -42,7 +42,7 @@ where
     #[tracing::instrument(skip(self, connections), err)]
     async fn enqueue_contact_connections(
         &self,
-        connections: Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>,
+        connections: Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>,
     ) -> Result<(), Self::Err> {
         let connections = connections
             .into_iter()
@@ -62,8 +62,8 @@ where
     )]
     async fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Self::Err> {
         self.ingress
             .directory_changed(users, changed)

@@ -6,7 +6,7 @@ use crate::domain::models::label::LabelsGained;
 use crate::domain::models::mailbox_action::MailboxAction;
 use crate::domain::ports::EmailRepo;
 use agent_correlation::context::{Attribution, as_program, scope_attribution};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 struct Mailbox {
     sync: PgMailboxSync,
@@ -137,7 +137,7 @@ impl Mailbox {
             name: name.into(),
             present: true,
         };
-        let actor = MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        let actor = QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap();
         self.repo
             .enqueue_mailbox_action(self.link, actor, &action, &action.targets(&messages))
             .await
@@ -145,7 +145,7 @@ impl Mailbox {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_category_counts_once_per_thread_on_arrival_and_later(db: PgPool) {
     let mailbox = Mailbox::new(db).await;
 
@@ -170,7 +170,7 @@ async fn a_category_counts_once_per_thread_on_arrival_and_later(db: PgPool) {
     assert_eq!(mailbox.gained_names().await, [["Finance"]]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn historical_imports_gain_nothing(db: PgPool) {
     let mut mailbox = Mailbox::new(db).await;
     mailbox.lease.is_import = true;
@@ -183,7 +183,7 @@ async fn historical_imports_gain_nothing(db: PgPool) {
     assert_eq!(mailbox.gained_names().await, Vec::<Vec<String>>::new());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn macros_own_category_is_gained_when_accepted_and_never_echoed(db: PgPool) {
     let mailbox = Mailbox::new(db).await;
     mailbox.read("a", "v1", &[]).await;
@@ -233,7 +233,7 @@ async fn macros_own_category_is_gained_when_accepted_and_never_echoed(db: PgPool
     assert_eq!(mailbox.gained_names().await, Vec::<Vec<String>>::new());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_routines_or_agents_category_is_marked_automated(db: PgPool) {
     let mailbox = Mailbox::new(db).await;
     mailbox.read("a", "v1", &[]).await;
@@ -260,7 +260,7 @@ async fn a_routines_or_agents_category_is_marked_automated(db: PgPool) {
     assert!(mailbox.gains().await[0].1.automated);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_draft_never_gives_its_thread_a_category(db: PgPool) {
     let mailbox = Mailbox::new(db).await;
     mailbox.read("a", "v1", &[]).await;

@@ -10,7 +10,7 @@ import {
   type SpanReader,
   type SpanRecord,
   SpanRecordSchema,
-} from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/telemetry';
 import { z } from 'zod';
 
 /** The name the agent's process serves its spans under (`/local/telemetry`). */

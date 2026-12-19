@@ -3,7 +3,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::io::AsyncWriteExt;
 use tracing::Instrument as _;
 use uuid::Uuid;
@@ -370,7 +370,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(name = "agent_git.repo.create", skip_all, fields(created = tracing::field::Empty), err)]
     async fn create_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         files: &[RenderedFile],
     ) -> Result<bool, BareRepoStoreError> {
         let repo_path = self.directories.repo_path(agent_user_id);
@@ -478,7 +478,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(skip_all, err)]
     async fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), BareRepoStoreError> {
         let repo_path = self.directories.repo_path(agent_user_id);
         let tombstone = self
@@ -507,7 +507,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(skip_all, err)]
     async fn repo_size_bytes(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<u64, BareRepoStoreError> {
         let repo_path = self.directories.repo_path(agent_user_id);
         let walked = repo_path.clone();
@@ -520,7 +520,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(skip_all, fields(path = %path), err)]
     async fn read_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
     ) -> Result<Option<Vec<u8>>, BareRepoStoreError> {
         let repo = self.directories.repo_path(agent_user_id);
@@ -551,7 +551,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(name = "agent_git.job_files", skip_all, fields(files = tracing::field::Empty), err)]
     async fn job_files(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<JobListing>, BareRepoStoreError> {
         let repo = self.directories.repo_path(agent_user_id);
         // A repo with no main yet has nothing to index.
@@ -577,7 +577,7 @@ impl RepoStore for BareRepoStore {
 
     async fn read_blob(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> Result<Vec<u8>, BareRepoStoreError> {
         let repo = self.directories.repo_path(agent_user_id);
@@ -605,7 +605,7 @@ impl RepoStore for BareRepoStore {
     #[tracing::instrument(skip_all, fields(path = %path, attempts = tracing::field::Empty), err)]
     async fn commit_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
         contents: &[u8],
         message: &str,
@@ -779,7 +779,7 @@ impl MigrationStore for BareRepoStore {
     #[tracing::instrument(name = "agent_git.migration_manifests", skip_all, fields(files = tracing::field::Empty), err)]
     async fn migration_manifests(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ManifestListing>, BareRepoStoreError> {
         let repo = self.directories.repo_path(agent_user_id);
         // A repo with no main yet has nothing to index.
@@ -806,7 +806,7 @@ impl MigrationStore for BareRepoStore {
 
     async fn read_blob(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> Result<Vec<u8>, BareRepoStoreError> {
         RepoStore::read_blob(self, agent_user_id, blob_sha).await

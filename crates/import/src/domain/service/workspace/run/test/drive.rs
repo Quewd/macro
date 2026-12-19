@@ -222,13 +222,13 @@ impl Reader {
 impl DriveConnections for Reader {
     async fn connected(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<bool, DriveError> {
         Ok(self.connected)
     }
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> std::result::Result<Inventory, DriveError> {
         *self.listings.lock().unwrap() += 1;
@@ -253,7 +253,7 @@ impl DriveConnections for Reader {
     }
     async fn export(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         file: &FileId,
         format: ExportFormat,
         limit: u64,
@@ -277,7 +277,7 @@ impl DriveConnections for Reader {
     }
     async fn download(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         file: &FileId,
         limit: u64,
     ) -> std::result::Result<Vec<u8>, DriveError> {
@@ -572,7 +572,7 @@ impl Macro {
     /// Store `made` under `id`, Pending, as the import's create does.
     async fn create(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         mut made: Made,
     ) -> anyhow::Result<Uuid> {
@@ -676,7 +676,7 @@ impl Macro {
 impl DriveImportWriter for Macro {
     async fn prepare_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> anyhow::Result<DriveTarget> {
         let row = copies::read(self.pool(), id).await?;
@@ -705,7 +705,7 @@ impl DriveImportWriter for Macro {
     }
     async fn folder_is_shared(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         // As the projects service does, a folder that is gone is an error.
@@ -721,7 +721,7 @@ impl DriveImportWriter for Macro {
     }
     async fn folder_exists(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(self
@@ -746,7 +746,7 @@ impl DriveImportWriter for Macro {
     }
     async fn create_folder(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: ImportVisibility,
@@ -771,7 +771,7 @@ impl DriveImportWriter for Macro {
     }
     async fn create_markdown(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -798,7 +798,7 @@ impl DriveImportWriter for Macro {
     }
     async fn create_file(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         file_type: FileType,
@@ -848,7 +848,7 @@ impl Rollout {
 
 #[async_trait]
 impl crate::domain::ports::ImportRollout for Rollout {
-    async fn enabled_for(&self, _: &MacroUserIdStr<'static>, source: ImportSource) -> bool {
+    async fn enabled_for(&self, _: &QuewdUserIdStr<'static>, source: ImportSource) -> bool {
         assert_eq!(source, ImportSource::GoogleDrive);
         let pause = self.1.lock().unwrap().take();
         if let Some(pause) = pause {
@@ -872,7 +872,7 @@ fn drive_service(
 }
 
 /// A review for `owner`'s Drive plan, as the agent presents it.
-async fn present(pool: &PgPool, service: &Service, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn present(pool: &PgPool, service: &Service, owner: &QuewdUserIdStr<'static>) -> Uuid {
     let session = Uuid::now_v7();
     sqlx::query!(
         r#"INSERT INTO agent_session (id, owner_id, bot_id, harness, model, workspace, for_warming) VALUES ($1, $2, '00000000-0000-0000-0000-00000000a2a2', 'macro-inmem', 'test-model', '/workspace', false)"#,
@@ -908,7 +908,7 @@ async fn import(
     pool: &PgPool,
     reader: Arc<Reader>,
     writer: Arc<Macro>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> NotionImportReport {
     let (report, started) = import_leaving_out(pool, reader, writer, owner, &[]).await;
     started.unwrap();
@@ -921,7 +921,7 @@ async fn import_leaving_out(
     pool: &PgPool,
     reader: Arc<Reader>,
     writer: Arc<Macro>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     left_out: &[&str],
 ) -> (NotionImportReport, std::result::Result<(), ImportError>) {
     let tracker = TaskTracker::new();
@@ -978,7 +978,7 @@ async fn write_until_stopped(
     pool: &PgPool,
     reader: Arc<Reader>,
     writer: Arc<Macro>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     shutdown: CancellationToken,
 ) {
     let tracker = TaskTracker::new();
@@ -1015,7 +1015,7 @@ async fn adopt(
     pool: &PgPool,
     reader: Arc<Reader>,
     writer: Arc<Macro>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> NotionImportReport {
     let tracker = TaskTracker::new();
     let next = drive_service(pool, reader, writer.clone(), tracker.clone());
@@ -1041,6 +1041,6 @@ async fn reachable_by_others(writer: &Macro, folder: Option<Uuid>) -> bool {
     }
 }
 
-fn owner_of_nothing() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|nobody@example.com").unwrap()
+fn owner_of_nothing() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|nobody@example.com").unwrap()
 }

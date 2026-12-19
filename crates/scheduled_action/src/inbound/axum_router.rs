@@ -31,10 +31,10 @@ use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use entity_registry::{CreationPrincipalExtractor, NonUserOwners, OwnedPurgeOutcome};
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOnly, UserOrInternal, UserOrInternalAuthorization, UserOrInternalCaller, is_program_run,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model::response::EmptyResponse;
 use model_entity::EntityAppearance;
@@ -156,7 +156,7 @@ impl From<ListedRun> for ExecutionRecordResponse {
 pub struct ScheduledActionRouterState<S, Svc, Auth> {
     pub service: Arc<S>,
     pub access_service: Arc<Svc>,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Svc, Auth> Clone for ScheduledActionRouterState<S, Svc, Auth> {
@@ -176,7 +176,7 @@ impl<S, Svc, Auth> FromRef<ScheduledActionRouterState<S, Svc, Auth>> for Arc<Svc
 }
 
 impl<S, Svc, Auth> FromRef<ScheduledActionRouterState<S, Svc, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &ScheduledActionRouterState<S, Svc, Auth>) -> Self {
         state.authorization_state.clone()
@@ -199,7 +199,7 @@ pub fn scheduled_action_router<S, Svc, Auth, St>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Send + Sync,
 {
     Router::new()
@@ -267,12 +267,12 @@ where
 
 async fn delete_user_actions<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
-    Path(user_id): Path<MacroUserIdStr<'static>>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
+    Path(user_id): Path<QuewdUserIdStr<'static>>,
 ) -> Result<StatusCode, ScheduledActionApiError>
 where
     S: ScheduledActionService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state.service.delete_user_actions(user_id).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -290,13 +290,13 @@ struct OwnerQuery {
 #[tracing::instrument(skip_all, fields(%id, owner.kind = ?owner.owner_type()))]
 async fn purge_owned_action<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(id): Path<Uuid>,
     Query(OwnerQuery { owner }): Query<OwnerQuery>,
 ) -> StatusCode
 where
     S: ScheduledActionService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     match state.service.purge_owned_action(id, &owner).await {
         Ok(OwnedPurgeOutcome::Purged) => StatusCode::NO_CONTENT,
@@ -360,7 +360,7 @@ pub async fn check_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(CheckRoutineRequest {
         routine,
@@ -403,8 +403,8 @@ pub async fn create_action<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
-        MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        quewd_authorization::MacroAuthorizationRejection,
+        QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+        quewd_authorization::QuewdAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     Query(query): Query<CreateActionQuery>,
@@ -413,7 +413,7 @@ pub async fn create_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let created = match query.suggestion_id {
@@ -487,8 +487,8 @@ pub async fn spawn_sub_routine<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
-        MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        quewd_authorization::MacroAuthorizationRejection,
+        QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+        quewd_authorization::QuewdAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<SpawnSubRoutine>, JsonRejection>,
@@ -496,7 +496,7 @@ pub async fn spawn_sub_routine<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let caller = RunCaller {
@@ -533,12 +533,12 @@ where
 )]
 pub async fn list_actions<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Query(query): Query<ListActionsQuery>,
 ) -> Result<impl IntoResponse, ScheduledActionApiError>
 where
     S: ScheduledActionService + Send + Sync + 'static,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let actions = state
         .service
@@ -583,7 +583,7 @@ pub async fn get_action<S, Svc, Auth>(
 where
     S: ScheduledActionService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let action = state.service.get_action(&entity_access_receipt).await?;
     Ok(Json(action.into()))
@@ -613,8 +613,8 @@ pub async fn update_action<S, Svc, Auth>(
         ..
     }: ScheduledActionAccessExtractor<EditAccessLevel, Svc, Auth>,
     user: Result<
-        MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        quewd_authorization::MacroAuthorizationRejection,
+        QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+        quewd_authorization::QuewdAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<ActionConfigurationUpdate>, JsonRejection>,
@@ -622,7 +622,7 @@ pub async fn update_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let updated = state
@@ -674,7 +674,7 @@ pub async fn set_appearance<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(appearance) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     Ok(Json(
@@ -709,8 +709,8 @@ pub async fn set_action_enabled<S, Svc, Auth>(
         ..
     }: ScheduledActionAccessExtractor<EditAccessLevel, Svc, Auth>,
     user: Result<
-        MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        quewd_authorization::MacroAuthorizationRejection,
+        QuewdAuthorizationExtractor<Auth, UserOrInternal>,
+        quewd_authorization::QuewdAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<SetScheduledActionEnabled>, JsonRejection>,
@@ -718,7 +718,7 @@ pub async fn set_action_enabled<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let action = state
@@ -755,7 +755,7 @@ pub async fn delete_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state.service.delete_action(entity_access_receipt).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -787,7 +787,7 @@ pub async fn detach_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let action = state.service.detach_action(entity_access_receipt).await?;
     Ok(Json(ScheduledActionResponse::from(action)))
@@ -821,7 +821,7 @@ pub async fn execute_action<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let execution = state
         .service
@@ -854,7 +854,7 @@ pub async fn stop_run<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state.service.stop_run(entity_access_receipt).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -883,7 +883,7 @@ pub async fn list_history<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let records = state
         .service
@@ -920,7 +920,7 @@ pub async fn list_code_upgrades<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let upgrades = state
         .service
@@ -952,7 +952,7 @@ pub async fn list_unusable_items<S, Svc, Auth>(
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let knobs = state
         .service
@@ -984,13 +984,13 @@ pub struct CatalogQuery {
 )]
 pub async fn catalog<S, Svc, Auth>(
     State(state): State<ScheduledActionRouterState<S, Svc, Auth>>,
-    _user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    _user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Query(query): Query<CatalogQuery>,
 ) -> Json<Vec<CatalogEntry>>
 where
     S: ScheduledActionService + Send + Sync + 'static,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Json(state.service.catalog(query.timezone))
 }

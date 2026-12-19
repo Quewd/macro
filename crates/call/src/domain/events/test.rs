@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent};
-use quewd_event_topics::{MacroCallsTopic, Topic};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent};
+use quewd_event_topics::{QuewdCallsTopic, Topic};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -15,8 +15,8 @@ fn uuid(value: &str) -> Uuid {
     Uuid::parse_str(value).expect("valid uuid")
 }
 
-fn user_id(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid user id")
+fn user_id(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid user id")
 }
 
 fn timestamp(value: &str) -> DateTime<Utc> {
@@ -173,22 +173,22 @@ fn topic_events() -> Vec<(CallTopicEvent, Value)> {
     ]
 }
 
-fn macro_events() -> Vec<CallMacroEvent> {
+fn quewd_events() -> Vec<CallQuewdEvent> {
     topic_events()
         .into_iter()
         .map(|(event, _)| match event {
-            CallTopicEvent::Started(metadata) => CallMacroEvent::started(metadata),
-            CallTopicEvent::RecordArchived(metadata) => CallMacroEvent::record_archived(metadata),
-            CallTopicEvent::RecordUpdated(metadata) => CallMacroEvent::record_updated(metadata),
-            CallTopicEvent::RecordDeleted(metadata) => CallMacroEvent::record_deleted(metadata),
+            CallTopicEvent::Started(metadata) => CallQuewdEvent::started(metadata),
+            CallTopicEvent::RecordArchived(metadata) => CallQuewdEvent::record_archived(metadata),
+            CallTopicEvent::RecordUpdated(metadata) => CallQuewdEvent::record_updated(metadata),
+            CallTopicEvent::RecordDeleted(metadata) => CallQuewdEvent::record_deleted(metadata),
             CallTopicEvent::ListViewersUpdated(metadata) => {
-                CallMacroEvent::list_viewers_updated(metadata)
+                CallQuewdEvent::list_viewers_updated(metadata)
             }
             CallTopicEvent::RecordSummarized(metadata) => {
-                CallMacroEvent::record_summarized(metadata)
+                CallQuewdEvent::record_summarized(metadata)
             }
-            CallTopicEvent::RecordingReady(metadata) => CallMacroEvent::recording_ready(metadata),
-            CallTopicEvent::RecordImported(metadata) => CallMacroEvent::record_imported(metadata),
+            CallTopicEvent::RecordingReady(metadata) => CallQuewdEvent::recording_ready(metadata),
+            CallTopicEvent::RecordImported(metadata) => CallQuewdEvent::record_imported(metadata),
         })
         .collect()
 }
@@ -213,20 +213,20 @@ fn every_variant_has_exact_json_envelope() {
 
 #[test]
 fn every_variant_round_trips() {
-    for original in macro_events() {
+    for original in quewd_events() {
         let payload = serde_json::to_vec(original.event()).expect("serializable event");
-        let decoded = CallMacroEvent::decode(original.key(), &payload).expect("decodable event");
+        let decoded = CallQuewdEvent::decode(original.key(), &payload).expect("decodable event");
 
         assert_eq!(decoded.key(), CALL_ID);
         assert_eq!(decoded.event(), original.event());
-        assert_eq!(decoded.topic(), MacroCallsTopic::TOPIC_STR);
+        assert_eq!(decoded.topic(), QuewdCallsTopic::TOPIC_STR);
         assert_eq!(decoded.topic(), "macro.calls");
     }
 }
 
 #[test]
 fn constructors_use_calls_topic_bare_call_id_key_and_schema_version_one() {
-    for event in macro_events() {
+    for event in quewd_events() {
         assert_eq!(event.key(), CALL_ID);
         assert!(!event.key().starts_with("call|"));
         assert_eq!(event.topic(), "macro.calls");
@@ -252,7 +252,7 @@ fn archived_events_published_before_participants_decode_without_them() {
             "archive_reason": "room_finished",
         },
     });
-    let decoded = CallMacroEvent::decode(CALL_ID, &serde_json::to_vec(&payload).unwrap())
+    let decoded = CallQuewdEvent::decode(CALL_ID, &serde_json::to_vec(&payload).unwrap())
         .expect("decodable event");
     let CallTopicEvent::RecordArchived(metadata) = &decoded.event().event else {
         panic!("expected an archived call");
@@ -286,7 +286,7 @@ fn metadata_excludes_private_call_content_and_locations() {
         "share_permission",
     ];
 
-    for event in macro_events() {
+    for event in quewd_events() {
         let value = serde_json::to_value(event.event()).expect("serializable event");
         let metadata = &value["metadata"];
 

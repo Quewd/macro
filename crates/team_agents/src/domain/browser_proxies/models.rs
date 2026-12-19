@@ -2,7 +2,7 @@
 //! and the events an agent's Activity shows.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -301,7 +301,7 @@ pub enum CheckRecorded {
     /// lease and waits for another (or got one at once).
     MarkedBad {
         /// The agent that leased it.
-        released: Option<MacroUserIdStr<'static>>,
+        released: Option<QuewdUserIdStr<'static>>,
     },
     /// A bad proxy passed: healthy again at a new generation.
     Revived,

@@ -1,7 +1,7 @@
 ---
 name: patch-library
 description: |
-  Patch a library you run on (@macro-inc/teammate, @macro-inc/muppet, or any other
+  Patch a library you run on (@quewd/teammate, @quewd/muppet, or any other
   installed package) when a bug in it blocks you and a release would take too long.
   Use when you have found the line in a library that is wrong, not for your own code,
   which you change in a worktree and land.
@@ -20,7 +20,7 @@ patch, so write each as if they will read it.
 ## Before you patch
 
 - Find the bug in the library's source first (`node_modules/<package>/`,
-  TypeScript for `@macro-inc/*`), and be sure the fix belongs there, not in
+  TypeScript for `@quewd/*`), and be sure the fix belongs there, not in
   your own code.
 - One patch per package, TS and JS source only, under 200 KB. A patch may
   never change the guards, credentials or the relay, redaction, budget

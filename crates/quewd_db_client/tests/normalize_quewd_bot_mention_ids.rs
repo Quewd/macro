@@ -5,13 +5,13 @@ use sqlx::{Pool, Postgres};
 /// start from an empty `public` schema.
 const EMPTY_PUBLIC_SCHEMA: &str = "DROP SCHEMA public CASCADE; CREATE SCHEMA public;";
 
-const NORMALIZED_MACRO_BOT_ID: &str = "bot|00000000-0000-0000-0000-00000000a1a1";
+const NORMALIZED_QUEWD_BOT_ID: &str = "bot|00000000-0000-0000-0000-00000000a1a1";
 const OTHER_UUID: &str = "11111111-1111-1111-1111-111111111111";
 const MIGRATION: &str =
-    include_str!("../migrations/20260702200905_normalize_macro_bot_mention_ids.sql");
+    include_str!("../migrations/20260702200905_normalize_quewd_bot_mention_ids.sql");
 
 #[sqlx::test(migrations = false)]
-async fn migration_normalizes_macro_bot_user_ids_in_message_content(
+async fn migration_normalizes_quewd_bot_user_ids_in_message_content(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     create_minimal_tables(&pool).await?;
@@ -44,13 +44,13 @@ async fn migration_normalizes_macro_bot_user_ids_in_message_content(
             (
                 "already-normalized".to_owned(),
                 format!(
-                    r#"<m-user-mention>{{"userId":"{NORMALIZED_MACRO_BOT_ID}"}}</m-user-mention>"#
+                    r#"<m-user-mention>{{"userId":"{NORMALIZED_QUEWD_BOT_ID}"}}</m-user-mention>"#
                 ),
             ),
             (
                 "bare-macro".to_owned(),
                 format!(
-                    r#"<m-user-mention>{{"userId":"{NORMALIZED_MACRO_BOT_ID}","label":"Quewd"}}</m-user-mention>"#
+                    r#"<m-user-mention>{{"userId":"{NORMALIZED_QUEWD_BOT_ID}","label":"Quewd"}}</m-user-mention>"#
                 ),
             ),
             (
@@ -60,7 +60,7 @@ async fn migration_normalizes_macro_bot_user_ids_in_message_content(
             (
                 "spaced-uppercase-key".to_owned(),
                 format!(
-                    r#"<m-user-mention>{{"userId":"{NORMALIZED_MACRO_BOT_ID}"}}</m-user-mention>"#
+                    r#"<m-user-mention>{{"userId":"{NORMALIZED_QUEWD_BOT_ID}"}}</m-user-mention>"#
                 ),
             ),
         ]
@@ -103,12 +103,12 @@ async fn migration_normalizes_comms_entity_mentions(pool: Pool<Postgres>) -> any
             (
                 "bot-already-normalized".to_owned(),
                 "bot".to_owned(),
-                NORMALIZED_MACRO_BOT_ID.to_owned(),
+                NORMALIZED_QUEWD_BOT_ID.to_owned(),
             ),
             (
                 "bot-bare-macro".to_owned(),
                 "bot".to_owned(),
-                NORMALIZED_MACRO_BOT_ID.to_owned(),
+                NORMALIZED_QUEWD_BOT_ID.to_owned(),
             ),
             (
                 "bot-bare-other".to_owned(),
@@ -118,7 +118,7 @@ async fn migration_normalizes_comms_entity_mentions(pool: Pool<Postgres>) -> any
             (
                 "user-bare-macro".to_owned(),
                 "bot".to_owned(),
-                NORMALIZED_MACRO_BOT_ID.to_owned(),
+                NORMALIZED_QUEWD_BOT_ID.to_owned(),
             ),
             (
                 "user-bare-other".to_owned(),
@@ -166,7 +166,7 @@ async fn migration_normalizes_bare_uuid_message_senders(
         vec![
             (
                 "already-normalized-bot".to_owned(),
-                NORMALIZED_MACRO_BOT_ID.to_owned(),
+                NORMALIZED_QUEWD_BOT_ID.to_owned(),
             ),
             ("bare-uuid-bot".to_owned(), format!("bot|{OTHER_UUID}"),),
             (

@@ -10,7 +10,7 @@ fn reply_from_handle(handle: Uuid, body: &str) -> CreateDraftInput {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn first_handle_adopts_an_unbound_reply(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -30,7 +30,7 @@ async fn first_handle_adopts_an_unbound_reply(pool: Pool<Postgres>) -> anyhow::R
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn different_handles_keep_separate_replies(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -61,7 +61,7 @@ async fn different_handles_keep_separate_replies(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn same_handle_reuses_its_bound_reply(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -85,7 +85,7 @@ async fn same_handle_reuses_its_bound_reply(pool: Pool<Postgres>) -> anyhow::Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn bound_reply_handle_still_checks_the_generation_after_undo(

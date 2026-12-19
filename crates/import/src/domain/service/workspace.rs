@@ -4,7 +4,7 @@
 use agent_session::domain::model::AgentSessionId;
 use connectors::McpConnectionsService;
 use import_notion::domain::{model::ImportScope, ports::NotionConnections};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::time::Duration;
 use uuid::Uuid;
 
@@ -26,7 +26,7 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// created until the owner approves the resulting review.
     fn prepare_workspace_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         sharing: Option<NotionSharing>,
         wait: Duration,
@@ -35,19 +35,19 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// approving refuse while it is not; status and cancel keep working.
     fn workspace_import_rolled_out(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> impl Future<Output = bool> + Send;
     /// Read the current plan and resume an abandoned lease when needed.
     fn workspace_import_report(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> impl Future<Output = Result<NotionImportReport>> + Send;
     /// Tie the selected source's plan and future progress to its review.
     fn attach_workspace_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         session: AgentSessionId,
@@ -56,14 +56,14 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// the next review to present. Nothing else changes.
     fn release_workspace_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
     ) -> impl Future<Output = Result<()>> + Send;
     /// Start writing precisely the review the owner approved.
     fn start_workspace_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         choices: NotionWriteChoices,
@@ -71,7 +71,7 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// Persist exactly the saved dependency selection being approved; later approvals replace it.
     fn approve_workspace_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         excluded: &[Uuid],
@@ -79,7 +79,7 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// Reconcile dependency defaults; `saved` acknowledges only a successfully saved draft.
     fn review_workspace_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         excluded: &[Uuid],
@@ -89,7 +89,7 @@ pub trait WorkspaceImporter: NotionWorkspaceImporter {
     /// Cancel this source only; imported entities remain.
     fn cancel_workspace_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> impl Future<Output = Result<bool>> + Send;
 }
@@ -100,14 +100,14 @@ pub(super) trait Importer {
     type Scope;
     fn plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         scope: Self::Scope,
         sharing: NotionSharing,
         control: &run::JobControl,
     ) -> impl Future<Output = Result<()>> + Send;
     fn write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         control: &run::JobControl,
     ) -> impl Future<Output = Result<usize>> + Send;
@@ -155,7 +155,7 @@ where
 {
     async fn prepare_workspace_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         sharing: Option<NotionSharing>,
         wait: Duration,
@@ -171,14 +171,14 @@ where
     }
     async fn workspace_import_rolled_out(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> bool {
         self.rollout.enabled_for(user, source).await
     }
     async fn workspace_import_report(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> Result<NotionImportReport> {
         workspace_source(source)?;
@@ -186,7 +186,7 @@ where
     }
     async fn attach_workspace_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         session: AgentSessionId,
@@ -198,7 +198,7 @@ where
     }
     async fn release_workspace_review(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
     ) -> Result<()> {
@@ -207,7 +207,7 @@ where
     }
     async fn start_workspace_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         choices: NotionWriteChoices,
@@ -219,7 +219,7 @@ where
     }
     async fn approve_workspace_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         excluded: &[Uuid],
@@ -231,7 +231,7 @@ where
     }
     async fn review_workspace_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         review: Uuid,
         excluded: &[Uuid],
@@ -245,7 +245,7 @@ where
 
     async fn cancel_workspace_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> Result<bool> {
         workspace_source(source)?;
@@ -264,7 +264,7 @@ where
     type Scope = ImportScope;
     async fn plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         scope: ImportScope,
         sharing: NotionSharing,
         control: &run::JobControl,
@@ -283,7 +283,7 @@ where
     }
     async fn write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         control: &run::JobControl,
     ) -> Result<usize> {

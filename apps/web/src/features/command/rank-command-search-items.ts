@@ -153,7 +153,7 @@ function prioritizeInternalPeople<T extends CommandMenuItem>(
   return ordered;
 }
 
-function isMacroPerson(item: CommandMenuItem) {
+function isQuewdPerson(item: CommandMenuItem) {
   return item.bucket === 'dm' || item.bucket === 'person';
 }
 
@@ -410,7 +410,7 @@ export function rankCommandSearchItems<T extends CommandMenuItem>(
         right.nameMatchRank - left.nameMatchRank ||
         Number(left.stranger) - Number(right.stranger) ||
         Number(withTeammate(right.item)) - Number(withTeammate(left.item)) ||
-        Number(isMacroPerson(right.item)) - Number(isMacroPerson(left.item)) ||
+        Number(isQuewdPerson(right.item)) - Number(isQuewdPerson(left.item)) ||
         right.combinedScore - left.combinedScore ||
         compareRecency(left.item, right.item)
     );

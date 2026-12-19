@@ -7,8 +7,8 @@
  * run. Otherwise nothing happens. The decision is pure; `beat` is given
  * everything it touches, so a whole tick runs in a test.
  */
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Woke } from '@quewd/muppet/core/agent';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { Held } from '../telemetry/diagnosis.ts';
 import {

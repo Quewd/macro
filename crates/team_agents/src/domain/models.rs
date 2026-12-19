@@ -1,7 +1,7 @@
 //! Domain models for agent teammates.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -31,7 +31,7 @@ pub enum TeamAgentManager {
     /// deleted.
     Unmanaged,
     /// A teammate its inviter manages.
-    ManagedBy(MacroUserIdStr<'static>),
+    ManagedBy(QuewdUserIdStr<'static>),
 }
 
 /// Where an agent teammate is, from its computer.
@@ -109,7 +109,7 @@ pub struct AgentPortrait {
 pub struct TeamAgent {
     /// The agent's Quewd user id (`macro|<email>`).
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Team the agent belongs to.
     pub team_id: Uuid,
     /// Display name.
@@ -120,7 +120,7 @@ pub struct TeamAgent {
     pub personality: String,
     /// Admin who invited the agent.
     #[cfg_attr(feature = "inbound", schema(value_type = Option<String>))]
-    pub created_by: Option<MacroUserIdStr<'static>>,
+    pub created_by: Option<QuewdUserIdStr<'static>>,
     /// The agent's Quewd computer, once bought.
     #[cfg_attr(feature = "inbound", schema(value_type = Option<Uuid>))]
     pub computer_id: Option<ComputerId>,
@@ -287,7 +287,7 @@ pub struct TeamAgentInvite {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PersonaSeed {
     /// Admin the brain recognizes as its creator.
-    pub creator_id: Option<MacroUserIdStr<'static>>,
+    pub creator_id: Option<QuewdUserIdStr<'static>>,
     /// Display name.
     pub name: String,
     /// What the agent is responsible for.
@@ -308,13 +308,13 @@ pub struct PersonaSeed {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewAgentAccount {
     /// The agent's Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Its placeholder address.
     pub email: String,
     /// The team it joins.
     pub team_id: Uuid,
     /// Admin creating it.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// Display name.
     pub name: AgentName,
     /// Profile picture URL.
@@ -339,11 +339,11 @@ pub enum CreatedAccount {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TeamAgentRecord {
     /// The agent's Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Team the agent belongs to.
     pub team_id: Uuid,
     /// Admin who invited it.
-    pub created_by: Option<MacroUserIdStr<'static>>,
+    pub created_by: Option<QuewdUserIdStr<'static>>,
     /// Workspace seed, including its name and profile.
     pub persona_seed: PersonaSeed,
     /// When it was invited.
@@ -366,9 +366,9 @@ pub struct AgentReady {
     /// The computer's name and harness.
     pub computer: ComputerDetails,
     /// The admin who invited the agent.
-    pub inviter: MacroUserIdStr<'static>,
+    pub inviter: QuewdUserIdStr<'static>,
     /// The agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The agent's name.
     pub agent_name: String,
 }
@@ -399,9 +399,9 @@ pub struct ComputerPurchase {
     /// The team that pays.
     pub team_id: Uuid,
     /// The admin buying it.
-    pub created_by: MacroUserIdStr<'static>,
+    pub created_by: QuewdUserIdStr<'static>,
     /// The agent it runs.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Display name.
     pub name: AgentName,
 }

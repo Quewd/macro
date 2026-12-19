@@ -13,7 +13,7 @@ struct VisibleResources {
 impl InitiativeResources for VisibleResources {
     fn initial_property_values(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -27,7 +27,7 @@ impl InitiativeResources for VisibleResources {
     }
     fn set_initial_properties(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<crate::domain::models::InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -39,7 +39,7 @@ impl InitiativeResources for VisibleResources {
     fn audience(
         &self,
         _id: InitiativeId,
-    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>> {
+    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>> {
         Box::pin(async { Ok(Vec::new()) })
     }
     fn project_tasks(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<String>> {
@@ -84,7 +84,7 @@ impl InitiativeResources for VisibleResources {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn tool_cursors_enumerate_projects_and_more_than_two_hundred_visible_tasks(
     pool: PgPool,
 ) -> anyhow::Result<()> {

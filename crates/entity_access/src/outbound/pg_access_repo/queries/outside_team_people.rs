@@ -4,8 +4,8 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::QuewdUserIdStr;
+use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::QuewdUserId};
 use model_entity::EntityType;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -24,11 +24,11 @@ const MAX_MEMBERS_PER_CHANNEL: i64 = 1000;
 #[tracing::instrument(err, skip(pool, viewer), fields(person_count = tracing::field::Empty))]
 pub async fn get_outside_team_people(
     pool: &PgPool,
-    viewer: &MacroUserId<Lowercase<'_>>,
+    viewer: &QuewdUserId<Lowercase<'_>>,
     entity_id: Uuid,
     entity_type: EntityType,
     limit: u8,
-) -> Result<Vec<MacroUserIdStr<'static>>, sqlx::Error> {
+) -> Result<Vec<QuewdUserIdStr<'static>>, sqlx::Error> {
     let mut transaction = pool
         .begin_with("BEGIN ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .await?;
@@ -52,7 +52,7 @@ pub async fn get_outside_team_people(
     let people: Vec<_> = people
         .iter()
         .filter_map(|id| {
-            MacroUserIdStr::parse_from_str(id)
+            QuewdUserIdStr::parse_from_str(id)
                 .ok()
                 .map(|user| user.into_owned())
         })

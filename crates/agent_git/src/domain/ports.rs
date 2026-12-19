@@ -1,6 +1,6 @@
 //! Ports of the agent git domain.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::jobs::{IndexOutcome, IndexedJob, JobListing};
@@ -28,27 +28,27 @@ pub trait RepoRepository: Send + Sync + 'static {
     /// delete never interleave.
     fn lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Self::Lock, Self::Err>> + Send;
 
     /// The repo's lock if it is free now, without waiting: a push that finds
     /// it held is answered busy, so git retries and no connection waits.
     fn try_lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<Self::Lock>, Self::Err>> + Send;
 
     /// The agent's repo row.
     fn find_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<AgentRepo>, Self::Err>> + Send;
 
     /// Insert the row, or replace its token when it exists for the same team.
     /// Returns `false` (and changes nothing) when it exists for another team.
     fn upsert_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
@@ -56,7 +56,7 @@ pub trait RepoRepository: Send + Sync + 'static {
     /// Insert a missing row without replacing any existing team's token.
     fn insert_repo_if_missing(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         token_hash: &RepoTokenHash,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
@@ -64,23 +64,23 @@ pub trait RepoRepository: Send + Sync + 'static {
     /// Record an accepted push and the size measured before it.
     fn record_push(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         size_bytes: u64,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Delete the row; missing rows are fine.
     fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Record a minted clone token (its digest), who minted it and when it
     /// expires. The rows are the tokens' audit trail.
     fn insert_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
-        minted_by: &MacroUserIdStr<'_>,
+        minted_by: &QuewdUserIdStr<'_>,
         expires_at: chrono::DateTime<chrono::Utc>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
@@ -94,21 +94,21 @@ pub trait RepoRepository: Send + Sync + 'static {
     /// when it was not. Atomic: of two requests racing, one spends it.
     fn spend_clone_token(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         token_hash: &RepoTokenHash,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
     /// The repo's indexed jobs: each job id with the job file's blob it was read from.
     fn indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<(String, String)>, Self::Err>> + Send;
 
     /// Write these jobs' rows, replacing any for the same job, and delete
     /// the rows of `removed`, in one transaction.
     fn replace_indexed_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         jobs: &[IndexedJob],
         removed: &[String],
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
@@ -123,26 +123,26 @@ pub trait RepoStore: Send + Sync + 'static {
     /// already exists is left as is. `true` when this call created it.
     fn create_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         files: &[RenderedFile],
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
     /// Delete the bare repo; a missing repo is fine.
     fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Bytes the bare repo occupies.
     fn repo_size_bytes(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<u64, Self::Err>> + Send;
 
     /// The contents of `path` on `main`; `None` when it is not a file there.
     fn read_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
     ) -> impl Future<Output = Result<Option<Vec<u8>>, Self::Err>> + Send;
 
@@ -150,13 +150,13 @@ pub trait RepoStore: Send + Sync + 'static {
     /// `None` when there is no `main` yet.
     fn job_files(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<JobListing>, Self::Err>> + Send;
 
     /// A blob's contents, by its id.
     fn read_blob(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> impl Future<Output = Result<Vec<u8>, Self::Err>> + Send;
 
@@ -164,7 +164,7 @@ pub trait RepoStore: Send + Sync + 'static {
     /// file and any concurrent push. Unchanged contents commit nothing.
     fn commit_file(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         path: &str,
         contents: &[u8],
         message: &str,
@@ -180,7 +180,7 @@ pub trait TeamAdmins: Send + Sync + 'static {
     fn is_team_admin(
         &self,
         team_id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
 
@@ -192,7 +192,7 @@ pub trait PushRateLimiter: Send + Sync + 'static {
     /// Take one push from the repo's budget; `false` when it is spent.
     fn try_acquire_push(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
 
@@ -218,7 +218,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// response still ends with one working token.
     fn create_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: &PersonaSeed,
     ) -> impl Future<Output = Result<CreatedRepo, AgentGitError>> + Send;
@@ -227,7 +227,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// row must belong to this team and match that token; never rotate it.
     fn ensure_repo(
         &self,
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         team_id: Uuid,
         seed: &PersonaSeed,
         token: RepoToken,
@@ -236,7 +236,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// Delete the agent's repo and its row. Idempotent.
     fn delete_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), AgentGitError>> + Send;
 
     /// The voice committed on `main`, for a caller that already authorized
@@ -244,7 +244,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// [`AgentGitError::NoVoice`].
     fn voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> impl Future<Output = Result<VoiceConfig, AgentGitError>> + Send;
 
@@ -252,7 +252,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// `team_id`. Saving the current voice again commits nothing.
     fn set_voice(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         voice: &VoiceConfig,
     ) -> impl Future<Output = Result<(), AgentGitError>> + Send;
@@ -263,7 +263,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// `team_id`. Saving the current values again commits nothing.
     fn set_profile(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         change: &ProfileChange,
     ) -> impl Future<Output = Result<(), AgentGitError>> + Send;
@@ -272,7 +272,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// Run after each push; any pass heals what an earlier one missed.
     fn index_jobs(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<IndexOutcome, AgentGitError>> + Send;
 
     /// Mint a clone token for a team admin or owner of the repo's team: read
@@ -281,8 +281,8 @@ pub trait AgentGitService: Send + Sync + 'static {
     /// rollout off all get [`AgentGitError::NotFound`].
     fn mint_clone_token(
         &self,
-        minted_by: &MacroUserIdStr<'_>,
-        agent_user_id: &MacroUserIdStr<'_>,
+        minted_by: &QuewdUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MintedCloneToken, AgentGitError>> + Send;
 
     /// Authorize the credential for the request's endpoint, enforce the
@@ -290,7 +290,7 @@ pub trait AgentGitService: Send + Sync + 'static {
     fn serve_git(
         &self,
         credential: GitCredential,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         request: GitRequest,
     ) -> impl Future<Output = Result<GitResponse, AgentGitError>> + Send;
 }
@@ -306,26 +306,26 @@ pub trait MigrationRecords: Send + Sync + 'static {
     /// Wait for the repo's lock, the one pushes and management take.
     fn lock_repo(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Self::Lock, Self::Err>> + Send;
 
     /// Whether the agent has a repo row.
     fn repo_exists(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
     /// The repo's rows.
     fn migrations(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<IndexedMigration>, Self::Err>> + Send;
 
     /// Write these rows, replacing any for the same migration, and delete
     /// the rows of `removed`, in one transaction.
     fn replace_migrations(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         rows: &[IndexedMigration],
         removed: &[MigrationNumber],
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
@@ -335,7 +335,7 @@ pub trait MigrationRecords: Send + Sync + 'static {
         &self,
         number: MigrationNumber,
         limit: u32,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 }
 
 /// The migration records in the bare repos.
@@ -347,13 +347,13 @@ pub trait MigrationStore: Send + Sync + 'static {
     /// commit read; `None` when there is no `main` yet.
     fn migration_manifests(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ManifestListing>, Self::Err>> + Send;
 
     /// A blob's contents, by its id.
     fn read_blob(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         blob_sha: &str,
     ) -> impl Future<Output = Result<Vec<u8>, Self::Err>> + Send;
 }
@@ -363,14 +363,14 @@ pub trait BrainMigrations: Send + Sync + 'static {
     /// One brain's answers.
     fn status(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<IndexedMigration>, BrainMigrationError>> + Send;
 
     /// Bring the repo's rows level with the records on its `main`. Run
     /// after each push; any pass heals what an earlier one missed.
     fn index(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MigrationIndexOutcome, BrainMigrationError>> + Send;
 
     /// Up to `limit` agents that haven't answered `number`.
@@ -378,5 +378,5 @@ pub trait BrainMigrations: Send + Sync + 'static {
         &self,
         number: MigrationNumber,
         limit: u32,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, BrainMigrationError>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, BrainMigrationError>> + Send;
 }

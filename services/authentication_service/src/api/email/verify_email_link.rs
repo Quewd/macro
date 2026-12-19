@@ -92,7 +92,7 @@ pub async fn handler(
     }
 
     // set email link to validated
-    quewd_db_client::macro_user_email_verification::upsert_macro_user_email_verification(
+    quewd_db_client::macro_user_email_verification::upsert_quewd_user_email_verification(
         &ctx.db,
         &link.macro_user_id.to_string(),
         &link.email,

@@ -4,7 +4,7 @@ import { fetchWithToken } from '@core/util/fetchWithToken';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import type { AgentActivityPage } from '@service-agent-harness/generated/schemas/agentActivityPage';
 import { EntityType } from '@service-agent-harness/generated/schemas/entityType';

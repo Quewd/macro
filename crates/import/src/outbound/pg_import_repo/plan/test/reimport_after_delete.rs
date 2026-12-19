@@ -31,7 +31,7 @@ impl ImportedTargetReader for Targets {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_team_owner_soft_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -97,7 +97,7 @@ async fn reimport_after_team_owner_soft_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_team_owner_hard_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -160,7 +160,7 @@ async fn reimport_after_team_owner_hard_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_teammate_soft_deleted_plan(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -219,7 +219,7 @@ async fn reimport_after_teammate_soft_deleted_plan(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_teammate_hard_deleted_plan(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -275,7 +275,7 @@ async fn reimport_after_teammate_hard_deleted_plan(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_teammate_soft_deleted_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -363,7 +363,7 @@ async fn reimport_after_teammate_soft_deleted_claim(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_teammate_hard_deleted_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -448,7 +448,7 @@ async fn reimport_after_teammate_hard_deleted_claim(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_personal_soft_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -514,7 +514,7 @@ async fn reimport_after_personal_soft_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_personal_hard_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -577,7 +577,7 @@ async fn reimport_after_personal_hard_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_root_soft_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -665,7 +665,7 @@ async fn reimport_after_root_soft_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_root_hard_deleted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -747,7 +747,7 @@ async fn reimport_after_root_hard_deleted(pool: PgPool) {
     assert_eq!(replanned[0].entity_id, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_deletion_preserves_a_live_writers_lease_and_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -814,7 +814,7 @@ async fn reimport_after_deletion_preserves_a_live_writers_lease_and_claim(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_deletion_renews_once_and_preserves_children_without_old_markers(
     pool: PgPool,
 ) {
@@ -922,7 +922,7 @@ impl ImportedTargetReader for UnavailableTargets {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reimport_after_a_transient_read_failure_preserves_the_finished_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();

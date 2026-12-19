@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 use super::*;
@@ -14,8 +14,8 @@ struct RecordingBroker {
     refuse: bool,
 }
 
-impl MacroEventBroker for RecordingBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -35,7 +35,7 @@ fn change() -> TimeEntryChange {
     TimeEntryChange {
         entry_id: Uuid::from_u128(0x51),
         task_id: "00000000-0000-0000-0000-0000000000a1".to_string(),
-        user_id: MacroUserIdStr::parse_from_str("macro|author@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|author@example.com")
             .unwrap()
             .into_owned(),
         minutes: 45,
@@ -50,9 +50,9 @@ async fn each_change_is_published_on_the_time_entries_topic_keyed_by_its_task() 
     let broker = RecordingBroker::default();
     let publisher = BrokerTimeEntryEventPublisher::new(broker.clone());
 
-    publisher.publish(TimeEntryMacroEvent::logged(change()));
-    publisher.publish(TimeEntryMacroEvent::updated(change()));
-    publisher.publish(TimeEntryMacroEvent::deleted(change()));
+    publisher.publish(TimeEntryQuewdEvent::logged(change()));
+    publisher.publish(TimeEntryQuewdEvent::updated(change()));
+    publisher.publish(TimeEntryQuewdEvent::deleted(change()));
 
     let published = broker.published.lock().unwrap().clone();
     let event_types: Vec<_> = published
@@ -100,5 +100,5 @@ async fn a_broker_that_refuses_the_event_does_not_fail_the_write() {
         ..RecordingBroker::default()
     });
 
-    publisher.publish(TimeEntryMacroEvent::logged(change()));
+    publisher.publish(TimeEntryQuewdEvent::logged(change()));
 }

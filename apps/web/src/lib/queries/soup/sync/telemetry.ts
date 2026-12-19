@@ -39,7 +39,7 @@ import type {
   SyncPass,
   SyncRunOutcome,
 } from '@graphql-cache/sync-protocol';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { isServerBusy, type SyncFallback } from './policy';
 import type { SyncResume } from './resume';
 

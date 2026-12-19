@@ -15,9 +15,9 @@ use axum::{
 };
 use futures::future::BoxFuture;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument as _;
 
 use crate::api::{AgentsResponse, UnansweredQuery};
@@ -32,7 +32,7 @@ const MAX_LISTED_AGENTS: u32 = 500;
 /// Router state.
 pub struct BrainMigrationsRouterState<Service, Auth> {
     service: Arc<Service>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Service, Auth> Clone for BrainMigrationsRouterState<Service, Auth> {
@@ -46,7 +46,7 @@ impl<Service, Auth> Clone for BrainMigrationsRouterState<Service, Auth> {
 
 impl<Service, Auth> BrainMigrationsRouterState<Service, Auth> {
     /// The service behind the routes.
-    pub fn new(service: Arc<Service>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<Service>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization_state,
@@ -55,7 +55,7 @@ impl<Service, Auth> BrainMigrationsRouterState<Service, Auth> {
 }
 
 impl<Service, Auth> FromRef<BrainMigrationsRouterState<Service, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &BrainMigrationsRouterState<Service, Auth>) -> Self {
         state.authorization_state.clone()
@@ -68,7 +68,7 @@ pub fn brain_migrations_router<Service, Auth, Outer>(
 ) -> Router<Outer>
 where
     Service: BrainMigrations,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Outer: Send + Sync + 'static,
 {
     Router::new()
@@ -88,7 +88,7 @@ where
 pub struct IndexAfterPush<Service>(pub Arc<Service>);
 
 impl<Service: BrainMigrations> AfterPush for IndexAfterPush<Service> {
-    fn pushed(&self, agent_user_id: MacroUserIdStr<'static>) -> BoxFuture<'static, ()> {
+    fn pushed(&self, agent_user_id: QuewdUserIdStr<'static>) -> BoxFuture<'static, ()> {
         let service = Arc::clone(&self.0);
         Box::pin(
             async move {
@@ -136,9 +136,9 @@ impl std::fmt::Display for BrainMigrationHttpError {
 }
 
 #[tracing::instrument(skip_all, fields(migration = number.get()), err)]
-async fn unanswered<Service: BrainMigrations, Auth: MacroAuthorizationService>(
+async fn unanswered<Service: BrainMigrations, Auth: QuewdAuthorizationService>(
     State(state): State<BrainMigrationsRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(number): Path<MigrationNumber>,
     Query(query): Query<UnansweredQuery>,
 ) -> Result<Json<AgentsResponse>, BrainMigrationHttpError> {
@@ -151,12 +151,12 @@ async fn unanswered<Service: BrainMigrations, Auth: MacroAuthorizationService>(
 }
 
 #[tracing::instrument(skip_all, fields(agent_user_id = %agent_credentials::telemetry_id(&agent_user_id)), err)]
-async fn status<Service: BrainMigrations, Auth: MacroAuthorizationService>(
+async fn status<Service: BrainMigrations, Auth: QuewdAuthorizationService>(
     State(state): State<BrainMigrationsRouterState<Service, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(agent_user_id): Path<String>,
 ) -> Result<Json<Vec<IndexedMigration>>, BrainMigrationHttpError> {
-    let agent_user_id = MacroUserIdStr::try_from(agent_user_id)
+    let agent_user_id = QuewdUserIdStr::try_from(agent_user_id)
         .map_err(|_| BrainMigrationHttpError(BrainMigrationError::NotFound))?;
     Ok(Json(state.service.status(&agent_user_id).await?))
 }

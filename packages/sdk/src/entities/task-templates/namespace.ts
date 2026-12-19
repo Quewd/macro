@@ -1,10 +1,10 @@
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Team } from '../teams/team';
 import { type CreateTaskTemplateOptions, TaskTemplate } from './task-template';
 
 /** Personal and team task templates: reusable fields, task title, and description Markdown. */
 export class TaskTemplateNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** A template handle; detail loads lazily using current account and team permissions. */
   byId(id: string): TaskTemplate {

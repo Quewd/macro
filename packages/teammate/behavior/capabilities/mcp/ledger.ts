@@ -9,7 +9,7 @@
  * or deletes the files changes nothing until the agent restarts. A
  * script's process only reads them, to answer early.
  */
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { type Disk, jsonLine, parseLines } from '../../context/disk.ts';
 import type { McpCaps } from './config.ts';

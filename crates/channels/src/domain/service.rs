@@ -20,7 +20,7 @@ use channel_sender::ChannelSender;
 use entity_access::domain::models::{
     AdminParticipantRole, EntityAccessReceipt, EntityType, MemberParticipantRole,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{CreatedAt, PaginateOn, Query};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -76,7 +76,7 @@ impl ChannelReferenceSharePermissions for NoopChannelReferenceSharePermissions {
 
     async fn update_channel_share_permissions_for_referenced_items(
         &self,
-        _actor: MacroUserIdStr<'static>,
+        _actor: QuewdUserIdStr<'static>,
         _channel_id: Uuid,
         items: Vec<ReferencedShareItem>,
     ) -> Result<Vec<ReferenceShareResult>, Self::Err> {
@@ -154,17 +154,17 @@ impl<R, E, P, F> ChannelServiceImpl<R, E, P, F> {
     }
 }
 
-fn require_user_actor(actor: &Sender) -> Result<MacroUserIdStr<'static>, ChannelMutationErr> {
+fn require_user_actor(actor: &Sender) -> Result<QuewdUserIdStr<'static>, ChannelMutationErr> {
     actor
         .as_user()
         .cloned()
         .ok_or_else(|| ChannelMutationErr::BadRequest("authenticated user required".to_string()))
 }
 
-fn participant_ids(participants: &[ChannelParticipant]) -> Vec<MacroUserIdStr<'static>> {
+fn participant_ids(participants: &[ChannelParticipant]) -> Vec<QuewdUserIdStr<'static>> {
     participants
         .iter()
-        .filter_map(|p| MacroUserIdStr::try_from(p.user_id.clone()).ok())
+        .filter_map(|p| QuewdUserIdStr::try_from(p.user_id.clone()).ok())
         .collect()
 }
 
@@ -190,7 +190,7 @@ where
     #[tracing::instrument(err, skip(self, req))]
     async fn create_system_channel(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreateChannelResponse, ChannelMutationErr> {
         self.create_channel_on_behalf(owner, bot_id::MACRO_SYSTEM_BOT_ID, req)
@@ -200,7 +200,7 @@ where
     #[tracing::instrument(err, skip(self, req))]
     async fn create_channel_on_behalf(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         actor: BotId,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreateChannelResponse, ChannelMutationErr> {
@@ -210,9 +210,9 @@ where
 
     async fn create_owned_channel(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         activity_actor: Sender,
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreateChannelResponse, ChannelMutationErr> {
         if req.auto_join_team && req.channel_type != ChannelType::Team {
@@ -481,7 +481,7 @@ where
             channel_id,
             auto_joined
                 .into_iter()
-                .filter_map(|id| MacroUserIdStr::try_from(id).ok())
+                .filter_map(|id| QuewdUserIdStr::try_from(id).ok())
                 .collect(),
         )
         .await;
@@ -499,7 +499,7 @@ where
 
     async fn can_admin_delete_channel(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         channel_id: Uuid,
         participants: &[ChannelParticipant],
     ) -> Result<bool, ChannelMutationErr> {
@@ -541,7 +541,7 @@ where
                     .iter()
                     .find(|participant| participant.role == ParticipantRole::Owner)
                     .and_then(|participant| {
-                        MacroUserIdStr::try_from(participant.user_id.as_str()).ok()
+                        QuewdUserIdStr::try_from(participant.user_id.as_str()).ok()
                     })
                 else {
                     return Ok(false);
@@ -707,7 +707,7 @@ where
             removed_user_ids: req
                 .participants
                 .into_iter()
-                .filter_map(|id| MacroUserIdStr::try_from(id).ok())
+                .filter_map(|id| QuewdUserIdStr::try_from(id).ok())
                 .collect(),
         });
         Ok(())
@@ -835,7 +835,7 @@ where
         // toward the minimum-membership guard.
         let user_participant_count = participants
             .iter()
-            .filter(|participant| MacroUserIdStr::try_from(participant.user_id.as_str()).is_ok())
+            .filter(|participant| QuewdUserIdStr::try_from(participant.user_id.as_str()).is_ok())
             .count();
         match (info.channel_type, user_participant_count) {
             (ChannelType::Private, 2) | (ChannelType::DirectMessage, _) => {
@@ -869,7 +869,7 @@ where
     async fn ensure_one_dm(
         &self,
         pair: DmPair,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     ) -> Result<GetOrCreateChannelResponse, ChannelMutationErr> {
         let participant_user_ids = vec![pair.lo().clone(), pair.hi().clone()];
         let ensured = self
@@ -904,7 +904,7 @@ where
     async fn dispatch_members_auto_joined(
         &self,
         channel_id: Uuid,
-        added_user_ids: Vec<MacroUserIdStr<'static>>,
+        added_user_ids: Vec<QuewdUserIdStr<'static>>,
     ) {
         if added_user_ids.is_empty() {
             return;
@@ -930,7 +930,7 @@ where
 
     async fn create_channel_record<'a>(
         &self,
-        owner_id: MacroUserIdStr<'a>,
+        owner_id: QuewdUserIdStr<'a>,
         org_id: Option<i64>,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreatedChannel, ChannelMutationErr> {
@@ -943,7 +943,7 @@ where
     async fn get_or_create_channel(
         &self,
         existing_channel_id: Option<Uuid>,
-        owner_id: MacroUserIdStr<'static>,
+        owner_id: QuewdUserIdStr<'static>,
         org_id: Option<i64>,
         create_req: crate::domain::models::CreateChannelRequest,
     ) -> Result<GetOrCreateChannelResponse, ChannelMutationErr> {
@@ -1097,8 +1097,8 @@ where
     #[tracing::instrument(err, skip_all, fields(user_count = user_ids.len()))]
     async fn get_user_display_names(
         &self,
-        user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<HashMap<MacroUserIdStr<'static>, String>, ChannelMessagesErr> {
+        user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, String>, ChannelMessagesErr> {
         let names = self
             .repo
             .get_user_display_names(&user_ids)
@@ -1112,7 +1112,7 @@ where
     async fn get_channel_metadata(
         &self,
         channel_id: Uuid,
-        viewer_user_id: MacroUserIdStr<'static>,
+        viewer_user_id: QuewdUserIdStr<'static>,
     ) -> Result<ChannelMetadata, ChannelMessagesErr> {
         let metadata = self
             .repo
@@ -1126,7 +1126,7 @@ where
     #[tracing::instrument(err, skip(self, channel_ids))]
     async fn batch_get_channel_previews(
         &self,
-        viewer_user_id: MacroUserIdStr<'static>,
+        viewer_user_id: QuewdUserIdStr<'static>,
         org_id: Option<i64>,
         channel_ids: Vec<String>,
     ) -> Result<Vec<ChannelPreview>, ChannelMessagesErr> {
@@ -1287,7 +1287,7 @@ where
 
     async fn create_system_channel(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreateChannelResponse, ChannelMutationErr> {
         ChannelServiceImpl::create_system_channel(self, owner, req).await
@@ -1295,7 +1295,7 @@ where
 
     async fn create_channel_on_behalf(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         actor: BotId,
         req: crate::domain::models::CreateChannelRequest,
     ) -> Result<crate::domain::models::CreateChannelResponse, ChannelMutationErr> {
@@ -1306,7 +1306,7 @@ where
     async fn auto_join_by_team_id(
         &self,
         team_id: &Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), ChannelMutationErr> {
         let channel_ids = self
             .repo
@@ -1324,7 +1324,7 @@ where
     async fn leave_by_team_id(
         &self,
         team_id: &Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<Uuid>, ChannelMutationErr> {
         self.repo
             .leave_by_team_id(team_id, user_id)
@@ -1335,7 +1335,7 @@ where
     #[tracing::instrument(err, skip(self, user_id, channel_ids))]
     async fn restore_by_channel_ids(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         channel_ids: &[Uuid],
     ) -> Result<(), ChannelMutationErr> {
         self.repo
@@ -1359,8 +1359,8 @@ where
     #[tracing::instrument(err, skip_all, fields(found = tracing::field::Empty))]
     async fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<Uuid>, ChannelMessagesErr> {
         // There is no DM with yourself; get-or-create refuses to make one.
         if user_id == recipient_id {
@@ -1378,7 +1378,7 @@ where
     #[tracing::instrument(err, skip_all, fields(channel_id = %channel_id, viewed = tracing::field::Empty))]
     async fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> Result<Option<chrono::DateTime<chrono::Utc>>, ChannelMessagesErr> {
         let viewed_at = self
@@ -1400,7 +1400,7 @@ where
 
     async fn share_referenced_items_with_channel(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         items: Vec<ReferencedShareItem>,
     ) -> Result<Vec<ReferenceShareResult>, ChannelMutationErr> {

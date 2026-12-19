@@ -1,6 +1,6 @@
 //! Explicit account selection at session tool boundaries.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
@@ -148,9 +148,9 @@ impl ToolActor {
     /// Resolve a choice using trusted session and turn identities only.
     pub fn resolve<'a>(
         self,
-        owner: &'a MacroUserIdStr<'static>,
-        requester: Option<&'a MacroUserIdStr<'static>>,
-    ) -> Result<&'a MacroUserIdStr<'static>, ActorError> {
+        owner: &'a QuewdUserIdStr<'static>,
+        requester: Option<&'a QuewdUserIdStr<'static>>,
+    ) -> Result<&'a QuewdUserIdStr<'static>, ActorError> {
         match self {
             Self::Requester => requester.ok_or(ActorError::NoRequester),
             Self::Owner => Ok(owner),

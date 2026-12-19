@@ -9,14 +9,14 @@ struct FakeRepository {
 impl ChannelNotificationSettingsRepository for FakeRepository {
     async fn list(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, ChannelNotificationSettings>, Report> {
         Ok(BTreeMap::new())
     }
 
     async fn update(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
         channel_id: Uuid,
         change: &ChannelNotificationSettingsChange,
     ) -> Result<ChannelNotificationSettings, ChannelSettingsWriteError> {
@@ -34,13 +34,13 @@ impl ChannelNotificationSettingsRepository for FakeRepository {
         })
     }
 
-    async fn reset(&self, _user: MacroUserIdStr<'_>, _channel_id: Uuid) -> Result<(), Report> {
+    async fn reset(&self, _user: QuewdUserIdStr<'_>, _channel_id: Uuid) -> Result<(), Report> {
         Ok(())
     }
 }
 
-fn alice() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap()
+fn alice() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap()
 }
 
 #[tokio::test]

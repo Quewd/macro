@@ -25,7 +25,7 @@ export const INK = {
   unreadDot: '#ff8f00',
 };
 
-function MacroLogoIcon(props: { size?: number; color?: string }) {
+function QuewdLogoIcon(props: { size?: number; color?: string }) {
   const s = props.size ?? 18;
   return (
     <img
@@ -689,7 +689,7 @@ export function EmailListCardGraphic(props: {
         }}
       >
         <div style={{ 'align-items': 'center', display: 'flex', gap: '20px' }}>
-          <MacroLogoIcon />
+          <QuewdLogoIcon />
           <TabSwitcher selected={props.selectedTab} />
           <span
             style={{
@@ -794,7 +794,7 @@ export function EmailListCardGraphic(props: {
             >
               Powered by Quewd
             </span>
-            <MacroLogoIcon size={12} color={INK.textDim} />
+            <QuewdLogoIcon size={12} color={INK.textDim} />
           </div>
         </Show>
       </div>

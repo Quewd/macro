@@ -11,7 +11,7 @@ use std::{
 use chrono::{DateTime, Duration, Utc};
 use chrono_tz::Tz;
 use futures::{StreamExt as _, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use tracing::{Instrument as _, field::Empty};
 use uuid::Uuid;
@@ -308,8 +308,8 @@ where
     async fn is_enrolled(
         &self,
         link_id: Uuid,
-        owner: &MacroUserIdStr<'static>,
-        delegates: &[MacroUserIdStr<'static>],
+        owner: &QuewdUserIdStr<'static>,
+        delegates: &[QuewdUserIdStr<'static>],
     ) -> Result<bool, Report> {
         let mut enrolled = false;
         let mut unknown = None;
@@ -969,7 +969,7 @@ impl<S: FocusStore> FocusQueries<S> {
     /// either direction, so the limit keeps the newest threads.
     pub async fn focus_thread_ids(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         window_days: u16,
     ) -> Result<Vec<Uuid>, Report> {
         let days = window_days.clamp(1, MAX_WINDOW_DAYS);
@@ -989,7 +989,7 @@ impl<S: FocusStore> FocusQueries<S> {
     /// now.
     pub async fn focus_for_threads(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, ThreadFocus>, Report> {
         if thread_ids.is_empty() {

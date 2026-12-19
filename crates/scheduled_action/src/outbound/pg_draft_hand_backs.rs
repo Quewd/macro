@@ -5,7 +5,7 @@
 use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 use model_entity::EntityAppearance;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -65,7 +65,7 @@ impl DraftHandBacks for PgDraftHandBacks {
     async fn begin(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         agent: bot_id::BotId,
     ) -> Result<()> {
         sqlx::query!(
@@ -83,7 +83,7 @@ impl DraftHandBacks for PgDraftHandBacks {
     async fn record(
         &self,
         session: Uuid,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         check: &RoutineCheck,
         created: &[CreatedItem],
     ) -> Result<bool> {
@@ -171,7 +171,7 @@ impl DraftHandBacks for PgDraftHandBacks {
 fn stale_draft(session: Uuid, owner: String, agent: Uuid) -> Option<StaleDraft> {
     Some(StaleDraft {
         session,
-        owner: MacroUserIdStr::try_from(owner).ok()?,
+        owner: QuewdUserIdStr::try_from(owner).ok()?,
         agent: bot_id::BotId::new_from_uuid(agent),
     })
 }
@@ -300,7 +300,7 @@ impl DraftJobStore for PgDraftHandBacks {
 
     async fn started(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         client_id: Uuid,
     ) -> Result<Option<DraftJob>> {
         let row = sqlx::query!(
@@ -376,7 +376,7 @@ impl DraftJobStore for PgDraftHandBacks {
         })
     }
 
-    async fn jobs(&self, owner: &MacroUserIdStr<'static>, limit: u16) -> Result<Vec<DraftJob>> {
+    async fn jobs(&self, owner: &QuewdUserIdStr<'static>, limit: u16) -> Result<Vec<DraftJob>> {
         let rows = sqlx::query!(
             r#"
             SELECT session_id, request, progress, created_at, state, result, finished_at
@@ -409,7 +409,7 @@ impl DraftJobStore for PgDraftHandBacks {
 
     async fn job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<DraftJob>> {
         let row = sqlx::query!(
@@ -439,7 +439,7 @@ impl DraftJobStore for PgDraftHandBacks {
 
     async fn cancel_job(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: Uuid,
     ) -> Result<Option<CancelledJob>> {
         // A finished job keeps its finish time, which says so.

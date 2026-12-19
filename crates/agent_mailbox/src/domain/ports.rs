@@ -1,7 +1,7 @@
 //! Ports the agent mailbox service needs.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{
@@ -104,7 +104,7 @@ pub trait AgentDirectory: Send + Sync + 'static {
     /// anyone else.
     fn agent_name(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<String>, Self::Err>> + Send;
 }
 
@@ -116,7 +116,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// The agent's mailbox row, made with `create_key` when it has none.
     fn reserve(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> impl Future<Output = Result<AgentMailbox, Self::Err>> + Send;
 
@@ -124,7 +124,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// that row is gone (released meanwhile).
     fn record_created(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         mailbox: &ProvisionedMailbox,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
@@ -132,14 +132,14 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// Mark the row `create_key` made ready. False when that row is gone.
     fn mark_ready(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
     /// The agent's mailbox row, if any.
     fn mailbox(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<AgentMailbox>, Self::Err>> + Send;
 
     /// Delete the agent's row and its send count, only if it is still the row
@@ -147,7 +147,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// changed or is gone.
     fn delete_unchanged(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         provider_mailbox: Option<&ProviderMailboxId>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
@@ -158,7 +158,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// send went out under, so a retry with it finds the message.
     fn index_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         message: &IndexedMessage,
         send_key: Option<Uuid>,
@@ -168,7 +168,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// without bodies.
     fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&IndexCursor>,
         limit: u8,
     ) -> impl Future<Output = Result<Vec<IndexedMessage>, Self::Err>> + Send;
@@ -176,7 +176,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// One of the agent's indexed messages, with its body.
     fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<Option<IndexedMessage>, Self::Err>> + Send;
 
@@ -199,7 +199,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// the event `after` (from the start when `None`), oldest first.
     fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
         limit: u8,
     ) -> impl Future<Output = Result<Vec<WakeArrival>, Self::Err>> + Send;
@@ -211,26 +211,26 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
         &self,
         limit: u8,
         lease: chrono::Duration,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 
     /// Record a failed attempt to make the agent's mailbox, putting its next
     /// attempt off: twice as long each time, from 30 seconds to an hour.
     fn record_provision_failure(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         failure: ProvisionFailure,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Forget the agent's failed attempts: its mailbox is made.
     fn clear_provisioning(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// The agent's last failed attempt, if its mailbox is not made yet.
     fn provision_attempt(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ProvisionAttempt>, Self::Err>> + Send;
 
     /// Up to `limit` agents with a mailbox row who are no longer seated
@@ -238,19 +238,19 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     fn unseated(
         &self,
         limit: u8,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 
     /// Every provider mailbox this environment records, with its agent.
     fn recorded_mailboxes(
         &self,
-    ) -> impl Future<Output = Result<Vec<(ProviderMailboxId, MacroUserIdStr<'static>)>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<(ProviderMailboxId, QuewdUserIdStr<'static>)>, Self::Err>> + Send;
 
     /// Count a send under its key against `limits` in the hour and the 24
     /// hours before `now`. A key counted within those 24 hours proceeds
     /// without counting again; one counted before them has expired.
     fn reserve_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         limits: SendLimits,
         now: DateTime<Utc>,
@@ -259,7 +259,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// The send already made under this provider key, queued, sent or failed.
     fn send_by_key(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         send_key: Uuid,
     ) -> impl Future<Output = Result<Option<SendRecord>, Self::Err>> + Send;
 
@@ -267,7 +267,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// A send already made under its key is returned as it stands.
     fn queue_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         entry: &QueueEntry,
         queue_limit: u32,
@@ -311,7 +311,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// Delete the agent's queued send, unless the relay is sending it.
     fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> impl Future<Output = Result<CancelQueued, Self::Err>> + Send;
 
@@ -319,7 +319,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
     /// hours before `now`, and its queue against `queue_limit`.
     fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         limits: SendLimits,
         queue_limit: u32,
         now: DateTime<Utc>,
@@ -330,7 +330,7 @@ pub trait AgentMailboxRepository: Send + Sync + 'static {
 /// the person who invited it sees it. Fails closed.
 pub trait TeammatesRollout: Send + Sync + 'static {
     /// Whether `agent` may use its mailbox now.
-    fn enabled(&self, agent: &MacroUserIdStr<'_>) -> impl Future<Output = bool> + Send;
+    fn enabled(&self, agent: &QuewdUserIdStr<'_>) -> impl Future<Output = bool> + Send;
 }
 
 /// The arrivals outbox: one row per received message, written when a
@@ -393,7 +393,7 @@ pub trait MailChanges: Send + Sync + 'static {
     /// The index entries `messages` of `agent`'s mailbox were created,
     /// changed or removed. Never fails or delays the change it follows;
     /// an adapter logs what it could not publish.
-    fn changed(&self, agent: &MacroUserIdStr<'_>, messages: &[ProviderMessageId]);
+    fn changed(&self, agent: &QuewdUserIdStr<'_>, messages: &[ProviderMessageId]);
 }
 
 /// Wakes an agent teammate's computer if it is hibernated. Never waits for
@@ -405,7 +405,7 @@ pub trait AgentWakes: Send + Sync + 'static {
     /// Wake the agent's computer for received mail.
     fn wake(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 }
 
@@ -426,6 +426,6 @@ pub trait MailboxAddresses: Send + Sync + 'static {
     /// mailbox is not made yet, or not ready, is left out.
     fn ready_addresses(
         &self,
-        agents: &[MacroUserIdStr<'_>],
+        agents: &[QuewdUserIdStr<'_>],
     ) -> impl Future<Output = Result<Vec<MailboxAddress>, Self::Err>> + Send;
 }

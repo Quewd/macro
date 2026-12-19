@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use notification::domain::channel_settings::ChannelNotificationKind;
 use notification::domain::section_settings::{
@@ -103,7 +103,7 @@ fn update_error(error: SectionNotificationSettingsError) -> Response {
 #[tracing::instrument(skip_all)]
 pub async fn list_section_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     let settings = ctx
         .section_settings
@@ -138,7 +138,7 @@ pub async fn list_section_settings(
 #[tracing::instrument(skip_all, fields(section = ?request.section))]
 pub async fn update_section_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(request): Json<UpdateSectionNotificationSettingsRequest>,
 ) -> Result<Response, Response> {
     let change = SectionNotificationSettingsChange {

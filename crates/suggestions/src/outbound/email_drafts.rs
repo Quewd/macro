@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use email::domain::models::MessageRow;
 use email::domain::models::link::is_own_inbox;
 use email::domain::ports::EmailRepo;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use crate::domain::model::preview_of;
@@ -30,7 +30,7 @@ where
 
     async fn email_draft(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         draft: Uuid,
     ) -> Result<Option<FoundDraft>, Self::Err> {
         let own = self.own_inboxes(user).await?;
@@ -58,7 +58,7 @@ where
 
     async fn unsent_email_drafts(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         drafts: &[Uuid],
     ) -> Result<HashSet<Uuid>, Self::Err> {
         if drafts.is_empty() {
@@ -72,10 +72,10 @@ where
 impl<R: EmailRepo> EmailSuggestionDrafts<R> {
     /// The person's own inboxes: an inbox delegated to them is someone
     /// else's mail.
-    async fn own_inboxes(&self, user: &MacroUserIdStr<'_>) -> Result<Vec<Uuid>, R::Err> {
+    async fn own_inboxes(&self, user: &QuewdUserIdStr<'_>) -> Result<Vec<Uuid>, R::Err> {
         Ok(self
             .0
-            .inboxes_for_macro_id(user.clone())
+            .inboxes_for_quewd_id(user.clone())
             .await?
             .into_iter()
             .filter(|link| is_own_inbox(&link.macro_id, user.as_ref()))

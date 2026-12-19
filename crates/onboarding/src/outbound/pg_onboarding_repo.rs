@@ -3,21 +3,21 @@
 use crate::domain::models::{OnboardingRow, OnboardingStatus, PromptId};
 use crate::domain::ports::{OnboardingRepo, Result};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::str::FromStr;
 
 #[cfg(test)]
 mod test;
 
-/// Postgres-backed onboarding repository (MacroDB).
+/// Postgres-backed onboarding repository (QuewdDB).
 #[derive(Clone)]
 pub struct PgOnboardingRepo {
     pool: PgPool,
 }
 
 impl PgOnboardingRepo {
-    /// Build the repository on the MacroDB pool.
+    /// Build the repository on the QuewdDB pool.
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
     }
@@ -47,7 +47,7 @@ impl TryFrom<OnboardingDbRow> for OnboardingRow {
 
 impl OnboardingRepo for PgOnboardingRepo {
     #[tracing::instrument(skip(self), err)]
-    async fn ensure_row(&self, user: &MacroUserIdStr<'static>) -> Result<OnboardingRow> {
+    async fn ensure_row(&self, user: &QuewdUserIdStr<'static>) -> Result<OnboardingRow> {
         // One round trip: insert-or-noop, returning the current row either
         // way (the no-op DO UPDATE makes RETURNING yield the existing row).
         let row = sqlx::query_as!(
@@ -65,7 +65,7 @@ impl OnboardingRepo for PgOnboardingRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn get_row(&self, user: &MacroUserIdStr<'static>) -> Result<Option<OnboardingRow>> {
+    async fn get_row(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<OnboardingRow>> {
         let row = sqlx::query_as!(
             OnboardingDbRow,
             r#"
@@ -83,7 +83,7 @@ impl OnboardingRepo for PgOnboardingRepo {
     #[tracing::instrument(skip(self), err)]
     async fn complete(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         skipped: bool,
     ) -> Result<OnboardingRow> {
         let row = sqlx::query_as!(
@@ -110,7 +110,7 @@ impl OnboardingRepo for PgOnboardingRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn delete_row(&self, user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn delete_row(&self, user: &QuewdUserIdStr<'static>) -> Result<()> {
         let mut tx = self.pool.begin().await?;
         sqlx::query!(
             r#"
@@ -135,7 +135,7 @@ impl OnboardingRepo for PgOnboardingRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn dismissed_prompts(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<String>> {
+    async fn dismissed_prompts(&self, user: &QuewdUserIdStr<'static>) -> Result<Vec<String>> {
         let rows = sqlx::query_scalar!(
             r#"
             SELECT prompt_id
@@ -153,7 +153,7 @@ impl OnboardingRepo for PgOnboardingRepo {
     #[tracing::instrument(skip(self), err)]
     async fn dismiss_prompt(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         prompt: &PromptId,
     ) -> Result<()> {
         sqlx::query!(

@@ -44,7 +44,7 @@ fn input(content: &str, root: Option<Uuid>) -> PostMessage {
     command("unused", root, content).input
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn project_discussions_use_shared_parent_lifecycle_checks(pool: PgPool) {
     setup(&pool).await;
     let id = quewd_uuid::generate_uuid_v7();
@@ -170,7 +170,7 @@ async fn project_discussions_use_shared_parent_lifecycle_checks(pool: PgPool) {
     assert!(repo.thread(&parent, active.id).await.unwrap().is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn initiative_threads_reject_cross_parent_replies_and_thread_deletion_hides_messages(
     pool: PgPool,
 ) {

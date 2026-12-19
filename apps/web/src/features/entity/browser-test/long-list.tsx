@@ -1,8 +1,8 @@
 import { ListEntity } from '@app/features/entity/composed/ListEntity';
 import { ListEntityNoopMetadataProvider } from '@app/features/entity/composed/list-entity/list-entity-metadata-provider';
 import type { EntityData } from '@app/features/entity/types/entity';
-import { macroDarkTheme } from '@app/features/theme/themes/quewd-dark';
-import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
+import { quewdDarkTheme } from '@app/features/theme/themes/quewd-dark';
+import { quewdLightTheme } from '@app/features/theme/themes/quewd-light';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { EmailLinksContextProvider } from '@core/context/emailLinks';
@@ -21,7 +21,7 @@ if (hasLoginCookie())
 const params = new URLSearchParams(location.search);
 const count = Number(params.get('count') ?? 1000);
 const theme =
-  params.get('theme') === 'light' ? macroLightTheme : macroDarkTheme;
+  params.get('theme') === 'light' ? quewdLightTheme : quewdDarkTheme;
 for (const [token, value] of Object.entries(theme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

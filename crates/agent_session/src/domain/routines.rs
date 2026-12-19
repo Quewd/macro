@@ -72,7 +72,7 @@ pub trait ConnectedApps: Send + Sync + 'static {
     /// app it stands for (`slack`).
     fn all_connected(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         apps: &[&str],
     ) -> impl Future<Output = anyhow::Result<bool>> + Send;
 }

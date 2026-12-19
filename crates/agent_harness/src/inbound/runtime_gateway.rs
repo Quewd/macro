@@ -41,7 +41,7 @@ use axum::response::{IntoResponse as _, Response};
 use axum::routing::get;
 use harness_id::HarnessId;
 use quewd_authorization::{
-    HarnessOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    HarnessOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use tokio::time::Instant;
 use tracing::Instrument as _;
@@ -58,7 +58,7 @@ pub type GatewaySender = tokio::sync::mpsc::UnboundedSender<ToRuntimeMessage>;
 /// State for the runtime gateway route.
 pub struct RuntimeGatewayState<Auth> {
     runtimes: Arc<RuntimeRegistry<GatewaySender>>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
     dials: Arc<DialBudget>,
 }
 
@@ -66,7 +66,7 @@ impl<Auth> RuntimeGatewayState<Auth> {
     /// Create gateway state with the default [`DialBudget`].
     pub fn new(
         runtimes: Arc<RuntimeRegistry<GatewaySender>>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             runtimes,
@@ -93,7 +93,7 @@ impl<Auth> Clone for RuntimeGatewayState<Auth> {
     }
 }
 
-impl<Auth> FromRef<RuntimeGatewayState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<RuntimeGatewayState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &RuntimeGatewayState<Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -102,7 +102,7 @@ impl<Auth> FromRef<RuntimeGatewayState<Auth>> for MacroAuthorizationState<Auth> 
 /// Build the router serving `GET /ws`. Mount it under `/runtime`.
 pub fn runtime_gateway_router<Auth, S>(state: RuntimeGatewayState<Auth>) -> Router<S>
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -123,12 +123,12 @@ where
 )]
 async fn dial_handler<Auth>(
     State(state): State<RuntimeGatewayState<Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, HarnessOnly>,
+    caller: QuewdAuthorizationExtractor<Auth, HarnessOnly>,
     headers: HeaderMap,
     ws: WebSocketUpgrade,
 ) -> Response
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let harness = caller.authorization.harness_id;
     let span = tracing::Span::current();

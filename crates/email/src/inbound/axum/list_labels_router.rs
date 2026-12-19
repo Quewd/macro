@@ -1,6 +1,6 @@
 use axum::{Json, Router, extract::State, http::StatusCode, response::IntoResponse, routing::get};
 use axum_extra::extract::Cached;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use model_error_response::ErrorResponse;
 use thiserror::Error;
 
@@ -49,9 +49,9 @@ pub fn list_labels_router<S, T, Auth>() -> Router<S>
 where
     S: Send + Sync + Clone + 'static,
     T: EmailService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     EmailRouterState<T>: axum::extract::FromRef<S>,
-    MacroAuthorizationState<Auth>: axum::extract::FromRef<S>,
+    QuewdAuthorizationState<Auth>: axum::extract::FromRef<S>,
 {
     Router::new().route("/", get(list_labels_handler::<T, Auth>))
 }
@@ -69,7 +69,7 @@ where
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn list_labels_handler<T: EmailService, Auth: MacroAuthorizationService>(
+pub async fn list_labels_handler<T: EmailService, Auth: QuewdAuthorizationService>(
     State(state): State<EmailRouterState<T>>,
     Cached(MultiEmailLinkExtractor(links, _)): Cached<MultiEmailLinkExtractor<T, Auth>>,
 ) -> Result<Json<ListLabelsResponse>, ListLabelsError> {

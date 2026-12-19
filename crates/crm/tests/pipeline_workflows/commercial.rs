@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outcomes_persist_and_mixed_currency_totals_stay_separate(pool: PgPool) {
     let Fixture {
         workflows,
@@ -212,7 +212,7 @@ async fn outcomes_persist_and_mixed_currency_totals_stay_separate(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn declined_deals_are_counted_apart_from_lost_ones(pool: PgPool) {
     let Fixture {
         workflows,

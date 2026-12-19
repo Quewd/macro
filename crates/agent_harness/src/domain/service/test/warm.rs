@@ -369,7 +369,7 @@ async fn warming_past_the_global_cap_records_the_refusal() {
                 AgentSessionId::new(),
                 (
                     model_owner::Owner::User(
-                        MacroUserIdStr::try_from_email(&format!("other{n}@example.com"))
+                        QuewdUserIdStr::try_from_email(&format!("other{n}@example.com"))
                             .expect("a valid user id"),
                     ),
                     std::time::Instant::now(),

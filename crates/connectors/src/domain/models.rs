@@ -10,7 +10,7 @@ use ai_toolset::{
     RequestContext, RequestSchema, SearchableTool, ToolCallFuture, ToolInfo, ToolSet,
 };
 use mcp_toolset::RemoteMcpToolSet;
-use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, QuewdUserIdStr};
 use std::fmt;
 use std::sync::Arc;
 use url::Url;
@@ -390,14 +390,14 @@ impl fmt::Debug for McpHandle {
 /// the rules count for MCP, from a source that provides an API for the app.
 #[derive(Clone)]
 pub struct ApiHandle {
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     app: ConnectorId,
     connection: Arc<dyn ApiConnection>,
 }
 
 impl ApiHandle {
     pub(crate) fn new(
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         app: ConnectorId,
         connection: Arc<dyn ApiConnection>,
     ) -> Self {
@@ -409,7 +409,7 @@ impl ApiHandle {
     }
 
     /// The user whose connection it is.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.user
     }
 
@@ -469,7 +469,7 @@ impl fmt::Debug for ApiHandle {
 /// connect it.
 #[derive(Clone, Debug)]
 pub struct Permitted<'a> {
-    user: &'a MacroUserIdStr<'static>,
+    user: &'a QuewdUserIdStr<'static>,
     reach: Reach<'a>,
 }
 
@@ -497,7 +497,7 @@ impl<'a> Permitted<'a> {
     }
 
     /// The user the destination is reached for.
-    pub(crate) fn user(&self) -> &'a MacroUserIdStr<'static> {
+    pub(crate) fn user(&self) -> &'a QuewdUserIdStr<'static> {
         self.user
     }
 
@@ -537,14 +537,14 @@ pub(crate) struct Resolved {
 /// to what an agent was given.
 #[derive(Clone, Debug)]
 pub struct McpConnections {
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     resolved: Vec<Resolved>,
     scope: Selection,
 }
 
 impl McpConnections {
     /// The resolver's answer. `resolved` holds at most one entry per key.
-    pub(crate) fn new(user: MacroUserIdStr<'static>, resolved: Vec<Resolved>) -> Self {
+    pub(crate) fn new(user: QuewdUserIdStr<'static>, resolved: Vec<Resolved>) -> Self {
         Self {
             user,
             resolved,
@@ -553,7 +553,7 @@ impl McpConnections {
     }
 
     /// The user this answer is for.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.user
     }
 
@@ -804,16 +804,16 @@ fn retry_after(
 /// removed at once, when the teammate is removed. A person's account is never
 /// one, so a person's connections are only removed one at a time.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AgentAccount(MacroUserIdStr<'static>);
+pub struct AgentAccount(QuewdUserIdStr<'static>);
 
 impl AgentAccount {
     /// `user`, when it is an agent teammate's account.
-    pub fn new(user: MacroUserIdStr<'static>) -> Option<Self> {
+    pub fn new(user: QuewdUserIdStr<'static>) -> Option<Self> {
         is_agent_account(&user).then_some(Self(user))
     }
 
     /// The account's user id.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.0
     }
 }
@@ -831,7 +831,7 @@ pub struct ClosedConnections {
 
 /// Whether `user` is an agent teammate's account, the only kind someone
 /// else can manage. A person's account never is.
-pub(crate) fn is_agent_account(user: &MacroUserIdStr<'_>) -> bool {
+pub(crate) fn is_agent_account(user: &QuewdUserIdStr<'_>) -> bool {
     user.as_ref()
         .rsplit_once('@')
         .is_some_and(|(_, domain)| domain.eq_ignore_ascii_case(AGENT_EMAIL_DOMAIN))

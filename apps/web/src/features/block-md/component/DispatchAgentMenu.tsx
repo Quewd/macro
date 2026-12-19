@@ -1,9 +1,9 @@
-import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
+import { openQuewdMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import type { CustomFileOperation } from '@components/app/split-layout/components/SplitFileMenu';
 import type { SplitFileMenuAction } from '@components/app/split-layout/context';
 import { editorStateAsMarkdown } from '@core/component/LexicalMarkdown/utils';
 import { toast } from '@core/component/Toast/Toast';
-import { macroIdToEmail, tryMacroId } from '@core/user';
+import { macroIdToEmail, tryQuewdId } from '@core/user';
 import { copyBranchNameToClipboard } from '@core/util/branchName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CopyIcon from '@icon/system/regular/copy.svg';
@@ -64,7 +64,7 @@ function promptThreadLines(threads: PromptThread[]): string[] {
   for (const thread of threads) {
     lines.push(`<comment-thread thread-id="${thread.threadId}">`);
     for (const comment of thread.comments) {
-      const macroId = tryMacroId(comment.author);
+      const macroId = tryQuewdId(comment.author);
       const author = macroId ? macroIdToEmail(macroId) : comment.author;
       const createdAt = comment.createdAt
         ? ` created-at="${comment.createdAt}"`
@@ -310,7 +310,7 @@ export function useDispatchAgentSplitFileActions(): {
       {
         label: 'MCP setup instructions',
         icon: PlugIcon,
-        action: openMacroMcpSetupModal,
+        action: openQuewdMcpSetupModal,
       },
     ],
   };
@@ -338,7 +338,7 @@ export function DispatchAgentMenuItems(props: { onDone: () => void }) {
         </Show>
         <Dropdown.Item
           onSelect={() => {
-            openMacroMcpSetupModal();
+            openQuewdMcpSetupModal();
             props.onDone();
           }}
         >

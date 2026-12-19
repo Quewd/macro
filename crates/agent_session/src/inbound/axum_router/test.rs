@@ -4,11 +4,11 @@ use axum::body::Body;
 use axum::http::{Request, header};
 use chrono::Utc;
 use quewd_authorization::{
-    BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
-    BotAuthentication, BotAuthorizer, BotScope, HARNESS_FOR_MACRO_USER_ID_HEADER,
+    BOT_FOR_QUEWD_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
+    BotAuthentication, BotAuthorizer, BotScope, HARNESS_FOR_QUEWD_USER_ID_HEADER,
     HARNESS_TOKEN_HEADER, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroUserAuthentication, NoUserApiKeyAuthorizer, ValidatedIdentity,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdUserAuthentication, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
 use rootcause::Report;
 use std::sync::{Arc, Mutex};
@@ -101,7 +101,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         Ok(quewd_authorization::ValidatedCredential {
             origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
@@ -127,15 +127,15 @@ impl BotAuthorizer for SelfBotAuthorizer {
         bot_token: &str,
         bot_scope: BotScope,
         acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         if bot_token != BOT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         let acting_user = match acting_user.and_then(|claims| claims.user_id) {
             Some(user_id) => {
-                let macro_user_id = MacroUserIdStr::try_from(user_id.clone())
-                    .map_err(|_| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
-                Some(MacroUserAuthentication {
+                let macro_user_id = QuewdUserIdStr::try_from(user_id.clone())
+                    .map_err(|_| Report::new(QuewdAuthorizationError::ActingUserNotAuthorized))?;
+                Some(QuewdUserAuthentication {
                     origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
@@ -171,13 +171,13 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
         &self,
         harness_token: &str,
         acting_user_claim: Option<String>,
-    ) -> Result<HarnessAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<HarnessAuthentication, Report<QuewdAuthorizationError>> {
         if harness_token != HARNESS_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         let macro_user_id =
-            MacroUserIdStr::try_from(acting_user_claim.unwrap_or_else(|| OWNER.to_owned()))
-                .map_err(|_| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
+            QuewdUserIdStr::try_from(acting_user_claim.unwrap_or_else(|| OWNER.to_owned()))
+                .map_err(|_| Report::new(QuewdAuthorizationError::ActingUserNotAuthorized))?;
         let user_id = macro_user_id.as_ref().to_owned();
         Ok(HarnessAuthentication {
             harness_id: harness_id::HarnessId::TEST_A,
@@ -185,7 +185,7 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
             owner: HarnessAuthorizationOwner::User {
                 user_id: user_id.clone(),
             },
-            acting_user: MacroUserAuthentication {
+            acting_user: QuewdUserAuthentication {
                 origin: quewd_authorization::CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
@@ -339,7 +339,7 @@ impl OneBotDirectory {
                 has_agent: true,
                 is_managed: false,
                 is_system: false,
-                owner_user_id: Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+                owner_user_id: Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
                 owner_team_id: None,
                 harness_id: Some(harness_id::HarnessId::TEST_A),
                 on_team_agent_computer: false,
@@ -357,7 +357,7 @@ impl OneBotDirectory {
                 has_agent: true,
                 is_managed: false,
                 is_system: false,
-                owner_user_id: Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+                owner_user_id: Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
                 owner_team_id: None,
                 harness_id: Some(harness_id::HarnessId::TEST_A),
                 on_team_agent_computer: false,
@@ -379,7 +379,7 @@ impl OneBotDirectory {
                 has_agent: true,
                 is_managed: true,
                 is_system: false,
-                owner_user_id: Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+                owner_user_id: Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
                 owner_team_id: None,
                 harness_id: None,
                 on_team_agent_computer: false,
@@ -401,7 +401,7 @@ impl OneBotDirectory {
                 has_agent: true,
                 is_managed: true,
                 is_system: false,
-                owner_user_id: Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+                owner_user_id: Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
                 owner_team_id: None,
                 harness_id: None,
                 on_team_agent_computer: false,
@@ -423,7 +423,7 @@ impl OneBotDirectory {
                 has_agent: false,
                 is_managed: false,
                 is_system: false,
-                owner_user_id: Some(MacroUserIdStr::try_from(OWNER.to_owned()).unwrap()),
+                owner_user_id: Some(QuewdUserIdStr::try_from(OWNER.to_owned()).unwrap()),
                 owner_team_id: None,
                 harness_id: None,
                 on_team_agent_computer: false,
@@ -460,7 +460,7 @@ impl BotDirectory for OneBotDirectory {
 
     async fn user_has_team(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _team_id: Uuid,
     ) -> crate::domain::error::Result<bool> {
         Ok(false)
@@ -468,7 +468,7 @@ impl BotDirectory for OneBotDirectory {
 
     async fn user_shares_channel_with_bot(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         _bot_id: BotId,
     ) -> crate::domain::error::Result<bool> {
         Ok(self.shares_channel_with.contains(&user.as_ref()))
@@ -521,7 +521,7 @@ impl ExternalSessionRequester for RecordingRequester {
             name: crate::domain::model::DEFAULT_AGENT_SESSION_NAME.to_owned(),
             archived: None,
             owner_id: if self.foreign {
-                Owner::User(MacroUserIdStr::try_from(STRANGER.to_owned()).unwrap())
+                Owner::User(QuewdUserIdStr::try_from(STRANGER.to_owned()).unwrap())
             } else {
                 Owner::User(request.owner.clone())
             },
@@ -603,7 +603,7 @@ impl AgentSessionNotificationRecipient for RecordingControls {
         _: AgentSessionId,
         _: AgentActionId,
         _: String,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
         _: crate::domain::model::PrompterKind,
     ) -> crate::domain::error::Result<()> {
         unreachable!()
@@ -612,7 +612,7 @@ impl AgentSessionNotificationRecipient for RecordingControls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> crate::domain::error::Result<()> {
         unreachable!()
     }
@@ -620,7 +620,7 @@ impl AgentSessionNotificationRecipient for RecordingControls {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> crate::domain::error::Result<()> {
         unreachable!()
     }
@@ -639,7 +639,7 @@ impl AgentSessionNotificationRecipient for RecordingControls {
     }
     async fn delete_user_sessions(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
     ) -> crate::domain::error::Result<()> {
         unreachable!()
     }
@@ -677,7 +677,7 @@ fn router_with_controls(
     controls: Arc<RecordingControls>,
     non_user_owners: NonUserOwners,
 ) -> Router {
-    let service = MacroAuthorizationServiceImpl::new(
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-internal-key".to_string(),
@@ -692,7 +692,7 @@ fn router_with_controls(
         Arc::new(bots),
         requests,
         controls,
-        MacroAuthorizationState::new(Arc::new(service)),
+        QuewdAuthorizationState::new(Arc::new(service)),
         non_user_owners,
     ))
 }
@@ -725,7 +725,7 @@ fn as_bot_for(scope: &str, acting_user: Option<&str>, request_body: String) -> R
         .header(BOT_TOKEN_HEADER, BOT_TOKEN)
         .header(BOT_SCOPE_HEADER, scope);
     if let Some(acting_user) = acting_user {
-        builder = builder.header(BOT_FOR_MACRO_USER_ID_HEADER, acting_user);
+        builder = builder.header(BOT_FOR_QUEWD_USER_ID_HEADER, acting_user);
     }
     builder.body(Body::from(request_body)).unwrap()
 }
@@ -744,7 +744,7 @@ fn as_harness_for(user: &str, request_body: String) -> Request<Body> {
     Request::post("/")
         .header(header::CONTENT_TYPE, "application/json")
         .header(HARNESS_TOKEN_HEADER, HARNESS_TOKEN)
-        .header(HARNESS_FOR_MACRO_USER_ID_HEADER, user)
+        .header(HARNESS_FOR_QUEWD_USER_ID_HEADER, user)
         .body(Body::from(request_body))
         .unwrap()
 }
@@ -1920,7 +1920,7 @@ mod tool_actions;
 #[tokio::test]
 async fn internal_notifications_use_the_session_mount_once() {
     use crate::inbound::notifications::{NotificationRouterState, notification_router};
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: "test-internal-key".into(),
@@ -1964,12 +1964,12 @@ fn an_agents_program_is_not_a_user_principal() {
     use quewd_authorization::{CODE_EXECUTION_HEADER, CredentialOrigin};
 
     let user = |origin: CredentialOrigin, agent: bool| {
-        UserBotOrHarnessAuthorization::User(MacroUserAuthentication {
+        UserBotOrHarnessAuthorization::User(QuewdUserAuthentication {
             origin,
             agent_id: agent.then_some(BotId::TEST_A),
             agent_via: None,
             routine_id: None,
-            macro_user_id: MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+            macro_user_id: QuewdUserIdStr::try_from_email("owner@example.com").unwrap(),
             user_context: model_user::UserContext {
                 user_id: "macro|owner@example.com".to_owned(),
                 fusion_user_id: "fusion-owner".to_owned(),
@@ -1982,7 +1982,7 @@ fn an_agents_program_is_not_a_user_principal() {
     let mut program = axum::http::HeaderMap::new();
     program.insert(CODE_EXECUTION_HEADER, "1".parse().unwrap());
 
-    for origin in [CredentialOrigin::Session, CredentialOrigin::MacroApiJwt] {
+    for origin in [CredentialOrigin::Session, CredentialOrigin::QuewdApiJwt] {
         assert!(matches!(
             control_principal(&user(origin, false), &plain),
             ControlPrincipal::User
@@ -1990,8 +1990,8 @@ fn an_agents_program_is_not_a_user_principal() {
     }
     for (caller, headers) in [
         (user(CredentialOrigin::Session, false), &program),
-        (user(CredentialOrigin::MacroApiJwt, false), &program),
-        (user(CredentialOrigin::MacroApiJwt, true), &plain),
+        (user(CredentialOrigin::QuewdApiJwt, false), &program),
+        (user(CredentialOrigin::QuewdApiJwt, true), &plain),
     ] {
         assert!(matches!(
             control_principal(&caller, headers),
@@ -2000,11 +2000,11 @@ fn an_agents_program_is_not_a_user_principal() {
     }
     // A routine code step running as its owner signs `routine_id` and no
     // `agent_id`; the token alone makes it a program.
-    let UserBotOrHarnessAuthorization::User(owner) = user(CredentialOrigin::MacroApiJwt, false)
+    let UserBotOrHarnessAuthorization::User(owner) = user(CredentialOrigin::QuewdApiJwt, false)
     else {
         unreachable!()
     };
-    let routine_step = UserBotOrHarnessAuthorization::User(MacroUserAuthentication {
+    let routine_step = UserBotOrHarnessAuthorization::User(QuewdUserAuthentication {
         routine_id: Some(quewd_uuid::Uuid::from_u128(0x7001)),
         ..owner
     });

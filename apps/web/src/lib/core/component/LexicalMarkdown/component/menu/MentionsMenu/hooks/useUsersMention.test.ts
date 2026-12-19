@@ -64,7 +64,7 @@ const viewer: IUser = {
   name: 'Morgan Reyes',
   email: 'morgan@quewd.com',
 };
-const macroAgent: IUser = {
+const quewdAgent: IUser = {
   id: 'bot|00000000-0000-0000-0000-00000000a2a2',
   name: 'Macro',
   email: 'Macro',
@@ -141,10 +141,10 @@ it('lists Macro, then you, then people, then the other agents while browsing', (
   createRoot((dispose) => {
     const scoped = useUsersMention({
       searchTerm: () => '',
-      users: () => [reviewCodex, sean, macroAgent, viewer, seamus],
+      users: () => [reviewCodex, sean, quewdAgent, viewer, seamus],
     });
     expect(scoped.users().map((item) => item.id)).toEqual([
-      macroAgent.id,
+      quewdAgent.id,
       viewer.id,
       seamus.id,
       sean.id,
@@ -154,7 +154,7 @@ it('lists Macro, then you, then people, then the other agents while browsing', (
     // the same list above the blended results, as MentionsMenu does.
     const channel = useUsersMention({
       searchTerm: () => '',
-      users: () => [reviewCodex, sean, macroAgent, viewer, seamus],
+      users: () => [reviewCodex, sean, quewdAgent, viewer, seamus],
       isChannelBlock: true,
     });
     const pinned = (mention: typeof scoped) =>
@@ -166,8 +166,8 @@ it('lists Macro, then you, then people, then the other agents while browsing', (
       )
         .slice(0, 2)
         .map((item) => item.id);
-    expect(pinned(scoped)).toEqual([macroAgent.id, viewer.id]);
-    expect(pinned(channel)).toEqual(['here', macroAgent.id]);
+    expect(pinned(scoped)).toEqual([quewdAgent.id, viewer.id]);
+    expect(pinned(channel)).toEqual(['here', quewdAgent.id]);
 
     mocks.users = () => [
       { ...userItem(reviewCodex, new Date()), personOrder: 0 },
@@ -177,10 +177,10 @@ it('lists Macro, then you, then people, then the other agents while browsing', (
     ];
     const directory = useUsersMention({
       searchTerm: () => '',
-      transformUsers: (users) => [...users, macroAgent],
+      transformUsers: (users) => [...users, quewdAgent],
     });
     expect(directory.users().map((item) => item.id)).toEqual([
-      macroAgent.id,
+      quewdAgent.id,
       viewer.id,
       sean.id,
       seamus.id,
@@ -197,20 +197,20 @@ it('lists only the rows that lead the people until the directory first answers',
   mocks.loading = loading;
   mocks.users = people;
   const [searchTerm, setSearchTerm] = createSignal('');
-  const { directory, macroOnly, scoped, dispose } = createRoot((dispose) => ({
+  const { directory, quewdOnly, scoped, dispose } = createRoot((dispose) => ({
     directory: useUsersMention({
       searchTerm,
       enabled: open,
-      transformUsers: (users) => [...users, reviewCodex, macroAgent],
+      transformUsers: (users) => [...users, reviewCodex, quewdAgent],
     }),
-    macroOnly: useUsersMention({
+    quewdOnly: useUsersMention({
       searchTerm,
       enabled: open,
-      transformUsers: (users) => [...users, macroAgent],
+      transformUsers: (users) => [...users, quewdAgent],
     }),
     scoped: useUsersMention({
       searchTerm,
-      users: () => [reviewCodex, sean, macroAgent],
+      users: () => [reviewCodex, sean, quewdAgent],
     }),
     dispose,
   }));
@@ -219,21 +219,21 @@ it('lists only the rows that lead the people until the directory first answers',
   // Codex will follow the people, who have not arrived: it waits rather
   // than take a row a person is about to take. Quewd's People rows wait for
   // the people whether or not other agents do.
-  expect(ids()).toEqual([macroAgent.id]);
+  expect(ids()).toEqual([quewdAgent.id]);
   expect(directory.holdsRows()).toBe(true);
-  expect(macroOnly.users().map((item) => item.id)).toEqual([macroAgent.id]);
-  expect(macroOnly.holdsRows()).toBe(true);
+  expect(quewdOnly.users().map((item) => item.id)).toEqual([quewdAgent.id]);
+  expect(quewdOnly.holdsRows()).toBe(true);
   setSearchTerm('rev');
   expect(ids()).toEqual([]);
   expect(directory.holdsRows()).toBe(true);
-  expect(macroOnly.holdsRows()).toBe(false);
+  expect(quewdOnly.holdsRows()).toBe(false);
   setSearchTerm('mac');
-  expect(ids()).toEqual([macroAgent.id]);
+  expect(ids()).toEqual([quewdAgent.id]);
 
   // A scoped roster is complete as given.
   setSearchTerm('');
   expect(scoped.users().map((item) => item.id)).toEqual([
-    macroAgent.id,
+    quewdAgent.id,
     sean.id,
     reviewCodex.id,
   ]);
@@ -243,7 +243,7 @@ it('lists only the rows that lead the people until the directory first answers',
     { ...userItem(sean), personOrder: 0 },
     { ...userItem(viewer), personOrder: 1 },
   ]);
-  expect(ids()).toEqual([macroAgent.id, viewer.id, sean.id, reviewCodex.id]);
+  expect(ids()).toEqual([quewdAgent.id, viewer.id, sean.id, reviewCodex.id]);
   expect(directory.waitingForPeople()).toBe(false);
 
   // Once the directory has answered, a term no one matches lists its agents
@@ -258,11 +258,11 @@ it('lists only the rows that lead the people until the directory first answers',
   setOpen(false);
   setOpen(true);
   setSearchTerm('');
-  expect(ids()).toEqual([macroAgent.id]);
+  expect(ids()).toEqual([quewdAgent.id]);
   vi.advanceTimersByTime(11_999);
-  expect(ids()).toEqual([macroAgent.id]);
+  expect(ids()).toEqual([quewdAgent.id]);
   vi.advanceTimersByTime(1);
-  expect(ids()).toEqual([macroAgent.id, reviewCodex.id]);
+  expect(ids()).toEqual([quewdAgent.id, reviewCodex.id]);
   expect(directory.holdsRows()).toBe(false);
 
   // A directory that answers without anyone ends the wait too.
@@ -271,7 +271,7 @@ it('lists only the rows that lead the people until the directory first answers',
   expect(directory.waitingForPeople()).toBe(true);
   setLoading(false);
   expect(directory.waitingForPeople()).toBe(false);
-  expect(ids()).toEqual([macroAgent.id, reviewCodex.id]);
+  expect(ids()).toEqual([quewdAgent.id, reviewCodex.id]);
   dispose();
 });
 
@@ -421,7 +421,7 @@ it('keeps Macro first while its name starts with the query', () => {
     const people = [sean, mackenzie, viewer, mac];
     const scoped = useUsersMention({
       searchTerm,
-      users: () => [reviewCodex, ...people, macroAgent],
+      users: () => [reviewCodex, ...people, quewdAgent],
     });
     const peopleOnly = useUsersMention({ searchTerm, users: () => people });
     mocks.users = () =>
@@ -431,7 +431,7 @@ it('keeps Macro first while its name starts with the query', () => {
       }));
     const directory = useUsersMention({
       searchTerm,
-      transformUsers: (users) => [...users, macroAgent],
+      transformUsers: (users) => [...users, quewdAgent],
     });
     const ids = (mention: typeof scoped) =>
       mention.users().map((item) => item.id);
@@ -439,15 +439,15 @@ it('keeps Macro first while its name starts with the query', () => {
     // Mac Ito's first name is the query itself, a closer match than Quewd's.
     for (const term of ['m', 'ma', 'mac', 'macr', 'macro']) {
       setSearchTerm(term);
-      expect(ids(scoped)).toEqual([macroAgent.id, ...ids(peopleOnly)]);
-      expect(ids(directory)[0]).toBe(macroAgent.id);
+      expect(ids(scoped)).toEqual([quewdAgent.id, ...ids(peopleOnly)]);
+      expect(ids(directory)[0]).toBe(quewdAgent.id);
     }
 
     // Letters inside its name are an ordinary match, after the people who
     // match as well.
     setSearchTerm('cro');
-    expect(ids(scoped)).toEqual([...ids(peopleOnly), macroAgent.id]);
-    expect(ids(directory).at(-1)).toBe(macroAgent.id);
+    expect(ids(scoped)).toEqual([...ids(peopleOnly), quewdAgent.id]);
+    expect(ids(directory).at(-1)).toBe(quewdAgent.id);
     dispose();
   });
 });
@@ -794,14 +794,14 @@ it('finds an agent by a previous name it still answers to', () => {
       name: 'Lee Park',
       email: 'lee@example.com',
     };
-    const renamed: IUser = { ...macroAgent, name: 'Quewd', email: 'Quewd' };
+    const renamed: IUser = { ...quewdAgent, name: 'Quewd', email: 'Quewd' };
     const mention = useUsersMention({
       searchTerm,
       users: () => [lee, { ...renamed, searchAliases: ['macro'] }],
     });
-    expect(mention.users().map((item) => item.id)).toEqual([macroAgent.id]);
+    expect(mention.users().map((item) => item.id)).toEqual([quewdAgent.id]);
     setSearchTerm('quewd');
-    expect(mention.users().map((item) => item.id)).toEqual([macroAgent.id]);
+    expect(mention.users().map((item) => item.id)).toEqual([quewdAgent.id]);
     const withoutAlias = useUsersMention({
       searchTerm: () => 'macro',
       users: () => [lee, renamed],

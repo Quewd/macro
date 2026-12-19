@@ -1,7 +1,7 @@
 //! Silent archive persistence and the shared live/archive DM transaction.
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgConnection, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -109,7 +109,7 @@ impl HistoricalChannelRepo for PgChannelsRepo {
     async fn insert_historical_participants(
         &self,
         channel_id: Uuid,
-        participants: &[MacroUserIdStr<'static>],
+        participants: &[QuewdUserIdStr<'static>],
         joined_at: DateTime<Utc>,
     ) -> anyhow::Result<()> {
         let mut tx = self.pool.begin().await?;
@@ -253,14 +253,14 @@ pub enum DmRoster<'a> {
     /// lowest id: a legacy duplicate never takes over the DM they use, and
     /// this member lands where they can still write if they can anywhere.
     /// Live get-or-create, by its actor.
-    Listed(&'a MacroUserIdStr<'a>),
+    Listed(&'a QuewdUserIdStr<'a>),
     /// As `Listed`, among the DMs this member is still in, the only ones
     /// open to them: the read-only lookup answers its viewer the DM their
     /// first message would reuse whenever they can open it, and nothing
     /// otherwise. That includes a DM only the other person left, which the
     /// web opener, reading the channel list, never found, though its
     /// get-or-create reused it.
-    Joined(&'a MacroUserIdStr<'a>),
+    Joined(&'a QuewdUserIdStr<'a>),
 }
 
 /// Discover an exact pair without modifying it.
@@ -279,7 +279,7 @@ pub async fn find_dm(
     pair: &DmPair,
     roster: DmRoster<'_>,
 ) -> anyhow::Result<Option<Uuid>> {
-    let (stored, member, joined_only): (bool, &MacroUserIdStr<'_>, bool) = match roster {
+    let (stored, member, joined_only): (bool, &QuewdUserIdStr<'_>, bool) = match roster {
         DmRoster::Stored => (true, pair.lo(), false),
         DmRoster::Listed(member) => (false, member, false),
         DmRoster::Joined(member) => (false, member, true),
@@ -339,7 +339,7 @@ pub async fn find_dm(
 async fn insert_owner(
     tx: &mut Transaction<'_, Postgres>,
     channel_id: Uuid,
-    owner: &MacroUserIdStr<'_>,
+    owner: &QuewdUserIdStr<'_>,
     joined_at: DateTime<Utc>,
 ) -> anyhow::Result<()> {
     sqlx::query!(
@@ -359,7 +359,7 @@ async fn insert_owner(
 pub async fn insert_members(
     tx: &mut Transaction<'_, Postgres>,
     channel_id: Uuid,
-    participants: &[MacroUserIdStr<'static>],
+    participants: &[QuewdUserIdStr<'static>],
     joined_at: DateTime<Utc>,
 ) -> anyhow::Result<()> {
     let user_ids = participants
@@ -396,7 +396,7 @@ pub struct LockedChannel {
 pub async fn inspect_in(
     tx: &mut Transaction<'_, Postgres>,
     id: Uuid,
-    requester: Option<&MacroUserIdStr<'_>>,
+    requester: Option<&QuewdUserIdStr<'_>>,
 ) -> anyhow::Result<Option<LockedChannel>> {
     let row = sqlx::query!(
         r#"SELECT channel_type AS "channel_type: ChannelType", team_id

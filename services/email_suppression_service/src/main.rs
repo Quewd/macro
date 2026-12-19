@@ -8,7 +8,7 @@ use handler::handler;
 use anyhow::Context;
 use aws_lambda_events::sns::SnsEvent;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env_var::env_vars;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
@@ -19,7 +19,7 @@ env_vars! {
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
 
     tracing::trace!("initiating lambda");
 

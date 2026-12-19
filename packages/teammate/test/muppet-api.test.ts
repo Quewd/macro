@@ -14,7 +14,7 @@ const Has = z.object({ apiLevel: z.number().int().nonnegative() });
 
 test('the code needs no higher muppet API than the muppet it runs on has', async () => {
   const muppet = join(
-    dirname(Bun.resolveSync('@macro-inc/muppet/core/agent', root)),
+    dirname(Bun.resolveSync('@quewd/muppet/core/agent', root)),
     '..',
     'package.json'
   );
@@ -25,7 +25,7 @@ test('the code needs no higher muppet API than the muppet it runs on has', async
   expect(muppetApi).toBeLessThanOrEqual(apiLevel);
 });
 
-/** Every `import { … } from '@macro-inc/muppet/…'` in this code, by module file and name. */
+/** Every `import { … } from '@quewd/muppet/…'` in this code, by module file and name. */
 const muppetImports = async (): Promise<readonly [string, string][]> => {
   const found: [string, string][] = [];
   const statement =
@@ -49,7 +49,7 @@ const muppetImports = async (): Promise<readonly [string, string][]> => {
 
 test('everything the code imports from muppet is in the API level it declares', async () => {
   const muppetRoot = join(
-    dirname(Bun.resolveSync('@macro-inc/muppet/core/agent', root)),
+    dirname(Bun.resolveSync('@quewd/muppet/core/agent', root)),
     '..'
   );
   const { muppetApi } = Needs.parse(

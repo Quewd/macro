@@ -15,7 +15,7 @@ use computer_screen::domain::models::{
 use computer_screen::domain::service::ScreenError;
 use futures::{SinkExt as _, StreamExt as _};
 use hosted_runtimes::domain::ids::ComputerId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use team_agents::domain::activity::{Activity, ActivityChange, ActivityEvent};
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 use tokio_util::sync::CancellationToken;
@@ -692,7 +692,7 @@ impl Connection {
 
     /// Read the agent's status line again. A failed read keeps the line
     /// shown rather than ending the socket or blanking it.
-    async fn reread_activity(&mut self, agent: &MacroUserIdStr<'_>) {
+    async fn reread_activity(&mut self, agent: &QuewdUserIdStr<'_>) {
         match self.deps.activity.current(agent).await {
             Ok(activity) => self.shown_activity = activity,
             Err(error) => {
@@ -706,7 +706,7 @@ impl Connection {
     async fn show_activity(
         &mut self,
         heard: Result<ActivityEvent, broadcast::error::RecvError>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         sender: &Outbox,
         lease: Option<&Lease>,
         surface: Surface,
@@ -1311,7 +1311,7 @@ fn drives_here(lease: Option<&Lease>, session: SessionId) -> bool {
 }
 
 /// Whether `user` drives, from this socket or another.
-fn may_hand_back(lease: Option<&Lease>, user: &MacroUserIdStr<'_>) -> bool {
+fn may_hand_back(lease: Option<&Lease>, user: &QuewdUserIdStr<'_>) -> bool {
     lease.is_some_and(|lease| lease.driver.user_id.as_ref() == user.as_ref())
 }
 

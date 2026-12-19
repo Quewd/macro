@@ -1,8 +1,8 @@
 use super::*;
 use crate::outbound::fake::FakeFeatureFlags;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|local@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|local@example.com").unwrap()
 }
 
 /// A provider that cannot answer, as PostHog is from a local stack.

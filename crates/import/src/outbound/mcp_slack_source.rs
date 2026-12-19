@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ai_toolset::{RequestContext, ToolSet};
 use connectors::{McpConnectionsService, UserMcpTools};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 
 use crate::domain::models::{
@@ -37,7 +37,7 @@ impl<S: McpConnectionsService> SlackWorkspaceSource for McpSlackSource<S> {
 
     async fn open(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Self::Session, SlackSourceError> {
         let tools = source_tools(self.connections.as_ref(), user, ImportSource::Slack)
             .await?
@@ -61,7 +61,7 @@ impl<S: McpConnectionsService> SlackWorkspaceSource for McpSlackSource<S> {
 /// Connector tools and schemas loaded once for a discovery or import batch.
 pub struct McpSlackSession {
     tools: Arc<UserMcpTools>,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     channels_tool: String,
     members_tool: Option<String>,
     users_tool: Option<String>,
@@ -232,7 +232,7 @@ fn listing_arguments(
 
 async fn call_channels(
     tools: &impl ToolSet<()>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     name: &str,
     arguments: &Value,
     first_page: bool,
@@ -249,7 +249,7 @@ async fn call_channels(
 
 async fn call_tool(
     tools: &impl ToolSet<()>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     name: &str,
     arguments: &Value,
 ) -> Result<Value, SlackSourceError> {

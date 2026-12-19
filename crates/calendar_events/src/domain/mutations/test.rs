@@ -1064,8 +1064,8 @@ impl RecordingEventBroker {
     }
 }
 
-impl quewd_event_broker::MacroEventBroker for RecordingEventBroker {
-    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
+impl quewd_event_broker::QuewdEventBroker for RecordingEventBroker {
+    fn send_event<E: quewd_event_broker::QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<

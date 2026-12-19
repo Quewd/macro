@@ -22,13 +22,13 @@ pub(super) struct FakeResources {
     read_properties: Arc<Mutex<Vec<String>>>,
     /// The answers of successive `audience` reads; once they run out, the
     /// read fails.
-    pub(super) audiences: Arc<Mutex<std::collections::VecDeque<Vec<MacroUserIdStr<'static>>>>>,
+    pub(super) audiences: Arc<Mutex<std::collections::VecDeque<Vec<QuewdUserIdStr<'static>>>>>,
 }
 
 impl InitiativeResources for FakeResources {
     fn initial_property_values(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -50,7 +50,7 @@ impl InitiativeResources for FakeResources {
     }
     fn set_initial_properties(
         &self,
-        _owner: MacroUserIdStr<'static>,
+        _owner: QuewdUserIdStr<'static>,
         _id: InitiativeId,
         _values: Vec<crate::domain::models::InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -59,7 +59,7 @@ impl InitiativeResources for FakeResources {
     fn purge(&self, _receipt: EntityAccessReceipt<EditAccessLevel>) -> ResourceFuture<'_, ()> {
         Box::pin(async { Ok(()) })
     }
-    fn audience(&self, _id: InitiativeId) -> ResourceFuture<'_, Vec<MacroUserIdStr<'static>>> {
+    fn audience(&self, _id: InitiativeId) -> ResourceFuture<'_, Vec<QuewdUserIdStr<'static>>> {
         Box::pin(async {
             self.audiences.lock().unwrap().pop_front().ok_or_else(|| {
                 InitiativeError::Internal(rootcause::report!("audience unavailable"))

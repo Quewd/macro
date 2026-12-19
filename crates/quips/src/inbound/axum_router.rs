@@ -10,7 +10,7 @@ use axum::{
     routing::{get, put},
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use serde::Deserialize;
 use uuid::Uuid;
@@ -28,7 +28,7 @@ use crate::domain::{
 pub struct QuipsRouterState<R, Auth, D> {
     service: Arc<QuipsService<R>>,
     messages: Arc<D>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<R, Auth, D> Clone for QuipsRouterState<R, Auth, D> {
@@ -43,7 +43,7 @@ impl<R, Auth, D> Clone for QuipsRouterState<R, Auth, D> {
 
 impl<R: QuipsRepo, Auth, D: DirectMessages> QuipsRouterState<R, Auth, D> {
     /// Build the state.
-    pub fn new(repo: R, messages: D, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(repo: R, messages: D, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service: Arc::new(QuipsService::new(repo)),
             messages: Arc::new(messages),
@@ -52,7 +52,7 @@ impl<R: QuipsRepo, Auth, D: DirectMessages> QuipsRouterState<R, Auth, D> {
     }
 }
 
-impl<R, Auth, D> FromRef<QuipsRouterState<R, Auth, D>> for MacroAuthorizationState<Auth> {
+impl<R, Auth, D> FromRef<QuipsRouterState<R, Auth, D>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &QuipsRouterState<R, Auth, D>) -> Self {
         state.authorization_state.clone()
     }
@@ -131,7 +131,7 @@ pub struct ReportBody {
     reason: String,
 }
 
-type User<Auth> = MacroAuthorizationExtractor<Auth, UserOrInternal>;
+type User<Auth> = QuewdAuthorizationExtractor<Auth, UserOrInternal>;
 type Ctx<R, Auth, D> = State<QuipsRouterState<R, Auth, D>>;
 
 /// Who is calling.
@@ -145,7 +145,7 @@ macro_rules! me {
 pub fn quips_router<R, Auth, D, T>(state: QuipsRouterState<R, Auth, D>) -> Router<T>
 where
     R: QuipsRepo,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     D: DirectMessages,
     T: Send + Sync + 'static,
 {
@@ -199,7 +199,7 @@ where
         .with_state(state)
 }
 
-async fn feed<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn feed<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Query(query): Query<FeedQuery>,
@@ -212,7 +212,7 @@ async fn feed<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     ))
 }
 
-async fn post<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn post<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Json(new): Json<NewQuip>,
@@ -225,7 +225,7 @@ async fn post<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     ))
 }
 
-async fn thread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn thread<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -236,7 +236,7 @@ async fn thread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     ))
 }
 
-async fn remove<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn remove<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -245,7 +245,7 @@ async fn remove<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn like<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn like<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -253,7 +253,7 @@ async fn like<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     Ok(Json(state.service.like(me!(user), id, true).await?))
 }
 
-async fn unlike<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unlike<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -261,14 +261,14 @@ async fn unlike<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(Json(state.service.like(me!(user), id, false).await?))
 }
 
-async fn my_profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn my_profile<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
 ) -> Result<Json<Profile>, QuipsError> {
     Ok(Json(state.service.profile(me!(user), "me").await?))
 }
 
-async fn message<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn message<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -280,7 +280,7 @@ async fn message<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessage
     Ok(Json(Conversation { channel_id }))
 }
 
-async fn lookup<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn lookup<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Json(account): Json<AccountRef>,
@@ -290,7 +290,7 @@ async fn lookup<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     ))
 }
 
-async fn update_profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn update_profile<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Json(update): Json<ProfileUpdate>,
@@ -303,7 +303,7 @@ async fn update_profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: Direct
     ))
 }
 
-async fn profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn profile<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -311,7 +311,7 @@ async fn profile<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessage
     Ok(Json(state.service.profile(me!(user), &who).await?))
 }
 
-async fn profile_quips<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn profile_quips<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -325,7 +325,7 @@ async fn profile_quips<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectM
     ))
 }
 
-async fn follow<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn follow<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -333,7 +333,7 @@ async fn follow<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(Json(state.service.follow(me!(user), &who, true).await?))
 }
 
-async fn unfollow<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unfollow<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -341,7 +341,7 @@ async fn unfollow<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessag
     Ok(Json(state.service.follow(me!(user), &who, false).await?))
 }
 
-async fn repost<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn repost<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -349,7 +349,7 @@ async fn repost<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(Json(state.service.repost(me!(user), id, true).await?))
 }
 
-async fn unrepost<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unrepost<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -357,7 +357,7 @@ async fn unrepost<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessag
     Ok(Json(state.service.repost(me!(user), id, false).await?))
 }
 
-async fn report<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn report<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(id): Path<Uuid>,
@@ -368,14 +368,14 @@ async fn report<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn reports<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn reports<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
 ) -> Result<Json<Vec<ReportEntry>>, QuipsError> {
     Ok(Json(state.service.reports(me!(user)).await?))
 }
 
-async fn search<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn search<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Query(query): Query<SearchQuery>,
@@ -388,7 +388,7 @@ async fn search<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     ))
 }
 
-async fn tag<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn tag<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(tag): Path<String>,
@@ -399,14 +399,14 @@ async fn tag<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     ))
 }
 
-async fn discover<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn discover<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
 ) -> Result<Json<Discover>, QuipsError> {
     Ok(Json(state.service.discover(me!(user)).await?))
 }
 
-async fn notifications<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn notifications<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Query(query): Query<PageQuery>,
@@ -416,7 +416,7 @@ async fn notifications<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectM
     ))
 }
 
-async fn unread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unread<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
 ) -> Result<Json<serde_json::Value>, QuipsError> {
@@ -424,7 +424,7 @@ async fn unread<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(Json(serde_json::json!({ "unread": unread })))
 }
 
-async fn mark_read<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn mark_read<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
 ) -> Result<StatusCode, QuipsError> {
@@ -432,7 +432,7 @@ async fn mark_read<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessa
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn mute<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn mute<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -440,7 +440,7 @@ async fn mute<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
     Ok(Json(state.service.mute(me!(user), &who, true).await?))
 }
 
-async fn unmute<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unmute<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -448,7 +448,7 @@ async fn unmute<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages
     Ok(Json(state.service.mute(me!(user), &who, false).await?))
 }
 
-async fn block<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn block<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,
@@ -456,7 +456,7 @@ async fn block<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>
     Ok(Json(state.service.block(me!(user), &who, true).await?))
 }
 
-async fn unblock<R: QuipsRepo, Auth: MacroAuthorizationService, D: DirectMessages>(
+async fn unblock<R: QuipsRepo, Auth: QuewdAuthorizationService, D: DirectMessages>(
     State(state): Ctx<R, Auth, D>,
     user: User<Auth>,
     Path(who): Path<String>,

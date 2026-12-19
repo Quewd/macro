@@ -1,4 +1,4 @@
-import { type AttributedError, Telemetry } from '@macro-inc/observability';
+import { type AttributedError, Telemetry } from '@quewd/observability';
 import type { UnsupportedGraphqlSoupError } from './filter-ast';
 
 const MAX_REASON_LENGTH = 120;

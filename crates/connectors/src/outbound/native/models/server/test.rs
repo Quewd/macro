@@ -1,6 +1,6 @@
 use super::*;
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
-use crate::outbound::native::models::MacroUserIdStr;
+use crate::outbound::native::models::QuewdUserIdStr;
 use axum::{Router, routing::post};
 use quewd_user_id::cowlike::CowLike;
 use tokio::sync::Notify;
@@ -17,7 +17,7 @@ impl McpServerStore for UntouchedStore {
 
     async fn load(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<Option<McpServerRecord>, Self::Err> {
         unreachable!()
@@ -25,7 +25,7 @@ impl McpServerStore for UntouchedStore {
 
     async fn delete(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unreachable!()
@@ -33,7 +33,7 @@ impl McpServerStore for UntouchedStore {
 
     async fn clear_credentials(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _server_url: &str,
     ) -> Result<(), Self::Err> {
         unreachable!()
@@ -41,7 +41,7 @@ impl McpServerStore for UntouchedStore {
 
     async fn list(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<McpServerRecord>, Self::Err> {
         unreachable!()
     }
@@ -67,7 +67,7 @@ async fn a_server_that_never_answers_initialize_times_out() {
     tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
 
     let record = McpServerRecord {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.com")
             .unwrap()
             .into_owned(),
         url: format!("http://127.0.0.1:{port}/mcp"),

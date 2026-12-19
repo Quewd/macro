@@ -4,7 +4,7 @@
  * message and the moment its job saw it are one trace. A wake that isn't a
  * job's run has none.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { passthrough, type Trace } from '../../agent/trace.ts';
 import { fill } from '../../prompt/fill.ts';
 import { spans } from './config.ts';

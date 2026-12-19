@@ -4,9 +4,9 @@
 //! carries the task's new Time logged. A note is never published.
 
 use chrono::NaiveDate;
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroTimeEntriesTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdTimeEntriesTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -20,7 +20,7 @@ pub struct TimeEntryChange {
     /// The task the entry is on.
     pub task_id: String,
     /// Who logged the entry.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// The entry's length in minutes; for a deletion, the length it had.
     pub minutes: u16,
     /// The entry's day; for a deletion, the day it had.
@@ -62,18 +62,18 @@ pub enum TimeEntryTopicEvent {
 }
 
 impl TopicEvent for TimeEntryTopicEvent {
-    type Topic = MacroTimeEntriesTopic;
+    type Topic = QuewdTimeEntriesTopic;
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// A time entry event keyed by its task.
 #[derive(Debug, Clone)]
-pub struct TimeEntryMacroEvent {
+pub struct TimeEntryQuewdEvent {
     key: String,
     event: Event<TimeEntryTopicEvent>,
 }
 
-impl TimeEntryMacroEvent {
+impl TimeEntryQuewdEvent {
     /// An entry was logged.
     pub fn logged(change: TimeEntryChange) -> Self {
         Self::keyed(TimeEntryTopicEvent::Logged(change))
@@ -102,7 +102,7 @@ impl TimeEntryMacroEvent {
     }
 }
 
-impl MacroEvent for TimeEntryMacroEvent {
+impl QuewdEvent for TimeEntryQuewdEvent {
     type EventPayload = TimeEntryTopicEvent;
 
     fn key(&self) -> &str {
@@ -123,5 +123,5 @@ impl MacroEvent for TimeEntryMacroEvent {
 /// returned.
 pub trait TimeEntryEventPublisher: Send + Sync + 'static {
     /// Hand the event to the broker.
-    fn publish(&self, event: TimeEntryMacroEvent);
+    fn publish(&self, event: TimeEntryQuewdEvent);
 }

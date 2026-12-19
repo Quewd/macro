@@ -1,7 +1,7 @@
 import { refreshProfilePicture } from '@core/signal/profilePicture';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   type CreateTeamAgent,
   type TeamAgent,

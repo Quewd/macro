@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   alreadyInMacro,
-  alreadyInMacroSummary,
+  alreadyInQuewdSummary,
   buildPlanTree,
   crmTotals,
   driveTotals,
@@ -217,9 +217,9 @@ describe('already in Quewd', () => {
   const withCopies = entries.map(
     (entry): ImportPlanEntry =>
       entry.id === 'wiki'
-        ? { ...entry, alreadyImported: copy('ana@acme.com') }
+        ? { ...entry, alreadyImported: copy('ana@acme.example.com') }
         : entry.id === 'q3'
-          ? { ...entry, alreadyImported: copy('bo@acme.com') }
+          ? { ...entry, alreadyImported: copy('bo@acme.example.com') }
           : entry
   );
 
@@ -234,7 +234,7 @@ describe('already in Quewd', () => {
       planTreeEntries(
         entries.map((entry) =>
           entry.id === 'roadmap'
-            ? { ...entry, alreadyImported: copy('ana@acme.com') }
+            ? { ...entry, alreadyImported: copy('ana@acme.example.com') }
             : entry
         )
       )
@@ -251,10 +251,10 @@ describe('already in Quewd', () => {
     expect(importCount(withCopies, [])).toBe(1);
     expect(volumeLabel(importVolume(withCopies, []))).toBe('40 tasks');
     expect(planCounts(withCopies).pages).toBe(4);
-    expect(alreadyInMacroSummary(withCopies)).toBe(
-      '2 already in Quewd (imported by ana@acme.com, bo@acme.com)'
+    expect(alreadyInQuewdSummary(withCopies)).toBe(
+      '2 already in Quewd (imported by ana@acme.example.com, bo@acme.example.com)'
     );
-    expect(alreadyInMacroSummary(entries)).toBe('');
+    expect(alreadyInQuewdSummary(entries)).toBe('');
   });
 });
 
@@ -292,7 +292,7 @@ describe('alreadyInMacro', () => {
       'acme',
       'linked',
     ]);
-    expect(alreadyInMacroSummary(planned)).toBe(
+    expect(alreadyInQuewdSummary(planned)).toBe(
       '2 already in Quewd (imported by teammate@example.com)'
     );
   });
@@ -599,7 +599,7 @@ describe('planTotals', () => {
       id: 'crm',
       title: 'CRM',
       alreadyImported: {
-        by: 'ana@acme.com',
+        by: 'ana@acme.example.com',
         entityId: 'db',
         entityType: 'database',
       },

@@ -815,11 +815,11 @@ fn requests_offer_their_answers_on_the_request() {
 fn rows_say_who_they_are_from() {
     let mut mention = channel_mention(1, CHANNEL, ROOT, None, 1);
     std::sync::Arc::make_mut(&mut mention).sender_id =
-        Some(MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap());
+        Some(QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap());
     assert_eq!(
         channel_rows(&[mention])[0].actor,
         Some(InboxActor::User(
-            MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap()
+            QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap()
         ))
     );
 
@@ -1023,13 +1023,13 @@ fn a_ping_joins_its_entitys_comments_from_its_agent_or_its_sender() {
         NotificationState::Unseen,
     );
     std::sync::Arc::make_mut(&mut from_script).sender_id =
-        Some(MacroUserIdStr::parse_from_str("macro|sender@example.com").unwrap());
+        Some(QuewdUserIdStr::parse_from_str("macro|sender@example.com").unwrap());
     let listed = rows_of(&document, &[from_script]);
     assert_eq!(listed[0].row_type, InboxRowType::DiscussionMessages);
     assert_eq!(
         listed[0].actor,
         Some(InboxActor::User(
-            MacroUserIdStr::parse_from_str("macro|sender@example.com").unwrap()
+            QuewdUserIdStr::parse_from_str("macro|sender@example.com").unwrap()
         ))
     );
 }

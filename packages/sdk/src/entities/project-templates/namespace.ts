@@ -1,6 +1,6 @@
 import type { ProjectTemplateConfiguration } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Initiative } from '../initiatives/initiative';
 import { PropertyDefinition } from '../properties/property-definition';
 import type { Team } from '../teams/team';
@@ -30,7 +30,7 @@ export interface CapturedProjectTemplate {
  * @agent Capture an initiative to obtain reusable defaults, then create a personal or team-owned template. Starter tasks keep ordered blueprints and optional task-template references. Creation retries reuse the idempotencyKey and identical input. Application retries reuse creationId, timeZone, project input, and the template revision; partial_failure returns the same project handle and completed task handles. Update and delete use the observed revision; after a conflict, read a fresh handle. Dates retain fixed, relative, and null defaults.
  */
 export class ProjectTemplateNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** Construct a lazy project-template handle. */
   byId(id: string): ProjectTemplate {

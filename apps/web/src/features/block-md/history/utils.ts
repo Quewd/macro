@@ -1,5 +1,5 @@
-import { isMacroAgentId, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
-import { getDisplayName, getShownEmail, tryMacroId } from '@core/user';
+import { isQuewdAgentId, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
+import { getDisplayName, getShownEmail, tryQuewdId } from '@core/user';
 import { getHashedPaletteColor } from '@ui/utils/palette';
 
 export function userColor(userId: string): string {
@@ -28,8 +28,8 @@ export function userLabel(userId: string): string {
   if (userId === SYSTEM_AUTHOR_ID) return MACRO_AGENT_NAME;
   const onBehalfOf = aiAuthorOnBehalfOf(userId);
   if (onBehalfOf !== undefined) return `${userLabel(onBehalfOf)} (AI)`;
-  if (isMacroAgentId(userId)) return `${MACRO_AGENT_NAME} (AI)`;
-  const id = tryMacroId(userId);
+  if (isQuewdAgentId(userId)) return `${MACRO_AGENT_NAME} (AI)`;
+  const id = tryQuewdId(userId);
   if (!id) return userId;
   return getShownEmail(id) ?? getDisplayName(id);
 }

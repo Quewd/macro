@@ -26,7 +26,7 @@ refuse requests outside it (403) in code, not in the prompt.
 - A new sharing field or edit route that isn't an access grant calls
   `refuse_sharing`; grants are checked by
   `entity_access_db_utils::scoped_grants`.
-- A token signing `agent_scope` is `ScopedMacroApiJwt`, which
+- A token signing `agent_scope` is `ScopedQuewdApiJwt`, which
   `AccountHolderOrInternal` refuses. The request is held to every scope any
   verified token signs; tokens of different users are 400
   `conflicting_credentials`.

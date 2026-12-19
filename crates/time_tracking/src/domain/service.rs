@@ -17,12 +17,12 @@ use entity_access::domain::{
     models::{AccessError, EditAccessLevel, EntityAccessReceipt, EntityType, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
 
 use crate::domain::{
-    events::{TimeEntryChange, TimeEntryEventPublisher, TimeEntryMacroEvent},
+    events::{TimeEntryChange, TimeEntryEventPublisher, TimeEntryQuewdEvent},
     models::{
         DEFAULT_PAGE_LIMIT, EntrySpan, EntryValues, LoggedTime, MAX_PAGE_LIMIT, NewEntryRow,
         NewTimeEntry, RunningTimer, StartTimer, StartedTimer, StopTimer, StoppedTimer,
@@ -67,7 +67,7 @@ pub trait TimeTrackingService: Send + Sync + 'static {
     /// Change the caller's own entry.
     fn update_entry(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entry_id: Uuid,
         changes: TimeEntryChanges,
     ) -> impl Future<Output = Result<LoggedTime, TimeTrackingError>> + Send;
@@ -75,14 +75,14 @@ pub trait TimeTrackingService: Send + Sync + 'static {
     /// Delete the caller's own entry.
     fn delete_entry(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entry_id: Uuid,
     ) -> impl Future<Output = Result<TaskTimeTotal, TimeTrackingError>> + Send;
 
     /// The caller's running timer and the server's clock.
     fn timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<TimerState, TimeTrackingError>> + Send;
 
     /// Start timing the task, stopping and saving the caller's running timer
@@ -99,14 +99,14 @@ pub trait TimeTrackingService: Send + Sync + 'static {
     /// entry it saved; one discarded returns none.
     fn stop_timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         stop: StopTimer,
     ) -> impl Future<Output = Result<StoppedTimer, TimeTrackingError>> + Send;
 
     /// Discard the caller's timer without saving anything.
     fn discard_timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         timer_id: Uuid,
     ) -> impl Future<Output = Result<(), TimeTrackingError>> + Send;
 }
@@ -169,7 +169,7 @@ fn repository<E: RepositoryError>(error: E) -> TimeTrackingError {
 
 fn authenticated<T: entity_access::domain::models::RequiredPermission>(
     receipt: &EntityAccessReceipt<T>,
-) -> Result<&MacroUserIdStr<'static>, TimeTrackingError> {
+) -> Result<&QuewdUserIdStr<'static>, TimeTrackingError> {
     receipt
         .get_authenticated_user()
         .map_err(|_| TimeTrackingError::NotFound("task"))
@@ -183,7 +183,7 @@ where
     U: TimeTrackingUpdates,
     C: Clock,
 {
-    async fn require_enabled(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), TimeTrackingError> {
+    async fn require_enabled(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), TimeTrackingError> {
         if self.rollout.enabled_for(user_id).await {
             return Ok(());
         }
@@ -193,7 +193,7 @@ where
     /// The entry, when the caller can see its task and logged it.
     async fn own_entry(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entry_id: Uuid,
     ) -> Result<TimeEntry, TimeTrackingError> {
         let entry = self
@@ -245,13 +245,13 @@ where
 
     fn publish_logged(&self, logged: &LoggedTime) {
         self.events
-            .publish(TimeEntryMacroEvent::logged(TimeEntryChange::new(
+            .publish(TimeEntryQuewdEvent::logged(TimeEntryChange::new(
                 &logged.entry,
                 logged.total_minutes,
             )));
     }
 
-    fn entries_changed(&self, user_id: &MacroUserIdStr<'static>, task_id: &str) {
+    fn entries_changed(&self, user_id: &QuewdUserIdStr<'static>, task_id: &str) {
         self.updates.changed(
             user_id,
             TimeTrackingChange {
@@ -264,7 +264,7 @@ where
 
     fn timer_changed(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         saved: Option<&LoggedTime>,
         sessions_changed: bool,
     ) {
@@ -399,7 +399,7 @@ where
     )]
     async fn update_entry(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entry_id: Uuid,
         changes: TimeEntryChanges,
     ) -> Result<LoggedTime, TimeTrackingError> {
@@ -430,7 +430,7 @@ where
                 UpdateEntryOutcome::Written(logged) => {
                     tracing::Span::current().record("outcome", "updated");
                     self.events
-                        .publish(TimeEntryMacroEvent::updated(TimeEntryChange::new(
+                        .publish(TimeEntryQuewdEvent::updated(TimeEntryChange::new(
                             &logged.entry,
                             logged.total_minutes,
                         )));
@@ -463,7 +463,7 @@ where
     )]
     async fn delete_entry(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entry_id: Uuid,
     ) -> Result<TaskTimeTotal, TimeTrackingError> {
         self.require_enabled(user_id).await?;
@@ -486,7 +486,7 @@ where
             DeleteEntryOutcome::Deleted(total_minutes) => {
                 tracing::Span::current().record("outcome", "deleted");
                 self.events
-                    .publish(TimeEntryMacroEvent::deleted(TimeEntryChange::new(
+                    .publish(TimeEntryQuewdEvent::deleted(TimeEntryChange::new(
                         &entry,
                         total_minutes,
                     )));
@@ -501,7 +501,7 @@ where
     #[tracing::instrument(name = "time.read_timer", skip_all, err)]
     async fn timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<TimerState, TimeTrackingError> {
         let timer = self.repo.timer(user_id).await.map_err(repository)?;
         Ok(TimerState {
@@ -665,7 +665,7 @@ where
     )]
     async fn stop_timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         stop: StopTimer,
     ) -> Result<StoppedTimer, TimeTrackingError> {
         self.require_enabled(user_id).await?;
@@ -772,7 +772,7 @@ where
     )]
     async fn discard_timer(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         timer_id: Uuid,
     ) -> Result<(), TimeTrackingError> {
         self.require_enabled(user_id).await?;

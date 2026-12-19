@@ -4,12 +4,12 @@
 use connectors::fake::{FakeConnection, FakeConnectors};
 use connectors::{ApiResponse, Connectors};
 use http::{HeaderMap, StatusCode};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use std::sync::Arc;
 
-pub fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+pub fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 /// A `200` answer with a JSON body.

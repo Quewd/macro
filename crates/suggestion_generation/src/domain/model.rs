@@ -2,7 +2,7 @@
 
 use bot_id::BotId;
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use routine_program::Surface;
 use serde::Serialize;
@@ -110,7 +110,7 @@ pub struct StaleSession {
     /// The agent session.
     pub session: Uuid,
     /// Whose it is.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The agent it runs as.
     pub agent: BotId,
     /// How its turn ended.
@@ -125,7 +125,7 @@ pub struct LostGeneration {
     /// The generation.
     pub generation: Uuid,
     /// Whose it was.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// What started it.
     pub trigger: GenerationTrigger,
 }
@@ -145,7 +145,7 @@ pub struct NewGeneration {
     /// Its id, new for every attempt.
     pub id: Uuid,
     /// Whose it is.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// What started it.
     pub trigger: GenerationTrigger,
     /// Which attempt it is, from 1.
@@ -161,7 +161,7 @@ pub struct NewGeneration {
 #[derive(Debug, Clone, PartialEq)]
 pub struct AudienceMember {
     /// Who.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The zone their browser last reported.
     pub timezone: Tz,
     /// When they last loaded the app with suggestions on.

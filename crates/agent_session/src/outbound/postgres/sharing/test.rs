@@ -3,7 +3,7 @@ use crate::domain::ports::AgentSessionRepo;
 use crate::outbound::postgres::test::{
     create_session, create_test_bot, insert_originating_thread_fixture, new_session, test_repo,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_permissions::share_permission::channel_share_permission::{
     UpdateChannelSharePermission, UpdateOperation,
 };
@@ -18,7 +18,7 @@ fn request() -> UpdateSharePermissionRequestV2 {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn existing_channel_grants_are_visible_before_settings_are_created(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -36,7 +36,7 @@ async fn existing_channel_grants_are_visible_before_settings_are_created(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn settings_and_channel_grants_round_trip_without_promoting_viewers(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -120,7 +120,7 @@ async fn settings_and_channel_grants_round_trip_without_promoting_viewers(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn link_scopes_levels_and_resets_persist(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;

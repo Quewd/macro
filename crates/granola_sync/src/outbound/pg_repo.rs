@@ -7,7 +7,7 @@ use aes_gcm::{
     aead::{Aead, AeadCore, OsRng, Payload},
 };
 use async_trait::async_trait;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use std::collections::BTreeMap;
 use uuid::Uuid;
@@ -65,7 +65,7 @@ impl PgSyncRepository {
 
 #[async_trait]
 impl SyncRepository for PgSyncRepository {
-    async fn by_user(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Connection>> {
+    async fn by_user(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Connection>> {
         let row = sqlx::query!(
             "SELECT id FROM granola_sync_connections WHERE user_id = $1",
             user.as_ref()
@@ -89,7 +89,7 @@ impl SyncRepository for PgSyncRepository {
             Ok(Connection {
                 id: row.id,
                 namespace: row.namespace,
-                user_id: MacroUserIdStr::parse_from_str(&row.user_id)?.into_owned(),
+                user_id: QuewdUserIdStr::parse_from_str(&row.user_id)?.into_owned(),
                 scope: row.scope.parse()?,
                 enabled: row.enabled,
                 endpoint_id: row.endpoint_id,
@@ -116,7 +116,7 @@ impl SyncRepository for PgSyncRepository {
             .map(|row| {
                 Ok(SyncState {
                     id: row.id,
-                    user_id: MacroUserIdStr::parse_from_str(&row.user_id)?.into_owned(),
+                    user_id: QuewdUserIdStr::parse_from_str(&row.user_id)?.into_owned(),
                     scope: row.scope.parse()?,
                     enabled: row.enabled,
                     has_endpoint: row.has_endpoint,

@@ -1,4 +1,4 @@
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use user_quota::{CreateUserQuotaRequest, UserQuota};
 
 #[cfg(test)]
@@ -11,7 +11,7 @@ mod test;
 #[tracing::instrument(skip(db))]
 pub async fn get_user_quota(
     db: &sqlx::PgPool,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> anyhow::Result<UserQuota> {
     let user_quota: UserQuota = sqlx::query!(
         r#"

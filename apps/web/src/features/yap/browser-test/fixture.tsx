@@ -5,8 +5,8 @@ import { createSignal, For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { DictationButton } from '../../dictation/components/dictation-controls';
 import type { DictationController } from '../../dictation/core/types';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { YapMenu } from '../components/yap-menu';
 import { yapMessage, yapThread } from '../surfaces/actions';
@@ -14,7 +14,7 @@ import { yapMessage, yapThread } from '../surfaces/actions';
 const params = new URLSearchParams(window.location.search);
 const dark = params.has('dark');
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.style.colorScheme = dark ? 'dark' : 'light';

@@ -23,12 +23,12 @@ use entity_access::outbound::PgAccessRepository;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use model::user::UserContext;
 use rootcause::Report;
@@ -85,10 +85,10 @@ fn page() -> PageSize {
 
 #[derive(Clone)]
 struct FakeAuth;
-impl MacroAuthorizationService for FakeAuth {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuth {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "owner" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: USER.into(),
@@ -99,7 +99,7 @@ impl MacroAuthorizationService for FakeAuth {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -108,8 +108,8 @@ impl MacroAuthorizationService for FakeAuth {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -117,7 +117,7 @@ struct FakeAccess;
 impl CurrentOwnerAccess for FakeAccess {
     async fn authorize(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         event: &EventReference,
     ) -> Result<Option<EventAccessCapability>, Report> {
         // The event actor is intentionally different from the routine owner.
@@ -244,26 +244,26 @@ type Dispatch = EventDispatchService<PgEventRunRepo, FakeAccess, Executor, Every
 #[derive(Clone, Copy)]
 struct Everyone;
 impl scheduled_action::domain::event_rollout::EventRoutineRollout for Everyone {
-    async fn enabled_for(&self, _: &MacroUserIdStr<'_>) -> Result<bool, rootcause::Report> {
+    async fn enabled_for(&self, _: &QuewdUserIdStr<'_>) -> Result<bool, rootcause::Report> {
         Ok(true)
     }
 
     async fn email_labels_enabled_for(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<bool, rootcause::Report> {
         Ok(true)
     }
     async fn task_dates_enabled_for(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<bool, rootcause::Report> {
         Ok(true)
     }
 
     async fn sub_routines_enabled_for(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<bool, rootcause::Report> {
         Ok(true)
     }
@@ -322,7 +322,7 @@ impl Harness {
         let app = scheduled_action_router(ScheduledActionRouterState {
             service: Arc::new(service),
             access_service: access,
-            authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
         });
         Self {
             pool,
@@ -529,7 +529,7 @@ fn incoming(name: &str, actor: &str) -> IncomingEvent {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn cron_and_event_routines_share_crud_and_manual_execution(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let cron = h.create(cron_action()).await;
@@ -583,7 +583,7 @@ async fn cron_and_event_routines_share_crud_and_manual_execution(pool: PgPool) {
     assert!(calls.iter().all(|(_, context)| context.is_none()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_worker_replicas_queue_two_arrivals_while_active_without_rerunning_failure(
     pool: PgPool,
 ) {
@@ -661,7 +661,7 @@ async fn two_worker_replicas_queue_two_arrivals_while_active_without_rerunning_f
     assert!(h.dispatch().pending(page()).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn overlapping_filters_and_multiple_routines_deduplicate_concurrent_redelivery(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let mut input = event_action();
@@ -710,7 +710,7 @@ async fn overlapping_filters_and_multiple_routines_deduplicate_concurrent_redeli
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crash_before_admission_commit_and_after_admission_before_offset_commit(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let id = action_id(&h.create(event_action()).await);
@@ -743,7 +743,7 @@ async fn crash_before_admission_commit_and_after_admission_before_offset_commit(
     assert_eq!(h.event_calls(), vec![key(id, &event)]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crashes_after_start_and_after_side_effects_are_interrupted_without_reexecution(
     pool: PgPool,
 ) {
@@ -821,7 +821,7 @@ async fn crashes_after_start_and_after_side_effects_are_interrupted_without_reex
     assert!(h.dispatch().pending(page()).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn simulated_bot_document_and_channel_outputs_cannot_start_a_routine_loop(pool: PgPool) {
     let h = Harness::new(
         pool,
@@ -922,7 +922,7 @@ fn received(owner: &str, link_id: Uuid) -> IncomingEvent {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mail_into_an_inbox_delegated_to_the_owner_runs_their_email_routine(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let (shared, private) = delegated_team_inbox(&h.pool).await;
@@ -968,7 +968,7 @@ async fn own_inbox(pool: &PgPool) -> Uuid {
     link
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_email_routine_filtered_to_one_inbox_runs_only_for_mail_into_it(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let (shared, private) = delegated_team_inbox(&h.pool).await;
@@ -1015,7 +1015,7 @@ async fn an_email_routine_filtered_to_one_inbox_runs_only_for_mail_into_it(pool:
 /// A routine holding U+0000, which PostgreSQL can't store, is refused with
 /// where it is instead of failing in the store with a 500, and checking it
 /// says the same before anything is saved.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_routine_holding_a_nul_is_refused_with_where_it_is(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let mut input = cron_action();
@@ -1056,7 +1056,7 @@ fn watching(events: Value) -> Value {
     json!({"name":"tasks", "kind":"Agent", "trigger":{"type":"events", "filters":[{"events": events}]}, "task":{"model":"model", "prompt":"instructions", "user_prompt":"task"}, "enabled":true})
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_task_due_date_starts_only_the_routines_watching_it_once(pool: PgPool) {
     let h = Harness::new(pool, FakeRunner::default()).await;
     let due = action_id(&h.create(watching(json!(["task.due"]))).await);
@@ -1072,7 +1072,7 @@ async fn a_task_due_date_starts_only_the_routines_watching_it_once(pool: PgPool)
         kind: TaskDateKind::Due,
         minutes_before: 0,
         fire_at: Utc::now(),
-        owner: model_owner::Owner::User(MacroUserIdStr::parse_from_str(USER).unwrap().into_owned()),
+        owner: model_owner::Owner::User(QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned()),
     };
     let routines = RoutineTaskDates::new(h.admission());
 

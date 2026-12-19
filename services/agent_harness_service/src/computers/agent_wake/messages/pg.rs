@@ -1,7 +1,7 @@
 //! [`TeammateAudience`] over Postgres: reads the comms tables (a message's
 //! channel, its members, a thread's posters) and `team_agents`.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use super::{PostedMessage, TeammateAudience};
@@ -25,7 +25,7 @@ impl TeammateAudience for PgTeammateAudience {
     async fn teammates_to_wake(
         &self,
         message: &PostedMessage,
-    ) -> anyhow::Result<Vec<(MacroUserIdStr<'static>, WakeCause)>> {
+    ) -> anyhow::Result<Vec<(QuewdUserIdStr<'static>, WakeCause)>> {
         // Starts from the message's mentions and its channel's members, so
         // it reads only those rows, however many teammates there are.
         let rows = sqlx::query!(
@@ -66,7 +66,7 @@ impl TeammateAudience for PgTeammateAudience {
         Ok(rows
             .into_iter()
             .filter_map(|row| {
-                let Ok(agent) = MacroUserIdStr::try_from(row.user_id) else {
+                let Ok(agent) = QuewdUserIdStr::try_from(row.user_id) else {
                     tracing::warn!("a team agent's user id is not a Quewd user id; not woken");
                     return None;
                 };

@@ -10,7 +10,7 @@ use ai_toolset::ToolCaller;
 use ai_toolset::{AsyncToolCollection, RequestContext, ToolSet};
 use cognition::domain::Cognition;
 use lessons::inbound::toolset::{MCP_INSTRUCTIONS as LESSONS_INSTRUCTIONS, lessons_toolset};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mcp_auth_proxy::inbound::middleware::McpCallerIds;
 use rmcp::{
     handler::server::ServerHandler,
@@ -206,10 +206,10 @@ impl<Context> AuthenticatedToolService<Context> {
 
     fn authenticated_user_id(
         extensions: &rmcp::model::Extensions,
-    ) -> Result<MacroUserIdStr<'static>, rmcp::ErrorData> {
+    ) -> Result<QuewdUserIdStr<'static>, rmcp::ErrorData> {
         extensions
             .get::<http::request::Parts>()
-            .and_then(|parts| parts.extensions.get::<MacroUserIdStr<'static>>().cloned())
+            .and_then(|parts| parts.extensions.get::<QuewdUserIdStr<'static>>().cloned())
             .ok_or_else(|| {
                 rmcp::ErrorData::internal_error("missing user identity — is auth configured?", None)
             })
@@ -475,7 +475,7 @@ where
     /// Runs one tool call and classifies how it ended, for analytics.
     async fn run_tool(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         request: rmcp::model::CallToolRequestParams,
         context: &rmcp::service::RequestContext<rmcp::RoleServer>,
     ) -> (

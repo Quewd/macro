@@ -36,7 +36,7 @@
 
 use item_filters::ast::document::resolve_file_types;
 use item_filters::{CallFilters, CallStatus};
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use models_search::MatchType;
 use models_search::unified::{SearchEntityFilters, is_searchable_file_type};
 use nom::{
@@ -474,7 +474,7 @@ fn person(value: &str) -> Option<Person> {
             .then(|| Person::Named(value.to_string()));
     }
     let user_id = format!("macro|{}", address(value)?);
-    let user_id = MacroUserId::parse_from_str(&user_id).ok()?.lowercase();
+    let user_id = QuewdUserId::parse_from_str(&user_id).ok()?.lowercase();
     Some(Person::User(user_id.as_ref().to_string()))
 }
 

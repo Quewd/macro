@@ -10,8 +10,8 @@ use chrono::Utc;
 use entity_access::domain::models::{
     AccessLevel, Entity, EntityAccessReceipt, EntityPermission, EntityType, RequiredPermission,
 };
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::position::Position;
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnKind, ColumnResult, DatabaseOp, NewColumn, NewOption,
@@ -65,8 +65,8 @@ const OWNER: &str = "macro|owner@quewd.com";
 const VIEWER: &str = "macro|viewer@quewd.com";
 const STRANGER: &str = "macro|stranger@quewd.com";
 
-fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 fn viewer(id: &'static str) -> Viewer {

@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trashed_root_is_recreated_once_by_the_host_writer(pool: PgPool) {
     let owner = user("root-trash");
     let macro_user = Uuid::now_v7();
@@ -62,7 +62,7 @@ async fn a_trashed_root_is_recreated_once_by_the_host_writer(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_purged_root_is_recreated_once_by_the_host_writer(pool: PgPool) {
     let owner = user("root-purge");
     let macro_user = Uuid::now_v7();

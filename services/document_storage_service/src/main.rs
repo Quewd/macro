@@ -2,7 +2,7 @@
 // wherever it is awaited.
 #![recursion_limit = "256"]
 
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 
 /// Worker stack in debug builds. Unoptimized builds give every future an async
 /// fn awaits a full-size slot in that fn's poll frame, and the Soup request
@@ -21,7 +21,7 @@ fn main() -> anyhow::Result<()> {
     #[cfg(debug_assertions)]
     runtime.thread_stack_size(DEBUG_WORKER_STACK_BYTES);
     runtime.build()?.block_on(async {
-        let entrypoint = MacroEntrypoint::default().init();
+        let entrypoint = QuewdEntrypoint::default().init();
         let result = document_storage_service::run().await;
         entrypoint.shutdown();
         result

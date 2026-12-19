@@ -6,7 +6,7 @@ import { queryClient } from '@queries/client';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, For } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../../features/theme/themes/quewd-dark';
+import { quewdDarkTheme } from '../../../../features/theme/themes/quewd-dark';
 import { useAppSquishHandlers } from '../../useAppSquishHandlers';
 import { FloatRegionHost } from '../float-regions/FloatRegionHost';
 import { MobileDrawer } from '../MobileDrawer';
@@ -15,7 +15,7 @@ import { MenuAccountRow } from '../mobile-web-menu-account';
 import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { showPage } from './page-create-stubs';
 
-for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdDarkTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 

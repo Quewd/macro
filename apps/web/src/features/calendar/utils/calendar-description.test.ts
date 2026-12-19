@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   calendarDescriptionToEditorHtml,
   exportCalendarDescription,
-  parseMacroAppLink,
+  parseQuewdAppLink,
   sanitizeCalendarDescription,
 } from './calendar-description';
 
@@ -165,17 +165,17 @@ describe('calendarDescriptionToEditorHtml', () => {
 
   it('only recognizes app links on Quewd origins', () => {
     expect(
-      parseMacroAppLink(`https://evil.example/app/md/${DOCUMENT_ID}`)
+      parseQuewdAppLink(`https://evil.example/app/md/${DOCUMENT_ID}`)
     ).toBeUndefined();
     expect(
-      parseMacroAppLink(`https://quewd.com/app/task/${DOCUMENT_ID}`)
+      parseQuewdAppLink(`https://quewd.com/app/task/${DOCUMENT_ID}`)
     ).toEqual({ blockName: 'task', documentId: DOCUMENT_ID });
-    expect(parseMacroAppLink('not a url')).toBeUndefined();
+    expect(parseQuewdAppLink('not a url')).toBeUndefined();
   });
 
   it('leaves app pages that are not entities as ordinary links', () => {
     const href = `https://quewd.com/app/booking/${DOCUMENT_ID}#token`;
-    expect(parseMacroAppLink(href)).toBeUndefined();
+    expect(parseQuewdAppLink(href)).toBeUndefined();
     const html = calendarDescriptionToEditorHtml(
       `<a href="${href}">Manage</a>`
     );

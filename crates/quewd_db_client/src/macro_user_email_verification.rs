@@ -1,5 +1,5 @@
 #[tracing::instrument(skip(db))]
-pub async fn get_macro_user_email_verification(
+pub async fn get_quewd_user_email_verification(
     db: &sqlx::Pool<sqlx::Postgres>,
     email: &str,
 ) -> anyhow::Result<Option<bool>> {
@@ -18,7 +18,7 @@ pub async fn get_macro_user_email_verification(
 }
 
 #[tracing::instrument(skip(db))]
-pub async fn upsert_macro_user_email_verification(
+pub async fn upsert_quewd_user_email_verification(
     db: &sqlx::Pool<sqlx::Postgres>,
     macro_user_id: &str,
     email: &str,
@@ -49,21 +49,21 @@ mod tests {
     use uuid::Uuid;
 
     #[derive(Debug, serde::Serialize, serde::Deserialize, PartialEq, Eq)]
-    struct MacroUserEmailVerification {
+    struct QuewdUserEmailVerification {
         macro_user_id: Uuid,
         email: String,
         is_verified: bool,
     }
 
-    async fn get_macro_user_email_verification(
+    async fn get_quewd_user_email_verification(
         pool: &Pool<Postgres>,
         macro_user_id: &str,
         email: &str,
-    ) -> anyhow::Result<Option<MacroUserEmailVerification>> {
+    ) -> anyhow::Result<Option<QuewdUserEmailVerification>> {
         let macro_user_id = quewd_uuid::string_to_uuid(macro_user_id)?;
 
         let macro_user_email_verification = sqlx::query_as!(
-            MacroUserEmailVerification,
+            QuewdUserEmailVerification,
             r#"
             SELECT
                 "macro_user_id",
@@ -114,7 +114,7 @@ mod tests {
         let email = "test@quewd.com".to_string();
         let is_verified = false;
 
-        upsert_macro_user_email_verification(
+        upsert_quewd_user_email_verification(
             &pool,
             &macro_user_id.to_string(),
             &email,
@@ -123,8 +123,8 @@ mod tests {
         .await?;
 
         assert_eq!(
-            get_macro_user_email_verification(&pool, &macro_user_id.to_string(), &email).await?,
-            Some(MacroUserEmailVerification {
+            get_quewd_user_email_verification(&pool, &macro_user_id.to_string(), &email).await?,
+            Some(QuewdUserEmailVerification {
                 macro_user_id: macro_user_id.clone(),
                 email: "test@quewd.com".to_string(),
                 is_verified: false,
@@ -132,12 +132,12 @@ mod tests {
         );
 
         // update is_verified
-        upsert_macro_user_email_verification(&pool, &macro_user_id.to_string(), &email, true)
+        upsert_quewd_user_email_verification(&pool, &macro_user_id.to_string(), &email, true)
             .await?;
 
         assert_eq!(
-            get_macro_user_email_verification(&pool, &macro_user_id.to_string(), &email).await?,
-            Some(MacroUserEmailVerification {
+            get_quewd_user_email_verification(&pool, &macro_user_id.to_string(), &email).await?,
+            Some(QuewdUserEmailVerification {
                 macro_user_id: macro_user_id.clone(),
                 email: "test@quewd.com".to_string(),
                 is_verified: true,
@@ -145,7 +145,7 @@ mod tests {
         );
 
         // update macro_user_id
-        upsert_macro_user_email_verification(
+        upsert_quewd_user_email_verification(
             &pool,
             "22222222-2222-2222-2222-222222222222",
             &email,
@@ -154,13 +154,13 @@ mod tests {
         .await?;
 
         assert_eq!(
-            get_macro_user_email_verification(
+            get_quewd_user_email_verification(
                 &pool,
                 "22222222-2222-2222-2222-222222222222",
                 &email
             )
             .await?,
-            Some(MacroUserEmailVerification {
+            Some(QuewdUserEmailVerification {
                 macro_user_id: quewd_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?,
                 email: "test@quewd.com".to_string(),
                 is_verified: true,

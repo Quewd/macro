@@ -1,7 +1,7 @@
 //! RMCP-backed OAuth adapter for remote MCP servers.
 
 use crate::outbound::guarded_http::McpHttp;
-use crate::outbound::native::models::{MacroUserIdStr, McpServerRecord, OAuthClientMetadata};
+use crate::outbound::native::models::{QuewdUserIdStr, McpServerRecord, OAuthClientMetadata};
 use crate::outbound::native::ports::{
     McpServerHttp, McpServerStore, OAuthClient, OAuthStateStore, PendingAuth,
 };
@@ -270,7 +270,7 @@ where
     #[tracing::instrument(skip_all, err)]
     async fn start_authorization(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         server_url: &str,
         server_name: &str,
     ) -> anyhow::Result<String> {
@@ -367,7 +367,7 @@ where
             .inspect_err(|e| tracing::error!(error = ?e, "credential store load failed"))?
             .ok_or_else(|| anyhow::anyhow!("credentials missing after token exchange"))?;
 
-        let user_id = MacroUserIdStr::parse_from_str(&pending.user_id)
+        let user_id = QuewdUserIdStr::parse_from_str(&pending.user_id)
             .map_err(|e| anyhow::anyhow!("invalid user_id in pending context: {e}"))?
             .into_owned();
 

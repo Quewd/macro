@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -119,7 +119,7 @@ pub struct RevertRequest {
     /// The `self_change` row to revert.
     pub self_change: Uuid,
     /// The person who asked.
-    pub by: MacroUserIdStr<'static>,
+    pub by: QuewdUserIdStr<'static>,
 }
 
 /// A landing's tests: `bun test`'s counts, or why it ran none. The land's
@@ -167,7 +167,7 @@ pub struct NoteFacts(pub BTreeMap<String, String>);
 #[serde(rename_all = "camelCase")]
 pub struct Driver {
     /// The person.
-    pub driver_user_id: MacroUserIdStr<'static>,
+    pub driver_user_id: QuewdUserIdStr<'static>,
 }
 
 /// How a take-over ended and the computer went back to the teammate.
@@ -175,7 +175,7 @@ pub struct Driver {
 #[serde(rename_all = "camelCase")]
 pub struct HandBack {
     /// The person who drove.
-    pub driver_user_id: MacroUserIdStr<'static>,
+    pub driver_user_id: QuewdUserIdStr<'static>,
     /// Why it ended.
     pub reason: HandBackReason,
 }
@@ -358,7 +358,7 @@ pub struct NewWorkLog {
     /// Chosen by the writer, so a retry stores one row.
     pub id: Uuid,
     /// The teammate.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Its team.
     pub team_id: Uuid,
     /// The wake it was written in.

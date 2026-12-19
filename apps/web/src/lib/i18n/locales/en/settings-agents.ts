@@ -13,7 +13,7 @@ export default {
   deleteFailed: 'Couldn’t delete agent',
   sharePrivate: 'Private',
   shareTeam: 'Team',
-  inMacro: 'In Quewd',
+  inQuewd: 'In Quewd',
   inCursor: 'In Cursor',
   onYourMachineNamed: 'On your machine · {{machine}}',
   disconnectedMachine: 'Disconnected machine',
@@ -92,7 +92,7 @@ export default {
     'Describe your agent’s role, how it should work, and what a good result looks like…',
   whereItRuns: 'Where it runs',
   whereItRunsDescription: 'Pick where this agent does its work.',
-  inMacroDescription:
+  inQuewdDescription:
     'Fast and built in. Uses Quewd tools and your connected apps.',
   inCursorDescription: 'Runs as a Cursor Cloud agent on your Cursor plan.',
   inCursorConnectFirst:

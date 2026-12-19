@@ -10,7 +10,7 @@ use ai_usage::RoutineUsage;
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use routine_program::{
     AgentStep, AgentTask, RoutineProgram, Step, StepPath, StepRecord, StepResult,
 };
@@ -232,7 +232,7 @@ where
     /// needs to act on it.
     async fn trigger(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> Result<Value> {
         // Reports can carry content; keep them out of history and logs.
@@ -257,7 +257,7 @@ where
         writes = tracing::field::Empty,
         failed = tracing::field::Empty,
     ))]
-    async fn code(&self, owner: &MacroUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
+    async fn code(&self, owner: &QuewdUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
         let outcome = self.code.run(owner, run).await;
         let span = tracing::Span::current();
         span.record("calls", outcome.calls.len());
@@ -285,7 +285,7 @@ where
     ))]
     async fn unusable_item<'a>(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         step: &'a routine_program::CodeStep,
         known: &mut HashMap<&'a routine_program::EntityValue, bool>,
     ) -> Option<String> {
@@ -436,7 +436,7 @@ where
         &self,
         action: &ScheduledAction,
         instructions: &AgentInstructions,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         firing: RoutineRun<'_>,
     ) -> Result<Option<TriggerContext>> {
         let firing = match firing {

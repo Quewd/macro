@@ -14,8 +14,8 @@ use crm::inbound::{
     pipelines::{self, PipelineRouterState},
 };
 use quewd_authorization::{
-    CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
-    MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+    CredentialOrigin, InternalAuthConfig, JwtValidator, QuewdAuthorizationError,
+    QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,
 };
 use serde_json::{Value, json};
@@ -28,10 +28,10 @@ impl JwtValidator for OwnerToken {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, rootcause::Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, rootcause::Report<QuewdAuthorizationError>> {
         if jwt != "owner" {
             return Err(rootcause::Report::new(
-                MacroAuthorizationError::InvalidCredentials,
+                QuewdAuthorizationError::InvalidCredentials,
             ));
         }
         Ok(ValidatedCredential {
@@ -82,7 +82,7 @@ async fn call(app: &Router, method: &str, uri: &str, body: Option<Value>) -> (St
     (status, body)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn http_routes_add_find_update_remove_edit_and_move_csv_by_name(pool: PgPool) {
     let Fixture {
         workflows,
@@ -106,7 +106,7 @@ async fn http_routes_add_find_update_remove_edit_and_move_csv_by_name(pool: PgPo
     let id = sales.pipeline.pipeline.id;
     let workflows = Arc::new(workflows);
     let files = SavedFiles::default();
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
         OwnerToken,
         InternalAuthConfig {
             api_key: "test-only".into(),

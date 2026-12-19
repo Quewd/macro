@@ -50,8 +50,8 @@ import {
 } from '@channel/Channel/ChannelTabContext';
 import { ChannelTopBarLiveIndicators } from '@channel/Channel/ChannelTopBarLiveIndicators';
 import {
-  ChannelAskMacroButton,
-  useChannelAskMacroEntity,
+  ChannelAskQuewdButton,
+  useChannelAskQuewdEntity,
 } from '@channel/Channel/channel-ask-quewd';
 import { CHANNEL_TAB_ICONS } from '@channel/Channel/channel-tab-icons';
 import {
@@ -218,7 +218,7 @@ function NewTop(props: { channelId: string }) {
     },
   });
 
-  const askMacroEntity = useChannelAskMacroEntity(() => props.channelId);
+  const askQuewdEntity = useChannelAskQuewdEntity(() => props.channelId);
 
   // The drawer owns the icon column, just as desktop tabs own their icon slot.
   const mobileViews = () => ({
@@ -279,14 +279,14 @@ function NewTop(props: { channelId: string }) {
               condition: () => !!find,
             },
             {
-              label: () => t('entityActions.askMacro'),
+              label: () => t('entityActions.askQuewd'),
               icon: ChatWithAgentIcon,
               action: () => {
-                const entity = askMacroEntity();
+                const entity = askQuewdEntity();
                 if (!entity) return;
                 fireAndForget(openChatWithAgent(entity), 'channel-header');
               },
-              condition: () => !!askMacroEntity(),
+              condition: () => !!askQuewdEntity(),
             },
             {
               group: 'file',
@@ -325,9 +325,9 @@ function NewTop(props: { channelId: string }) {
         <SplitHeaderRight>
           {/* Desktop only: phones keep Ask Quewd in the title drawer. Shares
               Invite's contribution so it always lands before Invite. */}
-          <Show when={!isMobile() && askMacroEntity()}>
+          <Show when={!isMobile() && askQuewdEntity()}>
             <HeaderIsland class="px-1">
-              <ChannelAskMacroButton channelId={props.channelId} />
+              <ChannelAskQuewdButton channelId={props.channelId} />
             </HeaderIsland>
           </Show>
           {/* Only header islands receive taps on touch screens. */}

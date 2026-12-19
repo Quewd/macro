@@ -19,7 +19,7 @@ use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
@@ -77,7 +77,7 @@ pub struct MergeableChat {
     /// The chat.
     pub id: AgentSessionId,
     /// Its owner.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
     /// Its title.
     pub name: String,
     /// What it must share with a chat it merges with.
@@ -105,7 +105,7 @@ pub struct MergeSuggestion {
     /// The suggestion.
     pub id: Uuid,
     /// The owner of both chats.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
     /// The past chat.
     pub past_id: AgentSessionId,
     /// Its title.
@@ -267,7 +267,7 @@ pub trait SessionMergeRepo: Send + Sync + 'static {
     fn related_chats(
         &self,
         session: AgentSessionId,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         topic: Option<&str>,
         limit: usize,
     ) -> impl Future<Output = Result<Vec<RelatedChat>>> + Send;
@@ -559,7 +559,7 @@ fn shortlist(proposed: Vec<usize>, chats: usize) -> Vec<usize> {
 
 async fn merging_enabled<Flags: FeatureFlags>(
     flags: Option<&Flags>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> bool {
     let Some(flags) = flags else {
         return false;
@@ -820,13 +820,13 @@ impl MergedChatInstructions {
 /// Finding the owner's past chats on the topic of an active one.
 pub trait RelatedChats: Send + Sync + 'static {
     /// Whether the owner has chat merging turned on.
-    fn enabled<'a>(&'a self, owner: &'a MacroUserIdStr<'static>) -> BoxFuture<'a, bool>;
+    fn enabled<'a>(&'a self, owner: &'a QuewdUserIdStr<'static>) -> BoxFuture<'a, bool>;
 
     /// Past chats like `topic`, or like the chat's own title.
     fn related<'a>(
         &'a self,
         session: AgentSessionId,
-        caller: &'a MacroUserIdStr<'static>,
+        caller: &'a QuewdUserIdStr<'static>,
         topic: Option<&'a str>,
     ) -> BoxFuture<'a, Result<Vec<RelatedChat>>>;
 }
@@ -867,14 +867,14 @@ impl<R: SessionMergeRepo, Flags: Send + Sync + 'static> MergedChatContext for Pa
 impl<R: SessionMergeRepo, Flags: FeatureFlags + Send + Sync + 'static> RelatedChats
     for PastChats<R, Flags>
 {
-    fn enabled<'a>(&'a self, owner: &'a MacroUserIdStr<'static>) -> BoxFuture<'a, bool> {
+    fn enabled<'a>(&'a self, owner: &'a QuewdUserIdStr<'static>) -> BoxFuture<'a, bool> {
         Box::pin(merging_enabled(self.flags.as_ref(), owner))
     }
 
     fn related<'a>(
         &'a self,
         session: AgentSessionId,
-        caller: &'a MacroUserIdStr<'static>,
+        caller: &'a QuewdUserIdStr<'static>,
         topic: Option<&'a str>,
     ) -> BoxFuture<'a, Result<Vec<RelatedChat>>> {
         Box::pin(async move {

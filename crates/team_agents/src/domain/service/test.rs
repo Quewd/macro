@@ -22,8 +22,8 @@ const ADMIN: &str = "macro|admin@example.com";
 const TEAM: &str = "0193a1b2-0000-7000-8000-0000000000aa";
 const COMPUTER: Uuid = Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_00c1);
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn receipt<Permission: RequiredPermission>() -> EntityAccessReceipt<Permission> {
@@ -108,7 +108,7 @@ impl TeamAgentRepository for FakeRepository {
         Ok(CreatedAccount::Created)
     }
 
-    async fn remove_seat(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn remove_seat(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         self.journal.record("seat.remove");
         self.agents
             .lock()
@@ -117,7 +117,7 @@ impl TeamAgentRepository for FakeRepository {
         Ok(())
     }
 
-    async fn delete_account(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn delete_account(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         self.journal.record("account.delete");
         self.agents
             .lock()
@@ -128,7 +128,7 @@ impl TeamAgentRepository for FakeRepository {
 
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamAgentRecord>, FakeError> {
         Ok(self
             .records()
@@ -146,7 +146,7 @@ impl TeamAgentRepository for FakeRepository {
 
     async fn update_profile(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         change: &crate::domain::models::TeamAgentProfileChange,
     ) -> Result<bool, FakeError> {
@@ -182,7 +182,7 @@ impl TeamAgentRepository for FakeRepository {
         Ok(true)
     }
 
-    async fn mark_online(&self, user_id: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
+    async fn mark_online(&self, user_id: &QuewdUserIdStr<'_>) -> Result<(), FakeError> {
         self.journal.record("agent.mark_online");
         for agent in self.agents.lock().unwrap().iter_mut() {
             if agent.0.user_id.as_ref() == user_id.as_ref() {
@@ -197,7 +197,7 @@ impl TeamAgentRepository for FakeRepository {
 
     async fn set_browser_country(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         country: ProxyCountry,
     ) -> Result<(), FakeError> {
         self.journal
@@ -212,7 +212,7 @@ impl TeamAgentRepository for FakeRepository {
 
     async fn set_browser_network_key(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         key_hash: Option<crate::domain::browser_network::key::BrowserNetworkKeyHash>,
     ) -> Result<(), FakeError> {
         self.journal.record(if key_hash.is_some() {
@@ -241,7 +241,7 @@ impl TeamMembership for FakeMembership {
     async fn add_agent(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.0.record("team.add");
         Ok(())
@@ -250,7 +250,7 @@ impl TeamMembership for FakeMembership {
     async fn undo_add_agent(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.0.record("team.undo");
         Ok(())
@@ -259,7 +259,7 @@ impl TeamMembership for FakeMembership {
     async fn remove_agent(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         self.0.record("team.remove");
         Ok(())
@@ -268,8 +268,8 @@ impl TeamMembership for FakeMembership {
     async fn take_back_agent(
         &self,
         team_id: Uuid,
-        _: &MacroUserIdStr<'_>,
-        removed_by: MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'_>,
+        removed_by: QuewdUserIdStr<'static>,
     ) -> Result<(), TeamAgentError> {
         self.0.record(format!(
             "team.take_back {team_id} by {}",
@@ -282,12 +282,12 @@ impl TeamMembership for FakeMembership {
 struct FakeApiKeys(Journal);
 
 impl AgentApiKeys for FakeApiKeys {
-    async fn revoke_all(&self, _: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn revoke_all(&self, _: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.0.record("api_key.revoke_all");
         Ok(())
     }
 
-    async fn mint(&self, _: &MacroUserIdStr<'_>) -> Result<AgentApiKey, TeamAgentError> {
+    async fn mint(&self, _: &QuewdUserIdStr<'_>) -> Result<AgentApiKey, TeamAgentError> {
         self.0.record("api_key.mint");
         Ok(AgentApiKey::parse(
             "mak_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef".to_owned(),
@@ -295,14 +295,14 @@ impl AgentApiKeys for FakeApiKeys {
         .unwrap())
     }
 
-    async fn mint_alongside(&self, _: &MacroUserIdStr<'_>) -> Result<AgentApiKey, TeamAgentError> {
+    async fn mint_alongside(&self, _: &QuewdUserIdStr<'_>) -> Result<AgentApiKey, TeamAgentError> {
         self.0.record("api_key.mint_alongside");
         Ok(AgentApiKey::parse(REDELIVERED_KEY.to_owned()).unwrap())
     }
 
     async fn retire_superseded(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         key: &AgentApiKey,
     ) -> Result<u64, TeamAgentError> {
         let which = if key.expose() == REDELIVERED_KEY {
@@ -333,7 +333,7 @@ struct FakeRepos(Journal);
 impl AgentRepos for FakeRepos {
     async fn create(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
         seed: &PersonaSeed,
     ) -> Result<AgentRepo, TeamAgentError> {
@@ -351,7 +351,7 @@ impl AgentRepos for FakeRepos {
 
     async fn seed(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
         seed: &PersonaSeed,
     ) -> Result<(), TeamAgentError> {
@@ -364,7 +364,7 @@ impl AgentRepos for FakeRepos {
         Ok(())
     }
 
-    async fn delete(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn delete(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.0.record("repo.delete");
         if agent.as_ref().starts_with(UNDELETABLE_REPO_AGENT) {
             return Err(TeamAgentError::RepoUnavailable(
@@ -377,7 +377,7 @@ impl AgentRepos for FakeRepos {
 
     async fn voice(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Uuid,
     ) -> Result<Option<VoiceModel>, TeamAgentError> {
         let committed = self
@@ -391,7 +391,7 @@ impl AgentRepos for FakeRepos {
 
     async fn set_voice(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         voice: &VoiceModel,
     ) -> Result<(), TeamAgentError> {
@@ -402,7 +402,7 @@ impl AgentRepos for FakeRepos {
 
     async fn set_profile(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         name: Option<&str>,
         job_description: Option<&str>,
@@ -424,7 +424,7 @@ impl AgentRepos for FakeRepos {
 struct FakePictureEvents(Journal);
 
 impl AgentPictureEvents for FakePictureEvents {
-    fn picture_changed(&self, _: &MacroUserIdStr<'_>, url: Option<&str>) {
+    fn picture_changed(&self, _: &QuewdUserIdStr<'_>, url: Option<&str>) {
         self.0.record(format!("picture.changed {url:?}"));
     }
 }
@@ -443,7 +443,7 @@ struct FakeComputers {
     released_after_reads: Option<usize>,
     state_reads: Arc<std::sync::atomic::AtomicUsize>,
     /// (purchase key, computer, agent) links made by purchases.
-    links: Arc<Mutex<Vec<(PurchaseKey, ComputerId, MacroUserIdStr<'static>)>>>,
+    links: Arc<Mutex<Vec<(PurchaseKey, ComputerId, QuewdUserIdStr<'static>)>>>,
     /// Released: its state answers released from then on.
     released: Arc<AtomicBool>,
 }
@@ -477,7 +477,7 @@ impl Computers for FakeComputers {
     async fn computer_for_agent(
         &self,
         _: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, TeamAgentError> {
         Ok(self
             .links
@@ -491,7 +491,7 @@ impl Computers for FakeComputers {
     async fn agent_of(
         &self,
         computer_id: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, TeamAgentError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, TeamAgentError> {
         Ok(self
             .links
             .lock()
@@ -503,7 +503,7 @@ impl Computers for FakeComputers {
 
     async fn require_purchase_rollout(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> Result<(), TeamAgentError> {
         if self.rollout_off {
             return Err(TeamAgentError::NotEnabled);
@@ -551,8 +551,8 @@ impl Computers for FakeComputers {
 impl agent_credentials::AgentCreators for FakeRepository {
     async fn creator_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Report> {
         Ok(self
             .agents
             .lock()
@@ -575,7 +575,7 @@ impl Flags {
 }
 
 impl FeatureFlags for Flags {
-    async fn load(&self, user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         let agent = user.as_ref().ends_with(AGENT_EMAIL_DOMAIN);
         Ok(FlagSnapshot::new([(
             AGENT_TEAMMATES_FLAG.to_owned(),
@@ -601,7 +601,7 @@ struct FakeConnections {
 }
 
 impl AgentConnections for FakeConnections {
-    async fn revoke_all(&self, _: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn revoke_all(&self, _: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.journal.record("connections.revoke_all");
         if self.fail.load(Ordering::SeqCst) {
             return Err(TeamAgentError::Internal(rootcause::report!(
@@ -613,7 +613,7 @@ impl AgentConnections for FakeConnections {
 }
 
 impl AgentMailboxes for FakeMailboxes {
-    async fn provision(&self, _: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn provision(&self, _: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.journal.record("mailbox.provision");
         if self.fail.load(Ordering::SeqCst) {
             return Err(TeamAgentError::Internal(rootcause::report!(
@@ -623,7 +623,7 @@ impl AgentMailboxes for FakeMailboxes {
         Ok(())
     }
 
-    async fn release(&self, _: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn release(&self, _: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.journal.record("mailbox.release");
         if self.fail.load(Ordering::SeqCst) {
             return Err(TeamAgentError::Internal(rootcause::report!(
@@ -1033,7 +1033,7 @@ async fn the_list_shows_each_agent_with_its_computers_state() {
 }
 
 /// The agent's own credential on its team, as its online report carries.
-fn agent_receipt(agent: &MacroUserIdStr<'static>) -> EntityAccessReceipt<MemberTeamRole> {
+fn agent_receipt(agent: &QuewdUserIdStr<'static>) -> EntityAccessReceipt<MemberTeamRole> {
     EntityAccessReceipt::dangerously_assert_authenticated_user(
         agent.clone(),
         TEAM,
@@ -1474,7 +1474,7 @@ async fn an_agents_computer_enrolls_with_fresh_credentials_and_its_addresses() {
         "mak_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
     );
     assert_eq!(env["MACRO_AGENT_USER_ID"], created.user_id.as_ref());
-    assert_eq!(env["MACRO_TEAM_ID"], TEAM);
+    assert_eq!(env["QUEWD_TEAM_ID"], TEAM);
     assert_eq!(env["MACRO_AGENT_NAME"], "Sam Rivera");
     assert_eq!(env["MACRO_COMPUTER_ID"], COMPUTER.to_string());
     assert_eq!(env["MACRO_REPO_URL"], "https://git.example.com/ada.git");

@@ -1,5 +1,5 @@
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { BookingPageFallback } from '../components/booking-page-fallback';
 import { BookingLanguageProvider } from '../context/booking-language';
@@ -108,7 +108,7 @@ function Fixture() {
   const [dark, setDark] = createSignal(false);
   const applyTheme = (isDark: boolean) => {
     setDark(isDark);
-    const base = isDark ? macroDarkTheme : macroLightTheme;
+    const base = isDark ? quewdDarkTheme : quewdLightTheme;
     const vars = themeCssVars({
       ...base,
       colorTokens: {

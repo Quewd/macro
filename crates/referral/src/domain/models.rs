@@ -1,8 +1,8 @@
 //! Domain models for the referral crate.
 
-pub use invite_email::{InviteToMacro, ReferralCode};
+pub use invite_email::{InviteToQuewd, ReferralCode};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::ShortUuidConverter;
 use rate_limit::RateLimitExceeded;
 
@@ -12,7 +12,7 @@ pub struct TrackedReferral {
     /// The `referral_tracking` row.
     pub tracking_id: uuid::Uuid,
     /// Who referred the new user.
-    pub referrer: MacroUserIdStr<'static>,
+    pub referrer: QuewdUserIdStr<'static>,
 }
 
 /// Errors that can occur during referral operations.

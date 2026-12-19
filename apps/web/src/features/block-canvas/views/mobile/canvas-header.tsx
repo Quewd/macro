@@ -22,7 +22,7 @@ export function MobileCanvasHeader(props: { state: CanvasDocumentChrome }) {
       id={documentId}
       name={fileName()}
       iconType="canvas"
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops}
     />
   );

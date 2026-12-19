@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 
 use capsolver_emulator::{CapsolverEmulator, StartError};
 use clap::Parser;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env::Environment;
 
 /// A scripted stand-in for CapSolver's createTask/getTaskResult API. It
@@ -27,7 +27,7 @@ enum RunError {
 
 #[tokio::main]
 async fn main() -> Result<(), RunError> {
-    let _telemetry = MacroEntrypoint::new(Environment::Local).init();
+    let _telemetry = QuewdEntrypoint::new(Environment::Local).init();
     let args = Args::parse();
 
     let emulator = CapsolverEmulator::start_on(args.listen).await?;

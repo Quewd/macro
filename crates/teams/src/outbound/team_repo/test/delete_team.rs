@@ -4,7 +4,7 @@ use uuid::Uuid;
 use super::*;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("teams", "team_grants"))
 )]
 async fn delete_team_sweeps_the_grants_of_the_team_and_its_bots_only(
@@ -43,7 +43,7 @@ async fn delete_team_sweeps_the_grants_of_the_team_and_its_bots_only(
                 EntityAccessSourceType::Team
             ),
             (
-                "macro|user@user.com".to_owned(),
+                "macro|user@user.example.com".to_owned(),
                 EntityAccessSourceType::User
             ),
         ]
@@ -53,7 +53,7 @@ async fn delete_team_sweeps_the_grants_of_the_team_and_its_bots_only(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("teams", "team_grants"))
 )]
 async fn delete_team_held_by_an_import_write_fails_retryably(
@@ -119,7 +119,7 @@ async fn delete_waits_on(pool: &Pool<Postgres>, holder: i32) -> anyhow::Result<b
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("teams", "team_grants"))
 )]
 async fn delete_team_behind_a_rolling_stream_of_import_writes_fails_retryably(
@@ -179,7 +179,7 @@ async fn delete_team_behind_a_rolling_stream_of_import_writes_fails_retryably(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("teams", "team_grants"))
 )]
 async fn delete_team_restores_the_callers_statement_timeout_after_the_delete(

@@ -1,9 +1,9 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("team_share"))
 )]
 async fn project_grant_skips_legacy_children_and_preserves_modern_grants(pool: PgPool) {
@@ -20,7 +20,7 @@ async fn project_grant_skips_legacy_children_and_preserves_modern_grants(pool: P
         &mut tx,
         &quewd_uuid::Uuid::from_u128(0x20000000000000000000000000000001),
         EntityType::Project,
-        &MacroUserIdStr::parse_from_str("macro|reader@example.com").unwrap(),
+        &QuewdUserIdStr::parse_from_str("macro|reader@example.com").unwrap(),
         Some(AccessLevel::Comment),
         true,
     )
@@ -48,7 +48,7 @@ async fn project_grant_skips_legacy_children_and_preserves_modern_grants(pool: P
 
 /// Nobody shares a computer's harness directly, its buyer included: it
 /// belongs to the computer's team.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_computer_harness_has_no_direct_sharing_facts(pool: PgPool) {
     sqlx::query!(
         r#"

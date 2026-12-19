@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use feature_flags::outbound::fake::FakeFeatureFlags;
 use feature_flags::{FlagSnapshot, FlagValue};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::{FlaggedMerge, SharingNotices, names_any, retargeted};
 use crate::domain::record_merge::MERGE_FLAG;
@@ -98,7 +98,7 @@ async fn a_sharing_notice_is_filed_under_the_team_for_its_member_alone() {
 
 #[tokio::test]
 async fn the_merge_gate_tells_an_unread_flag_from_an_off_one() {
-    let user = |name: &str| MacroUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap();
+    let user = |name: &str| QuewdUserIdStr::try_from(format!("macro|{name}@example.com")).unwrap();
     let mut flags = FakeFeatureFlags::default();
     flags.set(
         user("on"),

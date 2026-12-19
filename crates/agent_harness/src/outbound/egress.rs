@@ -14,7 +14,7 @@ use agent_egress::domain::model::{
     CustomMcpServerKey, CustomMcpServerListing, McpServerSlug, SessionToken, agent_selection,
 };
 use connectors::{ConnectorKey, McpConnectionsService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 use crate::domain::error::{HarnessError, Result};
@@ -60,7 +60,7 @@ where
     /// The egress proxy enforces the same selection on every request.
     pub async fn advertised_all(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         selection: &AgentMcpServers,
     ) -> Result<(Vec<McpServerSlug>, Vec<CustomMcpServerListing>)> {
         let connections = self
@@ -112,7 +112,7 @@ where
     async fn provision(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         selection: &AgentMcpServers,
     ) -> Result<ProvisionedEgress> {
         let token = SessionToken::mint();
@@ -132,7 +132,7 @@ where
     #[tracing::instrument(err, skip(self, session_token), fields(%owner))]
     async fn restore(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session_token: String,
         selection: &AgentMcpServers,
     ) -> Result<SandboxEgress> {

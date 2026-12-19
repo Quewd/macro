@@ -3,7 +3,7 @@
 use super::super::purge::{LinkPurgeRepository, LinkPurgeService, PurgePacing, PurgeSummary};
 use crm::domain::{model::CrmError, service::CrmService};
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{cache::TokenCacheKey, link::Link};
 use std::error::Error;
 use uuid::Uuid;
@@ -115,6 +115,6 @@ pub trait LinkDeletionRefresh: Send + Sync + 'static {
     fn link_removed(&self, owner: &str, link_id: Uuid) -> impl Future<Output = ()> + Send;
     /// Tell the owner's clients their directory changed: the inbox's contacts
     /// went with its rows, and which of them left is not known.
-    fn directory_changed(&self, owner: &MacroUserIdStr<'static>)
+    fn directory_changed(&self, owner: &QuewdUserIdStr<'static>)
     -> impl Future<Output = ()> + Send;
 }

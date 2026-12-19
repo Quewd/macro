@@ -1,6 +1,6 @@
 import type { ChannelEntity } from '@app/features/entity/types/entity';
 import { useUserId } from '@core/context/user';
-import { isAgentAccount, isDeactivatedAccount, tryMacroId } from '@core/user';
+import { isAgentAccount, isDeactivatedAccount, tryQuewdId } from '@core/user';
 import { useCurrentTeamAgents } from '@queries/team-agents/current-team-agents';
 import { createMemo } from 'solid-js';
 import { listedInChat } from '../core/teammate-dms';
@@ -19,7 +19,7 @@ export function useListedInChat(): (channel: ChannelEntity) => boolean {
   );
 
   const isRemovedAgent = (userId: string) => {
-    const id = tryMacroId(userId);
+    const id = tryQuewdId(userId);
     return isAgentAccount(id) && isDeactivatedAccount(id);
   };
 

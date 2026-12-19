@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::json;
 
 use super::*;
@@ -7,8 +7,8 @@ fn store(pool: PgPool) -> PgAppWebhookStore {
     PgAppWebhookStore::new(pool, AesKey::try_from(vec![7; 32]).unwrap())
 }
 
-fn hooks_owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|hooks@example.com")
+fn hooks_owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|hooks@example.com")
         .unwrap()
         .into_owned()
 }
@@ -33,7 +33,7 @@ fn event(delivery_id: &str) -> PushedEvent {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn secrets_are_sealed_and_deliveries_kept_once_until_admitted(pool: PgPool) {
     let store = store(pool.clone());
     let owner = hooks_owner();
@@ -72,7 +72,7 @@ async fn secrets_are_sealed_and_deliveries_kept_once_until_admitted(pool: PgPool
     assert!(store.pending(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failing_delivery_backs_off_and_old_ones_and_removed_endpoints_are_forgotten(
     pool: PgPool,
 ) {

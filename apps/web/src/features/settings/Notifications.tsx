@@ -18,7 +18,7 @@ import {
 import { useNotificationSettings } from '@notifications/notification-settings';
 import { notificationsBlockedMessage } from '@notifications/notifications-blocked-message';
 import { openSnoozeNotifications } from '@notifications/SnoozeNotificationsDialog';
-import { useMacroComputersRollout } from '@queries/computers/computers';
+import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { queryReadyGate } from '@queries/gate';
 import {
   useNotificationTypePreferencesQuery,
@@ -42,7 +42,7 @@ import {
 export function Notifications() {
   const dialogOwner = getOwner();
   const analytics = useAnalytics();
-  const macroComputers = useMacroComputersRollout();
+  const quewdComputers = useQuewdComputersRollout();
   const platformSettings = useNotificationSettings();
   const [pushPending, setPushPending] = createSignal(false);
   const preferencesQuery = useNotificationTypePreferencesQuery();
@@ -178,7 +178,7 @@ export function Notifications() {
               <For
                 each={listedNotificationEvents(group, {
                   agentNotifications: agentNotifications().enabled,
-                  macroComputers: macroComputers().enabled,
+                  quewdComputers: quewdComputers().enabled,
                 })}
               >
                 {(event) => (

@@ -6,7 +6,7 @@
 use ai_billing::{AiAdmissionError, AiAdmissionService};
 use ai_usage::{AiFeature, UsageContext};
 use chrono::NaiveDate;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::{fmt::Write as _, future::Future, sync::Arc, time::Duration};
 use tracing::field::Empty;
@@ -122,7 +122,7 @@ pub struct ModelCatalog {
 #[async_trait::async_trait]
 pub trait PaidPlans: Send + Sync + 'static {
     /// Whether the person is on a paid plan.
-    async fn paid(&self, user: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report>;
+    async fn paid(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report>;
 }
 
 /// The model call.
@@ -189,7 +189,7 @@ impl<M: ReplyModel> ReplyWriterService<M> {
     )]
     pub async fn write(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: WriteReplyRequest,
     ) -> Result<WriteReplyResponse, WriteReplyError> {
         validate(&request)?;
@@ -201,7 +201,7 @@ impl<M: ReplyModel> ReplyWriterService<M> {
     /// The plan check, admission and completion that [`MODEL_DEADLINE`] bounds.
     async fn write_in_time(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: WriteReplyRequest,
     ) -> Result<WriteReplyResponse, WriteReplyError> {
         let chosen = self.choose(&owner, request.model.as_deref()).await;
@@ -239,7 +239,7 @@ impl<M: ReplyModel> ReplyWriterService<M> {
     /// a draft is never billed without knowing the plan includes the model.
     pub(crate) async fn choose(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         requested: Option<&str>,
     ) -> ChosenModel {
         let free = ChosenModel {

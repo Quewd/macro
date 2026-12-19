@@ -9,7 +9,7 @@ use agent_session::domain::model::{
     SessionStatus, ThreadSession,
 };
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc;
 
@@ -60,7 +60,7 @@ impl ContainerManager for TaggedManager {
     async fn preflight(
         &self,
         _kind: AgentKind,
-        _owner: &MacroUserIdStr<'_>,
+        _owner: &QuewdUserIdStr<'_>,
     ) -> Result<Option<SessionBlocker>> {
         self.record("preflight");
         Ok(None)
@@ -137,7 +137,7 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn preview(
         &self,
-        _viewer: &MacroUserIdStr<'static>,
+        _viewer: &QuewdUserIdStr<'static>,
         _ids: &[AgentSessionId],
     ) -> SessionResult<Vec<agent_session::domain::model::SessionPreviewCandidate>> {
         unimplemented!("the router never previews sessions")
@@ -162,7 +162,7 @@ impl AgentSessionRepo for FixedBotSessions {
             task_id: None,
             id,
             owner_id: model_owner::Owner::User(
-                MacroUserIdStr::try_from("macro|owner@quewd.com".to_owned())
+                QuewdUserIdStr::try_from("macro|owner@quewd.com".to_owned())
                     .expect("valid user id"),
             ),
             thread_id: None,
@@ -199,7 +199,7 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn recent_for_owner(
         &self,
-        _owner: &MacroUserIdStr<'_>,
+        _owner: &QuewdUserIdStr<'_>,
         _limit: std::num::NonZeroUsize,
     ) -> SessionResult<Vec<agent_session::domain::model::AgentSession>> {
         unimplemented!("the router never summarizes an owner's recent sessions")
@@ -271,7 +271,7 @@ impl AgentSessionRepo for FixedBotSessions {
     async fn add_follower(
         &self,
         _id: AgentSessionId,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
     ) -> SessionResult<()> {
         unimplemented!("this adapter does not dispatch turns")
     }
@@ -330,14 +330,14 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn user_sandbox_size(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
     ) -> SessionResult<SandboxSize> {
         unimplemented!("resizing is the harness service's job")
     }
 
     async fn set_user_sandbox_size(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _size: SandboxSize,
     ) -> SessionResult<()> {
         unimplemented!("resizing is the harness service's job")
@@ -345,14 +345,14 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn user_coding_preferences(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
     ) -> SessionResult<CodingPreferences> {
         unimplemented!("coding preferences are read when a session opens")
     }
 
     async fn set_user_coding_preferences(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _preferences: CodingPreferences,
     ) -> SessionResult<()> {
         unimplemented!("coding preferences are read when a session opens")
@@ -421,7 +421,7 @@ async fn preflight_routes_by_kind_before_any_session_exists() {
         codex.clone(),
         FixedBotSessions(bot_id::CURSOR_BOT_ID, "cursor"),
     );
-    let owner = MacroUserIdStr::try_from_email("asker@example.com").expect("a valid user id");
+    let owner = QuewdUserIdStr::try_from_email("asker@example.com").expect("a valid user id");
 
     assert_eq!(
         router.preflight(AgentKind::Cursor, &owner).await.unwrap(),

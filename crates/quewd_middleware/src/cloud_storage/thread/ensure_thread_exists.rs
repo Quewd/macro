@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use axum::middleware::Next;
 use axum::response::Response;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::thread::EmailThreadPermission;
 use model_entity::EntityType;
 use models_permissions::share_permission::SharePermissionV2;
@@ -53,12 +53,12 @@ pub async fn insert_thread_share_permissions(
 
     // Get the thread owner
     let owner_result: Option<String> =
-        quewd_db_client::share_permission::get::get_macro_id_from_thread_id(db, thread_id)
+        quewd_db_client::share_permission::get::get_quewd_id_from_thread_id(db, thread_id)
             .await
             .context("Failed to get thread owner for email")?;
 
     let owner_id = if let Some(owner_result) = owner_result {
-        MacroUserIdStr::parse_from_str(&owner_result)
+        QuewdUserIdStr::parse_from_str(&owner_result)
             .context("invalid macro user id")?
             .into_owned()
     } else {

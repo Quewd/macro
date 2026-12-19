@@ -45,7 +45,7 @@ async fn transient_create_retries_keep_identity_and_trigger_controls_keep_source
         }
         received
     });
-    let sender = MacroUserIdStr::try_from_email("asker@example.com").unwrap();
+    let sender = QuewdUserIdStr::try_from_email("asker@example.com").unwrap();
     let request = CreateAgentSessionRequest {
         origin: trigger_context::TriggerOrigin::Unknown,
         id: Some(session.as_uuid()),
@@ -100,7 +100,7 @@ async fn a_call_the_service_never_answers_gives_up() {
             held.push(socket);
         }
     });
-    let sender = MacroUserIdStr::try_from_email("asker@example.com").unwrap();
+    let sender = QuewdUserIdStr::try_from_email("asker@example.com").unwrap();
 
     let started = tokio::time::Instant::now();
     let error = api

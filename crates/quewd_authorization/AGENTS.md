@@ -29,7 +29,7 @@ an entity is an entity-access receipt in the calling domain, not this crate.
 - Spans record `auth.credential` and the opaque `auth.principal_id`; never the
   user id or its hash: it is an email.
 - Bot and user-API-key authorizers are required (`NoBotAuthorizer`,
-  `NoUserApiKeyAuthorizer` opt out); services with MacroDB wire the `Pg*`
+  `NoUserApiKeyAuthorizer` opt out); services with QuewdDB wire the `Pg*`
   ones, as `services/calendar_service` does.
 - Layer `rewrite_program_json` inside compression so it reads the handler's
   JSON.

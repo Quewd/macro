@@ -1,5 +1,5 @@
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { maskSecretsInJson } from '../redaction/index.ts';
 import { type Disk, jsonLine } from './disk.ts';
 

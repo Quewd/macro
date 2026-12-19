@@ -1,13 +1,13 @@
 use super::*;
 use connectors::fake::{ApiCall, FakeConnection, FakeConnectors};
 use connectors::{ApiResponse, Connectors};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 fn connection() -> Connection {
     Connection {
         id: quewd_uuid::generate_uuid_v7(),
         namespace: quewd_uuid::generate_uuid_v7(),
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@test.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@test.example.com")
             .unwrap()
             .into_owned(),
         scope: Scope::Personal,
@@ -22,7 +22,7 @@ fn connection() -> Connection {
 fn note() -> Note {
     serde_json::from_value(json!({
         "id": "not_123456789abcde", "title": "Design review",
-        "owner": {"name": "Owner", "email": "owner@test.com"},
+        "owner": {"name": "Owner", "email": "owner@test.example.com"},
         "created_at": "2026-10-07T11:00:00Z",
         "updated_at": "2026-10-07T15:00:00Z", "deleted_at": null,
         "web_url": "https://notes.granola.ai/d/example",
@@ -40,7 +40,7 @@ fn note() -> Note {
 /// Without transcript timing, a meeting starts when its calendar event was
 /// scheduled, so an old note never sorts as a meeting held today.
 #[test]
-fn meetings_without_transcripts_start_at_their_calendar_event_without_macro_participants() {
+fn meetings_without_transcripts_start_at_their_calendar_event_without_quewd_participants() {
     let call = map_meeting(&connection(), note(), vec![]).unwrap();
     assert_eq!(
         call.started_at.unwrap().to_rfc3339(),
@@ -146,7 +146,7 @@ async fn without_api_access_nothing_is_called() {
     let user = connection().user_id;
     let fake = FakeConnectors::new()
         .with_connect_app("granola", false)
-        .with_macro_connect_enabled(&user)
+        .with_quewd_connect_enabled(&user)
         .with_connection(&user, FakeConnection::app("granola"));
     let adapter = GranolaApi(Arc::new(fake.build()));
     assert!(

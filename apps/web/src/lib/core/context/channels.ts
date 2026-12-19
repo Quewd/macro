@@ -1,7 +1,7 @@
 import { useFlowTrace } from '@app/observability/flow';
 import type { DateValue } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import {
   type ChannelDirectory,

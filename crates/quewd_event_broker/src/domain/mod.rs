@@ -1,4 +1,4 @@
-/// Domain models: per-topic event traits, [`Event`](models::Event), [`MacroEvent`](models::MacroEvent), and error types.
+/// Domain models: per-topic event traits, [`Event`](models::Event), [`QuewdEvent`](models::QuewdEvent), and error types.
 pub mod models;
 
 /// Port traits: the inbound and outbound boundaries of the broker.

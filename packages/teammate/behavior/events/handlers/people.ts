@@ -1,4 +1,4 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
 import { inWake, type Wakes } from '../../agent/wakes.ts';
 import type { ChatContext } from '../../capabilities/chat/context.ts';
 import {

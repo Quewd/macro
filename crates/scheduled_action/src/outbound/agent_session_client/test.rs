@@ -2,7 +2,7 @@ use super::*;
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_session::domain::model::{AgentSessionId, SessionSource, SessionVisibility};
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use serde_json::{Value, json};
 use std::{
@@ -115,7 +115,7 @@ async fn server(replies: Vec<Reply>) -> Server {
 
 fn selection() -> ValidateRoutineSession {
     ValidateRoutineSession {
-        owner: MacroUserIdStr::parse_from_str("macro|routine@quewd.com").unwrap(),
+        owner: QuewdUserIdStr::parse_from_str("macro|routine@quewd.com").unwrap(),
         bot_id: BotId::new_from_uuid(generate_uuid_v7()),
         model: Some("selected/runtime-model".into()),
         mcp_servers: vec![bots::domain::models::AgentMcpServer {

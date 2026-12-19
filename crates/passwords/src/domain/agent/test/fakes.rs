@@ -9,7 +9,7 @@ use crate::domain::{
     service::test::fakes::{FakeEnrollment, FakeRepository},
 };
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{
     collections::HashMap,
     sync::{
@@ -28,7 +28,7 @@ pub struct FakeDirectory {
 }
 #[async_trait]
 impl AgentDirectory for FakeDirectory {
-    async fn resolve(&self, user: &MacroUserIdStr<'_>) -> Result<Option<DirectoryAgent>, Error> {
+    async fn resolve(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<DirectoryAgent>, Error> {
         let call = self.calls.fetch_add(1, Ordering::SeqCst);
         if self
             .revoke_after
@@ -57,7 +57,7 @@ pub struct FakeAgentAvailability {
 }
 #[async_trait]
 impl AgentAvailability for FakeAgentAvailability {
-    async fn agent_vault_enabled(&self, user: &MacroUserIdStr<'_>) -> bool {
+    async fn agent_vault_enabled(&self, user: &QuewdUserIdStr<'_>) -> bool {
         self.evaluated
             .lock()
             .unwrap()
@@ -84,7 +84,7 @@ pub struct FakeAgents {
     pub delivered: Mutex<Vec<Uuid>>,
     pub calls: AtomicUsize,
     /// Current human team administrators, used as reviewers.
-    pub admins: Mutex<Vec<MacroUserIdStr<'static>>>,
+    pub admins: Mutex<Vec<QuewdUserIdStr<'static>>>,
     /// Publisher identity retained per operation or enrollment key.
     pub publishers: Mutex<HashMap<Uuid, (String, AgentAction)>>,
     /// Enrollment keys the fixture marks retired.
@@ -303,9 +303,9 @@ impl AgentRepository for FakeAgents {
         &self,
         _: TeamId,
         item: ItemId,
-        after: Option<&MacroUserIdStr<'_>>,
+        after: Option<&QuewdUserIdStr<'_>>,
         limit: u8,
-    ) -> Result<Vec<(MacroUserIdStr<'static>, AgentAccessRow)>, Error> {
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, AgentAccessRow)>, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let mut rows: Vec<_> = self
             .rows
@@ -317,7 +317,7 @@ impl AgentRepository for FakeAgents {
             })
             .map(|((_, agent), row)| {
                 (
-                    MacroUserIdStr::parse_from_str(agent)
+                    QuewdUserIdStr::parse_from_str(agent)
                         .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row.clone(),
@@ -331,8 +331,8 @@ impl AgentRepository for FakeAgents {
     async fn agent_access(
         &self,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
-        creator: Option<&MacroUserIdStr<'_>>,
+        agent: &QuewdUserIdStr<'_>,
+        creator: Option<&QuewdUserIdStr<'_>>,
         after: Option<ItemId>,
         limit: u8,
     ) -> Result<Vec<(Record, Option<AgentAccessRow>)>, Error> {
@@ -371,7 +371,7 @@ impl AgentRepository for FakeAgents {
     async fn catalog(
         &self,
         team: TeamId,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         _: &str,
         after: Option<ItemId>,
         limit: u8,
@@ -398,7 +398,7 @@ impl AgentRepository for FakeAgents {
         &self,
         _: TeamId,
         items: &[ItemId],
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<(ItemId, AgentAccessRow)>, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         let rows = self.rows.lock().unwrap();
@@ -573,7 +573,7 @@ impl AgentRepository for FakeAgents {
     async fn pending(
         &self,
         team: TeamId,
-        creator: Option<&MacroUserIdStr<'_>>,
+        creator: Option<&QuewdUserIdStr<'_>>,
         _: Option<Uuid>,
         limit: u8,
     ) -> Result<Vec<PendingRequest>, Error> {
@@ -593,7 +593,7 @@ impl AgentRepository for FakeAgents {
                     creator.is_none_or(|creator| record.user_id.as_ref() == creator.as_ref());
                 (record.metadata.team_id == team && manageable).then(|| PendingRequest {
                     record,
-                    agent: MacroUserIdStr::parse_from_str(agent)
+                    agent: QuewdUserIdStr::parse_from_str(agent)
                         .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row: row.clone(),
@@ -608,7 +608,7 @@ impl AgentRepository for FakeAgents {
         _: TeamId,
         item: ItemId,
         request: Uuid,
-    ) -> Result<Option<(MacroUserIdStr<'static>, AgentAccessRow)>, Error> {
+    ) -> Result<Option<(QuewdUserIdStr<'static>, AgentAccessRow)>, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(self
             .rows
@@ -624,7 +624,7 @@ impl AgentRepository for FakeAgents {
             })
             .map(|((_, agent), row)| {
                 (
-                    MacroUserIdStr::parse_from_str(agent)
+                    QuewdUserIdStr::parse_from_str(agent)
                         .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row.clone(),
@@ -818,8 +818,8 @@ impl AgentChannels for FakeChannels {
     async fn participants(
         &self,
         channel: Uuid,
-        users: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Error> {
+        users: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Error> {
         let participants = self.participants.lock().unwrap();
         let members = participants.get(&channel).cloned().unwrap_or_default();
         Ok(users

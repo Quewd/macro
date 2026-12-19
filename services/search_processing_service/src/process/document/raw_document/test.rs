@@ -253,7 +253,7 @@ const BUCKET: &str = "document-storage";
 
 fn saved_pdf_message(file_type: FileType, version: &str) -> SearchExtractorMessage {
     SearchExtractorMessage {
-        user_id: "macro|user@user.com".to_string(),
+        user_id: "macro|user@user.example.com".to_string(),
         document_id: SAVED_PDF.to_string(),
         file_type,
         document_version_id: Some(version.to_string()),
@@ -269,7 +269,7 @@ fn saved_pdf_message(file_type: FileType, version: &str) -> SearchExtractorMessa
     )
 )]
 async fn a_pdf_is_indexed_from_the_version_it_is_served_from(pool: sqlx::PgPool) {
-    let owner: Owner = "macro|user@user.com".to_string().try_into().unwrap();
+    let owner: Owner = "macro|user@user.example.com".to_string().try_into().unwrap();
     let served = build_cloud_storage_bucket_document_key(&owner, SAVED_PDF, 1);
     let latest = build_cloud_storage_bucket_document_key(&owner, SAVED_PDF, 2);
     let converted = build_docx_to_pdf_converted_document_key(&owner, SAVED_PDF);

@@ -66,7 +66,7 @@ vi.mock('@service-agent-harness/client', () => ({
   agentHarnessServiceClient: serviceClient,
 }));
 vi.mock('@core/user', () => ({
-  tryMacroId: (id: string) => (id.startsWith('macro|') ? id : undefined),
+  tryQuewdId: (id: string) => (id.startsWith('macro|') ? id : undefined),
   getDisplayName: (id: string) =>
     id === 'macro|alice@quewd.com' ? 'Alice Owner' : '',
 }));

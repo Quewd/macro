@@ -11,12 +11,12 @@
 use std::{future::Future, time::Duration};
 
 use call::domain::{
-    events::{CallMacroEvent, CallTopicEvent},
+    events::{CallQuewdEvent, CallTopicEvent},
     ports::CallRecordQueryService,
 };
 use kafka_util::{GroupName, KafkaEventConsumer};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection, QuewdEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message as _};
@@ -31,9 +31,9 @@ mod test;
 
 #[allow(clippy::enum_variant_names)]
 mod source {
-    use super::CallMacroEvent;
+    use super::CallQuewdEvent;
 
-    quewd_event_broker::declare_topics!(CallSourceEvent: CallMacroEvent);
+    quewd_event_broker::declare_topics!(CallSourceEvent: CallQuewdEvent);
 }
 use source::CallSourceEvent;
 
@@ -118,7 +118,7 @@ impl<Q: CallRecordQueryService, L: CallRecordLinkStore> CallArchivedConsumer<Q, 
         let consumer = KafkaConsumerAdapter::<CrmCallLinksGroup, ()>::new(consumer)
             .subscribe::<CallSourceEvent>()
             .context("failed to subscribe to the call topic")?;
-        let consumer = MacroEventConsumerService::<CallSourceEvent, _>::new(consumer);
+        let consumer = QuewdEventConsumerService::<CallSourceEvent, _>::new(consumer);
         tracing::info!(
             topics = ?CallSourceEvent::topics(),
             group = CrmCallLinksGroup::GROUP_NAME,
@@ -151,7 +151,7 @@ impl<Q: CallRecordQueryService, L: CallRecordLinkStore> CallArchivedConsumer<Q, 
                         let _guard = span.enter();
                         message.decode_payload()
                     };
-                    let Ok(CallSourceEvent::CallMacroEvent(event)) = decoded else {
+                    let Ok(CallSourceEvent::CallQuewdEvent(event)) = decoded else {
                         // Poison record: commit so it cannot wedge the partition.
                         commit_logged(&consumer, kafka_message);
                         continue;
@@ -172,8 +172,8 @@ impl<Q: CallRecordQueryService, L: CallRecordLinkStore> CallArchivedConsumer<Q, 
     }
 }
 
-fn commit_logged<C: MacroEventCollection + 'static>(
-    consumer: &MacroEventConsumerService<C, KafkaConsumerAdapter<CrmCallLinksGroup, C>>,
+fn commit_logged<C: QuewdEventCollection + 'static>(
+    consumer: &QuewdEventConsumerService<C, KafkaConsumerAdapter<CrmCallLinksGroup, C>>,
     message: &BorrowedMessage<'_>,
 ) {
     if let Err(error) = consumer.inner().commit_message(message, CommitMode::Async) {

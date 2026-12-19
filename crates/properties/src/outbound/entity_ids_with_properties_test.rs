@@ -4,7 +4,7 @@ use super::entity_properties_get_query::{
     EntityIdsWithPropertiesFilter, get_entity_ids_with_properties,
 };
 use chrono::{DateTime, TimeZone, Utc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_properties::EntityType;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
@@ -62,7 +62,7 @@ fn window<'a>(after_entity_id: Option<&'a str>) -> EntityIdsWithPropertiesFilter
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_window_reads_only_entities_with_a_property_written_in_it(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -84,7 +84,7 @@ async fn a_window_reads_only_entities_with_a_property_written_in_it(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_entity_edited_out_of_the_window_moves_no_other_past_a_page(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -122,7 +122,7 @@ async fn an_entity_edited_out_of_the_window_moves_no_other_past_a_page(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_a_window_each_entity_of_the_type_is_read_once(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {

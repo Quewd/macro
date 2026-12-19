@@ -3400,7 +3400,7 @@
           }
         }
       },
-      "MacroUserIdStr": {
+      "QuewdUserIdStr": {
         "type": "string"
       },
       "MentionedInDocumentCommentMetadata": {
@@ -4413,7 +4413,7 @@
                     "type": "null"
                   },
                   {
-                    "$ref": "#/components/schemas/MacroUserIdStr",
+                    "$ref": "#/components/schemas/QuewdUserIdStr",
                     "description": "The user who triggered the notification."
                   }
                 ]

@@ -4,7 +4,7 @@ use agent_session::domain::model::{AgentSession, AgentSessionId};
 use async_trait::async_trait;
 use code_execution::domain::{ContextShape, ExecuteRequest, Limits, Outcome, ProgramExecutor};
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, ViewAccessLevel};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
@@ -71,7 +71,7 @@ impl CodeModeService {
     async fn attach_images(
         &self,
         session: AgentSessionId,
-        acting_user: Option<&MacroUserIdStr<'static>>,
+        acting_user: Option<&QuewdUserIdStr<'static>>,
         receipt: &mut ExecutionReceipt,
     ) {
         let images = returned_images(receipt);
@@ -131,7 +131,7 @@ impl CodeModeService {
         execution: ExecutionId,
         request: ExecuteRequest,
         cancel: CancellationToken,
-    ) -> Result<(ExecutionReceipt, Option<MacroUserIdStr<'static>>), CodeModeError> {
+    ) -> Result<(ExecutionReceipt, Option<QuewdUserIdStr<'static>>), CodeModeError> {
         let mut record = ExecutionRecord {
             execution_id: execution,
             acting_as: Some(identity.acting_as),

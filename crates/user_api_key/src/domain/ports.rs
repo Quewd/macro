@@ -1,6 +1,6 @@
 //! Ports (trait contracts) for the user API key domain.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{
     CreatedUserApiKey, UserApiKey, UserApiKeyError, UserApiKeyId, UserApiKeyInfo,
@@ -17,7 +17,7 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     /// Persist a newly minted key for the user. `hash` is SHA-256 of the secret.
     fn insert_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -26,19 +26,19 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     /// Count the keys currently in the user's collection.
     fn count_keys(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<i64, Self::Err>> + Send;
 
     /// List the user's keys as id, name, and created_at, newest first.
     fn list_keys(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<UserApiKeyInfo>, Self::Err>> + Send;
 
     /// Remove one of the user's keys by id. Returns `true` when a row was removed.
     fn delete_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
@@ -47,7 +47,7 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     /// the keys they return stays live.
     fn replace_keys_named(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -59,7 +59,7 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     /// never leave two keys with the name.
     fn insert_key_unless_named(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -71,7 +71,7 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     /// were removed.
     fn delete_keys_named_before(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
         hash: &[u8; 32],
     ) -> impl Future<Output = Result<u64, Self::Err>> + Send;
@@ -84,7 +84,7 @@ pub trait UserApiKeysRepo: Send + Sync + 'static {
     fn find_user_id_by_key(
         &self,
         key: &UserApiKey,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 }
 
 /// Inbound service port: the user API key API used by drivers (HTTP).
@@ -93,7 +93,7 @@ pub trait UserApiKeyService: Send + Sync + 'static {
     /// nowhere else.
     fn create_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> impl Future<Output = Result<CreatedUserApiKey, UserApiKeyError>> + Send;
 
@@ -101,7 +101,7 @@ pub trait UserApiKeyService: Send + Sync + 'static {
     /// atomically, so repeating or racing this always leaves one live key.
     fn replace_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> impl Future<Output = Result<CreatedUserApiKey, UserApiKeyError>> + Send;
 
@@ -109,7 +109,7 @@ pub trait UserApiKeyService: Send + Sync + 'static {
     /// then: the existing key stays live, since its secret can't be shown again.
     fn create_key_once(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> impl Future<Output = Result<Option<CreatedUserApiKey>, UserApiKeyError>> + Send;
 
@@ -119,7 +119,7 @@ pub trait UserApiKeyService: Send + Sync + 'static {
     /// theirs under the name revokes nothing. How many were revoked.
     fn revoke_named_before(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
         key: &UserApiKey,
     ) -> impl Future<Output = Result<u64, UserApiKeyError>> + Send;
@@ -127,14 +127,14 @@ pub trait UserApiKeyService: Send + Sync + 'static {
     /// List the user's keys as id, name, and created_at.
     fn list_keys(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<UserApiKeyInfo>, UserApiKeyError>> + Send;
 
     /// Delete one of the user's keys by opaque id. [UserApiKeyError::NotFound]
     /// when the key does not exist in the caller's collection.
     fn delete_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
     ) -> impl Future<Output = Result<(), UserApiKeyError>> + Send;
 }

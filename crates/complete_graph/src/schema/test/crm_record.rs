@@ -48,7 +48,7 @@ async fn crm_create_mutations_require_authentication_and_team_membership() {
         assert_eq!(anonymous.errors[0].message, "authentication required");
 
         let request = async_graphql::Request::new(mutation)
-            .data(MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap())
+            .data(QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap())
             .data(graphql_crm::CrmMutationContext::new(
                 Arc::new(::crm::domain::service::NoOpCrmService),
                 Arc::new(NoOpEntityAccessService),
@@ -104,7 +104,7 @@ impl PipelineService for RecordingPipelines {
     }
     async fn entries(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         record_type: PipelineRecordType,
         records: &[Uuid],
     ) -> Result<Vec<PipelineEntry>, PipelineError> {
@@ -116,7 +116,7 @@ impl PipelineService for RecordingPipelines {
     }
     async fn rows_referencing(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: models_databases::EntityKind,
         _: &[String],
     ) -> Result<Vec<PipelineRowReference>, PipelineError> {
@@ -185,7 +185,7 @@ impl PipelineService for RecordingPipelines {
     }
     async fn entry_records(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: PipelineRecordType,
         _: &[PipelineEntry],
     ) -> Result<Vec<records::PipelineRecord>, PipelineError> {
@@ -259,7 +259,7 @@ async fn a_soup_crm_company_resolves_its_pipeline_entries() {
         .soup_service
         .set_raw_response(vec![soup_crm_company(id)]);
     let pipelines = Arc::new(RecordingPipelines::default());
-    let viewer = MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
+    let viewer = QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
     let response = harness
         .schema
         .execute(

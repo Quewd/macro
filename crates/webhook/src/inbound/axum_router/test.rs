@@ -11,10 +11,10 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rate_limit::{RateLimitConfig, RateLimitKey, RateLimitService};
 use rootcause::Report;
@@ -35,12 +35,12 @@ struct FakeService {
 
 #[derive(Debug)]
 enum ServiceCall {
-    Create(MacroUserIdStr<'static>, CreateWebhookRequest),
-    Get(MacroUserIdStr<'static>, WebhookId),
-    List(MacroUserIdStr<'static>),
-    Patch(MacroUserIdStr<'static>, WebhookId, PatchWebhookRequest),
-    Validate(MacroUserIdStr<'static>, WebhookId),
-    Delete(MacroUserIdStr<'static>, WebhookId),
+    Create(QuewdUserIdStr<'static>, CreateWebhookRequest),
+    Get(QuewdUserIdStr<'static>, WebhookId),
+    List(QuewdUserIdStr<'static>),
+    Patch(QuewdUserIdStr<'static>, WebhookId, PatchWebhookRequest),
+    Validate(QuewdUserIdStr<'static>, WebhookId),
+    Delete(QuewdUserIdStr<'static>, WebhookId),
 }
 
 #[allow(
@@ -89,11 +89,11 @@ impl FakeAuthorizationService {
     }
 }
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(UserContext {
@@ -105,7 +105,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -116,18 +116,18 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         bot_token: &str,
         bot_scope: quewd_authorization::BotScope,
         acting_user: Option<quewd_authorization::BotActingUserClaims>,
-    ) -> Result<quewd_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::BotAuthentication, Report<QuewdAuthorizationError>> {
         if bot_token != "mbot_feed_test" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         let acting_user = acting_user
             .and_then(|claims| claims.user_id)
-            .map(|user_id| quewd_authorization::MacroUserAuthentication {
+            .map(|user_id| quewd_authorization::QuewdUserAuthentication {
                 origin: quewd_authorization::CredentialOrigin::Bot,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
-                macro_user_id: MacroUserIdStr::try_from(user_id).unwrap(),
+                macro_user_id: QuewdUserIdStr::try_from(user_id).unwrap(),
                 user_context: UserContext::default(),
             });
         Ok(quewd_authorization::BotAuthentication {
@@ -143,9 +143,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.map(|user_id| UserContext {
@@ -160,7 +160,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
 impl WebhookService for FakeService {
     async fn create_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         request: CreateWebhookRequest,
     ) -> Result<Webhook, WebhookError> {
         self.calls
@@ -181,7 +181,7 @@ impl WebhookService for FakeService {
 
     async fn get_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<Webhook, WebhookError> {
         self.calls
@@ -202,7 +202,7 @@ impl WebhookService for FakeService {
 
     async fn list_webhooks(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
     ) -> Result<ListWebhooksResponse, WebhookError> {
         self.calls.lock().unwrap().push(ServiceCall::List(caller));
         match self.response.lock().unwrap().take().unwrap_or_else(|| {
@@ -217,7 +217,7 @@ impl WebhookService for FakeService {
 
     async fn patch_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
         request: PatchWebhookRequest,
     ) -> Result<Webhook, WebhookError> {
@@ -239,7 +239,7 @@ impl WebhookService for FakeService {
 
     async fn validate_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<ValidateWebhookResponse, WebhookError> {
         self.calls
@@ -260,7 +260,7 @@ impl WebhookService for FakeService {
 
     async fn delete_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<(), WebhookError> {
         self.calls
@@ -647,7 +647,7 @@ async fn send_request(
     uri: &str,
     body: serde_json::Value,
 ) -> axum::response::Response {
-    let authorization_state = MacroAuthorizationState::new(Arc::new(authorization));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(authorization));
     let router = webhook_router::<_, _, _, ()>(WebhookRouterState::new(
         service,
         limiter,

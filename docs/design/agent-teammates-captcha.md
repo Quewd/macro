@@ -121,7 +121,7 @@ address or sign-in.
   (`OVERRIDE_CAPSOLVER_API_URL`).
 - `brain_bench` (`agent_harness_service`, feature `brain-bench`, never built by default): the
   brain CAPTCHA and Fireworks routes alone, with a fixed bench key, an in-memory usage ledger and a
-  migrated MacroDB (`--database-url`) for the solver runs, for driving the whole chain locally
+  migrated QuewdDB (`--database-url`) for the solver runs, for driving the whole chain locally
   without a stack.
 - `capsolver_live_contract` (ignored unless `CAPSOLVER_API_KEY` is set): two real solves of
   Cloudflare's and Google's test site keys.

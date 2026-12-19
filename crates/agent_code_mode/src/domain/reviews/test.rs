@@ -117,7 +117,7 @@ impl ExecutionStore for Executions {
     }
 }
 struct Actions {
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
     archived: AtomicBool,
     prompter: Mutex<Option<TurnPrompter>>,
     active_turn: Mutex<Option<agent_runtime_protocol::domain::action::AgentActionId>>,
@@ -144,7 +144,7 @@ struct Actions {
     dependency: Mutex<Option<Uuid>>,
 }
 impl Actions {
-    async fn act(&self, account_holder: &MacroUserIdStr<'static>, call: String) {
+    async fn act(&self, account_holder: &QuewdUserIdStr<'static>, call: String) {
         self.actors.lock().unwrap().push(account_holder.to_string());
         self.calls.lock().unwrap().push(call);
         self.action_started.notify_one();
@@ -178,7 +178,7 @@ impl ReviewActions for Actions {
     }
     async fn approvable(
         &self,
-        account_holder: &MacroUserIdStr<'static>,
+        account_holder: &QuewdUserIdStr<'static>,
         record: &ReviewRecord,
     ) -> Result<bool, CodeModeError> {
         assert_eq!(account_holder, &record.acting_user);
@@ -186,7 +186,7 @@ impl ReviewActions for Actions {
     }
     async fn released(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         record: &ReviewRecord,
     ) -> Result<(), CodeModeError> {
         assert_eq!(owner, &self.owner);
@@ -195,7 +195,7 @@ impl ReviewActions for Actions {
     }
     async fn presentable(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         _: &ReviewRecord,
     ) -> Result<(), CodeModeError> {
         assert_eq!(owner, &self.owner);
@@ -206,7 +206,7 @@ impl ReviewActions for Actions {
     }
     async fn send_email(
         &self,
-        account_holder: &MacroUserIdStr<'static>,
+        account_holder: &QuewdUserIdStr<'static>,
         draft: &EmailDraft,
     ) -> Result<EmailResult, CodeModeError> {
         self.act(account_holder, draft.subject.clone()).await;
@@ -220,14 +220,14 @@ impl ReviewActions for Actions {
     }
     async fn create_calendar_event(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &CalendarDraft,
     ) -> Result<CalendarResult, CodeModeError> {
         unreachable!("these tests present email and import reviews")
     }
     async fn start_import(
         &self,
-        account_holder: &MacroUserIdStr<'static>,
+        account_holder: &QuewdUserIdStr<'static>,
         _: &ReviewRecord,
         _: &ImportDraft,
     ) -> Result<ImportResult, CodeModeError> {
@@ -244,7 +244,7 @@ impl ReviewActions for Actions {
     }
     async fn present(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         record: &ReviewRecord,
     ) -> Result<(), CodeModeError> {
         assert_eq!(owner, &self.owner);
@@ -267,7 +267,7 @@ impl ReviewActions for Actions {
     }
     async fn present_view(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
         view: &PresentedView,
     ) -> Result<(), CodeModeError> {
@@ -287,7 +287,7 @@ impl Fixture {
     fn new() -> Self {
         let session = AgentSessionId::new_from_uuid(quewd_uuid::generate_uuid_v7());
         let execution = ExecutionId::mint();
-        let owner = MacroUserIdStr::parse_from_str("macro|reviews@macro.local")
+        let owner = QuewdUserIdStr::parse_from_str("macro|reviews@macro.local")
             .unwrap()
             .into_owned();
         let store = Arc::new(Store::default());
@@ -401,7 +401,7 @@ async fn a_review_records_the_turn_running_when_it_was_created() {
 #[tokio::test]
 async fn owner_receipt_execution_and_archive_are_enforced_before_creation() {
     let f = Fixture::new();
-    let stranger = MacroUserIdStr::parse_from_str("macro|other@macro.local")
+    let stranger = QuewdUserIdStr::parse_from_str("macro|other@macro.local")
         .unwrap()
         .into_owned();
     assert!(matches!(
@@ -1232,7 +1232,7 @@ async fn dismissing_an_import_wakes_the_session() {
 #[tokio::test]
 async fn requester_reviews_are_decided_and_executed_only_with_their_account() {
     let f = Fixture::new();
-    let requester = MacroUserIdStr::try_from_email("requester@example.com").unwrap();
+    let requester = QuewdUserIdStr::try_from_email("requester@example.com").unwrap();
     let access = EntityAccessReceipt::dangerously_assert_authenticated_user(
         requester.clone(),
         &f.session.to_string(),
@@ -1402,7 +1402,7 @@ async fn an_oversized_view_is_turned_back() {
 #[tokio::test]
 async fn a_view_is_presented_only_by_its_session_and_execution() {
     let f = Fixture::new();
-    let stranger = MacroUserIdStr::parse_from_str("macro|other@macro.local")
+    let stranger = QuewdUserIdStr::parse_from_str("macro|other@macro.local")
         .unwrap()
         .into_owned();
     let input = |execution_id| PresentView {

@@ -2,7 +2,7 @@ use super::insert_bom_parts;
 use crate::history::upsert_user_history;
 use crate::share_permission::create::{create_document_permission, create_project_permission};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::{BasicDocument, FileType};
 use model::document::{ID, SaveBomPart, VersionID};
 use model::project::Project;
@@ -16,7 +16,7 @@ use sqlx::{Postgres, Transaction};
 #[tracing::instrument(skip(transaction))]
 pub async fn create_project_transaction(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     project_name: &str,
     parent_id: Option<String>,
     share_permission: &SharePermissionV2,
@@ -77,7 +77,7 @@ pub async fn create_project_transaction(
 #[allow(clippy::disallowed_methods, reason = "legacy code. fix later")]
 pub async fn create_onboarding_documents(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     project_id: &str,
     share_permission: &SharePermissionV2,
     document_names: Vec<(String, String)>,
@@ -188,7 +188,7 @@ pub async fn create_onboarding_documents(
 #[tracing::instrument(skip(transaction))]
 pub async fn create_onboarding_docx(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     project_id: &str,
     share_permission: &SharePermissionV2,
     document_name: &str,
@@ -249,7 +249,7 @@ pub async fn create_onboarding_docx(
 async fn register_owned_document(
     transaction: &mut Transaction<'_, Postgres>,
     document_id: &str,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
 ) -> anyhow::Result<()> {
     let document_uuid = quewd_uuid::string_to_uuid(document_id)?;
     let owner = model_owner::Owner::User(user_id.copied().into_owned());

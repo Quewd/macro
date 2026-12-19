@@ -12,7 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use futures::StreamExt;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::{
     convert::ConvertQueueMessage,
     document::{BomPart, BomPartWithContent, DocumentMetadata},
@@ -108,7 +108,7 @@ pub(crate) struct DocxBackfillSummary {
 #[tracing::instrument(skip(ctx, _internal_authorization, body))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Query(pagination): extract::Query<PaginationQueryParams>,
     body: Bytes,
 ) -> Result<Response, Response> {

@@ -5,8 +5,8 @@ import type {
   TemplateDates,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
-import { MacroEntity } from '../entity';
+import type { QuewdClient } from '../../utils/client';
+import { QuewdEntity } from '../entity';
 import { Initiative } from '../initiatives/initiative';
 import { PropertyDefinition } from '../properties/property-definition';
 import {
@@ -81,7 +81,7 @@ function starterWire(starter: ProjectStarterTask): StarterTask {
 }
 
 export function starterHandle(
-  client: MacroClient,
+  client: QuewdClient,
   starter: StarterTask,
 ): ProjectStarterTask {
   return {
@@ -134,15 +134,15 @@ export interface ProjectTemplateApplication {
 }
 
 /** Project defaults and starter tasks owned by a person or team. */
-export class ProjectTemplate extends MacroEntity<ProjectTemplateRecord> {
+export class ProjectTemplate extends QuewdEntity<ProjectTemplateRecord> {
   /** Construct a lazy project-template handle. */
-  static byId(client: MacroClient, id: string): ProjectTemplate {
+  static byId(client: QuewdClient, id: string): ProjectTemplate {
     return new ProjectTemplate(client, id);
   }
 
   /** Seed a template handle from a create or list response. */
   static from(
-    client: MacroClient,
+    client: QuewdClient,
     record: ProjectTemplateRecord,
   ): ProjectTemplate {
     return new ProjectTemplate(client, record.id, record);

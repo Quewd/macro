@@ -4,7 +4,7 @@
 
 extern crate self as quewd_config;
 
-pub use quewd_config_derive::MacroConfig;
+pub use quewd_config_derive::QuewdConfig;
 
 use serde::de::{
     self, DeserializeOwned, DeserializeSeed, Error as _, IntoDeserializer, MapAccess, Visitor,
@@ -25,7 +25,7 @@ mod test;
 
 /// Extract a narrowed value out of a larger config struct `E`.
 ///
-/// `#[derive(MacroConfig)]` generates one impl per field tagged with `#[from_ref]` (or every
+/// `#[derive(QuewdConfig)]` generates one impl per field tagged with `#[from_ref]` (or every
 /// field when the struct is tagged `#[from_ref_all]`), so a consumer can require just the
 /// values it needs via a bound like `where AnthropicApiKey: FromRef<E>` instead of depending
 /// on a concrete config type. Field types covered by `FromRef` must be distinct, since the
@@ -36,11 +36,11 @@ pub trait FromRef<E> {
 }
 
 /// Typed result
-pub type MacroConfigResult<T> = Result<T, MacroConfigError>;
+pub type QuewdConfigResult<T> = Result<T, QuewdConfigError>;
 
 /// Quewd config errors
 #[derive(Debug, thiserror::Error)]
-pub enum MacroConfigError {
+pub enum QuewdConfigError {
     /// Missing required value
     #[error("missing required value: {0}")]
     MissingRequiredValue(&'static str),
@@ -49,24 +49,24 @@ pub enum MacroConfigError {
     Deserialize(String),
 }
 
-impl MacroConfigError {
+impl QuewdConfigError {
     fn invalid_value(
         key: &'static str,
         expected: &'static str,
         error: impl Display,
-    ) -> MacroConfigError {
-        MacroConfigError::Deserialize(format!(
+    ) -> QuewdConfigError {
+        QuewdConfigError::Deserialize(format!(
             "failed to deserialize config key `{key}` as {expected}: {error}"
         ))
     }
 }
 
-impl de::Error for MacroConfigError {
+impl de::Error for QuewdConfigError {
     fn custom<T>(msg: T) -> Self
     where
         T: Display,
     {
-        MacroConfigError::Deserialize(msg.to_string())
+        QuewdConfigError::Deserialize(msg.to_string())
     }
 }
 
@@ -82,7 +82,7 @@ impl ConfigLoader {
     ///
     /// Non-`Option` fields are loaded with [`required_config_value`]. `Option` fields are loaded
     /// with [`optional_config_value`].
-    pub fn load<T>() -> MacroConfigResult<T>
+    pub fn load<T>() -> QuewdConfigResult<T>
     where
         T: DeserializeOwned,
     {
@@ -93,7 +93,7 @@ impl ConfigLoader {
 /// Loads a config struct from `APP_SECRETS_JSON` or environment variables.
 ///
 /// This is a convenience wrapper around [`ConfigLoader::load`].
-pub fn load<T>() -> MacroConfigResult<T>
+pub fn load<T>() -> QuewdConfigResult<T>
 where
     T: DeserializeOwned,
 {
@@ -179,8 +179,8 @@ fn read_config_value_named(key: &str) -> Option<String> {
 }
 
 /// Get a required value
-fn required_config_value(key: &'static str) -> MacroConfigResult<String> {
-    read_config_value(key).ok_or(MacroConfigError::MissingRequiredValue(key))
+fn required_config_value(key: &'static str) -> QuewdConfigResult<String> {
+    read_config_value(key).ok_or(QuewdConfigError::MissingRequiredValue(key))
 }
 
 /// Get an optional value
@@ -191,13 +191,13 @@ fn optional_config_value(key: &'static str) -> Option<String> {
 struct ConfigDeserializer;
 
 impl<'de> de::Deserializer<'de> for ConfigDeserializer {
-    type Error = MacroConfigError;
+    type Error = QuewdConfigError;
 
-    fn deserialize_any<V>(self, _visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_any<V>(self, _visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
-        Err(MacroConfigError::Deserialize(
+        Err(QuewdConfigError::Deserialize(
             "ConfigLoader can only load struct types".to_string(),
         ))
     }
@@ -207,7 +207,7 @@ impl<'de> de::Deserializer<'de> for ConfigDeserializer {
         _name: &'static str,
         fields: &'static [&'static str],
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -232,9 +232,9 @@ struct ConfigMapAccess {
 }
 
 impl<'de> MapAccess<'de> for ConfigMapAccess {
-    type Error = MacroConfigError;
+    type Error = QuewdConfigError;
 
-    fn next_key_seed<K>(&mut self, seed: K) -> MacroConfigResult<Option<K::Value>>
+    fn next_key_seed<K>(&mut self, seed: K) -> QuewdConfigResult<Option<K::Value>>
     where
         K: DeserializeSeed<'de>,
     {
@@ -247,12 +247,12 @@ impl<'de> MapAccess<'de> for ConfigMapAccess {
         seed.deserialize(key.into_deserializer()).map(Some)
     }
 
-    fn next_value_seed<V>(&mut self, seed: V) -> MacroConfigResult<V::Value>
+    fn next_value_seed<V>(&mut self, seed: V) -> QuewdConfigResult<V::Value>
     where
         V: DeserializeSeed<'de>,
     {
         let key = self.current_key.take().ok_or_else(|| {
-            MacroConfigError::Deserialize("config value requested before config key".to_string())
+            QuewdConfigError::Deserialize("config value requested before config key".to_string())
         })?;
 
         seed.deserialize(ConfigValueDeserializer { key })
@@ -268,7 +268,7 @@ struct ConfigValueDeserializer {
 }
 
 impl ConfigValueDeserializer {
-    fn required_value(self) -> MacroConfigResult<ConfigRawValueDeserializer> {
+    fn required_value(self) -> QuewdConfigResult<ConfigRawValueDeserializer> {
         required_config_value(self.key).map(|value| ConfigRawValueDeserializer {
             key: self.key,
             value,
@@ -277,142 +277,142 @@ impl ConfigValueDeserializer {
 }
 
 impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
-    type Error = MacroConfigError;
+    type Error = QuewdConfigError;
 
-    fn deserialize_any<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_any<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_any(visitor)
     }
 
-    fn deserialize_bool<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_bool<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_bool(visitor)
     }
 
-    fn deserialize_i8<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i8<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_i8(visitor)
     }
 
-    fn deserialize_i16<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i16<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_i16(visitor)
     }
 
-    fn deserialize_i32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_i32(visitor)
     }
 
-    fn deserialize_i64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_i64(visitor)
     }
 
-    fn deserialize_i128<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i128<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_i128(visitor)
     }
 
-    fn deserialize_u8<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u8<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_u8(visitor)
     }
 
-    fn deserialize_u16<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u16<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_u16(visitor)
     }
 
-    fn deserialize_u32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_u32(visitor)
     }
 
-    fn deserialize_u64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_u64(visitor)
     }
 
-    fn deserialize_u128<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u128<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_u128(visitor)
     }
 
-    fn deserialize_f32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_f32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_f32(visitor)
     }
 
-    fn deserialize_f64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_f64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_f64(visitor)
     }
 
-    fn deserialize_char<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_char<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_char(visitor)
     }
 
-    fn deserialize_str<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_str<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_str(visitor)
     }
 
-    fn deserialize_string<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_string<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_string(visitor)
     }
 
-    fn deserialize_bytes<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_bytes<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_bytes(visitor)
     }
 
-    fn deserialize_byte_buf<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_byte_buf<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_byte_buf(visitor)
     }
 
-    fn deserialize_option<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_option<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -426,7 +426,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         }
     }
 
-    fn deserialize_unit<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_unit<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -437,7 +437,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         self,
         name: &'static str,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -449,7 +449,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         self,
         name: &'static str,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -457,14 +457,14 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
             .deserialize_newtype_struct(name, visitor)
     }
 
-    fn deserialize_seq<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_seq<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_seq(visitor)
     }
 
-    fn deserialize_tuple<V>(self, len: usize, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_tuple<V>(self, len: usize, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -476,7 +476,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         name: &'static str,
         len: usize,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -484,7 +484,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
             .deserialize_tuple_struct(name, len, visitor)
     }
 
-    fn deserialize_map<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_map<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -496,7 +496,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         name: &'static str,
         fields: &'static [&'static str],
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -509,7 +509,7 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
         name: &'static str,
         variants: &'static [&'static str],
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -517,14 +517,14 @@ impl<'de> de::Deserializer<'de> for ConfigValueDeserializer {
             .deserialize_enum(name, variants, visitor)
     }
 
-    fn deserialize_identifier<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_identifier<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.required_value()?.deserialize_identifier(visitor)
     }
 
-    fn deserialize_ignored_any<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_ignored_any<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -538,135 +538,135 @@ struct ConfigRawValueDeserializer {
 }
 
 impl ConfigRawValueDeserializer {
-    fn parse<T>(self, expected: &'static str) -> MacroConfigResult<T>
+    fn parse<T>(self, expected: &'static str) -> QuewdConfigResult<T>
     where
         T: FromStr,
         T::Err: Display,
     {
         self.value
             .parse()
-            .map_err(|error| MacroConfigError::invalid_value(self.key, expected, error))
+            .map_err(|error| QuewdConfigError::invalid_value(self.key, expected, error))
     }
 
-    fn parse_json(self, expected: &'static str) -> MacroConfigResult<Value> {
+    fn parse_json(self, expected: &'static str) -> QuewdConfigResult<Value> {
         serde_json::from_str(&self.value)
-            .map_err(|error| MacroConfigError::invalid_value(self.key, expected, error))
+            .map_err(|error| QuewdConfigError::invalid_value(self.key, expected, error))
     }
 }
 
 impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
-    type Error = MacroConfigError;
+    type Error = QuewdConfigError;
 
-    fn deserialize_any<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_any<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         match serde_json::from_str::<Value>(&self.value) {
             Ok(value) => value
                 .deserialize_any(visitor)
-                .map_err(MacroConfigError::custom),
+                .map_err(QuewdConfigError::custom),
             Err(_) => visitor.visit_string(self.value),
         }
     }
 
-    fn deserialize_bool<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_bool<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_bool(self.parse("bool")?)
     }
 
-    fn deserialize_i8<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i8<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_i8(self.parse("i8")?)
     }
 
-    fn deserialize_i16<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i16<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_i16(self.parse("i16")?)
     }
 
-    fn deserialize_i32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_i32(self.parse("i32")?)
     }
 
-    fn deserialize_i64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_i64(self.parse("i64")?)
     }
 
-    fn deserialize_i128<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_i128<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_i128(self.parse("i128")?)
     }
 
-    fn deserialize_u8<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u8<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_u8(self.parse("u8")?)
     }
 
-    fn deserialize_u16<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u16<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_u16(self.parse("u16")?)
     }
 
-    fn deserialize_u32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_u32(self.parse("u32")?)
     }
 
-    fn deserialize_u64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_u64(self.parse("u64")?)
     }
 
-    fn deserialize_u128<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_u128<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_u128(self.parse("u128")?)
     }
 
-    fn deserialize_f32<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_f32<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_f32(self.parse("f32")?)
     }
 
-    fn deserialize_f64<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_f64<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_f64(self.parse("f64")?)
     }
 
-    fn deserialize_char<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_char<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         let mut chars = self.value.chars();
         let Some(char_value) = chars.next() else {
-            return Err(MacroConfigError::invalid_value(
+            return Err(QuewdConfigError::invalid_value(
                 self.key,
                 "char",
                 "expected a single character",
@@ -674,7 +674,7 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         };
 
         if chars.next().is_some() {
-            return Err(MacroConfigError::invalid_value(
+            return Err(QuewdConfigError::invalid_value(
                 self.key,
                 "char",
                 "expected a single character",
@@ -684,35 +684,35 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         visitor.visit_char(char_value)
     }
 
-    fn deserialize_str<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_str<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_string(self.value)
     }
 
-    fn deserialize_string<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_string<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_string(self.value)
     }
 
-    fn deserialize_bytes<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_bytes<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_byte_buf(self.value.into_bytes())
     }
 
-    fn deserialize_byte_buf<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_byte_buf<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_byte_buf(self.value.into_bytes())
     }
 
-    fn deserialize_option<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_option<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -723,14 +723,14 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         }
     }
 
-    fn deserialize_unit<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_unit<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         if self.value.is_empty() || self.value == "null" {
             visitor.visit_unit()
         } else {
-            Err(MacroConfigError::invalid_value(
+            Err(QuewdConfigError::invalid_value(
                 self.key,
                 "unit",
                 "expected empty string or null",
@@ -742,7 +742,7 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         self,
         _name: &'static str,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
@@ -753,29 +753,29 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         self,
         _name: &'static str,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_newtype_struct(self)
     }
 
-    fn deserialize_seq<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_seq<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.parse_json("JSON array")?
             .deserialize_seq(visitor)
-            .map_err(MacroConfigError::custom)
+            .map_err(QuewdConfigError::custom)
     }
 
-    fn deserialize_tuple<V>(self, len: usize, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_tuple<V>(self, len: usize, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.parse_json("JSON array")?
             .deserialize_tuple(len, visitor)
-            .map_err(MacroConfigError::custom)
+            .map_err(QuewdConfigError::custom)
     }
 
     fn deserialize_tuple_struct<V>(
@@ -783,22 +783,22 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         name: &'static str,
         len: usize,
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.parse_json("JSON array")?
             .deserialize_tuple_struct(name, len, visitor)
-            .map_err(MacroConfigError::custom)
+            .map_err(QuewdConfigError::custom)
     }
 
-    fn deserialize_map<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_map<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.parse_json("JSON object")?
             .deserialize_map(visitor)
-            .map_err(MacroConfigError::custom)
+            .map_err(QuewdConfigError::custom)
     }
 
     fn deserialize_struct<V>(
@@ -806,13 +806,13 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         name: &'static str,
         fields: &'static [&'static str],
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         self.parse_json("JSON object")?
             .deserialize_struct(name, fields, visitor)
-            .map_err(MacroConfigError::custom)
+            .map_err(QuewdConfigError::custom)
     }
 
     fn deserialize_enum<V>(
@@ -820,26 +820,26 @@ impl<'de> de::Deserializer<'de> for ConfigRawValueDeserializer {
         name: &'static str,
         variants: &'static [&'static str],
         visitor: V,
-    ) -> MacroConfigResult<V::Value>
+    ) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         match serde_json::from_str::<Value>(&self.value) {
             Ok(value) => value
                 .deserialize_enum(name, variants, visitor)
-                .map_err(MacroConfigError::custom),
+                .map_err(QuewdConfigError::custom),
             Err(_) => visitor.visit_enum(self.value.into_deserializer()),
         }
     }
 
-    fn deserialize_identifier<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_identifier<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {
         visitor.visit_string(self.value)
     }
 
-    fn deserialize_ignored_any<V>(self, visitor: V) -> MacroConfigResult<V::Value>
+    fn deserialize_ignored_any<V>(self, visitor: V) -> QuewdConfigResult<V::Value>
     where
         V: Visitor<'de>,
     {

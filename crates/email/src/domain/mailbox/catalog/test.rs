@@ -1,5 +1,5 @@
 use super::*;
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use models_email::service::link::{Link, UserProvider};
 use std::sync::{Arc, Mutex};
 
@@ -54,7 +54,7 @@ impl InboxAccessRepository for Fake {
 impl InboxCatalogRepository for Fake {
     async fn accessible_details(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<InboxCatalogFacts>, MailboxError> {
         Ok(self
             .listed
@@ -82,7 +82,7 @@ impl InboxCatalogRepository for Fake {
 fn link(id: Uuid, owner: &str) -> Link {
     Link {
         id,
-        macro_id: MacroUserIdStr::try_from(owner.to_string()).unwrap(),
+        macro_id: QuewdUserIdStr::try_from(owner.to_string()).unwrap(),
         fusionauth_user_id: "test-user".into(),
         email_address: EmailStr::try_from("inbox@example.com".to_string()).unwrap(),
         provider: UserProvider::Gmail,
@@ -162,7 +162,7 @@ async fn listing_marks_only_the_callers_own_inboxes_as_owned() {
         listed: vec![link(OWN, CALLER), link(SHARED, OWNER)],
         ..Default::default()
     };
-    let caller = MacroUserIdStr::try_from(CALLER.to_string()).unwrap();
+    let caller = QuewdUserIdStr::try_from(CALLER.to_string()).unwrap();
 
     let entries = service(fake).list(&caller).await.unwrap();
 

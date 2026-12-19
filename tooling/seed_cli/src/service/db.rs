@@ -32,7 +32,7 @@ pub struct AdoptOrSeedUserArgs {
     /// The `macro|email` user id.
     pub user_id: String,
     /// Derived uuid used when no `macro_user` row exists for the email.
-    pub derived_macro_user_id: Uuid,
+    pub derived_quewd_user_id: Uuid,
     /// First name for `macro_user_info`.
     pub first_name: String,
     /// Last name for `macro_user_info`.
@@ -581,7 +581,7 @@ impl SeedDb {
 
     /// Delegate an email link from its owner to another user.
     #[tracing::instrument(skip(self), err)]
-    pub async fn insert_macro_user_link(
+    pub async fn insert_quewd_user_link(
         &self,
         primary_macro_id: &str,
         child_macro_id: &str,
@@ -608,7 +608,7 @@ impl SeedDb {
         let AdoptOrSeedUserArgs {
             email,
             user_id,
-            derived_macro_user_id,
+            derived_quewd_user_id,
             first_name,
             last_name,
             stripe_customer_id,
@@ -630,14 +630,14 @@ impl SeedDb {
                 sqlx::query!(
                     r#"INSERT INTO macro_user (id, username, email, stripe_customer_id, has_trialed)
                        VALUES ($1, $2, $3, $4, false)"#,
-                    derived_macro_user_id,
+                    derived_quewd_user_id,
                     email,
                     email,
                     stripe_customer_id,
                 )
                 .execute(transaction.as_mut())
                 .await?;
-                derived_macro_user_id
+                derived_quewd_user_id
             }
         };
 

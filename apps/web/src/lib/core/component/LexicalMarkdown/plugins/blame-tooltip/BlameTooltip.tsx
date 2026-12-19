@@ -8,7 +8,7 @@ import {
   getDisplayName,
   getDisplayNameParts,
   getShownEmail,
-  tryMacroId,
+  tryQuewdId,
 } from '@core/user';
 import { formatRelativeTimestamp } from '@entity';
 import { useNodeBlameQuery } from '@queries/blame';
@@ -31,7 +31,7 @@ function UserLine(props: { authorId: string; editedAt: Date }) {
   const name = useAuthorName(
     () => props.authorId,
     (userId) => {
-      const macroId = tryMacroId(userId);
+      const macroId = tryQuewdId(userId);
       return (
         getDisplayNameParts(macroId).firstName ||
         (macroId ? (getShownEmail(macroId) ?? getDisplayName(macroId)) : userId)

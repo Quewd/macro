@@ -1,7 +1,7 @@
 //! Composition root of the search freshness probe: one probe per entity type,
 //! all acting as the probe user through the public gateway.
 
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_service_urls::ApiGatewayUrl;
 use search_freshness_probe::config::Config;
 use search_freshness_probe::domain::model::CrowdedPrefix;
@@ -12,7 +12,7 @@ use search_freshness_probe::domain::watch::Schedule;
 use search_freshness_probe::inbound::health;
 use search_freshness_probe::outbound::entities::{Documents, Messages, Projects};
 use search_freshness_probe::outbound::fixtures::{AgentSessions, Calls};
-use search_freshness_probe::outbound::quewd_api::MacroApi;
+use search_freshness_probe::outbound::quewd_api::QuewdApi;
 use search_freshness_probe::outbound::metrics::ProbeMetrics;
 use search_freshness_probe::outbound::properties::Properties;
 use search_freshness_probe::outbound::search::UnifiedSearch;
@@ -25,7 +25,7 @@ const CROWDED_PREFIX: &str = "con";
 
 #[tokio::main]
 async fn main() -> Result<(), rootcause::Report> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = run().await;
     entrypoint.shutdown();
     result
@@ -34,7 +34,7 @@ async fn main() -> Result<(), rootcause::Report> {
 async fn run() -> Result<(), rootcause::Report> {
     let config = quewd_config::ConfigLoader::load::<Config>()?;
     let gateway = ApiGatewayUrl::new()?;
-    let api = MacroApi::new(&gateway, &config.probe_user_api_key)?;
+    let api = QuewdApi::new(&gateway, &config.probe_user_api_key)?;
     let search = UnifiedSearch::new(api.clone());
 
     let shutdown = CancellationToken::new();

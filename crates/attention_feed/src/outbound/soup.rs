@@ -5,7 +5,7 @@ use std::sync::Arc;
 use cowlike::CowLike;
 use email::domain::ports::EmailService;
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_soup::item::SoupItem;
 use rootcause::Report;
@@ -89,14 +89,14 @@ pub trait ViewerInboxes: Send + Sync + 'static {
     /// The ids of the inboxes `user` can read.
     fn inbox_ids(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<Uuid>, Report>> + Send;
 }
 
 impl<E: EmailService> ViewerInboxes for E {
-    async fn inbox_ids(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<Uuid>, Report> {
+    async fn inbox_ids(&self, user: &QuewdUserIdStr<'static>) -> Result<Vec<Uuid>, Report> {
         Ok(self
-            .get_inboxes_for_macro_id(user.copied())
+            .get_inboxes_for_quewd_id(user.copied())
             .await
             .map_err(|error| rootcause::report!("failed to list inboxes: {error}"))?
             .into_iter()

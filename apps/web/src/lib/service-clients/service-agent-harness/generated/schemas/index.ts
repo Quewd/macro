@@ -353,7 +353,7 @@ export * from './loadAgentModelsResponseCurrentModel';
 export * from './logDirectionDto';
 export * from './logFrameDto';
 export * from './logFrameDtoContent';
-export * from './macroUserIdStr';
+export * from './quewdUserIdStr';
 export * from './mergedSessionResponse';
 export * from './mergeSuggestionResponse';
 export * from './messageParent';

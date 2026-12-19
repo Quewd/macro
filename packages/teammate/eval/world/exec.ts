@@ -6,7 +6,7 @@
 // Bun before 1.4.2 has no Temporal: drop the polyfill once the repo's Bun has it.
 import 'temporal-polyfill/global';
 import { join } from 'node:path';
-import { execute, resultLine } from '@macro-inc/muppet/core/code';
+import { execute, resultLine } from '@quewd/muppet/core/code';
 import { load, worldContext } from './index.ts';
 import { openWorld } from './state.ts';
 

@@ -1,5 +1,5 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -12,8 +12,8 @@ use crate::domain::service::UserApiKeyServiceImpl;
 const USER_A: &str = "macro|user-a@quewd.com";
 const USER_B: &str = "macro|user-b@quewd.com";
 
-fn user(id: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::parse_from_str(id).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::parse_from_str(id).expect("valid user id")
 }
 
 async fn insert_user(pool: &PgPool, id: &str) {
@@ -34,7 +34,7 @@ async fn insert_user(pool: &PgPool, id: &str) {
         .expect("user should insert");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn insert_and_list_return_id_name_and_created_at_scoped_per_user(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -82,7 +82,7 @@ async fn insert_and_list_return_id_name_and_created_at_scoped_per_user(pool: PgP
     assert!(!key_column_exists);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn user_scoped_reads_use_composite_created_at_index(pool: PgPool) {
     let indexes: Vec<(String, String)> = sqlx::query_as(
         r#"
@@ -113,7 +113,7 @@ async fn user_scoped_reads_use_composite_created_at_index(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn count_keys_counts_only_caller_rows(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -158,7 +158,7 @@ async fn count_keys_counts_only_caller_rows(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn delete_key_is_scoped_to_owner(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -195,7 +195,7 @@ async fn delete_key_is_scoped_to_owner(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn find_user_id_by_key_looks_up_hash(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgUserApiKeysRepo::new(pool);
@@ -225,7 +225,7 @@ async fn find_user_id_by_key_looks_up_hash(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn insert_same_hash_for_second_user_is_rejected(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -243,7 +243,7 @@ async fn insert_same_hash_for_second_user_is_rejected(pool: PgPool) {
     assert!(matches!(err, super::UserApiKeysRepoErr::Db(_)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn racing_replacements_leave_exactly_one_live_key(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgUserApiKeysRepo::new(pool.clone());
@@ -263,7 +263,7 @@ async fn racing_replacements_leave_exactly_one_live_key(pool: PgPool) {
     assert!(live[0].id == first_id || live[0].id == second_id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn repeating_a_one_time_key_keeps_the_first_live_until_replaced(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgUserApiKeysRepo::new(pool.clone());
@@ -306,7 +306,7 @@ async fn repeating_a_one_time_key_keeps_the_first_live_until_replaced(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn racing_one_time_keys_mint_exactly_one(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = PgUserApiKeysRepo::new(pool.clone());
@@ -331,7 +331,7 @@ async fn racing_one_time_keys_mint_exactly_one(pool: PgPool) {
 // A key minted beside the ones it replaces retires them once it is
 // presented: the older keys of its name go; it, a newer one and the user's
 // other keys stay, and an older or someone else's key revokes nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn presenting_a_key_revokes_only_the_older_keys_of_its_name(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;

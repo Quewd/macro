@@ -2,7 +2,7 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use crate::model::response::history::GetUserHistoryResponse;
 use axum::extract::State;
 use axum::{Extension, http::StatusCode, response::IntoResponse};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::{GenericErrorResponse, GenericResponse};
 use model::version::ApiVersionEnum;
 
@@ -20,7 +20,7 @@ use model::version::ApiVersionEnum;
 pub async fn get_history_handler(
     State(ctx): State<ApiContext>,
     api_version: Extension<ApiVersionEnum>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> impl IntoResponse {
     tracing::info!("get_history_handler");
 

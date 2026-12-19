@@ -28,8 +28,8 @@ use axum::{
 use chrono::DateTime;
 use crm::domain::auth::CrmTeamReceipt;
 use entity_access::domain::models::MemberTeamRole;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroUserAuthentication, UserOrInternal};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdUserAuthentication, UserOrInternal};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use model::{response::ErrorResponse, user::UserContext};
 use models_opensearch::SearchEntityType;
 use models_search::unified::SearchEntityFilters;
@@ -583,7 +583,7 @@ struct ContentHits {
 /// thread meets `states` (see [`read_until_page_kept`]).
 async fn search_content(
     ctx: &SearchHandlerState,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     args: UnifiedSearchArgs,
     states: &ThreadStates,
 ) -> Result<ContentHits, SearchError> {
@@ -694,7 +694,7 @@ where
 /// sizes. The request itself stays off it, since the query and the filter
 /// values are whatever the user typed or picked.
 fn unified_search_span(
-    user: &MacroUserAuthentication,
+    user: &QuewdUserAuthentication,
     query_params: &SearchPaginationParams,
     req: &UnifiedSearchRequest,
 ) -> tracing::Span {
@@ -770,7 +770,7 @@ pub(in crate::api::search) struct UnifiedSearchPage {
 /// by calling individual simple search endpoints for each entity type
 pub(in crate::api::search) async fn perform_unified_search(
     ctx: &SearchHandlerState,
-    user: &MacroUserAuthentication,
+    user: &QuewdUserAuthentication,
     include_crm: bool,
     query_params: SearchPaginationParams,
     req: UnifiedSearchRequest,
@@ -841,7 +841,7 @@ async fn take_search_turn(
 /// a turn.
 async fn draw_search_allowance(
     ctx: &SearchHandlerState,
-    account: &MacroUserId<Lowercase<'_>>,
+    account: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<(), SearchError> {
     let started = tokio::time::Instant::now();
     let draw = draw_api_key_search(ctx.api_key_search_buckets.as_ref(), account).await;
@@ -878,7 +878,7 @@ async fn search_unified_sources(
     if user_id.is_empty() {
         return Err(SearchError::NoUserId);
     }
-    let user_id = MacroUserId::parse_from_str(&user_id)
+    let user_id = QuewdUserId::parse_from_str(&user_id)
         .map_err(|_| SearchError::InvalidUserId)?
         .lowercase();
 
@@ -1564,7 +1564,7 @@ async fn search_unified_sources(
 )]
 pub async fn handler(
     State(ctx): State<SearchHandlerState>,
-    authorization: MacroAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
     extract::Query(query_params): extract::Query<SearchPaginationParams>,
     extract::Json(req): extract::Json<UnifiedSearchRequest>,
 ) -> Result<Json<SimpleSearchResponse>, SearchError> {

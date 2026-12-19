@@ -11,7 +11,7 @@ use ::chat::domain::events::{
     ChatTopicEvent, ChatUpdatedMetadata,
 };
 use ::email::domain::events::{
-    EmailEventOrigin, EmailMacroEvent, EmailTopicEvent, LinkConnectedMetadata,
+    EmailEventOrigin, EmailQuewdEvent, EmailTopicEvent, LinkConnectedMetadata,
     LinkDisconnectReason, LinkDisconnectedMetadata, LinkReauthRequiredMetadata,
     MessageDeletedMetadata, MessageDraftSyncedMetadata, MessageReceivedMetadata,
     MessageSendCancelledMetadata, MessageSendQueuedMetadata, MessageSentMetadata, SendCancelReason,
@@ -21,7 +21,7 @@ use ::email::domain::events::{
     ThreadsReindexRequestedMetadata,
 };
 use calendar_events::domain::events::{
-    CalendarEventMetadata, CalendarMacroEvent, CalendarTopicEvent,
+    CalendarEventMetadata, CalendarQuewdEvent, CalendarTopicEvent,
 };
 use channels::domain::{
     broker_events::{
@@ -37,12 +37,12 @@ use documents::domain::events::{
     DocumentSyncContentUpdatedMetadata, DocumentTopicEvent, DocumentUpdatedMetadata,
     EmailAttachmentsReleasedMetadata, InteractionReason,
 };
-use quewd_event_broker::{Event, EventBrokerError, MacroEvent as _, MessageParts};
+use quewd_event_broker::{Event, EventBrokerError, QuewdEvent as _, MessageParts};
 use quewd_event_topics::{
-    MacroCalendarTopic, MacroCallsTopic, MacroChannelsTopic, MacroChatsTopic, MacroDocumentsTopic,
-    MacroEmailTopic, MacroProjectsTopic, MacroPropertiesTopic, Topic as _,
+    QuewdCalendarTopic, QuewdCallsTopic, QuewdChannelsTopic, QuewdChatsTopic, QuewdDocumentsTopic,
+    QuewdEmailTopic, QuewdProjectsTopic, QuewdPropertiesTopic, Topic as _,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::FileType;
 use model_owner::Owner;
 use models_properties::{
@@ -139,7 +139,7 @@ fn test_pool(workers: usize, capacity: usize) -> (WorkerPool, Vec<mpsc::Receiver
 }
 
 fn received_thread_backfilled_event(thread_id: Uuid, offset: i64) -> ReceivedEvent {
-    let event = DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::new(
+    let event = DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::new(
         EMAIL_LINK_ID.to_string(),
         EmailTopicEvent::ThreadBackfilled(ThreadBackfilledMetadata {
             link_id: EMAIL_LINK_ID,
@@ -157,7 +157,7 @@ fn received_thread_backfilled_event(thread_id: Uuid, offset: i64) -> ReceivedEve
 }
 
 fn received_thread_reindex_event(thread_ids: Vec<Uuid>, offset: i64) -> ReceivedEvent {
-    let event = DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::new(
+    let event = DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::new(
         EMAIL_LINK_ID.to_string(),
         EmailTopicEvent::ThreadsReindexRequested(ThreadsReindexRequestedMetadata {
             link_id: EMAIL_LINK_ID,
@@ -191,7 +191,7 @@ fn received_lifecycle_event(
     ) -> ::agent_session::domain::events::AgentSessionLifecycleEvent,
 ) -> ReceivedEvent {
     attach_event_coordinates(
-        DeclaredMacroEvent::decode(&lifecycle_message(session, event)),
+        DeclaredQuewdEvent::decode(&lifecycle_message(session, event)),
         0,
         offset,
         tracing::Span::none(),
@@ -209,7 +209,7 @@ fn lifecycle_message(
         events::SessionIdentity,
         model::{AgentSessionId, SessionSource},
     };
-    use quewd_event_topics::MacroAgentSessionLifecycleTopic;
+    use quewd_event_topics::QuewdAgentSessionLifecycleTopic;
 
     let id = AgentSessionId::new_from_uuid(session);
     let event = event(SessionIdentity {
@@ -223,7 +223,7 @@ fn lifecycle_message(
         source: SessionSource::User,
     });
     encoded_message(
-        MacroAgentSessionLifecycleTopic::TOPIC_STR,
+        QuewdAgentSessionLifecycleTopic::TOPIC_STR,
         id,
         Event::new(event),
     )
@@ -235,8 +235,8 @@ const SECOND_AGENT_SESSION_ID: Uuid = Uuid::from_u128(11);
 /// instead of hanging it; paused time makes the wait instant.
 const BLOCKED_HANDOFF_TIMEOUT: Duration = Duration::from_secs(60);
 
-fn user_id() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid user id")
+fn user_id() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).expect("valid user id")
 }
 
 fn started_event() -> CallTopicEvent {
@@ -1449,28 +1449,28 @@ fn subscribes_to_declared_search_processing_topics_with_durable_group() {
         SearchProcessingConsumerGroup::GROUP_NAME,
         "search-processing-service"
     );
-    let topics = DeclaredMacroEvent::topics();
-    assert!(topics.contains(&quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR));
-    assert_eq!(MacroChatsTopic::TOPIC_STR, "macro.chats");
-    assert!(topics.contains(&MacroCallsTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroChannelsTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroChatsTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroDocumentsTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroEmailTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroProjectsTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroPropertiesTopic::TOPIC_STR));
-    assert!(topics.contains(&MacroCalendarTopic::TOPIC_STR));
+    let topics = DeclaredQuewdEvent::topics();
+    assert!(topics.contains(&quewd_event_topics::QuewdAgentSessionLifecycleTopic::TOPIC_STR));
+    assert_eq!(QuewdChatsTopic::TOPIC_STR, "macro.chats");
+    assert!(topics.contains(&QuewdCallsTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdChannelsTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdChatsTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdDocumentsTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdEmailTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdProjectsTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdPropertiesTopic::TOPIC_STR));
+    assert!(topics.contains(&QuewdCalendarTopic::TOPIC_STR));
 }
 
 #[test]
 fn email_has_a_lane_of_its_own_and_the_live_lane_reads_every_other_topic() {
-    assert_eq!(EmailLaneEvent::topics(), [MacroEmailTopic::TOPIC_STR]);
+    assert_eq!(EmailLaneEvent::topics(), [QuewdEmailTopic::TOPIC_STR]);
     let mut lanes: Vec<_> = EmailLaneEvent::topics()
         .iter()
         .chain(LiveLaneEvent::topics())
         .copied()
         .collect();
-    let mut declared = DeclaredMacroEvent::topics().to_vec();
+    let mut declared = DeclaredQuewdEvent::topics().to_vec();
     lanes.sort_unstable();
     declared.sort_unstable();
     assert_eq!(lanes, declared);
@@ -1526,7 +1526,7 @@ fn a_lane_decodes_its_records_as_the_declared_topics_do() {
     use ::agent_session::domain::events::{AgentSessionLifecycleEvent, SessionRenamedMetadata};
 
     let email = encoded_message(
-        MacroEmailTopic::TOPIC_STR,
+        QuewdEmailTopic::TOPIC_STR,
         EMAIL_LINK_ID,
         Event::new(received_email_event(false)),
     );
@@ -1535,12 +1535,12 @@ fn a_lane_decodes_its_records_as_the_declared_topics_do() {
     });
     let decoded = [
         (
-            EmailLaneEvent::decode(&email).map(DeclaredMacroEvent::from),
-            DeclaredMacroEvent::decode(&email),
+            EmailLaneEvent::decode(&email).map(DeclaredQuewdEvent::from),
+            DeclaredQuewdEvent::decode(&email),
         ),
         (
-            LiveLaneEvent::decode(&session).map(DeclaredMacroEvent::from),
-            DeclaredMacroEvent::decode(&session),
+            LiveLaneEvent::decode(&session).map(DeclaredQuewdEvent::from),
+            DeclaredQuewdEvent::decode(&session),
         ),
     ];
     for (lane, declared) in decoded {
@@ -1779,7 +1779,7 @@ fn bot_owned_document_event_preserves_the_principal_for_indexing() {
     const BOT_PRINCIPAL: &str = "bot|00000000-0000-0000-0000-00000000a1a1";
 
     let message = TestMessage {
-        topic: MacroDocumentsTopic::TOPIC_STR,
+        topic: QuewdDocumentsTopic::TOPIC_STR,
         key: Some(DOCUMENT_ID.to_string()),
         payload: Some(
             br#"{
@@ -1797,8 +1797,8 @@ fn bot_owned_document_event_preserves_the_principal_for_indexing() {
         ),
     };
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable document event");
-    let DeclaredMacroEvent::DocumentMacroEvent(event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable document event");
+    let DeclaredQuewdEvent::DocumentQuewdEvent(event) = decoded else {
         panic!("expected document event");
     };
     let DocumentIndexAction::ExtractText {
@@ -1857,13 +1857,13 @@ fn project_id_collection_is_stable_and_drops_missing_or_empty_ids() {
 fn email_envelope_decodes_round_trip() {
     let event = draft_email_event(false);
     let message = encoded_message(
-        MacroEmailTopic::TOPIC_STR,
+        QuewdEmailTopic::TOPIC_STR,
         EMAIL_LINK_ID,
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable email event");
-    let DeclaredMacroEvent::EmailMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable email event");
+    let DeclaredQuewdEvent::EmailQuewdEvent(decoded_event) = decoded else {
         panic!("expected email event");
     };
     assert_eq!(decoded_event.key(), EMAIL_LINK_ID.to_string());
@@ -1876,7 +1876,7 @@ fn agent_session_lifecycle_decodes_and_routes_by_session() {
         events::*,
         model::{AgentSessionId, SessionSource},
     };
-    use quewd_event_topics::MacroAgentSessionLifecycleTopic;
+    use quewd_event_topics::QuewdAgentSessionLifecycleTopic;
 
     let id = AgentSessionId::new_from_uuid(Uuid::from_u128(10));
     let identity = SessionIdentity {
@@ -1896,13 +1896,13 @@ fn agent_session_lifecycle_decodes_and_routes_by_session() {
         AgentSessionLifecycleEvent::Deleted(SessionDeletedMetadata { identity }),
     ] {
         let message = encoded_message(
-            MacroAgentSessionLifecycleTopic::TOPIC_STR,
+            QuewdAgentSessionLifecycleTopic::TOPIC_STR,
             id,
             Event::new(event.clone()),
         );
-        let decoded = DeclaredMacroEvent::decode(&message).unwrap();
+        let decoded = DeclaredQuewdEvent::decode(&message).unwrap();
         assert_eq!(ordering_key(&decoded), id.to_string());
-        let DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(decoded) = decoded else {
+        let DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(decoded) = decoded else {
             panic!("expected agent-session lifecycle event");
         };
         assert_eq!(decoded.event().event, event);
@@ -1920,13 +1920,13 @@ fn chat_envelope_decodes_round_trip() {
         attachment_count: 0,
     });
     let message = encoded_message(
-        MacroChatsTopic::TOPIC_STR,
+        QuewdChatsTopic::TOPIC_STR,
         CHAT_ID,
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable chat event");
-    let DeclaredMacroEvent::ChatMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable chat event");
+    let DeclaredQuewdEvent::ChatQuewdEvent(decoded_event) = decoded else {
         panic!("expected chat event");
     };
     assert_eq!(decoded_event.key(), CHAT_ID);
@@ -1941,13 +1941,13 @@ fn channel_envelope_decodes_round_trip() {
         participant_user_ids: Vec::new(),
     });
     let message = encoded_message(
-        MacroChannelsTopic::TOPIC_STR,
+        QuewdChannelsTopic::TOPIC_STR,
         CHANNEL_ID,
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable channel event");
-    let DeclaredMacroEvent::ChannelMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable channel event");
+    let DeclaredQuewdEvent::ChannelQuewdEvent(decoded_event) = decoded else {
         panic!("expected channel event");
     };
     assert_eq!(decoded_event.key(), CHANNEL_ID.to_string());
@@ -1962,13 +1962,13 @@ fn calendar_envelope_decodes_round_trip_keyed_by_event_id() {
         owner_id: "macro|user".to_string(),
     });
     let message = encoded_message(
-        MacroCalendarTopic::TOPIC_STR,
+        QuewdCalendarTopic::TOPIC_STR,
         &event_id.to_string(),
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable calendar event");
-    let DeclaredMacroEvent::CalendarMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable calendar event");
+    let DeclaredQuewdEvent::CalendarQuewdEvent(decoded_event) = decoded else {
         panic!("expected calendar event");
     };
     assert_eq!(decoded_event.key(), event_id.to_string());
@@ -2002,14 +2002,14 @@ fn calendar_events_shard_by_event_id_so_one_event_stays_ordered() {
     // Two changes to one event must land on the same worker, or a later
     // update could be indexed before an earlier one.
     let event_id = uuid::Uuid::now_v7();
-    let first = DeclaredMacroEvent::CalendarMacroEvent(CalendarMacroEvent::for_change(
+    let first = DeclaredQuewdEvent::CalendarQuewdEvent(CalendarQuewdEvent::for_change(
         CalendarTopicEvent::Created(CalendarEventMetadata {
             event_id,
             owner_id: "macro|user".to_string(),
         }),
     ));
     // A different variant for the same entity must still shard together.
-    let second = DeclaredMacroEvent::CalendarMacroEvent(CalendarMacroEvent::for_change(
+    let second = DeclaredQuewdEvent::CalendarQuewdEvent(CalendarQuewdEvent::for_change(
         CalendarTopicEvent::Deleted(CalendarEventMetadata {
             event_id,
             owner_id: "macro|user".to_string(),
@@ -2029,13 +2029,13 @@ fn project_envelope_decodes_round_trip_with_string_key() {
         restored_project_ids: vec![PROJECT_ID.to_string(), CHILD_PROJECT_ID.to_string()],
     });
     let message = encoded_message(
-        MacroProjectsTopic::TOPIC_STR,
+        QuewdProjectsTopic::TOPIC_STR,
         PROJECT_ID,
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable project event");
-    let DeclaredMacroEvent::ProjectMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable project event");
+    let DeclaredQuewdEvent::ProjectQuewdEvent(decoded_event) = decoded else {
         panic!("expected project event");
     };
     assert_eq!(decoded_event.key(), PROJECT_ID);
@@ -2052,13 +2052,13 @@ fn property_envelope_decodes_round_trip_with_entity_key() {
         on_behalf_of: None,
     });
     let message = encoded_message(
-        MacroPropertiesTopic::TOPIC_STR,
+        QuewdPropertiesTopic::TOPIC_STR,
         PROPERTY_ENTITY_ID,
         Event::new(event.clone()),
     );
 
-    let decoded = DeclaredMacroEvent::decode(&message).expect("decodable property event");
-    let DeclaredMacroEvent::PropertyMacroEvent(decoded_event) = decoded else {
+    let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable property event");
+    let DeclaredQuewdEvent::PropertyQuewdEvent(decoded_event) = decoded else {
         panic!("expected property event");
     };
     assert_eq!(decoded_event.key(), PROPERTY_ENTITY_ID);
@@ -2066,7 +2066,7 @@ fn property_envelope_decodes_round_trip_with_entity_key() {
 }
 
 #[test]
-fn exact_macro_documents_envelopes_decode_into_document_events() {
+fn exact_quewd_documents_envelopes_decode_into_document_events() {
     let cases: Vec<(&[u8], Event<DocumentTopicEvent>)> = vec![
         (
             br#"{
@@ -2131,13 +2131,13 @@ fn exact_macro_documents_envelopes_decode_into_document_events() {
 
     for (payload, expected) in cases {
         let message = TestMessage {
-            topic: MacroDocumentsTopic::TOPIC_STR,
+            topic: QuewdDocumentsTopic::TOPIC_STR,
             key: Some(DOCUMENT_ID.to_string()),
             payload: Some(payload.to_vec()),
         };
 
-        let decoded = DeclaredMacroEvent::decode(&message).expect("decodable document event");
-        let DeclaredMacroEvent::DocumentMacroEvent(decoded_event) = decoded else {
+        let decoded = DeclaredQuewdEvent::decode(&message).expect("decodable document event");
+        let DeclaredQuewdEvent::DocumentQuewdEvent(decoded_event) = decoded else {
             panic!("expected document event");
         };
         assert_eq!(decoded_event.key(), DOCUMENT_ID);
@@ -2148,41 +2148,41 @@ fn exact_macro_documents_envelopes_decode_into_document_events() {
 #[tokio::test]
 async fn malformed_missing_key_and_unsupported_email_messages_are_commit_safe() {
     let malformed = TestMessage {
-        topic: MacroEmailTopic::TOPIC_STR,
+        topic: QuewdEmailTopic::TOPIC_STR,
         key: Some(EMAIL_LINK_ID.to_string()),
         payload: Some(b"not json".to_vec()),
     };
     let malformed = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&malformed),
+        DeclaredQuewdEvent::decode(&malformed),
         7,
         60,
         tracing::Span::none(),
     );
 
     let missing_key = TestMessage {
-        topic: MacroEmailTopic::TOPIC_STR,
+        topic: QuewdEmailTopic::TOPIC_STR,
         key: None,
         payload: encoded_message(
-            MacroEmailTopic::TOPIC_STR,
+            QuewdEmailTopic::TOPIC_STR,
             EMAIL_LINK_ID,
             Event::new(draft_email_event(false)),
         )
         .payload,
     };
     let missing_key = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&missing_key),
+        DeclaredQuewdEvent::decode(&missing_key),
         7,
         61,
         tracing::Span::none(),
     );
 
     let unsupported = encoded_message(
-        MacroEmailTopic::TOPIC_STR,
+        QuewdEmailTopic::TOPIC_STR,
         EMAIL_LINK_ID,
         Event::with_schema_version(draft_email_event(false), 2),
     );
     let unsupported = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&unsupported),
+        DeclaredQuewdEvent::decode(&unsupported),
         7,
         62,
         tracing::Span::none(),
@@ -2203,7 +2203,7 @@ async fn malformed_missing_key_and_unsupported_email_messages_are_commit_safe() 
             expected,
             actual,
         }) => {
-            assert_eq!(topic, MacroEmailTopic::TOPIC_STR);
+            assert_eq!(topic, QuewdEmailTopic::TOPIC_STR);
             assert_eq!(expected, 1);
             assert_eq!(actual, 2);
         }
@@ -2218,12 +2218,12 @@ async fn malformed_missing_key_and_unsupported_email_messages_are_commit_safe() 
 #[tokio::test]
 async fn malformed_and_unsupported_chat_messages_are_commit_safe() {
     let malformed = TestMessage {
-        topic: MacroChatsTopic::TOPIC_STR,
+        topic: QuewdChatsTopic::TOPIC_STR,
         key: Some(CHAT_ID.to_string()),
         payload: Some(b"not json".to_vec()),
     };
     let malformed = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&malformed),
+        DeclaredQuewdEvent::decode(&malformed),
         5,
         40,
         tracing::Span::none(),
@@ -2240,12 +2240,12 @@ async fn malformed_and_unsupported_chat_messages_are_commit_safe() {
         message_id: CHAT_MESSAGE_ID.to_string(),
     });
     let unsupported = encoded_message(
-        MacroChatsTopic::TOPIC_STR,
+        QuewdChatsTopic::TOPIC_STR,
         CHAT_ID,
         Event::with_schema_version(unsupported_event, 2),
     );
     let unsupported = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&unsupported),
+        DeclaredQuewdEvent::decode(&unsupported),
         5,
         41,
         tracing::Span::none(),
@@ -2256,7 +2256,7 @@ async fn malformed_and_unsupported_chat_messages_are_commit_safe() {
             expected,
             actual,
         }) => {
-            assert_eq!(topic, MacroChatsTopic::TOPIC_STR);
+            assert_eq!(topic, QuewdChatsTopic::TOPIC_STR);
             assert_eq!(expected, 1);
             assert_eq!(actual, 2);
         }
@@ -2279,12 +2279,12 @@ async fn unsupported_project_schema_message_is_commit_safe() {
         restored_project_ids: vec![PROJECT_ID.to_string()],
     });
     let message = encoded_message(
-        MacroProjectsTopic::TOPIC_STR,
+        QuewdProjectsTopic::TOPIC_STR,
         PROJECT_ID,
         Event::with_schema_version(event, 2),
     );
     let decoded = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&message),
+        DeclaredQuewdEvent::decode(&message),
         4,
         30,
         tracing::Span::none(),
@@ -2297,7 +2297,7 @@ async fn unsupported_project_schema_message_is_commit_safe() {
             expected,
             actual,
         }) => {
-            assert_eq!(topic, MacroProjectsTopic::TOPIC_STR);
+            assert_eq!(topic, QuewdProjectsTopic::TOPIC_STR);
             assert_eq!(expected, 1);
             assert_eq!(actual, 2);
         }
@@ -2319,12 +2319,12 @@ async fn unsupported_property_schema_message_is_commit_safe() {
         on_behalf_of: None,
     });
     let message = encoded_message(
-        MacroPropertiesTopic::TOPIC_STR,
+        QuewdPropertiesTopic::TOPIC_STR,
         PROPERTY_ENTITY_ID,
         Event::with_schema_version(event, 2),
     );
     let decoded = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&message),
+        DeclaredQuewdEvent::decode(&message),
         6,
         50,
         tracing::Span::none(),
@@ -2337,7 +2337,7 @@ async fn unsupported_property_schema_message_is_commit_safe() {
             expected,
             actual,
         }) => {
-            assert_eq!(topic, MacroPropertiesTopic::TOPIC_STR);
+            assert_eq!(topic, QuewdPropertiesTopic::TOPIC_STR);
             assert_eq!(expected, 1);
             assert_eq!(actual, 2);
         }
@@ -2357,12 +2357,12 @@ async fn unsupported_channel_schema_message_is_commit_safe() {
         participant_user_ids: Vec::new(),
     });
     let message = encoded_message(
-        MacroChannelsTopic::TOPIC_STR,
+        QuewdChannelsTopic::TOPIC_STR,
         CHANNEL_ID,
         Event::with_schema_version(event, 2),
     );
     let decoded = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&message),
+        DeclaredQuewdEvent::decode(&message),
         2,
         20,
         tracing::Span::none(),
@@ -2375,7 +2375,7 @@ async fn unsupported_channel_schema_message_is_commit_safe() {
             expected,
             actual,
         }) => {
-            assert_eq!(topic, MacroChannelsTopic::TOPIC_STR);
+            assert_eq!(topic, QuewdChannelsTopic::TOPIC_STR);
             assert_eq!(expected, 1);
             assert_eq!(actual, 2);
         }
@@ -2390,12 +2390,12 @@ async fn unsupported_channel_schema_message_is_commit_safe() {
 #[tokio::test]
 async fn malformed_missing_key_and_unsupported_schema_messages_are_commit_safe() {
     let malformed = TestMessage {
-        topic: MacroCallsTopic::TOPIC_STR,
+        topic: QuewdCallsTopic::TOPIC_STR,
         key: Some(CALL_ID.to_string()),
         payload: Some(b"not json".to_vec()),
     };
     let malformed = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&malformed),
+        DeclaredQuewdEvent::decode(&malformed),
         1,
         10,
         tracing::Span::none(),
@@ -2403,17 +2403,17 @@ async fn malformed_missing_key_and_unsupported_schema_messages_are_commit_safe()
     assert!(matches!(malformed, Err(EventBrokerError::Serialization(_))));
 
     let missing_key = TestMessage {
-        topic: MacroCallsTopic::TOPIC_STR,
+        topic: QuewdCallsTopic::TOPIC_STR,
         key: None,
         payload: encoded_message(
-            MacroCallsTopic::TOPIC_STR,
+            QuewdCallsTopic::TOPIC_STR,
             CALL_ID,
             Event::new(archived_event()),
         )
         .payload,
     };
     let missing_key = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&missing_key),
+        DeclaredQuewdEvent::decode(&missing_key),
         1,
         11,
         tracing::Span::none(),
@@ -2424,12 +2424,12 @@ async fn malformed_missing_key_and_unsupported_schema_messages_are_commit_safe()
     ));
 
     let unsupported = encoded_message(
-        MacroCallsTopic::TOPIC_STR,
+        QuewdCallsTopic::TOPIC_STR,
         CALL_ID,
         Event::with_schema_version(archived_event(), 2),
     );
     let unsupported = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&unsupported),
+        DeclaredQuewdEvent::decode(&unsupported),
         1,
         12,
         tracing::Span::none(),
@@ -2460,12 +2460,12 @@ async fn malformed_missing_key_and_unsupported_schema_messages_are_commit_safe()
 async fn successful_handoff_carries_event_partition_and_offset() {
     let event = archived_event();
     let message = encoded_message(
-        MacroCallsTopic::TOPIC_STR,
+        QuewdCallsTopic::TOPIC_STR,
         CALL_ID,
         Event::new(event.clone()),
     );
     let decoded = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&message),
+        DeclaredQuewdEvent::decode(&message),
         3,
         42,
         tracing::Span::none(),
@@ -2480,7 +2480,7 @@ async fn successful_handoff_carries_event_partition_and_offset() {
     let received = receivers[0].recv().await.expect("handed-off event");
     assert_eq!(received.partition, 3);
     assert_eq!(received.offset, 42);
-    let DeclaredMacroEvent::CallMacroEvent(received_event) = received.event else {
+    let DeclaredQuewdEvent::CallQuewdEvent(received_event) = received.event else {
         panic!("expected call event");
     };
     assert_eq!(received_event.event().event, event);
@@ -2489,12 +2489,12 @@ async fn successful_handoff_carries_event_partition_and_offset() {
 #[tokio::test]
 async fn closed_worker_channel_leaves_the_current_message_uncommitted() {
     let message = encoded_message(
-        MacroCallsTopic::TOPIC_STR,
+        QuewdCallsTopic::TOPIC_STR,
         CALL_ID,
         Event::new(archived_event()),
     );
     let decoded = attach_event_coordinates(
-        DeclaredMacroEvent::decode(&message),
+        DeclaredQuewdEvent::decode(&message),
         3,
         42,
         tracing::Span::none(),
@@ -3043,13 +3043,13 @@ async fn events_with_distinct_ordering_keys_spread_across_workers() {
 
 #[test]
 fn email_events_shard_by_thread_and_link_scoped_events_by_producer_key() {
-    let thread_scoped = DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::new(
+    let thread_scoped = DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::new(
         EMAIL_LINK_ID.to_string(),
         received_email_event(false),
     ));
     assert_eq!(ordering_key(&thread_scoped), EMAIL_THREAD_ID.to_string());
 
-    let link_scoped = DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::new(
+    let link_scoped = DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::new(
         EMAIL_LINK_ID.to_string(),
         EmailTopicEvent::LinkDisconnected(LinkDisconnectedMetadata {
             link_id: EMAIL_LINK_ID,
@@ -3060,7 +3060,7 @@ fn email_events_shard_by_thread_and_link_scoped_events_by_producer_key() {
     ));
     assert_eq!(ordering_key(&link_scoped), EMAIL_LINK_ID.to_string());
 
-    let multi_thread = DeclaredMacroEvent::EmailMacroEvent(EmailMacroEvent::new(
+    let multi_thread = DeclaredQuewdEvent::EmailQuewdEvent(EmailQuewdEvent::new(
         EMAIL_LINK_ID.to_string(),
         EmailTopicEvent::ThreadsReindexRequested(ThreadsReindexRequestedMetadata {
             link_id: EMAIL_LINK_ID,
@@ -3075,21 +3075,21 @@ fn email_events_shard_by_thread_and_link_scoped_events_by_producer_key() {
 #[test]
 fn non_email_events_shard_by_their_producer_key() {
     let message = encoded_message(
-        MacroCallsTopic::TOPIC_STR,
+        QuewdCallsTopic::TOPIC_STR,
         CALL_ID,
         Event::new(archived_event()),
     );
-    let call = DeclaredMacroEvent::decode(&message).expect("decodable call event");
+    let call = DeclaredQuewdEvent::decode(&message).expect("decodable call event");
     assert_eq!(ordering_key(&call), CALL_ID.to_string());
 
     let message = encoded_message(
-        MacroDocumentsTopic::TOPIC_STR,
+        QuewdDocumentsTopic::TOPIC_STR,
         DOCUMENT_ID,
         Event::new(DocumentTopicEvent::Purged(DocumentPurgedMetadata {
             document_id: DOCUMENT_ID.to_string(),
         })),
     );
-    let document = DeclaredMacroEvent::decode(&message).expect("decodable document event");
+    let document = DeclaredQuewdEvent::decode(&message).expect("decodable document event");
     assert_eq!(ordering_key(&document), DOCUMENT_ID);
 }
 
@@ -3219,7 +3219,7 @@ async fn coalesced_event_records_a_process_event_span_with_its_outcome() {
 fn received_record_span_names_its_event() {
     let capture = OtelCapture::install();
     let record = kafka_record(
-        quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR,
+        quewd_event_topics::QuewdAgentSessionLifecycleTopic::TOPIC_STR,
         AGENT_SESSION_ID.to_string(),
         1,
         4,
@@ -3259,7 +3259,7 @@ fn received_record_span_names_its_event() {
 #[tokio::test]
 async fn record_span_covers_processing_and_fails_with_a_dropped_event() {
     let capture = OtelCapture::install();
-    let record = kafka_record(MacroEmailTopic::TOPIC_STR, EMAIL_LINK_ID.to_string(), 2, 7);
+    let record = kafka_record(QuewdEmailTopic::TOPIC_STR, EMAIL_LINK_ID.to_string(), 2, 7);
     for _ in 0..2 {
         capture.rearm();
         let event = received_thread_backfilled_event(EMAIL_THREAD_ID, 7).event;
@@ -3387,13 +3387,13 @@ fn exhausted(failure: Failure) -> Exhausted {
 #[tokio::test]
 async fn a_failed_event_is_queued_for_its_replay_from_the_record_as_read() {
     let capture = OtelCapture::install();
-    let record = kafka_record(MacroEmailTopic::TOPIC_STR, EMAIL_LINK_ID.to_string(), 2, 7);
+    let record = kafka_record(QuewdEmailTopic::TOPIC_STR, EMAIL_LINK_ID.to_string(), 2, 7);
     let replays = RecordedReplays::default();
     for _ in 0..2 {
         capture.rearm();
         replays.0.lock().unwrap().clear();
         let message = encoded_message(
-            MacroEmailTopic::TOPIC_STR,
+            QuewdEmailTopic::TOPIC_STR,
             EMAIL_LINK_ID,
             Event::new(EmailTopicEvent::ThreadBackfilled(
                 ThreadBackfilledMetadata {
@@ -3404,7 +3404,7 @@ async fn a_failed_event_is_queued_for_its_replay_from_the_record_as_read() {
             )),
         );
         let record = record.clone().set_payload(message.payload.clone());
-        let (span, received) = receive_record(&record, || DeclaredMacroEvent::decode(&message));
+        let (span, received) = receive_record(&record, || DeclaredQuewdEvent::decode(&message));
         let received = received.expect("decoded record");
         drop(span);
 
@@ -3421,7 +3421,7 @@ async fn a_failed_event_is_queued_for_its_replay_from_the_record_as_read() {
     assert_eq!(*delay, replay::REPLAY_DELAY);
     assert_eq!(
         (replay.topic.as_str(), replay.partition, replay.offset),
-        (MacroEmailTopic::TOPIC_STR, 2, 7)
+        (QuewdEmailTopic::TOPIC_STR, 2, 7)
     );
     assert_eq!(replay.key, EMAIL_LINK_ID.to_string());
     assert_eq!(replay.produced_at_ms, Some(1_000));
@@ -3515,11 +3515,11 @@ fn a_record_keeps_one_ledger_key_from_receipt_to_completion() {
     let email = received_thread_backfilled_event(Uuid::from_u128(1), 4);
 
     assert_eq!(
-        subscribed_topic(quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR),
+        subscribed_topic(quewd_event_topics::QuewdAgentSessionLifecycleTopic::TOPIC_STR),
         Some(received.topic)
     );
     assert_eq!(
-        subscribed_topic(MacroEmailTopic::TOPIC_STR),
+        subscribed_topic(QuewdEmailTopic::TOPIC_STR),
         Some(email.topic)
     );
     assert_eq!(subscribed_topic("macro.unknown"), None);
@@ -3876,7 +3876,7 @@ async fn property_writes_that_change_nothing_indexed_are_not_counted_as_indexed(
     pool: sqlx::PgPool,
 ) {
     use super::metrics::{LAG, test::Recorded};
-    use properties::domain::events::PropertyMacroEvent;
+    use properties::domain::events::PropertyQuewdEvent;
 
     let opensearch = std::sync::Arc::new(property_write_opensearch().await);
     let email_indexer = crate::EmailIndexer::new(
@@ -3902,7 +3902,7 @@ async fn property_writes_that_change_nothing_indexed_are_not_counted_as_indexed(
     for (offset, (entity_id, entity_type, outcome)) in (0..).zip(cases) {
         let recorded = Recorded::new();
         let event =
-            PropertyMacroEvent::entity_properties_cleared(EntityPropertiesClearedMetadata {
+            PropertyQuewdEvent::entity_properties_cleared(EntityPropertiesClearedMetadata {
                 entity_id: entity_id.to_string(),
                 entity_type,
                 actor_user_id: None,
@@ -3910,7 +3910,7 @@ async fn property_writes_that_change_nothing_indexed_are_not_counted_as_indexed(
                 on_behalf_of: None,
             });
         let mut received = attach_event_coordinates(
-            Ok::<_, EventBrokerError>(DeclaredMacroEvent::PropertyMacroEvent(event)),
+            Ok::<_, EventBrokerError>(DeclaredQuewdEvent::PropertyQuewdEvent(event)),
             0,
             offset,
             tracing::Span::none(),
@@ -3923,7 +3923,7 @@ async fn property_writes_that_change_nothing_indexed_are_not_counted_as_indexed(
             &received,
             &UnreachableReplays,
             |received| async move {
-                let DeclaredMacroEvent::PropertyMacroEvent(event) = &received.event else {
+                let DeclaredQuewdEvent::PropertyQuewdEvent(event) = &received.event else {
                     unreachable!("a property event");
                 };
                 property::process_property_event(

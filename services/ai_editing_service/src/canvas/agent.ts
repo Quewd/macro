@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type Bounds, worldBounds } from '@quewd/graphics';
 import {
   generateText,

@@ -1,7 +1,7 @@
 import type { ThemeV3 } from '../types/themeTypes';
 
 /** Neutral light surfaces with white controls and the Quewd blue accent. Preferences saved as 'Quewd Light' are read as this theme (`currentThemeIdFor`). */
-export const macroLightTheme = {
+export const quewdLightTheme = {
   id: 'Quewd Light',
   name: 'Quewd Light',
   version: 3,

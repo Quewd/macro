@@ -3,8 +3,8 @@ use std::sync::Arc;
 use anyhow::{Result, bail};
 use axum::Router;
 use axum::http::StatusCode;
-use quewd_authorization::MacroAuthorizationState;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::QuewdAuthorizationState;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_owner::CreationPrincipal;
 use routine_program::Surface;
@@ -46,7 +46,7 @@ fn one(status: GenerationStatus) -> RoutineSuggestions {
 impl RoutineSuggestionApi for Suggestions {
     async fn suggestions(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         surface: Option<Surface>,
     ) -> Result<RoutineSuggestions> {
         assert_eq!(surface, Some(Surface::Email));
@@ -55,7 +55,7 @@ impl RoutineSuggestionApi for Suggestions {
 
     async fn brief(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Surface],
         _: suggestions::domain::model::GenerationTrigger,
         _: chrono_tz::Tz,
@@ -66,7 +66,7 @@ impl RoutineSuggestionApi for Suggestions {
 
     async fn find_work(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<crate::domain::suggestions::work::WorkList> {
         unreachable!("routes never find work")
@@ -74,20 +74,20 @@ impl RoutineSuggestionApi for Suggestions {
 
     async fn texts(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &[Uuid],
         _: chrono_tz::Tz,
     ) -> Result<Vec<(Uuid, suggestions::domain::model::RoutineText)>> {
         unreachable!("routes never word cards")
     }
 
-    async fn suggested(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> Result<u32> {
+    async fn suggested(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> Result<u32> {
         unreachable!("routes never count")
     }
 
     async fn record(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: crate::domain::suggestions::model::RoutineGenerationReport,
     ) {
         unreachable!("routes never log generations")
@@ -113,7 +113,7 @@ impl RoutineSuggestionApi for Suggestions {
         bail!(ActionPolicyError::NotSuggesting)
     }
 
-    async fn dismiss(&self, _: &MacroUserIdStr<'static>, id: Uuid) -> Result<()> {
+    async fn dismiss(&self, _: &QuewdUserIdStr<'static>, id: Uuid) -> Result<()> {
         if id != KNOWN {
             bail!(ActionPolicyError::NotFound);
         }
@@ -134,7 +134,7 @@ impl RoutineSuggestionApi for Suggestions {
 fn router() -> Router {
     routine_suggestion_router(RoutineSuggestionRouterState {
         service: Arc::new(Suggestions),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
     })
 }
 

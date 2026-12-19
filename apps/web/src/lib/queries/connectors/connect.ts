@@ -7,7 +7,7 @@ import {
 import { assignOauthUrl, reserveOauthPopup } from '@core/pipedream/oauth-popup';
 import { isTauri } from '@core/util/platform';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { authKeys } from '@queries/auth/keys';
 import type { UserInfoData } from '@queries/auth/user-info';
 import { queryClient } from '@queries/client';

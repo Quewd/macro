@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::num::NonZeroU32;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -37,7 +37,7 @@ pub trait ActivityMetadataResolver: Send + Sync + 'static {
     /// Resolve the requested property definition ids for `viewer`.
     async fn resolve_properties(
         &self,
-        viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        viewer: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         property_ids: &[String],
     ) -> HashMap<String, ActivityPropertyMetadata>;
 }
@@ -109,12 +109,12 @@ pub trait ActivityAudienceExpander: Send + Sync {
         &self,
         entity_type: EntityType,
         entity_id: &str,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 
     /// Current visibility for a bounded page; adapters may share permission reads.
     fn visible_entities(
         &self,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
         entities: &[(EntityType, String)],
     ) -> impl Future<Output = Result<std::collections::HashSet<(EntityType, String)>, Self::Err>> + Send
     {
@@ -135,7 +135,7 @@ pub trait ActivityAudienceExpander: Send + Sync {
         &self,
         entity_type: EntityType,
         entity_id: &str,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send {
         async move {
             Ok(self
@@ -224,7 +224,7 @@ pub trait UserActivity {
     /// Whether `user` was active at or after `since`.
     fn is_active(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
@@ -239,7 +239,7 @@ pub trait SeenLog {
     /// user is kept, and an id with no Quewd user is passed over.
     fn record_seen(
         &self,
-        users: &[MacroUserIdStr<'static>],
+        users: &[QuewdUserIdStr<'static>],
         at: DateTime<Utc>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 }
@@ -288,7 +288,7 @@ pub trait ActivityReads {
     /// in one round trip. Entities with no activity are absent from the map.
     fn entity_activity(
         &self,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
         keys: &[(EntityType, String)],
         per_entity_limit: u32,
     ) -> impl Future<Output = Result<EntityActivityMap, Self::Err>> + Send;

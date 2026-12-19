@@ -7,7 +7,7 @@ use axum::{
     response::IntoResponse,
 };
 use entity_access::domain::ports::EntityAccessService;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use serde::Deserialize;
 
 use super::{DocumentRouterState, Params};
@@ -25,10 +25,10 @@ pub struct InteractionRequest {
 pub async fn put_interaction_handler<
     T: DocumentService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<DocumentRouterState<T, Svc, Auth>>,
-    _internal_authorization: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(Params { document_id }): Path<Params>,
     Json(body): Json<InteractionRequest>,
 ) -> impl IntoResponse {

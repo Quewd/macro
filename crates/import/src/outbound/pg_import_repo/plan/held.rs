@@ -9,7 +9,7 @@
 //! change the lease while a fenced write that passed the check is waiting on
 //! its ledger row.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::super::{ImportEntityDbRow, PgImportRepo};
@@ -79,7 +79,7 @@ async fn lock_waiters(
 /// nothing to recheck. Returns whether it does.
 async fn lock_lease(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     import_id: Uuid,
     lease: RunLease,
 ) -> sqlx::Result<bool> {
@@ -121,7 +121,7 @@ impl PgImportRepo {
     /// is waited for and rechecked, never recorded past.
     pub(super) async fn record_held(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         object: &WrittenObject,
         held: HeldClaim,
     ) -> Result<HeldWrite<()>> {
@@ -175,7 +175,7 @@ impl PgImportRepo {
     /// same adoption count), and the claim is kept as it is.
     pub(in crate::outbound::pg_import_repo) async fn finish_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         entity_id: &str,
         entity_type: &str,
@@ -259,7 +259,7 @@ impl PgImportRepo {
     /// only while that lease still holds the run.
     pub(in crate::outbound::pg_import_repo) async fn fail_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         error: &str,
         lease: Option<RunLease>,

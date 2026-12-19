@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { localAgentKind, localAgentSetupChoices } from './local-agent-kinds';
-import { MACRO_PERSONA_ID, type RosterAgent } from './roster';
+import { QUEWD_PERSONA_ID, type RosterAgent } from './roster';
 
 const saved = (name: string): RosterAgent => ({
   id: `bot-${name}`,
@@ -49,7 +49,7 @@ describe('local agent kinds in the picker', () => {
     const names = localAgentSetupChoices([
       {
         ...quewdAgent('Quewd', 'claude-sonnet-5-5'),
-        id: MACRO_PERSONA_ID,
+        id: QUEWD_PERSONA_ID,
         botId: undefined,
       },
       quewdAgent('Claude helper', 'claude-sonnet-5-5'),
@@ -69,7 +69,7 @@ describe('local agent kinds in the picker', () => {
     ).toBeUndefined();
     expect(
       localAgentKind({
-        id: MACRO_PERSONA_ID,
+        id: QUEWD_PERSONA_ID,
         name: 'Claude',
         harness: 'macrod',
       })

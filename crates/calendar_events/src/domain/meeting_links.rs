@@ -79,7 +79,7 @@ pub enum MeetingLinkError {
 
 /// A created event together with the Quewd call it carries.
 #[derive(Clone, Debug)]
-pub struct EventWithMacroCall {
+pub struct EventWithQuewdCall {
     /// The event as the provider echoed it back.
     pub event: CalendarEvent,
     /// The meeting written into the event's description and location.
@@ -88,7 +88,7 @@ pub struct EventWithMacroCall {
 
 /// Failures writing an event that carries a Quewd call.
 #[derive(Debug, thiserror::Error)]
-pub enum MacroCallEventError {
+pub enum QuewdCallEventError {
     /// The calendar write failed. A meeting minted for it was cancelled on a
     /// best-effort basis unless the event may have reached the provider.
     #[error(transparent)]
@@ -127,7 +127,7 @@ pub fn attach_macro_call(
 
 /// The join link already written into an event, including inside the
 /// generated HTML paragraph.
-pub fn first_macro_call_url(location: Option<&str>, description: Option<&str>) -> Option<String> {
+pub fn first_quewd_call_url(location: Option<&str>, description: Option<&str>) -> Option<String> {
     for text in [location, description].into_iter().flatten() {
         for token in text.split(|character: char| {
             character.is_whitespace() || matches!(character, '"' | '\'' | '<' | '>' | '&')
@@ -149,7 +149,7 @@ pub fn first_macro_call_url(location: Option<&str>, description: Option<&str>) -
 /// event's call link `url`. Everything the user wrote stays, including a
 /// link written anywhere else. The text may show the link in brackets, as
 /// html2text writes links.
-pub fn strip_macro_call(description_text: &str, location: &str, url: &str) -> (String, String) {
+pub fn strip_quewd_call(description_text: &str, location: &str, url: &str) -> (String, String) {
     let description = description_text
         .lines()
         .filter(|line| !is_join_line(&line.trim().replace(['[', ']'], "")))
@@ -170,7 +170,7 @@ fn is_join_line(line: &str) -> bool {
         Some("") => true,
         Some(rest) => rest
             .strip_prefix(": ")
-            .is_some_and(|link| first_macro_call_url(Some(link), None).as_deref() == Some(link)),
+            .is_some_and(|link| first_quewd_call_url(Some(link), None).as_deref() == Some(link)),
         None => false,
     }
 }
@@ -184,14 +184,14 @@ fn is_join_line(line: &str) -> bool {
 /// in the user's meeting list; an outcome that may have left the event (and
 /// its link) at the provider keeps the meeting alive.
 #[tracing::instrument(skip_all, err)]
-pub async fn create_event_with_macro_call<M, L>(
+pub async fn create_event_with_quewd_call<M, L>(
     mutations: &M,
     meeting_links: &L,
     requester_id: &str,
     email_link_id: Option<Uuid>,
     calendar_id: Option<Uuid>,
     mut draft: CalendarEventDraft,
-) -> Result<EventWithMacroCall, MacroCallEventError>
+) -> Result<EventWithQuewdCall, QuewdCallEventError>
 where
     M: CalendarMutationService,
     L: MeetingLinkProvider,
@@ -224,7 +224,7 @@ where
         .create_event(requester_id, email_link_id, calendar_id, draft)
         .await
     {
-        Ok(event) => Ok(EventWithMacroCall {
+        Ok(event) => Ok(EventWithQuewdCall {
             event,
             meeting_link: link,
         }),
@@ -244,7 +244,7 @@ where
 /// line; only what is left of the patch is written. An Outlook event's Teams
 /// meeting cannot be removed, which the calendar write refuses.
 #[tracing::instrument(skip_all, fields(event_id = %event_id), err)]
-pub async fn update_event_with_macro_call<M, L>(
+pub async fn update_event_with_quewd_call<M, L>(
     mutations: &M,
     meeting_links: &L,
     requester_id: &str,
@@ -252,7 +252,7 @@ pub async fn update_event_with_macro_call<M, L>(
     calendar_id: Option<Uuid>,
     mut patch: CalendarEventPatch,
     scope: CalendarUpdateScope,
-) -> Result<CalendarEvent, MacroCallEventError>
+) -> Result<CalendarEvent, QuewdCallEventError>
 where
     M: CalendarMutationService + CalendarEventDetailsReader,
     L: MeetingLinkProvider,
@@ -282,13 +282,13 @@ where
         .as_deref()
         .or(stored.description.as_deref());
     let location = patch.location.as_deref().or(stored.location.as_deref());
-    if let Some(url) = first_macro_call_url(location, description)
-        .or_else(|| first_macro_call_url(stored.location.as_deref(), stored.description.as_deref()))
+    if let Some(url) = first_quewd_call_url(location, description)
+        .or_else(|| first_quewd_call_url(stored.location.as_deref(), stored.description.as_deref()))
     {
         // A replacement description that leaves the stored call's link out
         // would drop it from the event, so it keeps the join line.
         if let Some(replacement) = patch.description.as_deref()
-            && first_macro_call_url(None, Some(replacement)).is_none()
+            && first_quewd_call_url(None, Some(replacement)).is_none()
         {
             patch.description = Some(attach_macro_call(Some(replacement), None, &url).0);
         }

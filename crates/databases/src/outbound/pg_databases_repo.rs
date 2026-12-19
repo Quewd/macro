@@ -23,7 +23,7 @@ use std::collections::HashMap;
 use models_databases::position::{Position, PositionError, key_between};
 use uuid::Uuid;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::DataType;
 use properties::domain::database_definition_writer::{
     DatabaseDefinitionWriter, NewDatabaseDefinition,
@@ -270,7 +270,7 @@ impl PgDatabaseFolders {
     }
 }
 
-/// [`DatabasesRepo`] backed by MacroDB; a new database's title definition is
+/// [`DatabasesRepo`] backed by QuewdDB; a new database's title definition is
 /// written through the properties domain, in the same transaction.
 #[derive(Debug, Clone)]
 pub struct PgDatabasesRepo<Properties> {
@@ -375,7 +375,7 @@ where
         &self,
         database_id: Option<DatabaseId>,
         definition: &QueryDefinition,
-        created_by: &MacroUserIdStr<'_>,
+        created_by: &QuewdUserIdStr<'_>,
     ) -> Result<SavedQuery, Self::Error> {
         self.insert_query(database_id, definition, created_by.as_ref())
             .await

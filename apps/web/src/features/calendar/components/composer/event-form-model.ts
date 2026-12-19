@@ -33,7 +33,7 @@ import type { CalendarEvent } from '../../types';
 import { isTimedPointEvent } from '../../utils/calendar-date';
 import {
   calendarMacroCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from '../../utils/quewd-call-link';
 import {
   buildRecurrenceLines,
@@ -213,7 +213,7 @@ export interface EventEditorSubmitValues {
 
 export function defaultEditorInitialValues(
   reference = new Date(),
-  macroCallsEnabled = false
+  quewdCallsEnabled = false
 ): EventEditorInitialValues {
   const { start, end } = defaultEditorTimes(reference);
   return {
@@ -226,7 +226,7 @@ export function defaultEditorInitialValues(
     guests: '',
     location: '',
     description: '',
-    conference: macroCallsEnabled ? 'macro' : 'none',
+    conference: quewdCallsEnabled ? 'macro' : 'none',
     reminders: undefined,
     eventType: undefined,
     outOfOffice: undefined,
@@ -240,11 +240,11 @@ export function calendarSelectionToEditorInitialValues(
     end: Date;
     allDay: boolean;
   },
-  macroCallsEnabled = false
+  quewdCallsEnabled = false
 ): EventEditorInitialValues {
   const initialValues = defaultEditorInitialValues(
     selection.start,
-    macroCallsEnabled
+    quewdCallsEnabled
   );
   if (selection.allDay) {
     return {
@@ -295,7 +295,7 @@ export function calendarEventToEditorInitialValues(
   event: CalendarEvent
 ): EventEditorInitialValues {
   const guests = eventGuestEmails(event).join(', ');
-  const content = removeCalendarMacroCall(event, calendarMacroCallUrl(event));
+  const content = removeCalendarQuewdCall(event, calendarMacroCallUrl(event));
 
   if (event.allDay) {
     const start = isDateOnly(event.start)

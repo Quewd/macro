@@ -2,12 +2,12 @@
 
 use super::metadata_queries;
 use document_sub_type::DocumentSubType;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("properties"))
 )]
 async fn document_sub_types_resolve_mixed_batch(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -24,7 +24,7 @@ async fn document_sub_types_resolve_mixed_batch(pool: Pool<Postgres>) -> anyhow:
         sqlx::query!(
             r#"
             INSERT INTO "Document" (id, name, owner)
-            VALUES ($1, $2, 'macro|user1@test.com')
+            VALUES ($1, $2, 'macro|user1@test.example.com')
             "#,
             id.to_string(),
             name,

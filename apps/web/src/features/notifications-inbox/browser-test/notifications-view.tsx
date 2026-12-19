@@ -43,7 +43,7 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { type Accessor, createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import type {
   InboxDoneResult,
   InboxFeedSource,
@@ -97,7 +97,7 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 document.documentElement.dataset.themeLight = 'true';
-for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 

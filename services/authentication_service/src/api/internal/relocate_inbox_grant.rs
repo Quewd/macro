@@ -8,7 +8,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::identity_provider::{IdentityProviderLink, LinkUserRequest};
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor};
 use model::response::ErrorResponse;
 
 use crate::api::context::{ApiContext, AuthorizationService};
@@ -50,7 +50,7 @@ pub struct RelocateInboxGrantResponse {
 #[tracing::instrument(skip(ctx, _internal_authorization))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    _internal_authorization: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    _internal_authorization: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     extract::Json(RelocateInboxGrantRequest {
         email,
         owner_fusionauth_user_id,
@@ -78,7 +78,7 @@ pub async fn handler(
 
     // Get-or-create the dedicated mailbox user. In Develop, the mailbox email must be on
     // the signup allowlist; the create-user webhook then no-ops because the verified
-    // MacroDB User for this mailbox already exists (created during promotion), so no Stripe
+    // QuewdDB User for this mailbox already exists (created during promotion), so no Stripe
     // customer is provisioned. Freshly created users start active; they are deactivated once
     // the grant is in place.
     let shared_user_id = match auth.get_user_id_by_email(&email).await {

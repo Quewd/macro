@@ -6,7 +6,7 @@ use crate::source::{QuewdSource, SourceError};
 use ai_toolset::{RequestContext, ToolSet};
 use async_trait::async_trait;
 use connectors::{ConnectorId, McpConnectionsService, Sought};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use std::sync::Arc;
 
@@ -15,11 +15,11 @@ pub const QUEWD_APP: &str = "quewd";
 
 pub struct McpQuewdSource<S: McpConnectionsService> {
     connections: Arc<S>,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
 }
 
 impl<S: McpConnectionsService> McpQuewdSource<S> {
-    pub fn new(connections: Arc<S>, user: MacroUserIdStr<'static>) -> Self {
+    pub fn new(connections: Arc<S>, user: QuewdUserIdStr<'static>) -> Self {
         Self { connections, user }
     }
 }

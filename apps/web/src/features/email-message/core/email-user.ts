@@ -31,7 +31,7 @@ export function getSenderDisplayName(
 /**
  * Convert the message sender email to a macro id for user tooling.
  */
-export function getSenderMacroId(message: EmailMessage): string | undefined {
+export function getSenderQuewdId(message: EmailMessage): string | undefined {
   const senderEmail = message.from?.email;
   return senderEmail?.includes('@') ? `macro|${senderEmail}` : undefined;
 }

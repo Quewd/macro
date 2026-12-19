@@ -4,7 +4,7 @@
  * through Quewd's update of the agent's own record (the same one its owner's
  * side panel makes), so its owner and everyone else see it at once; a name,
  * role or voice also lands in its repository. Its face is drawn from the
- * same portrait the web app draws (`@macro-inc/agent-portrait`).
+ * same portrait the web app draws (`@quewd/agent-portrait`).
  */
 
 import {
@@ -12,9 +12,9 @@ import {
   PORTRAIT_BACKGROUNDS,
   PORTRAIT_COLOURS,
   portraitSvg,
-} from '@macro-inc/agent-portrait';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+} from '@quewd/agent-portrait';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { z } from 'zod';
 import type { Base } from '../../context/index.ts';
 import type { ProfileContext, ProfilePorts, VoiceOption } from './context.ts';

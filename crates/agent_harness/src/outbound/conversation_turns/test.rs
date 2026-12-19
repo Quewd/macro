@@ -9,15 +9,15 @@ use agent_fold::domain::model::TurnId;
 use agent_session::domain::agent_conversation::{AgentConversation, AgentConversationRepo};
 use bots::domain::ports::{AgentDmEligibility, BotError, MockBotRepo};
 use channels::{domain::agent_dm::AgentDmRepo, outbound::pg_channels_repo::PgChannelsRepo};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 struct Eligibility(bool);
 impl AgentDmEligibility for Eligibility {
     async fn authorize_agent_dm(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: bot_id::BotId,
     ) -> std::result::Result<(), BotError> {
         if self.0 {
@@ -50,7 +50,7 @@ fn conversations(
 }
 
 async fn setup(pool: PgPool) -> (PgConversationTurnStore, AgentSessionId, Uuid, OpenSession) {
-    let user = quewd_user_id::user_id::MacroUserIdStr::try_from_email("dm@example.com").unwrap();
+    let user = quewd_user_id::user_id::QuewdUserIdStr::try_from_email("dm@example.com").unwrap();
     let channel = PgChannelsRepo::new(pool.clone())
         .ensure(user.clone(), bot_id::MACRO_NEW_BOT_ID)
         .await
@@ -112,7 +112,7 @@ fn flight(record: &ConversationTurn) -> InFlightTurn {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn replay_after_reset_retains_the_original_session_payload_and_terminal_deduplication(
     pool: PgPool,
 ) {
@@ -150,7 +150,7 @@ async fn replay_after_reset_retains_the_original_session_payload_and_terminal_de
     assert!(store.pending_replies(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_replicas_admit_one_record_and_only_one_claim_can_run(pool: PgPool) {
     let (store, session, channel, command) = setup(pool).await;
     let (a, b) = tokio::join!(
@@ -176,7 +176,7 @@ async fn concurrent_replicas_admit_one_record_and_only_one_claim_can_run(pool: P
     assert!(store.pending(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn interrupted_work_holds_its_session_queue_until_an_explicit_decision(pool: PgPool) {
     let (store, session, channel, mut command) = setup(pool.clone()).await;
     let interrupted = store
@@ -212,7 +212,7 @@ async fn interrupted_work_holds_its_session_queue_until_an_explicit_decision(poo
     assert_eq!(pending[0].session_id, fresh);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_explicit_retry_waits_for_reply_reconciliation_and_mints_only_one_new_attempt(
     pool: PgPool,
 ) {
@@ -282,7 +282,7 @@ async fn an_explicit_retry_waits_for_reply_reconciliation_and_mints_only_one_new
     assert!(store.by_action(first.action_id).await.unwrap().is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reply_claims_release_on_drop_and_stale_finalizers_cannot_hide_a_late_answer(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let other_replica = PgConversationTurnStore::new(pool);
@@ -340,10 +340,10 @@ async fn reply_claims_release_on_drop_and_stale_finalizers_cannot_hide_a_late_an
     drop(lease);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn starting_fresh_requires_owner_and_current_persona_access(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
-    let stranger = MacroUserIdStr::try_from_email("stranger@example.com").unwrap();
+    let stranger = QuewdUserIdStr::try_from_email("stranger@example.com").unwrap();
     let service = conversations(pool.clone(), store.clone(), true);
     assert!(matches!(
         service
@@ -371,7 +371,7 @@ async fn starting_fresh_requires_owner_and_current_persona_access(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_running_turn_blocks_reset_and_completed_context_is_retained(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let owner = mention_origin(&command).sender.clone();
@@ -426,7 +426,7 @@ async fn a_running_turn_blocks_reset_and_completed_context_is_retained(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_released_context_lease_is_free_at_once(pool: PgPool) {
     let (store, session, _, _) = setup(pool.clone()).await;
     let other = PgConversationTurnStore::new(pool);
@@ -444,7 +444,7 @@ async fn a_released_context_lease_is_free_at_once(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_reset_leaves_the_context_free(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let owner = mention_origin(&command).sender.clone();
@@ -473,7 +473,7 @@ async fn a_refused_reset_leaves_the_context_free(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reset_cancels_undispatched_work_and_serializes_with_claims(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let owner = mention_origin(&command).sender.clone();
@@ -511,7 +511,7 @@ async fn reset_cancels_undispatched_work_and_serializes_with_claims(pool: PgPool
     assert!(store.pending(10).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn settings_remain_pinned_after_reconnect_and_new_sessions_adopt_edits(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let original = ConversationSettings {
@@ -549,7 +549,7 @@ async fn settings_remain_pinned_after_reconnect_and_new_sessions_adopt_edits(poo
     assert_eq!(reconnected.settings(session).await.unwrap(), Some(original));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_personas_keep_separate_turns_for_one_message(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let coder = AgentConversation {
@@ -607,7 +607,7 @@ async fn production_sized(pool: &PgPool) -> PgConversationTurnStore {
     PgConversationTurnStore::new(small)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_bootstrapping_session_does_not_starve_admission_or_replies(pool: PgPool) {
     let (_, session, channel, command) = setup(pool.clone()).await;
     let store = production_sized(&pool).await;
@@ -632,7 +632,7 @@ async fn a_bootstrapping_session_does_not_starve_admission_or_replies(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lease_waits_for_a_busy_slot_instead_of_refusing(pool: PgPool) {
     let (_, session, channel, command) = setup(pool.clone()).await;
     let store = production_sized(&pool).await;
@@ -665,7 +665,7 @@ async fn a_lease_waits_for_a_busy_slot_instead_of_refusing(pool: PgPool) {
 
 /// Admitting a message holds up every broker event behind it, so it never
 /// waits for the slot a reply being posted holds.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admission_never_waits_behind_a_reply(pool: PgPool) {
     let (_, session, channel, command) = setup(pool.clone()).await;
     let store = production_sized(&pool).await;
@@ -687,7 +687,7 @@ async fn admission_never_waits_behind_a_reply(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recovery_offers_only_turns_a_claim_could_take(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let running = store
@@ -735,7 +735,7 @@ async fn pending_sources(store: &PgConversationTurnStore) -> Vec<Uuid> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_delivery_attempt_never_fails_a_turn_another_replica_claimed(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let record = store.admit(session, channel, command).await.unwrap();
@@ -793,7 +793,7 @@ async fn turn_in(
 
 /// What a conversation reports stays bounded as it grows: what still waits or
 /// runs, where each session's context starts, and its latest turns.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_conversation_reports_what_it_shows_however_long_it_grows(pool: PgPool) {
     use ConversationTurnState::{Failed, Queued, Running, Succeeded};
     let (store, session, channel, mut command) = setup(pool.clone()).await;
@@ -825,7 +825,7 @@ async fn a_conversation_reports_what_it_shows_however_long_it_grows(pool: PgPool
 
 /// The conversation reports only its latest turns, but a failure older than
 /// them can still be retried.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failure_older_than_the_reported_turns_still_retries(pool: PgPool) {
     use ConversationTurnState::{Failed, Succeeded};
     let (store, session, channel, mut command) = setup(pool.clone()).await;
@@ -864,7 +864,7 @@ async fn a_failure_older_than_the_reported_turns_still_retries(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn terminal_reply_ids_require_the_current_unfinalized_attempt_and_saved_flight(pool: PgPool) {
     let (store, session, channel, command) = setup(pool).await;
     let record = store.admit(session, channel, command).await.unwrap();
@@ -942,7 +942,7 @@ async fn terminal_reply_ids_require_the_current_unfinalized_attempt_and_saved_fl
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn retry_racing_the_first_terminal_reservation_cannot_discard_a_postable_reply(pool: PgPool) {
     let (store, session, channel, command) = setup(pool).await;
     let record = store.admit(session, channel, command).await.unwrap();
@@ -983,7 +983,7 @@ async fn silent_for(pool: &PgPool, action: AgentActionId, seconds: i64) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lost_turn_goes_straight_back_to_queued_by_one_replica_only_twice_and_a_retry_starts_over(
     pool: PgPool,
 ) {
@@ -1066,7 +1066,7 @@ async fn a_lost_turn_goes_straight_back_to_queued_by_one_replica_only_twice_and_
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_turn_whose_manager_is_draining_but_alive_is_not_resumed_until_it_is_gone(pool: PgPool) {
     let (store, session, channel, command) = setup(pool.clone()).await;
     let bot = bot_id::MACRO_NEW_BOT_ID;

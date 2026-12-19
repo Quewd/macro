@@ -1,6 +1,6 @@
 use anyhow::Context;
 
-use crate::MacroCache;
+use crate::QuewdCache;
 
 /// Failed password sign-ins for an address. Wrong guesses are counted here;
 /// a good sign-in clears it.
@@ -25,7 +25,7 @@ macro_rules! fresh_sign_in_key {
     };
 }
 
-impl MacroCache {
+impl QuewdCache {
     /// Slots held against this address in the window (a read, for checks).
     pub async fn get_password_failures(&self, email: &str) -> anyhow::Result<u64> {
         let normalized =

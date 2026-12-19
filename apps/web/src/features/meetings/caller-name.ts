@@ -1,4 +1,4 @@
-import { tryMacroId } from '@core/user';
+import { tryQuewdId } from '@core/user';
 import { idToDisplayName } from '@core/user/util';
 import { userNameCache } from '@queries/auth/user-name-cache-runtime';
 import { raceTimeout, until } from '@solid-primitives/promise';
@@ -13,7 +13,7 @@ const NAME_LOAD_TIMEOUT_MS = 1000;
  * `idToDisplayName` reactively instead, so they update when the name arrives.
  */
 export async function callerDisplayName(userId: string) {
-  const id = tryMacroId(userId);
+  const id = tryQuewdId(userId);
   if (id) {
     await raceTimeout(
       until(() => !userNameCache().read(id).loading),

@@ -29,7 +29,7 @@ pub const MAX_STAGES: usize = 50;
 pub const MAX_STAGE_LABEL_CHARS: usize = 100;
 
 /// Quewd's default stages, in order; a team without its own uses these.
-const MACRO_STAGES: [StageOption; 7] = [
+const QUEWD_STAGES: [StageOption; 7] = [
     StageOption::Lead,
     StageOption::Qualified,
     StageOption::Demo,
@@ -58,7 +58,7 @@ impl DefaultStages {
             },
             None => Self {
                 customized: false,
-                stages: macro_stages(),
+                stages: quewd_stages(),
             },
         }
     }
@@ -70,8 +70,8 @@ impl DefaultStages {
 }
 
 /// Quewd's default stages, identified by the system Stage options.
-fn macro_stages() -> Vec<TeamStage> {
-    MACRO_STAGES
+fn quewd_stages() -> Vec<TeamStage> {
+    QUEWD_STAGES
         .iter()
         .map(|option| TeamStage {
             id: option.uuid(),

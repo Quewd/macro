@@ -36,7 +36,7 @@ use memory::domain::MemoryService as _;
 use memory::domain::service::MemoryServiceImpl;
 use memory::outbound::pg_memory_repo::PgMemoryRepo;
 use model_owner::Owner;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
@@ -187,7 +187,7 @@ impl<Context> GatedToolSet<Context> {
                 .remote
                 .as_ref()
                 .and_then(|remote| remote.server_of(tool_name))
-                != Some(crate::domain::mcp::MACRO_INTERNAL_MCP_NAME)
+                != Some(crate::domain::mcp::QUEWD_INTERNAL_MCP_NAME)
     }
 }
 
@@ -628,7 +628,7 @@ struct TurnRouting<'a> {
 /// listing future is deep enough to overflow the turn's own future type.
 fn select_skills<'a>(
     context: &'a ToolServiceContext,
-    owner: &'a MacroUserIdStr<'static>,
+    owner: &'a QuewdUserIdStr<'static>,
     request: cognition::domain::RoutingRequest<'a>,
     already_loaded: &'a [uuid::Uuid],
     cancel: &'a CancellationToken,
@@ -1267,7 +1267,7 @@ fn system_prompt(
             PromptSection::Preamble,
             &prompt::agent_session::PROMPT.to_string(),
         );
-        prompt.push_shared(PromptSection::MacroPrompt, &tools_prompt.to_string());
+        prompt.push_shared(PromptSection::QuewdPrompt, &tools_prompt.to_string());
         if let Some(identity) = &identity {
             prompt.push(PromptSection::Identity, identity);
         }
@@ -1363,7 +1363,7 @@ fn routes_documentation(delivery: ReplyDelivery, instructions: Option<&str>) -> 
 /// The owner's memory block, or `None` when it is missing or failed to load.
 async fn fetch_user_memory(
     memory_service: &MemoryServiceImpl<PgMemoryRepo>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> Option<String> {
     match memory_service.get_memory(owner.clone()).await {
         Ok(memory) => memory.map(|memory| memory.to_string()),

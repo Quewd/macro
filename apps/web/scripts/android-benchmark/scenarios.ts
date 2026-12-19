@@ -86,7 +86,7 @@ export function row(item: TargetItem | undefined, key: string) {
     if (!scroller) return checked(rows);
     const frame = () => new Promise((done) => requestAnimationFrame(done));
     const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-    window.__macroBenchmarkMoved = true;
+    window.__quewdBenchmarkMoved = true;
     scroller.scrollTop = 0;
     await frame();
     await frame();

@@ -1,8 +1,8 @@
 use email::domain::mailbox::inbox_sync::build_notification_recipients;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
-fn id(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_string()).expect("valid Quewd user id")
+fn id(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_string()).expect("valid Quewd user id")
 }
 
 #[test]

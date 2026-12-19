@@ -6,7 +6,7 @@ use bot_id::BotId;
 use chrono::{DateTime, TimeDelta, Utc};
 use feature_flags::{FeatureFlags, FlagSnapshot, FlagValue};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use model_notifications::PingAgent;
 use notification::domain::models::{Notification, NotificationResult, SendNotificationRequest};
@@ -58,7 +58,7 @@ enum SenderFlag {
 }
 
 impl FeatureFlags for SenderFlag {
-    async fn load(&self, _user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, _user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         let enabled = match self {
             Self::On => true,
             Self::Off => false,
@@ -77,7 +77,7 @@ struct GrantedAccess(HashSet<(&'static str, &'static str)>);
 impl LinkAccess for GrantedAccess {
     async fn can_view(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         entity: &Entity<'_>,
     ) -> Result<bool, Report> {
         Ok(self.0.iter().any(|(granted_user, granted_entity)| {
@@ -95,7 +95,7 @@ struct InboxLeavesOut(HashSet<(&'static str, &'static str)>);
 impl FeedVisibility for InboxLeavesOut {
     async fn listing(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         link: &Entity<'static>,
     ) -> Result<Option<Listing>, Report> {
         let listed = link.entity_id != "session-unlisted"
@@ -115,7 +115,7 @@ struct OneMessage;
 impl ChannelMessages for OneMessage {
     async fn locate(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<Option<LocatedMessage>, Report> {
         let member =
@@ -163,7 +163,7 @@ impl FixedAllowance {
 impl SendAllowance for FixedAllowance {
     async fn take(
         &self,
-        sender: &MacroUserIdStr<'_>,
+        sender: &QuewdUserIdStr<'_>,
         notifications: u64,
     ) -> Result<Result<(), AllowanceExceeded>, Report> {
         let mut taken = self.taken.lock().unwrap();
@@ -178,7 +178,7 @@ impl SendAllowance for FixedAllowance {
         Ok(Ok(()))
     }
 
-    async fn take_received(&self, recipient: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn take_received(&self, recipient: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         let mut received = self.received.lock().unwrap();
         let count = received.entry(recipient.as_ref().to_string()).or_default();
         if *count >= self.received_limit {
@@ -188,7 +188,7 @@ impl SendAllowance for FixedAllowance {
         Ok(true)
     }
 
-    async fn give_back_received(&self, recipient: &MacroUserIdStr<'_>) -> Result<(), Report> {
+    async fn give_back_received(&self, recipient: &QuewdUserIdStr<'_>) -> Result<(), Report> {
         let mut received = self.received.lock().unwrap();
         let count = received
             .get_mut(recipient.as_ref())
@@ -213,8 +213,8 @@ impl AgentProfiles for OneAgent {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 type Notifications = Pings<

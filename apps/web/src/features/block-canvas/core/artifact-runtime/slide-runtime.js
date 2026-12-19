@@ -313,7 +313,7 @@
 
   addEventListener('message', function (event) {
     if (event.source !== host || !event.data) return;
-    var step = event.data.macroSlideStep;
+    var step = event.data.quewdSlideStep;
     if (typeof step === 'number') showSteps(step);
   });
   host.postMessage({ macroSlideFragments: steps.length }, '*');

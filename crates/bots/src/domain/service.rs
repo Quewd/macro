@@ -4,7 +4,7 @@ mod agent_dm;
 mod harness_agents;
 
 use super::{
-    events::{BotCreatedMetadata, BotDeletedMetadata, BotMacroEvent, BotUpdatedMetadata},
+    events::{BotCreatedMetadata, BotDeletedMetadata, BotQuewdEvent, BotUpdatedMetadata},
     models::{
         Agent, AgentChannelScope, AgentMcpServer, AgentMcpServers, AuthenticatedBot, Bot,
         BotChannel, BotChannelListCaller, BotId, BotKind, BotOwner, BotOwnerProfile, BotToken,
@@ -17,15 +17,15 @@ use super::{
     tokens,
 };
 use bot_token::HashedBotToken;
-use channels::domain::broker_events::{ChannelMacroEvent, ChannelUpdatedMetadata};
+use channels::domain::broker_events::{ChannelQuewdEvent, ChannelUpdatedMetadata};
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{
     BotReceiptScope, Entity, EntityAccessReceipt, EntityPermission, EntityType,
     MemberParticipantRole, ParticipantRole,
 };
 use harnesses::domain::ports::HarnessTeamAgents;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// Bot service implementation.
@@ -260,10 +260,10 @@ struct ValidatedBotToken {
 impl<R, B, T, C> BotServiceImpl<R, B, T, C>
 where
     R: BotRepo,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     T: HarnessTeamAgents,
 {
-    fn publish_bot_event(&self, event: &BotMacroEvent) {
+    fn publish_bot_event(&self, event: &BotQuewdEvent) {
         drop(self.event_broker.send_event(event).inspect_err(|error| {
             tracing::error!(error=?error, "failed to schedule bot lifecycle event");
         }));
@@ -276,7 +276,7 @@ where
     /// members' next full read of their channels picks it up.
     async fn announce_bot_membership(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         mut channel_ids: Vec<Uuid>,
     ) {
         channel_ids.sort_unstable();
@@ -297,7 +297,7 @@ where
             }
         };
         for (channel_id, name) in names {
-            let event = ChannelMacroEvent::updated(ChannelUpdatedMetadata {
+            let event = ChannelQuewdEvent::updated(ChannelUpdatedMetadata {
                 channel_id,
                 actor: actor.clone(),
                 previous_name: name.clone(),
@@ -315,7 +315,7 @@ where
 
     async fn owner_for_request(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         team_id: Option<Uuid>,
     ) -> Result<BotOwner, BotError> {
         if let Some(team_id) = team_id {
@@ -337,7 +337,7 @@ where
 
     async fn agent_owner_for_request(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         team_id: Option<Uuid>,
     ) -> Result<BotOwner, BotError> {
         if let Some(team_id) = team_id {
@@ -414,7 +414,7 @@ where
 
     async fn owner_for_agent_update(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         current: &Bot,
         requested_team_id: Option<Uuid>,
     ) -> Result<BotOwner, BotError> {
@@ -443,7 +443,7 @@ where
 
     async fn ensure_manageable(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<Bot, BotError> {
         let bot = self
@@ -480,7 +480,7 @@ where
     /// the bot [`Self::ensure_manageable`] returned for it.
     async fn replace_agent(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         current: &Bot,
         req: UpdateAgentRequest,
     ) -> Result<Agent, BotError> {
@@ -514,7 +514,7 @@ where
             .map_err(binding_error)?
             .ok_or_else(|| BotError::NotFound("agent not found".to_string()))?;
 
-        self.publish_bot_event(&BotMacroEvent::updated(BotUpdatedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::updated(BotUpdatedMetadata {
             bot_id: agent.bot.id,
             owner: agent
                 .bot
@@ -564,13 +564,13 @@ where
 impl<R, B, T, C> BotService for BotServiceImpl<R, B, T, C>
 where
     R: BotRepo,
-    B: MacroEventBroker + Clone,
+    B: QuewdEventBroker + Clone,
     T: HarnessTeamAgents,
     C: McpAppCatalog,
 {
     async fn create_agent(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         req: CreateAgentRequest,
     ) -> Result<Agent, BotError> {
         validate_agent_request(&req)?;
@@ -606,7 +606,7 @@ where
             .await
             .map_err(binding_error)?;
 
-        self.publish_bot_event(&BotMacroEvent::created(BotCreatedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::created(BotCreatedMetadata {
             bot_id: agent.bot.id,
             kind: agent.bot.kind,
             owner: agent
@@ -630,7 +630,7 @@ where
 
     async fn update_agent(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
         req: UpdateAgentRequest,
     ) -> Result<Agent, BotError> {
@@ -649,7 +649,7 @@ where
 
     async fn manageable_agent(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<Agent, BotError> {
         self.ensure_manageable(caller, bot_id).await?;
@@ -662,7 +662,7 @@ where
 
     async fn patch_agent(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
         req: PatchAgentRequest,
     ) -> Result<Agent, BotError> {
@@ -682,7 +682,7 @@ where
         self.replace_agent(caller, &current, update).await
     }
 
-    async fn list_agents(&self, caller: MacroUserIdStr<'static>) -> Result<Vec<Agent>, BotError> {
+    async fn list_agents(&self, caller: QuewdUserIdStr<'static>) -> Result<Vec<Agent>, BotError> {
         self.repo
             .list_manageable_agents(caller)
             .await
@@ -691,7 +691,7 @@ where
 
     async fn create_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         req: CreateBotRequest,
     ) -> Result<Bot, BotError> {
         validate_handle(&req.handle)?;
@@ -704,7 +704,7 @@ where
             .await
             .map_err(|err| BotError::Repo(err.into()))?;
 
-        self.publish_bot_event(&BotMacroEvent::created(BotCreatedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::created(BotCreatedMetadata {
             bot_id: bot.id,
             kind: bot.kind,
             owner: bot.owner.clone().expect("owned bot must have an owner"),
@@ -722,7 +722,7 @@ where
 
     async fn create_channel_scoped_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         req: CreateChannelScopedBotRequest,
     ) -> Result<CreateChannelScopedBotResponse, BotError> {
@@ -743,7 +743,7 @@ where
             .map_err(|err| BotError::Repo(err.into()))?;
         let bot_token = generated_token;
 
-        self.publish_bot_event(&BotMacroEvent::created(BotCreatedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::created(BotCreatedMetadata {
             bot_id: bot.id,
             kind: bot.kind,
             owner: bot.owner.clone().expect("owned bot must have an owner"),
@@ -765,7 +765,7 @@ where
         })
     }
 
-    async fn list_bots(&self, caller: MacroUserIdStr<'static>) -> Result<Vec<Bot>, BotError> {
+    async fn list_bots(&self, caller: QuewdUserIdStr<'static>) -> Result<Vec<Bot>, BotError> {
         self.repo
             .list_manageable_bots(caller)
             .await
@@ -774,7 +774,7 @@ where
 
     async fn get_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<Bot, BotError> {
         self.ensure_manageable(caller, bot_id).await
@@ -814,7 +814,7 @@ where
 
     async fn patch_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
         req: PatchBotRequest,
     ) -> Result<Bot, BotError> {
@@ -833,7 +833,7 @@ where
             .map_err(|err| BotError::Repo(err.into()))?
             .ok_or_else(|| BotError::NotFound("bot not found".to_string()))?;
 
-        self.publish_bot_event(&BotMacroEvent::updated(BotUpdatedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::updated(BotUpdatedMetadata {
             bot_id: bot.id,
             owner: bot.owner.clone().expect("owned bot must have an owner"),
             actor_user_id: caller,
@@ -849,7 +849,7 @@ where
 
     async fn delete_bot(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<(), BotError> {
         let bot = self.ensure_manageable(caller.clone(), bot_id).await?;
@@ -877,7 +877,7 @@ where
             return Err(BotError::NotFound("bot not found".to_string()));
         };
 
-        self.publish_bot_event(&BotMacroEvent::deleted(BotDeletedMetadata {
+        self.publish_bot_event(&BotQuewdEvent::deleted(BotDeletedMetadata {
             bot_id: bot.id,
             owner: bot.owner.expect("owned bot must have an owner"),
             actor_user_id: caller.clone(),
@@ -916,7 +916,7 @@ where
 
     async fn remove_bot_from_channel(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         bot_id: BotId,
     ) -> Result<(), BotError> {
@@ -964,7 +964,7 @@ where
 
     async fn create_token(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
         req: CreateBotTokenRequest,
     ) -> Result<super::models::CreateBotTokenResponse, BotError> {
@@ -984,7 +984,7 @@ where
 
     async fn list_tokens(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
     ) -> Result<Vec<BotToken>, BotError> {
         self.ensure_manageable(caller, bot_id).await?;
@@ -996,7 +996,7 @@ where
 
     async fn revoke_token(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         bot_id: BotId,
         token_id: Uuid,
     ) -> Result<(), BotError> {

@@ -34,7 +34,7 @@ Part of a three-step workflow to identify and clean up unused SFS files:
 ## Environment Variables
 
 ### Required
-- `DATABASE_URL`: PostgreSQL connection string for the MacroDB database
+- `DATABASE_URL`: PostgreSQL connection string for the QuewdDB database
 - `SFS_URL`: The URL for the Static File Service (e.g., `https://static-file-service.quewd.com`)
 - `INTERNAL_AUTH_KEY`: Internal auth key for SFS authentication
 - `DESTINATION_URL_PREFIX`: URL prefix for reconstructing destination URLs

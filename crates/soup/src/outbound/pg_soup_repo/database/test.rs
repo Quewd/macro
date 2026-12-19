@@ -10,8 +10,8 @@ use item_filters::ast::{
     database::DatabaseLiteral, document::DocumentLiteral, form::FormLiteral,
     project::ProjectLiteral, share_source::ShareSource,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{AppearanceColor, AppearanceIcon, EntityAppearance};
 use models_grouping::{GroupByField, GroupingConfig};
 use models_pagination::{Cursor, CursorVal, Identify, Query, SimpleSortMethod};
@@ -31,12 +31,12 @@ const FEATURE_REQUESTS: Uuid = Uuid::from_u128(0xf0000000_0000_0000_0000_0000000
 const INTAKE_FORM: Uuid = Uuid::from_u128(0xf0000000_0000_0000_0000_000000000004);
 const FEEDBACK: Uuid = Uuid::from_u128(0xf0000000_0000_0000_0000_000000000008);
 
-pub(in crate::outbound::pg_soup_repo) fn viewer() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|viewer@drive.test").unwrap()
+pub(in crate::outbound::pg_soup_repo) fn viewer() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|viewer@drive.test").unwrap()
 }
 
-pub(in crate::outbound::pg_soup_repo) fn stranger() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|stranger@drive.test").unwrap()
+pub(in crate::outbound::pg_soup_repo) fn stranger() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|stranger@drive.test").unwrap()
 }
 
 /// Databases and forms only: every other kind the dynamic query reads is
@@ -58,7 +58,7 @@ pub(in crate::outbound::pg_soup_repo) fn drive_of(
 
 pub(in crate::outbound::pg_soup_repo) async fn page_ids(
     pool: &PgPool,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     sort: SimpleSortMethod,
     filter: EntityFilterAst,
 ) -> Vec<Uuid> {
@@ -80,7 +80,7 @@ pub(in crate::outbound::pg_soup_repo) async fn page_ids(
 
 async fn databases(
     pool: &PgPool,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     filter: Expr<DatabaseLiteral>,
 ) -> Vec<Uuid> {
     page_ids(
@@ -96,7 +96,7 @@ fn include() -> Expr<DatabaseLiteral> {
     Expr::val(DatabaseLiteral::Include)
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_viewer_lists_owned_shared_team_and_form_reached_databases(pool: PgPool) {
     let items = expanded_dynamic_cursor_soup(
         &pool,
@@ -144,7 +144,7 @@ async fn a_viewer_lists_owned_shared_team_and_form_reached_databases(pool: PgPoo
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn databases_stay_out_of_queries_that_do_not_ask_for_them(pool: PgPool) {
     assert!(
         page_ids(
@@ -164,7 +164,7 @@ async fn databases_stay_out_of_queries_that_do_not_ask_for_them(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stranger_lists_only_their_own_databases(pool: PgPool) {
     assert_eq!(
         databases(&pool, stranger(), include()).await,
@@ -172,7 +172,7 @@ async fn a_stranger_lists_only_their_own_databases(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_polls_database_is_listed_only_when_the_filter_asks_for_hidden_ones(pool: PgPool) {
     let hidden = databases(
         &pool,
@@ -194,7 +194,7 @@ async fn a_polls_database_is_listed_only_when_the_filter_asks_for_hidden_ones(po
     assert_eq!(both, vec![LUNCH_POLL, INTAKE, HIRING, BUDGET, ROADMAP]);
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn trashed_databases_are_listed_only_when_the_filter_asks_for_them(pool: PgPool) {
     let items = expanded_dynamic_cursor_soup(
         &pool,
@@ -223,7 +223,7 @@ async fn trashed_databases_are_listed_only_when_the_filter_asks_for_them(pool: P
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_lists_the_databases_filed_in_it(pool: PgPool) {
     assert_eq!(
         databases(
@@ -249,7 +249,7 @@ async fn a_folder_lists_the_databases_filed_in_it(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn owned_and_shared_split_on_the_owner(pool: PgPool) {
     let owner = Expr::val(DatabaseLiteral::Owner(
         Owner::from_principal_str("macro|viewer@drive.test").unwrap(),
@@ -264,7 +264,7 @@ async fn owned_and_shared_split_on_the_owner(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_id_names_one_database_the_viewer_reaches(pool: PgPool) {
     // Named ids check access per candidate; they must admit exactly what the
     // listing does, through every route to a database.
@@ -293,7 +293,7 @@ async fn an_id_names_one_database_the_viewer_reaches(pool: PgPool) {
     assert_eq!(databases(&pool, viewer(), every_id).await, listed);
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn databases_sort_by_created_and_updated_time(pool: PgPool) {
     let filter = drive_of(Some(include()), None);
     assert_eq!(
@@ -306,7 +306,7 @@ async fn databases_sort_by_created_and_updated_time(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn databases_page_by_updated_time_without_skipping(pool: PgPool) {
     let filter = drive_of(Some(include()), None);
     let first = expanded_dynamic_cursor_soup(
@@ -350,7 +350,7 @@ async fn databases_page_by_updated_time_without_skipping(pool: PgPool) {
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn drive_lists_databases_and_forms_in_one_page(pool: PgPool) {
     assert_eq!(
         page_ids(
@@ -375,7 +375,7 @@ async fn drive_lists_databases_and_forms_in_one_page(pool: PgPool) {
 /// Drive's My files reads documents and folders beside databases and forms.
 /// Their detail arms come first in the union and leave unused columns as bare
 /// `NULL`, so the database and form arms must not give those columns a type.
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn databases_and_forms_list_beside_documents_and_folders(pool: PgPool) {
     let filter = EntityFilterAst {
         database_filter: Some(Arc::new(include())),
@@ -402,7 +402,7 @@ fn tag_filter(negated: bool) -> Arc<Expr<item_filters::ast::properties::Properti
     Arc::new(if negated { Expr::is_not(tag) } else { tag })
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_properties_filter_keeps_databases_and_forms_only_when_propertyless_rows_match(
     pool: PgPool,
 ) {
@@ -459,7 +459,7 @@ async fn grouped_by_kind(
     .collect()
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grouped_by_kind_named_databases_and_forms_fill_their_own_bins(pool: PgPool) {
     let databases = [ROADMAP, BUDGET, HIRING, INTAKE, SECRET]
         .into_iter()
@@ -486,7 +486,7 @@ async fn grouped_by_kind_named_databases_and_forms_fill_their_own_bins(pool: PgP
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn grouped_requests_leave_out_broad_database_and_form_listings(pool: PgPool) {
     // Groups rank and count every row an arm admits: a broad arm would read
     // all of the viewer's database and form grants on every page.
@@ -507,7 +507,7 @@ async fn grouped_requests_leave_out_broad_database_and_form_listings(pool: PgPoo
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn share_source_splits_databases_and_forms_by_the_grant_on_them(pool: PgPool) {
     let shared_with_me = |source| {
         Expr::and(
@@ -579,7 +579,7 @@ async fn share_source_splits_databases_and_forms_by_the_grant_on_them(pool: PgPo
     assert!(forms(ShareSource::TeamOrChannel).await.is_empty());
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn share_source_on_databases_binds_beside_a_document_share_source(pool: PgPool) {
     // Each arm names its own share source: the arrays are bound once and
     // every arm reads them at the same slots.
@@ -639,7 +639,7 @@ async fn share_source_on_databases_binds_beside_a_document_share_source(pool: Pg
     );
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn hydrating_by_id_keeps_the_access_and_trash_rules(pool: PgPool) {
     let entities = [ROADMAP, LUNCH_POLL, OLD, SECRET, SURVEY]
         .map(|id| EntityType::Database.with_entity_string(id.to_string()));
@@ -665,7 +665,7 @@ async fn hydrating_by_id_keeps_the_access_and_trash_rules(pool: PgPool) {
     assert!(poll.is_hidden_in_drive);
 }
 
-#[sqlx::test(fixtures("test/drive.sql"), migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(fixtures("test/drive.sql"), migrator = "QUEWD_DB_MIGRATIONS")]
 async fn detail_joins_accept_mixed_soup_ids(pool: PgPool) {
     for detail in [
         include_str!("../expanded/dynamic/database_detail.sql"),

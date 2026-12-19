@@ -12,7 +12,7 @@ import {
 } from '@core/block';
 import { shouldUseMobileClipboardImageRecovery } from '@core/mobile/mobileClipboardImageRecovery';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { isValidMacroAppHostname } from '@core/util/quewdAppUrl';
+import { isValidQuewdAppHostname } from '@core/util/quewdAppUrl';
 import { $isCodeNode } from '@lexical/code';
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link';
 import { $findMatchingParent, mergeRegister } from '@lexical/utils';
@@ -27,7 +27,7 @@ import {
   $isCustomCodeNode,
   BookingLinkMentionNode,
   HISTORY_MERGE_TAG,
-  isMacroBookingUrl,
+  isQuewdBookingUrl,
   PasteNode,
   PullRequestMentionNode,
   parseBookingUrl,
@@ -62,7 +62,7 @@ import {
  */
 export const LARGE_PASTE_CHAR_THRESHOLD = 1500;
 
-type MacroAppUrlParsed = {
+type QuewdAppUrlParsed = {
   isValid: boolean;
   id: string | undefined;
   block: BlockName | BlockAlias | undefined;
@@ -80,12 +80,12 @@ const IgnoredParams = new Set(['referral_code']);
 
 const ValidBlockNames = [...BlockRegistry, ...BlockAliasRegistry];
 
-export function parseMacroAppUrl(text: string): MacroAppUrlParsed {
+export function parseMacroAppUrl(text: string): QuewdAppUrlParsed {
   try {
     const url: URL = new URL(text);
     if (
       !url.pathname.startsWith('/app/') ||
-      !isValidMacroAppHostname(url.hostname)
+      !isValidQuewdAppHostname(url.hostname)
     ) {
       return {
         isValid: false,
@@ -150,7 +150,7 @@ export function parseMacroAppUrl(text: string): MacroAppUrlParsed {
   }
 }
 
-export function resolvePastedMacroAppUrl(
+export function resolvePastedQuewdAppUrl(
   text: string,
   resolveAppLink?: MentionLinkResolver
 ) {
@@ -330,7 +330,7 @@ function registerTextPastePlugin(
 
           const trimmedPaste = pastedText.trim();
           if (
-            isMacroBookingUrl(trimmedPaste) &&
+            isQuewdBookingUrl(trimmedPaste) &&
             editor.hasNode(BookingLinkMentionNode)
           ) {
             const selection = $getSelection();
@@ -352,11 +352,11 @@ function registerTextPastePlugin(
             }
           }
 
-          const parsedMacroAppUrl = resolvePastedMacroAppUrl(
+          const parsedQuewdAppUrl = resolvePastedQuewdAppUrl(
             pastedText,
             resolveAppLink
           );
-          if (!parsedMacroAppUrl?.id || !parsedMacroAppUrl.block) {
+          if (!parsedQuewdAppUrl?.id || !parsedQuewdAppUrl.block) {
             // Large plain-text pastes collapse into a block-level PasteNode
             // (Anthropic-style "pasted" chip). Only handle genuine plain text
             // pastes: defer to the richer paste handlers for HTML / Lexical
@@ -389,18 +389,18 @@ function registerTextPastePlugin(
             return false;
 
           event.preventDefault();
-          if (parsedMacroAppUrl.block === 'pr') {
+          if (parsedQuewdAppUrl.block === 'pr') {
             editor.dispatchCommand(INSERT_PR_MENTION_COMMAND, {
-              id: parsedMacroAppUrl.id,
+              id: parsedQuewdAppUrl.id,
             });
             return true;
           }
 
           editor.dispatchCommand(INSERT_DOCUMENT_MENTION_COMMAND, {
-            documentId: parsedMacroAppUrl.id,
+            documentId: parsedQuewdAppUrl.id,
             documentName: '',
-            blockName: parsedMacroAppUrl.block,
-            blockParams: parsedMacroAppUrl.params || {},
+            blockName: parsedQuewdAppUrl.block,
+            blockParams: parsedQuewdAppUrl.params || {},
           });
           return true;
         }

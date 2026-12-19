@@ -3,8 +3,8 @@
  * `macro/<name>`) and a run with the real step kit. A subgoal runs on the
  * Claude path (`subgoal.ts`) until the browser's fast loop lands.
  */
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { Schedules } from '@macro-inc/muppet/utilities/schedules';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { Schedules } from '@quewd/muppet/utilities/schedules';
 import { z } from 'zod';
 import packageJson from '../../../package.json' with { type: 'json' };
 import { guideFile, guides } from '../../../skills/guides.ts';

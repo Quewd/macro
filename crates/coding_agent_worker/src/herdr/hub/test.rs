@@ -27,7 +27,7 @@ fn tab_names_skip_the_hidden_prompt_header() {
 }
 
 fn owner() -> Owner {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 fn macro_id(n: u128) -> AgentSessionId {
@@ -72,7 +72,7 @@ fn a_named_session_opens_one_window_and_is_steerable() {
         ]
     );
     assert_eq!(hub.control_target("acp-1"), Some((macro_id(1), owner())));
-    assert!(hub.unclaimed_macro.is_empty());
+    assert!(hub.unclaimed_quewd.is_empty());
 }
 
 #[test]

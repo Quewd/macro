@@ -5,7 +5,7 @@ pub mod indexing;
 use std::{future::Future, pin::Pin};
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use crate::domain::error::Result;
@@ -18,7 +18,7 @@ pub struct AgentSessionSearchMetadata {
     /// User-facing name.
     pub name: String,
     /// Session owner.
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
     /// Agent persona identity.
     pub bot_id: Uuid,
     /// Creation time.

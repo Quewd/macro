@@ -24,7 +24,7 @@
 		"@quewd/collaboration": "workspace:*",
 		"@quewd/graphics": "workspace:*",
 		"@quewd/lexical-core": "workspace:*",
-		"@macro-inc/observability": "workspace:*",
+		"@quewd/observability": "workspace:*",
 		"@quewd/spreadsheet": "workspace:*",
 		"ai": "^6.0.207",
 		"ai-fallback": "2",

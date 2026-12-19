@@ -5,8 +5,8 @@ use chrono::{TimeZone, Utc};
 use std::collections::HashSet;
 use uuid::Uuid;
 
-fn mid(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_owned()).unwrap()
+fn mid(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_owned()).unwrap()
 }
 
 fn edge(user1: &str, user2: &str) -> LegacyEdge {

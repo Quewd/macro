@@ -16,7 +16,7 @@ function operation(name: string) {
 type Recorded = { method: string; url: string; body: string | undefined };
 
 /** A Quewd client whose requests answer from `respond`, recording each. */
-function macroAnswering(respond: (request: Recorded) => Response) {
+function quewdAnswering(respond: (request: Recorded) => Response) {
   const requests: Recorded[] = [];
   vi.stubGlobal(
     'fetch',
@@ -47,7 +47,7 @@ afterEach(() => {
 describe('runOperation', () => {
   test('CRM rule activation resolves entity references and preserves the observed token', async () => {
     const token = { kind: 'legacy', fingerprint: 'observed-state' };
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({
         audit_event_id: 'event-1',
         effect: 'Whole-thread sharing.',
@@ -104,7 +104,7 @@ describe('runOperation', () => {
 
   test('CRM preview replacement resolves the exact previously observed handle', async () => {
     const token = { kind: 'legacy', fingerprint: 'observed-state' };
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({
         preview_id: 'new-preview',
         context_id: 'context',
@@ -139,7 +139,7 @@ describe('runOperation', () => {
     'https://quewd.com/app/initiative/initiative-1',
     'https://quewd.com/app/projects/initiative-1/overview/?tab=tasks',
   ])('task creation accepts initiative reference %s', async (initiative) => {
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({ documentId: 'task-1' })
     );
 
@@ -200,7 +200,7 @@ describe('runOperation', () => {
       draft,
     };
     let reads = 0;
-    const { macro, requests } = macroAnswering((request) => {
+    const { macro, requests } = quewdAnswering((request) => {
       if (request.method === 'PUT') return Response.json(saved);
       reads++;
       if (reads === 1)
@@ -250,7 +250,7 @@ describe('runOperation', () => {
   });
 
   test('a Quewd URL addresses the handle its last path segment names', async () => {
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({ permission: 'edit' })
     );
 
@@ -278,7 +278,7 @@ describe('runOperation', () => {
   });
 
   test('an input the schema rejects never reaches the API', async () => {
-    const { macro, requests } = macroAnswering(() => Response.json({}));
+    const { macro, requests } = quewdAnswering(() => Response.json({}));
 
     const result = await runOperation({
       operation: operation('Document.permission'),
@@ -300,7 +300,7 @@ describe('runOperation', () => {
   });
 
   test('a 404 is not_found and a 500 hides the server body', async () => {
-    const notFound = macroAnswering(() =>
+    const notFound = quewdAnswering(() =>
       Response.json({ message: 'document is gone' }, { status: 404 })
     );
     const missing = await runOperation({
@@ -318,7 +318,7 @@ describe('runOperation', () => {
       },
     });
 
-    const failing = macroAnswering(() =>
+    const failing = quewdAnswering(() =>
       Response.json({ message: 'pool exhausted at db-3' }, { status: 500 })
     );
     const failed = await runOperation({
@@ -335,7 +335,7 @@ describe('runOperation', () => {
   });
 
   test('an iterating operation stops at maxItems without fetching further pages', async () => {
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({
         items: [
           { id: 'channel-1', name: 'General', channel_type: 'public' },
@@ -368,7 +368,7 @@ describe('runOperation', () => {
   });
 
   test('an abstract handle parameter takes any subclass by kind and id', async () => {
-    const { macro, requests } = macroAnswering(() =>
+    const { macro, requests } = quewdAnswering(() =>
       Response.json({ entityId: 'project-1', entityType: 'project' })
     );
 

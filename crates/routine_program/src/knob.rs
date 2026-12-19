@@ -331,7 +331,7 @@ impl Knob {
                 .iter()
                 .map(|kind| {
                     let (namespace, method) = kind.factory();
-                    format!("ReturnType<import('@macro-inc/sdk').Macro['{namespace}']['{method}']>")
+                    format!("ReturnType<import('@quewd/sdk').Macro['{namespace}']['{method}']>")
                 })
                 .collect::<Vec<_>>()
                 .join(" | "),

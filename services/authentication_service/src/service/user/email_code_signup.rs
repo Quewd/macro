@@ -9,7 +9,7 @@ mod test;
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 
 use super::agent_signup::AGENT_SIGNUP_DATA_KEY;
@@ -50,13 +50,13 @@ pub(crate) trait EmailCodeSignupPort {
     /// already on one.
     fn join_domain_team(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = anyhow::Result<Option<uuid::Uuid>>> + Send;
 
     /// Records that `referral_code` referred the user and rewards the referrer.
     fn track_referral(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         referral_code: &str,
     ) -> impl Future<Output = anyhow::Result<()>> + Send;
 }
@@ -116,7 +116,7 @@ async fn first_proof<P: EmailCodeSignupPort>(
         return EmailCodeSignupOutcome::NotEmailCodeSignup;
     }
     // The parse error quotes the address, so it is not logged.
-    let Ok(user_id) = MacroUserIdStr::try_from_email(login.email) else {
+    let Ok(user_id) = QuewdUserIdStr::try_from_email(login.email) else {
         tracing::error!("email-code login address is not a Quewd user id");
         return EmailCodeSignupOutcome::ClaimFailed;
     };

@@ -1,6 +1,6 @@
 use super::*;
 use bot_id::{BotId, BotIdStr};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const TEAM_ALPHA: Uuid = Uuid::from_u128(0x000000000000000000000000000ea001);
@@ -100,20 +100,20 @@ async fn insert_bot_participant(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn matching_team_member_without_participant_is_view_only(pool: PgPool) -> anyhow::Result<()> {
     let channel_id = Uuid::new_v4();
     insert_channel(&pool, channel_id, "team", Some(TEAM_ALPHA)).await?;
 
-    let role = get_channel_role(&pool, &channel_id, "macro|member@team.com", None).await?;
+    let role = get_channel_role(&pool, &channel_id, "macro|member@team.example.com", None).await?;
 
     assert_eq!(role, ChannelRoleResult::ViewOnly);
 
     #[cfg(feature = "explain_binary")]
     {
-        let grants = explain_channel_access(&pool, &channel_id, "macro|member@team.com").await?;
+        let grants = explain_channel_access(&pool, &channel_id, "macro|member@team.example.com").await?;
         assert_eq!(
             grants,
             vec![crate::domain::models::AccessGrant::ChannelTeamViewOnly {
@@ -125,12 +125,12 @@ async fn matching_team_member_without_participant_is_view_only(pool: PgPool) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn active_team_channel_participant_receives_stored_role(pool: PgPool) -> anyhow::Result<()> {
     let channel_id = Uuid::new_v4();
-    let user_id = "macro|member@team.com";
+    let user_id = "macro|member@team.example.com";
     insert_channel(&pool, channel_id, "team", Some(TEAM_ALPHA)).await?;
     insert_user_participant(&pool, channel_id, user_id, "admin", false).await?;
 
@@ -152,14 +152,14 @@ async fn active_team_channel_participant_receives_stored_role(pool: PgPool) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn departed_participant_is_view_only_while_team_membership_remains(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let channel_id = Uuid::new_v4();
-    let user_id = "macro|member@team.com";
+    let user_id = "macro|member@team.example.com";
     insert_channel(&pool, channel_id, "team", Some(TEAM_ALPHA)).await?;
     insert_user_participant(&pool, channel_id, user_id, "member", true).await?;
 
@@ -176,7 +176,7 @@ async fn departed_participant_is_view_only_while_team_membership_remains(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn unrelated_team_member_has_no_access(pool: PgPool) -> anyhow::Result<()> {
@@ -190,11 +190,11 @@ async fn unrelated_team_member_has_no_access(pool: PgPool) -> anyhow::Result<()>
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn non_team_channels_do_not_grant_team_members_view_only(pool: PgPool) -> anyhow::Result<()> {
-    let user_id = "macro|member@team.com";
+    let user_id = "macro|member@team.example.com";
 
     for channel_type in ["private", "direct_message"] {
         let channel_id = Uuid::new_v4();
@@ -208,7 +208,7 @@ async fn non_team_channels_do_not_grant_team_members_view_only(pool: PgPool) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_explicit_participation_wins_in_any_channel(
@@ -227,7 +227,7 @@ async fn team_channel_role_explicit_participation_wins_in_any_channel(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_matching_team_channel_is_view_only(pool: PgPool) -> anyhow::Result<()> {
@@ -243,7 +243,7 @@ async fn team_channel_role_matching_team_channel_is_view_only(pool: PgPool) -> a
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_other_team_channel_has_no_implicit_access(
@@ -261,7 +261,7 @@ async fn team_channel_role_other_team_channel_has_no_implicit_access(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_non_team_channels_have_no_implicit_access(
@@ -286,7 +286,7 @@ async fn team_channel_role_non_team_channels_have_no_implicit_access(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_departed_participation_does_not_grant_a_role(
@@ -305,7 +305,7 @@ async fn team_channel_role_departed_participation_does_not_grant_a_role(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_soft_deleted_bot_has_no_access(pool: PgPool) -> anyhow::Result<()> {
@@ -328,7 +328,7 @@ async fn team_channel_role_soft_deleted_bot_has_no_access(pool: PgPool) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_mismatched_bot_team_has_no_access(pool: PgPool) -> anyhow::Result<()> {
@@ -344,7 +344,7 @@ async fn team_channel_role_mismatched_bot_team_has_no_access(pool: PgPool) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("user_team"))
 )]
 async fn team_channel_role_unknown_channel_is_not_found(pool: PgPool) -> anyhow::Result<()> {

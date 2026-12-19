@@ -102,7 +102,7 @@ async fn matching(
         path = "../../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_whole_day_matches_its_own_day_in_every_zone(pool: PgPool) -> anyhow::Result<()> {
     for (zone, date) in [
@@ -142,7 +142,7 @@ async fn a_whole_day_matches_its_own_day_in_every_zone(pool: PgPool) -> anyhow::
         path = "../../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn only_whole_days_move_and_only_with_a_zone(pool: PgPool) -> anyhow::Result<()> {
     let property_id = seed_dates(
@@ -186,7 +186,7 @@ async fn only_whole_days_move_and_only_with_a_zone(pool: PgPool) -> anyhow::Resu
         path = "../../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_whole_day_sorts_after_earlier_times_of_the_day_before(
     pool: PgPool,
@@ -232,7 +232,7 @@ async fn a_whole_day_sorts_after_earlier_times_of_the_day_before(
         path = "../../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_whole_day_groups_into_its_own_day(pool: PgPool) -> anyhow::Result<()> {
     let property_id = seed_dates(
@@ -277,7 +277,7 @@ async fn a_whole_day_groups_into_its_own_day(pool: PgPool) -> anyhow::Result<()>
     ] {
         let selected_sort = sort(property_id, SoupSortDirection::Asc);
         let request = crate::domain::models::GroupedSortRequest::initial(
-            MacroUserIdStr::parse_from_str("macro|viewer@example.com")?,
+            QuewdUserIdStr::parse_from_str("macro|viewer@example.com")?,
             10,
             selected_sort,
             documents(),
@@ -345,7 +345,7 @@ fn without_a_zone_the_date_expression_is_unchanged() {
         path = "../../../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn a_zone_reads_open_and_inverted_ranges_like_the_plain_filter(
     pool: PgPool,

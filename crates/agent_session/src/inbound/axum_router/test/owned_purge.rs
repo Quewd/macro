@@ -38,7 +38,7 @@ impl AgentSessionNotificationRecipient for OwnedSessions {
             .push((id, expected_owner.clone()));
         self.answer.ok_or(AgentSessionError::Disconnected(id))
     }
-    async fn delete_user_sessions(&self, _: MacroUserIdStr<'static>) -> SessionResult<()> {
+    async fn delete_user_sessions(&self, _: QuewdUserIdStr<'static>) -> SessionResult<()> {
         unreachable!()
     }
     async fn session_deleted(&self, _: AgentSessionId) -> SessionResult<()> {
@@ -59,7 +59,7 @@ impl AgentSessionNotificationRecipient for OwnedSessions {
         _: AgentSessionId,
         _: AgentActionId,
         _: String,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
         _: crate::domain::model::PrompterKind,
     ) -> SessionResult<()> {
         unreachable!()
@@ -68,7 +68,7 @@ impl AgentSessionNotificationRecipient for OwnedSessions {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         unreachable!()
     }
@@ -76,7 +76,7 @@ impl AgentSessionNotificationRecipient for OwnedSessions {
         &self,
         _: AgentSessionId,
         _: AgentActionId,
-        _: Option<MacroUserIdStr<'static>>,
+        _: Option<QuewdUserIdStr<'static>>,
     ) -> SessionResult<()> {
         unreachable!()
     }
@@ -92,7 +92,7 @@ impl AgentSessionNotificationRecipient for OwnedSessions {
 }
 
 async fn purge(recipient: &Arc<OwnedSessions>, uri: &str, headers: &[(&str, &str)]) -> StatusCode {
-    let auth = MacroAuthorizationServiceImpl::new(
+    let auth = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: INTERNAL_KEY.into(),
@@ -105,7 +105,7 @@ async fn purge(recipient: &Arc<OwnedSessions>, uri: &str, headers: &[(&str, &str
     let router: Router = agent_session_control_router(AgentSessionControlState::new(
         Arc::clone(recipient),
         Arc::new(entity_access::domain::ports::NoOpEntityAccessService),
-        MacroAuthorizationState::new(Arc::new(auth)),
+        QuewdAuthorizationState::new(Arc::new(auth)),
     ));
     let mut request = Request::builder().method("DELETE").uri(uri);
     for (key, value) in headers {

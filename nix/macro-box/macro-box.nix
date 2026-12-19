@@ -240,7 +240,7 @@ in
               export HOME=$TMPDIR
               ${lib.getExe (import ./_agent-bun.nix { inherit pkgs; })} \
                 ${./files/test-image-runtime-settings.ts} \
-                ${agentContainer.config.macro.box.agent.runtime}/node_modules/@macro-inc/teammate \
+                ${agentContainer.config.macro.box.agent.runtime}/node_modules/@quewd/teammate \
                 ${../../packages/starter-agent}
               touch $out
             '';

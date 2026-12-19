@@ -6,7 +6,7 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::ViewAccessLevel;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -21,7 +21,7 @@ async fn stored(pool: &PgPool, contact_id: Uuid) -> (Option<String>, bool) {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_linkedin_profile_is_set_read_back_and_cleared(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
     seed_team(&pool, team_id, OWNER).await?;
@@ -58,7 +58,7 @@ async fn a_linkedin_profile_is_set_read_back_and_cleared(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn another_teams_or_an_unknown_person_is_not_found(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -78,7 +78,7 @@ async fn another_teams_or_an_unknown_person_is_not_found(pool: PgPool) -> anyhow
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_admins_reach_an_archived_person_or_one_under_an_archived_company(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -107,7 +107,7 @@ async fn only_admins_reach_an_archived_person_or_one_under_an_archived_company(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_service_stores_a_pasted_link_in_one_form(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
     seed_team(&pool, team_id, OWNER).await?;

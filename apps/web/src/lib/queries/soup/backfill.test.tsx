@@ -123,7 +123,7 @@ vi.mock('@core/cross-tab/tab-leader', () => ({
   createTabLeaderSignal: leaderMocks.createTabLeaderSignal,
 }));
 
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     anonymousSpan: telemetryMocks.anonymousSpan,
     span: telemetryMocks.span,

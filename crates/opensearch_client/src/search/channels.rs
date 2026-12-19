@@ -6,7 +6,7 @@ use crate::{
     search::{
         builder::{SearchQueryBuilder, SearchQueryConfig, thread_sort, updated_at_sort},
         model::{
-            DefaultSearchResponse, Hit, MacroEm, SearchGotoChannel, SearchGotoContent, SearchHit,
+            DefaultSearchResponse, Hit, QuewdEm, SearchGotoChannel, SearchGotoContent, SearchHit,
             exclude_source_content, inject_fragment_size, parse_highlight_hit,
         },
         query::{Keys, TermCombine},
@@ -281,8 +281,8 @@ fn build_channel_search_request(
     let em_field = || {
         HighlightField::new()
             .highlight_type("plain")
-            .pre_tags(vec![MacroEm::Open.to_string()])
-            .post_tags(vec![MacroEm::Close.to_string()])
+            .pre_tags(vec![QuewdEm::Open.to_string()])
+            .post_tags(vec![QuewdEm::Close.to_string()])
     };
     // Senders listed with no word matched no text, so each message's text
     // comes back from its start, as the unified search's listing does.

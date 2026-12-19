@@ -17,7 +17,7 @@ fn mailbox(id: &str, owner: Option<&str>, created: &str) -> ProviderMailbox {
 
 #[test]
 fn a_mailbox_is_this_envs_by_its_row_and_an_orphan_only_by_its_own_tag_and_age() {
-    let ada = MacroUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
+    let ada = QuewdUserIdStr::parse_from_str("macro|ada@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let recorded = vec![(ProviderMailboxId("recorded".to_owned()), ada.clone())];

@@ -151,7 +151,7 @@ async fn previews_hydrate_bot_identity_only_for_accessible_sessions() {
     };
     assert_eq!(data.bot.as_ref().unwrap().name, "Test Agent");
     let other =
-        quewd_user_id::user_id::MacroUserIdStr::try_from_email("other@example.com").unwrap();
+        quewd_user_id::user_id::QuewdUserIdStr::try_from_email("other@example.com").unwrap();
     assert_eq!(
         fx.service
             .preview_sessions(&other, vec![fx.session])
@@ -167,7 +167,7 @@ struct GrantingViewAccess(AgentSessionId);
 impl crate::domain::ports::SessionViewAccess for GrantingViewAccess {
     fn can_view<'a>(
         &'a self,
-        _viewer: &'a quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &'a quewd_user_id::user_id::QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> std::pin::Pin<Box<dyn Future<Output = Result<bool>> + Send + 'a>> {
         Box::pin(async move { Ok(session == self.0) })
@@ -190,7 +190,7 @@ async fn previews_resolve_discussion_and_link_access_through_the_view_port() {
         fx.repo.insert_session(discussion_session.clone());
         fx.repo.insert_session(channel_session.clone());
         let collaborator =
-            quewd_user_id::user_id::MacroUserIdStr::try_from_email("collaborator@example.com")
+            quewd_user_id::user_id::QuewdUserIdStr::try_from_email("collaborator@example.com")
                 .unwrap();
         let ids = vec![discussion_session.id, channel_session.id, fx.session];
 
@@ -847,7 +847,7 @@ impl AgentSessionRepo for BlockingPromptLogs {
 
     async fn preview(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
         ids: &[AgentSessionId],
     ) -> Result<Vec<crate::domain::model::SessionPreviewCandidate>> {
         self.repo.preview(viewer, ids).await
@@ -859,7 +859,7 @@ impl AgentSessionRepo for BlockingPromptLogs {
 
     async fn recent_for_owner(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         limit: std::num::NonZeroUsize,
     ) -> Result<Vec<crate::domain::model::AgentSession>> {
         self.repo.recent_for_owner(owner, limit).await
@@ -916,7 +916,7 @@ impl AgentSessionRepo for BlockingPromptLogs {
         self.repo.set_turn_prompter(id, prompter).await
     }
 
-    async fn add_follower(&self, id: AgentSessionId, user: &MacroUserIdStr<'static>) -> Result<()> {
+    async fn add_follower(&self, id: AgentSessionId, user: &QuewdUserIdStr<'static>) -> Result<()> {
         self.repo.add_follower(id, user).await
     }
 
@@ -977,13 +977,13 @@ impl AgentSessionRepo for BlockingPromptLogs {
         self.repo.set_sandbox_size(id, size).await
     }
 
-    async fn user_sandbox_size(&self, user_id: &MacroUserIdStr<'static>) -> Result<SandboxSize> {
+    async fn user_sandbox_size(&self, user_id: &QuewdUserIdStr<'static>) -> Result<SandboxSize> {
         self.repo.user_sandbox_size(user_id).await
     }
 
     async fn set_user_sandbox_size(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         size: SandboxSize,
     ) -> Result<()> {
         self.repo.set_user_sandbox_size(user_id, size).await
@@ -991,14 +991,14 @@ impl AgentSessionRepo for BlockingPromptLogs {
 
     async fn user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<CodingPreferences> {
         self.repo.user_coding_preferences(user_id).await
     }
 
     async fn set_user_coding_preferences(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         preferences: CodingPreferences,
     ) -> Result<()> {
         self.repo
@@ -1176,7 +1176,7 @@ impl AgentSessionLogRepo for BlockingPromptLogs {
     async fn participants(
         &self,
         agent_session_id: AgentSessionId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>> {
         AgentSessionLogRepo::participants(&self.repo, agent_session_id).await
     }
 }

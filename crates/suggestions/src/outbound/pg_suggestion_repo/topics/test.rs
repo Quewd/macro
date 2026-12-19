@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
 
@@ -12,7 +12,7 @@ fn session() -> GenerationSession {
     GenerationSession {
         session: Uuid::now_v7(),
         generation: Uuid::now_v7(),
-        user: MacroUserIdStr::parse_from_str(OWNER).unwrap(),
+        user: QuewdUserIdStr::parse_from_str(OWNER).unwrap(),
         kind: SessionKind::Suggestions,
         surfaces: Vec::new(),
         trace_id: None,
@@ -49,7 +49,7 @@ async fn suggestion_in(pool: &PgPool, key: &str, state: &str, changed_at: DateTi
 
 /// Sessions of one generation naming topics at once stay within its limit
 /// together.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_names_stay_within_the_limit(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     let session = session();
@@ -66,7 +66,7 @@ async fn concurrent_names_stay_within_the_limit(pool: PgPool) {
 }
 
 /// Only a suggestion done or resolved settles its topic, the latest one.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_topic_settles_when_one_of_its_suggestions_is_done_or_resolved(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     let session = session();
@@ -94,7 +94,7 @@ async fn a_topic_settles_when_one_of_its_suggestions_is_done_or_resolved(pool: P
 
 /// A reason comes back with its source; naming the topic without one takes
 /// both away.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reason_is_kept_with_its_source(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     let session = session();
@@ -122,7 +122,7 @@ async fn a_reason_is_kept_with_its_source(pool: PgPool) {
 
 /// Deleting a person deletes their topics with their suggestions, though the
 /// suggestions name the topics.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_a_person_deletes_their_topics(pool: PgPool) {
     insert_user(&pool, OWNER).await;
     name_topic(&pool, &session(), &topic("offsite"), 15, Utc::now())

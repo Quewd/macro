@@ -19,7 +19,7 @@ use crate::domain::model::{AgentKind, SessionBlocker, SpawnContainer};
 use crate::domain::ports::ContainerManager;
 use crate::domain::sandbox::{SandboxResizeEffect, create_only_resize_effect, resize_effect};
 use crate::testing::helpers::agent::FakeAgent;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// A container connection driven by hand.
 ///
@@ -431,7 +431,7 @@ impl ContainerManager for MockContainerManager {
     async fn preflight(
         &self,
         _kind: AgentKind,
-        _owner: &MacroUserIdStr<'_>,
+        _owner: &QuewdUserIdStr<'_>,
     ) -> Result<Option<SessionBlocker>> {
         Ok(*self
             .blocker

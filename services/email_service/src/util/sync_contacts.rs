@@ -7,12 +7,12 @@ use contacts::domain::{
     ports::{ContactListIngress, ContactsIngress},
 };
 use email::domain::events::{
-    EmailMacroEvent, ThreadsReindexReason, ThreadsReindexRequestedMetadata,
+    EmailQuewdEvent, ThreadsReindexReason, ThreadsReindexRequestedMetadata,
 };
 use email_api_client::domain::models::EmailApiError;
 use futures::{StreamExt, stream};
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::contact::{Contact, ContactList};
 use models_email::service::link::Link;
 use models_email::service::pubsub::SFSUploaderMessage;
@@ -27,7 +27,7 @@ use uuid::Uuid;
 mod test;
 
 /// Syncs user's contacts with gmail
-pub async fn sync_contacts<B: MacroEventBroker, I: ContactsIngress + ContactListIngress>(
+pub async fn sync_contacts<B: QuewdEventBroker, I: ContactsIngress + ContactListIngress>(
     link: &Link,
     db: &PgPool,
     email_api: &GmailApi,
@@ -72,7 +72,7 @@ pub async fn sync_contacts<B: MacroEventBroker, I: ContactsIngress + ContactList
 }
 
 /// Each distinct, non-automated address in `contacts` other than the link's own.
-fn address_book_contacts(link: &Link, contacts: &[Contact]) -> Vec<MacroUserIdStr<'static>> {
+fn address_book_contacts(link: &Link, contacts: &[Contact]) -> Vec<QuewdUserIdStr<'static>> {
     let own_email = link.email_address.0.as_ref().to_ascii_lowercase();
     let mut seen: HashSet<String> = HashSet::new();
     contacts
@@ -85,7 +85,7 @@ fn address_book_contacts(link: &Link, contacts: &[Contact]) -> Vec<MacroUserIdSt
                 && !email_utils::is_generic_email(email)
                 && seen.insert(email.clone())
         })
-        .filter_map(|email| match MacroUserIdStr::try_from_email(&email) {
+        .filter_map(|email| match QuewdUserIdStr::try_from_email(&email) {
             Ok(contact) => Some(contact),
             // One malformed address must not drop the rest of the address book.
             // The parse error quotes its input, an address, so it stays out of the log.
@@ -277,7 +277,7 @@ async fn list_contacts_once(
 }
 
 /// Handles processing (SFS uploads) and database storage for a list of contacts.
-async fn process_and_store_contacts<B: MacroEventBroker>(
+async fn process_and_store_contacts<B: QuewdEventBroker>(
     db: &PgPool,
     sqs_client: &SQS,
     macro_event_broker: &B,
@@ -366,7 +366,7 @@ async fn process_and_store_contacts<B: MacroEventBroker>(
 const REINDEX_BATCH_SIZE: usize = 50;
 
 #[tracing::instrument(skip(db, macro_event_broker, link, changed_contact_ids))]
-async fn reindex_threads_for_changed_contacts<B: MacroEventBroker>(
+async fn reindex_threads_for_changed_contacts<B: QuewdEventBroker>(
     db: &PgPool,
     macro_event_broker: &B,
     link: &Link,
@@ -399,16 +399,16 @@ async fn reindex_threads_for_changed_contacts<B: MacroEventBroker>(
     publish_thread_reindex_batches(macro_event_broker, link.id, &link.macro_id, &thread_ids);
 }
 
-fn publish_thread_reindex_batches<B: MacroEventBroker>(
+fn publish_thread_reindex_batches<B: QuewdEventBroker>(
     macro_event_broker: &B,
     link_id: Uuid,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     thread_ids: &[Uuid],
 ) {
     for thread_ids in thread_ids.chunks(REINDEX_BATCH_SIZE) {
         publish_email_event(
             macro_event_broker,
-            &EmailMacroEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
+            &EmailQuewdEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
                 link_id,
                 owner: owner.clone(),
                 thread_ids: thread_ids.to_vec(),

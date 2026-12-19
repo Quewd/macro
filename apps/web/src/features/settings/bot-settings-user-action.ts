@@ -1,7 +1,7 @@
 import { requestBotDetail } from '@app/features/channel/Bots/botSettingsState';
 import type { UserCardAction } from '@core/component/userCardActions';
-import { isBotPrincipalId, isMacroAgentId } from '@core/constant/quewdAgent';
-import { isMacroNewId } from '@core/constant/quewdNew';
+import { isBotPrincipalId, isQuewdAgentId } from '@core/constant/quewdAgent';
+import { isQuewdNewId } from '@core/constant/quewdNew';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import GearIcon from '@phosphor/gear.svg';
@@ -40,7 +40,7 @@ export function createBotSettingsUserCardAction(
     if (!id || !isBot()) return undefined;
     const botId = id.startsWith('bot|') ? id.slice('bot|'.length) : id;
 
-    if (isMacroAgentId(botId) || isMacroNewId(botId)) {
+    if (isQuewdAgentId(botId) || isQuewdNewId(botId)) {
       return { type: 'agents' };
     }
     const agents = agentsQuery.isSuccess ? agentsQuery.data : [];

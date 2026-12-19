@@ -2,17 +2,17 @@ use email::domain::{
     mailbox::{MailboxError, catalog::*},
     models::EmailBackfillStatus,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::backfill::BackfillJobStatus;
 
 pub struct PgInboxCatalog(pub sqlx::PgPool);
 impl InboxCatalogRepository for PgInboxCatalog {
     async fn accessible_details(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<InboxCatalogFacts>, MailboxError> {
         Ok(
-            email_db_client::links::get::fetch_inbox_details_for_macro_id(&self.0, actor)
+            email_db_client::links::get::fetch_inbox_details_for_quewd_id(&self.0, actor)
                 .await
                 .map_err(|_| MailboxError::Persistence)?
                 .into_iter()

@@ -29,4 +29,4 @@ property values are `crates/properties`.
 
 ## Checks
 
-- `cargo test -p projects` (`SQLX_OFFLINE` unset; local MacroDB).
+- `cargo test -p projects` (`SQLX_OFFLINE` unset; local QuewdDB).

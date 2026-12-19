@@ -7,7 +7,7 @@ use sqlx::types::Uuid;
 /// `FullRecompute` also clears stale true flags (clear + re-set in one
 /// transaction per link); `Verify` is read-only and counts disagreements.
 /// Returns the number of threads flagged (or mismatched, for `Verify`).
-pub async fn process_macro_id(
+pub async fn process_quewd_id(
     pool: &sqlx::PgPool,
     macro_id: &str,
     mode: BackfillMode,
@@ -154,7 +154,7 @@ pub async fn process_macro_id(
               AND NOT t.is_signal
             "#,
             link_id,
-            email_utils::MACRO_NOTIFICATION_SENDER_DOMAIN,
+            email_utils::QUEWD_NOTIFICATION_SENDER_DOMAIN,
         )
         .execute(&mut *tx)
         .await?
@@ -279,7 +279,7 @@ async fn verify_link(pool: &sqlx::PgPool, link_id: Uuid) -> anyhow::Result<u64> 
           )
         "#,
         link_id,
-        email_utils::MACRO_NOTIFICATION_SENDER_DOMAIN,
+        email_utils::QUEWD_NOTIFICATION_SENDER_DOMAIN,
     )
     .fetch_one(pool)
     .await?;
@@ -290,7 +290,7 @@ async fn verify_link(pool: &sqlx::PgPool, link_id: Uuid) -> anyhow::Result<u64> 
 /// Every Quewd ID that owns at least one email link. Connected secondary
 /// mailboxes carry their own macro_id row in email_links, so iterating these
 /// covers every link exactly once.
-pub async fn fetch_all_macro_ids(pool: &sqlx::PgPool) -> anyhow::Result<Vec<String>> {
+pub async fn fetch_all_quewd_ids(pool: &sqlx::PgPool) -> anyhow::Result<Vec<String>> {
     Ok(
         sqlx::query_scalar!("SELECT DISTINCT macro_id FROM email_links ORDER BY macro_id")
             .fetch_all(pool)

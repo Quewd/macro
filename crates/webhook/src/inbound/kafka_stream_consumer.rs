@@ -26,11 +26,11 @@ use crate::domain::ingestion::{
 use crate::domain::models::STREAM_HEARTBEAT_INTERVAL;
 use crate::domain::ports::WebhookWorkspaceResolver;
 use crate::domain::stream::{StreamCandidateEvent, StreamFeed};
-use crate::topics::DeclaredMacroEvent;
+use crate::topics::DeclaredQuewdEvent;
 use kafka_util::progress::{Progress, ProgressSample, assess};
 use kafka_util::{ConsumerStatistics, InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventConsumerService,
+    EventConsumer, KafkaConsumerAdapter, QuewdEvent as _, QuewdEventConsumerService,
 };
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -47,9 +47,9 @@ const METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 /// ([`needs_new_client`]) before it is replaced.
 const REPLACE_CONSUMER_AFTER: Duration = Duration::from_secs(120);
 
-type WebhookStreamKafkaAdapter = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
+type WebhookStreamKafkaAdapter = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
 type WebhookStreamKafkaConsumer =
-    MacroEventConsumerService<DeclaredMacroEvent, WebhookStreamKafkaAdapter>;
+    QuewdEventConsumerService<DeclaredQuewdEvent, WebhookStreamKafkaAdapter>;
 
 /// Consume broker events from now onward and publish normalized stream candidates.
 ///
@@ -76,12 +76,12 @@ pub async fn run_webhook_stream_consumer<R: WebhookWorkspaceResolver>(
 }
 
 async fn consume<C, R>(
-    consumer: &MacroEventConsumerService<DeclaredMacroEvent, C>,
+    consumer: &QuewdEventConsumerService<DeclaredQuewdEvent, C>,
     feed: &StreamFeed,
     workspace_resolver: &R,
 ) -> Result<(), rootcause::Report>
 where
-    C: EventConsumer<DeclaredMacroEvent>,
+    C: EventConsumer<DeclaredQuewdEvent>,
     for<'a> C::MessageType<'a>: rdkafka::Message,
     R: WebhookWorkspaceResolver,
 {
@@ -242,38 +242,38 @@ impl Heartbeat {
 /// `None` means the event shape is deliberately not exposed to subscribers,
 /// mirroring webhook ingestion's normalization.
 async fn candidate_from<R: WebhookWorkspaceResolver>(
-    decoded: &DeclaredMacroEvent,
+    decoded: &DeclaredQuewdEvent,
     workspace_resolver: &R,
 ) -> Result<Option<StreamCandidateEvent>, WebhookEventIngestionError> {
     match decoded {
-        DeclaredMacroEvent::DocumentMacroEvent(event) => document_stream_candidate(event.event()),
-        DeclaredMacroEvent::ChannelMacroEvent(event) => {
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => document_stream_candidate(event.event()),
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => {
             channel_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::CallNotificationMacroEvent(event) => {
+        DeclaredQuewdEvent::CallNotificationQuewdEvent(event) => {
             call_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::MessageMacroEvent(event) => {
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => {
             message_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::WebhookMacroEvent(event) => {
+        DeclaredQuewdEvent::WebhookQuewdEvent(event) => {
             webhook_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::AgentSessionMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionQuewdEvent(event) => {
             agent_trigger_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
             agent_session_lifecycle_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::UserMacroEvent(event) => {
+        DeclaredQuewdEvent::UserQuewdEvent(event) => {
             let user = user_event_subject(event.event());
             let team_workspace_ids = user_team_workspace_ids(workspace_resolver, user).await;
             user_stream_candidate(event.event(), team_workspace_ids).map(Some)
         }
-        DeclaredMacroEvent::PasswordMacroEvent(event) => {
+        DeclaredQuewdEvent::PasswordQuewdEvent(event) => {
             password_stream_candidate(event.event()).map(Some)
         }
-        DeclaredMacroEvent::AgentMailMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentMailQuewdEvent(event) => {
             agent_mail_stream_candidate(event.event())
         }
     }
@@ -286,7 +286,7 @@ async fn candidate_from<R: WebhookWorkspaceResolver>(
 #[tracing::instrument(name = "webhook.stream.resolve_user_teams", skip_all, fields(user_id = %user))]
 async fn user_team_workspace_ids<R: WebhookWorkspaceResolver>(
     workspace_resolver: &R,
-    user: quewd_user_id::user_id::MacroUserIdStr<'static>,
+    user: quewd_user_id::user_id::QuewdUserIdStr<'static>,
 ) -> Vec<String> {
     let personal = user.as_ref().to_string();
     match workspace_resolver.resolve_workspace_ids(vec![user]).await {

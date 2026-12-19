@@ -10,7 +10,7 @@ env_vars! {
 }
 
 /// Configuration required by the agent trigger worker.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Default-off quota admission and prospective usage counting.
@@ -31,7 +31,7 @@ pub struct Config {
     /// Markup on paid AI usage past the allowance, as a whole percent of
     /// provider cost. Mandatory; set in Doppler.
     pub ai_usage_overage_markup_percent: ai_billing::OverageMarkupPercent,
-    /// MacroDB connection URL.
+    /// QuewdDB connection URL.
     pub database_url: DatabaseUrl,
     /// Kafka bootstrap servers.
     pub kafka_brokers: KafkaBrokers,

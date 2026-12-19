@@ -103,40 +103,40 @@ struct RecordingLists {
 impl ContactListRepository for RecordingLists {
     async fn record_interactions(
         &self,
-        _: &[MacroUserIdStr<'static>],
-        _: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>, Report> {
+        _: &[QuewdUserIdStr<'static>],
+        _: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>, Report> {
         Ok(Vec::new())
     }
 
     async fn record_inbox_contacts(
         &self,
         _: &InboxSource,
-        contacts: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        contacts: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.inbox_writes.lock().unwrap().push(contacts.len());
         Ok(contacts.to_vec())
     }
 
     async fn record_invite(
         &self,
-        _: &MacroUserIdStr<'static>,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> Result<bool, Report> {
         Ok(false)
     }
 
     async fn missing_profiles(
         &self,
-        _: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(Vec::new())
     }
 
     async fn delete_user_lists(
         &self,
-        _: &MacroUserIdStr<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _: &QuewdUserIdStr<'static>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(Vec::new())
     }
 }

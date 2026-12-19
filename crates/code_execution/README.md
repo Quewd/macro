@@ -23,7 +23,7 @@ export async function main({ macro, session, execution }: CodeContext) {
 
 The context also exposes `token`, `hosts` and `webAppUrl` for explicitly
 constructing `new Quewd({ token, hosts, webAppUrl })` after importing `Quewd`
-from `@macro-inc/sdk`. `webAppUrl` is the deployment's web app origin, so
+from `@quewd/sdk`. `webAppUrl` is the deployment's web app origin, so
 `webUrl()` links point at the environment the run is in.
 `session` and `execution` are handles supplied by the authenticated host.
 SDK methods perform normal authenticated HTTP requests. Promise concurrency is

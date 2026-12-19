@@ -9,5 +9,5 @@ the production `TaskDedup` alias is in `src/lib.rs`).
 - `cargo test -p task_dedup` (`SQLX_OFFLINE` unset).
 - `just crates/task_dedup/eval [name]` runs the labeled corpus
   (`tests/eval/cases/`, auto-discovered) with real provider calls: it needs
-  local MacroDB plus `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and
+  local QuewdDB plus `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` and
   `CEREBRAS_API_KEY`, costs money and is noisy. Read the `justfile` first.

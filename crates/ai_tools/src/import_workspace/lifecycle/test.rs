@@ -2,7 +2,7 @@
 use super::*;
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use model_owner::Owner;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ impl InitiativeLifecycleReads for UnrelatedFacts {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn host_lifecycle_reads_ignore_permissions_and_follow_trash_restore_and_hard_delete(
     pool: PgPool,
 ) {
@@ -181,7 +181,7 @@ async fn host_lifecycle_reads_ignore_permissions_and_follow_trash_restore_and_ha
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn host_lifecycle_reads_propagate_database_failures_instead_of_reporting_deletion(
     pool: PgPool,
 ) {

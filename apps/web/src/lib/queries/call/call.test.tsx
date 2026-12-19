@@ -202,7 +202,7 @@ describe('call team sharing helpers', () => {
       sharePermissionFromCallRecord(
         record({
           callId: 'call-live',
-          createdBy: 'macro|owner@test.com',
+          createdBy: 'macro|owner@test.example.com',
           isActive: true,
           shareWithTeam: true,
           teamShareAccessLevel: null,
@@ -210,7 +210,7 @@ describe('call team sharing helpers', () => {
       )
     ).toEqual({
       id: 'call-live',
-      owner: 'macro|owner@test.com',
+      owner: 'macro|owner@test.example.com',
       teamShareAccessLevel: 'view',
     });
     expect(

@@ -13,13 +13,13 @@ use std::{
 use agent::structured_output::{DynamicSchema, dynamic_structured_completion};
 use agent::{Message, PredefinedModel};
 use agent_code_mode::domain::symbol_reference;
-use agent_egress::outbound::quewd_mcp::MacroApiTokenSigner;
+use agent_egress::outbound::quewd_mcp::QuewdApiTokenSigner;
 use code_execution::domain::{
     CheckError, ExecuteRequest, Outcome, ProgramChecker, ProgramExecutor, ProgramImports,
     RunEnvironment, SdkEndpoints, SourceFile, Unattended, operations, sdk_declaration_files,
     sdk_declarations,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use routine_program::{
     CallRecord, CallStatus, CodeIdentity, CodeStep, MAX_OUTPUT_BYTES, RoutineProgram, STEP_CONTEXT,
@@ -76,7 +76,7 @@ pub trait RoutineCredentials: Send + Sync + 'static {
     /// only read: every service that accepts it refuses a write.
     fn mint(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         acts_as: CodeIdentity,
         routine_id: Uuid,
         dry_run: bool,
@@ -84,10 +84,10 @@ pub trait RoutineCredentials: Send + Sync + 'static {
     ) -> impl std::future::Future<Output = anyhow::Result<String>> + Send;
 }
 
-impl RoutineCredentials for MacroApiTokenSigner {
+impl RoutineCredentials for QuewdApiTokenSigner {
     async fn mint(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         acts_as: CodeIdentity,
         routine_id: Uuid,
         dry_run: bool,
@@ -152,7 +152,7 @@ pub(crate) fn routine_claims(
 pub trait OwnerTimeZones: Send + Sync + 'static {
     /// `owner`'s IANA zone: their calendar settings' default, else their
     /// primary calendar's, when either names one.
-    async fn time_zone(&self, owner: &MacroUserIdStr<'static>) -> Option<String>;
+    async fn time_zone(&self, owner: &QuewdUserIdStr<'static>) -> Option<String>;
 }
 
 /// Owners' zones from the calendar's resolver: their setting, else their
@@ -164,7 +164,7 @@ impl<Calendars> OwnerTimeZones for CalendarTimeZones<Calendars>
 where
     Calendars: calendar_events::domain::ports::CalendarOccurrenceService,
 {
-    async fn time_zone(&self, owner: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn time_zone(&self, owner: &QuewdUserIdStr<'static>) -> Option<String> {
         self.0
             .time_zone(owner.as_ref())
             .await
@@ -176,7 +176,7 @@ where
 }
 
 /// Routine code over the harness's own executor and type checker.
-pub struct SdkRoutineCode<Credentials = MacroApiTokenSigner> {
+pub struct SdkRoutineCode<Credentials = QuewdApiTokenSigner> {
     executor: Arc<dyn ProgramExecutor>,
     checker: Arc<dyn ProgramChecker>,
     credentials: Credentials,
@@ -302,7 +302,7 @@ impl<Credentials: RoutineCredentials> RoutineCode for SdkRoutineCode<Credentials
         Ok(failing)
     }
 
-    async fn owner_time_zone(&self, owner: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn owner_time_zone(&self, owner: &QuewdUserIdStr<'static>) -> Option<String> {
         self.time_zones.time_zone(owner).await
     }
 
@@ -314,7 +314,7 @@ impl<Credentials: RoutineCredentials> RoutineCode for SdkRoutineCode<Credentials
         waited_ms = tracing::field::Empty,
         outcome = tracing::field::Empty,
     ))]
-    async fn run(&self, owner: &MacroUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
+    async fn run(&self, owner: &QuewdUserIdStr<'static>, run: CodeRun<'_>) -> CodeOutcome {
         // Tokio's clock, so the wait follows the runtime's time.
         let queued = tokio::time::Instant::now();
         let slot = tokio::time::timeout(SLOT_WAIT, self.slots.acquire())
@@ -417,7 +417,7 @@ impl<Credentials: RoutineCredentials> RoutineCode for SdkRoutineCode<Credentials
     ))]
     async fn reference(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task: &str,
     ) -> Result<String, CodeUnavailable> {
         let documentation = agent_code_mode::domain::documentation_for_task(
@@ -468,7 +468,7 @@ impl<Credentials: RoutineCredentials> RoutineCode for SdkRoutineCode<Credentials
 
     async fn rewrite(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         step: &CodeStep,
         steps: &str,
         problems: &[String],
@@ -485,7 +485,7 @@ impl<Credentials> SdkRoutineCode<Credentials> {
     #[tracing::instrument(name = "routine.code_rewrite", skip_all, err)]
     async fn rewrite_source(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         step: &CodeStep,
         steps: &str,
         problems: &[String],
@@ -537,7 +537,7 @@ fn declarations_for(problems: &[String]) -> String {
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
     sdk_declarations(&names, REWRITE_DECLARATION_BYTES)
         .into_iter()
-        .map(|(path, text)| format!("// @macro-inc/sdk/{path}\n{text}\n"))
+        .map(|(path, text)| format!("// @quewd/sdk/{path}\n{text}\n"))
         .collect()
 }
 
@@ -722,7 +722,7 @@ fn area(name: &str, index: &str, guide: Option<&str>) -> AreaReference {
     files.sort_by_key(|(path, _)| !path.ends_with("/namespace.d.ts"));
     let mut declarations = String::new();
     for (path, file) in files {
-        let mut kept = format!("// @macro-inc/sdk/{path}\n");
+        let mut kept = format!("// @quewd/sdk/{path}\n");
         let mut names = Vec::new();
         for line in file.lines() {
             if line.starts_with("import ") {

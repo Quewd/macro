@@ -1,5 +1,5 @@
 import { TRACE_PARENT_CONTEXT_KEY } from '@app/lib/urql-solid/trace-parent-exchange';
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { CombinedError } from '@urql/core';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 

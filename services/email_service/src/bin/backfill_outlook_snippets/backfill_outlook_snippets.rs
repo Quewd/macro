@@ -21,13 +21,13 @@
 mod config;
 mod process;
 
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use rootcause::prelude::{Report, ResultExt as _};
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
 async fn main() -> Result<(), Report> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = run().await;
     entrypoint.shutdown();
     result

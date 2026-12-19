@@ -3,8 +3,8 @@
 
 use channels::domain::ports::ChannelService;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt, MemberTeamRole};
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use notification::domain::service::NotificationIngress;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 
@@ -28,7 +28,7 @@ use crate::domain::{
 /// The team and caller a member-level receipt was minted for.
 fn receipt_team_and_user(
     receipt: &EntityAccessReceipt<MemberTeamRole>,
-) -> Result<(uuid::Uuid, &MacroUserIdStr<'static>), TeamError> {
+) -> Result<(uuid::Uuid, &QuewdUserIdStr<'static>), TeamError> {
     let team_id = quewd_uuid::string_to_uuid(&receipt.entity().entity_id)?;
     let user_id = receipt.get_authenticated_user()?;
     Ok((team_id, user_id))
@@ -46,7 +46,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker,
+    EB: QuewdEventBroker,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -55,7 +55,7 @@ where
         &self,
         token: &TeamInviteLinkToken,
         team_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) {
         let creator = match self
             .team_repository
@@ -83,7 +83,7 @@ where
     async fn caller_may_invite(
         &self,
         team_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<bool, ManageTeamInviteLinkError> {
         let is_admin = matches!(
             self.team_repository.get_team_role(team_id, user_id).await?,
@@ -113,7 +113,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker + Clone,
+    EB: QuewdEventBroker + Clone,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -176,7 +176,7 @@ where
     async fn join_team_by_invite_link(
         &self,
         token: &TeamInviteLinkToken,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<JoinTeamByInviteLinkOutcome, JoinTeamByInviteLinkError> {
         let team = self.get_team_by_invite_link(token).await?;
 

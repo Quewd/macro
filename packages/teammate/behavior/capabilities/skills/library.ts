@@ -6,7 +6,7 @@
 import {
   type Skill as CatalogSkill,
   skill as catalogSkill,
-} from '@macro-inc/muppet/core/capability';
+} from '@quewd/muppet/core/capability';
 import type { Kit } from './kit.ts';
 import { blocked, describeOutcome, type Outcome } from './outcome.ts';
 import { fullName, granted, type Skill, type Source } from './skill.ts';

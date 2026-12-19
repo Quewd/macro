@@ -10,7 +10,7 @@ use crate::domain::{
     },
     ports::{WebhookRepo, WebhookWorkspaceResolver},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use sqlx::PgPool;
 use std::str::FromStr;
@@ -120,7 +120,7 @@ async fn fetch_webhook(pool: &PgPool, webhook_id: &str) -> Result<Option<Webhook
 
 async fn fetch_user_team_workspace_id(
     pool: &PgPool,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 ) -> Result<Option<String>, sqlx::Error> {
     let team_id = sqlx::query_scalar!(
         r#"
@@ -144,7 +144,7 @@ impl WebhookWorkspaceResolver for PgRepository {
     #[tracing::instrument(skip(self, people), err)]
     async fn resolve_workspace_ids(
         &self,
-        people: Vec<MacroUserIdStr<'static>>,
+        people: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<Vec<String>, Self::Err> {
         let mut workspace_ids = people
             .iter()
@@ -178,7 +178,7 @@ impl WebhookWorkspaceResolver for PgRepository {
     #[tracing::instrument(skip(self), err)]
     async fn get_user_team_workspace_id(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         fetch_user_team_workspace_id(&self.pool, user_id).await
     }
@@ -190,7 +190,7 @@ impl WebhookRepo for PgRepository {
     #[tracing::instrument(skip(self, request, signing_secret, headers), err)]
     async fn create_webhook(
         &self,
-        created_by_user_id: MacroUserIdStr<'static>,
+        created_by_user_id: QuewdUserIdStr<'static>,
         workspace_id: String,
         request: CreateWebhookRequest,
         signing_secret: String,
@@ -413,7 +413,7 @@ impl WebhookRepo for PgRepository {
     #[tracing::instrument(skip(self), err)]
     async fn get_user_team_workspace_id(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         fetch_user_team_workspace_id(&self.pool, user_id).await
     }

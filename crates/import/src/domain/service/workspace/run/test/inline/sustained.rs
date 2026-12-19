@@ -8,7 +8,7 @@ impl NotionConnections for ToggleViewFailure {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline {
             views_error: self
@@ -20,7 +20,7 @@ impl NotionConnections for ToggleViewFailure {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_sustained_success_between_failures_restarts_the_window(pool: PgPool) {
     let owner = user("sustained-source-recovery");
     let tracker = TaskTracker::new();
@@ -103,7 +103,7 @@ fn snapshot(import_id: Uuid, review: Uuid, prior: &[Uuid]) -> crate::domain::mod
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_sustained_racing_reviews_preserve_attempts_and_other_facts(pool: PgPool) {
     let owner = user("outage-cas-owner");
     let other = user("outage-cas-denied");
@@ -225,7 +225,7 @@ async fn audit_sustained_racing_reviews_preserve_attempts_and_other_facts(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn audit_sustained_success_reset_serializes_with_outage_cas(pool: PgPool) {
     let owner = user("outage-reset-race");
     let repo = PgImportRepo::new(pool.clone());

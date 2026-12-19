@@ -819,7 +819,7 @@ where
 
         let inboxes = service_context
             .email_service
-            .get_inboxes_for_macro_id(request_context.user_id.copied())
+            .get_inboxes_for_quewd_id(request_context.user_id.copied())
             .await
             .map_err(|e| ToolCallError {
                 description: format!("Failed to resolve email links: {e}"),

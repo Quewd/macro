@@ -7,12 +7,12 @@
  */
 import { z } from 'zod';
 
-/** A package name as npm spells it: `zod`, `@macro-inc/teammate`. */
+/** A package name as npm spells it: `zod`, `@quewd/teammate`. */
 export const packageName = z
   .string()
   .regex(
     /^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/,
-    'a package name, e.g. zod or @macro-inc/teammate'
+    'a package name, e.g. zod or @quewd/teammate'
   );
 
 /** One patch, as the teammate recorded it when it wrote it. */

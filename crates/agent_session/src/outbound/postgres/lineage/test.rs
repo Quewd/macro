@@ -1,14 +1,14 @@
 use super::super::test::{create_test_bot, new_session, test_repo};
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use trigger_context::TriggerOrigin;
 use trigger_context::origin::{AgentActor, Caller, Lineage, RoutineCause};
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("user@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("user@example.com").unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_s_chain_keeps_its_root_and_depth(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -63,7 +63,7 @@ async fn a_session_s_chain_keeps_its_root_and_depth(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_routine_s_session_is_rooted_at_the_routine(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -91,7 +91,7 @@ async fn a_routine_s_session_is_rooted_at_the_routine(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unattributed_agent_s_session_is_rooted_at_the_person_it_acted_for(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
@@ -123,7 +123,7 @@ async fn an_unattributed_agent_s_session_is_rooted_at_the_person_it_acted_for(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unknown_session_has_no_chain(pool: PgPool) {
     let repo = test_repo(&pool);
 
@@ -136,9 +136,9 @@ async fn an_unknown_session_has_no_chain(pool: PgPool) {
 }
 
 /// An agent teammate's account: a user with a `team_agents` row.
-async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> {
+async fn teammate_account(pool: &PgPool, name: &str) -> QuewdUserIdStr<'static> {
     let email = format!("{name}@agents.example.com");
-    let user = MacroUserIdStr::try_from_email(&email).unwrap();
+    let user = QuewdUserIdStr::try_from_email(&email).unwrap();
     let macro_user = quewd_uuid::generate_uuid_v7();
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)",
@@ -175,7 +175,7 @@ async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> 
     user
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_teammate_s_account_is_a_teammate(pool: PgPool) {
     let repo = test_repo(&pool);
     let teammate = teammate_account(&pool, "ada").await;
@@ -184,7 +184,7 @@ async fn only_a_teammate_s_account_is_a_teammate(pool: PgPool) {
     assert!(!repo.is_teammate(&user()).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammate_s_chain_counts_the_teammate_as_its_first_agent(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;

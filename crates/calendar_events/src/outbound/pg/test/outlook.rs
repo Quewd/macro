@@ -138,7 +138,7 @@ async fn store(repo: &PgCalendarRepository, lease: &OutlookCalendarLease, uid: &
     .event_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_discovery_keeps_one_work_row_per_account_and_calendar(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let discovery = claim(&repo).await.unwrap();
@@ -210,7 +210,7 @@ async fn outlook_discovery_keeps_one_work_row_per_account_and_calendar(pool: PgP
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_work_rejects_duplicate_account_and_calendar_rows(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -251,7 +251,7 @@ async fn outlook_work_rejects_duplicate_account_and_calendar_rows(pool: PgPool) 
     assert!(claim(&repo).await.is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_projection_uses_existing_reads_and_mutation_authorization(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -306,7 +306,7 @@ async fn outlook_projection_uses_existing_reads_and_mutation_authorization(pool:
     assert_eq!(change.event_id, id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn outlook_discovery_preserves_coverage_without_google_snapshot_certification(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -345,7 +345,7 @@ async fn outlook_discovery_preserves_coverage_without_google_snapshot_certificat
     log.commit(tx).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_invalidates_old_echoes_pruning_and_health(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let old = calendar(&repo).await;
@@ -403,7 +403,7 @@ async fn reconnect_invalidates_old_echoes_pruning_and_health(pool: PgPool) {
     assert_ne!(status, "reauth_required");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn incremental_commit_never_prunes_unseen_events(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -442,7 +442,7 @@ async fn incremental_commit_never_prunes_unseen_events(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn calendar_opt_out_purges_and_fences_without_disconnecting_mail(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -492,7 +492,7 @@ async fn calendar_opt_out_purges_and_fences_without_disconnecting_mail(pool: PgP
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn publication_ack_preserves_a_concurrent_projection_revision(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -526,7 +526,7 @@ async fn publication_ack_preserves_a_concurrent_projection_revision(pool: PgPool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_batch_claims_up_to_its_limit_under_one_lease(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -549,7 +549,7 @@ async fn a_batch_claims_up_to_its_limit_under_one_lease(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn projection_claims_take_due_changes_in_order_and_skip_backed_off_ones(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let [later, second, first] = [Uuid::now_v7(), Uuid::now_v7(), Uuid::now_v7()];
@@ -579,7 +579,7 @@ async fn projection_claims_take_due_changes_in_order_and_skip_backed_off_ones(po
     assert_eq!(claimed, [first, second]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn publications_name_only_changes_that_touch_an_out_of_office_event(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -639,7 +639,7 @@ async fn publications_name_only_changes_that_touch_an_out_of_office_event(pool: 
     assert!(!publish().await, "a meeting's change");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discovery_reports_calendar_changes_as_google_does(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let discover = async |calendars: Vec<OutlookCalendar>| {
@@ -709,7 +709,7 @@ async fn discovery_reports_calendar_changes_as_google_does(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discovery_logs_each_calendar_change_its_viewers_hear_of(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let account_id = two_calendars(&repo).await;
@@ -767,7 +767,7 @@ async fn discovery_logs_each_calendar_change_its_viewers_hear_of(pool: PgPool) {
     assert_eq!(teams().await, None, "calendar caches drop it");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn simultaneous_workers_do_not_share_a_calendar_lease(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -786,7 +786,7 @@ async fn simultaneous_workers_do_not_share_a_calendar_lease(pool: PgPool) {
     assert!(repo.renew_outlook_calendar(&lease).await.is_err());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crash_after_echo_replays_one_event_without_advancing_the_page_cursor(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = past_near_window(&repo, calendar(&repo).await).await;
@@ -906,7 +906,7 @@ async fn coverage(
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_first_import_lists_this_month_and_next_before_the_whole_window(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1069,7 +1069,7 @@ fn timed(id: &str, master: &str, days: i64) -> OutlookPageMember {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_first_imports_near_window_reads_the_events_closest_to_today_first(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1144,7 +1144,7 @@ async fn a_first_imports_near_window_reads_the_events_closest_to_today_first(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_event_gone_before_the_whole_window_is_listed_leaves_the_first_import(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1185,7 +1185,7 @@ async fn an_event_gone_before_the_whole_window_is_listed_leaves_the_first_import
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn tombstones_refresh_known_series_and_reset_unknown_history(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1298,7 +1298,7 @@ async fn finish_round(repo: &PgCalendarRepository, pool: &PgPool, revision: i16)
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_delta_round_reads_again_only_events_an_older_reader_skipped(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = past_near_window(&repo, calendar(&repo).await).await;
@@ -1407,7 +1407,7 @@ async fn a_delta_round_reads_again_only_events_an_older_reader_skipped(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_clears_only_the_replaced_credentials_reauth_state(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1444,7 +1444,7 @@ async fn reconnect_clears_only_the_replaced_credentials_reauth_state(pool: PgPoo
     assert_eq!(status, "ready");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn replaced_generations_reset_each_work_row_exactly_once(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1478,7 +1478,7 @@ async fn replaced_generations_reset_each_work_row_exactly_once(pool: PgPool) {
     assert_eq!(scans(&pool, lease.account_id).await, reset);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn month_rollover_resets_only_expired_windows_once(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1515,7 +1515,7 @@ async fn month_rollover_resets_only_expired_windows_once(pool: PgPool) {
     assert_eq!(scans(&pool, lease.account_id).await, reset);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn unclaimable_accounts_never_starve_claimable_work(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -1594,7 +1594,7 @@ async fn unclaimable_accounts_never_starve_claimable_work(pool: PgPool) {
     assert_eq!(status(inactive).await, "disabled");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn claims_take_due_work_in_order_across_accounts(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     for _ in 0..2 {
@@ -1622,7 +1622,7 @@ async fn claims_take_due_work_in_order_across_accounts(pool: PgPool) {
     assert_eq!(claimed, [discovered[0], discovered[2], discovered[1]]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn email_and_popup_reminders_have_independent_delivery_and_stale_firings_drop(pool: PgPool) {
     use crate::domain::models::ReminderDeliveryMethod;
     use crate::domain::ports::CalendarReminderDispatchRepo;
@@ -1737,7 +1737,7 @@ async fn email_and_popup_reminders_have_independent_delivery_and_stale_firings_d
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn automatic_decline_journals_before_submission_and_never_repeats_uncertain_replies(
     pool: PgPool,
 ) {
@@ -1910,7 +1910,7 @@ async fn automatic_decline_journals_before_submission_and_never_repeats_uncertai
     assert_eq!(*provider.submitted.lock().unwrap(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn occurrence_reminders_override_series_and_survive_calendar_default_changes(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2039,7 +2039,7 @@ async fn occurrence_reminders_override_series_and_survive_calendar_default_chang
     assert_eq!(rows[2].event.reminders.overrides[0].method, "email");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn automatic_reply_journal_survives_calendar_and_mailbox_reconnection(pool: PgPool) {
     use crate::domain::outlook::automatic_decline::*;
     let (repo, link, owner) = mailbox(&pool).await;
@@ -2102,7 +2102,7 @@ async fn automatic_reply_journal_survives_calendar_and_mailbox_reconnection(pool
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn automatic_decline_candidates_are_fair_bounded_and_respect_disabled_occurrences(
     pool: PgPool,
 ) {
@@ -2197,7 +2197,7 @@ fn unanswered(email: &str, is_organizer: bool) -> CalendarAttendee {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_organizer_repair_stores_outlook_organizers_as_holding_their_meetings(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2336,7 +2336,7 @@ async fn the_organizer_repair_stores_outlook_organizers_as_holding_their_meeting
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_outlook_cancellation_or_removal_retires_join_request_notifications(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let member = "macro|outlook-member@example.com";
@@ -2463,7 +2463,7 @@ async fn clean_round(
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_outlook_sync_error_badge_logs_when_it_appears_and_when_it_changes(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2504,7 +2504,7 @@ async fn an_outlook_sync_error_badge_logs_when_it_appears_and_when_it_changes(po
     assert_eq!(reworded, [true, false]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_clean_outlook_round_logs_a_cleared_badge_once(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2574,7 +2574,7 @@ async fn a_clean_outlook_round_logs_a_cleared_badge_once(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnecting_clears_a_reauth_badge_through_the_change_log(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2645,7 +2645,7 @@ const LOG_OUTLOOK_CALENDARS: &str = include_str!(
     "../../../../../quewd_db_client/migrations/20261105002046_log_outlook_calendars_for_their_sync_error.sql"
 );
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_badge_backfill_logs_every_visible_outlook_calendar(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let discovery = claim(&repo).await.unwrap();
@@ -2708,7 +2708,7 @@ const LOG_OUTLOOK_CALENDARS_FOR_DISCOVERY_AND_REPLY_CHANGES: &str = include_str!
     "../../../../../quewd_db_client/migrations/20261203221633_log_outlook_calendars_for_discovery_and_reply_changes.sql"
 );
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_discovery_backfill_marks_overdue_replies_and_logs_every_visible_outlook_calendar(
     pool: PgPool,
 ) {
@@ -2813,7 +2813,7 @@ async fn two_calendars(repo: &PgCalendarRepository) -> Uuid {
     discovery.account_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_account_with_a_live_lease_gives_no_second_item(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     let busy = two_calendars(&repo).await;
@@ -2846,7 +2846,7 @@ async fn an_account_with_a_live_lease_gives_no_second_item(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deferred_claim_waits_without_counting_a_failure(pool: PgPool) {
     let (repo, _, _) = mailbox(&pool).await;
     let lease = calendar(&repo).await;
@@ -2893,7 +2893,7 @@ async fn a_deferred_claim_waits_without_counting_a_failure(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_queue_depth_counts_claimable_work_waiting(pool: PgPool) {
     let (repo, link, _) = mailbox(&pool).await;
     assert_eq!(
@@ -2981,7 +2981,7 @@ async fn read_only_calendar_round(pool: &PgPool, owner: Option<&str>) -> (bool, 
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_mailboxs_own_read_only_calendar_syncs_once_a_day(pool: PgPool) {
     let (system, wait, due_after) = read_only_calendar_round(&pool, None).await;
     assert!(
@@ -2998,7 +2998,7 @@ async fn the_mailboxs_own_read_only_calendar_syncs_once_a_day(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_shared_read_only_keeps_its_two_minute_rounds(pool: PgPool) {
     let (system, wait, due_after) = read_only_calendar_round(&pool, Some("ada@example.com")).await;
     assert!(
@@ -3043,7 +3043,7 @@ async fn subscriptions(repo: &PgCalendarRepository, owner: &str) -> Vec<(String,
     marked
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discovery_marks_a_calendar_subscribed_from_the_web_as_a_subscription(pool: PgPool) {
     let (repo, link, owner) = mailbox(&pool).await;
     let discovery = claim(&repo).await.unwrap();
@@ -3122,7 +3122,7 @@ const LOG_SUBSCRIPTION_CALENDARS_AFTER_RELEASE: &str = include_str!(
     "../../../../../quewd_db_client/migrations/20261201001618_log_subscription_calendars_after_release.sql"
 );
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_release_backfill_logs_each_visible_subscription_calendar(pool: PgPool) {
     let (repo, outlook, owner) = mailbox(&pool).await;
     let discovery = claim(&repo).await.unwrap();

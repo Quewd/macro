@@ -32,8 +32,8 @@ pub struct PromotedSharedInbox {
 pub async fn promote_link_to_shared(
     conn: &mut sqlx::PgConnection,
     existing_link_id: Uuid,
-    original_owner_macro_id: &str,
-    new_connector_macro_id: &str,
+    original_owner_quewd_id: &str,
+    new_connector_quewd_id: &str,
     mailbox_email: &str,
     organization_id: Option<i32>,
 ) -> anyhow::Result<PromotedSharedInbox> {
@@ -114,14 +114,14 @@ pub async fn promote_link_to_shared(
 
     crate::macro_user_links::insert_edge(
         &mut *conn,
-        original_owner_macro_id,
+        original_owner_quewd_id,
         &mailbox_macro_id,
         existing_link_id,
     )
     .await?;
     crate::macro_user_links::insert_edge(
         &mut *conn,
-        new_connector_macro_id,
+        new_connector_quewd_id,
         &mailbox_macro_id,
         existing_link_id,
     )

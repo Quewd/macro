@@ -3,8 +3,8 @@ use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn drive(end: Option<DriveEnd>) -> AgentDrive {

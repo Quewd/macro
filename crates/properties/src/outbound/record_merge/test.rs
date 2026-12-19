@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_properties::EntityType;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -103,7 +103,7 @@ async fn stored(pool: &PgPool, id: Uuid) -> Option<(String, Value)> {
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn own_values_move_when_the_survivor_has_none_and_the_rest_are_deleted(pool: PgPool) {
     let team = setup(&pool).await;
     let tier = definition(&pool, "Tier", "STRING", Some(team), None).await;
@@ -209,7 +209,7 @@ async fn own_values_move_when_the_survivor_has_none_and_the_rest_are_deleted(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn references_name_the_survivor_once_and_leave_other_records_alone(pool: PgPool) {
     let team = setup(&pool).await;
     let custom = definition(&pool, "Partner", "ENTITY", Some(team), None).await;
@@ -297,7 +297,7 @@ async fn references_name_the_survivor_once_and_leave_other_records_alone(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_value_attached_after_the_review_is_kept_and_reported(pool: PgPool) {
     let team = setup(&pool).await;
     let tier = definition(&pool, "Tier", "STRING", Some(team), None).await;
@@ -350,7 +350,7 @@ async fn a_value_attached_after_the_review_is_kept_and_reported(pool: PgPool) {
     assert!(stored(&pool, late).await.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_moved_value_replaces_the_survivors_empty_row(pool: PgPool) {
     let team = setup(&pool).await;
     let tier = definition(&pool, "Tier", "STRING", Some(team), None).await;
@@ -397,7 +397,7 @@ async fn a_moved_value_replaces_the_survivors_empty_row(pool: PgPool) {
     assert_eq!(kept["value"], "Gold");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reference_spelled_in_uppercase_still_names_the_survivor(pool: PgPool) {
     setup(&pool).await;
     let [survivor, source] = [Uuid::now_v7(), Uuid::now_v7()].map(|id| id.to_string());

@@ -3,7 +3,7 @@ use crate::domain::service::MessageService;
 use crate::domain::service::guest_chat::{
     GuestCallAccess, GuestCallAuthorizer, GuestChatApi, GuestChatPost, GuestChatService,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::sync::Arc;
 
 const USER: &str = "macro|message-test@example.com";
@@ -58,7 +58,7 @@ fn command(document: &str, root: Option<Uuid>, content: &str) -> CreateMessage {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn shared_reads_preserve_system_and_deleted_bot_profiles(pool: PgPool) {
     setup(&pool).await;
     let deleted_bot = Uuid::new_v4();
@@ -108,7 +108,7 @@ async fn shared_reads_preserve_system_and_deleted_bot_profiles(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn thread_identity_tombstones_and_parent_isolation(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -181,7 +181,7 @@ async fn thread_identity_tombstones_and_parent_isolation(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_discussion_reads_back_as_a_root_tombstone_without_replies(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -202,7 +202,7 @@ async fn a_deleted_discussion_reads_back_as_a_root_tombstone_without_replies(poo
     assert!(repo.replies(&parent, root.id).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleted_markdown_threads_keep_paged_cleanup_identity(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -282,7 +282,7 @@ async fn deleted_markdown_threads_keep_paged_cleanup_identity(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_markdown_anchor_stores_the_marked_text_beside_its_mark(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -303,7 +303,7 @@ async fn a_markdown_anchor_stores_the_marked_text_beside_its_mark(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reactions_attachments_and_resolution_use_shared_message_data(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -373,7 +373,7 @@ async fn reactions_attachments_and_resolution_use_shared_message_data(pool: PgPo
     assert!(state.resolved);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn detaching_a_mark_retains_the_complete_thread_and_makes_it_unanchored(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -433,7 +433,7 @@ async fn detaching_a_mark_retains_the_complete_thread_and_makes_it_unanchored(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn soft_deleted_parents_disappear_and_cursor_does_not_repeat_roots(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -478,7 +478,7 @@ async fn soft_deleted_parents_disappear_and_cursor_does_not_repeat_roots(pool: P
     assert!(!repo.parent_exists(&root.parent).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pdf_root_tombstone_keeps_anchor_and_thread_deletion_removes_placeable(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -516,7 +516,7 @@ async fn pdf_root_tombstone_keeps_anchor_and_thread_deletion_removes_placeable(p
         .fetch_one(&pool).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn highlight_attachment_is_scoped_and_explicit_thread_deletion_preserves_highlight(
     pool: PgPool,
 ) {
@@ -563,7 +563,7 @@ async fn highlight_attachment_is_scoped_and_explicit_thread_deletion_preserves_h
     assert_ne!(replacement.id, root.id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn placeable_anchor_creation_is_atomic_with_its_root(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -611,7 +611,7 @@ async fn placeable_anchor_creation_is_atomic_with_its_root(pool: PgPool) {
     assert_eq!(threads, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn roots_get_thread_rows_without_the_bookkeeping_trigger(pool: PgPool) {
     setup(&pool).await;
     sqlx::query!("DROP TRIGGER trg_initialize_comms_message_thread ON comms_messages")
@@ -637,7 +637,7 @@ async fn roots_get_thread_rows_without_the_bookkeeping_trigger(pool: PgPool) {
     assert_eq!(reply.thread_id, Some(root.id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn channel_and_document_attachments_use_message_parent_identity(pool: PgPool) {
     setup(&pool).await;
     let channel = quewd_uuid::generate_uuid_v7();
@@ -680,7 +680,7 @@ async fn channel_and_document_attachments_use_message_parent_identity(pool: PgPo
 }
 
 #[cfg(feature = "delivery")]
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn discussion_delivery_context_reads_document_assignees_and_thread_authors(pool: PgPool) {
     use crate::{
         domain::delivery::DiscussionContextReader,
@@ -720,7 +720,7 @@ async fn discussion_delivery_context_reads_document_assignees_and_thread_authors
     assert_eq!(context.participants, vec![USER]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mark_identifies_one_live_discussion_per_document(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -739,7 +739,7 @@ async fn a_mark_identifies_one_live_discussion_per_document(pool: PgPool) {
     assert_ne!(other.id, first.id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agent_context_stays_in_the_document_thread_and_omits_tombstones(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -792,7 +792,7 @@ async fn agent_context_stays_in_the_document_thread_and_omits_tombstones(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn replacement_attachments_preserve_retained_ids_and_remove_only_missing_items(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -838,7 +838,7 @@ async fn replacement_attachments_preserve_retained_ids_and_remove_only_missing_i
     assert!(removed.attachments.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn attachments_read_back_in_the_order_they_were_sent(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -869,7 +869,7 @@ async fn attachments_read_back_in_the_order_they_were_sent(pool: PgPool) {
     assert_eq!(order, sent);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn both_parents_use_bounded_previews_and_bidirectional_windows(pool: PgPool) {
     setup(&pool).await;
     let channel = quewd_uuid::generate_uuid_v7();
@@ -1131,7 +1131,7 @@ async fn both_parents_use_bounded_previews_and_bidirectional_windows(pool: PgPoo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn legacy_ids_resolve_through_the_import_mapping_tables(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -1197,7 +1197,7 @@ async fn legacy_ids_resolve_through_the_import_mapping_tables(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn client_supplied_ids_are_kept_and_never_reused(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -1220,7 +1220,7 @@ async fn client_supplied_ids_are_kept_and_never_reused(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn highlight_threads_read_the_text_the_highlight_covers(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -1320,7 +1320,7 @@ async fn highlight_threads_read_the_text_the_highlight_covers(pool: PgPool) {
     assert_eq!(patched.anchor, anchor(covered, Some("edited words")));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn parent_of_names_only_a_live_message_parent(pool: PgPool) {
     setup(&pool).await;
     let repo = PgMessageRepository::new(pool.clone());
@@ -1343,7 +1343,7 @@ async fn parent_of_names_only_a_live_message_parent(pool: PgPool) {
     assert_eq!(repo.parent_of(Uuid::now_v7()).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn spreadsheet_threads_round_trip_resolve_and_delete(pool: PgPool) {
     setup(&pool).await;
     sqlx::query!(r#"UPDATE "Document" SET "fileType" = 'spreadsheet' WHERE id = 'message-doc-a'"#)
@@ -1408,7 +1408,7 @@ async fn spreadsheet_threads_round_trip_resolve_and_delete(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn video_threads_round_trip_with_and_without_a_region(pool: PgPool) {
     // The repository stores what the service validated; the service owns the
     // video-file check, so the document's file type does not matter here.
@@ -1465,7 +1465,7 @@ async fn video_threads_round_trip_with_and_without_a_region(pool: PgPool) {
     assert_eq!(item.state.anchor.as_ref(), Some(anchor));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fig_threads_round_trip_on_layers_and_the_canvas(pool: PgPool) {
     // The repository stores what the service validated; the service owns the
     // design-file check, so the document's file type does not matter here.
@@ -1591,7 +1591,7 @@ fn call_message(call_id: Uuid, content: &str) -> CreateMessage {
     command
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_first_call_messages_share_one_thread(pool: PgPool) {
     let call_id = setup_call_chat(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -1637,7 +1637,7 @@ async fn concurrent_first_call_messages_share_one_thread(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn guests_and_members_share_the_persisted_call_discussion(pool: PgPool) {
     let call_id = setup_call_chat(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -1686,7 +1686,7 @@ impl GuestCallAuthorizer for CallGuestAccess {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn guest_service_reads_before_and_after_first_post_and_then_replies(pool: PgPool) {
     let call_id = setup_call_chat(&pool).await;
     let guest_id = Uuid::now_v7();
@@ -1750,19 +1750,19 @@ async fn guest_service_reads_before_and_after_first_post_and_then_replies(pool: 
     assert_eq!(thread.replies[0].id, reply.id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn call_chat_survives_archiving_and_is_removed_with_the_record(pool: PgPool) {
     let call_id = setup_call_chat(&pool).await;
     verify_call_chat_archive(pool, call_id).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn quick_call_chat_survives_archiving(pool: PgPool) {
     let call_id = setup_meeting_chat(&pool, false).await;
     verify_call_chat_archive(pool, call_id).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn scheduled_call_chat_survives_archiving(pool: PgPool) {
     let call_id = setup_meeting_chat(&pool, true).await;
     verify_call_chat_archive(pool, call_id).await;
@@ -1833,7 +1833,7 @@ async fn verify_call_chat_archive(pool: PgPool, call_id: Uuid) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn retrying_first_call_message_cannot_append_it_twice(pool: PgPool) {
     let call_id = setup_call_chat(&pool).await;
     let repo = PgMessageRepository::new(pool);
@@ -1888,7 +1888,7 @@ async fn retrying_first_call_message_cannot_append_it_twice(pool: PgPool) {
     assert!(deleted.content.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn imported_call_discussion_needs_no_native_session(pool: PgPool) {
     setup(&pool).await;
     let call_id = Uuid::now_v7();

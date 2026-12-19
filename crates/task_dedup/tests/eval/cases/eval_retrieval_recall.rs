@@ -14,13 +14,13 @@ use crate::util::harness::{EVAL_CONCURRENCY, build_service, openai_key};
 use crate::util::metrics::fmt_ratio;
 use crate::util::seed::{EVAL_OWNER, seed_documents};
 use futures::StreamExt;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use task_dedup::outbound::postgres::PgTaskVectorDb;
 use task_dedup::{EmbeddingMarkdown, TaskDedupConfig};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../documents/fixtures", scripts("documents_test_data"))
 )]
 #[ignore = "hits OpenAI; run locally with API keys"]

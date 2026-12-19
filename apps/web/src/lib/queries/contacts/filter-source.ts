@@ -1,4 +1,4 @@
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { validate as isEmail } from 'email-validator';
 import type { Accessor } from 'solid-js';
 import { readContactDirectory } from './directory';
@@ -51,7 +51,7 @@ export function createContactIdFilterSource(
     selection: createContactResolution(
       scope,
       () => {
-        const ids = selectedIds().filter((id) => tryMacroId(id.toLowerCase()));
+        const ids = selectedIds().filter((id) => tryQuewdId(id.toLowerCase()));
         const viewer = scope().userId;
         if (
           viewer &&

@@ -3,7 +3,7 @@ use entity_access::domain::models::{
     AccessLevel, BotAccessScope, BotId, CallChannelInfo, Entity, EntityAccessReceipt,
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use quewd_uuid::Uuid;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
@@ -17,7 +17,7 @@ struct AccessService {
 impl EntityAccessService for AccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         org: Option<i64>,
         id: &str,
         kind: EntityType,
@@ -39,7 +39,7 @@ impl EntityAccessService for AccessService {
             }
         };
         EntityAccessReceipt::try_new_authenticated_user(
-            MacroUserIdStr::try_from(user.as_ref().to_string()).unwrap(),
+            QuewdUserIdStr::try_from(user.as_ref().to_string()).unwrap(),
             Entity {
                 entity_id: id.into(),
                 entity_type: kind,
@@ -58,7 +58,7 @@ impl EntityAccessService for AccessService {
     }
     async fn get_access_level(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -66,7 +66,7 @@ impl EntityAccessService for AccessService {
     }
     async fn check_access(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
         _: AccessLevel,
@@ -83,7 +83,7 @@ impl EntityAccessService for AccessService {
     }
     async fn get_entity_permission(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
         _: Option<i64>,
@@ -92,7 +92,7 @@ impl EntityAccessService for AccessService {
     }
     async fn get_crm_entity_permission_with_team(
         &self,
-        _: Option<&MacroUserId<Lowercase<'_>>>,
+        _: Option<&QuewdUserId<Lowercase<'_>>>,
         _: &str,
         _: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -102,7 +102,7 @@ impl EntityAccessService for AccessService {
         &self,
         _: &str,
         _: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         unreachable!()
     }
     async fn get_call_channel(&self, _: &Uuid) -> Result<Option<CallChannelInfo>, AccessError> {
@@ -116,7 +116,7 @@ impl EntityAccessService for AccessService {
     }
     async fn get_user_team(
         &self,
-        _: &MacroUserId<Lowercase<'_>>,
+        _: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         unreachable!()
     }
@@ -125,7 +125,7 @@ impl EntityAccessService for AccessService {
 struct People;
 
 impl KnownPeople for People {
-    async fn exists(&self, user: &MacroUserIdStr<'_>) -> Result<bool, Report> {
+    async fn exists(&self, user: &QuewdUserIdStr<'_>) -> Result<bool, Report> {
         Ok(user.as_ref() == "macro|dana@quewd.com")
     }
 }
@@ -170,7 +170,7 @@ async fn an_item_is_usable_only_when_its_owner_can_open_it_as_its_kind() {
         People,
         Trash(vec!["trashed"]),
     );
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
     for (kind, id, usable) in [
         ("channel", "c1", true),
         ("channel", "c2", false),
@@ -232,7 +232,7 @@ async fn an_item_its_owner_trashed_is_not_usable_though_they_can_still_open_it()
         People,
         Trash(vec!["trashed"]),
     );
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@quewd.com").unwrap();
     for kind in ["document", "task", "project", "chat"] {
         assert!(
             !access.usable(&owner, &item(kind, "trashed")).await.unwrap(),

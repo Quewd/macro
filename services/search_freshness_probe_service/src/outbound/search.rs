@@ -9,7 +9,7 @@ use models_search::unified::{
 use models_search::{MatchType, SearchOn};
 use reqwest::Method;
 
-use super::quewd_api::{ApiError, Call, MacroApi};
+use super::quewd_api::{ApiError, Call, QuewdApi};
 use crate::domain::model::{EntityId, EntityType, MARKER, SearchQuery, is_probe_title};
 use crate::domain::ports::Search;
 
@@ -22,12 +22,12 @@ const PAGE_SIZE: u8 = 10;
 /// Search as the probe user.
 #[derive(Clone)]
 pub struct UnifiedSearch {
-    api: MacroApi,
+    api: QuewdApi,
 }
 
 impl UnifiedSearch {
     /// Searches through `api`.
-    pub fn new(api: MacroApi) -> Self {
+    pub fn new(api: QuewdApi) -> Self {
         Self { api }
     }
 

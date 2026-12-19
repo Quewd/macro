@@ -501,7 +501,7 @@ fn a_missing_context_field_or_sdk_type_says_where_it_comes_from() {
     }], IN_SESSION);
     assert!(
         sdk_type.message.ends_with(
-            "    at main.ts:9:19\n  Channel comes from the SDK: import type { Channel } from '@macro-inc/sdk';\n"
+            "    at main.ts:9:19\n  Channel comes from the SDK: import type { Channel } from '@quewd/sdk';\n"
         ),
         "{}",
         sdk_type.message
@@ -516,7 +516,7 @@ fn a_missing_context_field_or_sdk_type_says_where_it_comes_from() {
     );
     assert!(
         class.message.ends_with(
-            "    at main.ts:2:15\n  Quewd comes from the SDK: import { Quewd } from '@macro-inc/sdk';\n"
+            "    at main.ts:2:15\n  Quewd comes from the SDK: import { Quewd } from '@quewd/sdk';\n"
         ),
         "{}",
         class.message

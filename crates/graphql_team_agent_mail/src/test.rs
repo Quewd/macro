@@ -6,7 +6,7 @@ use broadcast::BroadcastSubscription;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt, EntityType};
 use futures::StreamExt;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use team_agents::domain::{
     models::TeamAgentError,
     oversight::{
@@ -31,8 +31,8 @@ const AGENT: &str = "macro|ada-1@agents.macro.invalid";
 const TEAM: &str = "0193a1b2-0000-7000-8000-0000000000aa";
 const OTHER_TEAM: &str = "0193a1b2-0000-7000-8000-0000000000bb";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// `ADMIN` administers `TEAM`, `OTHER_ADMIN` another team; `MEMBER` is only
@@ -42,7 +42,7 @@ struct Teams;
 impl TeamAgentMailAuthorizer for Teams {
     async fn admin_receipt(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
     ) -> Result<Option<EntityAccessReceipt<AdminTeamRole>>, TeamAgentError> {
         let team = match viewer.as_ref() {
             ADMIN => TEAM,
@@ -111,7 +111,7 @@ impl TeamAgentOversight for Oversight {
     async fn mailbox(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<TeamAgentMailbox, TeamAgentError> {
         self.admit(&receipt, "mailbox".to_owned())?;
         Ok(TeamAgentMailbox {
@@ -123,7 +123,7 @@ impl TeamAgentOversight for Oversight {
     async fn mail(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: MailPageRequest,
     ) -> Result<TeamAgentMailPage, TeamAgentError> {
         unreachable!("GraphQL lists the index")
@@ -131,7 +131,7 @@ impl TeamAgentOversight for Oversight {
     async fn mail_message(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<TeamAgentMail, TeamAgentError> {
         self.admit(&receipt, format!("html {message_id}"))?;
@@ -152,7 +152,7 @@ impl TeamAgentOversight for Oversight {
     async fn mail_index(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         after: Option<TeamAgentMailCursor>,
     ) -> Result<TeamAgentMailIndexPage, TeamAgentError> {
         self.admit(
@@ -173,7 +173,7 @@ impl TeamAgentOversight for Oversight {
     async fn mail_entry(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         message_id: &str,
     ) -> Result<TeamAgentMailEntry, TeamAgentError> {
         self.admit(&receipt, format!("entry {message_id}"))?;
@@ -185,7 +185,7 @@ impl TeamAgentOversight for Oversight {
     async fn costs(
         &self,
         _: EntityAccessReceipt<AdminTeamRole>,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
         _: Option<CostMonth>,
     ) -> Result<TeamAgentCosts, TeamAgentError> {
         unreachable!("not read here")
@@ -202,7 +202,7 @@ impl Query {
         ctx: &async_graphql::Context<'_>,
         agent_id: ID,
     ) -> async_graphql::Result<Option<GraphqlTeamAgentMailbox>> {
-        let viewer = ctx.data::<MacroUserIdStr<'static>>()?;
+        let viewer = ctx.data::<QuewdUserIdStr<'static>>()?;
         resolve_team_agent_mailbox(ctx, viewer, agent_id).await
     }
 
@@ -211,7 +211,7 @@ impl Query {
         ctx: &async_graphql::Context<'_>,
         id: ID,
     ) -> async_graphql::Result<Option<GraphqlTeamAgentMailMessage>> {
-        let viewer = ctx.data::<MacroUserIdStr<'static>>()?;
+        let viewer = ctx.data::<QuewdUserIdStr<'static>>()?;
         resolve_team_agent_mail_message(ctx, viewer, id).await
     }
 }
@@ -434,7 +434,7 @@ struct Hints {
 }
 
 impl MailHints for Hints {
-    fn subscribe(&self, agent: MacroUserIdStr<'static>) -> BroadcastSubscription<MailHint> {
+    fn subscribe(&self, agent: QuewdUserIdStr<'static>) -> BroadcastSubscription<MailHint> {
         let subscription = self.realtime.subscribe(agent);
         self.opened.notify_one();
         subscription

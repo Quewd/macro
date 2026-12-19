@@ -112,7 +112,7 @@ fn authorization_url_requests_incremental_calendar_access() {
 
 #[test]
 fn an_account_that_was_not_invited_is_refused() {
-    let user = MacroUserIdStr::try_from("macro|person@example.com".to_string()).unwrap();
+    let user = QuewdUserIdStr::try_from("macro|person@example.com".to_string()).unwrap();
     let invited = GmailAccess::parse(Some(r#"["person@example.com"]"#)).unwrap();
     assert!(require_invitation(&invited, &user).is_ok());
 

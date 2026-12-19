@@ -5,7 +5,7 @@ mod test;
 
 use agent_wake::WakeId;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::{
@@ -68,7 +68,7 @@ impl WakeLedger for PgWakeLedger {
     #[tracing::instrument(name = "teammate.wake.finish_row", skip_all, err)]
     async fn finish(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
         at: DateTime<Utc>,
     ) -> Result<FinishOutcome, Self::Err> {
@@ -95,7 +95,7 @@ impl WakeLedger for PgWakeLedger {
     #[tracing::instrument(name = "teammate.wake.read_row", skip_all, err)]
     async fn wake(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         wake: WakeId,
     ) -> Result<Option<Wake>, Self::Err> {
         let row = sqlx::query!(

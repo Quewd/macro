@@ -10,7 +10,7 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use frecency::domain::ports::FrecencyQueryService;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::EmailServiceImpl;
@@ -28,13 +28,13 @@ where
 {
     pub(crate) async fn message_operation_status_impl(
         &self,
-        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         message_id: Uuid,
     ) -> Result<Option<crate::domain::models::mailbox_operation::MessageOperationStatus>, EmailErr>
     {
         let ids = self
             .email_repo
-            .inboxes_for_macro_id(actor)
+            .inboxes_for_quewd_id(actor)
             .await
             .map_err(anyhow::Error::from)?
             .into_iter()
@@ -56,12 +56,12 @@ where
 
     pub(crate) async fn resolve_message_operation_impl(
         &self,
-        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         request: crate::domain::models::mailbox_operation::MessageResolutionRequest,
     ) -> Result<Uuid, EmailErr> {
         let ids: Vec<Uuid> = self
             .email_repo
-            .inboxes_for_macro_id(actor.clone())
+            .inboxes_for_quewd_id(actor.clone())
             .await
             .map_err(anyhow::Error::from)?
             .into_iter()
@@ -102,14 +102,14 @@ where
     #[tracing::instrument(err, skip(self, macro_id, input))]
     pub(crate) async fn save_draft_for_user_impl(
         &self,
-        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         link_id: Option<Uuid>,
         mut input: CreateDraftInput,
     ) -> Result<SavedUserDraft, EmailErr> {
         input.actor = Some(macro_id.clone().into_owned());
         let accessible_inboxes = self
             .email_repo
-            .inboxes_for_macro_id(macro_id.clone())
+            .inboxes_for_quewd_id(macro_id.clone())
             .await
             .map_err(anyhow::Error::from)?;
         let link = resolve_target_link(&accessible_inboxes, link_id, &macro_id)?.clone();
@@ -257,14 +257,14 @@ where
     #[tracing::instrument(err, skip(self, macro_id))]
     pub(crate) async fn delete_draft_for_user_impl(
         &self,
-        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         draft_id: Uuid,
 
         expected_generation: i32,
     ) -> Result<DeletedUserDraft, EmailErr> {
         let accessible_link_ids: Vec<Uuid> = self
             .email_repo
-            .inboxes_for_macro_id(macro_id.clone())
+            .inboxes_for_quewd_id(macro_id.clone())
             .await
             .map_err(anyhow::Error::from)?
             .iter()
@@ -817,7 +817,7 @@ where
     /// owner's inbox, so the reply always starts a thread in the caller's.
     async fn reply_target(
         &self,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
         replying_to_id: Uuid,
         accessible_link_ids: &[Uuid],
     ) -> Result<SimpleMessageInfo, EmailErr> {
@@ -987,7 +987,7 @@ fn resolve_thread_hint(existing: Option<&ThreadRow>, link_id: Uuid) -> ThreadHin
 pub(super) fn resolve_target_link<'a>(
     links: &'a [Link],
     link_id: Option<Uuid>,
-    caller: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+    caller: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
 ) -> Result<&'a Link, EmailErr> {
     match link_id {
         Some(id) => links.iter().find(|link| link.id == id),

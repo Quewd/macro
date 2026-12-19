@@ -22,10 +22,10 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { ImperativeDialogHost } from '@ui';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
+import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';
 import { OWNER } from './stand-ins/agent-session-share-permissions';
 
-for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
+for (const [token, value] of Object.entries(quewdDarkTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }
 document.documentElement.dataset.theme = 'dark';

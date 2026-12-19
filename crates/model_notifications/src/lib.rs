@@ -1,5 +1,5 @@
 use chrono::DateTime;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::report;
 use serde::{Deserialize, Serialize};
 use std::hash::{DefaultHasher, Hasher};
@@ -16,7 +16,7 @@ pub use metadata::{
     CalendarEventJoinRequestMetadata, CalendarEventReminderMetadata, CallStartedMetadata,
     ChannelAccessRequestedMetadata, ChannelInviteMetadata, ChannelMentionMetadata,
     ChannelMessageReactionMetadata, ChannelMessageSendMetadata, ChannelReplyMetadata, ChannelType,
-    ColleagueJoinedMacro, CommentedOnDocumentMetadata, CommonChannelMetadata, ComputerSetupAgent,
+    ColleagueJoinedQuewd, CommentedOnDocumentMetadata, CommonChannelMetadata, ComputerSetupAgent,
     ComputerSetupMetadata, ComputerSetupOutcome, CrmDiscussionMetadata, CrmDiscussionReason,
     CrmEmailSharingChangeReason, CrmEmailSharingChangedMetadata, DocumentMentionMetadata,
     EntityAccessGrantedMetadata, EntityAccessRequestedMetadata, ExternalChatMessageMetadata,
@@ -321,7 +321,7 @@ define_notif_event!(
 impl NotificationTitle for NotifEvent {
     fn format_title(
         &self,
-        sender_id: Option<MacroUserIdStr<'_>>,
+        sender_id: Option<QuewdUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
         match self {
             NotifEvent::ChannelMention(channel_mention_metadata) => {
@@ -399,7 +399,7 @@ impl NotificationTitle for NotifEvent {
 
     fn format_body(
         &self,
-        sender_id: Option<MacroUserIdStr<'_>>,
+        sender_id: Option<QuewdUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
         match self {
             NotifEvent::ChannelMention(channel_mention_metadata) => {

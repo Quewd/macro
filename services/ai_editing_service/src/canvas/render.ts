@@ -1,5 +1,5 @@
 import type { BrowserWorker } from '@cloudflare/puppeteer';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Bounds,
   type GraphicsDocument,

@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 /// `user`'s run, writing, held by `worker` for `lease`.
 async fn writing_as(
     repo: &PgImportRepo,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     worker: Uuid,
     lease: Duration,
 ) -> RunLease {
@@ -36,7 +36,7 @@ async fn writing_as(
         .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_writer_whose_claim_was_taken_over_can_neither_journal_nor_finish(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -133,7 +133,7 @@ async fn a_writer_whose_claim_was_taken_over_can_neither_journal_nor_finish(pool
     assert_eq!(bos_row.row.team_id, Some(team));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_writer_whose_lease_lapsed_cannot_journal_or_finish(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -178,7 +178,7 @@ async fn a_writer_whose_lease_lapsed_cannot_journal_or_finish(pool: PgPool) {
     assert_eq!(row.team_id, Some(team), "the claim stays for the adopter");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_run_its_own_process_adopted_again_fences_out_the_earlier_job(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -306,7 +306,7 @@ async fn blocked_by(pool: &PgPool, holder: i32) {
 }
 
 /// Let `user`'s run lease run out by the clock, reading the run unlocked.
-async fn outlive_lease(pool: &PgPool, user: &MacroUserIdStr<'static>) {
+async fn outlive_lease(pool: &PgPool, user: &QuewdUserIdStr<'static>) {
     sqlx::query!(
         r#"SELECT pg_sleep(GREATEST(0, EXTRACT(EPOCH FROM lease_expires_at - clock_timestamp())::float8 + 0.05)) AS "slept"
            FROM import_run WHERE user_id = $1"#,
@@ -317,7 +317,7 @@ async fn outlive_lease(pool: &PgPool, user: &MacroUserIdStr<'static>) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_journal_waiting_on_its_row_keeps_its_run_from_being_adopted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -410,7 +410,7 @@ async fn a_journal_waiting_on_its_row_keeps_its_run_from_being_adopted(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_finish_waiting_on_its_row_keeps_its_run_from_being_adopted(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -479,7 +479,7 @@ async fn a_finish_waiting_on_its_row_keeps_its_run_from_being_adopted(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_fenced_write_gives_up_on_a_held_row_and_frees_its_run(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -544,7 +544,7 @@ async fn a_fenced_write_gives_up_on_a_held_row_and_frees_its_run(pool: PgPool) {
     assert_eq!(row.status, ImportStatus::Importing, "nothing was written");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn failing_a_holder_and_claiming_its_waiter_never_deadlock(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -594,7 +594,7 @@ async fn failing_a_holder_and_claiming_its_waiter_never_deadlock(pool: PgPool) {
     assert_eq!(bos_row.waiting_on, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lease_that_runs_out_while_its_run_is_locked_journals_nothing(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -643,7 +643,7 @@ async fn a_lease_that_runs_out_while_its_run_is_locked_journals_nothing(pool: Pg
     assert!(repo.written(&ana, &[anas]).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn waiting_on_a_held_holder_gives_up_within_its_bound(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -676,7 +676,7 @@ async fn waiting_on_a_held_holder_gives_up_within_its_bound(pool: PgPool) {
     assert_eq!(repo.get(&bo, bos).await.unwrap().unwrap().waiting_on, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn claiming_again_after_a_busy_wait_gives_up_within_its_bound(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -725,7 +725,7 @@ async fn claiming_again_after_a_busy_wait_gives_up_within_its_bound(pool: PgPool
     assert_eq!((row.team_id, row.waiting_on), (None, None));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn waiting_again_and_finishing_the_holder_never_deadlock(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -776,7 +776,7 @@ async fn waiting_again_and_finishing_the_holder_never_deadlock(pool: PgPool) {
 }
 
 /// A review of `owner`'s, in a session of theirs.
-async fn review(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn review(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> Uuid {
     let session = Uuid::now_v7();
     sqlx::query!(
         r#"INSERT INTO agent_session (id, owner_id, bot_id, harness, model, workspace, for_warming) VALUES ($1, $2, '00000000-0000-0000-0000-00000000a2a2', 'macro-inmem', 'test-model', '/workspace', false)"#,
@@ -798,7 +798,7 @@ async fn review(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> Uuid {
     review
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_job_is_fenced_out_of_the_review_that_replaced_its_own(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -917,7 +917,7 @@ async fn a_write_job_is_fenced_out_of_the_review_that_replaced_its_own(pool: PgP
 async fn writing_two(
     pool: &PgPool,
     repo: &PgImportRepo,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     team: Uuid,
 ) -> (Uuid, Uuid) {
     repo.start_run(user, ImportSource::Notion, &[])
@@ -981,7 +981,7 @@ async fn writing_two(
     (ids[0], ids[1])
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_cancels_whose_rows_wait_on_each_other_both_settle(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -1016,7 +1016,7 @@ async fn two_cancels_whose_rows_wait_on_each_other_both_settle(pool: PgPool) {
     .await
     .unwrap();
     let settled = [AtomicUsize::new(0), AtomicUsize::new(0)];
-    let cancel = |user: &'static MacroUserIdStr<'static>, which: usize| {
+    let cancel = |user: &'static QuewdUserIdStr<'static>, which: usize| {
         let settled = &settled;
         let repo = repo.clone();
         async move {
@@ -1027,8 +1027,8 @@ async fn two_cancels_whose_rows_wait_on_each_other_both_settle(pool: PgPool) {
             .await
         }
     };
-    let ana: &'static MacroUserIdStr<'static> = Box::leak(Box::new(ana));
-    let bo: &'static MacroUserIdStr<'static> = Box::leak(Box::new(bo));
+    let ana: &'static QuewdUserIdStr<'static> = Box::leak(Box::new(ana));
+    let bo: &'static QuewdUserIdStr<'static> = Box::leak(Box::new(bo));
     let release = async {
         loop {
             let waiting = sqlx::query_scalar!(

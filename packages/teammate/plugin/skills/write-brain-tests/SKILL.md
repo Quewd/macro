@@ -22,7 +22,7 @@ trailer on the last commit, and mean it).
 `(needs, args) => result`:
 
 ```ts
-import type { Base } from '@macro-inc/teammate/behavior/context/index.ts';
+import type { Base } from '@quewd/teammate/behavior/context/index.ts';
 
 type Needs = Pick<Base, 'disk' | 'clock' | 'join' | 'state'>;
 
@@ -44,7 +44,7 @@ export const remember = async (
 
 ```ts
 import { expect, test } from 'bun:test';
-import { day, fakeContext } from '@macro-inc/teammate/testing/index.ts';
+import { day, fakeContext } from '@quewd/teammate/testing/index.ts';
 import { remember } from '../index.ts';
 
 test('the same title replaces the note', async () => {

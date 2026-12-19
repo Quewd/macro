@@ -4,12 +4,12 @@ use models_properties::EntityType;
 
 use super::*;
 use crate::domain::model::{PropertyRow, SystemPropertyKey};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 mod start_date_migration;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn initiative_initialization_preserves_values_and_folder_namespace(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -35,7 +35,7 @@ async fn initiative_initialization_preserves_values_and_folder_namespace(
         EntityType::Initiative,
         SystemPropertyKey::ASSIGNEES_UUID,
         EntityType::User,
-        vec!["macro|owner@test.com".into()],
+        vec!["macro|owner@test.example.com".into()],
         None,
     )])
     .await?;
@@ -63,7 +63,7 @@ async fn initiative_initialization_preserves_values_and_folder_namespace(
         if row.property_definition_id == SystemPropertyKey::ASSIGNEES_UUID {
             assert_eq!(
                 row.values.as_ref().unwrap()["value"][0]["entity_id"],
-                "macro|owner@test.com"
+                "macro|owner@test.example.com"
             );
         } else {
             assert!(row.values.as_ref().unwrap().is_null());
@@ -109,7 +109,7 @@ async fn get_task_property_values(
 // bulk_upsert_properties tests
 // ============================================================================
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_bulk_upsert_properties_insert(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
 
@@ -136,7 +136,7 @@ async fn test_bulk_upsert_properties_insert(pool: Pool<Postgres>) -> anyhow::Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_bulk_upsert_properties_update(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -167,7 +167,7 @@ async fn test_bulk_upsert_properties_update(pool: Pool<Postgres>) -> anyhow::Res
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_bulk_upsert_properties_empty(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
 
@@ -177,7 +177,7 @@ async fn test_bulk_upsert_properties_empty(pool: Pool<Postgres>) -> anyhow::Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_bulk_upsert_properties_multiple_entities(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
 
@@ -201,7 +201,7 @@ async fn test_bulk_upsert_properties_multiple_entities(pool: Pool<Postgres>) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_bulk_insert_properties_if_absent_keeps_first_write(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -248,7 +248,7 @@ async fn test_bulk_insert_properties_if_absent_keeps_first_write(
 // copy_task_properties tests
 // ============================================================================
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_copy_task_properties_empty_source(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
 
@@ -272,7 +272,7 @@ async fn test_copy_task_properties_empty_source(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_copy_task_properties_with_existing_properties(
@@ -322,7 +322,7 @@ async fn test_copy_task_properties_with_existing_properties(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_copy_task_properties_copies_custom_properties(
@@ -366,7 +366,7 @@ async fn test_copy_task_properties_copies_custom_properties(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_copy_task_properties_does_not_join_the_project(
@@ -404,7 +404,7 @@ async fn test_copy_task_properties_does_not_join_the_project(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_copy_task_properties_starts_the_copy_with_no_time_logged(
@@ -435,7 +435,7 @@ async fn test_copy_task_properties_starts_the_copy_with_no_time_logged(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("system_properties"))
 )]
 async fn test_copy_task_properties_overwrites_existing(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -461,7 +461,7 @@ async fn test_copy_task_properties_overwrites_existing(pool: Pool<Postgres>) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn test_copy_task_properties_idempotent(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
 
@@ -519,7 +519,7 @@ async fn set_task_reference(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn project_membership_reads_the_project_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
     let first = Uuid::now_v7();
@@ -616,7 +616,7 @@ async fn project_membership_reads_the_project_property(pool: Pool<Postgres>) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_capped_project_read_gives_up_at_the_report_timeout(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -640,7 +640,7 @@ async fn a_capped_project_read_gives_up_at_the_report_timeout(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn copy_keeps_start_and_due_dates_and_their_times(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -679,7 +679,7 @@ async fn copy_keeps_start_and_due_dates_and_their_times(
 }
 
 /// The search properties backfill finds an outage's edits by `updated_at`.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_status_update_stamps_the_row_with_its_time(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let repo = PgSystemPropertiesRepository::new(pool.clone());
     let task_id = "task-status-update-time";

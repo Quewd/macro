@@ -1,4 +1,5 @@
 use crate::email::ReadEmailParts;
+use crate::user_id::QuewdUserId as MacroUserId;
 
 use super::*;
 
@@ -12,7 +13,7 @@ fn it_should_parse() {
     let res: Result<Vec<_>, _> = valid_emails
         .iter()
         .copied()
-        .map(MacroUserId::parse_from_str)
+        .map(QuewdUserId::parse_from_str)
         .collect();
     res.unwrap();
 }
@@ -31,7 +32,7 @@ fn it_should_fail() {
     invalid_emails
         .iter()
         .copied()
-        .map(MacroUserId::parse_from_str)
+        .map(QuewdUserId::parse_from_str)
         .for_each(|res| {
             res.unwrap_err();
         });
@@ -81,9 +82,9 @@ fn casing_matters_for_prefix() {
 
 #[test]
 fn incomplete_input_does_not_panic() {
-    assert!(MacroUserId::parse_from_str("").is_err());
-    assert!(MacroUserId::parse_from_str("macro").is_err());
-    assert!(MacroUserId::parse_from_str("macro|").is_err());
+    assert!(QuewdUserId::parse_from_str("").is_err());
+    assert!(QuewdUserId::parse_from_str("macro").is_err());
+    assert!(QuewdUserId::parse_from_str("macro|").is_err());
 }
 
 #[test]
@@ -96,14 +97,14 @@ fn casing_ignored_for_email() {
 
 #[test]
 fn debug_output_is_simple_string() {
-    let id = MacroUserId::parse_from_str("macro|hutch@quewd.com").unwrap();
+    let id = QuewdUserId::parse_from_str("macro|hutch@quewd.com").unwrap();
     assert_eq!(format!("{:?}", id), "macro|hutch@quewd.com");
 
-    let id_str = MacroUserIdStr::parse_from_str("macro|hutch@quewd.com").unwrap();
+    let id_str = QuewdUserIdStr::parse_from_str("macro|hutch@quewd.com").unwrap();
     assert_eq!(format!("{:?}", id_str), "macro|hutch@quewd.com");
 }
 
 #[test]
 fn it_should_fail_this() {
-    MacroUserIdStr::parse_from_str("macro|a'or$1=$1or'x'='x@y.com").unwrap_err();
+    QuewdUserIdStr::parse_from_str("macro|a'or$1=$1or'x'='x@y.example.com").unwrap_err();
 }

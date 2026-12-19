@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -52,7 +52,7 @@ async fn begin(pool: &PgPool) -> Transaction<'static, Postgres> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("documents_test_data"))
 )]
 async fn a_pending_copy_is_published_once_and_only_for_its_owner(pool: PgPool) {
@@ -173,7 +173,7 @@ async fn pending_file(pool: &PgPool, owner: &str, trashed: bool) -> Uuid {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("documents_test_data"))
 )]
 async fn only_a_copy_as_the_import_made_it_is_trashed(pool: PgPool) {
@@ -308,7 +308,7 @@ async fn only_a_copy_as_the_import_made_it_is_trashed(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("documents_test_data"))
 )]
 async fn nothing_changes_when_the_callers_transaction_rolls_back(pool: PgPool) {
@@ -359,7 +359,7 @@ async fn nothing_changes_when_the_callers_transaction_rolls_back(pool: PgPool) {
 /// statements in its order (pins, history, then the document), held open
 /// after the history while the import's trash starts.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("documents_test_data"))
 )]
 async fn the_owner_and_the_import_trashing_one_copy_never_deadlock(pool: PgPool) {

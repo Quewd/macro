@@ -4,7 +4,7 @@
 use crate::domain::discovery::{AppDirectory, AppTool, CatalogApp, CatalogPage};
 use crate::domain::models::ConnectorId;
 use crate::outbound::pipedream::models::{CatalogEntry, CatalogPage as DirectoryPage};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use rootcause::compat::IntoRootcause as _;
 use std::collections::HashSet;
@@ -25,7 +25,7 @@ pub(crate) trait ConnectorDirectory: Send + Sync + 'static {
     /// action to expose as a tool) and that the catalog doesn't hide.
     fn search(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: u32,
@@ -39,7 +39,7 @@ pub(crate) trait ConnectorDirectory: Send + Sync + 'static {
     /// miss.
     fn retrieve(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> impl Future<Output = anyhow::Result<Option<CatalogEntry>>> + Send;
 }
@@ -49,7 +49,7 @@ pub(crate) trait ConnectorCapabilities: Send + Sync + 'static {
     /// List tools, including for apps this user has not connected yet.
     fn tools(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         app_slug: &str,
     ) -> impl Future<Output = anyhow::Result<Vec<crate::domain::discovery::AppTool>>> + Send;
 }
@@ -88,7 +88,7 @@ where
 {
     async fn search(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: u32,
@@ -117,7 +117,7 @@ where
 
     async fn retrieve(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, Report> {
         let entry = self
@@ -131,7 +131,7 @@ where
 
     async fn tools(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Vec<AppTool>, Report> {
         self.directory
@@ -148,7 +148,7 @@ pub(crate) struct NoAppDirectory;
 impl AppDirectory for NoAppDirectory {
     async fn search(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _search: Option<&str>,
         _cursor: Option<&str>,
         _limit: u32,
@@ -158,7 +158,7 @@ impl AppDirectory for NoAppDirectory {
 
     async fn retrieve(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, Report> {
         Ok(None)
@@ -166,7 +166,7 @@ impl AppDirectory for NoAppDirectory {
 
     async fn tools(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _app: &ConnectorId,
     ) -> Result<Vec<AppTool>, Report> {
         Ok(Vec::new())

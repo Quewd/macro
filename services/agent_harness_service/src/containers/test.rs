@@ -284,11 +284,11 @@ async fn resuming_a_session_a_live_peer_manages_is_refused_without_rotating() {
 #[test]
 fn the_in_process_runtime_and_the_harness_agree_on_macros_server_names() {
     assert_eq!(
-        agent_inmem::domain::mcp::MACRO_MCP_NAME,
-        agent_harness::domain::model::MACRO_MCP_NAME
+        agent_inmem::domain::mcp::QUEWD_MCP_NAME,
+        agent_harness::domain::model::QUEWD_MCP_NAME
     );
     assert_eq!(
-        agent_inmem::domain::mcp::MACRO_INTERNAL_MCP_NAME,
+        agent_inmem::domain::mcp::QUEWD_INTERNAL_MCP_NAME,
         agent_harness::domain::model::INTERNAL_MCP_NAME
     );
 }
@@ -388,7 +388,7 @@ async fn an_in_process_session_whose_row_is_gone_releases() {
 /// open, still streams its reply.
 #[test]
 fn only_a_background_session_with_instructions_goes_unread() {
-    let owner = quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|someone@example.com")
+    let owner = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str("macro|someone@example.com")
         .expect("a user id");
     let mut session = test_agent_session(AgentSessionId::new());
     session.owner_id = model_owner::Owner::User(owner.clone());

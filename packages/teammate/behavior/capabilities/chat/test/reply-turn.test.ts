@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Woke } from '@macro-inc/muppet/core/agent';
+import type { Woke } from '@quewd/muppet/core/agent';
 import { filePausedReplies, pausedLine } from '../../../agent/paused.ts';
 import { passthrough } from '../../../agent/trace.ts';
 import { wakes } from '../../../agent/wakes.ts';

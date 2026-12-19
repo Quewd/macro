@@ -17,10 +17,10 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOrInternal,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -277,7 +277,7 @@ pub struct AiBillingRouterState<B, P, Auth> {
     /// The plans the catalog marks as purchasable.
     pub plans_on_sale: PlansOnSale,
     /// Authorization state for the request extractors.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<B, P, Auth> Clone for AiBillingRouterState<B, P, Auth> {
@@ -310,7 +310,7 @@ impl<B, P, Auth> FromRef<AiBillingRouterState<B, P, Auth>> for Arc<B> {
     }
 }
 
-impl<B, P, Auth> FromRef<AiBillingRouterState<B, P, Auth>> for MacroAuthorizationState<Auth> {
+impl<B, P, Auth> FromRef<AiBillingRouterState<B, P, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &AiBillingRouterState<B, P, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -321,7 +321,7 @@ pub fn ai_billing_router<B, P, Auth, S>(state: AiBillingRouterState<B, P, Auth>)
 where
     B: BillingService,
     P: PaymentGateway,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + Clone + 'static,
 {
     Router::new()
@@ -395,9 +395,9 @@ fn error_response(e: BillingError) -> Response {
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, user), fields(user_id = %user.authorization.user.macro_user_id))]
-pub async fn get_summary_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn get_summary_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Response {
     let user_id = &user.authorization.user.macro_user_id;
     if let Err(e) = service.settle(user_id).await {
@@ -470,9 +470,9 @@ pub async fn get_plans_handler(
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, user), fields(user_id = %user.authorization.user.macro_user_id))]
-pub async fn update_overage_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn update_overage_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(req): Json<UpdateOverageRequest>,
 ) -> Response {
     match service
@@ -507,9 +507,9 @@ pub async fn update_overage_handler<B: BillingService, Auth: MacroAuthorizationS
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, user), fields(user_id = %user.authorization.user.macro_user_id))]
-pub async fn update_auto_reload_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn update_auto_reload_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(req): Json<UpdateAutoReloadRequest>,
 ) -> Response {
     match service
@@ -566,9 +566,9 @@ pub struct CreditPurchaseResponse {
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, user), fields(user_id = %user.authorization.user.macro_user_id, cents = req.amount_cents))]
-pub async fn purchase_credits_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn purchase_credits_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(req): Json<CreditPurchaseRequestBody>,
 ) -> Response {
     let user_id = &user.authorization.user.macro_user_id;
@@ -608,9 +608,9 @@ pub async fn purchase_credits_handler<B: BillingService, Auth: MacroAuthorizatio
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, user, req), fields(user_id = %user.authorization.user.macro_user_id, cents = req.amount_cents))]
-pub async fn create_credit_checkout_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn create_credit_checkout_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Json(req): Json<CreditCheckoutRequestBody>,
 ) -> Response {
@@ -647,12 +647,12 @@ pub async fn create_credit_checkout_handler<B: BillingService, Auth: MacroAuthor
     tag = "ai_billing"
 )]
 #[tracing::instrument(skip(service, _internal), fields(user_id = %req.user_id))]
-pub async fn settle_handler<B: BillingService, Auth: MacroAuthorizationService>(
+pub async fn settle_handler<B: BillingService, Auth: QuewdAuthorizationService>(
     State(service): State<Arc<B>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Json(req): Json<SettleRequest>,
 ) -> Response {
-    let user_id = match MacroUserIdStr::try_from(req.user_id) {
+    let user_id = match QuewdUserIdStr::try_from(req.user_id) {
         Ok(id) => id,
         Err(e) => {
             return (
@@ -695,13 +695,13 @@ pub async fn settle_handler<B: BillingService, Auth: MacroAuthorizationService>(
 #[tracing::instrument(skip(state, _internal))]
 pub async fn subscription_period_handler<B, P, Auth>(
     State(state): State<AiBillingRouterState<B, P, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Query(query): Query<SubscriptionPeriodQuery>,
 ) -> Response
 where
     B: BillingService,
     P: PaymentGateway,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     match state
         .payments

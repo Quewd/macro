@@ -12,7 +12,7 @@ use entity_access::{
     domain::{models::ViewAccessLevel, ports::EntityAccessService},
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use serde::Deserialize;
 use std::{num::NonZeroU32, sync::Arc};
 use utoipa::IntoParams;
@@ -22,7 +22,7 @@ use uuid::Uuid;
 pub struct AgentActivityState<R, Access, Auth> {
     repository: Arc<R>,
     access: Arc<Access>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
     properties: Arc<dyn activity::domain::property_visibility::ActivityPropertyVisibility>,
 }
 
@@ -31,7 +31,7 @@ impl<R, Access, Auth> AgentActivityState<R, Access, Auth> {
     pub fn new(
         repository: R,
         access: Arc<Access>,
-        authorization: MacroAuthorizationState<Auth>,
+        authorization: QuewdAuthorizationState<Auth>,
         properties: Arc<dyn activity::domain::property_visibility::ActivityPropertyVisibility>,
     ) -> Self {
         Self {
@@ -61,7 +61,7 @@ impl<R, Access, Auth> FromRef<AgentActivityState<R, Access, Auth>> for Arc<Acces
 }
 
 impl<R, Access, Auth> FromRef<AgentActivityState<R, Access, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &AgentActivityState<R, Access, Auth>) -> Self {
         state.authorization.clone()
@@ -89,7 +89,7 @@ pub struct AgentActivityQuery {
 pub fn router<
     R: AgentActivityReads,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     state: AgentActivityState<R, Access, Auth>,
 ) -> Router {
@@ -108,7 +108,7 @@ pub fn router<
 pub async fn get_agent_session_activity<
     R: AgentActivityReads,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     access: AgentSessionAccessLevelExtractor<ViewAccessLevel, Access, Auth>,
     State(state): State<AgentActivityState<R, Access, Auth>>,

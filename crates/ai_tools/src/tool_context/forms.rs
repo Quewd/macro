@@ -11,14 +11,14 @@ use ::forms::{
 use calendar_scheduling::{
     domain::service::Service as SchedulingService,
     outbound::{
-        quewd_services::{MacroCalendars, MacroDirectory},
+        quewd_services::{QuewdCalendars, QuewdDirectory},
         postgres::PostgresRepository,
     },
 };
 use collab_surface::outbound::{PgCollabSurfaceService, pg_collab_surface_service};
 
-type Calendars = MacroCalendars<ToolCalendarReadService, ToolCalendarMutationService>;
-type Directory = MacroDirectory<TeamRepositoryImpl>;
+type Calendars = QuewdCalendars<ToolCalendarReadService, ToolCalendarMutationService>;
+type Directory = QuewdDirectory<TeamRepositoryImpl>;
 /// Liveness is optional only for hosts without a gateway (including isolated tests).
 pub struct ToolFormEvents(Option<GatewayFormEventPublisher>);
 impl FormEventPublisher for ToolFormEvents {
@@ -90,12 +90,12 @@ pub fn build_forms_tool_context(
     ));
     let scheduling = Arc::new(SchedulingService::new(
         PostgresRepository::new(pool.clone()),
-        MacroCalendars::new(
+        QuewdCalendars::new(
             calendars.occurrences.clone(),
             calendars.mutations.clone(),
             Some(app_origin.clone()),
         ),
-        MacroDirectory(TeamRepositoryImpl::new(pool.clone())),
+        QuewdDirectory(TeamRepositoryImpl::new(pool.clone())),
     ));
     ToolFormsToolContext {
         service: Arc::new(AuthoringWorkflow {

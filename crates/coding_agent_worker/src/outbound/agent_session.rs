@@ -8,11 +8,11 @@ use agent_session::inbound::axum_router::{
     ControlRequest, CreateAgentSessionRequest, CreateAgentSessionResponse,
     ThreadSessionExistsResponse,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::StatusCode;
 use trigger_context::TriggerContext;
 
-use crate::config::{HarnessCredentials, MacroApi};
+use crate::config::{HarnessCredentials, QuewdApi};
 
 const HARNESS_TOKEN_HEADER: &str = "x-quewd-harness-token";
 const HARNESS_ACTING_USER_HEADER: &str = "x-quewd-harness-for-macro-user-id";
@@ -53,7 +53,7 @@ pub struct HarnessApi {
 
 impl HarnessApi {
     /// Build a client from the daemon's config and paired credentials.
-    pub fn new(config: &MacroApi, credentials: &HarnessCredentials) -> Self {
+    pub fn new(config: &QuewdApi, credentials: &HarnessCredentials) -> Self {
         Self {
             http: crate::outbound::http::client(),
             base: config.api_url.trim_end_matches('/').to_owned(),
@@ -75,7 +75,7 @@ impl HarnessApi {
     pub async fn create_session(
         &self,
         request: &CreateAgentSessionRequest,
-        acting_user: &MacroUserIdStr<'static>,
+        acting_user: &QuewdUserIdStr<'static>,
     ) -> Result<CreateAgentSessionResponse, ApiError> {
         // The trigger stream resumes after the last event it delivered, so a
         // failed create is never redelivered. Creation can commit before reply
@@ -104,7 +104,7 @@ impl HarnessApi {
     async fn create_session_once(
         &self,
         request: &CreateAgentSessionRequest,
-        acting_user: &MacroUserIdStr<'static>,
+        acting_user: &QuewdUserIdStr<'static>,
     ) -> Result<CreateAgentSessionResponse, ApiError> {
         let response = self
             .http
@@ -135,7 +135,7 @@ impl HarnessApi {
     pub async fn control(
         &self,
         session: AgentSessionId,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         action: AgentAction,
         context: Option<TriggerContext>,
     ) -> Result<(), ApiError> {
@@ -146,7 +146,7 @@ impl HarnessApi {
     async fn control_with_id(
         &self,
         session: AgentSessionId,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         action: AgentAction,
         context: Option<TriggerContext>,
         action_id: Option<AgentActionId>,
@@ -175,7 +175,7 @@ impl HarnessApi {
     pub async fn prompt(
         &self,
         session: AgentSessionId,
-        sender: &MacroUserIdStr<'static>,
+        sender: &QuewdUserIdStr<'static>,
         text: &str,
         message_id: quewd_uuid::Uuid,
         context: Option<TriggerContext>,

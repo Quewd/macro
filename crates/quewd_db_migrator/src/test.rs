@@ -1,4 +1,4 @@
-use super::MACRO_DB_MIGRATIONS;
+use super::QUEWD_DB_MIGRATIONS;
 use sqlx::{PgPool, migrate::Migrator};
 use std::borrow::Cow;
 
@@ -18,7 +18,7 @@ async fn email_delivery_upgrade_preserves_existing_schedules_and_attachments(poo
         .unwrap();
     let before_delivery = Migrator {
         migrations: Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < EMAIL_DELIVERY_VERSION)
                 .cloned()
@@ -37,12 +37,12 @@ async fn email_delivery_upgrade_preserves_existing_schedules_and_attachments(poo
         .execute(&pool)
         .await
         .unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     sqlx::raw_sql(include_str!("test/after_email_delivery.sql"))
         .execute(&pool)
         .await
         .unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
 }
 const OUTLOOK_RUNTIME_VERSION: i64 = 20261004022345;
 
@@ -53,7 +53,7 @@ async fn before_drop(pool: &PgPool) {
         .unwrap();
     let migrator = Migrator {
         migrations: Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < SCHEMA_DROP_VERSION)
                 .cloned()
@@ -73,13 +73,13 @@ async fn before_drop(pool: &PgPool) {
 #[sqlx::test(migrations = false)]
 async fn schema_drop_preserves_imported_rows_and_parent_cascades(pool: PgPool) {
     before_drop(&pool).await;
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     sqlx::raw_sql(include_str!("test/after_schema_drop.sql"))
         .execute(&pool)
         .await
         .unwrap();
     // The SQLx migration ledger must also make subsequent runs no-ops.
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
 }
 
 #[sqlx::test(migrations = false)]
@@ -89,7 +89,7 @@ async fn schema_drop_rejects_rootless_placeables_atomically(pool: PgPool) {
         .execute(&pool)
         .await
         .unwrap();
-    assert!(MACRO_DB_MIGRATIONS.run(&pool).await.is_err());
+    assert!(QUEWD_DB_MIGRATIONS.run(&pool).await.is_err());
     // PostgreSQL rolls back the preceding function/column changes as well.
     sqlx::raw_sql(
         r#"SELECT channel_id FROM comms_messages;
@@ -110,7 +110,7 @@ async fn outlook_schema_lock_timeout_rolls_back_and_can_be_retried(pool: PgPool)
         .unwrap();
     let mut migrator = Migrator {
         migrations: Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < OUTLOOK_RUNTIME_VERSION)
                 .cloned()
@@ -128,7 +128,7 @@ async fn outlook_schema_lock_timeout_rolls_back_and_can_be_retried(pool: PgPool)
         .await
         .unwrap();
     migrator.migrations.to_mut().push(
-        MACRO_DB_MIGRATIONS
+        QUEWD_DB_MIGRATIONS
             .iter()
             .find(|migration| {
                 migration.version == OUTLOOK_RUNTIME_VERSION
@@ -172,7 +172,7 @@ async fn outlook_online_migrations_preserve_existing_mail_and_reminders(pool: Pg
         .unwrap();
     let before_outlook = Migrator {
         migrations: Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < OUTLOOK_RUNTIME_VERSION)
                 .cloned()
@@ -187,8 +187,8 @@ async fn outlook_online_migrations_preserve_existing_mail_and_reminders(pool: Pg
         .execute(&pool)
         .await
         .unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     sqlx::raw_sql(include_str!("test/after_outlook.sql"))
         .execute(&pool)
         .await
@@ -203,7 +203,7 @@ async fn generic_call_entities_preserve_native_identity_and_optional_resources(p
         .unwrap();
     let before_calls = Migrator {
         migrations: Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|migration| migration.version < 20261006214256)
                 .cloned()
@@ -218,10 +218,10 @@ async fn generic_call_entities_preserve_native_identity_and_optional_resources(p
         .execute(&pool)
         .await
         .unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
     sqlx::raw_sql(include_str!("test/call_entities_after.sql"))
         .execute(&pool)
         .await
         .unwrap();
-    MACRO_DB_MIGRATIONS.run(&pool).await.unwrap();
+    QUEWD_DB_MIGRATIONS.run(&pool).await.unwrap();
 }

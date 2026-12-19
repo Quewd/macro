@@ -22,7 +22,7 @@ fn harness(connected: bool) -> Harness {
         last_connected_at: None,
         computer_id: None,
         team_agent_user_id: None,
-        claude_mode: ClaudeMode::MacroCredits,
+        claude_mode: ClaudeMode::QuewdCredits,
     }
 }
 
@@ -45,8 +45,8 @@ mod approve_pairing_route {
     use axum::body::Body;
     use axum::http::Request;
     use quewd_authorization::{
-        CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
-        MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
+        CredentialOrigin, InternalAuthConfig, JwtValidator, QuewdAuthorizationError,
+        QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
         NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,
     };
     use rootcause::Report;
@@ -63,7 +63,7 @@ mod approve_pairing_route {
         fn validate_credential(
             &self,
             jwt: &str,
-        ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+        ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
             let agent = jwt.strip_prefix("agent:");
             let routine = jwt.strip_prefix("routine:");
             let user_id = agent.or(routine).unwrap_or(jwt);
@@ -71,7 +71,7 @@ mod approve_pairing_route {
                 origin: if user_id == jwt {
                     CredentialOrigin::Session
                 } else {
-                    CredentialOrigin::MacroApiJwt
+                    CredentialOrigin::QuewdApiJwt
                 },
                 identity: ValidatedIdentity {
                     agent_id: agent.map(|_| bot_id::MACRO_AI_BOT_ID),
@@ -88,7 +88,7 @@ mod approve_pairing_route {
 
     fn router(service: MockHarnessService) -> axum::Router {
         let authorization =
-            MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+            QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
                 Validator,
                 InternalAuthConfig {
                     api_key: "test-internal-key".to_owned(),

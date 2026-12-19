@@ -7,7 +7,7 @@ import { ImperativeDialogHost } from '@ui';
 import { Layer } from '@ui/components/Layer';
 import { PasswordCard } from '../../settings/components/password-card';
 import { SettingsCard } from '../../settings/primitives';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { rememberPasswordPrompt } from '../core/password-prompt';
 import { ssoFallbackNotice } from '../core/sso-fallback';
@@ -343,7 +343,7 @@ function SetPasswordFixture() {
  */
 function InAppFixture() {
   const hasPassword = params.has_password === '1';
-  for (const [key, token] of Object.entries(themeCssVars(macroLightTheme)))
+  for (const [key, token] of Object.entries(themeCssVars(quewdLightTheme)))
     document.documentElement.style.setProperty(key, token);
   document.documentElement.dataset.themeLight = 'true';
   const future = `h.${btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))}.s`;

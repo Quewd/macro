@@ -4,7 +4,7 @@ import type {
   CacheHost,
   CalendarLinkWatermarkWire,
 } from '@graphql-cache/index';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   CalendarChangesDocument,
   type CalendarChangesQuery,

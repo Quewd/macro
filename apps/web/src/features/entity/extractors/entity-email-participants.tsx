@@ -11,7 +11,7 @@ import {
   mergeAdjacentMacroEmTags,
 } from '@core/util/searchHighlight';
 import CopyIcon from '@icon/system/regular/copy.svg';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useInboxEmail } from '@queries/email/inbox-email';
 import { CopyFeedback, Surface } from '@ui';
 import { createCopyState } from '@ui/utils/create-copy-state';
@@ -31,7 +31,7 @@ function getEmailLocalPart(email: string): string {
 
 /**
  * Resolves the best display name for a participant
- * Priority: participant.name > macroDisplayName > email local part
+ * Priority: participant.name > quewdDisplayName > email local part
  *
  * `participant.name` is the From display name of that sender's message in
  * this thread, so it comes first: the Quewd lookup is keyed by address alone
@@ -40,14 +40,14 @@ function getEmailLocalPart(email: string): string {
  */
 function resolveParticipantName(
   participant: EmailThreadParticipants[number],
-  macroDisplayName?: string
+  quewdDisplayName?: string
 ): string {
   const participantFullName = participant.name ?? '';
   if (participantFullName && !isLikelyEmail(participantFullName)) {
     return participantFullName;
   }
-  if (macroDisplayName && !isLikelyEmail(macroDisplayName)) {
-    return macroDisplayName;
+  if (quewdDisplayName && !isLikelyEmail(quewdDisplayName)) {
+    return quewdDisplayName;
   }
   return getEmailLocalPart(participant.email);
 }
@@ -63,9 +63,9 @@ function ParticipantWithTooltip(props: {
   highlighted?: string;
 }) {
   const macroId = () => emailToMacroId(props.participant.email);
-  const macroDisplayName = () => getDisplayName(macroId());
+  const quewdDisplayName = () => getDisplayName(macroId());
   const tooltipName = () =>
-    resolveParticipantName(props.participant, macroDisplayName());
+    resolveParticipantName(props.participant, quewdDisplayName());
   const [open, setOpen] = createSignal(false);
 
   return (
@@ -107,7 +107,7 @@ function ParticipantWithTooltip(props: {
 function resolveParticipants(
   participants: EmailThreadParticipants | undefined,
   viewerEmail: string | undefined,
-  getMacroDisplayName: (email: string) => string | undefined
+  getQuewdDisplayName: (email: string) => string | undefined
 ): ResolvedParticipant[] {
   if (!participants || participants.length === 0) return [];
 
@@ -120,11 +120,11 @@ function resolveParticipants(
 
     // A sender's own display name wins, so look up the Quewd name only
     // when there is none.
-    const macroDisplayName =
+    const quewdDisplayName =
       participant.name && !isLikelyEmail(participant.name)
         ? undefined
-        : getMacroDisplayName(participant.email);
-    const displayName = resolveParticipantName(participant, macroDisplayName);
+        : getQuewdDisplayName(participant.email);
+    const displayName = resolveParticipantName(participant, quewdDisplayName);
 
     if (seen.has(displayName)) continue;
     seen.add(displayName);

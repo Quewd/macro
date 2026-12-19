@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { channel } from '@macro-inc/muppet/core/event';
-import { parallel } from '@macro-inc/muppet/runtimes/parallel';
+import type { Agent } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { channel } from '@quewd/muppet/core/event';
+import { parallel } from '@quewd/muppet/runtimes/parallel';
 import {
   type SpanRecord,
   spanRing,
-} from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/telemetry';
 import { watchedRing } from '../../../context/telemetry.ts';
 import { join, memoryDisk } from '../../../context/test/fakes.ts';
 import { telemetryHandlers } from '../../../events/handlers/telemetry.ts';

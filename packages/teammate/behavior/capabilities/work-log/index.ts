@@ -3,8 +3,8 @@
  * when you finish a piece of work; your code writes the CAPTCHAs you met and
  * the sites you signed in to. Quewd measures your time; the log never does.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { WorkLogContext, WorkLogPorts } from './context.ts';
 import { type Entity, type Seen, type Written, writeWorkLog } from './wire.ts';
 

@@ -4,7 +4,7 @@
 mod test;
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::ports::TimeTrackingRollout;
 
@@ -17,7 +17,7 @@ pub struct FlaggedTimeTracking<F>(pub F);
 #[async_trait::async_trait]
 impl<F: FeatureFlags> TimeTrackingRollout for FlaggedTimeTracking<F> {
     #[tracing::instrument(name = "time.rollout", skip_all)]
-    async fn enabled_for(&self, user_id: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, user_id: &QuewdUserIdStr<'_>) -> bool {
         match self.0.load(user_id).await {
             Ok(flags) => flags.is_enabled(TIME_TRACKING_FLAG),
             Err(error) => {
@@ -34,7 +34,7 @@ pub struct LocalTimeTracking;
 
 #[async_trait::async_trait]
 impl TimeTrackingRollout for LocalTimeTracking {
-    async fn enabled_for(&self, _user_id: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _user_id: &QuewdUserIdStr<'_>) -> bool {
         true
     }
 }
@@ -45,7 +45,7 @@ pub struct TimeTrackingOff;
 
 #[async_trait::async_trait]
 impl TimeTrackingRollout for TimeTrackingOff {
-    async fn enabled_for(&self, _user_id: &MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _user_id: &QuewdUserIdStr<'_>) -> bool {
         false
     }
 }

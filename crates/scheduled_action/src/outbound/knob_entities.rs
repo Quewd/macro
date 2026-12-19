@@ -6,7 +6,7 @@ use entity_access::domain::{
     models::{AccessError, EntityType, ViewAccessLevel, ViewOnly},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use routine_program::{EntityKind, EntityValue};
 
@@ -51,7 +51,7 @@ impl<S: EntityAccessService, P: KnownPeople, L: LiveItems> KnobEntityAccess<S, P
     /// Whether the owner may view it, as `kind` in the access service.
     async fn viewable(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         id: &str,
         kind: EntityType,
     ) -> Result<bool, Report> {
@@ -66,7 +66,7 @@ impl<S: EntityAccessService, P: KnownPeople, L: LiveItems> KnobEntityAccess<S, P
     /// trashed.
     async fn viewable_and_live(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         item: &EntityValue,
         kind: EntityType,
     ) -> Result<bool, Report> {
@@ -80,7 +80,7 @@ impl<S: EntityAccessService, P: KnownPeople, L: LiveItems> KnobEntities
 {
     async fn usable(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         item: &EntityValue,
     ) -> Result<bool, Report> {
         let id = item.id.as_str();
@@ -113,7 +113,7 @@ impl<S: EntityAccessService, P: KnownPeople, L: LiveItems> KnobEntities
             EntityKind::CrmContact => self.viewable(owner, id, EntityType::CrmContact).await,
             EntityKind::Initiative => self.viewable(owner, id, EntityType::Initiative).await,
             // People aren't access-controlled: anyone who is a Quewd user.
-            EntityKind::User => match MacroUserIdStr::parse_from_str(id) {
+            EntityKind::User => match QuewdUserIdStr::parse_from_str(id) {
                 Ok(user) => self.people.exists(&user).await,
                 Err(_) => Ok(false),
             },

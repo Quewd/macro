@@ -3,7 +3,7 @@ use crate::outbound::inbox_source::recording::{Recorded, RecordingContactLists};
 use contacts::domain::models::list::InboxProvider;
 use email_api_client::domain::models::{EmailApiError, RateLimitOrigin};
 use email_db_client::attachments::provider::upload::new_email_media_atts;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::service::link::UserProvider;
 use sqlx::PgPool;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -80,7 +80,7 @@ fn effects_with_contacts<
     MailboxEffects {
         attachments,
         invitations: email::outbound::invitation_pg::InvitationPgRepository(db.clone()),
-        broker: quewd_event_broker::MacroEventBrokerService::new(
+        broker: quewd_event_broker::QuewdEventBrokerService::new(
             quewd_event_broker::KafkaEventPublisher::new("127.0.0.1:9").unwrap(),
             tokio_util::task::TaskTracker::new(),
         ),
@@ -137,7 +137,7 @@ fn context() -> ProjectionContext {
     ProjectionContext {
         link: models_email::service::link::Link {
             id: LINK_ID,
-            macro_id: MacroUserIdStr::try_from("macro|claim_test@example.com".to_owned()).unwrap(),
+            macro_id: QuewdUserIdStr::try_from("macro|claim_test@example.com".to_owned()).unwrap(),
             fusionauth_user_id: LINK_ID.to_string(),
             email_address: quewd_user_id::email::EmailStr::try_from(
                 "claim_test@example.com".to_owned(),
@@ -191,7 +191,7 @@ async fn upload_state(db: &PgPool) -> UploadState {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -243,7 +243,7 @@ async fn an_attachment_whose_download_keeps_being_interrupted_is_abandoned(db: P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -299,7 +299,7 @@ impl MailboxAttachmentAccess for RefusedFirst {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -391,7 +391,7 @@ impl<E: MailboxProjectionEffects> MailboxAttachmentAccess for OvertakenDownload<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -443,7 +443,7 @@ async fn a_pass_that_lost_its_claim_leaves_the_next_pass_abandonment_alone(db: P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -542,7 +542,7 @@ impl Logs {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -604,7 +604,7 @@ async fn a_failed_upload_logs_no_part_of_its_presigned_url(db: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -662,7 +662,7 @@ impl MailboxAttachmentAccess for LockedRowDownload {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../crates/email_db_client/fixtures",
         scripts("upload_claim_tests")
@@ -713,12 +713,12 @@ async fn a_failure_that_cannot_be_recorded_still_names_its_attachment(db: PgPool
 fn correspondence(provider: UserProvider) -> CorrespondenceProjection {
     CorrespondenceProjection {
         link_id: LINK_ID,
-        owner: MacroUserIdStr::try_from("macro|claim_test@example.com".to_owned()).unwrap(),
+        owner: QuewdUserIdStr::try_from("macro|claim_test@example.com".to_owned()).unwrap(),
         provider,
         is_sent: false,
         // CRM contacts go to the backfill queue, which these tests leave out.
         contacts: Vec::new(),
-        connections: vec![MacroUserIdStr::try_from_email("friend@example.com").unwrap()],
+        connections: vec![QuewdUserIdStr::try_from_email("friend@example.com").unwrap()],
     }
 }
 

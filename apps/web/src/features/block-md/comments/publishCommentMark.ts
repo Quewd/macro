@@ -1,7 +1,7 @@
 import { $cursorToLexicalPoint } from '@core/component/LexicalMarkdown/collaboration/cursor';
 import type { LexicalSelectionAwareness } from '@core/component/LexicalMarkdown/collaboration/LexicalAwareness';
 import { $unwrapMarkNode, $wrapSelectionInMarkNode } from '@lexical/mark';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { LoroManager } from '@quewd/collaboration/collab/manager';
 import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
 import {

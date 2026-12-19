@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use chrono::{TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::models::{MAX_COMPUTERS, SessionId, SessionSource};
@@ -22,7 +22,7 @@ impl MirrorRepo for Memory {
 
     async fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: &ComputerName,
         sessions: &[MirroredSession],
         _limits: Limits,
@@ -44,7 +44,7 @@ impl MirrorRepo for Memory {
 
     async fn list(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: usize,
     ) -> Result<Vec<ComputerSession>, Never> {
         let user = user_id.to_string();
@@ -60,9 +60,9 @@ impl MirrorRepo for Memory {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
+fn user(id: &str) -> QuewdUserIdStr<'static> {
     use quewd_user_id::cowlike::CowLike;
-    MacroUserIdStr::parse_from_str(id)
+    QuewdUserIdStr::parse_from_str(id)
         .map(CowLike::into_owned)
         .expect("user id")
 }
@@ -170,7 +170,7 @@ async fn too_many_computers_is_its_own_refusal() {
         type Err = Never;
         async fn replace(
             &self,
-            _: &MacroUserIdStr<'_>,
+            _: &QuewdUserIdStr<'_>,
             _: &ComputerName,
             _: &[MirroredSession],
             limits: Limits,
@@ -178,7 +178,7 @@ async fn too_many_computers_is_its_own_refusal() {
             assert_eq!(limits.max_computers, MAX_COMPUTERS);
             Ok(Replaced::TooManyComputers)
         }
-        async fn list(&self, _: &MacroUserIdStr<'_>, _: usize) -> Result<Vec<ComputerSession>, Never> {
+        async fn list(&self, _: &QuewdUserIdStr<'_>, _: usize) -> Result<Vec<ComputerSession>, Never> {
             Ok(Vec::new())
         }
     }

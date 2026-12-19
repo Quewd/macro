@@ -22,12 +22,12 @@ use agent_git::outbound::push_rate_limiter::PgPushRateLimiter;
 use agent_git::outbound::repo_directories::RepoDirectories;
 use agent_git::outbound::team_admins::TeamRepositoryAdmins;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
-    NoopMacroAuthJwtValidator, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, QuewdAuthorizationServiceImpl, QuewdAuthorizationState, NoBotAuthorizer,
+    NoopQuewdAuthJwtValidator, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -61,7 +61,7 @@ struct Rollout;
 impl feature_flags::FeatureFlags for Rollout {
     async fn load(
         &self,
-        _: &MacroUserIdStr<'_>,
+        _: &QuewdUserIdStr<'_>,
     ) -> Result<feature_flags::FlagSnapshot, rootcause::Report> {
         Ok(feature_flags::FlagSnapshot::new([(
             agent_credentials::AGENT_TEAMMATES_FLAG.to_owned(),
@@ -98,8 +98,8 @@ async fn start_server(pool: PgPool, storage_root: &Path) -> String {
     let mut creators = agent_credentials::FakeAgentCreators::default();
     for agent in [AGENT, OTHER_AGENT] {
         creators.set(
-            MacroUserIdStr::try_from(agent.to_owned()).unwrap(),
-            MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
+            QuewdUserIdStr::try_from(agent.to_owned()).unwrap(),
+            QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap(),
         );
     }
     let service = AgentGitServiceImpl::new(
@@ -128,8 +128,8 @@ async fn start_server(pool: PgPool, storage_root: &Path) -> String {
         PgRepoRepository::new(pool.clone()),
         BareRepoStore::new(directories),
     ));
-    let authorization = MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
-        NoopMacroAuthJwtValidator,
+    let authorization = QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
+        NoopQuewdAuthJwtValidator,
         InternalAuthConfig {
             api_key: INTERNAL_API_KEY.to_owned(),
             default_user_id: None,
@@ -182,7 +182,7 @@ fn seed() -> agent_git::domain::template::PersonaSeed {
         personality: "Warm and direct.".to_owned(),
         voice: None,
         creator_id: Some(
-            MacroUserIdStr::parse_from_str("macro|admin@example.com")
+            QuewdUserIdStr::parse_from_str("macro|admin@example.com")
                 .expect("creator id")
                 .into_owned(),
         ),
@@ -193,7 +193,7 @@ fn seed() -> agent_git::domain::template::PersonaSeed {
 /// push's answer.
 async fn indexed(
     client: &AgentGitClient,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
     count: usize,
 ) -> Vec<agent_git::domain::migrations::IndexedMigration> {
     for _ in 0..100 {
@@ -206,15 +206,15 @@ async fn indexed(
     client.migrations(agent).await.unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammates_answer_is_indexed_after_its_push(pool: PgPool) {
     insert_fixtures(&pool).await;
     let storage = tempfile::tempdir().unwrap();
     let work = tempfile::tempdir().unwrap();
     let base = start_server(pool.clone(), storage.path()).await;
     let client = AgentGitClient::new(base, INTERNAL_API_KEY.to_owned()).unwrap();
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
-    let other = MacroUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let other = QuewdUserIdStr::try_from(OTHER_AGENT.to_owned()).unwrap();
     let number = MigrationNumber::new(2).unwrap();
 
     let repo = client
@@ -283,13 +283,13 @@ async fn a_teammates_answer_is_indexed_after_its_push(pool: PgPool) {
     assert!(indexed(&client, &agent, 0).await.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unknown_agent_has_no_status(pool: PgPool) {
     insert_fixtures(&pool).await;
     let storage = tempfile::tempdir().unwrap();
     let base = start_server(pool, storage.path()).await;
     let client = AgentGitClient::new(base, INTERNAL_API_KEY.to_owned()).unwrap();
-    let agent = MacroUserIdStr::try_from(AGENT.to_owned()).unwrap();
+    let agent = QuewdUserIdStr::try_from(AGENT.to_owned()).unwrap();
 
     let missing = client.migrations(&agent).await;
     assert!(format!("{:?}", missing.unwrap_err()).contains("404"));

@@ -25,7 +25,7 @@ Options:
 const ENV_CONFIG = {
   dev: {
     jwtSecretKey: "fusionauth-jwt-secret-dev",
-    macroApiTokenPrivateKey: "macro-api-token-private-key-dev",
+    quewdApiTokenPrivateKey: "macro-api-token-private-key-dev",
     fusionauthClientId: "fusionauth-client-id-key-dev",
     issuer: "fusionauth-dev.macro.com",
     macroApiTokenIssuer: "authentication-service-dev.macro.com",
@@ -35,7 +35,7 @@ const ENV_CONFIG = {
   },
   prod: {
     jwtSecretKey: "fusionauth-jwt-secret-prod",
-    macroApiTokenPrivateKey: "macro-api-token-private-key-prod",
+    quewdApiTokenPrivateKey: "macro-api-token-private-key-prod",
     fusionauthClientId: "fusionauth-client-id-key-prod",
     issuer: "auth.macro.com",
     macroApiTokenIssuer: "authentication-service.macro.com",
@@ -111,7 +111,7 @@ async function generateAccessToken(params: {
   return token;
 }
 
-async function generateMacroApiToken(params: {
+async function generateQuewdApiToken(params: {
   email: string;
   privateKey: string;
   issuer: string;
@@ -218,7 +218,7 @@ async function main() {
   // Fetch secrets from AWS
   const [jwtSecret, privateKey, audience] = await Promise.all([
     getSecret(config.jwtSecretKey),
-    getSecret(config.macroApiTokenPrivateKey),
+    getSecret(config.quewdApiTokenPrivateKey),
     getSecret(config.fusionauthClientId),
   ]);
 
@@ -236,7 +236,7 @@ async function main() {
     organizationId,
   });
 
-  const macroApiToken = await generateMacroApiToken({
+  const macroApiToken = await generateQuewdApiToken({
     email,
     privateKey,
     issuer: config.macroApiTokenIssuer,

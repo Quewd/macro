@@ -26,7 +26,7 @@ use serde_json::Value;
 use crate::domain::model::{SubagentResult, ToolName, UserToolOutcome};
 
 /// The name every session's server list gives Quewd's own MCP server.
-/// Mirrors `agent_harness::MACRO_MCP_NAME`; restated here rather than
+/// Mirrors `agent_harness::QUEWD_MCP_NAME`; restated here rather than
 /// imported so the wasm fold does not pull in the harness crate.
 pub const MCP_SERVER: &str = "macro";
 
@@ -68,7 +68,7 @@ pub const SUBAGENT_TOOL: &str = "Subagent";
 
 /// What the fold does with a Quewd tool, by its name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MacroTool<'name> {
+pub enum QuewdTool<'name> {
     /// A user tool: folds to a draft the user finishes.
     User(&'name str),
     /// The `Subagent` tool: folds to a delegation, like a harness's own.
@@ -79,7 +79,7 @@ pub enum MacroTool<'name> {
     Other(&'name str),
 }
 
-impl<'name> MacroTool<'name> {
+impl<'name> QuewdTool<'name> {
     /// Classify a Quewd tool by name.
     #[must_use]
     pub fn of(tool: &'name str) -> Self {

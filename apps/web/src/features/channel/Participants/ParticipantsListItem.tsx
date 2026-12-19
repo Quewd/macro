@@ -1,5 +1,5 @@
 import { UserIcon } from '@core/component/UserIcon';
-import { getDisplayName, getShownEmailFor, tryMacroId } from '@core/user';
+import { getDisplayName, getShownEmailFor, tryQuewdId } from '@core/user';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import IconX from '@icon/system/regular/x.svg';
 import type { ChannelParticipant } from '@queries/channel/types';
@@ -19,7 +19,7 @@ export function ParticipantsListItem(props: {
     props.participant.role !== 'owner';
 
   const displayName = () =>
-    getDisplayName(tryMacroId(props.participant.user_id), {
+    getDisplayName(tryQuewdId(props.participant.user_id), {
       emailFallback: 'local-part',
     }) || props.participant.user_id;
   const email = () => getShownEmailFor(props.participant.user_id);

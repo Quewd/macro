@@ -11,7 +11,7 @@ import { itemToBlockName } from '@core/constant/allBlocks';
 import {
   enableSearchOperators,
   isFeatureEnabled,
-  USE_MACRO_PR_SUMMARY_BLOCK,
+  USE_QUEWD_PR_SUMMARY_BLOCK,
 } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
@@ -52,7 +52,7 @@ export function createCommandResultOpener(
     openInNewSplit: boolean
   ) => {
     if (isGithubPrEntity(item.data)) {
-      if (USE_MACRO_PR_SUMMARY_BLOCK) {
+      if (USE_QUEWD_PR_SUMMARY_BLOCK) {
         const result = openWithSplit(
           { type: 'pr', id: item.data.id },
           {

@@ -10,7 +10,7 @@ use axum::response::IntoResponse;
 use axum::routing::get;
 use axum::{Json, Router};
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
 use quewd_uuid::Uuid;
 
@@ -27,7 +27,7 @@ mod test;
 
 pub struct RoutineDraftJobRouterState<J, Auth> {
     pub service: Arc<J>,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<J, Auth> Clone for RoutineDraftJobRouterState<J, Auth> {
@@ -39,7 +39,7 @@ impl<J, Auth> Clone for RoutineDraftJobRouterState<J, Auth> {
     }
 }
 
-impl<J, Auth> FromRef<RoutineDraftJobRouterState<J, Auth>> for MacroAuthorizationState<Auth> {
+impl<J, Auth> FromRef<RoutineDraftJobRouterState<J, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &RoutineDraftJobRouterState<J, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -50,7 +50,7 @@ pub fn routine_draft_job_router<J, Auth, St>(
 ) -> Router<St>
 where
     J: RoutineDraftJobService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Send + Sync,
 {
     Router::new()
@@ -96,12 +96,12 @@ pub struct StartDraftJobRequest {
 )]
 pub async fn start_draft_job<J, Auth>(
     State(state): State<RoutineDraftJobRouterState<J, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     request: Result<Json<StartDraftJobRequest>, JsonRejection>,
 ) -> Result<impl IntoResponse, ScheduledActionApiError>
 where
     J: RoutineDraftJobService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(request) = request.map_err(ScheduledActionApiError::InvalidRequest)?;
     let job = state
@@ -132,11 +132,11 @@ where
 )]
 pub async fn list_draft_jobs<J, Auth>(
     State(state): State<RoutineDraftJobRouterState<J, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
 ) -> Result<Json<Vec<DraftJob>>, ScheduledActionApiError>
 where
     J: RoutineDraftJobService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -161,12 +161,12 @@ where
 )]
 pub async fn get_draft_job<J, Auth>(
     State(state): State<RoutineDraftJobRouterState<J, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<DraftJob>, ScheduledActionApiError>
 where
     J: RoutineDraftJobService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -191,12 +191,12 @@ where
 )]
 pub async fn discard_draft_job<J, Auth>(
     State(state): State<RoutineDraftJobRouterState<J, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, ScheduledActionApiError>
 where
     J: RoutineDraftJobService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service

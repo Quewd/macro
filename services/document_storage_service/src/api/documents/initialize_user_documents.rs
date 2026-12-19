@@ -4,8 +4,8 @@ use axum::{
     response::{IntoResponse, Json, Response},
 };
 use futures::StreamExt;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use quewd_event_broker::MacroEventBroker;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_event_broker::QuewdEventBroker;
 use quewd_user_id::cowlike::CowLike;
 use model::{
     document::BasicDocument,
@@ -13,7 +13,7 @@ use model::{
 };
 use model_owner::Owner;
 use models_permissions::share_permission::SharePermissionV2;
-use projects_hex::domain::events::{ProjectCreatedMetadata, ProjectMacroEvent};
+use projects_hex::domain::events::{ProjectCreatedMetadata, ProjectQuewdEvent};
 use reqwest::StatusCode;
 use s3_key::build_cloud_storage_bucket_document_key;
 
@@ -38,7 +38,7 @@ const CANVAS_TEMPLATE: &str = include_str!("./template/canvas_template.canvas");
 #[tracing::instrument(skip(state, user_context), fields(user_id=?user_context.authorization.user.macro_user_id))]
 pub async fn handler(
     State(state): State<ApiContext>,
-    user_context: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user_context: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     tracing::info!("initialize user documents");
     let start_time = std::time::Instant::now();
@@ -250,7 +250,7 @@ pub async fn handler(
             .into_response()
     })?;
 
-    let project_event = ProjectMacroEvent::created(
+    let project_event = ProjectQuewdEvent::created(
         project.id.clone(),
         ProjectCreatedMetadata {
             project_id: project.id.clone(),

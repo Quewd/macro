@@ -4,8 +4,8 @@ use super::*;
 
 /// [`user`] as an agent teammate's account would be: the rows are held by
 /// [`user`], so the agent's are listed under its own id below.
-fn agent() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|teammate@agents.macro.invalid").unwrap()
+fn agent() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|teammate@agents.macro.invalid").unwrap()
 }
 
 fn account() -> AgentAccount {
@@ -83,7 +83,7 @@ fn only_an_agent_teammates_account_is_closed_at_once() {
     assert!(AgentAccount::new(user()).is_none());
     assert!(
         AgentAccount::new(
-            MacroUserIdStr::parse_from_str("macro|teammate@Agents.Macro.Invalid").unwrap()
+            QuewdUserIdStr::parse_from_str("macro|teammate@Agents.Macro.Invalid").unwrap()
         )
         .is_some()
     );

@@ -1,13 +1,13 @@
 /**
- * Patches to the libraries you run on (`@macro-inc/teammate`,
- * `@macro-inc/muppet`, or any other package you have): a fix you need now,
+ * Patches to the libraries you run on (`@quewd/teammate`,
+ * `@quewd/muppet`, or any other package you have): a fix you need now,
  * without waiting for a release. A patch is a `bun patch`-format diff in
  * your repository (`patches/`), laid over your packages on every boot, and
  * visible to your owner like every change you make. The `patch-library`
  * skill says how.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { settings } from '../heartbeat/config.ts';
 import {
   type Needs as HeartbeatNeeds,

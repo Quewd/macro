@@ -9,7 +9,7 @@
 use std::{future::Future, num::NonZeroU64};
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
 use teams::domain::model::{BillingCadence, SeatPlan};
 use thiserror::Error;
@@ -181,13 +181,13 @@ pub trait SubscriberAccess: Send + Sync {
     /// Grant the subscriber role and `tier`.
     fn grant(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         tier: ProductTier,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
     /// Remove the subscriber role and `tier`.
     fn revoke(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         status: RoleStatus,
         tier: ProductTier,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
@@ -206,24 +206,24 @@ pub trait SubscriberAccess: Send + Sync {
     /// Record that the account used its introductory trial.
     fn mark_trialed(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
     /// Whether the account already used a trial (on any provider).
     fn has_trialed(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<bool, Self::Error>> + Send;
     /// The account's `macro_user` id: what PayPal is told the subscription
     /// is for (never the email).
     fn payer_id(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<uuid::Uuid>, Self::Error>> + Send;
     /// The account's Stripe subscriptions: one live blocks a PayPal
     /// checkout, and any past one means no second trial.
     fn stripe_history(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<SubscriptionHistory, Self::Error>> + Send;
     /// The seats a team bills: one per member.
     fn seat_count(
@@ -329,7 +329,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     #[tracing::instrument(name = "billing.paypal.sync_pending", skip_all, fields(pending = tracing::field::Empty), err)]
     pub async fn sync_pending(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<bool, PayPalBillingError> {
         let pending: Vec<StoredSubscription> = self
@@ -373,7 +373,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     #[tracing::instrument(name = "billing.paypal.sync", skip_all, fields(subscription_id = %subscription_id, decision = tracing::field::Empty), err)]
     pub async fn sync(
         &self,
-        caller: Option<&MacroUserIdStr<'_>>,
+        caller: Option<&QuewdUserIdStr<'_>>,
         subscription_id: &str,
         now: DateTime<Utc>,
     ) -> Result<Decision, PayPalBillingError> {
@@ -392,7 +392,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     /// [`Self::sync`] for a caller already holding the account's lock.
     async fn sync_locked(
         &self,
-        caller: Option<&MacroUserIdStr<'_>>,
+        caller: Option<&QuewdUserIdStr<'_>>,
         known: StoredSubscription,
         now: DateTime<Utc>,
     ) -> Result<Decision, PayPalBillingError> {
@@ -419,7 +419,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         {
             return Err(Refusal::WrongOwner(facts.id).into());
         }
-        let user = MacroUserIdStr::parse_from_str(owner)
+        let user = QuewdUserIdStr::parse_from_str(owner)
             .map_err(|_| Refusal::WrongOwner(facts.id.clone()))?;
 
         let live = matches!(facts.status, PayPalStatus::Active | PayPalStatus::Suspended);
@@ -609,7 +609,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
 
     async fn apply(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         row: &StoredSubscription,
         decision: &Decision,
     ) -> Result<(), PayPalBillingError> {
@@ -696,7 +696,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     /// The caller's live (or paid-through) PayPal subscription.
     async fn live(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<Option<StoredSubscription>, PayPalBillingError> {
         let rows = self.store.for_user(user.as_ref()).await.map_err(internal)?;
@@ -707,7 +707,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     /// subscription); everyone else stays on Stripe's flows.
     pub async fn pays_with_paypal(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<bool, PayPalBillingError> {
         Ok(self.live(user, now).await?.is_some())
@@ -718,7 +718,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     #[tracing::instrument(name = "billing.paypal.cancel", skip_all, err)]
     pub async fn cancel(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<Decision, PayPalBillingError> {
         let row = self
@@ -752,7 +752,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     #[tracing::instrument(name = "billing.paypal.status", skip_all, err)]
     pub async fn status(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<SubscriptionStatus, PayPalBillingError> {
         let Some(row) = self.live(user, now).await? else {
@@ -828,7 +828,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         }
         let (Some(terms), Ok(user)) = (
             self.plans.terms(&row.plan_id),
-            MacroUserIdStr::parse_from_str(&row.user_id),
+            QuewdUserIdStr::parse_from_str(&row.user_id),
         ) else {
             return Ok(false);
         };
@@ -931,7 +931,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     /// these and no others.
     pub async fn team_subscriptions(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<(String, String)>, PayPalBillingError> {
         Ok(self
             .store
@@ -1003,7 +1003,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     #[tracing::instrument(name = "billing.paypal.sync_seats", skip_all, fields(billed = tracing::field::Empty, members = tracing::field::Empty), err)]
     pub async fn sync_seats(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         return_url: &str,
         cancel_url: &str,
         now: DateTime<Utc>,
@@ -1071,14 +1071,14 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
     type Promotion = std::convert::Infallible;
     type Error = PayPalBillingError;
 
-    async fn customer(&self, user: &MacroUserIdStr<'_>) -> Result<Option<String>, Self::Error> {
+    async fn customer(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<String>, Self::Error> {
         Ok(Some(user.as_ref().to_owned()))
     }
 
     async fn history(&self, customer: &String) -> Result<SubscriptionHistory, Self::Error> {
         let rows = self.store.for_user(customer).await.map_err(internal)?;
         let mut history = paypal_subscriptions::history(&rows, Utc::now());
-        let user = MacroUserIdStr::parse_from_str(customer)
+        let user = QuewdUserIdStr::parse_from_str(customer)
             .map_err(|error| PayPalBillingError::Internal(anyhow::anyhow!("{error:?}")))?;
         history.has_previous_subscription |=
             self.access.has_trialed(&user).await.map_err(internal)?;
@@ -1092,7 +1092,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
 
     async fn invite_promotion(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<String>, Self::Error> {
         // Invite offers are Stripe promotion codes; PayPal has none.
         Ok(None)
@@ -1125,7 +1125,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
             )
             .ok_or(PayPalBillingError::PlanUnavailable)?
             .to_owned();
-        let user = MacroUserIdStr::parse_from_str(&customer)
+        let user = QuewdUserIdStr::parse_from_str(&customer)
             .map_err(|error| PayPalBillingError::Internal(anyhow::anyhow!("{error:?}")))?;
         let payer = self
             .access

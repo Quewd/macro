@@ -6,8 +6,8 @@ use anyhow::Result;
 use axum::Router;
 use axum::http::StatusCode;
 use chrono::Utc;
-use quewd_authorization::MacroAuthorizationState;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::QuewdAuthorizationState;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde_json::{Value, json};
 
@@ -22,12 +22,12 @@ use crate::inbound::draft_router::{RoutineDraftRouterState, routine_draft_router
 /// Keeps each started job, drafting, under its owner, and the job each
 /// owner's client id started.
 #[derive(Default)]
-struct Jobs(Mutex<HashMap<Uuid, (MacroUserIdStr<'static>, DraftJob)>>);
+struct Jobs(Mutex<HashMap<Uuid, (QuewdUserIdStr<'static>, DraftJob)>>);
 
 impl RoutineDraftJobService for Jobs {
     async fn start(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         client_id: Uuid,
         request: DraftRequest,
         _: DraftContext,
@@ -66,7 +66,7 @@ impl RoutineDraftJobService for Jobs {
         Ok(job)
     }
 
-    async fn jobs(&self, owner: MacroUserIdStr<'static>) -> Result<Vec<DraftJob>> {
+    async fn jobs(&self, owner: QuewdUserIdStr<'static>) -> Result<Vec<DraftJob>> {
         Ok(self
             .0
             .lock()
@@ -77,14 +77,14 @@ impl RoutineDraftJobService for Jobs {
             .collect())
     }
 
-    async fn job(&self, owner: MacroUserIdStr<'static>, id: Uuid) -> Result<DraftJob> {
+    async fn job(&self, owner: QuewdUserIdStr<'static>, id: Uuid) -> Result<DraftJob> {
         match self.0.lock().unwrap().get(&id) {
             Some((by, job)) if *by == owner => Ok(job.clone()),
             _ => Err(DraftJobError::NotFound.into()),
         }
     }
 
-    async fn discard(&self, owner: MacroUserIdStr<'static>, id: Uuid) -> Result<()> {
+    async fn discard(&self, owner: QuewdUserIdStr<'static>, id: Uuid) -> Result<()> {
         let mut jobs = self.0.lock().unwrap();
         match jobs.get(&id) {
             Some((by, _)) if *by == owner => {
@@ -102,7 +102,7 @@ struct Drafts;
 impl RoutineDraftService for Drafts {
     async fn draft(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: DraftRequest,
         _: DraftContext,
     ) -> Result<Draft> {
@@ -116,7 +116,7 @@ impl RoutineDraftService for Drafts {
 fn router() -> Router {
     routine_draft_job_router(RoutineDraftJobRouterState {
         service: Arc::new(Jobs::default()),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
     })
 }
 
@@ -272,7 +272,7 @@ async fn its_paths_live_beside_the_routine_routes() {
     let app = crate::inbound::axum_router::test::router(false)
         .merge(routine_draft_router(RoutineDraftRouterState {
             service: Arc::new(Drafts),
-            authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuth)),
+            authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuth)),
         }))
         .merge(router());
 

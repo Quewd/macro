@@ -4,7 +4,7 @@
 //! check out, read fresh on every call.
 use agent_credentials::AgentCreators;
 use hosted_runtimes::domain::agent::ComputerAgents;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use passwords::domain::{
     agent::{DirectoryAgent, ports::AgentDirectory},
     models::{Error, TeamId},
@@ -35,7 +35,7 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
 {
     async fn resolve(
         &self,
-        api_key_user: &MacroUserIdStr<'_>,
+        api_key_user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<DirectoryAgent>, Error> {
         // Admission already requires an enabled account and a live computer;
         // an agent failing either is `None`, never a disabled `DirectoryAgent`.

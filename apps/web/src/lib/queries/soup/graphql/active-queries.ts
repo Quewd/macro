@@ -1,7 +1,7 @@
 import { pageUnloading } from '@core/util/pageUnloading';
 import type { QueryRevalidation } from '@graphql-cache/exchange/optimistic';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import { hashKey } from '@tanstack/solid-query';
 import { type Client, createRequest } from '@urql/core';
 import type { SoupLiveRecord } from './create-soup-live-query';

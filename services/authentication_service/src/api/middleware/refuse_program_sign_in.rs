@@ -8,8 +8,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{
-    AnyPrincipal, CredentialAttribution, MacroAuthorization, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor, PROGRAM_SIGN_IN_REFUSAL, is_program_run,
+    AnyPrincipal, CredentialAttribution, QuewdAuthorization, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor, PROGRAM_SIGN_IN_REFUSAL, is_program_run,
 };
 
 #[cfg(test)]
@@ -24,19 +24,19 @@ mod test;
 /// program outside the sandbox can simply send none. A credential that does
 /// not verify counts as none, so a person with a stale session still signs in.
 pub(in crate::api) async fn handler(
-    State(authorization): State<MacroAuthorizationState<AuthorizationService>>,
+    State(authorization): State<QuewdAuthorizationState<AuthorizationService>>,
     request: Request,
     next: Next,
 ) -> Response {
     let (mut parts, body) = request.into_parts();
-    let attribution = match OptionalMacroAuthorizationExtractor::<
+    let attribution = match OptionalQuewdAuthorizationExtractor::<
         AuthorizationService,
         AnyPrincipal,
     >::from_request_parts(&mut parts, &authorization)
     .await
     {
-        Ok(OptionalMacroAuthorizationExtractor {
-            authorization: Some(MacroAuthorization::User(user)),
+        Ok(OptionalQuewdAuthorizationExtractor {
+            authorization: Some(QuewdAuthorization::User(user)),
             ..
         }) => user.attribution(),
         _ => CredentialAttribution::Person,

@@ -1,6 +1,6 @@
 //! What the Pipedream source reads from Pipedream and from its rows.
 
-pub(crate) use quewd_user_id::user_id::MacroUserIdStr;
+pub(crate) use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// A user's connection to an app through Pipedream. Pipedream owns the
 /// OAuth grant and tokens; the row stores only which app the user connected
@@ -8,7 +8,7 @@ pub(crate) use quewd_user_id::user_id::MacroUserIdStr;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PipedreamConnection {
     /// The user who connected the app.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Pipedream app name slug, e.g. `linear` or `notion`.
     pub app_slug: String,
     /// Human-readable display name, e.g. `Linear`.

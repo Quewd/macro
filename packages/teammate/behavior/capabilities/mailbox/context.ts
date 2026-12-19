@@ -1,4 +1,4 @@
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import type { Base } from '../../context/index.ts';
 import { mailArrivals, mailLedger } from './arrivals.ts';
 import { sdkMailArrivals, sdkMailbox, sdkMailEvents } from './macro.ts';

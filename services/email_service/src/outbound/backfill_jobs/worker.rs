@@ -16,7 +16,7 @@ use email::domain::backfill_jobs::worker::*;
 use email::domain::mailbox::inbox_sync::ThreadReindexQueue;
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use futures::future::BoxFuture;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::backfill::BackfillPubsubMessage;
 use uuid::Uuid;
 
@@ -102,7 +102,7 @@ impl ThreadReindexQueue for BackfillSqs {
 
     async fn enqueue_thread_reindex(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         threads: Vec<Uuid>,
     ) -> Result<(), Self::ReindexError> {
         crate::outbound::thread_reindex::enqueue(&self.0, owner, threads)

@@ -3,11 +3,11 @@ use std::sync::Arc;
 
 use agent_harness::domain::ports::{HarnessPresence, RuntimeConnectionId};
 use agent_session::domain::model::ReplicaId;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use crate::harness_bindings::PgHarnessPresence;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_close_preserves_replacement_on_another_replica(pool: PgPool) {
     let harness = HarnessId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     sqlx::query!(
@@ -49,7 +49,7 @@ async fn stale_close_preserves_replacement_on_another_replica(pool: PgPool) {
     assert!(!last_close.is_connected().await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn lifecycle_guard_blocks_other_replicas_until_observation_finishes(pool: PgPool) {
     let harness = HarnessId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     let guard = PresenceGuard::lock(&pool, harness).await.unwrap();
@@ -69,7 +69,7 @@ async fn lifecycle_guard_blocks_other_replicas_until_observation_finishes(pool: 
     let _next = PresenceGuard::lock(&pool, harness).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn observation_checks_lease_time_after_guard_started(pool: PgPool) {
     let harness = HarnessId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     sqlx::query!(
@@ -110,7 +110,7 @@ async fn observation_checks_lease_time_after_guard_started(pool: PgPool) {
 /// brings the closed row back, so a computer's close check reads it as still
 /// connected and skips the disconnect. Closing it again, as the registry does
 /// for a restore it no longer holds, clears it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_late_renewal_restores_a_closed_connection_until_it_is_closed_again(pool: PgPool) {
     let harness = HarnessId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     sqlx::query!(

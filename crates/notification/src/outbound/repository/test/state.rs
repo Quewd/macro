@@ -2,11 +2,11 @@ use super::*;
 use crate::domain::models::NotificationAction;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn persisted_transitions_match_domain_policy(pool: Pool<Postgres>) -> Result<(), Report> {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
     let id = uuid::uuid!("0193b1ea-a542-7589-893b-2b4a509c1e76");
     for before in [
         NotificationState::Unseen,
@@ -76,7 +76,7 @@ async fn persisted_transitions_match_domain_policy(pool: Pool<Postgres>) -> Resu
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn entity_updates_skip_noops_and_retries(pool: Pool<Postgres>) -> Result<(), Report> {
     let user = test_user("entity-transitions@test.com");
     let original_viewed_at = chrono::DateTime::parse_from_rfc3339("2020-01-01T00:00:00Z")
@@ -160,11 +160,11 @@ async fn entity_updates_skip_noops_and_retries(pool: Pool<Postgres>) -> Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn concurrent_seen_and_done_do_not_reopen(pool: Pool<Postgres>) -> Result<(), Report> {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
     let ids = [uuid::uuid!("0193b1ea-a542-7589-893b-2b4a509c1e76")];
     let (seen, done) = tokio::join!(
         pool.mark_notifications_seen(&user, &ids),
@@ -181,11 +181,11 @@ async fn concurrent_seen_and_done_do_not_reopen(pool: Pool<Postgres>) -> Result<
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn done_without_a_view_is_not_digest_eligible(pool: Pool<Postgres>) -> Result<(), Report> {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
     let ids = [uuid::uuid!("0193b1ea-a542-7589-893b-2b4a509c1e76")];
     let rows = pool.mark_notifications_done(&user, &ids, true).await?;
     assert_eq!(rows[0].state, NotificationState::Done);
@@ -207,11 +207,11 @@ async fn done_without_a_view_is_not_digest_eligible(pool: Pool<Postgres>) -> Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("user_notifications"))
 )]
 async fn mark_seen_preserves_the_original_view_time(pool: Pool<Postgres>) -> Result<(), Report> {
-    let user = test_user("user@test.com");
+    let user = test_user("user@test.example.com");
     let ids = [uuid::uuid!("0193b1ea-a542-7589-893b-2b4a509c1e76")];
     let viewed_at = chrono::DateTime::parse_from_rfc3339("2020-01-01T00:00:00Z")
         .unwrap()

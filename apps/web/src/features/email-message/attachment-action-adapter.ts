@@ -5,7 +5,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { startFileDownload } from '@core/util/createFileDownload';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { emailAttachmentDownloadSource } from '@queries/email/attachment-download';
 import { getEmailAttachmentDocument } from '@queries/email/integration';
 import {

@@ -62,11 +62,11 @@ pub async fn upsert_channel_notification_email_sent_bulk_channel_ids(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("channel_notification_email_sent"))
     )]
     async fn test_upsert_channel_notification_email_sent_bulk(

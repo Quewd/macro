@@ -14,8 +14,8 @@ use attention_feed::inbound::viewers::EntityAccessFeedViewers;
 use attention_feed::outbound::notifications::ReaderFeedNotifications;
 use attention_feed::test_support::{FakeMail, FakeSignals};
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::ports::NoMessageEventPublisher;
 use messages::domain::service::MessageService;
 use messages::outbound::pg_message_repo::PgMessageRepository;
@@ -99,7 +99,7 @@ fn linkable_for(viewer: &str, entity_type: EntityType) -> Option<&'static str> {
 struct NoClearUpdates;
 
 impl ClearUpdates for NoClearUpdates {
-    async fn updated(&self, _user: &MacroUserIdStr<'static>, _action: &ClearAction) {}
+    async fn updated(&self, _user: &QuewdUserIdStr<'static>, _action: &ClearAction) {}
 }
 
 /// Delivery publishes nowhere; the rows the ingress writes are what count.
@@ -405,7 +405,7 @@ async fn send_every_kind(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn every_linkable_kind_reaches_a_recipients_inbox_and_home(pool: Pool<Postgres>) {
@@ -440,7 +440,7 @@ async fn every_linkable_kind_reaches_a_recipients_inbox_and_home(pool: Pool<Post
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn every_linkable_kind_reaches_the_senders_own_inbox_and_home(pool: Pool<Postgres>) {
@@ -454,7 +454,7 @@ async fn every_linkable_kind_reaches_the_senders_own_inbox_and_home(pool: Pool<P
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn recipients_whose_inbox_would_not_list_the_link_are_skipped(pool: Pool<Postgres>) {
@@ -529,7 +529,7 @@ async fn recipients_whose_inbox_would_not_list_the_link_are_skipped(pool: Pool<P
 /// notifications: a session a task assignment opens is followed by its owner
 /// from creation, so the agent working on the task can ping them about it.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn a_hidden_session_its_owner_follows_is_delivered(pool: Pool<Postgres>) {
@@ -563,7 +563,7 @@ async fn a_hidden_session_its_owner_follows_is_delivered(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn a_link_shared_just_before_sending_is_accepted(pool: Pool<Postgres>) {
@@ -603,7 +603,7 @@ async fn a_link_shared_just_before_sending_is_accepted(pool: Pool<Postgres>) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 async fn a_channel_message_is_filed_under_its_channel(pool: Pool<Postgres>) {
@@ -630,12 +630,12 @@ async fn a_channel_message_is_filed_under_its_channel(pool: Pool<Postgres>) {
 
 /// Not a pass/fail test: prints what each recipient's checks cost, one at a
 /// time and all at once, for inboxes of growing size. Run it in release
-/// against a local MacroDB:
+/// against a local QuewdDB:
 /// `cargo test --release -p notification_service --bin notification_service
 /// benchmark_recipient_checks -- --ignored --nocapture`.
 /// `AGENTS.md` records the last numbers.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("ping_links"))
 )]
 #[ignore = "a benchmark; run by hand"]

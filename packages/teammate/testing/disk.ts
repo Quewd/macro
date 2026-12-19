@@ -1,4 +1,4 @@
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import type { Disk } from '../behavior/context/disk.ts';
 
 /** The disk a test is given, and what it can see of it. */

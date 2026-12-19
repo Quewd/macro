@@ -22,7 +22,7 @@ same change, frontend and backend; a gap is a defect, like a missing test. The
   read (`.context()`), or given a child, then `.instrument(span)`. On a started
   span (`Span::current()` in `#[tracing::instrument]`) `set_parent` fails and
   starts a new trace.
-- Web and Cloudflare Workers use only the `@macro-inc/observability`
+- Web and Cloudflare Workers use only the `@quewd/observability`
   `Telemetry` facade (ast-grep `ts/tsx-observability-facade`).
 - Browser context doesn't survive an `await`: keep the parent span (or a
   `Telemetry.captureContext()` taken before auth or scheduling yields) and pass
@@ -39,7 +39,7 @@ same change, frontend and backend; a gap is a defect, like a missing test. The
   handlers. Name spans for the operation (`calendar.sync_account`).
 - Record the IDs you search by and sizes as fields. Never record prompts,
   message content, tokens, secrets, or personal data. `#[tracing::instrument]`
-  records unskipped arguments by `Debug`, and a `MacroUserId` is an email: skip
+  records unskipped arguments by `Debug`, and a `QuewdUserId` is an email: skip
   it or use `skip_all` with explicit `fields`.
 - A background loop opens one span per round, never one around the loop.
 - Work that outlives the request links to or parents on the span that started

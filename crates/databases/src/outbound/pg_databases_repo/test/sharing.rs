@@ -4,7 +4,7 @@ use models_permissions::share_permission::channel_share_permission::{
     UpdateChannelSharePermission, UpdateOperation,
 };
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn database_channel_grants_can_be_changed_and_revoked_without_touching_owner(pool: PgPool) {
     let (repo, table, _) = fixture(&pool).await;
     let channel_id = quewd_uuid::generate_uuid_v7().to_string();
@@ -57,7 +57,7 @@ async fn database_channel_grants_can_be_changed_and_revoked_without_touching_own
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sharing_a_reference_does_not_downgrade_existing_channel_access(pool: PgPool) {
     let (repo, table, _) = fixture(&pool).await;
     let channel_id = quewd_uuid::generate_uuid_v7();

@@ -1,8 +1,8 @@
 import type { TimeEntry as TimeEntryRecord } from '../../../generated/storage/types.gen';
-import { MacroError, MacroNotFoundError } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, QuewdNotFoundError } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import { Task } from '../tasks/task';
 import { User } from '../users/user';
 import { unwrapTime } from './errors';
@@ -62,7 +62,7 @@ function isCalendarDay(date: string): boolean {
 /** @internal Throws unless `date` is a `YYYY-MM-DD` day on the calendar. */
 export function checkDay(method: string, date: unknown): void {
   if (typeof date !== 'string' || !DAY.test(date) || !isCalendarDay(date))
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`date\` is the day the work was done, as YYYY-MM-DD, not ${String(date)}.`,
     );
 }
@@ -70,7 +70,7 @@ export function checkDay(method: string, date: unknown): void {
 /** @internal Throws unless `minutes` is a positive whole number. */
 export function checkMinutes(method: string, minutes: unknown): void {
   if (typeof minutes !== 'number' || !Number.isInteger(minutes) || minutes < 1)
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`minutes\` is a whole number of minutes, at least 1, not ${String(minutes)}.`,
     );
 }
@@ -80,22 +80,22 @@ export function checkMinutes(method: string, minutes: unknown): void {
  * note, typed or saved by a timer. Read them with `task.timeEntries()`; only
  * the person who logged an entry can `edit` or `remove` it.
  */
-export class TimeEntry extends MacroEntity<TimeEntryRecord> {
+export class TimeEntry extends QuewdEntity<TimeEntryRecord> {
   /**
    * A handle to one of your time entries by id, to `edit` or `remove` it.
    * Its fields come from `task.timeEntries()` or a write's result.
    */
-  static byId(client: MacroClient, id: string): TimeEntry {
+  static byId(client: QuewdClient, id: string): TimeEntry {
     return new TimeEntry(client, id);
   }
 
   /** @internal An entry the API returned. */
-  static from(client: MacroClient, record: TimeEntryRecord): TimeEntry {
+  static from(client: QuewdClient, record: TimeEntryRecord): TimeEntry {
     return new TimeEntry(client, record.id, record);
   }
 
   protected async fetch(): Promise<TimeEntryRecord> {
-    throw new MacroNotFoundError(
+    throw new QuewdNotFoundError(
       `Time entry ${this.id} has no single read; list it with task.timeEntries().`,
     );
   }
@@ -144,7 +144,7 @@ export class TimeEntry extends MacroEntity<TimeEntryRecord> {
    */
   async edit(changes: TimeEntryChanges): Promise<this> {
     if (typeof changes !== 'object' || changes === null)
-      throw new MacroError(
+      throw new QuewdError(
         'timeEntry.edit takes an options object, { minutes, date, note, ... }.',
       );
     rejectUnknownOptions('timeEntry.edit', changes, {

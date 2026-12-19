@@ -15,13 +15,13 @@ use entity_access::{
         AdminTeamRole, EntityAccessAuth, EntityAccessReceipt, MemberTeamRole, RequiredPermission,
     },
     domain::ports::EntityAccessService,
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ pub struct ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>
     /// Team access receipt provider.
     pub entity_access_service: Arc<EntityAccess>,
     /// Authentication services for route extractors.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Repo, Plan, Time, EntityAccess, Auth, Attachment> Clone
@@ -70,7 +70,7 @@ impl<Repo, Plan, Time, EntityAccess, Auth, Attachment>
 
 impl<Repo, Plan, Time, EntityAccess, Auth, Attachment>
     FromRef<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(
         state: &ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>,
@@ -88,7 +88,7 @@ where
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
     S: Send + Sync + 'static,
 {
@@ -138,7 +138,7 @@ fn team_id<T: RequiredPermission>(
 
 fn user_id<T: RequiredPermission>(
     receipt: &EntityAccessReceipt<T>,
-) -> Result<MacroUserIdStr<'static>, ComputersHttpError> {
+) -> Result<QuewdUserIdStr<'static>, ComputersHttpError> {
     match receipt.auth() {
         EntityAccessAuth::Authenticated(user_id) => Ok(user_id.clone()),
         _ => Err(ComputersHttpError(ComputerError::BadRequest(
@@ -164,10 +164,10 @@ pub async fn list<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
 ) -> Result<Json<Vec<ComputerStatus>>, ComputersHttpError> {
     let team_id = team_id(&access.entity_access_receipt)?;
@@ -192,10 +192,10 @@ pub async fn usage<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
 ) -> Result<Json<Vec<ComputerUsage>>, ComputersHttpError> {
     let team_id = team_id(&access.entity_access_receipt)?;
@@ -223,10 +223,10 @@ pub async fn offer<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
 ) -> Result<Json<ComputerOffer>, ComputersHttpError> {
     let receipt = &access.entity_access_receipt;
@@ -260,10 +260,10 @@ pub async fn rollout<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    caller: MacroAuthorizationExtractor<Auth, UserOnly>,
+    caller: QuewdAuthorizationExtractor<Auth, UserOnly>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
 ) -> Result<Json<ComputerRollout>, ComputersHttpError> {
     // The rollout is per user, so any signed-in user gets an answer; one with
@@ -354,10 +354,10 @@ pub async fn purchase<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
     Json(body): Json<PurchaseBody>,
 ) -> Result<Purchased, ComputersHttpError> {
@@ -397,10 +397,10 @@ pub async fn power<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
     Path(computer_id): Path<ComputerId>,
     Json(body): Json<PowerBody>,
@@ -432,10 +432,10 @@ pub async fn retry<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
     Path(computer_id): Path<ComputerId>,
 ) -> Result<Json<ComputerStatus>, ComputersHttpError> {
@@ -462,10 +462,10 @@ pub async fn complete_setup<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
     Path(computer_id): Path<ComputerId>,
 ) -> Result<Json<ComputerStatus>, ComputersHttpError> {
@@ -501,10 +501,10 @@ pub async fn release<
     Plan: PaidPlan,
     Time: Clock,
     EntityAccess: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, EntityAccess, Auth>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
     Path(computer_id): Path<ComputerId>,
     Json(body): Json<ReleaseBody>,

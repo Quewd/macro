@@ -20,7 +20,7 @@
 use agent_credentials::AgentCreators;
 use hosted_runtimes::domain::agent::ComputerAgents;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::ports::AgentAccounts;
@@ -39,7 +39,7 @@ pub struct AgentAccountFacts {
     /// Whether it is still a member of that team.
     pub member: bool,
     /// Who created it, if that account still exists.
-    pub created_by: Option<MacroUserIdStr<'static>>,
+    pub created_by: Option<QuewdUserIdStr<'static>>,
     /// Whether the creator's account is itself an agent.
     pub created_by_is_agent: bool,
 }
@@ -48,13 +48,13 @@ pub struct AgentAccountFacts {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AdmittedAgent {
     /// The agent's Quewd user id.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The team it is admitted to.
     pub team_id: Uuid,
     /// Who answers for the agent: its creator (`team_agents.created_by`), or
     /// its team's owner once the creator's account is deleted. Not a grant of
     /// anything.
-    pub responsible_human_user_id: MacroUserIdStr<'static>,
+    pub responsible_human_user_id: QuewdUserIdStr<'static>,
 }
 
 /// Why an account is not an admitted agent of a team.
@@ -91,10 +91,10 @@ pub enum AdmissionError {
 
 /// The pure decision, over facts already read.
 pub fn decide(
-    agent_user_id: &MacroUserIdStr<'_>,
+    agent_user_id: &QuewdUserIdStr<'_>,
     team_id: Uuid,
     account: Option<AgentAccountFacts>,
-    team_owner: Option<MacroUserIdStr<'static>>,
+    team_owner: Option<QuewdUserIdStr<'static>>,
     live_computer: bool,
 ) -> Result<AdmittedAgent, NotAdmitted> {
     let account = account.ok_or(NotAdmitted::NotAnAgent)?;
@@ -154,7 +154,7 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
     )]
     pub async fn admit(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
     ) -> Result<AdmittedAgent, AdmissionError> {
         let account = self.account(agent_user_id).await;
@@ -183,7 +183,7 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
     )]
     pub async fn resolve(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AdmittedAgent>, AdmissionError> {
         let result = match self.account(agent_user_id).await {
             Ok(Some(account)) => {
@@ -203,7 +203,7 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
 
     async fn account(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<AgentAccountFacts>, AdmissionError> {
         self.accounts
             .account_facts(agent_user_id)
@@ -216,7 +216,7 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
 
     async fn decide_with_computer(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
         team_id: Uuid,
         account: Option<AgentAccountFacts>,
     ) -> Result<AdmittedAgent, AdmissionError> {
@@ -247,8 +247,8 @@ impl<Accounts: AgentAccounts, Computers: ComputerAgents, Creators: AgentCreators
     /// teammates rollout's lookup, which falls back to the owner exactly then.
     async fn team_owner(
         &self,
-        agent_user_id: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, AdmissionError> {
+        agent_user_id: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, AdmissionError> {
         self.creators
             .creator_of(agent_user_id)
             .await

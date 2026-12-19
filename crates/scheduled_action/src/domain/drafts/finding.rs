@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use agent_session::domain::routines::RoutineSessions;
 use chrono::{SecondsFormat, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use routine_program::{CODE_STEPS, STEP_CONTEXT, Step};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -210,7 +210,7 @@ impl FindingPrompts {
         let ask_ai = format!("an Ask AI step ({{type: 'agent', model: '{model}', instructions}})");
         let steps = if code {
             format!(
-                "Steps run in order. Prefer a code step whenever code can do the job: acting, deciding with macro.ai.decide, and writing text with macro.ai.structuredCompletion all fit in one. {ask_ai} hands open-ended work to AI with tools; a routine has at most one, last.\n\nA code step runs with its owner's access, and Quewd refuses a message from someone to themselves: a code step never messages or emails the routine's owner. To ping or remind the owner, or anyone, about an item, a code step sends a notification on it instead. When the routine's job is to tell its owner something no item holds (a digest, news from a channel, a reminder about nothing in particular), write an Ask AI step whose instructions say what to tell them, and Quewd's agent messages them.\n\nA request to ping or remind someone about an item (a document, task, channel, email thread, folder, project, chat, company or contact) is delivered with macro.notifications.send({{body, link, to}}), `link` the item and `to` left out for the owner. \"Ping me on the Q3 plan at 9am tomorrow\" or \"remind me about the launch task in an hour\" is a once trigger (a recurring one, \"every Monday\", a cron trigger) and one code step, never an Ask AI step: the item in an `entity` knob, the note in a text knob, and `await macro.notifications.send({{body: knobs.note, link: knobs.plan}})`, throwing when the result's `skipped` isn't empty, with the reason. A calendar event or a channel message, which no knob holds, is linked by its id written into the code (`macro.calendar.event(id)`, `macro.channels.byId(channelId).message(id)`): the one id a step's code may hold. `body` is at most 280 characters, one or two sentences, since `link` holds the detail. Each recipient must already be able to open `link`, shared with them directly (a link share isn't enough); nobody is given access. Links to routines, databases and forms are refused. Where agent notifications aren't enabled for the owner, sending fails with MacroForbiddenError.\n\nHow to write a code step:\n{CODE_STEPS}\n\nThe type of `main`'s argument:\n```ts\n{STEP_CONTEXT}```\n\n{}",
+                "Steps run in order. Prefer a code step whenever code can do the job: acting, deciding with macro.ai.decide, and writing text with macro.ai.structuredCompletion all fit in one. {ask_ai} hands open-ended work to AI with tools; a routine has at most one, last.\n\nA code step runs with its owner's access, and Quewd refuses a message from someone to themselves: a code step never messages or emails the routine's owner. To ping or remind the owner, or anyone, about an item, a code step sends a notification on it instead. When the routine's job is to tell its owner something no item holds (a digest, news from a channel, a reminder about nothing in particular), write an Ask AI step whose instructions say what to tell them, and Quewd's agent messages them.\n\nA request to ping or remind someone about an item (a document, task, channel, email thread, folder, project, chat, company or contact) is delivered with macro.notifications.send({{body, link, to}}), `link` the item and `to` left out for the owner. \"Ping me on the Q3 plan at 9am tomorrow\" or \"remind me about the launch task in an hour\" is a once trigger (a recurring one, \"every Monday\", a cron trigger) and one code step, never an Ask AI step: the item in an `entity` knob, the note in a text knob, and `await macro.notifications.send({{body: knobs.note, link: knobs.plan}})`, throwing when the result's `skipped` isn't empty, with the reason. A calendar event or a channel message, which no knob holds, is linked by its id written into the code (`macro.calendar.event(id)`, `macro.channels.byId(channelId).message(id)`): the one id a step's code may hold. `body` is at most 280 characters, one or two sentences, since `link` holds the detail. Each recipient must already be able to open `link`, shared with them directly (a link share isn't enough); nobody is given access. Links to routines, databases and forms are refused. Where agent notifications aren't enabled for the owner, sending fails with QuewdForbiddenError.\n\nHow to write a code step:\n{CODE_STEPS}\n\nThe type of `main`'s argument:\n```ts\n{STEP_CONTEXT}```\n\n{}",
                 super::catalog_examples(conditions)
             )
         } else {
@@ -237,7 +237,7 @@ impl FindingPrompts {
             .replace("{items}", ITEMS.trim())
             .replace("{conditions}", conditions)
             .replace("{steps}", &steps)
-            .replace("{icons}", &model_entity::macro_icon_names().join(", "))
+            .replace("{icons}", &model_entity::quewd_icon_names().join(", "))
             .replace("{reference}", reference.trim())
     }
 }
@@ -247,7 +247,7 @@ impl FindingPrompts {
 /// any.
 fn prompt(
     task: &str,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     context: &DraftContext,
     lookup: &Lookup,
     areas: &str,
@@ -498,7 +498,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> super::RoutineDrafts<Code, Se
     pub(super) async fn found_brief(
         &self,
         finding: &super::Finding,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &DraftRequest,
         program: &[Step],
         context: &DraftContext,
@@ -606,7 +606,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> super::RoutineDrafts<Code, Se
         &self,
         finding: &DraftFinding,
         prompts: &FindingPrompts,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         request: &DraftRequest,
     ) -> Option<Named> {
         let mut words = format!("<request>\n{}\n</request>", request.text().trim());
@@ -658,7 +658,7 @@ impl<Code: RoutineCode, Sessions: RoutineSessions> super::RoutineDrafts<Code, Se
     async fn look_up(
         &self,
         finding: &DraftFinding,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         named: &Named,
     ) -> Lookup {
         let asked: Vec<NameAsked> = named

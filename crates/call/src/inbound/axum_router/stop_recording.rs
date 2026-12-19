@@ -28,11 +28,11 @@ const PROGRAM_STOP_REFUSAL: &str = "An agent's program cannot stop a call's reco
 pub async fn stop_recording_handler<
     S: CallService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
     axum::extract::Path(call_id): axum::extract::Path<Uuid>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
 ) -> Result<Json<CallRecordingStopped>, CallError> {
     if is_program_run(user.authorization.user.attribution(), &headers) {

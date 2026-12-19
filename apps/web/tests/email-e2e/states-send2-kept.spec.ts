@@ -29,7 +29,7 @@ import {
   savedNew,
   savedReply,
   scheduleElsewhere,
-  sentFromMacro,
+  sentFromQuewd,
 } from './harness/states-send2';
 import { morningIn } from './harness/ways-send';
 import { saw } from './ledger/record';
@@ -176,7 +176,7 @@ test('newer text is kept as a new draft when its draft is sent elsewhere', async
     await scheduleElsewhere(mailbox, draft, morningIn(1));
     await makeDue(mailbox, draft);
     await mailbox.stack.runScheduledSweep();
-    await expect.poll(() => sentFromMacro(mailbox, 'Last numbers')).toBe(true);
+    await expect.poll(() => sentFromQuewd(mailbox, 'Last numbers')).toBe(true);
   });
   // The composer reads what was sent beside this device's working copies,
   // which wait for its held writes.
@@ -212,7 +212,7 @@ test('a save refused because the scheduled email went out says the composer was 
   await scheduleElsewhere(mailbox, draft, morningIn(1));
   await makeDue(mailbox, draft);
   await mailbox.stack.runScheduledSweep();
-  await expect.poll(() => sentFromMacro(mailbox, 'Final numbers')).toBe(true);
+  await expect.poll(() => sentFromQuewd(mailbox, 'Final numbers')).toBe(true);
   await page.keyboard.type(` ${NEWER}`);
   await expect(
     page.getByText(

@@ -53,8 +53,8 @@ import { WebNamespace } from './entities/web/namespace';
 import { WebhooksNamespace } from './entities/webhooks/namespace';
 import { WhatsAppNamespace } from './entities/whatsapp/namespace';
 import { WorkspaceNamespace } from './entities/workspace/namespace';
-import type { MacroEvents } from './events/receiver';
-import { MacroClient } from './utils/client';
+import type { QuewdEvents } from './events/receiver';
+import { QuewdClient } from './utils/client';
 
 export type {
   AppearanceColor,
@@ -159,7 +159,7 @@ export {
   type ConvertIntoNewColumnOptions,
   type CreateDatabaseOptions,
   type Database,
-  MacroOpRefusedError,
+  QuewdOpRefusedError,
   type OpResultOf,
 } from './entities/databases/database';
 export type { DatabaseRow } from './entities/databases/row';
@@ -231,7 +231,7 @@ export {
 export type { User } from './entities/users/user';
 export type { Webhook } from './entities/webhooks/webhook';
 export type { WorkspaceQuery } from './entities/workspace/query';
-export type { ListenOptions, MacroEvents } from './events/receiver';
+export type { ListenOptions, QuewdEvents } from './events/receiver';
 export {
   here,
   type Interpolation,
@@ -244,7 +244,7 @@ export {
   wrapXml,
 } from './mentions';
 export type { RequestActivity } from './utils/activity';
-export { MacroRateLimitedError } from './utils/unwrap';
+export { QuewdRateLimitedError } from './utils/unwrap';
 /**
  * The authenticated SDK client; every namespace hangs off it.
  *
@@ -386,19 +386,19 @@ export class Quewd<T extends MacroOpts = MacroOpts> {
   /** Browse workspace activity with type, task, time, tag and inbox filters. */
   readonly workspace: WorkspaceNamespace;
 
-  readonly events: MacroEvents;
+  readonly events: QuewdEvents;
 
   /** Base URL of the Quewd web app, used to build entity URLs. */
   readonly webAppUrl: string;
 
   /** Direct access to the underlying hey-api service clients. */
-  readonly _client: MacroClient;
+  readonly _client: QuewdClient;
 
   private readonly opts: T;
 
   constructor(opts: T) {
     this.opts = opts;
-    const client = new MacroClient(opts);
+    const client = new QuewdClient(opts);
     this._client = client;
     this.routines = new RoutineNamespace(client);
     this.suggestions = new SuggestionNamespace(client);

@@ -6,7 +6,7 @@ import type {
   BookingSchedule,
 } from '../../../generated/calendar/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { Team } from '../teams/team';
 import { User } from '../users/user';
 import { Booking } from './booking';
@@ -66,7 +66,7 @@ export interface BookingInsightsQuery extends BookingScope {
  * edit a team's.
  */
 export class BookingNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * List and search the user's booking links (or a team's), with their full

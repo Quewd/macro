@@ -6,13 +6,13 @@ pub mod drafts;
 
 pub use super::service::signature::SignaturePreparation;
 use chrono::{DateTime, Utc};
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{
     events::{
-        EmailMacroEvent, MessageSendCancelledMetadata, MessageSendQueuedMetadata, SendCancelReason,
+        EmailQuewdEvent, MessageSendCancelledMetadata, MessageSendQueuedMetadata, SendCancelReason,
     },
     models::EmailErr,
     ports::EmailRepo,
@@ -40,7 +40,7 @@ pub trait EmailSchedulingRepo: Send + Sync {
         &self,
         link_id: Uuid,
         message_id: Uuid,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         change: ScheduleChange,
         signature: Option<&SignaturePreparation>,
 
@@ -53,7 +53,7 @@ pub trait EmailSchedulingService: Send + Sync {
     /// Authorize the actor's selected inbox and apply a guarded transition.
     fn change_schedule(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         link_id: Uuid,
         message_id: Uuid,
         change: ScheduleChange,
@@ -70,12 +70,12 @@ where
     E: Send + Sync,
     CS: Send + Sync,
     Eam: Send + Sync,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     anyhow::Error: From<T::Err>,
 {
     async fn change_schedule(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         link_id: Uuid,
         message_id: Uuid,
         change: ScheduleChange,
@@ -85,7 +85,7 @@ where
     ) -> Result<(), EmailErr> {
         let link = self
             .email_repo
-            .inboxes_for_macro_id(actor.clone())
+            .inboxes_for_quewd_id(actor.clone())
             .await
             .map_err(anyhow::Error::from)?
             .into_iter()
@@ -119,7 +119,7 @@ where
         };
         let event = match change {
             ScheduleChange::Set(send_time) => {
-                EmailMacroEvent::message_send_queued(MessageSendQueuedMetadata {
+                EmailQuewdEvent::message_send_queued(MessageSendQueuedMetadata {
                     link_id,
                     owner: link.macro_id,
                     actor: Some(actor),
@@ -130,7 +130,7 @@ where
                 })
             }
             ScheduleChange::Cancel => {
-                EmailMacroEvent::message_send_cancelled(MessageSendCancelledMetadata {
+                EmailQuewdEvent::message_send_cancelled(MessageSendCancelledMetadata {
                     link_id,
                     owner: link.macro_id,
                     actor: Some(actor),

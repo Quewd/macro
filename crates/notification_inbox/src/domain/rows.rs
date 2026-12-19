@@ -38,7 +38,7 @@ use attention_feed::domain::models::{
     FeedKey, FeedNotification, MailFacts, counts_as_unseen, sort_newest_first,
 };
 use chrono::{DateTime, Days, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::{
     AgentSessionNotificationRef, CalendarEventReminderMetadata, CrmDiscussionReason,
@@ -151,7 +151,7 @@ enum ChannelKind<'a> {
 
 fn channel_view<'a>(
     notification: &'a FeedNotification,
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
 ) -> ChannelView<'a> {
     let message = |role, message_id: &'a str, thread_id: Option<&'a str>| ChannelKind::Message {
         role,
@@ -212,7 +212,7 @@ struct Speaker<'a> {
 /// Place a channel's notifications on its top level and its threads.
 fn place_channel(
     notifications: &[FeedNotification],
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
 ) -> Vec<Placed> {
     let views: Vec<ChannelView<'_>> = notifications
         .iter()
@@ -400,7 +400,7 @@ fn discussion_view(notification: &FeedNotification) -> Option<DiscussionView<'_>
 
 /// The message or comment a notification is about, when it is about one:
 /// the notifications sharing it present as one, by one-message-one-row.
-fn subject(notification: &FeedNotification, viewer: &MacroUserIdStr<'static>) -> Option<String> {
+fn subject(notification: &FeedNotification, viewer: &QuewdUserIdStr<'static>) -> Option<String> {
     if let ChannelKind::Message { message_id, .. } = channel_view(notification, viewer).kind {
         return Some(message_id.to_string());
     }
@@ -413,7 +413,7 @@ fn subject(notification: &FeedNotification, viewer: &MacroUserIdStr<'static>) ->
 pub fn speaks_for(
     row: &InboxRow,
     notification: Uuid,
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
 ) -> Vec<Uuid> {
     let Some(shown) = row
         .notifications
@@ -585,7 +585,7 @@ fn row_type(slot: &Slot, channel: bool, mention: bool) -> InboxRowType {
 fn also_listed_as(
     row_type: InboxRowType,
     shown: &[FeedNotification],
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
 ) -> Vec<InboxRowType> {
     let channel_kinds = || {
         shown
@@ -730,7 +730,7 @@ fn actions(slot: &Slot, shown: &[FeedNotification]) -> Vec<InboxRowAction> {
 /// state and mention count from: the `topLevelMessagesOnly` notification
 /// filter (`notification::outbound::entity_notifications`) and the channel's
 /// unseen `channel_mention` notifications. Change the two together.
-pub fn unread_in_chat(row: &InboxRow, viewer: &MacroUserIdStr<'static>) -> bool {
+pub fn unread_in_chat(row: &InboxRow, viewer: &QuewdUserIdStr<'static>) -> bool {
     if row.id.group.entity().entity_type != EntityType::Channel {
         return false;
     }
@@ -759,7 +759,7 @@ pub fn rows(
     group: &FeedKey,
     notifications: &[FeedNotification],
     mail: Option<MailFacts>,
-    viewer: &MacroUserIdStr<'static>,
+    viewer: &QuewdUserIdStr<'static>,
     now: DateTime<Utc>,
 ) -> Vec<InboxRow> {
     let channel = group.entity().entity_type == EntityType::Channel;

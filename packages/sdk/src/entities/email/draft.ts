@@ -3,7 +3,7 @@ import type {
   ApiDraftInput,
 } from '../../../generated/email/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { EmailAttachment } from './attachment';
 import { EmailMessage } from './message';
 import type { EmailThread } from './thread';
@@ -69,7 +69,7 @@ export class EmailDraft extends EmailMessage {
   }
 
   /** Construct a lazy draft handle. */
-  static byId(client: MacroClient, id: string): EmailDraft {
+  static byId(client: QuewdClient, id: string): EmailDraft {
     return new EmailDraft(client, id);
   }
 
@@ -362,7 +362,7 @@ export class DraftAttachment {
 
   /** Construct a draft scoped attachment handle. */
   static byId(
-    _client: MacroClient,
+    _client: QuewdClient,
     draft: EmailDraft,
     id: string,
     forwarded = false,

@@ -126,8 +126,8 @@ async fn mergeable(
         .collect()
 }
 
-fn chat_owner(owner: String) -> Result<MacroUserIdStr<'static>> {
-    MacroUserIdStr::try_from(owner)
+fn chat_owner(owner: String) -> Result<QuewdUserIdStr<'static>> {
+    QuewdUserIdStr::try_from(owner)
         .map_err(|error| anyhow::anyhow!("invalid chat owner: {error}").into())
 }
 
@@ -631,7 +631,7 @@ impl<B: BotFacts + 'static> SessionMergeRepo for PgAgentSessionRepo<B> {
     async fn related_chats(
         &self,
         session: AgentSessionId,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         topic: Option<&str>,
         limit: usize,
     ) -> Result<Vec<RelatedChat>> {

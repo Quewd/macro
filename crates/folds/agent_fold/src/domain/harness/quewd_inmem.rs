@@ -22,18 +22,18 @@ use crate::domain::model::ToolName;
 pub const NAMESPACE: &str = "macro";
 
 /// Reader for the in-process agent's conventions.
-pub struct MacroInmem;
+pub struct QuewdInmem;
 
 /// `_meta.macro`, as far as the fold reads it.
 #[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct MacroMeta {
+struct QuewdMeta {
     tool_name: Option<String>,
     #[serde(default)]
     subagent: bool,
 }
 
-fn meta_of(meta: Option<&Meta>) -> MacroMeta {
+fn meta_of(meta: Option<&Meta>) -> QuewdMeta {
     namespaced(meta, NAMESPACE).unwrap_or_default()
 }
 
@@ -45,7 +45,7 @@ struct ErrorOutput {
     error: String,
 }
 
-impl HarnessReader for MacroInmem {
+impl HarnessReader for QuewdInmem {
     fn announces(&self, name: &str) -> bool {
         regex_is_match!(r"(?i)^macro", name)
     }
@@ -62,7 +62,7 @@ impl HarnessReader for MacroInmem {
 
     /// Every native tool this agent calls is a Quewd tool; the ones it
     /// reaches over MCP belong to whichever server it named.
-    fn macro_tool<'name>(&self, name: &'name ToolName) -> Option<&'name str> {
+    fn quewd_tool<'name>(&self, name: &'name ToolName) -> Option<&'name str> {
         match name {
             ToolName::Native { name } => Some(name),
             ToolName::Mcp { .. } => macro_tools::mcp_tool(name),

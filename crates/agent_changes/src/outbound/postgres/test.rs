@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::model::FileChangeKind;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const OWNER: &str = "macro|changes-owner@example.com";
 
@@ -91,7 +91,7 @@ fn changeset(session: AgentSessionId) -> Changeset {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_session_without_captures_reads_as_empty(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;
@@ -99,7 +99,7 @@ async fn a_session_without_captures_reads_as_empty(pool: PgPool) {
     assert!(repo.patch_location(session).await.unwrap().is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn working_branches_are_batched_without_base_fallback(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let captured = seed_session(&pool).await;
@@ -144,7 +144,7 @@ async fn working_branches_are_batched_without_base_fallback(pool: PgPool) {
     assert!(repo.working_branches(&[captured]).await.unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_attempt_is_visible_while_it_runs_and_when_it_ends(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;
@@ -174,7 +174,7 @@ async fn an_attempt_is_visible_while_it_runs_and_when_it_ends(pool: PgPool) {
     assert_eq!(attempt.error.as_deref(), Some("not yet"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_captured_changeset_round_trips_and_reports_what_it_superseded(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;
@@ -235,7 +235,7 @@ async fn a_captured_changeset_round_trips_and_reports_what_it_superseded(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_shared_pull_request_changeset_replaces_the_sessions_own_patch(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;
@@ -288,7 +288,7 @@ async fn a_shared_pull_request_changeset_replaces_the_sessions_own_patch(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_attempt_keeps_the_previous_changeset(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;
@@ -309,7 +309,7 @@ async fn a_failed_attempt_keeps_the_previous_changeset(pool: PgPool) {
     assert_eq!(attempt.error.as_deref(), Some("boom"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deleting_the_session_takes_its_changes_with_it(pool: PgPool) {
     let repo = PgChangesetRepo::new(pool.clone());
     let session = seed_session(&pool).await;

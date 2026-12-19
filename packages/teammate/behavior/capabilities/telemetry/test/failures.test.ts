@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { SpanRecord } from '@macro-inc/muppet/utilities/telemetry';
+import type { SpanRecord } from '@quewd/muppet/utilities/telemetry';
 import { join, memoryDisk } from '../../../context/test/fakes.ts';
 import {
   errorClasses,

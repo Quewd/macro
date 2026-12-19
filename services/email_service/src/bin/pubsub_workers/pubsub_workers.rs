@@ -11,9 +11,9 @@ use email_service::util::redis::RedisClient;
 use models_email::email::service::pubsub::LinkManagerLane;
 use notification::domain::service::SqsNotificationIngress;
 use notification::outbound::queue::SqsQueue;
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_env::Environment;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };
@@ -46,7 +46,7 @@ fn compose_email_api(
 #[tokio::main]
 #[tracing::instrument(err)]
 async fn main() -> anyhow::Result<()> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let env = Environment::new_or_prod();
 
     let aws_config = quewd_aws_config::get_macro_aws_config().await;
@@ -81,14 +81,14 @@ async fn main() -> anyhow::Result<()> {
     let db = PgPoolOptions::new()
         .min_connections(min_connections)
         .max_connections(max_connections)
-        .connect(&config.macro_db_url)
+        .connect(&config.quewd_db_url)
         .await
         .context("could not connect to db")?;
 
     let db_backfill = PgPoolOptions::new()
         .min_connections(min_connections_backfill)
         .max_connections(max_connections_backfill)
-        .connect(&config.macro_db_url)
+        .connect(&config.quewd_db_url)
         .await
         .context("could not connect to backfill db")?;
 
@@ -132,7 +132,7 @@ async fn main() -> anyhow::Result<()> {
         sqs_client.clone(),
         worker_cancellation_token.clone(),
     ));
-    let macro_event_broker = MacroEventBrokerService::new(
+    let macro_event_broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),
@@ -633,7 +633,7 @@ async fn main() -> anyhow::Result<()> {
         let dss_client_inbox_sync = dss_client.clone();
         let system_properties_service_inbox_sync = system_properties_service.clone();
         let crm_service_inbox_sync = crm_service.clone();
-        let macro_event_broker_inbox_sync = macro_event_broker.clone();
+        let quewd_event_broker_inbox_sync = macro_event_broker.clone();
         let cancellation_token = worker_cancellation_token.clone();
         worker_tracker.spawn(async move {
             email_service::pubsub::inbox_sync::worker::run_worker_with_cancellation(
@@ -649,7 +649,7 @@ async fn main() -> anyhow::Result<()> {
                 dss_client_inbox_sync,
                 system_properties_service_inbox_sync,
                 crm_service_inbox_sync,
-                macro_event_broker_inbox_sync,
+                quewd_event_broker_inbox_sync,
                 config.notifications_enabled,
                 false,
                 cancellation_token,
@@ -675,7 +675,7 @@ async fn main() -> anyhow::Result<()> {
         let dss_client_inbox_sync = dss_client.clone();
         let system_properties_service_inbox_sync = system_properties_service.clone();
         let crm_service_inbox_sync = crm_service.clone();
-        let macro_event_broker_inbox_sync = macro_event_broker.clone();
+        let quewd_event_broker_inbox_sync = macro_event_broker.clone();
         let cancellation_token = worker_cancellation_token.clone();
         worker_tracker.spawn(async move {
             email_service::pubsub::inbox_sync::worker::run_worker_with_cancellation(
@@ -691,7 +691,7 @@ async fn main() -> anyhow::Result<()> {
                 dss_client_inbox_sync,
                 system_properties_service_inbox_sync,
                 crm_service_inbox_sync,
-                macro_event_broker_inbox_sync,
+                quewd_event_broker_inbox_sync,
                 config.notifications_enabled,
                 true,
                 cancellation_token,
@@ -763,7 +763,7 @@ async fn main() -> anyhow::Result<()> {
         let dss_client_backfill = dss_client.clone();
         let system_properties_service_backfill = system_properties_service.clone();
         let crm_service_backfill = crm_service_backfill.clone();
-        let macro_event_broker_backfill = macro_event_broker.clone();
+        let quewd_event_broker_backfill = macro_event_broker.clone();
         let cancellation_token = worker_cancellation_token.clone();
         worker_tracker.spawn(async move {
             email_service::pubsub::backfill::worker::run_worker_with_cancellation(
@@ -779,7 +779,7 @@ async fn main() -> anyhow::Result<()> {
                 dss_client_backfill,
                 system_properties_service_backfill,
                 crm_service_backfill,
-                macro_event_broker_backfill,
+                quewd_event_broker_backfill,
                 config.notifications_enabled,
                 cancellation_token,
             )
@@ -831,7 +831,7 @@ async fn main() -> anyhow::Result<()> {
         let crm_service_link_manager = crm_service.clone();
         let connection_gateway_client_link_manager = connection_gateway_client.clone();
         let notification_ingress_service_link_manager = notification_ingress_service.clone();
-        let macro_event_broker_link_manager = macro_event_broker.clone();
+        let quewd_event_broker_link_manager = macro_event_broker.clone();
         let contacts_ingress_link_manager = contacts_ingress.clone();
         let cancellation_token = worker_cancellation_token.clone();
         worker_tracker.spawn(async move {
@@ -846,7 +846,7 @@ async fn main() -> anyhow::Result<()> {
                 crm_service_link_manager,
                 connection_gateway_client_link_manager,
                 notification_ingress_service_link_manager,
-                macro_event_broker_link_manager,
+                quewd_event_broker_link_manager,
                 contacts_ingress_link_manager,
                 cancellation_token,
             )
@@ -858,7 +858,7 @@ async fn main() -> anyhow::Result<()> {
     let email_api_scheduled = email_api_live;
     let s3_client_scheduled = s3_client.clone();
     let attachment_bucket_scheduled = config.attachment_bucket.to_string();
-    let macro_event_broker_scheduled = macro_event_broker.clone();
+    let quewd_event_broker_scheduled = macro_event_broker.clone();
     let sqs_client_scheduled = sqs_client.clone();
     let cancellation_token = worker_cancellation_token.clone();
     let icloud_sender = email_service::outbound::icloud_send::IcloudSender::new(
@@ -876,7 +876,7 @@ async fn main() -> anyhow::Result<()> {
                 draft_content,
                 s3_client_scheduled,
                 attachment_bucket_scheduled,
-                macro_event_broker_scheduled,
+                quewd_event_broker_scheduled,
                 read_receipts,
                 sqs_client_scheduled,
                 icloud_sender,

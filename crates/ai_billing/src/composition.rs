@@ -79,7 +79,7 @@ pub fn pg_admission_service(
     admission_service(
         pool.clone(),
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ),
         teams::outbound::team_repo::TeamRepositoryImpl::new(pool),
         enforcement,
@@ -92,7 +92,7 @@ pub fn pg_admission_service(
 #[cfg(feature = "pg-admission")]
 pub type PgEntitlementSource = RolesTeamsEntitlementSource<
     roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl<
-        roles_and_permissions::outbound::pgpool::MacroDB,
+        roles_and_permissions::outbound::pgpool::QuewdDB,
     >,
     teams::outbound::team_repo::TeamRepositoryImpl,
 >;
@@ -103,7 +103,7 @@ pub type PgEntitlementSource = RolesTeamsEntitlementSource<
 pub fn pg_entitlement_source(pool: PgPool) -> PgEntitlementSource {
     RolesTeamsEntitlementSource::new(
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ),
         teams::outbound::team_repo::TeamRepositoryImpl::new(pool),
     )
@@ -114,7 +114,7 @@ pub fn pg_entitlement_source(pool: PgPool) -> PgEntitlementSource {
 pub type PgCreditGrantService = crate::domain::CreditGrantService<
     RolesTeamsEntitlementSource<
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl<
-            roles_and_permissions::outbound::pgpool::MacroDB,
+            roles_and_permissions::outbound::pgpool::QuewdDB,
         >,
         teams::outbound::team_repo::TeamRepositoryImpl,
     >,
@@ -128,7 +128,7 @@ pub fn pg_credit_grant_service(pool: PgPool) -> PgCreditGrantService {
     crate::domain::CreditGrantService::new(
         RolesTeamsEntitlementSource::new(
             roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-                roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+                roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
             ),
             teams::outbound::team_repo::TeamRepositoryImpl::new(pool.clone()),
         ),
@@ -197,7 +197,7 @@ pub fn pg_standing_reader(
     Arc::new(billing_admission(
         pool.clone(),
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ),
         teams::outbound::team_repo::TeamRepositoryImpl::new(pool),
         enforcement,
@@ -219,7 +219,7 @@ pub fn pg_settling_recorder(
     settling_recorder(
         pool.clone(),
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(pool.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(pool.clone()),
         ),
         teams::outbound::team_repo::TeamRepositoryImpl::new(pool),
         enforcement,

@@ -1,9 +1,9 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("basic_notification"))
 )]
 async fn test_get_basic_notification(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -20,7 +20,7 @@ async fn test_get_basic_notification(pool: Pool<Postgres>) -> anyhow::Result<()>
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("basic_notification"))
 )]
 async fn test_update_basic_notification(pool: Pool<Postgres>) -> anyhow::Result<()> {

@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::HashSet;
 
 use model_entity::{Entity, EntityType};
@@ -8,7 +8,7 @@ use models_permissions::share_permission::UpdateSharePermissionRequestV2;
 #[derive(Clone, Debug)]
 pub struct EntityMutationActor {
     /// Stable Quewd user id.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// Organization id attached to the authenticated request, when present.
     pub organization_id: Option<i64>,
 }

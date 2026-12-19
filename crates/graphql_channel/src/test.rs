@@ -6,7 +6,7 @@ use entity_access::domain::models::{
     AccessError, Entity, EntityAccessAuth, EntityAccessReceipt, EntityPermission, EntityType,
     MemberParticipantRole, ParticipantRole,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -58,7 +58,7 @@ struct MemberAuthorizer {
 impl ChannelActivityAuthorizer for MemberAuthorizer {
     async fn authorize_channel_member(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> Result<EntityAccessReceipt<MemberParticipantRole>, AccessError> {
         self.calls
@@ -82,7 +82,7 @@ impl ChannelActivityAuthorizer for MemberAuthorizer {
 async fn record_channel_activity_authorizes_and_delegates_only_channel_activity() {
     let service = Arc::new(CapturingService::default());
     let authorizer = Arc::new(MemberAuthorizer::default());
-    let user = MacroUserIdStr::try_from_email("user@example.com").unwrap();
+    let user = QuewdUserIdStr::try_from_email("user@example.com").unwrap();
     let channel_id = Uuid::new_v4();
     let schema = Schema::build(
         QueryRoot,
@@ -129,8 +129,8 @@ struct FakeFinder {
 impl ChannelUserReads for FakeFinder {
     async fn find_direct_message(
         &self,
-        user_id: MacroUserIdStr<'static>,
-        recipient_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
+        recipient_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<Uuid>, ChannelMessagesErr> {
         let found = (recipient_id.as_ref() == "macro|known@example.com").then_some(DM_ID);
         self.calls
@@ -142,7 +142,7 @@ impl ChannelUserReads for FakeFinder {
 
     async fn channel_viewed_at(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         channel_id: Uuid,
     ) -> Result<Option<DateTime<Utc>>, ChannelMessagesErr> {
         self.views
@@ -165,7 +165,7 @@ const DM_ID: Uuid = Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_00d0);
 
 /// The viewer root the composed schema flattens the channel fields into.
 struct ViewerRoot {
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
 }
 
 #[Object]
@@ -187,15 +187,15 @@ struct FailingFinder;
 impl ChannelUserReads for FailingFinder {
     async fn find_direct_message(
         &self,
-        _user_id: MacroUserIdStr<'static>,
-        _recipient_id: MacroUserIdStr<'static>,
+        _user_id: QuewdUserIdStr<'static>,
+        _recipient_id: QuewdUserIdStr<'static>,
     ) -> Result<Option<Uuid>, ChannelMessagesErr> {
         Err(ChannelMessagesErr::MessageNotFound(DM_ID))
     }
 
     async fn channel_viewed_at(
         &self,
-        _user_id: MacroUserIdStr<'static>,
+        _user_id: QuewdUserIdStr<'static>,
         _channel_id: Uuid,
     ) -> Result<Option<DateTime<Utc>>, ChannelMessagesErr> {
         Err(ChannelMessagesErr::MessageNotFound(VIEWED_ID))
@@ -214,7 +214,7 @@ async fn ask_direct_message<F: ChannelUserReads>(
 }
 
 async fn ask_viewer<F: ChannelUserReads>(finder: Arc<F>, query: String) -> async_graphql::Response {
-    let viewer = MacroUserIdStr::try_from_email("viewer@example.com").unwrap();
+    let viewer = QuewdUserIdStr::try_from_email("viewer@example.com").unwrap();
     Schema::build(
         ViewerRoot { user_id: viewer },
         async_graphql::EmptyMutation,

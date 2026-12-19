@@ -1,12 +1,12 @@
 use super::*;
 use crate::domain::models::TouchedPagePosition;
 use item_filters::ast::EntityFilterAst;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
-const USER_1: &str = "macro|user-1@test.com";
+const USER_1: &str = "macro|user-1@test.example.com";
 const DOC_A: &str = "11111111-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 const DOC_B: &str = "11111111-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 const CHAT_A: &str = "22222222-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
@@ -21,7 +21,7 @@ fn req<'a>(
     link_ids: &'a [uuid::Uuid],
 ) -> TouchedSoupRequest<'a> {
     TouchedSoupRequest {
-        user_id: MacroUserIdStr::parse_from_str(user_id).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(user_id).unwrap(),
         limit: 50,
         after: None,
         filter,
@@ -37,7 +37,7 @@ fn keys(page: &[TouchedEntity]) -> Vec<(EntityType, String)> {
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("touched_by_me")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn feed_orders_by_own_latest_mutation(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -75,7 +75,7 @@ async fn feed_orders_by_own_latest_mutation(pool: Pool<Postgres>) -> anyhow::Res
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("touched_by_me")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn keyset_paginates_without_overlap_or_gaps(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];
@@ -109,7 +109,7 @@ async fn keyset_paginates_without_overlap_or_gaps(pool: Pool<Postgres>) -> anyho
 
 #[sqlx::test(
     fixtures(path = "../../../../fixtures", scripts("touched_by_me")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn entity_filters_compose_with_the_touch_gate(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let link_ids = [Uuid::parse_str(LINK_1)?];

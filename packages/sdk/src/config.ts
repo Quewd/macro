@@ -105,19 +105,19 @@ export type BotScope = 'user' | 'team';
  * `x-quewd-bot-scope`, defaulting to `user` when `requestedAs` is set and
  * `team` otherwise.
  */
-export type MacroAuth =
+export type QuewdAuth =
   | { type: 'user'; token: TokenSource; apiKey?: never }
   | { type: 'user'; apiKey: string; token?: never }
   | { type: 'bot'; token: TokenSource; scope?: BotScope };
 
-/** Options passed to `new Quewd(opts)` and stored on `MacroClient`. */
+/** Options passed to `new Quewd(opts)` and stored on `QuewdClient`. */
 export interface MacroOpts {
   /** Optional generated API operation events; excludes arguments, URLs and response data. */
   onRequest?: (event: import('./utils/activity').RequestActivity) => void;
   /** How to authenticate. Takes precedence over `token`. Falls back to
    * `MACRO_API_KEY` (a user API key or bearer token) or `MACRO_BOT_TOKEN`
    * (bot). */
-  auth?: MacroAuth;
+  auth?: QuewdAuth;
   /** Shorthand for `auth: { type: 'user', token }`. Accepts a Settings API
    * key (`mak_…`) or a bearer token. */
   token?: TokenSource;

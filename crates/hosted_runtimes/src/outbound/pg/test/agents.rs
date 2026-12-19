@@ -3,7 +3,7 @@ use crate::domain::agent::ComputerAgents;
 use crate::outbound::pg::PgComputerAgents;
 use harnesses::domain::ports::ComputerTeamAgents;
 
-pub(super) async fn insert_agent(pool: &PgPool) -> MacroUserIdStr<'static> {
+pub(super) async fn insert_agent(pool: &PgPool) -> QuewdUserIdStr<'static> {
     let macro_user_id = Uuid::from_u128(0x0000_0000_0000_7000_8000_0000_0000_0022);
     sqlx::query!(
         r#"
@@ -22,10 +22,10 @@ pub(super) async fn insert_agent(pool: &PgPool) -> MacroUserIdStr<'static> {
     .execute(pool)
     .await
     .unwrap();
-    MacroUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap()
+    QuewdUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_purchase_for_an_agent_links_it_while_confirming_and_after(pool: PgPool) {
     insert_team(&pool).await;
     let agent = insert_agent(&pool).await;
@@ -109,7 +109,7 @@ async fn a_purchase_for_an_agent_links_it_while_confirming_and_after(pool: PgPoo
     assert!(!repo.has_live_computer(TEAM, &agent).await.unwrap());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_purchase_trace_records_only_the_agent_computer_insert_commit(pool: PgPool) {
     use opentelemetry::{KeyValue, trace::TracerProvider as _};
     use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
@@ -165,7 +165,7 @@ async fn the_purchase_trace_records_only_the_agent_computer_insert_commit(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_agent_gets_only_one_computer(pool: PgPool) {
     insert_team(&pool).await;
     let agent = insert_agent(&pool).await;
@@ -187,7 +187,7 @@ async fn an_agent_gets_only_one_computer(pool: PgPool) {
 
 /// The agent's hand-off and start are timed in Postgres too: a finished
 /// hand-off changes nothing but the setup timeline, and still counts.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_agent_hand_off_and_start_are_timed_in_postgres(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

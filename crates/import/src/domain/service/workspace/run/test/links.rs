@@ -10,7 +10,7 @@ pub(super) fn reference(id: char) -> NotionLinkReference {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deferred_links_follow_forward_cyclic_and_prior_writes_in_the_same_audience(pool: PgPool) {
     let team = Uuid::now_v7();
     let user = teammate(&pool, "link-author", team).await;
@@ -138,7 +138,7 @@ async fn deferred_links_follow_forward_cyclic_and_prior_writes_in_the_same_audie
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deferred_database_links_require_the_exact_container_and_confirmed_view(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use models_databases::{

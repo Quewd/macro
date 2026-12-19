@@ -11,7 +11,7 @@ import { useEmail, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useOutlookAvailable } from '@queries/auth/outlook-link';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
-import { useMacroComputersRollout } from '@queries/computers/computers';
+import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { Show, Suspense } from 'solid-js';
 import { useMobileSettings } from './context/mobile-settings';
 import { MobileSettingsSheet } from './MobileSettingsSheet';
@@ -20,7 +20,7 @@ import { useTeamSettingsGroups } from './teamSettingsGroups';
 
 export function MobileSettings() {
   const settings = useMobileSettings();
-  const macroComputers = useMacroComputersRollout();
+  const quewdComputers = useQuewdComputersRollout();
   const agentNotifications = useFeatureFlag(enableAgentNotifications);
   const whatsappLinked = useFeatureFlag(enableWhatsappLinked);
   // Always mounted on phones; read the providers only once settings open.
@@ -48,7 +48,7 @@ export function MobileSettings() {
       searchGroups={searchGroups()}
       emailRowStyle={false}
       outlook={outlook()}
-      macroComputers={macroComputers().enabled}
+      quewdComputers={quewdComputers().enabled}
       agentNotifications={agentNotifications().enabled}
       whatsappLinked={whatsappLinked().enabled}
       name={displayName()}

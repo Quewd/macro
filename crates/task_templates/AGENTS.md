@@ -22,6 +22,6 @@ limit) come from `crates/entity_templates`.
 
 ## Checks
 
-- No retained tests: `cargo check -p task_templates` (migrated local MacroDB
+- No retained tests: `cargo check -p task_templates` (migrated local QuewdDB
   or current SQLx metadata); after query changes,
   `nix develop --command just prepare_db`.

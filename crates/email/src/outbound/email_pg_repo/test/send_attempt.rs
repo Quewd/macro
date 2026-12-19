@@ -16,8 +16,8 @@ mod retention;
 mod stopped_draft;
 mod trash;
 
-fn actor() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap()
+fn actor() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user1@test.example.com").unwrap()
 }
 fn link() -> Uuid {
     Uuid::parse_str("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa").unwrap()
@@ -91,7 +91,7 @@ fn prepared() -> PreparedSend {
         new_thread: None,
         restore_html: None,
         restore_text: snapshot.restore_body_text.clone(),
-        restore_macro: snapshot.restore_body_macro.clone(),
+        restore_quewd: snapshot.restore_body_macro.clone(),
         snapshot,
     }
 }
@@ -104,7 +104,7 @@ fn prepared_generation(generation: i32) -> PreparedSend {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn concurrent_replay_preserves_one_message_and_undo_deadline(
@@ -145,7 +145,7 @@ async fn concurrent_replay_preserves_one_message_and_undo_deadline(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_before_admission_is_a_durable_tombstone(
@@ -174,7 +174,7 @@ async fn cancellation_before_admission_is_a_durable_tombstone(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_restores_body_and_cannot_cancel_a_later_resend(
@@ -215,7 +215,7 @@ async fn cancellation_restores_body_and_cannot_cancel_a_later_resend(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn claimed_delivery_cannot_be_cancelled(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -249,7 +249,7 @@ async fn claimed_delivery_cannot_be_cancelled(pool: Pool<Postgres>) -> anyhow::R
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn attachment_mismatch_rolls_back_admission(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -317,7 +317,7 @@ fn service(
         enqueuer: crate::domain::ports::NoOpEnqueuer,
         crm_service: crm::domain::service::NoOpCrmService,
         entity_access_management_service: (),
-        macro_event_broker: quewd_event_broker::NoopMacroEventBroker,
+        macro_event_broker: quewd_event_broker::NoopQuewdEventBroker,
         sent_undo_delay_secs: 5,
         sender_provider: std::sync::Arc::new(
             crate::domain::senders::UnavailableEmailSenderProvider,
@@ -329,7 +329,7 @@ fn service(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn service_authorizes_send_cancel_and_status_before_touching_attempts(
@@ -337,7 +337,7 @@ async fn service_authorizes_send_cancel_and_status_before_touching_attempts(
 ) -> anyhow::Result<()> {
     let service = service(pool.clone());
     let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
-    let outsider = MacroUserIdStr::parse_from_str("macro|user2@test.com")?;
+    let outsider = QuewdUserIdStr::parse_from_str("macro|user2@test.example.com")?;
     assert!(
         service
             .send_email(outsider.clone(), link(), attempt, snapshot())
@@ -401,7 +401,7 @@ async fn service_authorizes_send_cancel_and_status_before_touching_attempts(
 mod inbox_move;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn attachment_edits_cannot_change_accepted_snapshot(
@@ -441,7 +441,7 @@ async fn attachment_edits_cannot_change_accepted_snapshot(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn omitted_restoration_fields_preserve_the_approved_body_on_cancel(
@@ -488,7 +488,7 @@ async fn omitted_restoration_fields_preserve_the_approved_body_on_cancel(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_repairs_draft_only_thread_metadata(
@@ -525,7 +525,7 @@ async fn cancellation_repairs_draft_only_thread_metadata(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn delivery_remains_terminal_after_provider_deletes_the_message(
@@ -585,7 +585,7 @@ async fn delivery_remains_terminal_after_provider_deletes_the_message(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn deletion_preserves_legacy_delivery_confirmation(
@@ -620,7 +620,7 @@ async fn deletion_preserves_legacy_delivery_confirmation(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_waiting_on_delivery_cannot_cancel_a_deleted_sent_message(
@@ -681,7 +681,7 @@ async fn wait_for_blocked_transaction(pool: &Pool<Postgres>, blocker: i32) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_waiting_on_legacy_changes_cannot_revoke_a_later_schedule(
@@ -747,7 +747,7 @@ async fn cancellation_waiting_on_legacy_changes_cannot_revoke_a_later_schedule(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn failed_preparation_can_be_cancelled_and_restored(
@@ -782,7 +782,7 @@ async fn failed_preparation_can_be_cancelled_and_restored(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn uncertain_delivery_stays_locked_on_cancel_and_schedule_changes(
@@ -822,7 +822,7 @@ async fn uncertain_delivery_stays_locked_on_cancel_and_schedule_changes(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn deleted_message_preserves_uncertain_delivery_authority(
@@ -859,7 +859,7 @@ async fn deleted_message_preserves_uncertain_delivery_authority(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn deleted_legacy_processing_message_remains_uncertain(
@@ -886,7 +886,7 @@ async fn deleted_legacy_processing_message_remains_uncertain(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn deleted_preparation_without_submission_can_be_cancelled(
@@ -911,7 +911,7 @@ async fn deleted_preparation_without_submission_can_be_cancelled(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn legacy_snapshot_without_sender_replays_the_original_attempt(
@@ -943,7 +943,7 @@ async fn legacy_snapshot_without_sender_replays_the_original_attempt(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn native_provider_attachments_are_part_of_the_approved_send(
@@ -972,7 +972,7 @@ async fn native_provider_attachments_are_part_of_the_approved_send(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("email_draft"))
 )]
 async fn outlook_delivery_stays_with_the_provider_coordinator(

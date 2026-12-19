@@ -6,7 +6,7 @@ use crate::domain::{CodeModeError, ExecutionId};
 use agent_session::domain::model::AgentSessionId;
 use dynamic_ui::View;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -44,7 +44,7 @@ impl ReviewService {
     pub async fn present_view(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         input: PresentView,
     ) -> Result<(), CodeModeError> {
         let session = self.authorize(access, actor).await?;

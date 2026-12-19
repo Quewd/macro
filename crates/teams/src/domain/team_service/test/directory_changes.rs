@@ -12,7 +12,7 @@ fn team(team_id: uuid::Uuid) -> Team {
         team_id,
         "Contacts Team".to_string(),
         "contacts-team".to_string(),
-        MacroUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(OWNER).unwrap().into_owned(),
         false,
         true,
     )
@@ -50,7 +50,7 @@ fn roster_and_member_changes() -> Vec<DirectoryChange> {
 async fn accepting_an_invite_names_the_joiner_and_the_roster() {
     let team_id = uuid::Uuid::from_u128(0x6330_0001);
     let invite_id = uuid::Uuid::from_u128(0x6330_0002);
-    let member = MacroUserIdStr::parse_from_str(MEMBER).unwrap();
+    let member = QuewdUserIdStr::parse_from_str(MEMBER).unwrap();
     let team_repository = make_enterprise_join_team_repository(team_id, invite_id, &member)
         .with_team(team(team_id))
         .with_team_members(vec![
@@ -73,7 +73,7 @@ async fn accepting_an_invite_names_the_joiner_and_the_roster() {
 #[tokio::test]
 async fn joining_by_domain_names_the_joiner_and_the_roster() {
     let team_id = uuid::Uuid::from_u128(0x6330_0003);
-    let member = MacroUserIdStr::parse_from_str(MEMBER).unwrap();
+    let member = QuewdUserIdStr::parse_from_str(MEMBER).unwrap();
     let team_repository = make_enterprise_domain_join_team_repository(team_id, &member)
         .with_team(team(team_id))
         .with_team_members(vec![
@@ -98,7 +98,7 @@ async fn joining_by_domain_names_the_joiner_and_the_roster() {
 async fn a_rolled_back_join_names_nobody() {
     let team_id = uuid::Uuid::from_u128(0x6330_0004);
     let invite_id = uuid::Uuid::from_u128(0x6330_0005);
-    let member = MacroUserIdStr::parse_from_str(MEMBER).unwrap();
+    let member = QuewdUserIdStr::parse_from_str(MEMBER).unwrap();
     let team_repository = make_enterprise_join_team_repository(team_id, invite_id, &member)
         .with_team(team(team_id))
         .with_team_members(vec![make_team_member(team_id, TEAMMATE, TeamRole::Member)]);
@@ -131,8 +131,8 @@ async fn a_rolled_back_join_names_nobody() {
 #[tokio::test]
 async fn removing_a_member_names_them_and_the_remaining_roster() {
     let team_id = uuid::Uuid::from_u128(0x6330_0006);
-    let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
-    let member = MacroUserIdStr::parse_from_str(MEMBER).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER).unwrap();
+    let member = QuewdUserIdStr::parse_from_str(MEMBER).unwrap();
     let team_repository =
         make_enterprise_remove_user_repository(team_id, &member, TeamRole::Member)
             .with_team(team(team_id))
@@ -153,8 +153,8 @@ async fn removing_a_member_names_them_and_the_remaining_roster() {
 #[tokio::test]
 async fn a_failed_directory_change_does_not_undo_a_removal() {
     let team_id = uuid::Uuid::from_u128(0x6330_0007);
-    let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
-    let member = MacroUserIdStr::parse_from_str(MEMBER).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER).unwrap();
+    let member = QuewdUserIdStr::parse_from_str(MEMBER).unwrap();
     let team_repository =
         make_enterprise_remove_user_repository(team_id, &member, TeamRole::Member)
             .with_team(team(team_id));
@@ -173,7 +173,7 @@ async fn a_failed_directory_change_does_not_undo_a_removal() {
 #[tokio::test]
 async fn deleting_a_team_names_every_member_to_every_member() {
     let team_id = uuid::Uuid::from_u128(0x6330_0008);
-    let owner = MacroUserIdStr::parse_from_str(OWNER).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(OWNER).unwrap();
     let mut team_repository =
         MockTeamRepository::new(Vec::new(), "Team", Arc::new(Mutex::new(Vec::new())));
     team_repository.team_members = vec![

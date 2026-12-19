@@ -482,7 +482,7 @@ async fn a_server_that_cannot_record_starts_calls_unrecorded_and_says_so() {
     rtc.expect_start_room_composite_egress().never();
     let service = service(repo, rtc).without_recording();
 
-    let actor = MacroUserIdStr::parse_from_str(&organizer).unwrap();
+    let actor = QuewdUserIdStr::parse_from_str(&organizer).unwrap();
     let shown = service.get_recording_settings(actor).await.unwrap();
     assert!(!shown.recording_enabled, "Settings shows recording as on");
     assert!(!shown.recording_available);

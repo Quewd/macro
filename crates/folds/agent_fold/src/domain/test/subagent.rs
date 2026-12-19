@@ -11,7 +11,7 @@ use crate::domain::model::{
 use crate::domain::ports::FoldMachine;
 use crate::domain::test::util::{Frame, capturing_warnings};
 use crate::testing::fixtures::{
-    SUBAGENT_CLAUDE_CODE, SUBAGENT_CURSOR, SUBAGENT_MACRO_INMEM, SUBAGENT_OPENCODE,
+    SUBAGENT_CLAUDE_CODE, SUBAGENT_CURSOR, SUBAGENT_QUEWD_INMEM, SUBAGENT_OPENCODE,
 };
 use crate::testing::parse_log;
 use agent_client_protocol::schema::v1::ToolKind;
@@ -181,8 +181,8 @@ fn opencode_reports_the_child_session_and_strips_the_task_wrapper() {
 /// tool's `{ "result" }` response read as the answer rather than shown as
 /// JSON.
 #[test]
-fn the_inmem_agents_subagent_tool_folds_to_a_subagent_not_a_macro_tool() {
-    let (messages, warnings) = capturing_warnings(|| fold(parse_log(SUBAGENT_MACRO_INMEM)));
+fn the_inmem_agents_subagent_tool_folds_to_a_subagent_not_a_quewd_tool() {
+    let (messages, warnings) = capturing_warnings(|| fold(parse_log(SUBAGENT_QUEWD_INMEM)));
     assert_eq!(warnings, vec![]);
     let agent = agent_message(&messages);
     let [part] = subagent_parts(agent)[..] else {
@@ -274,7 +274,7 @@ fn the_fixtures_name_their_harnesses() {
         (SUBAGENT_CLAUDE_CODE, Harness::ClaudeCode),
         (SUBAGENT_OPENCODE, Harness::OpenCode),
         (SUBAGENT_CURSOR, Harness::Cursor),
-        (SUBAGENT_MACRO_INMEM, Harness::Macro),
+        (SUBAGENT_QUEWD_INMEM, Harness::Macro),
     ] {
         let mut machine = FoldMachineImpl::new();
         for entry in parse_log(fixture) {

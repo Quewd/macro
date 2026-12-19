@@ -1,5 +1,5 @@
 use bot_id::BotId;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -73,7 +73,7 @@ pub struct Channel {
     pub updated_at: chrono::DateTime<chrono::Utc>,
     /// Channel owner.
     #[cfg_attr(feature = "schema", schema(value_type = String))]
-    pub owner_id: MacroUserIdStr<'static>,
+    pub owner_id: QuewdUserIdStr<'static>,
 }
 
 /// Lightweight channel message for soup payloads.
@@ -321,7 +321,7 @@ pub struct ChannelParticipant {
     pub channel_id: ChannelId,
     /// Participant user id.
     #[cfg_attr(feature = "schema", schema(value_type = String))]
-    pub user_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
+    pub user_id: quewd_user_id::user_id::QuewdUserIdStr<'static>,
     /// Participant role in the channel.
     pub role: ParticipantRole,
     /// Timestamp when the participant joined the channel.
@@ -473,7 +473,7 @@ impl ChannelParticipant {
     ) -> Result<Self, quewd_user_id::error::ParseErr> {
         Ok(Self {
             channel_id: ChannelId(participant.channel_id),
-            user_id: MacroUserIdStr::parse_from_str(&participant.user_id)?.into_owned(),
+            user_id: QuewdUserIdStr::parse_from_str(&participant.user_id)?.into_owned(),
             role: ParticipantRole::new_from_channels(participant.role),
             joined_at: participant.joined_at,
             left_at: participant.left_at,

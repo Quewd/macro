@@ -14,8 +14,8 @@ use harnesses::domain::ports::HarnessRepo;
 use hosted_runtimes::domain::ids::ComputerId;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use quewd_authorization::{
-    MacroAuthorizationService,
-    inbound::axum::{HarnessOnly, MacroAuthorizationExtractor, MacroAuthorizationState},
+    QuewdAuthorizationService,
+    inbound::axum::{HarnessOnly, QuewdAuthorizationExtractor, QuewdAuthorizationState},
 };
 use serde::Serialize;
 
@@ -142,7 +142,7 @@ impl<R: HarnessRepo> Issuer<R> {
 
 struct RouteState<R, A> {
     issuer: Arc<Issuer<R>>,
-    auth: MacroAuthorizationState<A>,
+    auth: QuewdAuthorizationState<A>,
 }
 
 impl<R, A> Clone for RouteState<R, A> {
@@ -154,18 +154,18 @@ impl<R, A> Clone for RouteState<R, A> {
     }
 }
 
-impl<R, A> FromRef<RouteState<R, A>> for MacroAuthorizationState<A> {
+impl<R, A> FromRef<RouteState<R, A>> for QuewdAuthorizationState<A> {
     fn from_ref(state: &RouteState<R, A>) -> Self {
         state.auth.clone()
     }
 }
 
-pub(crate) fn router<R: HarnessRepo, A: MacroAuthorizationService>(
+pub(crate) fn router<R: HarnessRepo, A: QuewdAuthorizationService>(
     pem: Option<&str>,
     key_id: Option<&str>,
     environment: Environment,
     harnesses: R,
-    auth: MacroAuthorizationState<A>,
+    auth: QuewdAuthorizationState<A>,
 ) -> anyhow::Result<Router> {
     let Some(pem) = pem.filter(|pem| !pem.trim().is_empty()) else {
         return Ok(Router::new());
@@ -179,9 +179,9 @@ pub(crate) fn router<R: HarnessRepo, A: MacroAuthorizationService>(
         .with_state(RouteState { issuer, auth }))
 }
 
-async fn assertion<R: HarnessRepo, A: MacroAuthorizationService>(
+async fn assertion<R: HarnessRepo, A: QuewdAuthorizationService>(
     State(state): State<RouteState<R, A>>,
-    caller: MacroAuthorizationExtractor<A, HarnessOnly>,
+    caller: QuewdAuthorizationExtractor<A, HarnessOnly>,
 ) -> Result<impl IntoResponse, StatusCode> {
     let token = state
         .issuer

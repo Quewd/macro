@@ -18,7 +18,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{Postgres, Transaction};
 use system_properties::{StatusOption, SystemPropertyKey};
 use uuid::Uuid;
@@ -90,7 +90,7 @@ impl TryFrom<SessionRow> for PlannedSession {
     type Error = PgTimeTrackingError;
 
     fn try_from(row: SessionRow) -> Result<Self, Self::Error> {
-        let user_id = MacroUserIdStr::parse_from_str(&row.user_id)
+        let user_id = QuewdUserIdStr::parse_from_str(&row.user_id)
             .map_err(|_| PgTimeTrackingError::InvalidRow(format!("session {} user id", row.id)))?
             .into_owned();
         let minutes = u16::try_from((row.ends_at - row.starts_at).num_minutes())
@@ -135,7 +135,7 @@ async fn session_by_id<'e, E: sqlx::PgExecutor<'e>>(
 async fn session_task<'e, E: sqlx::PgExecutor<'e>>(
     executor: E,
     id: Uuid,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
 ) -> Result<Option<String>, PgTimeTrackingError> {
     let session = sqlx::query!(
         "SELECT task_id, user_id FROM time_planned_session WHERE id = $1",
@@ -160,7 +160,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
     async fn task_sessions(
         &self,
         task_id: &str,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         limit: u16,
         after: Option<PlannedSessionCursor>,
         from: Option<DateTime<Utc>>,
@@ -230,7 +230,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
     )]
     async fn sessions_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         range: SessionRange,
         limit: u16,
     ) -> Result<Vec<PlannedSession>, Self::Err> {
@@ -273,7 +273,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
     )]
     async fn entries_between(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         days: DayRange,
         limit: u16,
     ) -> Result<Vec<TimeEntry>, Self::Err> {
@@ -357,7 +357,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
     async fn move_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         span: SessionSpan,
     ) -> Result<MoveSessionOutcome, Self::Err> {
         let mut tx = self.begin().await?;
@@ -393,7 +393,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
     async fn remove_session(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<RemoveSessionOutcome, Self::Err> {
         let mut tx = self.begin().await?;
         let Some(task_id) = session_task(&mut *tx, id, user_id).await? else {
@@ -473,7 +473,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
         &self,
         task_id: &str,
         after: DateTime<Utc>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let mut tx = self.begin_timed(Plan::Custom).await?;
         // A stop locks its timer, then deletes the timer's session; the
         // delete below locks sessions, then clears their timers' links.
@@ -531,7 +531,7 @@ impl PlannedSessionRepository for PgTimeTrackingRepository {
         people
             .into_iter()
             .map(|person| {
-                MacroUserIdStr::parse_from_str(&person)
+                QuewdUserIdStr::parse_from_str(&person)
                     .map(|person| person.into_owned())
                     .map_err(|_| {
                         PgTimeTrackingError::InvalidRow("released session user id".to_owned())

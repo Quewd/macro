@@ -5,13 +5,13 @@ import {
   CallEndedError,
   InOtherCallError,
   Quewd,
-} from '@macro-inc/sdk';
+} from '@quewd/sdk';
 import type {
   CallConnection,
   connectRoom,
   publishScreen,
   ScreenFrame,
-} from '@macro-inc/sdk/calls/node';
+} from '@quewd/sdk/calls/node';
 import { joinErrorRules } from '../arbiter.ts';
 import {
   type CallApi,
@@ -73,7 +73,7 @@ const record = (
  * is typed against the real `Quewd` and nothing here can reach the network:
  * a namespace a test didn't replace would need a request, and the key is fake.
  */
-const fakeMacro = (
+const fakeQuewd = (
   parts: Readonly<{
     calls?: object;
     channels?: object;
@@ -105,7 +105,7 @@ const apiOver = (macro: Quewd): CallApi =>
 
 /** A Quewd whose every way into a call is recorded. `live` is the channel's live call, if any. */
 const joinable = (actions: Actions, live: string | null = null) =>
-  fakeMacro({
+  fakeQuewd({
     calls: {
       byId: (id: string) => ({
         join: async (options: unknown) => {
@@ -246,7 +246,7 @@ test("the connection keeps its own leave, and a second leave's 404 is swallowed"
 
   const failing = (status: number) =>
     apiOver(
-      fakeMacro({
+      fakeQuewd({
         calls: {
           byId: (id: string) => ({
             join: async () => ({
@@ -304,7 +304,7 @@ test("the active list is shared by one tick's readers, and a call's details are 
   const counts = { details: 0, meetings: 0 };
   let active = 0;
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       calls: {
         active: async () => {
           active += 1;
@@ -349,7 +349,7 @@ test("a failed read of a call's details is tried again, not remembered", async (
       return { id: 'cy' };
     },
   };
-  const api = apiOver(fakeMacro({ calls: { active: async () => [live] } }));
+  const api = apiOver(fakeQuewd({ calls: { active: async () => [live] } }));
   expect(String(await thrown(api.activeCalls()))).toContain('gateway');
   fail = false;
   expect(await api.activeCalls()).toMatchObject([{ callId: 'c' }]);
@@ -358,7 +358,7 @@ test("a failed read of a call's details is tried again, not remembered", async (
 test('a meeting whose link has no token has none, and a channel call with no channel is an error', async () => {
   const counts = { details: 0, meetings: 0 };
   const tokenless = apiOver(
-    fakeMacro({
+    fakeQuewd({
       calls: {
         active: async () => [
           record('m', 'standalone', counts, {
@@ -372,7 +372,7 @@ test('a meeting whose link has no token has none, and a channel call with no cha
     { callId: 'm', token: null },
   ]);
   const orphan = apiOver(
-    fakeMacro({
+    fakeQuewd({
       calls: {
         active: async () => [record('c', 'channel', counts, { channel: null })],
       },
@@ -391,7 +391,7 @@ test("tokenOf is the decoded end of a meeting's link", () => {
 test("attendees come from the call's roster, by the call id the live list gave for that token", async () => {
   const counts = { details: 0, meetings: 0 };
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       calls: {
         active: async () => [record('m', 'standalone', counts)],
         byId: (id: string) => ({
@@ -410,7 +410,7 @@ test('a channel is a DM by its type, and a name that failed to load is empty and
   let reads = 0;
   let named = false;
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       channels: {
         byId: (id: string) => ({
           type: async () => {
@@ -465,7 +465,7 @@ test("messagesSince is oldest first, at most 100, with the author's name or thei
   const asked: unknown[][] = [];
   const channel = (count: number) =>
     apiOver(
-      fakeMacro({
+      fakeQuewd({
         channels: {
           byId: (id: string) => ({
             messagesAfter: async function* (since: string) {
@@ -509,7 +509,7 @@ test("messagesSince is oldest first, at most 100, with the author's name or thei
 
 test("who wrote a message is Quewd's record of it, with whether it was a DM", async () => {
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       channels: {
         byId: (channelId: string) => ({
           type: async () => (channelId === 'dm' ? 'direct_message' : 'public'),
@@ -532,7 +532,7 @@ test("who wrote a message is Quewd's record of it, with whether it was a DM", as
 test('me, members, and the DM channel', async () => {
   const _actions: Actions = [];
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       users: {
         me: async () => ({ id: 'macro|agent@example.com' }),
         byId: (id: string) => ({ id }),
@@ -561,7 +561,7 @@ test('me, members, and the DM channel', async () => {
 });
 
 test("publishScreen is the SDK's, with the room, the frames and the options as given", async () => {
-  const api = apiOver(fakeMacro({}));
+  const api = apiOver(fakeQuewd({}));
   const room = new Room();
   const frames = (async function* (): AsyncGenerator<ScreenFrame> {})();
   published.length = 0;
@@ -576,7 +576,7 @@ test('watch listens for the five call events on a stream of its own, and stoppin
   let stopped = 0;
   let changes = 0;
   const api = apiOver(
-    fakeMacro({
+    fakeQuewd({
       events: {
         on: (name: string, handler: () => void) => {
           handlers.set(name, handler);
@@ -690,14 +690,14 @@ test("the SDK's room helper, LiveKit Agents and the agent resolve one @livekit/r
   const from = (specifier: string): string =>
     Bun.resolveSync(rtc, Bun.resolveSync(specifier, import.meta.dir));
   const ours = Bun.resolveSync(rtc, import.meta.dir);
-  expect(from('@macro-inc/sdk/calls/node')).toBe(ours);
+  expect(from('@quewd/sdk/calls/node')).toBe(ours);
   expect(from('@livekit/agents')).toBe(ours);
 });
 
 test("postChat goes where the sidebar is: a channel call's thread, else the call's own chat", async () => {
   const posts: unknown[][] = [];
   const macro = (channelCall: boolean) =>
-    fakeMacro({
+    fakeQuewd({
       calls: {
         byId: (id: string) => ({
           discussion: async () =>

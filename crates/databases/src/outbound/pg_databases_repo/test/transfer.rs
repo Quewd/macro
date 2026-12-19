@@ -9,7 +9,7 @@ use crate::domain::transfer::{
 };
 use crate::outbound::pg_cell_store::{PgCellStore, PgCellStoreError};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_records_initial_values_in_history(pool: PgPool) {
     let (repo, existing, name) = fixture(&pool).await;
     let postal_code = insert_definition(&pool, "Postal code").await;
@@ -77,7 +77,7 @@ async fn an_import_records_initial_values_in_history(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn imports_are_atomic_and_retries_do_not_duplicate_rows(pool: PgPool) {
     let (repo, existing, definition) = fixture(&pool).await;
     let store = PgCellStore::new(pool.clone(), PropertiesPgRepo::new(pool.clone()));
@@ -180,7 +180,7 @@ async fn imports_are_atomic_and_retries_do_not_duplicate_rows(pool: PgPool) {
     assert_eq!(fingerprint, same);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn failed_import_rolls_back_table_columns_and_all_rows(pool: PgPool) {
     let (repo, existing, _) = fixture(&pool).await;
     let store = PgCellStore::new(pool.clone(), PropertiesPgRepo::new(pool.clone()));

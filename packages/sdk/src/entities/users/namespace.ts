@@ -1,6 +1,6 @@
 import type { ContactList } from '../../../generated/contacts/types.gen';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import {
   type IterationOptions,
   iterate,
@@ -35,7 +35,7 @@ export interface ListMembersOptions extends IterationOptions {
  * @routing Use when looking up people, your teammates or contacts lists, or their profiles; not managing team membership, or changing the user's own profile (`macro.me`).
  */
 export class UserNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** A handle to a user by id. */
   byId(id: string): User {
@@ -147,7 +147,7 @@ export class UserNamespace {
     options?: ListMembersOptions,
   ): AsyncGenerator<User> {
     if (!CONTACT_LISTS.includes(list))
-      throw new MacroError(
+      throw new QuewdError(
         `users.inList: unknown list \`${list}\`; use one of ${CONTACT_LISTS.join(', ')}.`,
       );
     return iterate('users.inList', options, { pageSize: true }, () =>

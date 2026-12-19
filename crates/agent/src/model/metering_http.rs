@@ -44,7 +44,7 @@ pub struct MeteredHttpClient<H = http_client::ReqwestClient> {
     protocol: WireProtocol,
     /// Whether the key is Quewd's own, so a suspended or out-of-credit
     /// response is a Quewd outage worth alerting on.
-    macro_account: bool,
+    quewd_account: bool,
     /// The dedicated Gemini 4 credential and the models it may serve.
     gemini_4: Option<(HeaderValue, &'static [&'static str])>,
     /// Private signature replay for one Gemini turn. While set, Rig never
@@ -184,7 +184,7 @@ fn record_request_settings(span: &tracing::Span, protocol: WireProtocol, body: &
         span.set_str(attr::OPENAI_REQUEST_SERVICE_TIER, tier);
     }
     if let Some(speed) = body.get("speed").and_then(Value::as_str) {
-        span.set_str(attr::MACRO_REQUEST_SPEED, speed);
+        span.set_str(attr::QUEWD_REQUEST_SPEED, speed);
     }
     let effort = body
         .pointer("/reasoning/effort")
@@ -192,7 +192,7 @@ fn record_request_settings(span: &tracing::Span, protocol: WireProtocol, body: &
         .or_else(|| body.get("reasoning_effort"))
         .and_then(Value::as_str);
     if let Some(effort) = effort {
-        span.set_str(attr::MACRO_REQUEST_REASONING_EFFORT, effort);
+        span.set_str(attr::QUEWD_REQUEST_REASONING_EFFORT, effort);
     }
 }
 
@@ -212,7 +212,7 @@ impl<H> MeteredHttpClient<H> {
             inner,
             provider: provider.into(),
             protocol,
-            macro_account: true,
+            quewd_account: true,
             gemini_4: None,
             gemini_replay: None,
         }
@@ -221,7 +221,7 @@ impl<H> MeteredHttpClient<H> {
     /// This client authenticating with an agent's own key: its account
     /// failures are the agent owner's billing, not a Quewd outage.
     pub fn with_agent_api_key(mut self) -> Self {
-        self.macro_account = false;
+        self.quewd_account = false;
         self
     }
 
@@ -248,7 +248,7 @@ impl<H> MeteredHttpClient<H> {
     /// Log a response that means Quewd's account with the provider is
     /// suspended or out of credit (see [`genai_telemetry::provider_account`]).
     fn report_account_failure<T>(&self, result: &http_client::Result<T>) {
-        if !self.macro_account {
+        if !self.quewd_account {
             return;
         }
 
@@ -284,11 +284,11 @@ impl<H> MeteredHttpClient<H> {
             let applied = replay.apply(body);
             let span = tracing::Span::current();
             span.set_i64(
-                attr::MACRO_GEMINI_REPLAY_RESTORED,
+                attr::QUEWD_GEMINI_REPLAY_RESTORED,
                 i64::try_from(applied.restored).unwrap_or(i64::MAX),
             );
             span.set_i64(
-                attr::MACRO_GEMINI_REPLAY_UNSIGNED,
+                attr::QUEWD_GEMINI_REPLAY_UNSIGNED,
                 i64::try_from(applied.unsigned).unwrap_or(i64::MAX),
             );
             *request.body_mut() = serde_json::to_vec(body)

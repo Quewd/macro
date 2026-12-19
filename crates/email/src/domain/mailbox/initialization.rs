@@ -1,6 +1,6 @@
 //! Verified-grant adoption and Quewd sharing policy, separate from provider sync.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::future::Future;
 use uuid::Uuid;
 
@@ -50,7 +50,7 @@ pub struct VerifiedMailboxGrant {
 #[derive(Debug, Clone)]
 pub struct InitializeMailbox {
     pub attempt: Uuid,
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
     pub actor_fusion_id: Uuid,
     pub force_share: bool,
 }
@@ -59,7 +59,7 @@ pub struct InitializeMailbox {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ExistingMailbox {
     pub id: Uuid,
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     pub grant_id: Option<Uuid>,
     pub grant_generation: i64,
     pub sync_generation: i64,
@@ -76,19 +76,19 @@ pub struct ExistingMailbox {
 pub struct InitializationSnapshot {
     pub entitlement: crate::domain::inbox_entitlement::InboxConnectionFacts,
     pub existing: Option<ExistingMailbox>,
-    pub account_for_email: Option<MacroUserIdStr<'static>>,
+    pub account_for_email: Option<QuewdUserIdStr<'static>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InitializationDecision {
     Create {
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     },
     Reconnect,
     Delegate,
     /// Move the existing link to `owner`, keeping its one synced copy.
     Rehome {
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
     },
     Promote,
 }
@@ -267,7 +267,7 @@ fn decide(
 fn address_owner(
     request: &InitializeMailbox,
     snapshot: &InitializationSnapshot,
-) -> MacroUserIdStr<'static> {
+) -> QuewdUserIdStr<'static> {
     snapshot
         .account_for_email
         .clone()

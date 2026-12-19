@@ -6,7 +6,7 @@
 
 use super::channels::{ChannelDirectory, ChannelProjection, ChannelRelation};
 use crate::domain::models::backfill::{ChannelType, LegacyEdge};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -159,8 +159,8 @@ impl LegacyAudit {
     pub fn add_edge(&mut self, edge: &LegacyEdge, channels: &ChannelDirectory) {
         self.edges += 1;
         let ends = (
-            MacroUserIdStr::try_from(edge.user1.clone()),
-            MacroUserIdStr::try_from(edge.user2.clone()),
+            QuewdUserIdStr::try_from(edge.user1.clone()),
+            QuewdUserIdStr::try_from(edge.user2.clone()),
         );
         let (Ok(user1), Ok(user2)) = ends else {
             self.add_class(DirectionClass::InvalidId);

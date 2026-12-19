@@ -3,7 +3,7 @@ use crate::domain::email_policy_api::{
     EmailPolicyAuthoringRepository, EmailPolicyAuthoringTransaction,
 };
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn target_reads_and_locks_preserve_team_visibility_and_live_state(
     pool: PgPool,
 ) -> anyhow::Result<()> {

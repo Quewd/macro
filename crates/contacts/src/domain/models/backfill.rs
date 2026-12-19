@@ -4,7 +4,7 @@
 
 use crate::domain::models::list::InboxProvider;
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// The type of a channel, as stored.
@@ -41,7 +41,7 @@ pub struct ChannelMember {
     /// The channel.
     pub channel_id: Uuid,
     /// The member.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// When they joined.
     pub joined_at: DateTime<Utc>,
     /// When they left, if the row was kept. People's rows are deleted when
@@ -60,7 +60,7 @@ pub struct ChannelSnapshot {
     /// When the snapshot was taken.
     pub taken_at: DateTime<Utc>,
     /// The Quewd users it lists that still have an account.
-    pub users: Vec<MacroUserIdStr<'static>>,
+    pub users: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// A connected inbox.

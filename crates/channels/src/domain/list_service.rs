@@ -3,7 +3,7 @@
 use std::{collections::HashMap, str::FromStr};
 
 use frecency::domain::{models::AggregateFrecency, ports::AggregateFrecencyStorage};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -13,7 +13,7 @@ mod test;
 async fn get_channel_frecency<'a, Frec: AggregateFrecencyStorage>(
     service: &Frec,
     include_frecency: bool,
-    user: MacroUserIdStr<'a>,
+    user: QuewdUserIdStr<'a>,
     entities: &'a [model_entity::Entity<'a>],
 ) -> Result<Vec<AggregateFrecency>, Frec::Err> {
     if include_frecency {
@@ -107,7 +107,7 @@ where
             .iter()
             .flat_map(|chan| chan.participants.iter().map(|p| p.user_id.as_str()))
             .filter_map(|id| {
-                MacroUserIdStr::parse_from_str(id)
+                QuewdUserIdStr::parse_from_str(id)
                     .ok()
                     .map(|id| id.into_owned())
             })
@@ -197,7 +197,7 @@ where
 
     fn get_activities(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<Activity>, rootcause::Report>> + Send {
         self.channels.get_channel_list_activities(user)
     }
@@ -218,7 +218,7 @@ where
 
     fn get_names(
         &self,
-        names: std::collections::HashSet<MacroUserIdStr<'_>>,
+        names: std::collections::HashSet<QuewdUserIdStr<'_>>,
     ) -> impl Future<Output = Result<Vec<UserName>, rootcause::Report>> + Send {
         self.users.get_names_for_ids(names)
     }
@@ -243,7 +243,7 @@ fn resolve_channel_name(
                 .iter()
                 .filter(|p| p.user_id != viewer_user_id)
                 .filter_map(|p| {
-                    MacroUserIdStr::try_from(p.user_id.clone())
+                    QuewdUserIdStr::try_from(p.user_id.clone())
                         .ok()
                         .map(|id| id_to_display_name(&id, name_lookup))
                 })
@@ -259,7 +259,7 @@ fn resolve_channel_name(
             .iter()
             .filter(|p| p.user_id != viewer_user_id)
             .find_map(|p| {
-                MacroUserIdStr::try_from(p.user_id.clone())
+                QuewdUserIdStr::try_from(p.user_id.clone())
                     .ok()
                     .map(|id| id_to_display_name(&id, name_lookup))
             })
@@ -267,7 +267,7 @@ fn resolve_channel_name(
     }
 }
 
-fn id_to_display_name(user_id: &MacroUserIdStr<'static>, name_lookup: &NameLookup) -> String {
+fn id_to_display_name(user_id: &QuewdUserIdStr<'static>, name_lookup: &NameLookup) -> String {
     match name_lookup.get(user_id) {
         Some(name) if !name.trim().is_empty() => name.clone(),
         _ => fallback_user_name(user_id),
@@ -276,6 +276,7 @@ fn id_to_display_name(user_id: &MacroUserIdStr<'static>, name_lookup: &NameLooku
 
 #[cfg(test)]
 mod tests {
+    use quewd_user_id::user_id::QuewdUserIdStr as MacroUserIdStr;
     use super::*;
 
     #[test]

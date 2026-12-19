@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 
 use super::{AgentMailboxService, MAX_QUEUED_SENDS, SEND_LIMITS, internal};
@@ -72,7 +72,7 @@ where
             .map_err(internal)?;
 
         // Each claimed send is `sending` now: one hint per agent.
-        let mut claimed_by_agent: HashMap<&MacroUserIdStr<'static>, Vec<ProviderMessageId>> =
+        let mut claimed_by_agent: HashMap<&QuewdUserIdStr<'static>, Vec<ProviderMessageId>> =
             HashMap::new();
         for due in &claimed {
             claimed_by_agent
@@ -231,7 +231,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> Result<(), AgentMailboxError> {
         self.ensure(agent).await?;
@@ -254,7 +254,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<SendCaps, AgentMailboxError> {
         self.ensure(agent).await?;
         self.repository

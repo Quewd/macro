@@ -1,7 +1,7 @@
 use channels::outbound::channel_name::batch_resolve_channel_names;
 use indexmap::IndexMap;
 use item_filters::CallStatus;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::{EntityReference, EntityType};
 use models_search::call_record::{
     CallRecordMetadata, CallRecordSearchResponseItem, CallRecordSearchResponseItemWithMetadata,
@@ -43,7 +43,7 @@ pub(in crate::api::search) async fn enrich_call_records(
             .map_err(SearchError::InternalError)?;
 
     let viewer_user_id =
-        MacroUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
+        QuewdUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
     let unique_channel_ids: Vec<Uuid> = {
         let mut seen: std::collections::HashSet<Uuid> = std::collections::HashSet::new();
         metadata_rows

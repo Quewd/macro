@@ -61,22 +61,22 @@ use std::{
     time::Duration,
 };
 
-use ::agent_session::domain::events::AgentSessionLifecycleMacroEvent;
-use ::call::domain::events::CallMacroEvent;
-use ::chat::domain::events::ChatMacroEvent;
-use ::email::domain::events::EmailMacroEvent;
-use calendar_events::domain::events::CalendarMacroEvent;
-use channels::domain::broker_events::ChannelMacroEvent;
-use documents::domain::events::DocumentMacroEvent;
+use ::agent_session::domain::events::AgentSessionLifecycleQuewdEvent;
+use ::call::domain::events::CallQuewdEvent;
+use ::chat::domain::events::ChatQuewdEvent;
+use ::email::domain::events::EmailQuewdEvent;
+use calendar_events::domain::events::CalendarQuewdEvent;
+use channels::domain::broker_events::ChannelQuewdEvent;
+use documents::domain::events::DocumentQuewdEvent;
 use kafka_util::{
     GroupName, InitialOffset, KafkaEventConsumer, Prefetch, consumer_span, record_span_error,
 };
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection, QuewdEventConsumerService,
 };
-use messages::outbound::broker::MessageMacroEvent;
-use projects::domain::events::ProjectMacroEvent;
-use properties::domain::events::PropertyMacroEvent;
+use messages::outbound::broker::MessageQuewdEvent;
+use projects::domain::events::ProjectQuewdEvent;
+use properties::domain::events::PropertyQuewdEvent;
 use rdkafka::{
     Offset, TopicPartitionList,
     consumer::CommitMode,
@@ -137,35 +137,35 @@ impl GroupName for SearchProcessingConsumerGroup {
 
 /// One member of the consumer group, reading one [`Lane`]'s topics.
 type LaneConsumer<L> =
-    MacroEventConsumerService<L, KafkaConsumerAdapter<SearchProcessingConsumerGroup, L>>;
+    QuewdEventConsumerService<L, KafkaConsumerAdapter<SearchProcessingConsumerGroup, L>>;
 
 quewd_event_broker::declare_topics!(
-    DeclaredMacroEvent:
-        AgentSessionLifecycleMacroEvent,
-        CalendarMacroEvent,
-        CallMacroEvent,
-        ChannelMacroEvent,
-        ChatMacroEvent,
-        DocumentMacroEvent,
-        EmailMacroEvent,
-        MessageMacroEvent,
-        ProjectMacroEvent,
-        PropertyMacroEvent,
+    DeclaredQuewdEvent:
+        AgentSessionLifecycleQuewdEvent,
+        CalendarQuewdEvent,
+        CallQuewdEvent,
+        ChannelQuewdEvent,
+        ChatQuewdEvent,
+        DocumentQuewdEvent,
+        EmailQuewdEvent,
+        MessageQuewdEvent,
+        ProjectQuewdEvent,
+        PropertyQuewdEvent,
 );
 
-quewd_event_broker::declare_topics!(EmailLaneEvent: EmailMacroEvent);
+quewd_event_broker::declare_topics!(EmailLaneEvent: EmailQuewdEvent);
 
 quewd_event_broker::declare_topics!(
     LiveLaneEvent:
-        AgentSessionLifecycleMacroEvent,
-        CalendarMacroEvent,
-        CallMacroEvent,
-        ChannelMacroEvent,
-        ChatMacroEvent,
-        DocumentMacroEvent,
-        MessageMacroEvent,
-        ProjectMacroEvent,
-        PropertyMacroEvent,
+        AgentSessionLifecycleQuewdEvent,
+        CalendarQuewdEvent,
+        CallQuewdEvent,
+        ChannelQuewdEvent,
+        ChatQuewdEvent,
+        DocumentQuewdEvent,
+        MessageQuewdEvent,
+        ProjectQuewdEvent,
+        PropertyQuewdEvent,
 );
 
 /// The topics one group member reads into its own poll loop and workers, so
@@ -175,7 +175,7 @@ quewd_event_broker::declare_topics!(
 /// committed offsets carry over and each topic's partitions are shared among
 /// the tasks' members for its lane.
 pub(crate) trait Lane:
-    MacroEventCollection + Into<DeclaredMacroEvent> + Send + 'static
+    QuewdEventCollection + Into<DeclaredQuewdEvent> + Send + 'static
 {
     /// The lane's name, as the backlog metrics name it.
     const NAME: &'static str;
@@ -213,28 +213,28 @@ impl LeaveTogether {
     }
 }
 
-impl From<EmailLaneEvent> for DeclaredMacroEvent {
+impl From<EmailLaneEvent> for DeclaredQuewdEvent {
     fn from(event: EmailLaneEvent) -> Self {
         match event {
-            EmailLaneEvent::EmailMacroEvent(event) => Self::EmailMacroEvent(event),
+            EmailLaneEvent::EmailQuewdEvent(event) => Self::EmailQuewdEvent(event),
         }
     }
 }
 
-impl From<LiveLaneEvent> for DeclaredMacroEvent {
+impl From<LiveLaneEvent> for DeclaredQuewdEvent {
     fn from(event: LiveLaneEvent) -> Self {
         match event {
-            LiveLaneEvent::AgentSessionLifecycleMacroEvent(event) => {
-                Self::AgentSessionLifecycleMacroEvent(event)
+            LiveLaneEvent::AgentSessionLifecycleQuewdEvent(event) => {
+                Self::AgentSessionLifecycleQuewdEvent(event)
             }
-            LiveLaneEvent::CalendarMacroEvent(event) => Self::CalendarMacroEvent(event),
-            LiveLaneEvent::CallMacroEvent(event) => Self::CallMacroEvent(event),
-            LiveLaneEvent::ChannelMacroEvent(event) => Self::ChannelMacroEvent(event),
-            LiveLaneEvent::ChatMacroEvent(event) => Self::ChatMacroEvent(event),
-            LiveLaneEvent::DocumentMacroEvent(event) => Self::DocumentMacroEvent(event),
-            LiveLaneEvent::MessageMacroEvent(event) => Self::MessageMacroEvent(event),
-            LiveLaneEvent::ProjectMacroEvent(event) => Self::ProjectMacroEvent(event),
-            LiveLaneEvent::PropertyMacroEvent(event) => Self::PropertyMacroEvent(event),
+            LiveLaneEvent::CalendarQuewdEvent(event) => Self::CalendarQuewdEvent(event),
+            LiveLaneEvent::CallQuewdEvent(event) => Self::CallQuewdEvent(event),
+            LiveLaneEvent::ChannelQuewdEvent(event) => Self::ChannelQuewdEvent(event),
+            LiveLaneEvent::ChatQuewdEvent(event) => Self::ChatQuewdEvent(event),
+            LiveLaneEvent::DocumentQuewdEvent(event) => Self::DocumentQuewdEvent(event),
+            LiveLaneEvent::MessageQuewdEvent(event) => Self::MessageQuewdEvent(event),
+            LiveLaneEvent::ProjectQuewdEvent(event) => Self::ProjectQuewdEvent(event),
+            LiveLaneEvent::PropertyQuewdEvent(event) => Self::PropertyQuewdEvent(event),
         }
     }
 }
@@ -271,7 +271,7 @@ const RECEIVE_ERROR_RETRY_DELAY: Duration = Duration::from_secs(1);
 
 /// A decoded search-processing event and its Kafka coordinates.
 struct ReceivedEvent {
-    event: DeclaredMacroEvent,
+    event: DeclaredQuewdEvent,
     topic: &'static str,
     partition: i32,
     offset: i64,
@@ -418,55 +418,55 @@ enum HandoffOutcome<E> {
 /// id), except email events, which are produced with a link-scoped key and
 /// instead shard by thread so one inbox's backlog can spread across the worker
 /// pool.
-fn ordering_key(event: &DeclaredMacroEvent) -> Cow<'_, str> {
+fn ordering_key(event: &DeclaredQuewdEvent) -> Cow<'_, str> {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::CalendarMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::CallMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::ChannelMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::ChatMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::DocumentMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::EmailMacroEvent(event) => email_ordering_key(event),
-        DeclaredMacroEvent::MessageMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::ProjectMacroEvent(event) => Cow::Borrowed(event.key()),
-        DeclaredMacroEvent::PropertyMacroEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::CalendarQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::CallQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => email_ordering_key(event),
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => Cow::Borrowed(event.key()),
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => Cow::Borrowed(event.key()),
     }
 }
 
 /// Whether processing `event` can change the search index.
-fn changes_search_index(event: &DeclaredMacroEvent) -> bool {
+fn changes_search_index(event: &DeclaredQuewdEvent) -> bool {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
             agent_session::changes_search_projection(event)
         }
-        DeclaredMacroEvent::CalendarMacroEvent(_)
-        | DeclaredMacroEvent::CallMacroEvent(_)
-        | DeclaredMacroEvent::ChannelMacroEvent(_)
-        | DeclaredMacroEvent::ChatMacroEvent(_)
-        | DeclaredMacroEvent::DocumentMacroEvent(_)
-        | DeclaredMacroEvent::EmailMacroEvent(_)
-        | DeclaredMacroEvent::MessageMacroEvent(_)
-        | DeclaredMacroEvent::ProjectMacroEvent(_)
-        | DeclaredMacroEvent::PropertyMacroEvent(_) => true,
+        DeclaredQuewdEvent::CalendarQuewdEvent(_)
+        | DeclaredQuewdEvent::CallQuewdEvent(_)
+        | DeclaredQuewdEvent::ChannelQuewdEvent(_)
+        | DeclaredQuewdEvent::ChatQuewdEvent(_)
+        | DeclaredQuewdEvent::DocumentQuewdEvent(_)
+        | DeclaredQuewdEvent::EmailQuewdEvent(_)
+        | DeclaredQuewdEvent::MessageQuewdEvent(_)
+        | DeclaredQuewdEvent::ProjectQuewdEvent(_)
+        | DeclaredQuewdEvent::PropertyQuewdEvent(_) => true,
     }
 }
 
 /// Key of an event whose processing only rereads its entity's current state,
 /// so a queued reread already covers it.
-fn coalescible_reread_key(event: &DeclaredMacroEvent) -> Option<String> {
+fn coalescible_reread_key(event: &DeclaredQuewdEvent) -> Option<String> {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
             Some(agent_session::reread_key(event))
         }
-        DeclaredMacroEvent::EmailMacroEvent(event) => email::reread_key(event),
-        DeclaredMacroEvent::CalendarMacroEvent(_)
-        | DeclaredMacroEvent::CallMacroEvent(_)
-        | DeclaredMacroEvent::ChannelMacroEvent(_)
-        | DeclaredMacroEvent::ChatMacroEvent(_)
-        | DeclaredMacroEvent::DocumentMacroEvent(_)
-        | DeclaredMacroEvent::MessageMacroEvent(_)
-        | DeclaredMacroEvent::ProjectMacroEvent(_)
-        | DeclaredMacroEvent::PropertyMacroEvent(_) => None,
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => email::reread_key(event),
+        DeclaredQuewdEvent::CalendarQuewdEvent(_)
+        | DeclaredQuewdEvent::CallQuewdEvent(_)
+        | DeclaredQuewdEvent::ChannelQuewdEvent(_)
+        | DeclaredQuewdEvent::ChatQuewdEvent(_)
+        | DeclaredQuewdEvent::DocumentQuewdEvent(_)
+        | DeclaredQuewdEvent::MessageQuewdEvent(_)
+        | DeclaredQuewdEvent::ProjectQuewdEvent(_)
+        | DeclaredQuewdEvent::PropertyQuewdEvent(_) => None,
     }
 }
 
@@ -621,7 +621,7 @@ impl WorkerPool {
 }
 
 fn attach_event_coordinates<E>(
-    decoded: Result<DeclaredMacroEvent, E>,
+    decoded: Result<DeclaredQuewdEvent, E>,
     partition: i32,
     offset: i64,
     span: tracing::Span,
@@ -646,7 +646,7 @@ fn attach_event_coordinates<E>(
 /// still be marked failed.
 fn receive_record<M: rdkafka::Message, E>(
     message: &M,
-    decode: impl FnOnce() -> Result<DeclaredMacroEvent, E>,
+    decode: impl FnOnce() -> Result<DeclaredQuewdEvent, E>,
 ) -> (tracing::Span, Result<ReceivedEvent, E>) {
     let span = consumer_span(message, SearchProcessingConsumerGroup::GROUP_NAME);
     let decoded = span.in_scope(decode);
@@ -673,83 +673,83 @@ fn receive_record<M: rdkafka::Message, E>(
 
 /// The search entity an event acts on, safe to record: every producer key
 /// except entity properties', which can name a user.
-fn entity_id(event: &DeclaredMacroEvent) -> Option<Cow<'_, str>> {
+fn entity_id(event: &DeclaredQuewdEvent) -> Option<Cow<'_, str>> {
     match event {
-        DeclaredMacroEvent::PropertyMacroEvent(_) => None,
+        DeclaredQuewdEvent::PropertyQuewdEvent(_) => None,
         _ => Some(ordering_key(event)),
     }
 }
 
 /// The event's wire type, e.g. `email.thread_backfilled`.
-fn event_type(event: &DeclaredMacroEvent) -> &'static str {
+fn event_type(event: &DeclaredQuewdEvent) -> &'static str {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => event.event().event.name(),
-        DeclaredMacroEvent::CalendarMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => event.event().event.name(),
+        DeclaredQuewdEvent::CalendarQuewdEvent(event) => {
             calendar_event::index_action(&event.event().event).1
         }
-        DeclaredMacroEvent::CallMacroEvent(event) => {
+        DeclaredQuewdEvent::CallQuewdEvent(event) => {
             describe_call_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::ChannelMacroEvent(event) => {
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => {
             describe_channel_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::ChatMacroEvent(event) => {
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => {
             describe_chat_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::DocumentMacroEvent(event) => {
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => {
             describe_document_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::EmailMacroEvent(event) => {
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => {
             describe_email_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::MessageMacroEvent(event) => {
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => {
             describe_message_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::ProjectMacroEvent(event) => {
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => {
             describe_project_event(&event.event().event).event_type
         }
-        DeclaredMacroEvent::PropertyMacroEvent(event) => {
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => {
             describe_property_event(&event.event().event).event_type
         }
     }
 }
 
 /// The topic the event arrives on.
-fn event_topic(event: &DeclaredMacroEvent) -> &'static str {
+fn event_topic(event: &DeclaredQuewdEvent) -> &'static str {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::CalendarMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::CallMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::ChannelMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::ChatMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::DocumentMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::EmailMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::MessageMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::ProjectMacroEvent(event) => event.topic(),
-        DeclaredMacroEvent::PropertyMacroEvent(event) => event.topic(),
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::CalendarQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::CallQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => event.topic(),
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => event.topic(),
     }
 }
 
 /// The subscribed topic named `topic`, as the static name the offset ledger keys on.
 fn subscribed_topic(topic: &str) -> Option<&'static str> {
-    DeclaredMacroEvent::topics()
+    DeclaredQuewdEvent::topics()
         .iter()
         .copied()
         .find(|subscribed| *subscribed == topic)
 }
 
-fn event_id(event: &DeclaredMacroEvent) -> Uuid {
+fn event_id(event: &DeclaredQuewdEvent) -> Uuid {
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::CalendarMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::CallMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::ChannelMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::ChatMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::DocumentMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::EmailMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::MessageMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::ProjectMacroEvent(event) => event.event().event_id,
-        DeclaredMacroEvent::PropertyMacroEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::CalendarQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::CallQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => event.event().event_id,
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => event.event().event_id,
     }
 }
 
@@ -757,7 +757,7 @@ fn event_id(event: &DeclaredMacroEvent) -> Uuid {
 fn record_event_identity(span: &tracing::Span, received: &ReceivedEvent) {
     span.record("macro.event.id", field::display(event_id(&received.event)));
     span.record("macro.event.type", received.event_type);
-    if let DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) = &received.event {
+    if let DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) = &received.event {
         span.record(
             "agent.session.id",
             field::display(event.event().event.session_id()),
@@ -841,7 +841,7 @@ async fn process_received<'a, F, Fut, Q>(
 
 async fn process_event(
     context: &KafkaProcessingContext,
-    event: &DeclaredMacroEvent,
+    event: &DeclaredQuewdEvent,
     partition: i32,
     offset: i64,
     attempts: &Attempts,
@@ -850,13 +850,13 @@ async fn process_event(
     let opensearch_client = context.opensearch_client.as_ref();
 
     match event {
-        DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(event) => {
+        DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(event) => {
             agent_session::process_agent_session_event(context, event, attempts).await
         }
-        DeclaredMacroEvent::CallMacroEvent(event) => {
+        DeclaredQuewdEvent::CallQuewdEvent(event) => {
             process_call_event(db, opensearch_client, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::CalendarMacroEvent(event) => {
+        DeclaredQuewdEvent::CalendarQuewdEvent(event) => {
             if !context.calendar_search_enabled {
                 // The offset is committed either way, so a change that arrives
                 // while the flag is off is not replayed when it flips — the
@@ -870,19 +870,19 @@ async fn process_event(
             }
             process_calendar_event(context, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::ChannelMacroEvent(event) => {
+        DeclaredQuewdEvent::ChannelQuewdEvent(event) => {
             process_channel_event(db, opensearch_client, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::ChatMacroEvent(event) => {
+        DeclaredQuewdEvent::ChatQuewdEvent(event) => {
             process_chat_event(db, opensearch_client, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::DocumentMacroEvent(event) => {
+        DeclaredQuewdEvent::DocumentQuewdEvent(event) => {
             process_document_event(context, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::MessageMacroEvent(event) => {
+        DeclaredQuewdEvent::MessageQuewdEvent(event) => {
             process_message_event(db, opensearch_client, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::EmailMacroEvent(event) => {
+        DeclaredQuewdEvent::EmailQuewdEvent(event) => {
             process_email_event(
                 &context.email_indexer,
                 &context.mailbox_deletes,
@@ -893,10 +893,10 @@ async fn process_event(
             )
             .await
         }
-        DeclaredMacroEvent::ProjectMacroEvent(event) => {
+        DeclaredQuewdEvent::ProjectQuewdEvent(event) => {
             process_project_event(db, opensearch_client, event, partition, offset, attempts).await
         }
-        DeclaredMacroEvent::PropertyMacroEvent(event) => {
+        DeclaredQuewdEvent::PropertyQuewdEvent(event) => {
             process_property_event(
                 db,
                 opensearch_client,

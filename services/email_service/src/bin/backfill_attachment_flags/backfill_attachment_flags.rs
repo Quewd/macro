@@ -33,13 +33,13 @@ mod process;
 
 use anyhow::Context;
 use futures::stream::{self, StreamExt};
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     println!("Loading configuration...");
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let config = config::Config::from_env().context("Failed to load configuration")?;
 
     println!("Connecting to the database...");
@@ -70,7 +70,7 @@ async fn flag_mailboxes(
 
     let results: Vec<(String, anyhow::Result<u64>)> = stream::iter(macro_ids)
         .map(|macro_id| async move {
-            let result = process::process_macro_id(db_pool, &macro_id).await;
+            let result = process::process_quewd_id(db_pool, &macro_id).await;
             (macro_id, result)
         })
         .buffer_unordered(concurrency)

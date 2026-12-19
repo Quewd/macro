@@ -8,7 +8,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use model::response::ErrorResponse;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -105,7 +105,7 @@ pub struct CheckoutBody {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn checkout(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(body): Json<CheckoutBody>,
 ) -> Result<Json<CheckoutStarted>, OrderError> {
     let origin =
@@ -126,7 +126,7 @@ pub(crate) async fn checkout(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn quote(
     State(ctx): State<ApiContext>,
-    _user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    _user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     axum::extract::Query(request): axum::extract::Query<CheckoutRequest>,
 ) -> Result<Json<Quote>, OrderError> {
     Ok(Json(orders(&ctx)?.quote(&request).await?))
@@ -143,7 +143,7 @@ pub struct OrderList {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn list(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<OrderList>, OrderError> {
     let orders = orders(&ctx)?
         .list(user.authorization.user.macro_user_id.as_ref())
@@ -155,7 +155,7 @@ pub(crate) async fn list(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn get(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<OrderDetail>, OrderError> {
     Ok(Json(
@@ -176,7 +176,7 @@ pub struct PayResponse {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn pay(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<PayResponse>, OrderError> {
     let status = orders(&ctx)?
@@ -201,7 +201,7 @@ pub struct ResumeResponse {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn resume(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<ResumeResponse>, OrderError> {
     let approve_url = orders(&ctx)?
@@ -226,7 +226,7 @@ pub struct TextBody {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn message(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Json(body): Json<TextBody>,
 ) -> Result<Json<OrderDetail>, OrderError> {
@@ -257,7 +257,7 @@ pub struct DeliverBody {
 #[tracing::instrument(skip_all)]
 pub(crate) async fn deliver(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Json(body): Json<DeliverBody>,
 ) -> Result<Json<OrderDetail>, OrderError> {
@@ -278,7 +278,7 @@ pub(crate) async fn deliver(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn revision(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
     Json(body): Json<TextBody>,
 ) -> Result<Json<OrderDetail>, OrderError> {
@@ -298,7 +298,7 @@ pub(crate) async fn revision(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn accept(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<OrderDetail>, OrderError> {
     Ok(Json(
@@ -317,7 +317,7 @@ pub(crate) async fn accept(
 #[tracing::instrument(skip_all)]
 pub(crate) async fn cancel(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<OrderDetail>, OrderError> {
     Ok(Json(

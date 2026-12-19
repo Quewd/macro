@@ -11,7 +11,7 @@ use entity_access::domain::models::{
     RequiredPermission, ViewAccessLevel,
 };
 use graphql_soup::SoupEntityEdges;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use time_tracking::domain::{
     models::{
         LoggedTime, NewTimeEntry, RunningTimer, StartTimer, StartedTimer, StopTimer, StoppedTimer,
@@ -56,8 +56,8 @@ const ENTRY: &str = "0196a000-0000-7000-8000-000000000001";
 const OTHER_ENTRY: &str = "0196a000-0000-7000-8000-000000000002";
 const TIMER: &str = "0196a000-0000-7000-8000-0000000000f1";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn noon() -> DateTime<Utc> {
@@ -161,7 +161,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn sessions_between(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         range: SessionRange,
     ) -> Result<PlannedSessions, TimeTrackingError> {
         let mut script = self.0.lock().unwrap();
@@ -174,7 +174,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn logged_between(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: DayRange,
     ) -> Result<LoggedEntries, TimeTrackingError> {
         Ok(LoggedEntries {
@@ -185,7 +185,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<PlannedSession, TimeTrackingError> {
         Err(TimeTrackingError::NotFound("planned session"))
@@ -193,7 +193,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn move_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         starts_at: DateTime<Utc>,
         ends_at: DateTime<Utc>,
@@ -208,7 +208,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn remove_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<(), TimeTrackingError> {
         match self.0.lock().unwrap().remove {
@@ -219,7 +219,7 @@ impl PlannedSessionService for ScriptedService {
 
     async fn log_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         session_id: Uuid,
         log: LogPlannedSession,
     ) -> Result<LoggedTime, TimeTrackingError> {
@@ -294,7 +294,7 @@ impl TimeTrackingService for ScriptedService {
 
     async fn update_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: TimeEntryChanges,
     ) -> Result<LoggedTime, TimeTrackingError> {
@@ -303,7 +303,7 @@ impl TimeTrackingService for ScriptedService {
 
     async fn delete_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<TaskTimeTotal, TimeTrackingError> {
         match self.0.lock().unwrap().delete {
@@ -312,7 +312,7 @@ impl TimeTrackingService for ScriptedService {
         }
     }
 
-    async fn timer(&self, _: &MacroUserIdStr<'static>) -> Result<TimerState, TimeTrackingError> {
+    async fn timer(&self, _: &QuewdUserIdStr<'static>) -> Result<TimerState, TimeTrackingError> {
         Ok(TimerState {
             timer: self.0.lock().unwrap().timer.clone(),
             server_now: noon(),
@@ -334,7 +334,7 @@ impl TimeTrackingService for ScriptedService {
 
     async fn stop_timer(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         stop: StopTimer,
     ) -> Result<StoppedTimer, TimeTrackingError> {
         let mut script = self.0.lock().unwrap();
@@ -358,7 +358,7 @@ impl TimeTrackingService for ScriptedService {
 
     async fn discard_timer(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<(), TimeTrackingError> {
         self.0.lock().unwrap().timer = None;
@@ -373,7 +373,7 @@ struct AuthorEdits;
 impl TimeTrackingAuthorizer for AuthorEdits {
     async fn authorize<T: RequiredPermission>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
     ) -> Result<EntityAccessReceipt<T>, AccessError> {
         if task_id == HIDDEN_TASK {
@@ -901,7 +901,7 @@ struct ScriptedReports(Arc<Mutex<Vec<AskedSummary>>>);
 impl TimeReportService for ScriptedReports {
     async fn summary(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
         breakdown: TimeBreakdown,
@@ -951,7 +951,7 @@ impl TimeReportService for ScriptedReports {
 
     async fn export(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: TimeScope,
         _: TimePeriod,
     ) -> Result<TimeExport, TimeTrackingError> {
@@ -965,7 +965,7 @@ struct ViewerSeesProject;
 impl TimeReportAuthorizer for ViewerSeesProject {
     async fn authorize_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         project_id: Uuid,
     ) -> Result<EntityAccessReceipt<ViewAccessLevel>, AccessError> {
         if user.as_ref() != VIEWER {

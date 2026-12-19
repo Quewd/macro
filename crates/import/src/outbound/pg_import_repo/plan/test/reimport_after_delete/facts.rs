@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_active_copy_without_view_grants_keeps_its_generation(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -87,7 +87,7 @@ impl ImportedTargetReader for RestoredOnRead {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn restoring_a_target_before_renewal_keeps_its_generation_and_claim(pool: PgPool) {
     let repo = PgImportRepo::new(pool.clone());
     let team = Uuid::now_v7();
@@ -156,7 +156,7 @@ impl ImportedTargetReader for ConcurrentFacts {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn planning_checks_targets_with_bounded_concurrency_instead_of_serial_round_trips(
     pool: PgPool,
 ) {

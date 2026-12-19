@@ -1,6 +1,6 @@
 //! Compose task templates with primary-backed Teams membership and roles.
 use entity_templates::policy::{Membership, TeamAccess};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use task_templates::{domain::Service, outbound::PgTaskTemplates};
 use teams::{
     domain::{
@@ -16,7 +16,7 @@ pub struct TeamsMembership(TeamRepositoryImpl);
 impl Membership for TeamsMembership {
     type Err = TeamError;
     async fn access(&self, user: &str, team: Uuid) -> Result<Option<TeamAccess>, Self::Err> {
-        let user = MacroUserIdStr::parse_from_str(user)
+        let user = QuewdUserIdStr::parse_from_str(user)
             .map_err(|error| TeamError::BadRequest(error.to_string()))?;
         Ok(self
             .0

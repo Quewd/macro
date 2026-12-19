@@ -32,9 +32,9 @@ use calendar_events::domain::models::OccurrenceRange;
 use complete_graph::{GraphqlRequestParts, MAIL_CACHE_PROFILE_HEADER, MailCacheProfile};
 use futures::StreamExt as _;
 use quewd_authorization::{
-    OptionalMacroAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
+    OptionalQuewdAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use metrics::{METRICS, RefusalReason};
 use open_streams::{OpenStream, OpenStreams, Refusal};
 use soup_sync_stream::{
@@ -66,10 +66,10 @@ const ALREADY_OPEN_RETRY_AFTER_SECONDS: &str = "5";
 const REPLICA_POSITION_TIMEOUT: Duration = Duration::from_millis(250);
 
 /// The sync streams open on this server task.
-static OPEN_STREAMS: LazyLock<OpenStreams<MacroUserIdStr<'static>>> =
+static OPEN_STREAMS: LazyLock<OpenStreams<QuewdUserIdStr<'static>>> =
     LazyLock::new(|| OpenStreams::new(MAX_STREAMS_PER_TASK));
 /// Page slots on this server task.
-static PAGE_TURNS: LazyLock<PageTurns<MacroUserIdStr<'static>>> =
+static PAGE_TURNS: LazyLock<PageTurns<QuewdUserIdStr<'static>>> =
     LazyLock::new(|| PageTurns::new(PAGE_SLOTS));
 
 /// The answer to a stream that may not open, with when to ask again.
@@ -105,7 +105,7 @@ fn refused(refusal: Refusal) -> Response {
 pub(super) async fn sync_stream_handler(
     State(state): State<ApiContext>,
     Cached(auth): Cached<
-        OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+        OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     >,
     request_parts: Parts,
     body: Bytes,
@@ -236,22 +236,22 @@ struct SchemaPageExecutor {
     state: ApiContext,
     request_parts: Parts,
     mail_profile: MailCacheProfile,
-    macro_user_id: MacroUserIdStr<'static>,
+    macro_user_id: QuewdUserIdStr<'static>,
     organization_id: Option<i64>,
     viewer_id: Option<Uuid>,
     /// The ordered lists Soup lanes page through, one lane at a time.
     lane_lists: graphql_soup::SoupLaneLists,
     /// This stream's turns on [`PAGE_TURNS`].
-    turns: StreamTurns<MacroUserIdStr<'static>>,
+    turns: StreamTurns<QuewdUserIdStr<'static>>,
     /// The user's budget across streams, charged with each page's time.
     budget: StreamBudget<DssBudgetStore>,
     /// This stream's place in [`OPEN_STREAMS`], released with the body.
-    _open: OpenStream<MacroUserIdStr<'static>>,
+    _open: OpenStream<QuewdUserIdStr<'static>>,
 }
 
 impl PageExecutor for SchemaPageExecutor {
     type Error = serde_json::Error;
-    type Turn = ChargedTurn<DssBudgetStore, PageTurn<MacroUserIdStr<'static>>>;
+    type Turn = ChargedTurn<DssBudgetStore, PageTurn<QuewdUserIdStr<'static>>>;
 
     async fn turn(&self) -> Self::Turn {
         let slot = self.turns.next().await;

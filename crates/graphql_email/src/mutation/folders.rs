@@ -3,7 +3,7 @@ use std::{collections::HashSet, marker::PhantomData, sync::Arc};
 use async_graphql::{Context, Enum, ID, InputObject, Object};
 use email::domain::models::mailbox_action::MailboxAction;
 use graphql_common::{parse_id, require_authenticated_user};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{
@@ -35,7 +35,7 @@ pub struct SetEmailThreadFolderStatesInput {
 /// One thread's write acknowledgement with a separately resolved Mail row.
 pub struct EmailThreadFolderOutcome<O: EmailThreadMutationOutput> {
     thread_id: Uuid,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     error: Option<String>,
     output: PhantomData<fn() -> O>,
 }

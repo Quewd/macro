@@ -2,13 +2,13 @@ use super::*;
 use crate::domain::channel_settings::ChannelNotificationKind::{
     CallStarted, JoinRequest, Mention, Reaction, ThreadReply, TopLevelMessage,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 const GENERAL: Uuid = Uuid::from_u128(0x61000000_0000_0000_0000_000000000001);
 const RANDOM: Uuid = Uuid::from_u128(0x61000000_0000_0000_0000_000000000002);
 
-fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
+fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
         .unwrap()
         .into_owned()
 }
@@ -24,7 +24,7 @@ fn kinds(kinds: &[ChannelNotificationKind]) -> Option<BTreeSet<ChannelNotificati
     Some(kinds.iter().copied().collect())
 }
 
-async fn mark_mentions_only(pool: &PgPool, user: &MacroUserIdStr<'_>, channel_id: Uuid) {
+async fn mark_mentions_only(pool: &PgPool, user: &QuewdUserIdStr<'_>, channel_id: Uuid) {
     sqlx::query!(
         r#"INSERT INTO user_notification_item_unsubscribe (user_id, item_id, item_type, mentions_only)
            VALUES ($1, $2, 'channel', TRUE)"#,
@@ -46,7 +46,7 @@ async fn mentions_only_rows(pool: &PgPool) -> i64 {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channel_notification_settings"))
 )]
 async fn a_channel_has_its_own_full_set_or_follows_its_sections(pool: PgPool) {
@@ -138,7 +138,7 @@ async fn a_channel_has_its_own_full_set_or_follows_its_sections(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channel_notification_settings"))
 )]
 async fn inheriting_on_a_channel_without_settings_stores_nothing(pool: PgPool) {
@@ -161,7 +161,7 @@ async fn inheriting_on_a_channel_without_settings_stores_nothing(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channel_notification_settings"))
 )]
 async fn changing_kinds_replaces_a_legacy_mentions_only_preference(pool: PgPool) {
@@ -193,7 +193,7 @@ async fn changing_kinds_replaces_a_legacy_mentions_only_preference(pool: PgPool)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channel_notification_settings"))
 )]
 async fn unknown_channel_is_rejected(pool: PgPool) {
@@ -210,7 +210,7 @@ async fn unknown_channel_is_rejected(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channel_notification_settings"))
 )]
 async fn ingress_reads_only_the_channel_and_users_asked_for(pool: PgPool) {

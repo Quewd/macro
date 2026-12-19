@@ -1,7 +1,7 @@
 use crate::outbound::native::persisting_credential_store::PersistingCredentialStore;
 use crate::outbound::native::ports::{McpConnector, McpServerHttp, McpServerStore};
 use mcp_toolset::{McpServer, client_info};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rmcp::service::{ClientInitializeError, ServiceExt};
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::transport::auth::{AuthClient, StoredCredentials};
@@ -96,7 +96,7 @@ pub(crate) fn api_key_header_value(
 #[serde(rename_all = "snake_case")]
 pub struct McpServerRecord {
     /// The user who owns these credentials.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// The server URL these credentials authenticate against.
     pub url: String,
     /// Name of the MCP server.

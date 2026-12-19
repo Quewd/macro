@@ -35,7 +35,7 @@ export function SearchAskAiButton() {
     hotkey: 'cmd+enter',
     hotkeyToken: TOKENS.soup.askAi,
     scopeId: panel.splitHotkeyScope,
-    description: t('entityActions.askMacro'),
+    description: t('entityActions.askQuewd'),
     keyDownHandler: () => {
       fireAndForget(askAi(), 'soup-view');
       return true;
@@ -48,13 +48,13 @@ export function SearchAskAiButton() {
     <Button
       variant="ghost"
       size="md"
-      tooltip={t('entityActions.askMacro')}
+      tooltip={t('entityActions.askQuewd')}
       // A narrow header gives its room to the search field; Cmd+Enter still asks.
       class="shrink-0 hidden @min-[560px]/split-header:inline-flex"
       disabled={isAsking()}
       onClick={askAi}
     >
-      <span class="font-medium">{t('entityActions.askMacro')}</span>
+      <span class="font-medium">{t('entityActions.askQuewd')}</span>
       <Hotkey shortcut={askAiHotkey.hotkey()} theme="subtle" />
     </Button>
   );

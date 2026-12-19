@@ -33,7 +33,7 @@ fn gone(crm: &Crm) -> Gone {
 
 /// The owner's rows for the pipeline, company 10 and contact 24, which the
 /// write reported unavailable or finished with the survivor.
-async fn assert_resolved(pool: &PgPool, owner: &MacroUserIdStr<'static>, crm: &Crm, gone: &Gone) {
+async fn assert_resolved(pool: &PgPool, owner: &QuewdUserIdStr<'static>, crm: &Crm, gone: &Gone) {
     let repo = PgImportRepo::new(pool.clone()).for_source(ImportSource::Hubspot);
     let row = async |key: &str| {
         repo.get(owner, row_id(pool, owner, key).await)
@@ -68,7 +68,7 @@ async fn assert_resolved(pool: &PgPool, owner: &MacroUserIdStr<'static>, crm: &C
     assert_ne!(contact.entity_id, Some(gone.contact.to_string()));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn records_a_stopped_write_journaled_are_read_through_crm(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-journaled-gone", team).await;
@@ -112,7 +112,7 @@ async fn records_a_stopped_write_journaled_are_read_through_crm(pool: PgPool) {
     assert_resolved(&pool, &owner, &crm, &gone).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn records_a_teammate_linked_are_read_through_crm(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-linked-holder", team).await;
@@ -150,7 +150,7 @@ async fn records_a_teammate_linked_are_read_through_crm(pool: PgPool) {
     assert_resolved(&pool, &owner, &crm, &gone).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_linked_deal_whose_linked_pipeline_is_gone_is_unavailable(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-linked-pair-holder", team).await;
@@ -196,7 +196,7 @@ async fn a_linked_deal_whose_linked_pipeline_is_gone_is_unavailable(pool: PgPool
     assert!(crm.entries.lock().unwrap().is_empty(), "never made again");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_linked_deal_of_a_user_who_moved_mid_write_is_a_team_change(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-moved-deal-holder", team).await;

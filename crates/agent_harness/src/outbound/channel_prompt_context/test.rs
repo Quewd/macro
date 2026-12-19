@@ -10,7 +10,7 @@ struct Authorizer {
 impl ContextAuthorizer for Authorizer {
     async fn capability(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         parent: &MessageParent,
     ) -> Result<EntityAccessReceipt<MessageWrite>> {
         if !self.allowed {
@@ -32,8 +32,8 @@ impl ContextAuthorizer for Authorizer {
     }
 }
 
-fn actor() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("actor@example.com").unwrap()
+fn actor() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("actor@example.com").unwrap()
 }
 fn origin() -> AnnounceOrigin {
     AnnounceOrigin {
@@ -63,7 +63,7 @@ fn posted(
         parent: parent.clone(),
         thread_id: thread.map(Uuid::from_u128),
         sender_id: channel_sender::ChannelSender::new_from_user(
-            MacroUserIdStr::try_from_email(email).unwrap(),
+            QuewdUserIdStr::try_from_email(email).unwrap(),
         ),
         triggered_via: None,
         triggered_by: None,

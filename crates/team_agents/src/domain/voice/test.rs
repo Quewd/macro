@@ -30,7 +30,7 @@ impl VoiceProvider for Provider {
 
     async fn sample(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         team: Uuid,
         model: &VoiceModel,
     ) -> Result<Vec<u8>, TeamAgentError> {
@@ -46,7 +46,7 @@ impl VoiceProvider for Provider {
 struct Flags(bool);
 
 impl FeatureFlags for Flags {
-    async fn load(&self, user: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         Ok(FlagSnapshot::new([(
             AGENT_TEAMMATES_FLAG.to_owned(),
             FlagValue::Boolean(self.0 && user.as_ref() != AGENT),
@@ -59,7 +59,7 @@ const MEMBER: &str = "macro|member@example.com";
 
 fn receipt_as(user: &str, role: TeamRole) -> EntityAccessReceipt<MemberTeamRole> {
     EntityAccessReceipt::try_new_authenticated_user(
-        MacroUserIdStr::parse_from_str(user).unwrap().into_owned(),
+        QuewdUserIdStr::parse_from_str(user).unwrap().into_owned(),
         Entity {
             entity_id: TEAM.to_owned(),
             entity_type: EntityType::Team,
@@ -80,10 +80,10 @@ struct Creators;
 impl agent_credentials::AgentCreators for Creators {
     async fn creator_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Report> {
         Ok((agent.as_ref() == AGENT)
-            .then(|| MacroUserIdStr::parse_from_str(ADMIN).unwrap().into_owned()))
+            .then(|| QuewdUserIdStr::parse_from_str(ADMIN).unwrap().into_owned()))
     }
 }
 

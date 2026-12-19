@@ -36,10 +36,10 @@ use jev::domain::JevClassifier;
 use jev::outbound::SystemOneJev;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, KafkaEventPublisher, MacroEventBrokerService, MacroEventCollection,
-    MacroEventConsumerService,
+    KafkaConsumerAdapter, KafkaEventPublisher, QuewdEventBrokerService, QuewdEventCollection,
+    QuewdEventConsumerService,
 };
 use quewd_service_urls::{
     ConnectionGatewayUrl, DocumentStorageServiceUrl, LexicalServiceUrl, StaticFileServiceUrl,
@@ -82,11 +82,11 @@ type Trigger = AgentTriggerService<
         PgPeopleDirectory<PgBotsRepo>,
     >,
 >;
-type Publisher = MacroEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
+type Publisher = QuewdEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
 type ChannelTypes = ChannelRepoTypeLookup<PgChannelsRepo>;
 
 type TriggerKafkaAdapter<M> = KafkaConsumerAdapter<AgentTriggerConsumerGroup, M>;
-type TriggerConsumer<M> = MacroEventConsumerService<M, TriggerKafkaAdapter<M>>;
+type TriggerConsumer<M> = QuewdEventConsumerService<M, TriggerKafkaAdapter<M>>;
 
 // This worker only posts silent assignment roots. Session replies and their
 // notifications are delivered by the harness's full message service.
@@ -112,7 +112,7 @@ impl properties::NotificationService for SilentAssignmentNotifications {
     }
 }
 
-fn commit_message<M: MacroEventCollection + 'static>(
+fn commit_message<M: QuewdEventCollection + 'static>(
     consumer: &TriggerConsumer<M>,
     message: &BorrowedMessage<'_>,
 ) -> anyhow::Result<()> {
@@ -124,7 +124,7 @@ fn commit_message<M: MacroEventCollection + 'static>(
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = run().await;
     entrypoint.shutdown();
     result
@@ -229,7 +229,7 @@ async fn run() -> anyhow::Result<()> {
     )
     .with_admission(admission);
     let channel_types = ChannelRepoTypeLookup::new(PgChannelsRepo::new(pool.clone()));
-    let publisher = MacroEventBrokerService::new(
+    let publisher = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())?,
         quewd_event_broker::GlobalSpawner,
     );

@@ -39,8 +39,8 @@ use entity_access::domain::models::{
 use foreign_entity::domain::models::{ForeignEntity, SourceId};
 use foreign_entity::domain::ports::ForeignEntityService;
 use github_pull_requests::domain::models::GITHUB_PULL_REQUEST_FOREIGN_ENTITY_SOURCE;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::response::{DocumentResponseMetadata, LocationResponseData};
 use model::document::{
     ContentType, DocumentBasic, DocumentMetadata, FileAssociation, FileType, FileTypeExt,
@@ -64,7 +64,7 @@ use super::branch_name::{build_task_branch_name, user_branch_prefix};
 use super::content::{DocumentContent, DocumentContentLocation, DocumentContentState};
 use super::events::{
     DocumentCopiedMetadata, DocumentCreatedMetadata, DocumentDeletedMetadata,
-    DocumentInteractionMetadata, DocumentMacroEvent, DocumentUpdatedMetadata, InteractionReason,
+    DocumentInteractionMetadata, DocumentQuewdEvent, DocumentUpdatedMetadata, InteractionReason,
 };
 use super::models::{
     CloudFrontConfig, CopyDocumentRepoArgs, CreateDocumentRepoArgs, CreateTaskRequest,
@@ -94,7 +94,7 @@ pub struct DocumentServiceImpl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > {
     /// Document repository
@@ -204,8 +204,8 @@ fn should_revoke_non_owner_user_access(
 #[derive(Default)]
 struct PublishedDocumentActors {
     actor: Option<Actor<'static>>,
-    on_behalf_of: Option<MacroUserIdStr<'static>>,
-    actor_user_id: Option<MacroUserIdStr<'static>>,
+    on_behalf_of: Option<QuewdUserIdStr<'static>>,
+    actor_user_id: Option<QuewdUserIdStr<'static>>,
 }
 
 fn published_document_actors(auth: &EntityAccessAuth) -> PublishedDocumentActors {
@@ -349,7 +349,7 @@ impl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > DocumentServiceImpl<R, U, T, C, Eam, F, B, S>
 {
@@ -395,7 +395,7 @@ impl<
     /// port or when the read fails. The write goes ahead either way: only the
     /// unshared viewers' realtime removal is lost, so they keep a stale row
     /// until their lists reload.
-    async fn document_audience(&self, document_id: &str) -> Option<Vec<MacroUserIdStr<'static>>> {
+    async fn document_audience(&self, document_id: &str) -> Option<Vec<QuewdUserIdStr<'static>>> {
         self.audience
             .as_ref()?
             .users(document_id)
@@ -722,7 +722,7 @@ impl<
     }
 
     /// Publish a document lifecycle event; failures are logged and dropped.
-    fn publish_document_event(&self, event: &DocumentMacroEvent) {
+    fn publish_document_event(&self, event: &DocumentQuewdEvent) {
         let _ = self.macro_event_broker.send_event(event).inspect_err(|e| {
             tracing::error!(error=?e, "failed to publish document event");
         });
@@ -991,7 +991,7 @@ impl<
 
         let team_task_metadata = self.team_task_metadata_for_document(&document_id).await?;
 
-        self.publish_document_event(&DocumentMacroEvent::created(
+        self.publish_document_event(&DocumentQuewdEvent::created(
             document_metadata.document_id.clone(),
             DocumentCreatedMetadata {
                 document_id: document_metadata.document_id.clone(),
@@ -1117,7 +1117,7 @@ impl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > DocumentCreationService for DocumentServiceImpl<R, U, T, C, Eam, F, B, S>
 {
@@ -1272,7 +1272,7 @@ impl<
     C: ConnectionService,
     Eam: EntityAccessManagementService,
     F: ForeignEntityService,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     S: DocumentSyncPort,
 > DocumentService for DocumentServiceImpl<R, U, T, C, Eam, F, B, S>
 {
@@ -1364,7 +1364,7 @@ impl<
             .await
             .map_err(|e| DocumentError::Internal(e.into()))?
         {
-            self.publish_document_event(&DocumentMacroEvent::updated(
+            self.publish_document_event(&DocumentQuewdEvent::updated(
                 id.clone(),
                 DocumentUpdatedMetadata {
                     appearance_change: Some([previous, appearance.clone()]),
@@ -1568,7 +1568,7 @@ impl<
             on_behalf_of,
             actor_user_id,
         } = published_document_actors(entity_access_receipt.auth());
-        self.publish_document_event(&DocumentMacroEvent::deleted(
+        self.publish_document_event(&DocumentQuewdEvent::deleted(
             entity_access_receipt.entity().entity_id.clone(),
             DocumentDeletedMetadata {
                 document_id: entity_access_receipt.entity().entity_id.clone(),
@@ -2155,7 +2155,7 @@ impl<
             on_behalf_of,
             actor_user_id,
         } = published_document_actors(entity_access_receipt.auth());
-        self.publish_document_event(&DocumentMacroEvent::updated(
+        self.publish_document_event(&DocumentQuewdEvent::updated(
             entity_access_receipt.entity().entity_id.clone(),
             DocumentUpdatedMetadata {
                 appearance_change: None,
@@ -2506,7 +2506,7 @@ impl<
         };
         let attribution = Attribution::from(principal);
 
-        self.publish_document_event(&DocumentMacroEvent::copied(
+        self.publish_document_event(&DocumentQuewdEvent::copied(
             new_document_id.clone(),
             DocumentCopiedMetadata {
                 document_id: new_document_id.clone(),
@@ -2544,7 +2544,7 @@ impl<
     async fn update_task_status(
         &self,
         entity_access_receipt: EntityAccessReceipt<entity_access::domain::models::EditAccessLevel>,
-        credited_user: Option<MacroUserIdStr<'static>>,
+        credited_user: Option<QuewdUserIdStr<'static>>,
         source: Option<PropertyChangeSource>,
         status: &str,
     ) -> Result<(), DocumentError> {
@@ -2598,7 +2598,7 @@ impl<
                 .map_err(Into::into)?;
         }
 
-        self.publish_document_event(&DocumentMacroEvent::interaction(
+        self.publish_document_event(&DocumentQuewdEvent::interaction(
             document_id,
             DocumentInteractionMetadata {
                 document_id: document_id.to_owned(),

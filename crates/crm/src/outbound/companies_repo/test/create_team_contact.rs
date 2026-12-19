@@ -9,7 +9,7 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::MemberTeamRole;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -27,7 +27,7 @@ async fn team(pool: &PgPool) -> anyhow::Result<(Uuid, CrmTeamReceipt<MemberTeamR
     Ok((team_id, CrmTeamReceipt::dangerously_internal(team_id)))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn team_contact_replays_with_or_without_a_filed_company(pool: PgPool) -> anyhow::Result<()> {
     let (team_id, receipt) = team(&pool).await?;
     let crm = service(&pool);
@@ -49,7 +49,7 @@ async fn team_contact_replays_with_or_without_a_filed_company(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn company_address_joins_the_existing_company_for_its_domain(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -71,7 +71,7 @@ async fn company_address_joins_the_existing_company_for_its_domain(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn company_address_creates_the_company_sync_would_create(pool: PgPool) -> anyhow::Result<()> {
     let (team_id, receipt) = team(&pool).await?;
 
@@ -121,7 +121,7 @@ async fn company_address_creates_the_company_sync_would_create(pool: PgPool) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn personal_generic_and_missing_addresses_stay_without_a_company(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -147,7 +147,7 @@ async fn personal_generic_and_missing_addresses_stay_without_a_company(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn blocked_domain_creates_no_company_and_joins_none(pool: PgPool) -> anyhow::Result<()> {
     let (team_id, receipt) = team(&pool).await?;
     let repo = CompaniesRepositoryImpl::new(pool.clone());
@@ -170,7 +170,7 @@ async fn blocked_domain_creates_no_company_and_joins_none(pool: PgPool) -> anyho
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn hidden_company_takes_no_new_contact(pool: PgPool) -> anyhow::Result<()> {
     let (team_id, receipt) = team(&pool).await?;
     let company_id = insert_company(&pool, team_id, true, &["example.com"]).await?;
@@ -189,7 +189,7 @@ async fn hidden_company_takes_no_new_contact(pool: PgPool) -> anyhow::Result<()>
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_address_the_team_already_has_is_a_conflict(pool: PgPool) -> anyhow::Result<()> {
     let (team_id, receipt) = team(&pool).await?;
     let repo = CompaniesRepositoryImpl::new(pool.clone());

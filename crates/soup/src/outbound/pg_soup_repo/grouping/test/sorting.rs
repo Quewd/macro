@@ -22,7 +22,7 @@ async fn fetch(
     Ok(expanded_dynamic_cursor_soup_grouped(
         pool,
         GroupedDynamicCursorArgs {
-            user_id: MacroUserIdStr::parse_from_str("macro|user-1@test.com")?,
+            user_id: QuewdUserIdStr::parse_from_str("macro|user-1@test.example.com")?,
             limit,
             cursor: DynamicSort::from_timestamp_query(cursor),
             exclude_frecency: false,
@@ -56,7 +56,7 @@ fn cursor_from(
         scripts("mixed_items_expanded")
     ),
     fixtures(path = ".", scripts("access", "sorting")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn all_sorts_preserve_history_dates_and_real_cursors(
     pool: Pool<Postgres>,
@@ -218,7 +218,7 @@ async fn all_sorts_preserve_history_dates_and_real_cursors(
         scripts("mixed_items_expanded")
     ),
     fixtures(path = ".", scripts("access")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn calendar_sorts_preserve_reminders_and_linked_account_cursors(
     pool: Pool<Postgres>,

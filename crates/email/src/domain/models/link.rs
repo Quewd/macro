@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 #[cfg(test)]
@@ -7,7 +7,7 @@ mod test;
 
 /// Whether `caller` owns an inbox whose owner is `owner`. Any other inbox a
 /// caller reaches is another account's, through a delegation edge.
-pub fn is_own_inbox(owner: &MacroUserIdStr<'_>, caller: &str) -> bool {
+pub fn is_own_inbox(owner: &QuewdUserIdStr<'_>, caller: &str) -> bool {
     owner.as_ref() == caller
 }
 
@@ -120,7 +120,7 @@ pub struct EmailInboxDetails {
     /// Stable email link identifier.
     pub id: Uuid,
     /// Quewd user that owns the inbox.
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     /// Provider email address for the inbox.
     pub email_address: EmailStr<'static>,
     /// SFS URL of the inbox's self-contact photo, when available.
@@ -162,7 +162,7 @@ pub struct UserEmailLink {
     /// Stable email link identifier.
     pub id: Uuid,
     /// Quewd user that owns the inbox.
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     /// Provider email address for the inbox.
     pub email_address: EmailStr<'static>,
     /// SFS URL of the inbox's self-contact photo, when available.
@@ -224,7 +224,7 @@ impl UserEmailLink {
 #[derive(Clone)]
 pub struct Link {
     pub id: Uuid,
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     pub fusionauth_user_id: String,
     pub email_address: EmailStr<'static>,
     pub provider: UserProvider,

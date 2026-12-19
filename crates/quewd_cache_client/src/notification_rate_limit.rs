@@ -2,10 +2,10 @@ use std::collections::HashMap;
 
 use anyhow::Context;
 
-use crate::MacroCache;
+use crate::QuewdCache;
 
 /// Generates the rate limit key for channel creation for a given user by their email
-macro_rules! macro_rate_limit_channel_invite {
+macro_rules! quewd_rate_limit_channel_invite {
     ($email:expr) => {
         format!("rtl_channel_invite:{}", $email)
     };
@@ -13,27 +13,27 @@ macro_rules! macro_rate_limit_channel_invite {
 
 /// Generates the rate limit key for channel invites for a given user by their email and the email
 /// for the user that invited them
-macro_rules! macro_rate_limit_channel_invited {
+macro_rules! quewd_rate_limit_channel_invited {
     ($email:expr, $invited_by_email:expr) => {
         format!("rtl_channel_invited:{}_{}", $email, $invited_by_email)
     };
 }
 
 /// Generates the rate limit key for channel invites for a given ip
-macro_rules! macro_rate_limit_channel_invite_ip {
+macro_rules! quewd_rate_limit_channel_invite_ip {
     ($ip:expr) => {
         format!("rtl_channel_invite_ip:{}", $ip)
     };
 }
 
 /// Generates the rate limit key for invite to team for a given email
-macro_rules! macro_rate_limit_invite_to_team {
+macro_rules! quewd_rate_limit_invite_to_team {
     ($email:expr) => {
         format!("rtl_invite_to_team:{}", $email)
     };
 }
 
-impl MacroCache {
+impl QuewdCache {
     /// Get the channel invite rate limit for a given email.
     /// This is the number of times a given email has made a channel invite event during the keys
     /// lifetime.
@@ -43,7 +43,7 @@ impl MacroCache {
 
         quewd_redis::get::get_optional::<u64>(
             &self.inner,
-            &macro_rate_limit_channel_invite!(normalized_email),
+            &quewd_rate_limit_channel_invite!(normalized_email),
         )
         .await
     }
@@ -60,7 +60,7 @@ impl MacroCache {
             .with_context(|| format!("unable to normalize email {}", email))?;
         quewd_redis::incr::incr_with_expiry(
             &self.inner,
-            &macro_rate_limit_channel_invite!(normalized_email),
+            &quewd_rate_limit_channel_invite!(normalized_email),
             expiry_seconds,
         )
         .await
@@ -74,7 +74,7 @@ impl MacroCache {
             .with_context(|| format!("unable to normalize email {}", email))?;
         quewd_redis::get::get_optional::<u64>(
             &self.inner,
-            &macro_rate_limit_invite_to_team!(normalized_email),
+            &quewd_rate_limit_invite_to_team!(normalized_email),
         )
         .await
     }
@@ -91,7 +91,7 @@ impl MacroCache {
             .with_context(|| format!("unable to normalize email {}", email))?;
         quewd_redis::incr::incr_with_expiry(
             &self.inner,
-            &macro_rate_limit_invite_to_team!(normalized_email),
+            &quewd_rate_limit_invite_to_team!(normalized_email),
             expiry_seconds,
         )
         .await
@@ -101,7 +101,7 @@ impl MacroCache {
     /// This is the number of times a given ip has made a channel invite event during the keys
     /// lifetime.
     pub async fn get_channel_invite_ip_rate_limit(&self, ip: &str) -> anyhow::Result<Option<u64>> {
-        quewd_redis::get::get_optional::<u64>(&self.inner, &macro_rate_limit_channel_invite_ip!(ip))
+        quewd_redis::get::get_optional::<u64>(&self.inner, &quewd_rate_limit_channel_invite_ip!(ip))
             .await
     }
 
@@ -115,7 +115,7 @@ impl MacroCache {
     ) -> anyhow::Result<()> {
         quewd_redis::incr::incr_with_expiry(
             &self.inner,
-            &macro_rate_limit_channel_invite_ip!(ip),
+            &quewd_rate_limit_channel_invite_ip!(ip),
             expiry_seconds,
         )
         .await
@@ -137,7 +137,7 @@ impl MacroCache {
 
         quewd_redis::get::get_optional::<u64>(
             &self.inner,
-            &macro_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
+            &quewd_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
         )
         .await
     }
@@ -164,7 +164,7 @@ impl MacroCache {
 
         let keys = normalized_emails
             .iter()
-            .map(|email| macro_rate_limit_channel_invited!(email, normalized_invited_by_email))
+            .map(|email| quewd_rate_limit_channel_invited!(email, normalized_invited_by_email))
             .collect::<Vec<String>>();
 
         let limits = quewd_redis::get::get_multiple::<u64>(&self.inner, &keys).await?;
@@ -190,7 +190,7 @@ impl MacroCache {
 
         quewd_redis::incr::incr_with_expiry(
             &self.inner,
-            &macro_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
+            &quewd_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
             expiry_seconds,
         )
         .await
@@ -219,7 +219,7 @@ impl MacroCache {
 
         let keys = normalized_emails
             .iter()
-            .map(|email| macro_rate_limit_channel_invited!(email, normalized_invited_by_email))
+            .map(|email| quewd_rate_limit_channel_invited!(email, normalized_invited_by_email))
             .collect::<Vec<String>>();
 
         quewd_redis::incr::incr_with_expiry_bulk(&self.inner, &keys, expiry_seconds).await

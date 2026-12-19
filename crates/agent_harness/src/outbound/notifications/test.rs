@@ -8,7 +8,7 @@ use agent_session::domain::model::{AgentSessionId, TurnId};
 use bot_id::BotId;
 use notification::domain::models::{Notification, NotificationResult, SendNotificationRequest};
 use notification::domain::service::{NotificationIngress, SendNotificationError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use serde::Serialize;
@@ -44,8 +44,8 @@ impl NotificationIngress for RecordingIngress {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@quewd.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap()
 }
 
 fn settled() -> AgentSessionLifecycleEvent {

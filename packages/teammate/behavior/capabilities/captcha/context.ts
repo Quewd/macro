@@ -6,7 +6,7 @@
  */
 
 import { join } from 'node:path';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import type { Base } from '../../context/index.ts';
 import type { SideRun } from '../../context/side.ts';
 import {

@@ -25,7 +25,7 @@ use firecracker_host::outbound::store::FileStore;
 use firecracker_host::outbound::zfs::Datasets;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use hyper_util::service::TowerToHyperService;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use rootcause::Report;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
@@ -122,7 +122,7 @@ fn main() -> Result<(), Report> {
     // The OTLP exporter needs a runtime to be built in.
     let entrypoint = {
         let _runtime = runtime.enter();
-        MacroEntrypoint::new(environment).init()
+        QuewdEntrypoint::new(environment).init()
     };
     let result = runtime.block_on(serve(config, cgroup_parent));
     entrypoint.shutdown();

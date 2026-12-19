@@ -14,7 +14,7 @@ use axum::{
 };
 use quewd_auth::{
     credential::CredentialKind,
-    quewd_api_token::MacroApiToken,
+    quewd_api_token::QuewdApiToken,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs},
 };
 use serde::Serialize;
@@ -76,8 +76,8 @@ where
 /// an unscoped token beside a scoped one gains nothing. Tokens of different
 /// users, or credentials that can't be told apart, are refused.
 struct VerifiedTokens {
-    authenticating: Option<MacroApiToken>,
-    others: Vec<MacroApiToken>,
+    authenticating: Option<QuewdApiToken>,
+    others: Vec<QuewdApiToken>,
 }
 
 fn verified_api_tokens(
@@ -102,7 +102,7 @@ fn verified_api_tokens(
     // nothing.
     for token in &credential.user_tokens {
         match quewd_auth::middleware::decode_jwt::handler(jwt, token) {
-            Ok(JwtToken::MacroApiToken(decoded)) => {
+            Ok(JwtToken::QuewdApiToken(decoded)) => {
                 users.push(decoded.macro_user_id.clone());
                 if Some(token.as_str()) == authenticating_token {
                     verified.authenticating = Some(decoded);
@@ -110,7 +110,7 @@ fn verified_api_tokens(
                     verified.others.push(decoded);
                 }
             }
-            Ok(JwtToken::MacroAccessToken(decoded)) => users.push(decoded.macro_user_id),
+            Ok(JwtToken::QuewdAccessToken(decoded)) => users.push(decoded.macro_user_id),
             Err(_) => {}
         }
     }
@@ -150,7 +150,7 @@ fn narrowest(first: Option<SessionScope>, second: Option<SessionScope>) -> Optio
 /// correlations up in), and name the narrowest of them.
 async fn other_tokens_scope(
     state: Option<&CorrelationState>,
-    others: &[MacroApiToken],
+    others: &[QuewdApiToken],
     parts: &Parts,
 ) -> Result<Option<SessionScope>, CorrelationRejection> {
     let mut scope = None;
@@ -175,7 +175,7 @@ async fn other_tokens_scope(
 /// The scope `token` signs, or a refusal when the request is outside it. The
 /// signature is the claim's authority, so this needs no lookup.
 fn checked_signed_scope(
-    token: Option<&MacroApiToken>,
+    token: Option<&QuewdApiToken>,
     parts: &Parts,
 ) -> Result<SignedScope, CorrelationRejection> {
     let scope = SignedScope::from_claim(token.and_then(|token| token.agent_scope.as_deref()));
@@ -205,7 +205,7 @@ fn sdk_verb(parts: &Parts) -> Option<crate::AgentVerb> {
 /// Validate the token's correlation claim against its agent session.
 async fn accept_correlation(
     state: &CorrelationState,
-    token: Option<&MacroApiToken>,
+    token: Option<&QuewdApiToken>,
 ) -> Result<Option<(Uuid, Correlation)>, CorrelationRejection> {
     let Some((id, agent)) =
         token.and_then(|token| Some((token.agent_correlation_id?, token.agent_id)))
@@ -340,7 +340,7 @@ async fn propagate_request(
         routine_id: token.as_ref().and_then(|token| token.routine_id),
         routine_run: token
             .as_ref()
-            .and_then(MacroApiToken::routine_run)
+            .and_then(QuewdApiToken::routine_run)
             .map(|run| RoutineRun {
                 routine_id: run.routine_id,
                 run_id: run.run_id,

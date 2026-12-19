@@ -5,7 +5,7 @@ use axum::{
 };
 use chrono::TimeZone;
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use teammate_billing::domain::credits::{CreditPauseStore, NewCreditPause};
 use tower::ServiceExt;
@@ -18,8 +18,8 @@ const AGENT: &str = "macro|agent@example.com";
 const CREATOR: &str = "macro|creator@example.com";
 const KEY: &str = "mak_agent";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// Knows [`KEY`], the agent's.
@@ -43,7 +43,7 @@ struct NoStandings;
 impl AiStandingReader for NoStandings {
     fn standing<'a>(
         &'a self,
-        _user: &'a MacroUserIdStr<'_>,
+        _user: &'a QuewdUserIdStr<'_>,
         _feature: AiFeature,
     ) -> ai_billing::StandingFuture<'a> {
         Box::pin(async { Err(AiAdmissionError::Unavailable) })
@@ -98,7 +98,7 @@ async fn json(response: Response) -> (StatusCode, serde_json::Value) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("credit_pauses"))
 )]
 async fn the_runtime_reads_its_restored_usage_after_its_cursor(pool: sqlx::PgPool) {

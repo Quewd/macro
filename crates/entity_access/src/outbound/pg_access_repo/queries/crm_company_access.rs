@@ -4,7 +4,7 @@
 mod test;
 
 use crate::domain::models::{AccessLevel, CrmEntityAccess, TeamRole};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;
@@ -22,7 +22,7 @@ use uuid::Uuid;
 pub async fn get_crm_company_access(
     pool: &PgPool,
     company_id: &Uuid,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> Result<Option<CrmEntityAccess>, sqlx::Error> {
     let row = sqlx::query!(
         r#"

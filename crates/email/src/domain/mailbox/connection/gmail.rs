@@ -1,7 +1,7 @@
 use super::*;
 use anyhow::Context;
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use models_email::service::link::{Link, UserProvider};
 
 pub(super) async fn connect<L, T, P, G, I, B, N, O>(
@@ -79,7 +79,7 @@ where
                     backfill_job_id: None,
                 });
             }
-            let child_macro_id_owned = MacroUserIdStr::try_from(child_macro_id.to_string())?;
+            let child_quewd_id_owned = QuewdUserIdStr::try_from(child_macro_id.to_string())?;
             let child_fusion_id = service
                 .links
                 .account_fusion_id(&linked_email)
@@ -93,7 +93,7 @@ where
                 .context("child Quewd user disappeared before self-link bootstrap")?
                 .to_string();
             let provisional =
-                new_gmail_link(child_fusion_id, child_macro_id_owned, linked_email.clone())?;
+                new_gmail_link(child_fusion_id, child_quewd_id_owned, linked_email.clone())?;
             let cursor = first_cursor(&service.provider, &provisional).await?;
             service
                 .transactions
@@ -179,7 +179,7 @@ where
             }
             let provisional = new_gmail_link(
                 request.actor_fusion_id.clone(),
-                request.actor_macro_id.clone(),
+                request.actor_quewd_id.clone(),
                 linked_email,
             )?;
             let cursor = first_cursor(&service.provider, &provisional).await?;
@@ -191,7 +191,7 @@ where
     } else {
         let existing = service
             .links
-            .link_for_identity(&request.actor_fusion_id, request.actor_macro_id.clone())
+            .link_for_identity(&request.actor_fusion_id, request.actor_quewd_id.clone())
             .await
             .map_err(|error| database(error, "Failed to fetch existing link"))?;
         if existing.is_some() {
@@ -200,7 +200,7 @@ where
         let email = service.identity.login_email(&request.actor_id)?;
         let provisional = new_gmail_link(
             request.actor_fusion_id.clone(),
-            request.actor_macro_id.clone(),
+            request.actor_quewd_id.clone(),
             email,
         )?;
         let cursor = first_cursor(&service.provider, &provisional).await?;
@@ -270,7 +270,7 @@ async fn refuse_departing(
 
 fn new_gmail_link(
     fusion_user_id: String,
-    macro_id: MacroUserIdStr<'static>,
+    macro_id: QuewdUserIdStr<'static>,
     email_address: String,
 ) -> Result<Link, ConnectionError> {
     let email_address = EmailStr::try_from(email_address)?;

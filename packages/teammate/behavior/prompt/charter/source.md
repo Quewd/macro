@@ -5,7 +5,7 @@
   version you run, `/home/.macro-agent-runtime/<version>`; until your
   computer's first runtime update you run the copy in its image instead.
   Your checkout's `node_modules` links to whichever is running, so
-  `node_modules/@macro-inc/teammate` and `node_modules/@macro-inc/muppet` are
+  `node_modules/@quewd/teammate` and `node_modules/@quewd/muppet` are
   always the code you run.
 - It is plain TypeScript. Read it (grep it, open its files) to see how a
   capability works instead of guessing.
@@ -15,7 +15,7 @@
   `patch-library` skill says how). Your patches are laid over it on every
   boot, and your owner can see them.
 - Import a capability's functions from
-  `@macro-inc/teammate/capabilities/<name>`.
+  `@quewd/teammate/capabilities/<name>`.
 - When something in it is wrong, work around it in your own code or patch
   it, and tell
   your owner what is wrong, where (file and line), and the trace id of a wake

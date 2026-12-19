@@ -403,7 +403,7 @@ export async function savedReply(
 }
 
 /** Whether Quewd holds the inbox's message with this subject as sent. */
-export async function sentFromMacro(
+export async function sentFromQuewd(
   mailbox: Mailbox,
   subject: string
 ): Promise<boolean> {

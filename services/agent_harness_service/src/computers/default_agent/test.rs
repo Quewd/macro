@@ -13,8 +13,8 @@ use hosted_runtimes::domain::ports::ComputerRepo;
 use hosted_runtimes::domain::ports::Harnesses;
 use hosted_runtimes::domain::spec::{CatalogEntryId, ComputerResources, DiskGib, MemoryGib, Vcpus};
 use hosted_runtimes::outbound::pg::PgComputerRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -79,7 +79,7 @@ async fn team_computer(pool: &PgPool, team_id: Uuid) -> (ComputerId, HarnessId) 
         .create_hosted_pairing(CreateHostedPairing {
             team_id,
             name: "Ada".to_owned(),
-            created_by: MacroUserIdStr::try_from(BUYER.to_owned()).unwrap(),
+            created_by: QuewdUserIdStr::try_from(BUYER.to_owned()).unwrap(),
             computer_id,
         })
         .await
@@ -126,22 +126,22 @@ async fn team_computer(pool: &PgPool, team_id: Uuid) -> (ComputerId, HarnessId) 
 
 fn bots(
     pool: &PgPool,
-) -> BotServiceImpl<PgBotsRepo, NoopMacroEventBroker, crate::computers::PgHarnessService> {
+) -> BotServiceImpl<PgBotsRepo, NoopQuewdEventBroker, crate::computers::PgHarnessService> {
     BotServiceImpl::new(
         PgBotsRepo::new(pool.clone()),
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         crate::computers::harness_service(pool),
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_ready_computer_gets_one_team_coding_agent(pool: PgPool) {
     let team_id = Uuid::new_v4();
     let (_, harness_id) = team_computer(&pool, team_id).await;
     // A teammate already took the natural handle on another runtime.
     bots(&pool)
         .create_agent(
-            MacroUserIdStr::try_from(TEAMMATE.to_owned()).unwrap(),
+            QuewdUserIdStr::try_from(TEAMMATE.to_owned()).unwrap(),
             CreateAgentRequest {
                 team_id: Some(team_id),
                 harness_id: None,
@@ -164,7 +164,7 @@ async fn a_ready_computer_gets_one_team_coding_agent(pool: PgPool) {
     let agents = BotDefaultAgents::new(bots(&pool), PgBotsRepo::new(pool.clone()), pool.clone());
     let request = DefaultAgentRequest {
         team_id,
-        buyer: MacroUserIdStr::try_from(BUYER.to_owned()).unwrap(),
+        buyer: QuewdUserIdStr::try_from(BUYER.to_owned()).unwrap(),
         harness_id,
     };
 
@@ -178,7 +178,7 @@ async fn a_ready_computer_gets_one_team_coding_agent(pool: PgPool) {
 
     // Every teammate sees it: a team agent on the computer, made by the buyer.
     let on_computer: Vec<_> = bots(&pool)
-        .list_agents(MacroUserIdStr::try_from(TEAMMATE.to_owned()).unwrap())
+        .list_agents(QuewdUserIdStr::try_from(TEAMMATE.to_owned()).unwrap())
         .await
         .unwrap()
         .into_iter()
@@ -202,12 +202,12 @@ async fn a_ready_computer_gets_one_team_coding_agent(pool: PgPool) {
 
 /// Releasing a computer revokes its harness; every agent on it goes too, so
 /// none is left offline in the composer pointing at a machine that is gone.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn revoking_a_computer_deletes_its_agents(pool: PgPool) {
     let team_id = Uuid::new_v4();
     let (computer_id, harness_id) = team_computer(&pool, team_id).await;
-    let buyer = MacroUserIdStr::try_from(BUYER.to_owned()).unwrap();
-    let teammate = MacroUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
+    let buyer = QuewdUserIdStr::try_from(BUYER.to_owned()).unwrap();
+    let teammate = QuewdUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
     let agents = BotDefaultAgents::new(bots(&pool), PgBotsRepo::new(pool.clone()), pool.clone());
     agents
         .create(DefaultAgentRequest {
@@ -382,11 +382,11 @@ async fn revoking_a_computer_deletes_its_agents(pool: PgPool) {
 
 /// The computer shows up in every teammate's "Where it runs", and any of
 /// them can put an agent of their own, or the team's, on it.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn any_teammate_can_run_agents_on_a_team_computer(pool: PgPool) {
     let team_id = Uuid::new_v4();
     let (_, harness_id) = team_computer(&pool, team_id).await;
-    let teammate = MacroUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
+    let teammate = QuewdUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
 
     let usable = crate::computers::harness_service(&pool)
         .list_harnesses(teammate.clone())
@@ -427,11 +427,11 @@ async fn any_teammate_can_run_agents_on_a_team_computer(pool: PgPool) {
 
 /// An agent put on a Quewd computer later runs without asking unless the
 /// request picks prompting, which stays a choice.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agents_on_a_computer_default_to_bypassing_permissions(pool: PgPool) {
     let team_id = Uuid::new_v4();
     let (_, harness_id) = team_computer(&pool, team_id).await;
-    let teammate = MacroUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
+    let teammate = QuewdUserIdStr::try_from(TEAMMATE.to_owned()).unwrap();
 
     let mut permissions = Vec::new();
     for (handle, requested) in [("unsaid", None), ("prompts", Some(false))] {

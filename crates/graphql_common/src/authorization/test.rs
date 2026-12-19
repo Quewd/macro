@@ -10,8 +10,8 @@ use axum::{
 };
 use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotScope,
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -33,12 +33,12 @@ impl FakeAuthorizationService {
     }
 }
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         self.authorization_calls.fetch_add(1, Ordering::SeqCst);
 
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(UserContext {
@@ -52,7 +52,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -63,11 +63,11 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         token: &str,
         bot_scope: BotScope,
         _acting_user: Option<BotActingUserClaims>,
-    ) -> Result<BotAuthentication, Report<MacroAuthorizationError>> {
+    ) -> Result<BotAuthentication, Report<QuewdAuthorizationError>> {
         self.authorization_calls.fetch_add(1, Ordering::SeqCst);
 
         if token != VALID_BOT_TOKEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(BotAuthentication {
@@ -85,17 +85,17 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 #[derive(Clone)]
 struct TestState {
-    authorization: MacroAuthorizationState<FakeAuthorizationService>,
+    authorization: QuewdAuthorizationState<FakeAuthorizationService>,
 }
 
-impl FromRef<TestState> for MacroAuthorizationState<FakeAuthorizationService> {
+impl FromRef<TestState> for QuewdAuthorizationState<FakeAuthorizationService> {
     fn from_ref(state: &TestState) -> Self {
         state.authorization.clone()
     }
@@ -146,7 +146,7 @@ async fn execute(
     };
     let (parts, ()) = request.into_parts();
     let state = TestState {
-        authorization: MacroAuthorizationState::new(Arc::new(service.clone())),
+        authorization: QuewdAuthorizationState::new(Arc::new(service.clone())),
     };
     let schema = Schema::build(TestQuery, EmptyMutation, EmptySubscription).finish();
     let request = async_graphql::Request::new(query)
@@ -157,7 +157,7 @@ async fn execute(
 }
 
 #[tokio::test]
-async fn valid_bearer_returns_macro_user_id() {
+async fn valid_bearer_returns_quewd_user_id() {
     let service = FakeAuthorizationService::default();
 
     let response = execute(&service, RequestCredentials::Bearer("valid"), "{ userId }").await;

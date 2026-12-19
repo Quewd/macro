@@ -2,7 +2,7 @@ use super::PgViewStorage;
 use crate::domain::{
     ChangeNotifier, Error, MembershipPort, SavedViewService, ShareChange, Update, ViewsChanged,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::json;
 use sqlx::PgPool;
 use std::{
@@ -88,7 +88,7 @@ async fn names(service: &Service, viewer: &str) -> Vec<String> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn reorder_sets_list_order_and_leaves_others_after(pool: PgPool) {
@@ -133,7 +133,7 @@ async fn reorder_sets_list_order_and_leaves_others_after(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn pagination_keeps_order_across_placed_and_unplaced_views(pool: PgPool) {
@@ -174,7 +174,7 @@ async fn pagination_keeps_order_across_placed_and_unplaced_views(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn viewer_order_of_shared_views_is_personal(pool: PgPool) {
@@ -216,7 +216,7 @@ async fn viewer_order_of_shared_views_is_personal(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn reorder_rejects_views_the_viewer_cannot_place(pool: PgPool) {
@@ -270,7 +270,7 @@ async fn reorder_rejects_views_the_viewer_cannot_place(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn deleting_a_placed_view_removes_its_position(pool: PgPool) {
@@ -302,7 +302,7 @@ async fn deleting_a_placed_view_removes_its_position(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn committed_writes_signal_their_kind_and_audience(pool: PgPool) {
@@ -345,7 +345,7 @@ async fn committed_writes_signal_their_kind_and_audience(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn writes_that_change_nothing_send_no_signal(pool: PgPool) {
@@ -402,7 +402,7 @@ async fn writes_that_change_nothing_send_no_signal(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn crm_configuration_access_is_rechecked_for_legacy_and_definition_routes(pool: PgPool) {
@@ -514,7 +514,7 @@ async fn crm_configuration_access_is_rechecked_for_legacy_and_definition_routes(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn appearance_is_owner_only_and_does_not_change_filter_revision(pool: PgPool) {
@@ -602,7 +602,7 @@ async fn appearance_is_owner_only_and_does_not_change_filter_revision(pool: PgPo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("users"))
 )]
 async fn create_retry_preserves_first_appearance(pool: PgPool) {

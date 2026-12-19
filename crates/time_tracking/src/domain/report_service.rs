@@ -16,7 +16,7 @@ mod test;
 use std::sync::Arc;
 
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
 
@@ -35,7 +35,7 @@ pub trait TimeReportService: Send + Sync + 'static {
     /// the latest writes, since a report is read again after each change.
     fn summary(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
         breakdown: TimeBreakdown,
@@ -45,7 +45,7 @@ pub trait TimeReportService: Send + Sync + 'static {
     /// seconds of writes.
     fn export(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
     ) -> impl Future<Output = Result<TimeExport, TimeTrackingError>> + Send;
@@ -81,7 +81,7 @@ struct ResolvedScope {
     /// Their ids.
     task_ids: Vec<String>,
     /// Only these people's entries count; everyone's when absent.
-    people: Option<Vec<MacroUserIdStr<'static>>>,
+    people: Option<Vec<QuewdUserIdStr<'static>>>,
     /// For a project: it is the scope, so its visible tasks are counted.
     project: bool,
     /// Whether every task of the scope was read.
@@ -98,7 +98,7 @@ where
     /// caller can see.
     async fn resolve(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: &TimeScope,
         period: TimePeriod,
         read: ReportRead,
@@ -212,7 +212,7 @@ where
     )]
     async fn summary(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
         breakdown: TimeBreakdown,
@@ -271,7 +271,7 @@ where
     )]
     async fn export(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
     ) -> Result<TimeExport, TimeTrackingError> {

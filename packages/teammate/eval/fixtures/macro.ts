@@ -54,7 +54,7 @@ const chip = (text: string, id: string, blockName: string): boolean =>
     }
   );
 
-export const macroFixtures: readonly Fixture[] = [
+export const quewdFixtures: readonly Fixture[] = [
   {
     id: 'chat-macro-mentions',
     kind: 'chat reply',

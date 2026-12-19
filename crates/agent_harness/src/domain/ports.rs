@@ -13,7 +13,7 @@ use agent_session::domain::ports::AgentConnector;
 use bot_id::BotId;
 use harness_id::HarnessId;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::error::{HarnessError, Result};
 use super::model::{
@@ -42,7 +42,7 @@ pub enum CommandTarget {
 #[async_trait::async_trait]
 pub trait ReachableRepositories: Send + Sync + 'static {
     /// Every repository `user` reaches, sorted by `owner/name`.
-    async fn for_user(&self, user: &MacroUserIdStr<'_>) -> Result<Vec<ReachableRepository>>;
+    async fn for_user(&self, user: &QuewdUserIdStr<'_>) -> Result<Vec<ReachableRepository>>;
 }
 
 /// The branches on one repository a user can start a coding session from.
@@ -58,7 +58,7 @@ pub trait RepositoryBranches: Send + Sync + 'static {
     /// repository. An empty repository is an empty list.
     async fn for_repository(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         owner: &str,
         name: &str,
     ) -> Result<Vec<String>>;
@@ -111,7 +111,7 @@ pub trait HarnessBindings: Send + Sync + 'static {
     fn access_facts(
         &self,
         bot: BotId,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = anyhow::Result<Option<RuntimeAccessFacts>>> + Send;
 
     /// The sessions holding one of `acp_sessions` whose bot is bound to
@@ -234,7 +234,7 @@ pub trait MessagePromptContext: Send + Sync + 'static {
     /// to exactly this parent and root before provisioning or dispatching work.
     fn authorize_origin(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         origin: &super::model::AnnounceOrigin,
     ) -> impl Future<Output = Result<()>> + Send;
 }
@@ -262,7 +262,7 @@ pub trait UserTimeZones: Send + Sync + 'static {
     /// failed lookup is `None`.
     fn time_zone(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Option<String>> + Send;
 }
 
@@ -440,7 +440,7 @@ pub trait RuntimeConnections: Send + Sync + 'static {
     fn access_facts(
         &self,
         bot: BotId,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = anyhow::Result<Option<RuntimeAccessFacts>>> + Send;
 
     /// Whether this process currently holds `harness`'s physical runtime socket.
@@ -489,7 +489,7 @@ pub trait SandboxEgressProvisioner: Send + Sync + 'static {
     fn provision(
         &self,
         session: AgentSessionId,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         selection: &AgentMcpServers,
     ) -> impl Future<Output = Result<ProvisionedEgress>> + Send;
 
@@ -501,7 +501,7 @@ pub trait SandboxEgressProvisioner: Send + Sync + 'static {
     /// connected since the spawn is advertised on the next attach.
     fn restore(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         session_token: String,
         selection: &AgentMcpServers,
     ) -> impl Future<Output = Result<SandboxEgress>> + Send;
@@ -524,7 +524,7 @@ pub trait ContainerManager: Send + Sync + 'static {
     fn preflight(
         &self,
         kind: AgentKind,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<SessionBlocker>>> + Send {
         let _ = (kind, owner);
         async { Ok(None) }

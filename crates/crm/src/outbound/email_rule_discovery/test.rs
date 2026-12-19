@@ -1,7 +1,7 @@
 use super::*;
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../email/fixtures", scripts("email_crm_selected"))
 )]
 async fn small_matching_stops_before_the_suffix_allowance_is_exceeded(
@@ -35,7 +35,7 @@ async fn small_matching_stops_before_the_suffix_allowance_is_exceeded(
 }
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../email/fixtures", scripts("email_crm_selected"))
 )]
 async fn batched_first_pages_preserve_values_continuations_and_byte_guards(

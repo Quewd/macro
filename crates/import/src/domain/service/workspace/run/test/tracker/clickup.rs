@@ -14,7 +14,7 @@ struct CountedReads(AtomicUsize);
 impl import_tracker::domain::model::TrackerConnections for CountedReads {
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &(dyn Fn(usize, usize) + Send + Sync),
     ) -> std::result::Result<Inventory, TrackerError> {
         self.0.fetch_add(1, Ordering::SeqCst);
@@ -25,7 +25,7 @@ impl import_tracker::domain::model::TrackerConnections for CountedReads {
 pub(super) struct EveryoneOn;
 #[async_trait::async_trait]
 impl ImportRollout for EveryoneOn {
-    async fn enabled_for(&self, _: &MacroUserIdStr<'static>, _: ImportSource) -> bool {
+    async fn enabled_for(&self, _: &QuewdUserIdStr<'static>, _: ImportSource) -> bool {
         true
     }
 }
@@ -77,7 +77,7 @@ fn workspace() -> Inventory {
 
 /// While ClickUp is not rolled out to the user, a plan is refused before a
 /// run starts, and a run adopted after the flag went off reads nothing.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_clickup_plan_waits_on_its_rollout(pool: PgPool) {
     let owner = user("clickup-rollout");
     let reads = Arc::new(CountedReads::default());
@@ -141,7 +141,7 @@ async fn a_clickup_plan_waits_on_its_rollout(pool: PgPool) {
 /// With the rollout on the plan reads ClickUp; a Workspace, Space, Folder
 /// and List stage under their own kinds, parents before children, and a
 /// subtask after its parent.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_rolled_out_clickup_plan_reads_the_workspace(pool: PgPool) {
     let owner = user("clickup-rolled-out");
     let reads = Arc::new(CountedReads::default());
@@ -206,7 +206,7 @@ async fn a_rolled_out_clickup_plan_reads_the_workspace(pool: PgPool) {
 
 /// An approved ClickUp write creates its tasks dated as they were in
 /// ClickUp, with a closed status as Completed.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_clickup_write_dates_tasks_from_clickup(pool: PgPool) {
     let owner = teammate(&pool, "clickup-write", Uuid::now_v7()).await;
     let tracker = TaskTracker::new();
@@ -271,7 +271,7 @@ async fn a_clickup_write_dates_tasks_from_clickup(pool: PgPool) {
 
 /// The rollout flag is a write kill switch: with it off, approving a ready
 /// ClickUp plan writes nothing, and neither does a write resumed or adopted.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_clickup_write_waits_on_its_rollout(pool: PgPool) {
     let owner = teammate(&pool, "clickup-write-off", Uuid::now_v7()).await;
     let service = service(

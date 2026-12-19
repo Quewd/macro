@@ -37,7 +37,7 @@ legacy), list-aware writes on the global `contacts-list-writes`.
 
 ## Checks
 
-- `cargo test -p contacts --all-features -- --test-threads=2` (local MacroDB,
+- `cargo test -p contacts --all-features -- --test-threads=2` (local QuewdDB,
   `SQLX_OFFLINE` unset).
 - Plan pins at 100k rows: `src/outbound/repository/directory/test/plans.rs`
   and `cargo test -p contacts --all-features '::case_lookup::' --

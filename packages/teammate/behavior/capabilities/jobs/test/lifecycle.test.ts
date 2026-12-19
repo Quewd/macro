@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { Started } from '@macro-inc/muppet/utilities/boot';
+import type { Started } from '@quewd/muppet/utilities/boot';
 import { bootLine } from '../../../events/handlers/lifecycle.ts';
 
 const base: Started = {

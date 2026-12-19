@@ -5,15 +5,15 @@ import {
   CURSOR_BOT_NAME,
 } from '@core/constant/cursorAgent';
 import {
-  isMacroAgentId,
-  MACRO_AGENT_HANDLE,
+  isQuewdAgentId,
+  QUEWD_AGENT_HANDLE,
   MACRO_AGENT_NAME,
-  MACRO_HARNESS_NAME,
+  QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
-import { isMacroNewId } from '@core/constant/quewdNew';
+import { isQuewdNewId } from '@core/constant/quewdNew';
 import {
   type AgentKind,
-  isMacroHarness,
+  isQuewdHarness,
   kindForHarness,
   systemBotKind,
 } from './agent-kind';
@@ -22,7 +22,7 @@ import {
  * Quewd's own chat agent: the deployment's managed default. Started without a
  * `botId`, so the server picks the runtime it is configured to run it on.
  */
-export const MACRO_PERSONA_ID = 'macro';
+export const QUEWD_PERSONA_ID = 'macro';
 
 /** The fields of a persisted agent the roster reads. Structural, so the wire
  *  type satisfies it without the core importing the client. */
@@ -60,7 +60,7 @@ type RosterShare = 'system' | 'team' | 'private';
 
 /** One agent or coder as the composer, carousel, and roster page show it. */
 export type RosterAgent = {
-  /** Persona id: the bot id, or `MACRO_PERSONA_ID` for Quewd's default. */
+  /** Persona id: the bot id, or `QUEWD_PERSONA_ID` for Quewd's default. */
   id: string;
   /** Bot to start sessions for; absent for Quewd's default persona. */
   botId?: string;
@@ -100,7 +100,7 @@ export type RosterInput = {
   cursorConnected: boolean;
   /** Cursor's status is known and it is not connected, so offer to connect. */
   cursorNeedsConnection: boolean;
-  macroDefaultModel?: string;
+  quewdDefaultModel?: string;
   cursorDefaultModel?: string;
 };
 
@@ -113,7 +113,7 @@ export function runtimeLabel(
   switch (harness) {
     case 'in-memory':
     case 'macro-inmem':
-      return MACRO_HARNESS_NAME;
+      return QUEWD_HARNESS_NAME;
     case 'cursor':
       return 'Cursor';
     case 'macrod':
@@ -219,7 +219,7 @@ function persistedAgent(
     harness: agent.harness,
     harnessId,
     // A Quewd agent saved on a retired model runs on its replacement.
-    defaultModel: isMacroHarness(agent.harness)
+    defaultModel: isQuewdHarness(agent.harness)
       ? currentModelId(agent.default_model)
       : agent.default_model,
     share: agent.bot.owner?.type === 'team' ? 'team' : 'private',
@@ -252,14 +252,14 @@ function persistedAgent(
 export function buildAgentRoster(input: RosterInput): RosterAgent[] {
   return [
     {
-      id: MACRO_PERSONA_ID,
+      id: QUEWD_PERSONA_ID,
       kind: 'agent',
       name: MACRO_AGENT_NAME,
-      handle: MACRO_AGENT_HANDLE,
+      handle: QUEWD_AGENT_HANDLE,
       harness: 'in-memory',
-      defaultModel: input.macroDefaultModel,
+      defaultModel: input.quewdDefaultModel,
       share: 'system',
-      runtime: { label: MACRO_HARNESS_NAME, connected: true },
+      runtime: { label: QUEWD_HARNESS_NAME, connected: true },
     },
     {
       id: CURSOR_BOT_ID,
@@ -305,7 +305,7 @@ export function rosterForAgentPicker(
 ): RosterAgent[] {
   return roster.filter(
     (agent) =>
-      agent.id !== MACRO_PERSONA_ID && !isMacroAgentId(agent.botId ?? agent.id)
+      agent.id !== QUEWD_PERSONA_ID && !isQuewdAgentId(agent.botId ?? agent.id)
   );
 }
 
@@ -338,8 +338,8 @@ export function rosterAgentForMention(
   if (!mentionedId.startsWith('bot|')) return undefined;
   // The @ menu mentions Quewd as the agent-session bot (`macroMentionUser`);
   // older content uses the classic chat bot. Both are Quewd's persona.
-  if (isMacroNewId(mentionedId) || isMacroAgentId(mentionedId)) {
-    return roster.find((agent) => agent.id === MACRO_PERSONA_ID);
+  if (isQuewdNewId(mentionedId) || isQuewdAgentId(mentionedId)) {
+    return roster.find((agent) => agent.id === QUEWD_PERSONA_ID);
   }
   const botId = mentionedId.slice('bot|'.length);
   return roster.find((agent) => agent.botId === botId);

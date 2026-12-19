@@ -2,7 +2,7 @@
 
 use calendar_events::domain::ports::CalendarOccurrenceService;
 use email::domain::focus::ProfileSource;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use memory::domain::MemoryRepo;
 use rootcause::Report;
 
@@ -21,7 +21,7 @@ impl<R, C> MemoryProfiles<R, C> {
 }
 
 impl<R: MemoryRepo, C: CalendarOccurrenceService> ProfileSource for MemoryProfiles<R, C> {
-    async fn profile(&self, owner: &MacroUserIdStr<'static>) -> Result<Option<String>, Report> {
+    async fn profile(&self, owner: &QuewdUserIdStr<'static>) -> Result<Option<String>, Report> {
         Ok(self
             .repo
             .get_latest_memory(owner.clone())
@@ -29,7 +29,7 @@ impl<R: MemoryRepo, C: CalendarOccurrenceService> ProfileSource for MemoryProfil
             .map(|record| record.memory))
     }
 
-    async fn time_zone(&self, owner: &MacroUserIdStr<'static>) -> Result<Option<String>, Report> {
+    async fn time_zone(&self, owner: &QuewdUserIdStr<'static>) -> Result<Option<String>, Report> {
         let zone = self.calendars.time_zone(owner.as_ref()).await?;
         Ok(zone.map(|zone| zone.time_zone.name().to_owned()))
     }

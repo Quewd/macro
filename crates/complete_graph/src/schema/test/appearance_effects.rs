@@ -7,7 +7,7 @@ use entity_mutation::{
 };
 use graphql_entity_mutation::EntityMutationRoot;
 use graphql_soup::PrimarySoupItemLoader;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityAppearance};
 use std::sync::Arc;
 
@@ -134,7 +134,7 @@ async fn missing_appearance_row_is_reported_without_losing_the_commit() {
         NoOpEntityAccessService,
     ))
     .data(EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
         organization_id: None,
     })
     .finish();

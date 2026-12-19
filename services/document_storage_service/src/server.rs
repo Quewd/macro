@@ -3,7 +3,7 @@
 
 use crate::{
     api::{
-        self, MACRO_INTERNAL_USER_ID,
+        self, QUEWD_INTERNAL_USER_ID,
         context::{
             ApiContext, AuthorizationService, DocumentStorageServiceAuthKey, DssOwnedPurgeState,
             TaskPropertiesAdapter,
@@ -132,12 +132,12 @@ use initiative::{
 use lexical_client::LexicalClient;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer, PgHarnessAuthorizationRepo,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer, PgHarnessAuthorizationRepo,
     PgHarnessAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_env_var::maybe_env_vars;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use quewd_service_urls::{
     AiEditingWorkerUrl, ConnectionGatewayUrl, LexicalServiceUrl, StaticFileServiceUrl,
     SyncServiceUrl,
@@ -396,7 +396,7 @@ async fn run_server() -> anyhow::Result<()> {
         consumer_cancellation_token.clone(),
     ));
     let import_jobs = ai_tools::ImportJobs::new();
-    let macro_event_broker = MacroEventBrokerService::new(
+    let macro_event_broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),
@@ -439,11 +439,11 @@ async fn run_server() -> anyhow::Result<()> {
             .map(|composed| composed.connectors.clone()),
     ));
 
-    let authorization_service: AuthorizationService = MacroAuthorizationServiceImpl::new(
-        MacroAuthJwtValidator::new(jwt_validation_args.clone()),
+    let authorization_service: AuthorizationService = QuewdAuthorizationServiceImpl::new(
+        QuewdAuthJwtValidator::new(jwt_validation_args.clone()),
         InternalAuthConfig {
             api_key: dss_auth_key.as_ref().to_string(),
-            default_user_id: Some(MACRO_INTERNAL_USER_ID.to_string()),
+            default_user_id: Some(QUEWD_INTERNAL_USER_ID.to_string()),
         },
         PgBotAuthorizer::new(PgBotAuthorizationRepo::new(db.clone())),
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
@@ -451,7 +451,7 @@ async fn run_server() -> anyhow::Result<()> {
     .with_harness_authorizer(PgHarnessAuthorizer::new(PgHarnessAuthorizationRepo::new(
         db.clone(),
     )));
-    let authorization_state = MacroAuthorizationState::new(Arc::new(authorization_service));
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(authorization_service));
     let harnesses_service = harnesses::domain::service::HarnessServiceImpl::new(
         PgHarnessRepo::new(db.clone()),
         hosted_runtimes::outbound::pg::PgComputerAgents::new(db.clone()),
@@ -536,7 +536,7 @@ async fn run_server() -> anyhow::Result<()> {
         db.clone(),
         (*entity_access_service).clone(),
     ))
-    .with_macro_event_broker(macro_event_broker.clone());
+    .with_quewd_event_broker(macro_event_broker.clone());
     let readonly_email_service = ReadonlyEmailPreviewAdapter(
         EmailServiceImpl::new(
             EmailPgRepo::new(readonly_db.clone()).with_rule_discovery(Arc::new(
@@ -550,7 +550,7 @@ async fn run_server() -> anyhow::Result<()> {
             ),
             0,
         )
-        .with_macro_event_broker(macro_event_broker.clone()),
+        .with_quewd_event_broker(macro_event_broker.clone()),
     );
     let system_properties_service =
         SystemPropertiesServiceImpl::new(PgSystemPropertiesRepository::new(db.clone()));
@@ -1604,7 +1604,7 @@ async fn run_server() -> anyhow::Result<()> {
         }
     });
 
-    // MacroConfig reads the shared OPENAI_API_KEY from Doppler's APP_SECRETS_JSON
+    // QuewdConfig reads the shared OPENAI_API_KEY from Doppler's APP_SECRETS_JSON
     // or the local environment. Validate once before constructing consumers.
     let openai_api_key = config.openai_api_key.as_ref().to_owned();
     anyhow::ensure!(
@@ -1680,7 +1680,7 @@ async fn run_server() -> anyhow::Result<()> {
             ),
         })),
     )
-    .with_macro_event_broker(macro_event_broker.clone());
+    .with_quewd_event_broker(macro_event_broker.clone());
 
     let channels_service = Arc::new(
         ChannelServiceImpl::with_dependencies(
@@ -1903,7 +1903,7 @@ async fn run_server() -> anyhow::Result<()> {
     // This host holds no authentication-service key, so its counted usage is
     // settled by that service's reconciliation sweep rather than requested
     // after each completion.
-    let mut macro_agent_tool_context = ai_tools::build_tool_service_context_from_env(
+    let mut quewd_agent_tool_context = ai_tools::build_tool_service_context_from_env(
         db.clone(),
         event_broker_tracker.clone(),
         import_jobs.clone(),
@@ -1925,7 +1925,7 @@ async fn run_server() -> anyhow::Result<()> {
     // side-effect pipeline so agent-posted messages share the exact instance
     // used by the HTTP API, including the in-process bot trigger sender (the
     // env builder wires an equivalent pipeline, but without bot triggers).
-    macro_agent_tool_context.channel_tool_context =
+    quewd_agent_tool_context.channel_tool_context =
         ai_tools::build_channel_tool_context_with_dispatcher(
             db.clone(),
             std::sync::Arc::new(SpawnedChannelEventDispatcher::new(
@@ -1933,20 +1933,20 @@ async fn run_server() -> anyhow::Result<()> {
             )),
             message_service.clone(),
         );
-    let macro_agent_tools = ai_tools::tools_for(ai_tools::AiHost::ChannelBot);
+    let quewd_agent_tools = ai_tools::tools_for(ai_tools::AiHost::ChannelBot);
     let conversation_access = Arc::new(
         channel_bots::outbound::conversation::EntityAccessConversation(
             entity_access_service.clone(),
         ),
     );
-    let admission = macro_agent_tool_context.admission.clone();
+    let admission = quewd_agent_tool_context.admission.clone();
     // The pipeline entry and CSV routes run through the same workflows the
     // agent's pipeline tools use.
-    let pipeline_workflows = macro_agent_tool_context
+    let pipeline_workflows = quewd_agent_tool_context
         .pipeline_tool_context
         .service
         .clone();
-    let crm_transfer = macro_agent_tool_context
+    let crm_transfer = quewd_agent_tool_context
         .crm_transfer_tool_context
         .service
         .clone();
@@ -2011,8 +2011,8 @@ async fn run_server() -> anyhow::Result<()> {
         message_service.clone(),
         conversation_access.clone(),
         Arc::new(channel_bots::outbound::AgentLoopResponder::new(
-            macro_agent_tool_context,
-            macro_agent_tools,
+            quewd_agent_tool_context,
+            quewd_agent_tools,
         )),
         Arc::new(
             channel_bots::domain::trigger_detector::MentionOrInferredDetector::new(

@@ -4,7 +4,7 @@
 mod tests;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -57,7 +57,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn insert_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -80,7 +80,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     }
 
     #[tracing::instrument(err, skip_all)]
-    async fn count_keys(&self, user_id: &MacroUserIdStr<'_>) -> Result<i64, Self::Err> {
+    async fn count_keys(&self, user_id: &QuewdUserIdStr<'_>) -> Result<i64, Self::Err> {
         let count = sqlx::query_scalar!(
             r#"SELECT COUNT(*) as "count!" FROM "UserApiKey" WHERE user_id = $1"#,
             user_id.as_ref(),
@@ -93,7 +93,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn list_keys(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<UserApiKeyInfo>, Self::Err> {
         let rows = sqlx::query_as!(
             UserApiKeyInfoRow,
@@ -113,7 +113,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn replace_keys_named(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -163,7 +163,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn insert_key_unless_named(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
         name: &str,
         hash: &[u8; 32],
@@ -205,7 +205,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn delete_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
     ) -> Result<bool, Self::Err> {
         let result = sqlx::query!(
@@ -224,7 +224,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     #[tracing::instrument(err, skip_all)]
     async fn delete_keys_named_before(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
         hash: &[u8; 32],
     ) -> Result<u64, Self::Err> {
@@ -254,7 +254,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
     async fn find_user_id_by_key(
         &self,
         key: &UserApiKey,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Self::Err> {
         let hash = key.hash();
         let row = sqlx::query!(
             r#"
@@ -267,7 +267,7 @@ impl UserApiKeysRepo for PgUserApiKeysRepo {
         .fetch_optional(&self.pool)
         .await?;
         row.map(|row| {
-            MacroUserIdStr::try_from(row.user_id).map_err(|_| UserApiKeysRepoErr::InvalidUserId)
+            QuewdUserIdStr::try_from(row.user_id).map_err(|_| UserApiKeysRepoErr::InvalidUserId)
         })
         .transpose()
     }

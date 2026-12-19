@@ -35,7 +35,7 @@ export type NotificationEventDefinition = {
   label: string;
   description: string;
   /** Shown only with `enable-macro-computers` on. */
-  macroComputers?: true;
+  quewdComputers?: true;
 };
 
 export type NotificationEventGroup = {
@@ -229,14 +229,14 @@ export const NOTIFICATION_EVENT_GROUPS: readonly NotificationEventGroup[] = [
         label: 'Computer agent sign-ins',
         description:
           "When an agent sign-in on your team's computer is about to expire",
-        macroComputers: true,
+        quewdComputers: true,
       },
       {
         type: 'computer_setup',
         label: 'Computer setup',
         description:
           'When a computer you bought is ready, or could not be set up',
-        macroComputers: true,
+        quewdComputers: true,
       },
       {
         type: AGENT_PINGS_EVENT_TYPE,
@@ -285,12 +285,12 @@ export const NOTIFICATION_EVENT_GROUPS: readonly NotificationEventGroup[] = [
  */
 export function listedNotificationEvents(
   group: NotificationEventGroup,
-  options: { agentNotifications: boolean; macroComputers: boolean }
+  options: { agentNotifications: boolean; quewdComputers: boolean }
 ): readonly NotificationEventDefinition[] {
   return group.events.filter(
     (event) =>
       (options.agentNotifications || event.type !== AGENT_PINGS_EVENT_TYPE) &&
-      (options.macroComputers || !event.macroComputers)
+      (options.quewdComputers || !event.quewdComputers)
   );
 }
 

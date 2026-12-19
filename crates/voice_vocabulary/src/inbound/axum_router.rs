@@ -11,7 +11,7 @@ use axum::{
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 
 use crate::domain::{
@@ -25,7 +25,7 @@ const BODY_LIMIT_BYTES: usize = 2 * (MAX_DICTIONARY_BYTES + MAX_SNIPPETS_BYTES);
 /// Router state for the voice vocabulary endpoints.
 pub struct VoiceVocabularyRouterState<S, Auth> {
     service: Arc<S>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, Auth> Clone for VoiceVocabularyRouterState<S, Auth> {
@@ -39,7 +39,7 @@ impl<S, Auth> Clone for VoiceVocabularyRouterState<S, Auth> {
 
 impl<S: VoiceVocabularyService, Auth> VoiceVocabularyRouterState<S, Auth> {
     /// Create router state from a shared service and authorization state.
-    pub fn new(service: Arc<S>, authorization_state: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(service: Arc<S>, authorization_state: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             service,
             authorization_state,
@@ -47,7 +47,7 @@ impl<S: VoiceVocabularyService, Auth> VoiceVocabularyRouterState<S, Auth> {
     }
 }
 
-impl<S, Auth> FromRef<VoiceVocabularyRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+impl<S, Auth> FromRef<VoiceVocabularyRouterState<S, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &VoiceVocabularyRouterState<S, Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -63,7 +63,7 @@ pub fn voice_vocabulary_router<S, Auth, T>(
 ) -> Router<T>
 where
     S: VoiceVocabularyService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -92,11 +92,11 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn get_voice_vocabulary_handler<S, Auth>(
     State(state): State<VoiceVocabularyRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<VoiceVocabulary>, VoiceVocabularyError>
 where
     S: VoiceVocabularyService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let vocabulary = state
         .service
@@ -124,12 +124,12 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn put_voice_vocabulary_handler<S, Auth>(
     State(state): State<VoiceVocabularyRouterState<S, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Json(body): Json<VoiceVocabulary>,
 ) -> Result<StatusCode, VoiceVocabularyError>
 where
     S: VoiceVocabularyService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service

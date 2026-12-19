@@ -489,20 +489,20 @@ describe('upcoming calendar events source', () => {
   });
 
   it('keeps recurring occurrences and recognizes embedded Quewd links', async () => {
-    const macroUrl = 'https://quewd.com/app/meet/valid-token-1234567890';
+    const quewdUrl = 'https://quewd.com/app/meet/valid-token-1234567890';
     respond(
       [1, 2, 3, 4, 5].map((day) =>
         occurrence(day, {
           id: 'series',
           conferenceUrl: null,
-          description: `<p>Join <a href="${macroUrl}?join=true">the call</a></p>`,
+          description: `<p>Join <a href="${quewdUrl}?join=true">the call</a></p>`,
         })
       )
     );
     const { result } = setup();
     await vi.waitFor(() => expect(result.events()).toHaveLength(5));
     expect(new Set(result.events().map((call) => call.id)).size).toBe(5);
-    expect(result.events().every((call) => call.url === macroUrl)).toBe(true);
+    expect(result.events().every((call) => call.url === quewdUrl)).toBe(true);
   });
 
   it('widens when a displayed call ends and refreshes through shared calendar invalidation', async () => {

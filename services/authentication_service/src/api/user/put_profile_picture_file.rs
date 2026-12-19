@@ -1,5 +1,5 @@
 use axum::{Json, extract::State, http::StatusCode};
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::user::update_profile_picture::update_profile_picture;
 use model::response::{EmptyResponse, ErrorResponse};
 use models_sfs::FileMetadata;
@@ -114,7 +114,7 @@ fn validate_profile_picture_upload(
 }
 
 /// Reserves storage for a new profile picture. Static file storage has no
-/// MacroDB, so it cannot check API keys; this route lets key holders upload.
+/// QuewdDB, so it cannot check API keys; this route lets key holders upload.
 #[utoipa::path(
     post,
     path = "/user/profile_picture/file",
@@ -139,7 +139,7 @@ fn validate_profile_picture_upload(
 )]
 pub async fn create_upload_handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<CreateProfilePictureUploadRequest>,
 ) -> Result<Json<ProfilePictureUpload>, (StatusCode, Json<ErrorResponse<'static>>)> {
     validate_profile_picture_upload(&req.content_type, req.size_bytes).map_err(|e| match e {
@@ -237,7 +237,7 @@ pub async fn create_upload_handler(
 )]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<PutProfilePictureFileRequest>,
 ) -> Result<Json<EmptyResponse>, (StatusCode, Json<ErrorResponse<'static>>)> {
     let file_id = uuid::Uuid::parse_str(&req.file_id)

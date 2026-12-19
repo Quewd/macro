@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::TimeZone;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -26,8 +26,8 @@ impl Clock for FixedClock {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(OWNER)
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(OWNER)
         .expect("valid user id")
         .into_owned()
 }

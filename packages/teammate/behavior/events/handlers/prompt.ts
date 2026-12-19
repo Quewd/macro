@@ -1,5 +1,5 @@
-import type { WakeContext } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import type { WakeContext } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
 
 /** What a section is given before a wake: the wake, and where its text goes. */
 export type Hook = {

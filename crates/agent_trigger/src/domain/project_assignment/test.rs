@@ -6,12 +6,12 @@ use entity_access::domain::models::{
     AccessLevel, Entity, EntityAccessReceipt, EntityPermission, RequiredPermission,
 };
 use initiative::domain::events::InitiativeEventActor;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use models_properties::shared::EntityReference;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("assigner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("assigner@example.com").unwrap()
 }
 
 fn project_value(project: Option<InitiativeId>) -> Option<PropertyValue> {

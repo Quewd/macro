@@ -1,5 +1,5 @@
 import { ThrownResultError } from '@core/util/result';
-import { NOOP_SPAN } from '@macro-inc/observability';
+import { NOOP_SPAN } from '@quewd/observability';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ downloadExportedDocument: vi.fn() }));

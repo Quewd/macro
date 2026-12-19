@@ -4,7 +4,7 @@
 mod test;
 
 use crate::domain::events::{
-    InitiativeChange, InitiativeEventPublisher, InitiativeMacroEvent, InitiativeTopicEvent,
+    InitiativeChange, InitiativeEventPublisher, InitiativeQuewdEvent, InitiativeTopicEvent,
     receipt_attribution,
 };
 use chrono::Utc;
@@ -21,7 +21,7 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::telemetry::{SOURCE_ID_COUNT_FIELD, observe_source_ids, span_count};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::SharePermissionV2;
 use models_permissions::share_permission::team_share::{
     AuthorizedTeamShareCommand, TeamShareCreation, TeamShareLevel, TeamSharePolicyError,
@@ -82,7 +82,7 @@ where
     #[tracing::instrument(skip_all, fields(%id), err)]
     pub async fn create_imported(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
         attribution: activity::Attribution,
         id: InitiativeId,
@@ -94,7 +94,7 @@ where
 
     async fn imported_existing(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: InitiativeId,
     ) -> Result<Option<InitiativeDetail>, InitiativeError> {
         let detail = self.repo.get_detail(id).await.map_err(Into::into)?;
@@ -110,7 +110,7 @@ where
 
     async fn replay_imported(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         detail: InitiativeDetail,
         values: &[crate::domain::models::InitialPropertyValue],
     ) -> Result<InitiativeDetail, InitiativeError> {
@@ -142,7 +142,7 @@ where
 
     async fn create_with_id(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
         attribution: activity::Attribution,
         id: InitiativeId,
@@ -271,7 +271,7 @@ where
     async fn publish(&self, id: InitiativeId, event: InitiativeTopicEvent) {
         if let Some(publisher) = &self.events
             && let Err(error) = publisher
-                .publish(InitiativeMacroEvent::new(id, event))
+                .publish(InitiativeQuewdEvent::new(id, event))
                 .await
         {
             // The write has committed. Returning an error would invite a duplicate mutation.
@@ -282,7 +282,7 @@ where
     /// The users who can see the initiative now, or `None` when they cannot be
     /// read: the write goes ahead, and only its unshared viewers' realtime
     /// removal is lost, so they keep a stale row until their lists reload.
-    async fn audience(&self, id: InitiativeId) -> Option<Vec<MacroUserIdStr<'static>>> {
+    async fn audience(&self, id: InitiativeId) -> Option<Vec<QuewdUserIdStr<'static>>> {
         self.resources
             .audience(id)
             .await
@@ -393,7 +393,7 @@ where
 
     async fn page(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: crate::domain::reads::InitiativePageRequest,
     ) -> Result<crate::domain::reads::InitiativePage, InitiativeError> {
         self.read_page(user_id, request).await
@@ -412,7 +412,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn create(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
     ) -> Result<InitiativeDetail, InitiativeError> {
         self.create_attributed(
@@ -428,7 +428,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn create_attributed(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         request: CreateInitiativeRequest,
         attribution: activity::Attribution,
     ) -> Result<InitiativeDetail, InitiativeError> {
@@ -483,7 +483,7 @@ where
     }
 
     #[tracing::instrument(err, skip_all)]
-    async fn list(&self, user_id: &MacroUserIdStr<'_>) -> Result<InitiativeList, InitiativeError> {
+    async fn list(&self, user_id: &QuewdUserIdStr<'_>) -> Result<InitiativeList, InitiativeError> {
         let user_id = user_id.clone().into_owned();
         self.repo
             .list_accessible(&user_id)
@@ -627,7 +627,7 @@ where
     async fn grant_assignees(
         &self,
         receipt: EntityAccessReceipt<EditAccessLevel>,
-        user_ids: Vec<MacroUserIdStr<'static>>,
+        user_ids: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), InitiativeError> {
         super::assignees::grant(&self.repo, &receipt, user_ids).await
     }
@@ -735,12 +735,12 @@ fn normalize_description(description: Option<String>) -> Result<String, Initiati
 
 fn parse_member_ids(
     member_ids: Vec<String>,
-    owner: &MacroUserIdStr<'_>,
-) -> Result<Vec<MacroUserIdStr<'static>>, InitiativeError> {
+    owner: &QuewdUserIdStr<'_>,
+) -> Result<Vec<QuewdUserIdStr<'static>>, InitiativeError> {
     let mut seen = HashSet::new();
     let mut parsed = Vec::new();
     for raw in member_ids {
-        let member = MacroUserIdStr::parse_from_str(&raw)
+        let member = QuewdUserIdStr::parse_from_str(&raw)
             .map_err(|error| InitiativeError::BadRequest(error.to_string()))?
             .into_owned();
         if member.as_ref() == owner.as_ref() {
@@ -802,7 +802,7 @@ fn validate_initial_properties(
 /// failing fails the create, which then deletes the initiative.
 async fn initialize_properties(
     resources: &dyn InitiativeResources,
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
     id: InitiativeId,
     values: Vec<crate::domain::models::InitialPropertyValue>,
 ) -> Result<(), InitiativeError> {
@@ -811,9 +811,9 @@ async fn initialize_properties(
 }
 
 fn member_diff(
-    current: &[MacroUserIdStr<'static>],
-    requested: &[MacroUserIdStr<'static>],
-) -> (Vec<MacroUserIdStr<'static>>, Vec<MacroUserIdStr<'static>>) {
+    current: &[QuewdUserIdStr<'static>],
+    requested: &[QuewdUserIdStr<'static>],
+) -> (Vec<QuewdUserIdStr<'static>>, Vec<QuewdUserIdStr<'static>>) {
     let current_set: HashSet<&str> = current.iter().map(|id| id.as_ref()).collect();
     let requested_set: HashSet<&str> = requested.iter().map(|id| id.as_ref()).collect();
     let added = requested

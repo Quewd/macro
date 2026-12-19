@@ -1,7 +1,7 @@
 //! Agents' mailbox addresses, read in one query for a page of names.
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::{PgAgentMailboxError, PgAgentMailboxRepository};
 use crate::domain::models::MailboxAddress;
@@ -18,7 +18,7 @@ impl MailboxAddresses for PgAgentMailboxRepository {
     )]
     async fn ready_addresses(
         &self,
-        agents: &[MacroUserIdStr<'_>],
+        agents: &[QuewdUserIdStr<'_>],
     ) -> Result<Vec<MailboxAddress>, Self::Err> {
         if agents.is_empty() {
             return Ok(Vec::new());
@@ -42,7 +42,7 @@ impl MailboxAddresses for PgAgentMailboxRepository {
 
         rows.into_iter()
             .map(|row| {
-                let agent = MacroUserIdStr::parse_from_str(&row.user_id)
+                let agent = QuewdUserIdStr::parse_from_str(&row.user_id)
                     .map_err(|_| PgAgentMailboxError::CorruptUserId)?
                     .into_owned();
                 Ok(MailboxAddress {

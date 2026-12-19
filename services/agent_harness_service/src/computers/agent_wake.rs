@@ -34,9 +34,9 @@ use futures::future::{BoxFuture, Shared};
 use hosted_runtimes::domain::operator::AgentWake;
 use hosted_runtimes::domain::service::ComputerError;
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument as _;
 
 use super::Operator;
@@ -46,14 +46,14 @@ pub trait AgentWaker: Send + Sync + 'static {
     /// [`Operator::wake_agent`].
     fn wake_agent(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<AgentWake, ComputerError>> + Send;
 }
 
 impl AgentWaker for Operator {
     fn wake_agent(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<AgentWake, ComputerError>> + Send {
         Operator::wake_agent(self, agent)
     }
@@ -71,7 +71,7 @@ struct InFlight {
 /// next call asks the operator again (a computer can hibernate any time).
 pub struct CoalescedWaker<Waker = Operator> {
     waker: Arc<Waker>,
-    in_flight: Arc<Mutex<HashMap<MacroUserIdStr<'static>, InFlight>>>,
+    in_flight: Arc<Mutex<HashMap<QuewdUserIdStr<'static>, InFlight>>>,
     next: AtomicU64,
 }
 
@@ -93,7 +93,7 @@ impl<Waker: AgentWaker> CoalescedWaker<Waker> {
     )]
     pub async fn wake(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         cause: WakeCause,
     ) -> Result<AgentWake, Arc<ComputerError>> {
         let (wake, coalesced) = self.shared_wake(agent);
@@ -114,7 +114,7 @@ impl<Waker: AgentWaker> CoalescedWaker<Waker> {
 
     /// The wake in flight for `agent`, started now if there was none, and
     /// whether it was already there.
-    fn shared_wake(&self, agent: &MacroUserIdStr<'static>) -> (SharedWake, bool) {
+    fn shared_wake(&self, agent: &QuewdUserIdStr<'static>) -> (SharedWake, bool) {
         let mut in_flight = lock(&self.in_flight);
         if let Some(entry) = in_flight.get(agent) {
             return (entry.wake.clone(), true);
@@ -167,7 +167,7 @@ fn lock<Value>(mutex: &Mutex<Value>) -> std::sync::MutexGuard<'_, Value> {
 
 struct WakeState<Waker, Auth> {
     waker: Arc<CoalescedWaker<Waker>>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Waker, Auth> Clone for WakeState<Waker, Auth> {
@@ -179,16 +179,16 @@ impl<Waker, Auth> Clone for WakeState<Waker, Auth> {
     }
 }
 
-impl<Waker, Auth> FromRef<WakeState<Waker, Auth>> for MacroAuthorizationState<Auth> {
+impl<Waker, Auth> FromRef<WakeState<Waker, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &WakeState<Waker, Auth>) -> Self {
         state.authorization_state.clone()
     }
 }
 
 /// The wake route over `waker`.
-pub fn router<Waker: AgentWaker, Auth: MacroAuthorizationService>(
+pub fn router<Waker: AgentWaker, Auth: QuewdAuthorizationService>(
     waker: Arc<CoalescedWaker<Waker>>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router {
     Router::new()
         .route(
@@ -211,13 +211,13 @@ fn outcome_of(wake: AgentWake) -> AgentWakeOutcome {
     }
 }
 
-async fn wake_agent<Waker: AgentWaker, Auth: MacroAuthorizationService>(
+async fn wake_agent<Waker: AgentWaker, Auth: QuewdAuthorizationService>(
     State(state): State<WakeState<Waker, Auth>>,
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     Path(user_id): Path<String>,
     Json(request): Json<WakeRequest>,
 ) -> Response {
-    let Ok(agent) = MacroUserIdStr::try_from(user_id) else {
+    let Ok(agent) = QuewdUserIdStr::try_from(user_id) else {
         return (
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({ "message": "user_id is not a Quewd user id" })),

@@ -9,10 +9,10 @@
 
 use std::time::Duration;
 
-use agent_mail_events::AgentMailMacroEvent;
+use agent_mail_events::AgentMailQuewdEvent;
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection, QuewdEventConsumerService,
 };
 use opentelemetry::trace::TraceContextExt as _;
 use rdkafka::message::Message as _;
@@ -23,10 +23,10 @@ use crate::domain::{MailHint, MailHintConsumer};
 /// Maximum time to wait for topic metadata during partition assignment.
 const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 
-type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
-type MailEventConsumer = MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
+type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
+type MailEventConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, IndependentKafkaConsumer>;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: AgentMailMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: AgentMailQuewdEvent);
 
 /// Independent consumer of agent mail hints, from the end of every partition.
 pub struct AgentMailTopicConsumer {
@@ -42,7 +42,7 @@ impl AgentMailTopicConsumer {
         let consumer =
             IndependentKafkaConsumer::new(consumer, InitialOffset::Latest, TOPIC_METADATA_TIMEOUT)
                 .context("failed to assign agent mail topic partitions")?;
-        tracing::info!(topics = ?DeclaredMacroEvent::topics(), "agent mail hint consumer listening");
+        tracing::info!(topics = ?DeclaredQuewdEvent::topics(), "agent mail hint consumer listening");
         Ok(Self {
             consumer: MailEventConsumer::new(consumer),
         })
@@ -60,7 +60,7 @@ impl MailHintConsumer for AgentMailTopicConsumer {
                 .await
                 .context("failed to receive an agent mail hint")?;
             match message.decode_payload() {
-                Ok(DeclaredMacroEvent::AgentMailMacroEvent(event)) => {
+                Ok(DeclaredQuewdEvent::AgentMailQuewdEvent(event)) => {
                     let origin = kafka_util::record_trace_context(message.inner())
                         .map(|context| context.span().span_context().clone());
                     return Ok(MailHint::from_event(&event.event().event, origin));

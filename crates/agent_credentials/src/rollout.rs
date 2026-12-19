@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::future::Future;
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use crate::AGENT_TEAMMATES_FLAG;
@@ -38,8 +38,8 @@ pub trait AgentCreators: Send + Sync {
     /// agent teammate, or there is no one to follow.
     fn creator_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> impl Future<Output = Result<Option<MacroUserIdStr<'static>>, Report>> + Send;
+        agent: &QuewdUserIdStr<'_>,
+    ) -> impl Future<Output = Result<Option<QuewdUserIdStr<'static>>, Report>> + Send;
 }
 
 /// Whether agent teammates are on for `agent`: the flag as its creator sees
@@ -61,7 +61,7 @@ pub trait AgentCreators: Send + Sync {
 pub async fn agent_teammates_enabled<Creators: AgentCreators, Flags: FeatureFlags>(
     creators: &Creators,
     flags: Option<&Flags>,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
 ) -> bool {
     let span = tracing::Span::current();
     let off = |reason: &str| {
@@ -116,12 +116,12 @@ pub async fn agent_teammates_enabled<Creators: AgentCreators, Flags: FeatureFlag
 /// have none.
 #[derive(Clone, Default)]
 pub struct FakeAgentCreators {
-    creators: HashMap<MacroUserIdStr<'static>, MacroUserIdStr<'static>>,
+    creators: HashMap<QuewdUserIdStr<'static>, QuewdUserIdStr<'static>>,
 }
 
 impl FakeAgentCreators {
     /// Record that `creator` invited `agent`.
-    pub fn set(&mut self, agent: MacroUserIdStr<'static>, creator: MacroUserIdStr<'static>) {
+    pub fn set(&mut self, agent: QuewdUserIdStr<'static>, creator: QuewdUserIdStr<'static>) {
         self.creators.insert(agent, creator);
     }
 }
@@ -129,8 +129,8 @@ impl FakeAgentCreators {
 impl AgentCreators for FakeAgentCreators {
     async fn creator_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, Report> {
+        agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, Report> {
         Ok(self.creators.get(agent).cloned())
     }
 }

@@ -45,7 +45,7 @@ load_dotenv()
 
 logger = logging.getLogger("macro-transcriber")
 
-MACRO_API_URL = os.environ.get("MACRO_API_URL", "http://localhost:8080")
+QUEWD_API_URL = os.environ.get("QUEWD_API_URL", "http://localhost:8080")
 INTERNAL_CALL_SECRET = os.environ.get("INTERNAL_CALL_SECRET", "")
 
 # Cosine distance threshold for in-call Resemblyzer speaker clustering.
@@ -492,7 +492,7 @@ class Transcriber(Agent):
             for attempt in range(1, max_attempts + 1):
                 try:
                     resp = await self.http_client.post(
-                        f"{MACRO_API_URL}/call/{self.channel_id}/transcript",
+                        f"{QUEWD_API_URL}/call/{self.channel_id}/transcript",
                         json=segment,
                         headers={"x-quewd-internal-call": INTERNAL_CALL_SECRET},
                     )

@@ -1,5 +1,5 @@
 import { type InferType, SyncDirection } from '@loro-mirror/core';
-import type { Attributes, Span } from '@macro-inc/observability';
+import type { Attributes, Span } from '@quewd/observability';
 import { Mutex } from 'async-mutex';
 import type { LoroDoc, VersionVector } from 'loro-crdt';
 import type { ResultAsync } from 'neverthrow';

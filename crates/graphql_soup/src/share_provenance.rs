@@ -16,7 +16,7 @@ use entity_access::domain::{
     models::{EntityShareProvenance, MAX_SHARE_PROVENANCE_ENTITIES, ShareProvenanceKind},
     ports::EntityShareProvenanceLookup,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use rootcause::markers::{Cloneable, Dynamic};
 use tokio::sync::Semaphore;
@@ -85,7 +85,7 @@ pub trait ShareProvenanceReader: Send + Sync {
     /// holds no grant on are left out.
     async fn get_entities_share_provenance(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, rootcause::Report>;
 }
@@ -97,7 +97,7 @@ where
 {
     async fn get_entities_share_provenance(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, rootcause::Report> {
         EntityShareProvenanceLookup::get_entities_share_provenance(&**self, &user_id.0, entities)
@@ -114,7 +114,7 @@ pub struct NoOpShareProvenanceReader;
 impl ShareProvenanceReader for NoOpShareProvenanceReader {
     async fn get_entities_share_provenance(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<EntityShareProvenance>, rootcause::Report> {
         Ok(Vec::new())
@@ -125,7 +125,7 @@ impl ShareProvenanceReader for NoOpShareProvenanceReader {
 /// one lookup per batch.
 pub struct ShareProvenanceLoader {
     /// The viewer whose shares are read.
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     /// Where share provenance is read from.
     reader: Arc<dyn ShareProvenanceReader>,
     /// One lookup at a time per request: a response with more entities than
@@ -208,7 +208,7 @@ impl Drop for ShareProvenanceDataLoader {
 #[derive(Clone)]
 pub struct ShareProvenanceSource {
     /// The viewer whose shares are read.
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     /// Where share provenance is read from.
     reader: Arc<dyn ShareProvenanceReader>,
 }
@@ -216,7 +216,7 @@ pub struct ShareProvenanceSource {
 impl ShareProvenanceSource {
     /// The source for `user_id`'s loaders.
     pub fn new(
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         reader: impl ShareProvenanceReader + 'static,
     ) -> Self {
         Self {
@@ -250,7 +250,7 @@ impl ShareProvenanceSource {
 /// Build the viewer's share provenance loader for one request; see
 /// [`ShareProvenanceSource::loader`].
 pub fn share_provenance_loader(
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     reader: impl ShareProvenanceReader + 'static,
 ) -> ShareProvenanceDataLoader {
     ShareProvenanceSource::new(user_id, reader).loader()

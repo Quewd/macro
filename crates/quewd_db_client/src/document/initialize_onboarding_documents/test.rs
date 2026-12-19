@@ -1,11 +1,11 @@
 use super::*;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::SaveBomPart;
 use models_permissions::share_permission::SharePermissionV2;
 use sqlx::{Pool, Postgres, Row};
 
-const USER_ID: &str = "macro|user@user.com";
+const USER_ID: &str = "macro|user@user.example.com";
 
 async fn assert_owned_document_rows(
     pool: &Pool<Postgres>,
@@ -55,7 +55,7 @@ async fn assert_owned_document_rows(
 async fn create_onboarding_documents_registers_entity_and_owner_grant(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let user_id = MacroUserIdStr::parse_from_str(USER_ID)?.into_owned();
+    let user_id = QuewdUserIdStr::parse_from_str(USER_ID)?.into_owned();
     let share_permission = SharePermissionV2::new_project_share_permission(None);
 
     let mut transaction = pool.begin().await?;
@@ -88,7 +88,7 @@ async fn create_onboarding_documents_registers_entity_and_owner_grant(
 async fn create_onboarding_docx_registers_entity_and_owner_grant(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let user_id = MacroUserIdStr::parse_from_str(USER_ID)?.into_owned();
+    let user_id = QuewdUserIdStr::parse_from_str(USER_ID)?.into_owned();
     let share_permission = SharePermissionV2::new_project_share_permission(None);
 
     let mut transaction = pool.begin().await?;

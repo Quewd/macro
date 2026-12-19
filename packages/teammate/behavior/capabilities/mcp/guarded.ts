@@ -4,7 +4,7 @@
  * holds): which server names are well formed, the tool name the guards see,
  * and the check itself. Pure.
  */
-import type { ConnectedAppKind } from '@macro-inc/sdk/generated/agent-harness';
+import type { ConnectedAppKind } from '@quewd/sdk/generated/agent-harness';
 import { type Guard, refusal } from '../../agent/guard.ts';
 import type { McpCaps } from './config.ts';
 import {

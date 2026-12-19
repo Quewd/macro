@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use roles_and_permissions::domain::port::StaffList;
 use std::sync::Arc;
 
@@ -8,8 +8,8 @@ use axum::{
 };
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -30,12 +30,12 @@ const OUTSIDER_USER_ID: &str = "macro|ada@example.com";
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         let user_id = match jwt {
             STAFF_JWT => STAFF_USER_ID,
             OUTSIDER_JWT => OUTSIDER_USER_ID,
-            _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => return Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         };
         Ok(UserContext {
             user_id: user_id.to_string(),
@@ -48,7 +48,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -58,8 +58,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -68,9 +68,9 @@ fn router() -> axum::Router {
         service: Arc::new(SystemStatusServiceImpl::new(
             FakeRepo::default(),
             FakeBroadcaster::default(),
-            StaffList(vec![MacroUserIdStr::parse_from_str(STAFF_USER_ID).unwrap()]),
+            StaffList(vec![QuewdUserIdStr::parse_from_str(STAFF_USER_ID).unwrap()]),
         )),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     })
 }
 

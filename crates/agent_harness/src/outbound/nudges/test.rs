@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
@@ -120,7 +120,7 @@ fn source(pool: PgPool) -> PgNudgeSource {
     PgNudgeSource::new(pool).with_quiet_period(Duration::from_secs(30 * 60))
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unseen_quiet_turn_is_nudged_after_thirty_minutes_and_not_before(pool: PgPool) {
     let bot = bot(&pool).await;
     let due = session(&pool, bot, "idle").await;
@@ -156,7 +156,7 @@ async fn an_unseen_quiet_turn_is_nudged_after_thirty_minutes_and_not_before(pool
     assert_eq!(found[0].excerpt.as_deref(), Some("Done."));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn seen_asked_already_nudged_archived_or_week_old_turns_are_left_alone(pool: PgPool) {
     let bot = bot(&pool).await;
     let seen = session(&pool, bot, "idle").await;
@@ -249,7 +249,7 @@ async fn seen_asked_already_nudged_archived_or_week_old_turns_are_left_alone(poo
     assert!(found.is_empty(), "{found:#?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_running_turn_silent_for_thirty_minutes_is_stalled_once_per_turn(pool: PgPool) {
     let bot = bot(&pool).await;
     let stalled = session(&pool, bot, "running").await;
@@ -273,7 +273,7 @@ async fn a_running_turn_silent_for_thirty_minutes_is_stalled_once_per_turn(pool:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deploy_does_not_page_old_turns(pool: PgPool) {
     let bot = bot(&pool).await;
     let old_quiet = session(&pool, bot, "idle").await;
@@ -298,7 +298,7 @@ async fn a_deploy_does_not_page_old_turns(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_long_tool_call_is_working_not_stalled(pool: PgPool) {
     let bot = bot(&pool).await;
     // A build that has run 40 minutes without output; usage ticks after it
@@ -329,7 +329,7 @@ async fn a_long_tool_call_is_working_not_stalled(pool: PgPool) {
     assert_eq!(sessions, vec![silent], "{found:#?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_one_sweep_runs_at_a_time(pool: PgPool) {
     let mut held = pool.begin().await.unwrap();
     sqlx::query_scalar!("SELECT pg_try_advisory_xact_lock($1)", super::SWEEP_LOCK)

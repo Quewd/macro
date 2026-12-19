@@ -15,7 +15,7 @@
 //! key are single credentials, replaced when issued.
 
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::enrollment::EnrollmentGeneration;
@@ -164,6 +164,6 @@ pub trait AgentRedeliveries: Send + Sync + 'static {
     /// Redeliver `agent` on its live computer.
     fn redeliver_agent_of(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<AgentRedelivery, AgentRedeliveryError>> + Send;
 }

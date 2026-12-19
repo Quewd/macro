@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::models::messages::ContactConnection;
 use crate::trace_context::capture::Capture;
 use aws_sdk_sqs::config::{BehaviorVersion, Credentials, Region, retry::RetryConfig};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::trace::TraceContextExt as _;
 use tracing::Instrument as _;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
@@ -21,7 +21,7 @@ fn queue(server: &MockServer) -> SqsContactsQueue {
 }
 
 fn connections() -> ContactConnections {
-    let user = |email: &str| MacroUserIdStr::try_from_email(email).unwrap();
+    let user = |email: &str| QuewdUserIdStr::try_from_email(email).unwrap();
     ContactConnections::new(vec![ContactConnection::new(
         user("zeus@example.com"),
         user("apollo@example.com"),

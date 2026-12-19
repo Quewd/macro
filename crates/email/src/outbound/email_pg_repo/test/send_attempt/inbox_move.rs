@@ -15,7 +15,7 @@ fn send_snapshot() -> SendSnapshot {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn offline_inbox_change_moves_uploaded_attachments_with_admission(
@@ -59,7 +59,7 @@ async fn offline_inbox_change_moves_uploaded_attachments_with_admission(
     .fetch_one(&pool)
     .await?;
     assert_eq!(row.link_id, destination());
-    assert_eq!(row.email_address, "user1-alt@test.com");
+    assert_eq!(row.email_address, "user1-alt@test.example.com");
     assert_ne!(row.thread_id, input.message.thread_db_id.unwrap());
     assert!(row.provider_thread_id.is_none());
     assert_eq!(row.attachment_id, attachment);
@@ -103,7 +103,7 @@ async fn offline_inbox_change_moves_uploaded_attachments_with_admission(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn rejected_attachment_set_rolls_back_the_inbox_move(
@@ -142,7 +142,7 @@ async fn rejected_attachment_set_rolls_back_the_inbox_move(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn inbox_move_preserves_approved_forwarded_files(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -188,7 +188,7 @@ async fn inbox_move_preserves_approved_forwarded_files(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn concurrent_inbox_sends_admit_one_delivery(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -224,7 +224,7 @@ async fn concurrent_inbox_sends_admit_one_delivery(pool: Pool<Postgres>) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn inbox_move_does_not_replace_an_existing_destination_reply(
@@ -278,7 +278,7 @@ async fn inbox_move_does_not_replace_an_existing_destination_reply(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn deferred_moved_send_keeps_the_source_inbox_autosave_fence(

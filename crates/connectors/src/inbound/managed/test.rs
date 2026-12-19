@@ -12,15 +12,15 @@ struct OwnerManagesTeammate;
 impl ManagedAccounts for OwnerManagesTeammate {
     fn manages<'a>(
         &'a self,
-        manager: &'a MacroUserIdStr<'static>,
-        account: &'a MacroUserIdStr<'static>,
+        manager: &'a QuewdUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async move { Ok(*manager == user("owner") && *account == user(AGENT)) })
     }
 
     fn is_managed<'a>(
         &'a self,
-        account: &'a MacroUserIdStr<'static>,
+        account: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async move { Ok(*account == user(AGENT)) })
     }
@@ -32,15 +32,15 @@ struct DirectoryDown;
 impl ManagedAccounts for DirectoryDown {
     fn manages<'a>(
         &'a self,
-        _: &'a MacroUserIdStr<'static>,
-        _: &'a MacroUserIdStr<'static>,
+        _: &'a QuewdUserIdStr<'static>,
+        _: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async { Err(rootcause::report!("directory down")) })
     }
 
     fn is_managed<'a>(
         &'a self,
-        _: &'a MacroUserIdStr<'static>,
+        _: &'a QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<bool, rootcause::Report>> + Send + 'a>> {
         Box::pin(async { Err(rootcause::report!("directory down")) })
     }

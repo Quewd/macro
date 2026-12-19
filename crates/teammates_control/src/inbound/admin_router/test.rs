@@ -10,7 +10,7 @@ use hosted_runtimes::domain::ids::ComputerId;
 use hosted_runtimes::domain::runtime_admin::{
     RuntimeChoice, RuntimeCommand, RuntimeCommandKind, RuntimeOutcome,
 };
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError, ValidatedCredential};
 use model_user::UserContext;
 use rootcause::Report;
 use semver::Version;
@@ -33,15 +33,15 @@ const INTERNAL_KEY: &str = "internal-key";
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, _jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
@@ -49,11 +49,11 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -77,7 +77,7 @@ fn recording(answer: Result<RuntimeOutcome, AdminError>) -> (Arc<RecordingRuntim
     });
     let router = router(AdminRouterState {
         control_plane: Arc::new(ControlPlane::new(Arc::clone(&runtime))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
     (runtime, router)
 }

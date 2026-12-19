@@ -17,7 +17,7 @@ vi.mock('@app/observability/flow', () => ({
 }));
 vi.mock('@app/signal/splitLayout', () => ({ globalSplitManager: () => null }));
 vi.mock('../open-channel-call-tab', () => ({ openChannelCallTab: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     span: async (
       name: string,

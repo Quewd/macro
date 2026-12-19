@@ -1,7 +1,7 @@
 //! [`TaskTeammates`] over Postgres: a task's Assignees (read only, as the
 //! discussion context reads them) and `team_agents`.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use system_properties::SystemPropertyKey;
 use team_agents::domain::tasks_changed::{TaskChange, TaskTeammate, TaskTeammates};
@@ -54,7 +54,7 @@ impl TaskTeammates for PgTaskTeammates {
         Ok(rows
             .into_iter()
             .filter_map(|row| {
-                let Ok(agent) = MacroUserIdStr::try_from(row.user_id) else {
+                let Ok(agent) = QuewdUserIdStr::try_from(row.user_id) else {
                     tracing::warn!("a team agent's user id is not a Quewd user id; not pushed");
                     return None;
                 };

@@ -5,7 +5,7 @@
  * It records its one span and exits; SIGTERM or SIGINT end the watch early,
  * span recorded.
  */
-import { Telemetry } from '@macro-inc/observability/core';
+import { Telemetry } from '@quewd/observability/core';
 import { z } from 'zod';
 import { startTelemetryAs, trace } from '../../context/telemetry.ts';
 import { watchPageSubmit } from './submit.ts';

@@ -1,6 +1,6 @@
 use super::*;
 use ai_toolset::{RequestContext, ToolSet as _, ToolSetError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[tokio::test]
 async fn none_does_not_load_or_dispatch_any_tools() {
@@ -13,7 +13,7 @@ async fn none_does_not_load_or_dispatch_any_tools() {
     .await;
     assert!(tools.request_schemas().is_none());
     assert!(tools.searchable_catalog().is_empty());
-    let caller = MacroUserIdStr::try_from_email("test@quewd.com").unwrap();
+    let caller = QuewdUserIdStr::try_from_email("test@quewd.com").unwrap();
     let error = tools
         .try_tool_call(
             (),
@@ -121,8 +121,8 @@ fn the_database_host_carries_how_databases_work_and_no_other_area() {
     assert!(!prompt.contains("MUST use the `SendEmail` tool"));
 }
 
-fn chat_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("chat@example.com").unwrap()
+fn chat_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("chat@example.com").unwrap()
 }
 
 fn tool_names(tools: &connectors::UserMcpTools) -> Vec<String> {
@@ -185,10 +185,10 @@ async fn chat_loads_the_tools_of_usable_connections_only() {
 #[tokio::test]
 async fn chat_loads_the_connection_that_counts_for_the_user() {
     use connectors::fake::{FakeConnection, FakeConnectors};
-    let flagged = MacroUserIdStr::try_from_email("flagged@example.com").unwrap();
+    let flagged = QuewdUserIdStr::try_from_email("flagged@example.com").unwrap();
     let connectors = FakeConnectors::new()
         .with_connect_app("linear", true)
-        .with_macro_connect_enabled(&flagged)
+        .with_quewd_connect_enabled(&flagged)
         .with_connection(
             &flagged,
             FakeConnection::app("linear")

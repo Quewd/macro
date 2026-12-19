@@ -62,7 +62,7 @@ pub async fn update_preview_key(
 #[cfg(test)]
 mod test {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
     use uuid::Uuid;
 
@@ -77,7 +77,7 @@ mod test {
         sqlx::query(
             r#"
             INSERT INTO comms_channels (id, name, channel_type, owner_id, created_at, updated_at)
-            VALUES ($1, 'preview-test-channel', 'public', 'macro|owner@test.com', NOW(), NOW())
+            VALUES ($1, 'preview-test-channel', 'public', 'macro|owner@test.example.com', NOW(), NOW())
             "#,
         )
         .bind(CHANNEL_ID)
@@ -112,7 +112,7 @@ mod test {
         sqlx::query(
             r#"
             INSERT INTO calls (id, channel_id, room_name, created_by, recording_key, share_permission_id)
-            VALUES ($1, $2, 'preview-active-room', 'macro|owner@test.com', $3, 'preview-test-active-share')
+            VALUES ($1, $2, 'preview-active-room', 'macro|owner@test.example.com', $3, 'preview-test-active-share')
             "#,
         )
         .bind(ACTIVE_CALL_ID)
@@ -146,7 +146,7 @@ mod test {
                 $1,
                 $2,
                 'preview-archived-room',
-                'macro|owner@test.com',
+                'macro|owner@test.example.com',
                 NOW(),
                 NOW(),
                 0,
@@ -196,7 +196,7 @@ mod test {
         Ok(preview_url)
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn update_preview_key_updates_active_and_archived_rows(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
@@ -218,7 +218,7 @@ mod test {
         Ok(())
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn update_preview_key_updates_only_matching_recording_key(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
@@ -237,7 +237,7 @@ mod test {
         Ok(())
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn update_preview_key_returns_zero_when_no_rows_match(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {
@@ -253,7 +253,7 @@ mod test {
         Ok(())
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn update_preview_key_updates_a_resumed_recordings_later_part(
         pool: Pool<Postgres>,
     ) -> anyhow::Result<()> {

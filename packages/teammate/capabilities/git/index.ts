@@ -1,2 +1,2 @@
-/** The git capability's functions, under the path scripts guess (`@macro-inc/teammate/capabilities/git`). */
+/** The git capability's functions, under the path scripts guess (`@quewd/teammate/capabilities/git`). */
 export * from '../../behavior/capabilities/git/index.ts';

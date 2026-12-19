@@ -150,9 +150,9 @@ fn emit_status(app: &AppHandle, status: &MacrodStatus) {
 
 /// Brackets the shell's `env` output, so rc-file banners are never parsed.
 #[cfg(any(unix, test))]
-const ENV_START: &str = "__MACRO_SHELL_ENV_START__";
+const ENV_START: &str = "__QUEWD_SHELL_ENV_START__";
 #[cfg(any(unix, test))]
-const ENV_END: &str = "__MACRO_SHELL_ENV_END__";
+const ENV_END: &str = "__QUEWD_SHELL_ENV_END__";
 
 /// How long an interactive login shell may take to print its environment.
 #[cfg(unix)]
@@ -800,7 +800,7 @@ mod tests {
     }
 
     #[test]
-    fn default_workspace_keeps_an_existing_macro_folder() {
+    fn default_workspace_keeps_an_existing_quewd_folder() {
         let home = temp_home("legacy");
         std::fs::create_dir(home.join("Macro")).unwrap();
         assert_eq!(default_workspace(&home), home.join("Macro"));

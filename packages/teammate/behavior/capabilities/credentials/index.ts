@@ -4,8 +4,8 @@
  * process fetches the value with its own key, sends it only to the item's
  * pinned hosts, and gives back what the host answered, masked.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import { fill } from '../../prompt/fill.ts';
 import { listeners } from './config.ts';
 import type { CredentialsContext } from './context.ts';

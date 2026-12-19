@@ -3,19 +3,19 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use feature_flags::FeatureFlags;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Shared web and backend rollout key.
-pub const ENABLE_MACRO_COMPUTERS: &str = "enable-macro-computers";
+pub const ENABLE_QUEWD_COMPUTERS: &str = "enable-macro-computers";
 
 type Evaluate =
-    dyn Fn(MacroUserIdStr<'static>) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync;
+    dyn Fn(QuewdUserIdStr<'static>) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync;
 
 /// Quewd users who get computers whatever the flag says, for testing a
 /// deployment before its PostHog targeting exists (`COMPUTERS_ROLLOUT_ALLOWLIST`,
 /// comma-separated Quewd user ids). Never allowed in production.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct RolloutAllowlist(Vec<MacroUserIdStr<'static>>);
+pub struct RolloutAllowlist(Vec<QuewdUserIdStr<'static>>);
 
 /// The allowlist could not be accepted; never carries the configured ids.
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -41,14 +41,14 @@ impl RolloutAllowlist {
             .map(str::trim)
             .enumerate()
             .map(|(index, entry)| {
-                MacroUserIdStr::try_from(entry.to_owned())
+                QuewdUserIdStr::try_from(entry.to_owned())
                     .map_err(|_| RolloutAllowlistError::InvalidEntry(index))
             })
             .collect::<Result<_, _>>()
             .map(Self)
     }
 
-    fn contains(&self, user_id: &MacroUserIdStr<'_>) -> bool {
+    fn contains(&self, user_id: &QuewdUserIdStr<'_>) -> bool {
         self.0
             .iter()
             .any(|allowed| allowed.as_ref() == user_id.as_ref())
@@ -77,7 +77,7 @@ impl ComputerRollout {
                             tracing::warn!(?error, "computer rollout unavailable; refusing access");
                         })
                         .unwrap_or_default()
-                        .is_enabled(ENABLE_MACRO_COMPUTERS)
+                        .is_enabled(ENABLE_QUEWD_COMPUTERS)
                 })
             })),
             allowlist: RolloutAllowlist::default(),
@@ -92,7 +92,7 @@ impl ComputerRollout {
 
     /// Evaluate the authenticated Quewd user, never a team or derived identity.
     #[tracing::instrument(skip_all)]
-    pub async fn enabled(&self, user_id: &MacroUserIdStr<'static>) -> bool {
+    pub async fn enabled(&self, user_id: &QuewdUserIdStr<'static>) -> bool {
         if self.allowlist.contains(user_id) {
             return true;
         }

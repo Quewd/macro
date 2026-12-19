@@ -11,8 +11,8 @@ const LABEL_B: Uuid = Uuid::from_u128(0xb);
 const A: ChannelSection = ChannelSection::Label { label_id: LABEL_A };
 const B: ChannelSection = ChannelSection::Label { label_id: LABEL_B };
 
-fn alice() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap()
+fn alice() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap()
 }
 
 fn allowing_only(kinds: &[ChannelNotificationKind]) -> SectionNotificationSettings {
@@ -198,8 +198,8 @@ fn a_built_in_section_holds_only_channels_outside_custom_sections() {
     assert!(all_channels.sections_for(&alice()).is_empty());
 }
 
-fn test_user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
+fn test_user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{name}@example.com"))
         .unwrap()
         .into_owned()
 }
@@ -209,7 +209,7 @@ struct FakeRepository;
 impl SectionNotificationSettingsRepository for FakeRepository {
     async fn list(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
         _now: DateTime<Utc>,
     ) -> Result<BTreeMap<ChannelSection, SectionNotificationSettings>, Report> {
         Ok(BTreeMap::new())
@@ -217,7 +217,7 @@ impl SectionNotificationSettingsRepository for FakeRepository {
 
     async fn update(
         &self,
-        _user: MacroUserIdStr<'_>,
+        _user: QuewdUserIdStr<'_>,
         _section: ChannelSection,
         change: &SectionNotificationSettingsChange,
     ) -> Result<SectionNotificationSettings, SectionSettingsWriteError> {

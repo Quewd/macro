@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -20,9 +20,9 @@ use crate::outbound::pg_databases_repo::PgDatabasesRepo;
 
 /// A user id no other test in this process shares, so the source-id cache
 /// cannot carry one test's answer into another's database.
-fn unique_user() -> MacroUserIdStr<'static> {
+fn unique_user() -> QuewdUserIdStr<'static> {
     let id = format!("macro|databases-dir-{}@quewd.com", Uuid::new_v4());
-    MacroUserIdStr::parse_from_str(&id)
+    QuewdUserIdStr::parse_from_str(&id)
         .expect("valid user id")
         .into_owned()
 }
@@ -47,7 +47,7 @@ async fn insert_user(pool: &PgPool, user_id: &str) {
     .expect("user should insert");
 }
 
-async fn create_database(pool: &PgPool, owner: &MacroUserIdStr<'static>) -> Database {
+async fn create_database(pool: &PgPool, owner: &QuewdUserIdStr<'static>) -> Database {
     PgDatabasesRepo::new(pool.clone(), PropertiesPgRepo::new(pool.clone()))
         .create_database(
             models_databases::DatabaseId::new(),
@@ -73,14 +73,14 @@ fn directory(pool: &PgPool) -> EntityAccessDirectory<EntityAccessServiceImpl<PgA
     )))
 }
 
-fn viewer(user: &MacroUserIdStr<'static>) -> Viewer {
+fn viewer(user: &QuewdUserIdStr<'static>) -> Viewer {
     Viewer {
         user_id: user.clone(),
         acting_bot: None,
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owner_reaches_their_own_database_and_a_stranger_does_not(pool: PgPool) {
     let owner = unique_user();
     let stranger = unique_user();

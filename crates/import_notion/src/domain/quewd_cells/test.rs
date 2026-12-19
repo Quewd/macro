@@ -81,7 +81,7 @@ fn a_status_column_becomes_a_select_and_its_cells_point_at_the_planned_options()
 }
 
 #[test]
-fn columns_take_the_closest_macro_type_and_titles_and_relations_wait() {
+fn columns_take_the_closest_quewd_type_and_titles_and_relations_wait() {
     let kinds = [
         (NotionPropertyKind::Title, None),
         (
@@ -149,7 +149,7 @@ fn columns_take_the_closest_macro_type_and_titles_and_relations_wait() {
 fn people_cells_hold_only_notion_users_matched_to_team_members() {
     let alice = NotionId::parse("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa").unwrap();
     let outsider = NotionId::parse("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb").unwrap();
-    let alice_user = MacroUserIdStr::parse_from_str("macro|alice@acme.test")
+    let alice_user = QuewdUserIdStr::parse_from_str("macro|alice@acme.test")
         .unwrap()
         .into_owned();
     let people: PeopleMap = [

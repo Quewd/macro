@@ -1,5 +1,5 @@
 import { sleep } from '@core/util/sleep';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { PURCHASE_POLL_MS } from '../core/purchase-wait';
 
 /** `stopped`: the caller stopped waiting, e.g. its dialog closed. */

@@ -12,7 +12,7 @@ use super::*;
 use axum::body::Body;
 use axum::http::Request;
 use opensearch_client::media::{MediaKind, MediaSegmentDoc};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use tower::ServiceExt as _;
 
@@ -34,9 +34,9 @@ fn state(
                 entity_access::outbound::PgAccessRepository::new(pool),
             ),
         ),
-        authorization_state: quewd_authorization::MacroAuthorizationState::new(
-            std::sync::Arc::new(quewd_authorization::MacroAuthorizationServiceImpl::new(
-                quewd_authorization::MacroAuthJwtValidator::new(
+        authorization_state: quewd_authorization::QuewdAuthorizationState::new(
+            std::sync::Arc::new(quewd_authorization::QuewdAuthorizationServiceImpl::new(
+                quewd_authorization::QuewdAuthJwtValidator::new(
                     quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
                 quewd_authorization::InternalAuthConfig {
@@ -70,7 +70,7 @@ async fn media_search(
             Request::post("/media")
                 .header("content-type", "application/json")
                 .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, user)
+                .header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, user)
                 .body(Body::from(serde_json::to_vec(
                     &serde_json::json!({ "query": query }),
                 )?))?,
@@ -131,7 +131,7 @@ fn segment(file_id: &str, owner: &str, start: u64, embedding: Vec<f32>) -> Media
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn imported_files_reach_only_their_owner_and_not_after_the_link_goes(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -302,7 +302,7 @@ async fn unified_search_text_results_do_not_depend_on_the_media_search() -> anyh
             Request::post("/")
                 .header("content-type", "application/json")
                 .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, &user)
+                .header(quewd_authorization::INTERNAL_QUEWD_USER_ID_HEADER, &user)
                 .body(Body::from(serde_json::to_vec(&search_request(&query))?))?,
         )
         .await?;

@@ -86,7 +86,7 @@ where
         &self,
         session_id: AgentSessionId,
         action: &AgentAction,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
     ) -> Result<Option<String>> {
         if !matches!(action, AgentAction::Prompt(_)) {
             return Ok(None);
@@ -121,7 +121,7 @@ where
         session_id: AgentSessionId,
         action_id: AgentActionId,
         origin: Option<&AnnounceOrigin>,
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         reason: &str,
     ) -> Result<()> {
         let conversation_store = self.conversation_turns.as_ref().filter(|_| {
@@ -184,7 +184,7 @@ where
 
     pub(super) async fn admit_session(&self, session: &AgentSession) -> Result<()> {
         let kind = AgentKind::for_session(session.bot_id, &session.harness)?;
-        if !macro_funded(kind) {
+        if !quewd_funded(kind) {
             return Ok(());
         }
         // Never use the actor or a system fallback for a missing user owner.
@@ -196,7 +196,7 @@ where
     /// so an agent on its own usable key never spends the allowance.
     ///
     /// [`SessionFunding`]: agent_api_keys::domain::SessionFunding
-    async fn admit_agent_session(&self, bot: BotId, owner: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn admit_agent_session(&self, bot: BotId, owner: &QuewdUserIdStr<'_>) -> Result<()> {
         self.funding
             .admit(Some(bot.as_uuid()), owner, AiFeature::AgentSession)
             .await?;
@@ -294,7 +294,7 @@ where
         &self,
         session_id: AgentSessionId,
         action_id: AgentActionId,
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         announcement_message_id: Option<quewd_uuid::Uuid>,
         failure: CommandFailure,
     ) {
@@ -314,9 +314,9 @@ where
         &self,
         bot: BotId,
         harness: &str,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
     ) -> Result<()> {
-        if !macro_funded(AgentKind::for_session(bot, harness)?) {
+        if !quewd_funded(AgentKind::for_session(bot, harness)?) {
             return Ok(());
         }
         self.admit_agent_session(bot, owner).await
@@ -348,7 +348,7 @@ fn runtime_refusal_reason(facts: &RuntimeAccessFacts) -> String {
     }
 }
 
-fn macro_funded(kind: AgentKind) -> bool {
+fn quewd_funded(kind: AgentKind) -> bool {
     match kind {
         AgentKind::InMemory | AgentKind::SandboxedCoder => true,
         // Independently billed tools/helpers have their own admission; runtime

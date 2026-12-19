@@ -243,7 +243,7 @@ fn primary_schedule_rejects_slots_that_leave_hours_during_fall_back() {
 }
 
 #[test]
-fn saved_links_without_a_macro_call_keep_google_meet() {
+fn saved_links_without_a_quewd_call_keep_google_meet() {
     let event: EventType = serde_json::from_value(serde_json::json!({
         "id": Uuid::nil(),
         "title": "Meeting",
@@ -271,7 +271,7 @@ fn saved_links_without_a_macro_call_keep_google_meet() {
 }
 
 #[test]
-fn a_link_cannot_request_both_a_macro_call_and_google_meet() {
+fn a_link_cannot_request_both_a_quewd_call_and_google_meet() {
     let mut profile = Profile {
         id: Uuid::nil(),
         name: "Calendar".into(),

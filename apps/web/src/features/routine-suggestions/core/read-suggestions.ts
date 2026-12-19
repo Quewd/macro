@@ -1,5 +1,5 @@
 import type { ResultError } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { RoutineSuggestions } from '@service-scheduled-action/generated/schemas';
 import { ok, type Result } from 'neverthrow';
 

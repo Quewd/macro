@@ -4,11 +4,11 @@ use super::context::AuthorizationService;
 use super::hide_sign_in_emails_from_programs;
 use axum::{Json, Router, body::Body, http::Request, routing::get};
 use quewd_auth::{
-    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
+    quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token},
     middleware::decode_jwt::JwtValidationArgs,
 };
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use std::sync::Arc;
@@ -28,8 +28,8 @@ fn router() -> Router {
         .acquire_timeout(std::time::Duration::from_millis(200))
         .connect_lazy("postgres://nobody@127.0.0.1:1/none")
         .unwrap();
-    let authorization = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        MacroAuthJwtValidator::new(JwtValidationArgs::testing_macro_token("fixture", PUBLIC)),
+    let authorization = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        QuewdAuthJwtValidator::new(JwtValidationArgs::testing_quewd_token("fixture", PUBLIC)),
         InternalAuthConfig {
             api_key: "test-internal-key".to_owned(),
             default_user_id: None,
@@ -54,7 +54,7 @@ fn router() -> Router {
 }
 
 fn token(agent: Option<Uuid>, routine: Option<Uuid>) -> String {
-    encode_macro_api_token(EncodeMacroApiTokenArgs {
+    encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fixture".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,

@@ -11,7 +11,7 @@ use crate::domain::models::page::{ContactCursor, ContactIdEntry, ContactIdPage, 
 use crate::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit, PersonMatch};
 use crate::domain::models::query::ContactLookup;
 use crate::domain::ports::ContactListReader;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]
@@ -75,7 +75,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn list_directory_page(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -106,9 +106,9 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn lookup_listed_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         if lookup.ids().is_empty() {
             return Ok(Vec::new());
         }
@@ -128,7 +128,7 @@ impl ContactListReader for DbContactsRepository {
 
         tracing::Span::current().record("count", rows.len() as i64);
         rows.into_iter()
-            .map(|id| Ok(MacroUserIdStr::try_from(id)?))
+            .map(|id| Ok(QuewdUserIdStr::try_from(id)?))
             .collect()
     }
 
@@ -140,7 +140,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn contact_lists(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> Result<Vec<ListedContact>, Report> {
         if lookup.ids().is_empty() {
@@ -169,7 +169,7 @@ impl ContactListReader for DbContactsRepository {
                 continue;
             }
             listed.push(ListedContact {
-                user_id: MacroUserIdStr::try_from(row.contact)?,
+                user_id: QuewdUserIdStr::try_from(row.contact)?,
                 lists,
             });
         }
@@ -184,7 +184,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn audience_page(
         &self,
-        subject: MacroUserIdStr<'_>,
+        subject: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -215,7 +215,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn search_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         needle: &str,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -240,7 +240,7 @@ impl ContactListReader for DbContactsRepository {
         tracing::Span::current().record("result_count", rows.len() as i64);
         rows.into_iter()
             .map(|row| {
-                let user_id = MacroUserIdStr::try_from(row.user_id)?;
+                let user_id = QuewdUserIdStr::try_from(row.user_id)?;
                 let name = ContactName {
                     user_id: user_id.clone(),
                     first_name: row.first_name,
@@ -269,7 +269,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn name_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -294,7 +294,7 @@ impl ContactListReader for DbContactsRepository {
         tracing::Span::current().record("result_count", rows.len() as i64);
         rows.into_iter()
             .map(|row| {
-                let user_id = MacroUserIdStr::try_from(row.user_id)?;
+                let user_id = QuewdUserIdStr::try_from(row.user_id)?;
                 let name = ContactName {
                     user_id: user_id.clone(),
                     first_name: row.first_name,
@@ -323,8 +323,8 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn inbox_contacts(
         &self,
-        viewer: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        viewer: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         let mut transaction = self.db.begin().await?;
         sqlx::query!("SET LOCAL statement_timeout = '5s'")
             .execute(&mut *transaction)
@@ -339,7 +339,7 @@ impl ContactListReader for DbContactsRepository {
 
         tracing::Span::current().record("count", rows.len() as i64);
         rows.into_iter()
-            .map(|id| Ok(MacroUserIdStr::try_from(id)?))
+            .map(|id| Ok(QuewdUserIdStr::try_from(id)?))
             .collect()
     }
 
@@ -356,7 +356,7 @@ impl ContactListReader for DbContactsRepository {
     )]
     async fn list_members(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,

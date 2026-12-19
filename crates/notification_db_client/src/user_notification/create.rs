@@ -25,11 +25,11 @@ pub async fn create_bulk_user_notifications(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../fixtures", scripts("user_notifications"))
     )]
     async fn test_create_bulk_user_notifications(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -38,8 +38,8 @@ mod tests {
             &mut transaction,
             &"0193b1ea-a542-7589-893b-2b4a509c1e76".parse().unwrap(),
             &[
-                "macro|user2@user.com".to_string(),
-                "macro|user3@user.com".to_string(),
+                "macro|user2@user.example.com".to_string(),
+                "macro|user3@user.example.com".to_string(),
             ],
         )
         .await?;

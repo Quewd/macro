@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use axum::body::Body;
 use axum::http::{Request, header};
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError, ValidatedCredential};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -21,8 +21,8 @@ const PRESIGNED: &str = "https://fixture.s3.amazonaws.com/agent-runtime-bundles/
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "person" {
             return Ok(UserContext {
                 user_id: "macro|person@example.com".to_owned(),
@@ -31,13 +31,13 @@ impl MacroAuthorizationService for FakeAuthorization {
                 permissions: None,
             });
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
@@ -45,11 +45,11 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -76,7 +76,7 @@ fn channels() -> Router {
             catalog,
             FixedClock,
         )),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     })
 }
 
@@ -300,7 +300,7 @@ async fn a_runtime_update_is_requested_and_its_outcome_read_without_echoing_its_
     let updates = Arc::new(Updates::default());
     let router = runtime_updates_router(RuntimeUpdatesRouterState {
         updates: Arc::clone(&updates),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
     let computer = ComputerId::new_from_uuid(Uuid::from_u128(1));
     let request = |bundle: serde_json::Value| {

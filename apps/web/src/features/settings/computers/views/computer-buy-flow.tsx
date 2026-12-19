@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { useComputerOfferQuery } from '@queries/computers/computers';
@@ -33,7 +33,7 @@ import {
 export function useViewerFirstName() {
   const userId = useUserId();
   return () =>
-    getDisplayNameParts(tryMacroId(userId() ?? '')).firstName || undefined;
+    getDisplayNameParts(tryQuewdId(userId() ?? '')).firstName || undefined;
 }
 
 /** "Maya's Agent Box", or "Agent Box" without a first name. */

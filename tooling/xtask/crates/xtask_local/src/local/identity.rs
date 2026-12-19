@@ -24,7 +24,7 @@ pub const QUEWD_API_TOKEN_PUBLIC_KEY: &str =
     include_str!("identity/quewd-api-token.local.public.pem");
 
 /// Local-only fixture signing key. Never use this identity in a deployed environment.
-pub const MACRO_API_TOKEN_PRIVATE_KEY: &str =
+pub const QUEWD_API_TOKEN_PRIVATE_KEY: &str =
     include_str!("identity/quewd-api-token.local.private.pem");
 
 /// The RSA key that signs the document and email attachment links services hand

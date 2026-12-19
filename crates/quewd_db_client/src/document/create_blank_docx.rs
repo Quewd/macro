@@ -1,5 +1,5 @@
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::FileType;
 use model::document::SaveBomPart;
 use models_permissions::share_permission::SharePermissionV2;
@@ -21,7 +21,7 @@ use tracing::instrument;
 pub async fn create_blank_docx(
     db: Pool<Postgres>,
     document_name: &str,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     project_id: Option<&str>,
     share_permission: &SharePermissionV2,
     bom_parts: Vec<SaveBomPart>,
@@ -176,7 +176,7 @@ mod tests {
         let document_metadata = create_blank_docx(
             pool.clone(),
             "document-name",
-            MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap(),
             None,
             &SharePermissionV2::new_document_share_permission(Some(FileType::Docx), None),
             vec![SaveBomPart {
@@ -190,7 +190,7 @@ mod tests {
         assert_eq!(document_metadata.document_name, "document-name".to_string());
         assert_eq!(
             document_metadata.owner,
-            Owner::from_principal_str("macro|user@user.com").unwrap()
+            Owner::from_principal_str("macro|user@user.example.com").unwrap()
         );
 
         Ok(())

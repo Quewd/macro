@@ -19,7 +19,7 @@ use import::domain::ports::{
     ImportedTarget, ImportedTaskProperties, NewDatabase, NotionLinkDestination,
     NotionLinkReference, NotionLinks, SharedEntity, SourceDates, TeamMember,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::project::request::{CreateProjectRequest, PatchProjectRequestV2};
 use models_permissions::share_permission::UpdateSharePermissionRequestV2;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -74,7 +74,7 @@ impl NotionLinkEditor {
     async fn owner_token(
         &self,
         creator: &ToolEntityCreator,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         document: Uuid,
     ) -> anyhow::Result<sync_service_client::document_state::DocumentPermissionToken> {
         let receipt = creator
@@ -100,7 +100,7 @@ impl NotionLinkEditor {
 mod test;
 
 /// The import acts as Quewd AI on the user's behalf, like the agent's tools.
-fn viewer(user: &MacroUserIdStr<'static>) -> Viewer {
+fn viewer(user: &QuewdUserIdStr<'static>) -> Viewer {
     Viewer {
         user_id: user.clone(),
         acting_bot: Some(bot_id::MACRO_AI_BOT_ID),
@@ -244,7 +244,7 @@ impl import::domain::ports::ImportedTargetReader for ToolEntityCreator {
 impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     async fn create_tracker_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -255,7 +255,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     }
     async fn create_tracker_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -268,7 +268,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     }
     async fn link_tracker_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         relations: &import::domain::ports::TrackerTaskRelations,
     ) -> anyhow::Result<()> {
@@ -278,7 +278,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user, name), err)]
     async fn create_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: import::domain::ports::ImportVisibility,
@@ -325,7 +325,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user, name, notion_markdown, links, properties), err)]
     async fn create_document(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         notion_markdown: &str,
@@ -358,7 +358,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
 
     async fn owns_notion_link_target(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         target: ImportedTarget,
     ) -> anyhow::Result<bool> {
         use model_entity::EntityType;
@@ -381,7 +381,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip_all, fields(document = %document), err)]
     async fn inspect_import_links(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         document: Uuid,
         receipt: Uuid,
     ) -> anyhow::Result<Option<ImportedLinkBody>> {
@@ -422,7 +422,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip_all, fields(document = %document, references = links.len()), err)]
     async fn rewrite_import_links(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         document: Uuid,
         body: ImportedLinkBody,
         links: &[(NotionLinkReference, NotionLinkDestination)],
@@ -480,7 +480,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user, name, notion_markdown, links, properties), err)]
     async fn create_task(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         notion_markdown: &str,
@@ -520,7 +520,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip_all, fields(task_id = %id, visibility = ?visibility), err)]
     async fn reapply_task_assignee(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         email: &str,
         visibility: import::domain::ports::ImportVisibility,
@@ -560,7 +560,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user), err)]
     async fn folder_has_explicit_grant(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         let receipt = self
@@ -583,7 +583,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user), err)]
     async fn folder_has_team_edit_grant(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         let receipt = self
@@ -605,7 +605,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
 
     async fn folder_exists(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         match self
@@ -632,7 +632,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip_all, fields(database_id = %id), err)]
     async fn database_access(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> anyhow::Result<bool> {
         use entity_access::domain::models::AccessError;
@@ -656,7 +656,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip_all, fields(database_id = %id, table_id = %table), err)]
     async fn database(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         table: models_databases::TableId,
     ) -> anyhow::Result<import::domain::ports::ImportedDatabase> {
@@ -666,7 +666,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(name = "notion.persist_database_view", skip_all, fields(database_id = %database, view_id = %id), err)]
     async fn ensure_database_view(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         database: Uuid,
         table: models_databases::TableId,
         id: models_databases::views::ViewId,
@@ -700,7 +700,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user, name), err)]
     async fn create_database(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         folder: Option<Uuid>,
@@ -751,7 +751,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user, ops), fields(op_count = ops.len()), err)]
     async fn apply_database_ops(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         database_id: Uuid,
         ops: Vec<models_databases::DatabaseOp>,
     ) -> anyhow::Result<Vec<models_databases::OpResult>> {
@@ -773,7 +773,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user), err)]
     async fn share_with_team(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         entity: SharedEntity,
     ) -> anyhow::Result<()> {
         match entity {
@@ -860,7 +860,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
     #[tracing::instrument(skip(self, user), err)]
     async fn team_members(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> anyhow::Result<Vec<TeamMember>> {
         let (_, roster) = self.team_roster(user).await;
         Ok(roster
@@ -880,7 +880,7 @@ impl ToolEntityCreator {
     #[tracing::instrument(skip(self, user), err)]
     pub(crate) async fn folder_reached_by_link(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         let receipt = self
@@ -902,7 +902,7 @@ impl ToolEntityCreator {
 
     async fn import_database_detail(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> anyhow::Result<DatabaseDetail> {
         let receipt = database_receipt::<ViewAccessLevel, _>(

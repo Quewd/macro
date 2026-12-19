@@ -170,7 +170,7 @@ raising the floor.
 ### Notification launch handoff compatibility
 
 The local `tauri/ios_push_plugin` exposes
-`window.__MACRO_IOS_NOTIFICATION_LAUNCH__` at document start. Web bundles use
+`window.__QUEWD_IOS_NOTIFICATION_LAUNCH__` at document start. Web bundles use
 the durable pending-intent, acknowledgment and native-cover commands only
 when that capability exists; older iOS binaries keep their legacy push path.
 New watchers pass `launchAware: true`. Older web bundles omit it, so the native

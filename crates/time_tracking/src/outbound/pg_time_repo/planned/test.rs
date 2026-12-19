@@ -1,5 +1,5 @@
 use chrono::{NaiveDate, TimeZone};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -16,8 +16,8 @@ const OTHER_TASK: &str = "00000000-0000-0000-0000-0000000000a2";
 const NOTE_DOCUMENT: &str = "00000000-0000-0000-0000-0000000000b1";
 const TRASHED_TASK: &str = "00000000-0000-0000-0000-0000000000c1";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn at(day: u32, hour: u32, minute: u32) -> DateTime<Utc> {
@@ -105,7 +105,7 @@ async fn stored_total(pool: &PgPool, task_id: &str) -> u32 {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_session_is_stored_once_and_only_on_a_live_task(pool: PgPool) -> anyhow::Result<()> {
@@ -131,7 +131,7 @@ async fn a_session_is_stored_once_and_only_on_a_live_task(pool: PgPool) -> anyho
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_tasks_sessions_are_the_persons_own_earliest_first(pool: PgPool) -> anyhow::Result<()> {
@@ -158,7 +158,7 @@ async fn a_tasks_sessions_are_the_persons_own_earliest_first(pool: PgPool) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_tasks_sessions_from_an_instant_are_the_ones_ending_after_it(
@@ -188,7 +188,7 @@ async fn a_tasks_sessions_from_an_instant_are_the_ones_ending_after_it(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_span_lists_the_persons_sessions_overlapping_it_on_live_tasks(
@@ -218,7 +218,7 @@ async fn a_span_lists_the_persons_sessions_overlapping_it_on_live_tasks(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn days_list_the_persons_own_entries_on_live_tasks_oldest_first(
@@ -262,7 +262,7 @@ async fn days_list_the_persons_own_entries_on_live_tasks_oldest_first(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn only_the_planner_moves_or_removes_a_session_on_a_live_task(
@@ -306,7 +306,7 @@ async fn only_the_planner_moves_or_removes_a_session_on_a_live_task(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn removing_a_session_takes_it_away(pool: PgPool) -> anyhow::Result<()> {
@@ -326,7 +326,7 @@ async fn removing_a_session_takes_it_away(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn logging_replaces_the_session_with_its_entry_and_rewrites_the_total(
@@ -355,7 +355,7 @@ async fn logging_replaces_the_session_with_its_entry_and_rewrites_the_total(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_session_moved_since_it_was_read_is_not_logged(pool: PgPool) -> anyhow::Result<()> {
@@ -378,7 +378,7 @@ async fn a_session_moved_since_it_was_read_is_not_logged(pool: PgPool) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_session_whose_id_an_entry_has_stays_planned(pool: PgPool) -> anyhow::Result<()> {
@@ -400,7 +400,7 @@ async fn a_session_whose_id_an_entry_has_stays_planned(pool: PgPool) -> anyhow::
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_trashed_tasks_session_is_not_logged(pool: PgPool) -> anyhow::Result<()> {
@@ -417,7 +417,7 @@ async fn a_trashed_tasks_session_is_not_logged(pool: PgPool) -> anyhow::Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn sessions_go_with_their_task_and_their_planner(pool: PgPool) -> anyhow::Result<()> {
@@ -470,7 +470,7 @@ const NOT_REPLACED: StartTimerOutcome = StartTimerOutcome::Started {
 };
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_timer_started_from_a_session_replaces_it_with_its_entry_when_stopped(
@@ -505,7 +505,7 @@ async fn a_timer_started_from_a_session_replaces_it_with_its_entry_when_stopped(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn starting_the_next_timer_replaces_the_session_the_last_one_came_from(
@@ -554,7 +554,7 @@ async fn starting_the_next_timer_replaces_the_session_the_last_one_came_from(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn undo_plans_the_replaced_session_again_under_its_id_and_starts_from_it(
@@ -611,7 +611,7 @@ async fn undo_plans_the_replaced_session_again_under_its_id_and_starts_from_it(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_restore_under_another_persons_session_or_a_logged_id_starts_nothing(
@@ -642,7 +642,7 @@ async fn a_restore_under_another_persons_session_or_a_logged_id_starts_nothing(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn only_the_persons_own_session_on_the_timers_task_starts_a_timer(
@@ -670,7 +670,7 @@ async fn only_the_persons_own_session_on_the_timers_task_starts_a_timer(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn restarting_from_the_session_the_running_timer_replaces_changes_nothing(
@@ -702,7 +702,7 @@ async fn restarting_from_the_session_the_running_timer_replaces_changes_nothing(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_session_removed_while_its_timer_runs_leaves_the_timer_unlinked(
@@ -736,7 +736,7 @@ async fn a_session_removed_while_its_timer_runs_leaves_the_timer_unlinked(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_discarded_timer_leaves_its_session_planned(pool: PgPool) -> anyhow::Result<()> {
@@ -774,7 +774,7 @@ async fn set_status(pool: &PgPool, task_id: &str, option: Uuid, at: DateTime<Utc
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_release_takes_everyones_sessions_not_started_on_that_task_only(
@@ -805,7 +805,7 @@ async fn a_release_takes_everyones_sessions_not_started_on_that_task_only(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_release_waits_for_a_stop_replacing_one_of_its_sessions(
@@ -849,7 +849,7 @@ async fn a_release_waits_for_a_stop_replacing_one_of_its_sessions(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn an_old_close_spares_sessions_planned_after_the_task_reopened(
@@ -878,7 +878,7 @@ async fn an_old_close_spares_sessions_planned_after_the_task_reopened(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("time_tracking"))
 )]
 async fn a_logged_sessions_id_is_not_planned_again(pool: PgPool) -> anyhow::Result<()> {

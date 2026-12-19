@@ -10,7 +10,7 @@ use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use entity_registry::{CreationPrincipalExtractor, NonUserOwners};
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use quewd_uuid::Uuid;
 
@@ -24,7 +24,7 @@ use crate::inbound::axum_router::{
 pub struct RoutineTemplateRouterState<T, Svc, Auth> {
     pub service: Arc<T>,
     pub access_service: Arc<Svc>,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<T, Svc, Auth> Clone for RoutineTemplateRouterState<T, Svc, Auth> {
@@ -44,7 +44,7 @@ impl<T, Svc, Auth> FromRef<RoutineTemplateRouterState<T, Svc, Auth>> for Arc<Svc
 }
 
 impl<T, Svc, Auth> FromRef<RoutineTemplateRouterState<T, Svc, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &RoutineTemplateRouterState<T, Svc, Auth>) -> Self {
         state.authorization_state.clone()
@@ -65,7 +65,7 @@ pub fn routine_template_router<T, Svc, Auth, St>(
 where
     T: RoutineTemplateService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Send + Sync,
 {
     Router::new()
@@ -108,7 +108,7 @@ pub async fn share_template<T, Svc, Auth>(
 where
     T: RoutineTemplateService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let template = state
@@ -141,7 +141,7 @@ pub async fn unshare_template<T, Svc, Auth>(
 where
     T: RoutineTemplateService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     state
         .service
@@ -165,12 +165,12 @@ where
 )]
 pub async fn get_template<T, Svc, Auth>(
     State(state): State<RoutineTemplateRouterState<T, Svc, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     Path(id): Path<Uuid>,
 ) -> Result<Json<RoutineTemplate>, ScheduledActionApiError>
 where
     T: RoutineTemplateService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Ok(Json(
         state
@@ -202,8 +202,8 @@ pub async fn activate_template<T, Svc, Auth>(
     Path(id): Path<Uuid>,
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
-        quewd_authorization::MacroAuthorizationExtractor<Auth, quewd_authorization::UserOrInternal>,
-        quewd_authorization::MacroAuthorizationRejection,
+        quewd_authorization::QuewdAuthorizationExtractor<Auth, quewd_authorization::UserOrInternal>,
+        quewd_authorization::QuewdAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<ActionConfiguration>, JsonRejection>,
@@ -211,7 +211,7 @@ pub async fn activate_template<T, Svc, Auth>(
 where
     T: RoutineTemplateService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let Json(req) = body.map_err(ScheduledActionApiError::InvalidRequest)?;
     let requester = crate::inbound::axum_router::requester(

@@ -1,12 +1,12 @@
-use crate::api::context::{AuthorizationService, MacroApiTokenContext};
+use crate::api::context::{AuthorizationService, QuewdApiTokenContext};
 use axum::{
     Json,
     extract::{Query, State},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
-use quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs;
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor, is_program_run};
+use quewd_auth::quewd_api_token::EncodeQuewdApiTokenArgs;
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor, is_program_run};
 use sqlx::PgPool;
 use utoipa::ToSchema;
 
@@ -17,13 +17,13 @@ mod test;
 const PROGRAM_TOKEN_REFUSAL: &str = "An agent's program cannot mint a Quewd API token: it would reach you and outlive the run. Use the credential the run already has; for a lasting key, tell the user to create one in Quewd's settings.";
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, ToSchema)]
-pub struct MacroApiTokenResponse {
+pub struct QuewdApiTokenResponse {
     /// The newly created macro_api_token
     pub macro_api_token: String,
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug)]
-pub struct MacroApiTokenQuery {
+pub struct QuewdApiTokenQuery {
     /// The email to generate the macro-api-token for
     pub email: Option<String>,
 }
@@ -41,7 +41,7 @@ pub struct MacroApiTokenQuery {
             ("email" = String, Query, description = "The email to generate the macro-api-token for. If not provided, we use your default profile."),
         ),
         responses(
-            (status = 200, body = MacroApiTokenResponse),
+            (status = 200, body = QuewdApiTokenResponse),
             (status = 401, body=String),
             (status = 500, body=String),
         )
@@ -49,10 +49,10 @@ pub struct MacroApiTokenQuery {
 #[tracing::instrument(skip_all)]
 pub async fn handler(
     State(db): State<PgPool>,
-    State(macro_api_token_context): State<MacroApiTokenContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    State(quewd_api_token_context): State<QuewdApiTokenContext>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
     headers: HeaderMap,
-    Query(query): Query<MacroApiTokenQuery>,
+    Query(query): Query<QuewdApiTokenQuery>,
 ) -> Result<Response, Response> {
     // A program's run credential lives about a minute; a token minted here
     // lives an hour and would reach the model, so programs keep the one they
@@ -103,7 +103,7 @@ pub async fn handler(
         };
 
     let macro_api_token =
-        quewd_auth::quewd_api_token::encode_macro_api_token(EncodeMacroApiTokenArgs {
+        quewd_auth::quewd_api_token::encode_quewd_api_token(EncodeQuewdApiTokenArgs {
             agent_correlation_id: None,
             agent_session_id: None,
             // Programs are refused above, so these claims are empty here; they
@@ -118,7 +118,7 @@ pub async fn handler(
                 }
             }),
             // No scope to keep: `AccountHolderOrInternal` refuses this route
-            // to every credential that signs one (`ScopedMacroApiJwt`).
+            // to every credential that signs one (`ScopedQuewdApiJwt`).
             agent_scope: None,
             agent_id: authorization
                 .authorization
@@ -129,12 +129,12 @@ pub async fn handler(
             macro_user_id,
             fusionauth_id: user_context.fusion_user_id.clone(),
             organization_id, // TOOD: get from user profile
-            issuer: macro_api_token_context.issuer.to_string(),
-            private_key: macro_api_token_context
-                .macro_api_token_private_key
+            issuer: quewd_api_token_context.issuer.to_string(),
+            private_key: quewd_api_token_context
+                .quewd_api_token_private_key
                 .as_ref()
                 .to_string(),
-            expiry_seconds: macro_api_token_context.expiry_seconds,
+            expiry_seconds: quewd_api_token_context.expiry_seconds,
         })
         .map_err(|e| {
             tracing::error!(error=?e, "unable to encode macro-api-token");
@@ -147,7 +147,7 @@ pub async fn handler(
 
     Ok((
         StatusCode::OK,
-        Json(MacroApiTokenResponse { macro_api_token }),
+        Json(QuewdApiTokenResponse { macro_api_token }),
     )
         .into_response())
 }

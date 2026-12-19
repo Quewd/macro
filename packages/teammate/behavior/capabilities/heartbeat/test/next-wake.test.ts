@@ -3,7 +3,7 @@ import {
   type Fired,
   memoryStore,
   scheduler,
-} from '@macro-inc/muppet/utilities/schedules';
+} from '@quewd/muppet/utilities/schedules';
 import { fixedClock } from '../../../context/test/fakes.ts';
 import { logs } from '../config.ts';
 import { nextWakeReporter, wakesComputer } from '../next-wake.ts';

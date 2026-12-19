@@ -42,7 +42,7 @@ impl Model {
 
 #[async_trait::async_trait]
 impl DraftModel for Model {
-    async fn admit(&self, _: &MacroUserIdStr<'static>) -> Result<(), AiAdmissionError> {
+    async fn admit(&self, _: &QuewdUserIdStr<'static>) -> Result<(), AiAdmissionError> {
         if self.refuses {
             Err(AiAdmissionError::Unavailable)
         } else {
@@ -52,7 +52,7 @@ impl DraftModel for Model {
 
     async fn complete(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         call: DraftCall<'_>,
     ) -> Result<String, DraftCallError> {
         self.calls
@@ -105,7 +105,7 @@ impl NameLookups for Names {
 
     async fn look_up(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         names: &[NameAsked],
     ) -> Result<NameAnswers, NameLookupError> {
         self.asked.lock().unwrap().extend(names.iter().cloned());
@@ -181,17 +181,17 @@ impl RoutineCode for Areas {
         self.checker.check_program(program).await
     }
 
-    async fn owner_time_zone(&self, _: &MacroUserIdStr<'static>) -> Option<String> {
+    async fn owner_time_zone(&self, _: &QuewdUserIdStr<'static>) -> Option<String> {
         None
     }
 
-    async fn run(&self, _: &MacroUserIdStr<'static>, _: CodeRun<'_>) -> CodeOutcome {
+    async fn run(&self, _: &QuewdUserIdStr<'static>, _: CodeRun<'_>) -> CodeOutcome {
         unreachable!("finding runs no code")
     }
 
     async fn reference(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task: &str,
     ) -> Result<String, CodeUnavailable> {
         self.checker.reference(user, task).await
@@ -221,7 +221,7 @@ impl RoutineCode for Areas {
 
     async fn rewrite(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &routine_program::CodeStep,
         _: &str,
         _: &[String],
@@ -441,7 +441,7 @@ fn the_instructions_say_what_this_kind_of_draft_may_write() {
     assert!(code.contains("macro.notifications.send({body, link, to})"));
     assert!(code.contains("is a once trigger (a recurring one, \"every Monday\", a cron trigger) and one code step, never an Ask AI step"));
     assert!(code.contains("at most 280 characters"));
-    assert!(code.contains("MacroForbiddenError"));
+    assert!(code.contains("QuewdForbiddenError"));
     assert!(code.contains("Links to routines, databases and forms are refused."));
     assert!(code.contains("put it in an `entity` knob"));
     assert!(
@@ -480,7 +480,7 @@ fn the_instructions_ask_for_a_look_from_macros_icons_and_colors() {
         prompts.instructions(false, false, "model"),
     ] {
         assert!(text.contains("{name, appearance, trigger, steps: [...]}"));
-        assert!(text.contains(&model_entity::macro_icon_names().join(", ")));
+        assert!(text.contains(&model_entity::quewd_icon_names().join(", ")));
         let colors = text
             .split_once("`color` one of ")
             .and_then(|(_, rest)| rest.split_once('.'))

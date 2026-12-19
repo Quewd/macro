@@ -4,7 +4,7 @@ fn past(modified_hours_ago: i64) -> MergeableChat {
     let modified_at = Utc::now() - chrono::Duration::hours(modified_hours_ago);
     MergeableChat {
         id: AgentSessionId::new(),
-        owner_id: MacroUserIdStr::try_from("macro|chat-owner@example.com".to_owned()).unwrap(),
+        owner_id: QuewdUserIdStr::try_from("macro|chat-owner@example.com".to_owned()).unwrap(),
         name: "Header colour".into(),
         scope: MergeScope {
             bot_id: BotId::new_from_uuid(Uuid::from_u128(1)),

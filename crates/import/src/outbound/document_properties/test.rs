@@ -134,7 +134,7 @@ async fn an_imported_calendar_date_is_midnight_utc_of_that_day_with_whole_day_da
     use quewd_user_id::cowlike::CowLike;
     use properties::domain::ports::WholeDayDatesOn;
 
-    let user = MacroUserIdStr::parse_from_str("macro|importer@example.com")
+    let user = QuewdUserIdStr::parse_from_str("macro|importer@example.com")
         .expect("a valid user id")
         .into_owned();
     let stored = |whole_days: &'static dyn WholeDayDates, value: &'static str| {

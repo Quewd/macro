@@ -45,7 +45,7 @@ pub(super) async fn host(pool: &PgPool) -> Host {
         )),
     );
     // All event delivery is confined to an unavailable loopback endpoint.
-    let broker = quewd_event_broker::MacroEventBrokerService::new(
+    let broker = quewd_event_broker::QuewdEventBrokerService::new(
         quewd_event_broker::KafkaEventPublisher::new("127.0.0.1:1").unwrap(),
         tokio_util::task::TaskTracker::new(),
     );

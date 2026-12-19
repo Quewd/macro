@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { captureContactWriteScope } from '@graphql-cache/people/sync';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { fetchContactDirectoryByIds } from '@service-storage/graphql-contacts';
 import { type Accessor, createEffect, onCleanup } from 'solid-js';
 import { useQueryAccount } from '../auth/use-query-account';

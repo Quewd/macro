@@ -34,7 +34,7 @@ export function createStandaloneComposerSetup(props: StandaloneComposerProps) {
   };
   const editor = useEventEditor({
     event: () => props.event,
-    macroCallsEnabled: () => true,
+    quewdCallsEnabled: () => true,
     guestInvitesEnabled,
     invitationForwardEnabled: forwardEnabled,
     syncedEvent: useSyncedCalendarEvent(() => props.event),

@@ -15,7 +15,7 @@ projects. CRUD, capture and persistence live in `crates/task_templates` and
 ## Checks
 
 - No unit tests here: `cargo check -p task_templates -p project_templates`
-  against migrated local MacroDB or current SQLx metadata.
+  against migrated local QuewdDB or current SQLx metadata.
 
 ## Gotchas
 

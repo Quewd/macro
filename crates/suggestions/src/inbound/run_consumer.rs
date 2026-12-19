@@ -15,11 +15,11 @@ mod test;
 use std::future::Future;
 use std::time::Duration;
 
-use agent_session::domain::events::{AgentSessionLifecycleEvent, AgentSessionLifecycleMacroEvent};
+use agent_session::domain::events::{AgentSessionLifecycleEvent, AgentSessionLifecycleQuewdEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
 use quewd_event_broker::{
-    EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _,
-    MacroEventConsumerService, MessageWrapper,
+    EventConsumer, KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _,
+    QuewdEventConsumerService, MessageWrapper,
 };
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message};
@@ -29,7 +29,7 @@ use tracing::Instrument as _;
 use crate::domain::ports::{RunEventOutcome, SuggestionRuns};
 use crate::domain::run::{SessionEvent, SessionNews};
 
-quewd_event_broker::declare_topics!(SessionLifecycle: AgentSessionLifecycleMacroEvent);
+quewd_event_broker::declare_topics!(SessionLifecycle: AgentSessionLifecycleQuewdEvent);
 
 struct SuggestionRunsGroup;
 
@@ -123,7 +123,7 @@ async fn process_message<C: CommittingConsumer>(
     base_delay: Duration,
 ) -> Result<(), Report> {
     match message.decode_payload() {
-        Ok(SessionLifecycle::AgentSessionLifecycleMacroEvent(event)) => {
+        Ok(SessionLifecycle::AgentSessionLifecycleQuewdEvent(event)) => {
             if let Some(event) = session_event(&event.event().event) {
                 apply_with_retry(runs, event, base_delay).await;
             }
@@ -148,7 +148,7 @@ where
     C: CommittingConsumer,
     for<'a> C::MessageType<'a>: Message,
 {
-    let consumer = MacroEventConsumerService::new(consumer);
+    let consumer = QuewdEventConsumerService::new(consumer);
     let mut shutdown = std::pin::pin!(shutdown);
     loop {
         let message = tokio::select! {

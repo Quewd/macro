@@ -4,7 +4,7 @@ use async_graphql::dataloader::{DataLoader, HashMapCache, Loader};
 use entity_access::domain::models::{EntityAccessReceipt, EntityPermission, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
 use futures::{StreamExt, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::entity_property_with_definition::EntityPropertyWithDefinition;
 use models_properties::service::{
     property_definition::PropertyDefinition,
@@ -39,9 +39,9 @@ fn is_property_target(entity_type: model_entity::EntityType) -> bool {
 
 /// The user owner and system flag a definition scope lists.
 fn scope_owners<'a>(
-    user_id: &'a MacroUserIdStr<'static>,
+    user_id: &'a QuewdUserIdStr<'static>,
     scope: GraphqlPropertyDefinitionScope,
-) -> (Option<&'a MacroUserIdStr<'static>>, bool) {
+) -> (Option<&'a QuewdUserIdStr<'static>>, bool) {
     match scope {
         GraphqlPropertyDefinitionScope::User => (Some(user_id), false),
         GraphqlPropertyDefinitionScope::Team => (None, false),
@@ -55,7 +55,7 @@ pub trait EntityPropertyReader: Send + Sync + 'static {
     /// List definitions visible to the authenticated caller in the requested scope.
     fn get_definitions(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: GraphqlPropertyDefinitionScope,
         for_entity_type: Option<models_properties::EntityType>,
     ) -> impl Future<Output = Result<Vec<PropertyDefinition>, rootcause::Report>> + Send;
@@ -64,7 +64,7 @@ pub trait EntityPropertyReader: Send + Sync + 'static {
     /// select options, in one read.
     fn get_definitions_with_options(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: GraphqlPropertyDefinitionScope,
         for_entity_type: Option<models_properties::EntityType>,
     ) -> impl Future<Output = Result<Vec<PropertyDefinitionWithOptions>, rootcause::Report>> + Send;
@@ -72,7 +72,7 @@ pub trait EntityPropertyReader: Send + Sync + 'static {
     /// Read options after the properties service verifies definition visibility.
     fn get_options(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         property_definition_ids: &[Uuid],
     ) -> impl Future<Output = Result<HashMap<Uuid, Vec<PropertyOption>>, rootcause::Report>> + Send;
 
@@ -80,14 +80,14 @@ pub trait EntityPropertyReader: Send + Sync + 'static {
     /// when they are on a team, provisioned or not.
     fn get_tag_sets(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<TagSet>, rootcause::Report>> + Send;
 
     /// Load properties for the requested entity keys on behalf of the given
     /// user. Entities the user cannot view yield an empty property list.
     fn get_properties(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         keys: &[model_entity::Entity<'static>],
     ) -> impl Future<
         Output = Result<
@@ -104,7 +104,7 @@ pub struct NoOpEntityPropertyReader;
 impl EntityPropertyReader for NoOpEntityPropertyReader {
     async fn get_definitions(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _scope: GraphqlPropertyDefinitionScope,
         _for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<Vec<PropertyDefinition>, rootcause::Report> {
@@ -113,7 +113,7 @@ impl EntityPropertyReader for NoOpEntityPropertyReader {
 
     async fn get_definitions_with_options(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _scope: GraphqlPropertyDefinitionScope,
         _for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, rootcause::Report> {
@@ -122,7 +122,7 @@ impl EntityPropertyReader for NoOpEntityPropertyReader {
 
     async fn get_options(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         _property_definition_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, Vec<PropertyOption>>, rootcause::Report> {
         Err(rootcause::report!("property reader is not configured"))
@@ -130,14 +130,14 @@ impl EntityPropertyReader for NoOpEntityPropertyReader {
 
     async fn get_tag_sets(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<TagSet>, rootcause::Report> {
         Err(rootcause::report!("property reader is not configured"))
     }
 
     async fn get_properties(
         &self,
-        _user_id: &MacroUserIdStr<'static>,
+        _user_id: &QuewdUserIdStr<'static>,
         keys: &[model_entity::Entity<'static>],
     ) -> Result<
         HashMap<model_entity::Entity<'static>, Vec<EntityPropertyWithDefinition>>,
@@ -171,7 +171,7 @@ impl<P, A> PropertiesEntityPropertyReader<P, A> {
 /// as the REST team extractor does; `None` when the caller has no team.
 pub(crate) async fn caller_team_receipt<A: EntityAccessService>(
     entity_access_service: &A,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
 ) -> Result<Option<properties::domain::service::TeamReceipt>, rootcause::Report> {
     let Some(team) = entity_access_service
         .get_user_team(user_id)
@@ -196,14 +196,14 @@ impl<P, A: EntityAccessService> PropertiesEntityPropertyReader<P, A> {
     /// Mint membership proof from the canonical access service for owner-scoped reads.
     async fn caller_team_receipt(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Option<properties::domain::service::TeamReceipt>, rootcause::Report> {
         caller_team_receipt(self.entity_access_service.as_ref(), user_id).await
     }
     /// Team membership proof for definition scopes that include team definitions.
     async fn scope_team_receipt(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: GraphqlPropertyDefinitionScope,
     ) -> Result<Option<properties::domain::service::TeamReceipt>, rootcause::Report> {
         match scope {
@@ -221,7 +221,7 @@ impl<P, A: EntityAccessService> PropertiesEntityPropertyReader<P, A> {
     /// documents share access lookups; the rest are checked one at a time.
     async fn view_receipts(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         keys: &[model_entity::Entity<'static>],
     ) -> Vec<EntityAccessReceipt<ViewAccessLevel>> {
         let span = tracing::info_span!(
@@ -300,7 +300,7 @@ where
 {
     async fn get_definitions(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: GraphqlPropertyDefinitionScope,
         for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<Vec<PropertyDefinition>, rootcause::Report> {
@@ -315,7 +315,7 @@ where
 
     async fn get_definitions_with_options(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: GraphqlPropertyDefinitionScope,
         for_entity_type: Option<models_properties::EntityType>,
     ) -> Result<Vec<PropertyDefinitionWithOptions>, rootcause::Report> {
@@ -335,7 +335,7 @@ where
 
     async fn get_options(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         property_definition_ids: &[Uuid],
     ) -> Result<HashMap<Uuid, Vec<PropertyOption>>, rootcause::Report> {
         let team = self.caller_team_receipt(user_id).await?;
@@ -348,7 +348,7 @@ where
 
     async fn get_tag_sets(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<TagSet>, rootcause::Report> {
         let team = self.caller_team_receipt(user_id).await?;
         Ok(self
@@ -361,7 +361,7 @@ where
     #[tracing::instrument(skip_all, fields(entity_count = keys.len()), err)]
     async fn get_properties(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         keys: &[model_entity::Entity<'static>],
     ) -> Result<
         HashMap<model_entity::Entity<'static>, Vec<EntityPropertyWithDefinition>>,
@@ -410,14 +410,14 @@ where
 /// DataLoader for entity property edges.
 pub struct EntityPropertiesLoader<R> {
     /// User on whose behalf properties are loaded.
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     /// Property reader used to fulfill batches.
     reader: R,
 }
 
 impl<R> EntityPropertiesLoader<R> {
     /// Create a new entity properties DataLoader scoped to the requesting user.
-    pub fn new(user_id: MacroUserIdStr<'static>, reader: R) -> Self {
+    pub fn new(user_id: QuewdUserIdStr<'static>, reader: R) -> Self {
         Self { user_id, reader }
     }
 }
@@ -507,7 +507,7 @@ pub type EntityPropertiesDataLoader<R> = DataLoader<EntityPropertiesLoader<R>, H
 /// (a streamed sync page) turns it on with `enable_all_cache(true)` so a
 /// page's prefetched properties serve its entities' fields.
 pub fn entity_properties_loader<R>(
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     reader: R,
 ) -> EntityPropertiesDataLoader<R>
 where

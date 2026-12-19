@@ -4,7 +4,7 @@
 use crate::domain::models::{ApiRequest, ApiResponse, Upstream};
 use crate::outbound::hosted_connections::RevokeGrant;
 use connect_client::{ConnectClient, wire};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mcp_toolset::{McpServer, client_info};
 use reqwest::header::{HeaderMap, HeaderValue};
 use rmcp::service::ServiceExt;
@@ -57,7 +57,7 @@ pub(crate) trait ConnectVendor: RevokeGrant {
     /// for it as `app_slug`. Returns the page to open.
     async fn connect_url(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_id: &str,
         app_slug: &str,
     ) -> Result<Url, Report>;
@@ -65,22 +65,22 @@ pub(crate) trait ConnectVendor: RevokeGrant {
     /// Every connection Connect holds for the user, with its status.
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<wire::Connection>, Report>;
 
     /// Open an MCP session on Connect's gateway for the user's `app_id`.
-    async fn dial(&self, user: &MacroUserIdStr<'static>, app_id: &str)
+    async fn dial(&self, user: &QuewdUserIdStr<'static>, app_id: &str)
     -> Result<McpServer, Report>;
 
     /// The gateway address and customer credential for the user's `app_id`.
-    fn upstream(&self, user: &MacroUserIdStr<'static>, app_id: &str) -> Upstream;
+    fn upstream(&self, user: &QuewdUserIdStr<'static>, app_id: &str) -> Upstream;
 
     /// Call `app_id`'s own API with the user's exported access token. A
     /// failed export carries its [`connect_client::Error`] as the report's
     /// context.
     async fn call(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_id: &str,
         request: ApiRequest,
     ) -> Result<ApiResponse, Report>;
@@ -116,7 +116,7 @@ impl ConnectVendorClient {
 #[async_trait::async_trait]
 impl RevokeGrant for ConnectVendorClient {
     #[tracing::instrument(skip(self, user), err)]
-    async fn revoke(&self, user: &MacroUserIdStr<'static>, account_id: &str) -> Result<(), Report> {
+    async fn revoke(&self, user: &QuewdUserIdStr<'static>, account_id: &str) -> Result<(), Report> {
         match self
             .client
             .delete_connection(user.as_ref(), account_id)
@@ -147,7 +147,7 @@ impl ConnectVendor for ConnectVendorClient {
     #[tracing::instrument(skip(self, user), err)]
     async fn connect_url(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_id: &str,
         app_slug: &str,
     ) -> Result<Url, Report> {
@@ -167,7 +167,7 @@ impl ConnectVendor for ConnectVendorClient {
     #[tracing::instrument(skip_all, err)]
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<wire::Connection>, Report> {
         self.client
             .connections(user.as_ref())
@@ -178,7 +178,7 @@ impl ConnectVendor for ConnectVendorClient {
     #[tracing::instrument(skip(self, user), err)]
     async fn dial(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_id: &str,
     ) -> Result<McpServer, Report> {
         let upstream = self.client.mcp_upstream(user.as_ref(), app_id);
@@ -200,7 +200,7 @@ impl ConnectVendor for ConnectVendorClient {
             .map_err(|error| Report::new(error).into_dynamic())
     }
 
-    fn upstream(&self, user: &MacroUserIdStr<'static>, app_id: &str) -> Upstream {
+    fn upstream(&self, user: &QuewdUserIdStr<'static>, app_id: &str) -> Upstream {
         let upstream = self.client.mcp_upstream(user.as_ref(), app_id);
         Upstream::new(
             upstream.url.clone(),
@@ -212,7 +212,7 @@ impl ConnectVendor for ConnectVendorClient {
     #[tracing::instrument(skip(self, user, request), fields(method = %request.method), err)]
     async fn call(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app_id: &str,
         request: ApiRequest,
     ) -> Result<ApiResponse, Report> {

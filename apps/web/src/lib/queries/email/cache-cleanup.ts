@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { emailClient } from '@service-email/client';
 import { EmailThreadPageDocument } from '@service-storage/graphql/generated/graphql';
 import {

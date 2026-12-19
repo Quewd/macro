@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use quewd_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike as _, user_id::QuewdUserIdStr};
 use model_entity::EntityType;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
@@ -112,8 +112,8 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
     )]
     pub async fn request_revert(
         &self,
-        reader: &MacroUserIdStr<'_>,
-        agent: &MacroUserIdStr<'static>,
+        reader: &QuewdUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'static>,
         change: Uuid,
     ) -> Result<WriteOutcome, WorkLogError> {
         let span = tracing::Span::current();
@@ -177,7 +177,7 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
     )]
     pub async fn revert_requests(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
     ) -> Result<WorkLogPage, WorkLogError> {
         let mut entries = self
@@ -213,8 +213,8 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
     )]
     pub async fn read(
         &self,
-        reader: &MacroUserIdStr<'_>,
-        agent: &MacroUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
         limit: u8,
     ) -> Result<WorkLogPage, WorkLogError> {
@@ -275,7 +275,7 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
 
     async fn visible(
         &self,
-        reader: &MacroUserIdStr<'_>,
+        reader: &QuewdUserIdStr<'_>,
         link: &EntityLink,
         seen: &mut HashMap<EntityLink, bool>,
     ) -> Result<bool, WorkLogError> {
@@ -293,7 +293,7 @@ const REVERT_NAMESPACE: Uuid = Uuid::from_u128(0x6b1e_2f0a_9c3d_4e5f_8a7b_1c2d_3
 
 /// The id of the request to revert the teammate's `change`: the same for
 /// every ask, and no other teammate's.
-pub fn revert_request_id(agent: &MacroUserIdStr<'_>, change: Uuid) -> Uuid {
+pub fn revert_request_id(agent: &QuewdUserIdStr<'_>, change: Uuid) -> Uuid {
     let mut name = change.as_bytes().to_vec();
     name.extend_from_slice(agent.as_ref().as_bytes());
     Uuid::new_v5(&REVERT_NAMESPACE, &name)

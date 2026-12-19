@@ -14,25 +14,25 @@ use std::{marker::PhantomData, time::Duration};
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    EventBrokerError, KafkaConsumerAdapter, MacroEventCollection, MacroEventConsumerService,
+    EventBrokerError, KafkaConsumerAdapter, QuewdEventCollection, QuewdEventConsumerService,
 };
 use rdkafka::message::Message as _;
 use rootcause::prelude::{Report, ResultExt as _};
 use serde::{Serialize, de::DeserializeOwned};
 
 use crate::domain::{
-    models::websocket_notification_event::{JsonNotificationMacroEvent, NotificationTopicEvent},
+    models::websocket_notification_event::{JsonNotificationQuewdEvent, NotificationTopicEvent},
     ports::NotificationTopicEventConsumer,
 };
 
 /// Maximum time to wait for notification topic metadata during partition assignment.
 const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 
-type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
+type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
 type NotificationEventConsumer =
-    MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
+    QuewdEventConsumerService<DeclaredQuewdEvent, IndependentKafkaConsumer>;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: JsonNotificationMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: JsonNotificationQuewdEvent);
 
 /// Independent consumer of all notification topic event variants decoded as `T`.
 ///
@@ -66,7 +66,7 @@ where
                 .context("failed to assign notification topic partitions")?;
 
         tracing::info!(
-            topics = ?DeclaredMacroEvent::topics(),
+            topics = ?DeclaredQuewdEvent::topics(),
             "independent notification topic consumer listening"
         );
 
@@ -114,7 +114,7 @@ where
             };
 
             return match event {
-                DeclaredMacroEvent::JsonNotificationMacroEvent(event) => {
+                DeclaredQuewdEvent::JsonNotificationQuewdEvent(event) => {
                     event.into_topic_event().deserialize_metadata()
                 }
             };

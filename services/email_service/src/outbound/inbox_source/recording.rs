@@ -4,7 +4,7 @@ use contacts::domain::{
     models::{list::InboxSource, messages::ContactConnection},
     ports::{ContactListIngress, ContactsIngress},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use std::collections::HashSet;
 use std::sync::Mutex;
@@ -12,10 +12,10 @@ use std::sync::Mutex;
 /// One call a producer made.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(crate) enum Recorded {
-    Nodes(HashSet<MacroUserIdStr<'static>>),
+    Nodes(HashSet<QuewdUserIdStr<'static>>),
     Connections(Vec<ContactConnection>),
-    InboxContacts(InboxSource, Vec<MacroUserIdStr<'static>>),
-    DirectoryChanged(Vec<MacroUserIdStr<'static>>, Vec<MacroUserIdStr<'static>>),
+    InboxContacts(InboxSource, Vec<QuewdUserIdStr<'static>>),
+    DirectoryChanged(Vec<QuewdUserIdStr<'static>>, Vec<QuewdUserIdStr<'static>>),
 }
 
 /// Records every call; `fail` makes each one fail instead.
@@ -49,7 +49,7 @@ impl RecordingContactLists {
 impl ContactsIngress for RecordingContactLists {
     async fn enqueue_contacts(
         &self,
-        users: HashSet<MacroUserIdStr<'static>>,
+        users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         self.record(Recorded::Nodes(users))
     }
@@ -65,8 +65,8 @@ impl ContactsIngress for RecordingContactLists {
 impl ContactListIngress for RecordingContactLists {
     async fn record_interactions(
         &self,
-        _: Vec<MacroUserIdStr<'static>>,
-        _: Vec<MacroUserIdStr<'static>>,
+        _: Vec<QuewdUserIdStr<'static>>,
+        _: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         Err(rootcause::report!("email never records interactions"))
     }
@@ -74,20 +74,20 @@ impl ContactListIngress for RecordingContactLists {
     async fn record_inbox_contacts(
         &self,
         inbox: InboxSource,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         self.record(Recorded::InboxContacts(inbox, contacts))
     }
 
     async fn directory_changed(
         &self,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         self.record(Recorded::DirectoryChanged(users, changed))
     }
 
-    async fn user_deleted(&self, _: MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn user_deleted(&self, _: QuewdUserIdStr<'static>) -> Result<(), Report> {
         Err(rootcause::report!("email never deletes users"))
     }
 }

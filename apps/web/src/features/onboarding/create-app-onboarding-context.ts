@@ -11,7 +11,7 @@ import { getDefaultTimezone } from '@core/util/cron';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { getLegacyAppOrigin, getWebOrigin } from '@core/util/webOrigin';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   useAiBillingPlansQuery,
   useCreateBillingPortalMutation,

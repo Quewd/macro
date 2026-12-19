@@ -5,11 +5,11 @@ import type {
 import {
   type IterationOptions,
   iterate,
-  MacroError,
+  QuewdError,
   paginate,
   unwrap,
 } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { SearchOpts } from '../search/options';
 import type { Team } from '../teams/team';
 import type { User } from '../users/user';
@@ -58,7 +58,7 @@ export class ChannelNamespace {
   /** Team-shared labels that group channels in the Chat sidebar. */
   readonly labels: ChannelLabelsNamespace;
 
-  constructor(private readonly client: MacroClient) {
+  constructor(private readonly client: QuewdClient) {
     this.labels = new ChannelLabelsNamespace(client);
   }
 
@@ -129,7 +129,7 @@ export class ChannelNamespace {
   ): AsyncGenerator<Channel> {
     const since = (after instanceof Date ? after : new Date(after)).getTime();
     if (Number.isNaN(since))
-      throw new MacroError(
+      throw new QuewdError(
         `channels.activeSince: not an instant: ${String(after)}`,
       );
     return iterate('channels.activeSince', opts, {}, () => this.active(since));

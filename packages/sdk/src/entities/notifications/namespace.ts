@@ -5,7 +5,7 @@ import type {
   SkipReason,
 } from '../../../generated/notification/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { AgentSession } from '../agent-sessions/agent-session';
 import { CalendarEvent } from '../calendar/event';
 import { Channel } from '../channels/channel';
@@ -109,7 +109,7 @@ function linkEntityType(link: NotificationLink): PingLink['entityType'] {
  * @routing Use when reading notifications, marking them seen, or notifying people about an item: pinging or reminding someone, yourself included, about a document, task, channel, email or other item, now or from a routine's code; not sending messages.
  */
 export class NotificationNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** A handle to a notification by id. */
   byId(id: string): Notification {
@@ -165,7 +165,7 @@ export class NotificationNamespace {
    * recipients an hour; past that the call fails until the hour is up.
    *
    * Sending is being rolled out per account. Where it is off, the call fails
-   * with a `MacroForbiddenError` saying agent notifications are not enabled:
+   * with a `QuewdForbiddenError` saying agent notifications are not enabled:
    * tell the user so, and do not request access to `link`, which is not what
    * is missing.
    *

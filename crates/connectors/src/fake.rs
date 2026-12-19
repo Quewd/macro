@@ -14,11 +14,11 @@ use crate::domain::models::{
     ApiBytesResponse, ApiResponse, ConnectorId, ConnectorKey, ServerUrl, Surfaces,
 };
 use crate::domain::ports::{
-    GrantState, MacroConnectEnabledFlagReader, OverlayCatalog, Source, SourceKind,
+    GrantState, QuewdConnectEnabledFlagReader, OverlayCatalog, Source, SourceKind,
 };
 use crate::domain::service::Connectors;
 use crate::outbound::app_directory::NoAppDirectory;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use source::{FakeRow, FakeSource, FakeStore, SharedStore, lock};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -148,16 +148,16 @@ pub struct FakeAccounts {
 
 impl FakeAccounts {
     /// `user` connected `slug` again with another vendor `account`.
-    pub fn switch(&self, user: &MacroUserIdStr<'static>, slug: &str, account: &str) {
+    pub fn switch(&self, user: &QuewdUserIdStr<'static>, slug: &str, account: &str) {
         self.edit(user, slug, |row| row.account = account.to_owned());
     }
 
     /// `user` turned their `slug` connection off.
-    pub fn disable(&self, user: &MacroUserIdStr<'static>, slug: &str) {
+    pub fn disable(&self, user: &QuewdUserIdStr<'static>, slug: &str) {
         self.edit(user, slug, |row| row.enabled = false);
     }
 
-    fn edit(&self, user: &MacroUserIdStr<'static>, slug: &str, change: impl Fn(&mut FakeRow)) {
+    fn edit(&self, user: &QuewdUserIdStr<'static>, slug: &str, change: impl Fn(&mut FakeRow)) {
         let key = ConnectorKey::App(app(slug));
         for row in &mut lock(&self.store).rows {
             if &row.user == user && row.key == key {
@@ -174,9 +174,9 @@ pub struct FakeConnectors {
     pipedream_apps: HashSet<ConnectorId>,
     connect_apps: HashMap<ConnectorId, Surfaces>,
     overlays: Vec<(ConnectorId, ServerUrl)>,
-    flags: HashMap<MacroUserIdStr<'static>, Result<bool, String>>,
-    held: Vec<(MacroUserIdStr<'static>, FakeConnection)>,
-    unreachable: Vec<MacroUserIdStr<'static>>,
+    flags: HashMap<QuewdUserIdStr<'static>, Result<bool, String>>,
+    held: Vec<(QuewdUserIdStr<'static>, FakeConnection)>,
+    unreachable: Vec<QuewdUserIdStr<'static>>,
 }
 
 impl FakeConnectors {
@@ -205,15 +205,15 @@ impl FakeConnectors {
     }
 
     /// The Quewd Connect rollout is on for `user`.
-    pub fn with_macro_connect_enabled(mut self, user: &MacroUserIdStr<'static>) -> Self {
+    pub fn with_quewd_connect_enabled(mut self, user: &QuewdUserIdStr<'static>) -> Self {
         self.flags.insert(user.clone(), Ok(true));
         self
     }
 
     /// Reading the rollout flag for `user` fails.
-    pub fn with_macro_connect_enabled_flag_failing(
+    pub fn with_quewd_connect_enabled_flag_failing(
         mut self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Self {
         self.flags
             .insert(user.clone(), Err("the flag service is down".to_owned()));
@@ -222,7 +222,7 @@ impl FakeConnectors {
 
     /// No source can list `user`'s connections, as when a store is down.
     /// Every user it holds still counts as a candidate holder of their apps.
-    pub fn with_connections_unreachable(mut self, user: &MacroUserIdStr<'static>) -> Self {
+    pub fn with_connections_unreachable(mut self, user: &QuewdUserIdStr<'static>) -> Self {
         self.unreachable.push(user.clone());
         self
     }
@@ -230,7 +230,7 @@ impl FakeConnectors {
     /// `user` holds `connection`.
     pub fn with_connection(
         mut self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         connection: FakeConnection,
     ) -> Self {
         self.held.push((user.clone(), connection));
@@ -286,7 +286,7 @@ impl FakeConnectors {
         Connectors::new(
             sources,
             Some(servers),
-            FakeMacroConnectEnabledFlag(self.flags.clone()),
+            FakeQuewdConnectEnabledFlag(self.flags.clone()),
             FakeOverlays(overlays),
         )
     }
@@ -315,7 +315,7 @@ impl FakeConnectors {
     /// counts for them.
     fn row(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         connection: &FakeConnection,
         pipedream_apps: &mut HashSet<ConnectorId>,
     ) -> FakeRow {
@@ -377,12 +377,12 @@ fn server_url(url: &str) -> ServerUrl {
 }
 
 /// The flag as set up; unset users are off.
-pub(crate) struct FakeMacroConnectEnabledFlag(
-    pub(crate) HashMap<MacroUserIdStr<'static>, Result<bool, String>>,
+pub(crate) struct FakeQuewdConnectEnabledFlag(
+    pub(crate) HashMap<QuewdUserIdStr<'static>, Result<bool, String>>,
 );
 
-impl MacroConnectEnabledFlagReader for FakeMacroConnectEnabledFlag {
-    async fn read(&self, user: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report> {
+impl QuewdConnectEnabledFlagReader for FakeQuewdConnectEnabledFlag {
+    async fn read(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report> {
         match self.0.get(user) {
             Some(Ok(on)) => Ok(*on),
             Some(Err(message)) => Err(rootcause::report!("{message}")),

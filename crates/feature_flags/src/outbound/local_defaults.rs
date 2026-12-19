@@ -2,7 +2,7 @@
 
 use crate::{FeatureFlags, FlagSnapshot, FlagValue};
 use quewd_env::Environment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]
@@ -53,7 +53,7 @@ impl<F> LocalDefaults<F> {
 }
 
 impl<F: FeatureFlags> FeatureFlags for LocalDefaults<F> {
-    async fn load(&self, user_id: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         match self {
             Self::Local(snapshot) => Ok(snapshot.clone()),
             Self::Remote(remote) => remote.load(user_id).await,

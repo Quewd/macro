@@ -28,7 +28,7 @@ impl AttentionPages for Store {
 struct NoInboxes;
 
 impl ViewerInboxes for NoInboxes {
-    async fn inbox_ids(&self, _user: &MacroUserIdStr<'static>) -> Result<Vec<Uuid>, Report> {
+    async fn inbox_ids(&self, _user: &QuewdUserIdStr<'static>) -> Result<Vec<Uuid>, Report> {
         Ok(Vec::new())
     }
 }

@@ -17,7 +17,7 @@ compares Stripe with what Quewd holds. Hosted by `services/authentication_servic
 
 ## Checks
 
-- `cargo test -p stripe_inbox` (`SQLX_OFFLINE` unset; DB tests need a migrated MacroDB).
+- `cargo test -p stripe_inbox` (`SQLX_OFFLINE` unset; DB tests need a migrated QuewdDB).
 
 ## Gotchas
 

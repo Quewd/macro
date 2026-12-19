@@ -1,8 +1,8 @@
 use super::*;
 use crate::{AiAdmissionError, AiFeature};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn configured_recorders_preserve_analytics_and_count_only_enabled_billable_usage(
     pool: PgPool,
 ) {
@@ -10,7 +10,7 @@ async fn configured_recorders_preserve_analytics_and_count_only_enabled_billable
     use ai_usage::{UsageApiParams, UsageContext, UsageRepo};
     use std::time::Duration;
 
-    let user = MacroUserIdStr::try_from("macro|quota@example.com".to_owned()).unwrap();
+    let user = QuewdUserIdStr::try_from("macro|quota@example.com".to_owned()).unwrap();
     let disabled =
         ai_usage::pg_recorder_with_enforcement(pool.clone(), AiUsageEnforcement::Disabled);
     let enabled = ai_usage::pg_recorder_with_enforcement(pool.clone(), AiUsageEnforcement::Enabled);
@@ -80,7 +80,7 @@ async fn configured_composition_skips_billing_only_for_disabled_or_exempt_work()
         .connect_lazy("postgres://localhost/unused")
         .unwrap();
     pool.close().await;
-    let user = MacroUserIdStr::try_from("macro|quota@example.com".to_owned()).unwrap();
+    let user = QuewdUserIdStr::try_from("macro|quota@example.com".to_owned()).unwrap();
     let disabled = pg_admission_service(
         pool.clone(),
         AiUsageEnforcement::Disabled,

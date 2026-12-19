@@ -14,13 +14,13 @@ use serde::Deserialize;
 use tracing::Instrument as _;
 
 use crate::MessageWrapper;
-use crate::domain::models::{EventBrokerError, MacroEvent, TopicEvent};
+use crate::domain::models::{EventBrokerError, QuewdEvent, TopicEvent};
 use crate::domain::ports::{
-    EventConsumer, EventPublisher, MacroEventBroker, MacroEventCollection, Spawner,
+    EventConsumer, EventPublisher, QuewdEventBroker, QuewdEventCollection, Spawner,
 };
 
 const PUBLISH_TIMEOUT: Duration = Duration::from_secs(6);
-/// Meter every [`MacroEventBrokerService`] records its publishes on.
+/// Meter every [`QuewdEventBrokerService`] records its publishes on.
 const METER_NAME: &str = "macro_event_broker";
 /// Counter of publish attempts, tagged `topic`, `event_type` and `outcome`.
 const PUBLISHES: &str = "event_broker.publishes";
@@ -28,7 +28,7 @@ const TOPIC_TAG: &str = "topic";
 const EVENT_TYPE_TAG: &str = "event_type";
 const OUTCOME_TAG: &str = "outcome";
 
-/// How one [`MacroEventBroker::send_event`] ended, the `outcome` tag of
+/// How one [`QuewdEventBroker::send_event`] ended, the `outcome` tag of
 /// [`PUBLISHES`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, strum::IntoStaticStr)]
 #[strum(serialize_all = "snake_case")]
@@ -84,18 +84,18 @@ fn wire_event_type(payload: &[u8]) -> Option<String> {
 }
 
 /// Receives transport messages associated with a declared quewd event collection.
-pub struct MacroEventConsumerService<M, C>
+pub struct QuewdEventConsumerService<M, C>
 where
-    M: MacroEventCollection,
+    M: QuewdEventCollection,
     C: EventConsumer<M>,
 {
     consumer: C,
     marker: PhantomData<fn() -> M>,
 }
 
-impl<M, C> MacroEventConsumerService<M, C>
+impl<M, C> QuewdEventConsumerService<M, C>
 where
-    M: MacroEventCollection,
+    M: QuewdEventCollection,
     C: EventConsumer<M>,
 {
     /// Creates a typed consumer service backed by `consumer`.
@@ -125,13 +125,13 @@ where
 }
 
 /// Orchestrates serializing events and handing them to an [`EventPublisher`].
-pub struct MacroEventBrokerService<P: EventPublisher, S: Spawner> {
+pub struct QuewdEventBrokerService<P: EventPublisher, S: Spawner> {
     publisher: Arc<P>,
     spawner: S,
     publishes: Counter<u64>,
 }
 
-impl<P, S> Clone for MacroEventBrokerService<P, S>
+impl<P, S> Clone for QuewdEventBrokerService<P, S>
 where
     P: EventPublisher,
     S: Spawner + Clone,
@@ -145,7 +145,7 @@ where
     }
 }
 
-impl<P: EventPublisher, S: Spawner> MacroEventBrokerService<P, S> {
+impl<P: EventPublisher, S: Spawner> QuewdEventBrokerService<P, S> {
     /// Creates a new service backed by the given outbound publisher and task
     /// spawner, counting its publishes on the global meter provider.
     pub fn new(publisher: P, spawner: S) -> Self {
@@ -171,8 +171,8 @@ impl<P: EventPublisher, S: Spawner> MacroEventBrokerService<P, S> {
     }
 }
 
-impl<P: EventPublisher, S: Spawner> MacroEventBroker for MacroEventBrokerService<P, S> {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl<P: EventPublisher, S: Spawner> QuewdEventBroker for QuewdEventBrokerService<P, S> {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -201,7 +201,7 @@ impl<P: EventPublisher, S: Spawner> MacroEventBroker for MacroEventBrokerService
             async move {
                 let result = tokio::time::timeout(
                     PUBLISH_TIMEOUT,
-                    publisher.publish::<<<E as MacroEvent>::EventPayload as TopicEvent>::Topic>(
+                    publisher.publish::<<<E as QuewdEvent>::EventPayload as TopicEvent>::Topic>(
                         &key,
                         count.event_type.as_deref(),
                         &payload,
@@ -234,15 +234,15 @@ impl<P: EventPublisher, S: Spawner> MacroEventBroker for MacroEventBrokerService
     }
 }
 
-/// A [`MacroEventBroker`] that drops every event.
+/// A [`QuewdEventBroker`] that drops every event.
 ///
 /// Useful as a default type parameter for services that publish events
 /// optionally, and in tests that don't care about published events.
 #[derive(Debug, Default, Clone, Copy)]
-pub struct NoopMacroEventBroker;
+pub struct NoopQuewdEventBroker;
 
-impl MacroEventBroker for NoopMacroEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for NoopQuewdEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         _event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {

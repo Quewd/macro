@@ -11,7 +11,7 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use quewd_authorization::{
-    ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    ActingUser, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -22,7 +22,7 @@ use crate::domain::{ports::ActivityReads, service::ActivityReadService};
 /// Router state: the activity read service and caller authentication.
 pub struct ActivityRouterState<R: ActivityReads, Auth> {
     service: Arc<ActivityReadService<R>>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<R: ActivityReads, Auth> Clone for ActivityRouterState<R, Auth> {
@@ -38,7 +38,7 @@ impl<R: ActivityReads, Auth> ActivityRouterState<R, Auth> {
     /// Compose the read service with the host's authorization.
     pub fn new(
         service: Arc<ActivityReadService<R>>,
-        authorization: MacroAuthorizationState<Auth>,
+        authorization: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             service,
@@ -48,7 +48,7 @@ impl<R: ActivityReads, Auth> ActivityRouterState<R, Auth> {
 }
 
 impl<R: ActivityReads, Auth> FromRef<ActivityRouterState<R, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &ActivityRouterState<R, Auth>) -> Self {
         state.authorization.clone()
@@ -59,7 +59,7 @@ impl<R: ActivityReads, Auth> FromRef<ActivityRouterState<R, Auth>>
 pub fn activity_router<R, Auth, S>(state: ActivityRouterState<R, Auth>) -> Router<S>
 where
     R: ActivityReads + Send + Sync + 'static,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + Clone + 'static,
 {
     Router::new()
@@ -103,12 +103,12 @@ pub struct ActivityErrorBody {
 #[tracing::instrument(skip_all, fields(actor = %user.acting_entity(), from = %range.from, to = %range.to))]
 pub async fn read_activity_handler<R, Auth>(
     State(state): State<ActivityRouterState<R, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, ActingUser>,
+    user: QuewdAuthorizationExtractor<Auth, ActingUser>,
     Query(range): Query<ActivityRangeParams>,
 ) -> Response
 where
     R: ActivityReads,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let subject = &user.authorization.user.macro_user_id;
 

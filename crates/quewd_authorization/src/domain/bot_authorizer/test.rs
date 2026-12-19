@@ -114,7 +114,7 @@ impl BotAuthorizationRepo for FakeRepo {
 
 fn resolved_user() -> ResolvedBotActingUser {
     ResolvedBotActingUser {
-        macro_user_id: MacroUserIdStr::try_from(OWNER_ID.to_string()).unwrap(),
+        macro_user_id: QuewdUserIdStr::try_from(OWNER_ID.to_string()).unwrap(),
         fusion_user_id: FUSION_USER_ID.to_string(),
         organization_id: Some(ORGANIZATION_ID),
     }
@@ -129,8 +129,8 @@ fn claims() -> BotActingUserClaims {
 }
 
 fn assert_error(
-    result: Result<BotAuthentication, Report<MacroAuthorizationError>>,
-    expected: MacroAuthorizationError,
+    result: Result<BotAuthentication, Report<QuewdAuthorizationError>>,
+    expected: QuewdAuthorizationError,
 ) {
     assert_eq!(result.unwrap_err().current_context(), &expected);
 }
@@ -194,7 +194,7 @@ async fn rejects_team_scope_for_user_and_system_bots() {
             .authorize_bot(RAW_TOKEN, BotScope::Team, None)
             .await;
 
-        assert_error(result, MacroAuthorizationError::BotScopeNotAuthorized);
+        assert_error(result, QuewdAuthorizationError::BotScopeNotAuthorized);
         let calls = repo.calls.lock().unwrap();
         assert_eq!(calls.marked_token_ids, [token_id]);
         assert!(calls.acting_user_claims.is_empty());
@@ -225,7 +225,7 @@ async fn authorizes_current_team_member_and_rejects_non_member() {
         (true, None),
         (
             false,
-            Some(MacroAuthorizationError::ActingUserNotAuthorized),
+            Some(QuewdAuthorizationError::ActingUserNotAuthorized),
         ),
     ] {
         let mut repo = FakeRepo::owned_by_user();
@@ -253,7 +253,7 @@ async fn authorizes_current_team_member_and_rejects_non_member() {
 #[tokio::test]
 async fn rejects_consistent_claims_for_a_user_who_is_not_the_owner() {
     let non_owner = ResolvedBotActingUser {
-        macro_user_id: MacroUserIdStr::try_from("macro|other@example.com".to_string()).unwrap(),
+        macro_user_id: QuewdUserIdStr::try_from("macro|other@example.com".to_string()).unwrap(),
         fusion_user_id: "fusion-other".to_string(),
         organization_id: Some(ORGANIZATION_ID),
     };
@@ -269,7 +269,7 @@ async fn rejects_consistent_claims_for_a_user_who_is_not_the_owner() {
         .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims))
         .await;
 
-    assert_error(result, MacroAuthorizationError::ActingUserNotAuthorized);
+    assert_error(result, QuewdAuthorizationError::ActingUserNotAuthorized);
 }
 
 #[tokio::test]
@@ -281,7 +281,7 @@ async fn rejects_system_bot_claims_before_user_lookups() {
         .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims()))
         .await;
 
-    assert_error(result, MacroAuthorizationError::ActingUserNotAuthorized);
+    assert_error(result, QuewdAuthorizationError::ActingUserNotAuthorized);
     assert!(repo.calls.lock().unwrap().acting_user_claims.is_empty());
 }
 
@@ -312,7 +312,7 @@ async fn rejects_missing_malformed_or_inconsistent_acting_user_claims() {
         let result = BotAuthorizerService::new(FakeRepo::owned_by_user())
             .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims))
             .await;
-        assert_error(result, MacroAuthorizationError::ActingUserNotAuthorized);
+        assert_error(result, QuewdAuthorizationError::ActingUserNotAuthorized);
     }
 }
 
@@ -325,7 +325,7 @@ async fn rejects_unknown_token_without_marking_or_policy_lookups() {
         .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims()))
         .await;
 
-    assert_error(result, MacroAuthorizationError::InvalidCredentials);
+    assert_error(result, QuewdAuthorizationError::InvalidCredentials);
     let calls = repo.calls.lock().unwrap();
     assert!(calls.marked_token_ids.is_empty());
     assert!(calls.acting_user_claims.is_empty());
@@ -341,7 +341,7 @@ async fn maps_repository_failures_to_unavailable() {
         let result = BotAuthorizerService::new(FakeRepo::owned_by_user().fail_at(failure))
             .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims()))
             .await;
-        assert_error(result, MacroAuthorizationError::Unavailable);
+        assert_error(result, QuewdAuthorizationError::Unavailable);
     }
 
     let team_id = Uuid::from_u128(3);
@@ -350,5 +350,5 @@ async fn maps_repository_failures_to_unavailable() {
     let result = BotAuthorizerService::new(repo)
         .authorize_bot(RAW_TOKEN, BotScope::User, Some(claims()))
         .await;
-    assert_error(result, MacroAuthorizationError::Unavailable);
+    assert_error(result, QuewdAuthorizationError::Unavailable);
 }

@@ -8,7 +8,7 @@ VALUES ('0193b1ea-b642-7589-893b-2b4a509c1e76', 'test', 'item-2', 'document', 't
 
 -- User notification records
 INSERT INTO user_notification (user_id, notification_id, created_at)
-VALUES ('macro|user@test.com', '0193b1ea-a542-7589-893b-2b4a509c1e76', '2025-01-01 00:00:00');
+VALUES ('macro|user@test.example.com', '0193b1ea-a542-7589-893b-2b4a509c1e76', '2025-01-01 00:00:00');
 
 INSERT INTO user_notification (user_id, notification_id, created_at)
-VALUES ('macro|user@test.com', '0193b1ea-b642-7589-893b-2b4a509c1e76', '2025-01-01 00:00:01');
+VALUES ('macro|user@test.example.com', '0193b1ea-b642-7589-893b-2b4a509c1e76', '2025-01-01 00:00:01');

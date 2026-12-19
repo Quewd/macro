@@ -8,9 +8,9 @@
  * person waiting on it has been told. One job runs at a time; the rest wait
  * their turn in order.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { passthrough, type Trace } from '../../agent/trace.ts';
 import type { Acknowledged, Work, WorkRequest } from '../../contracts.ts';
 import { fill } from '../../prompt/fill.ts';

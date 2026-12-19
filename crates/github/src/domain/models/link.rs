@@ -1,6 +1,6 @@
 //! Domain models for github link operations (OAuth and account linking).
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 
 /// Github access token
@@ -41,7 +41,7 @@ pub struct GithubLink {
     /// Unique ID for this link
     pub id: uuid::Uuid,
     /// Quewd user ID
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     /// FusionAuth user ID
     pub fusionauth_user_id: uuid::Uuid,
     /// GitHub username

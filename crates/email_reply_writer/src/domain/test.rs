@@ -12,8 +12,8 @@ const CATALOG: ModelCatalog = ModelCatalog {
     current: |model| if model == RETIRED { PAID } else { model },
 };
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com")
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
         .into_owned()
 }
@@ -86,7 +86,7 @@ struct FakePlans(Result<bool, ()>);
 
 #[async_trait::async_trait]
 impl PaidPlans for FakePlans {
-    async fn paid(&self, _: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report> {
+    async fn paid(&self, _: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report> {
         self.0.map_err(|()| rootcause::report!("plan unavailable"))
     }
 }
@@ -100,7 +100,7 @@ struct FakeAdmission {
 impl AiAdmissionService for FakeAdmission {
     fn admit<'a>(
         &'a self,
-        _user: &'a MacroUserIdStr<'_>,
+        _user: &'a QuewdUserIdStr<'_>,
         feature: AiFeature,
     ) -> AdmissionFuture<'a> {
         self.asked.lock().unwrap().push(feature);
@@ -313,7 +313,7 @@ struct SlowPlans(Duration);
 
 #[async_trait::async_trait]
 impl PaidPlans for SlowPlans {
-    async fn paid(&self, _: &MacroUserIdStr<'static>) -> Result<bool, rootcause::Report> {
+    async fn paid(&self, _: &QuewdUserIdStr<'static>) -> Result<bool, rootcause::Report> {
         tokio::time::sleep(self.0).await;
         Ok(true)
     }

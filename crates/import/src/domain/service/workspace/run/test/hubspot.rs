@@ -175,13 +175,13 @@ struct Reader(Inventory);
 impl HubspotConnections for Reader {
     async fn connected(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<bool, HubspotError> {
         Ok(true)
     }
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> std::result::Result<Inventory, HubspotError> {
         progress(ReadProgress {
@@ -200,13 +200,13 @@ struct Disconnected;
 impl HubspotConnections for Disconnected {
     async fn connected(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<bool, HubspotError> {
         Ok(false)
     }
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> std::result::Result<Inventory, HubspotError> {
         Err(HubspotError::NotConnected)
@@ -326,7 +326,7 @@ impl Crm {
 
 #[async_trait]
 impl CrmImportWriter for Crm {
-    async fn crm_team(&self, _: &MacroUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
+    async fn crm_team(&self, _: &QuewdUserIdStr<'static>) -> anyhow::Result<Option<CrmTeam>> {
         Ok(self.team.clone())
     }
     fn company_domain(&self, raw: &str) -> Option<String> {
@@ -338,7 +338,7 @@ impl CrmImportWriter for Crm {
     }
     async fn company_by_domain(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         domain: &str,
     ) -> anyhow::Result<CrmMatch> {
@@ -355,7 +355,7 @@ impl CrmImportWriter for Crm {
     }
     async fn create_company(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         name: &str,
         domain: Option<&str>,
         request: CrmCreateRequest,
@@ -404,7 +404,7 @@ impl CrmImportWriter for Crm {
     }
     async fn contact_by_email(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         email: &str,
     ) -> anyhow::Result<CrmMatch> {
@@ -422,7 +422,7 @@ impl CrmImportWriter for Crm {
     }
     async fn create_contact(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         contact: &NewCrmContact,
         request: CrmCreateRequest,
     ) -> anyhow::Result<CrmCreated> {
@@ -454,7 +454,7 @@ impl CrmImportWriter for Crm {
     }
     async fn create_deal_pipeline(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         name: &str,
         stages: &[String],
         request: CrmCreateRequest,
@@ -480,7 +480,7 @@ impl CrmImportWriter for Crm {
     }
     async fn deal_entries(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         company: Uuid,
     ) -> anyhow::Result<std::collections::HashMap<String, Uuid>> {
@@ -497,7 +497,7 @@ impl CrmImportWriter for Crm {
     }
     async fn add_deal_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         pipeline: Uuid,
         deal: &NewDealEntry,
         request: CrmCreateRequest,
@@ -516,7 +516,7 @@ impl CrmImportWriter for Crm {
     }
     async fn requested(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: CrmRecordKind,
         request: CrmCreateRequest,
         _: Option<Uuid>,
@@ -540,7 +540,7 @@ impl CrmImportWriter for Crm {
     }
     async fn resolve(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         team: Uuid,
         target: CrmTarget,
     ) -> anyhow::Result<CrmResolved> {
@@ -596,7 +596,7 @@ fn hubspot_service(
 }
 
 /// A review for `owner`'s HubSpot plan, as the agent presents it.
-async fn present(pool: &PgPool, service: &Service, owner: &MacroUserIdStr<'static>) -> Uuid {
+async fn present(pool: &PgPool, service: &Service, owner: &QuewdUserIdStr<'static>) -> Uuid {
     let session = Uuid::now_v7();
     sqlx::query!(
         r#"INSERT INTO agent_session (id, owner_id, bot_id, harness, model, workspace, for_warming) VALUES ($1, $2, '00000000-0000-0000-0000-00000000a2a2', 'macro-inmem', 'test-model', '/workspace', false)"#,
@@ -638,7 +638,7 @@ async fn plan(
     pool: &PgPool,
     inventory: Inventory,
     crm: Arc<Crm>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> Planned {
     let tracker = TaskTracker::new();
     let service = hubspot_service(pool, inventory, crm, tracker.clone());
@@ -658,7 +658,7 @@ async fn plan(
 /// Approve with `choices` and wait for the write to end.
 async fn finish(
     planned: Planned,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     choices: NotionWriteChoices,
 ) -> NotionImportReport {
     let Planned {
@@ -688,14 +688,14 @@ async fn import(
     pool: &PgPool,
     inventory: Inventory,
     crm: Arc<Crm>,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> NotionImportReport {
     let planned = plan(pool, inventory, crm, owner).await;
     finish(planned, owner, NotionWriteChoices::default()).await
 }
 
 /// The ledger row planned for a HubSpot object.
-async fn row_id(pool: &PgPool, owner: &MacroUserIdStr<'static>, key: &str) -> Uuid {
+async fn row_id(pool: &PgPool, owner: &QuewdUserIdStr<'static>, key: &str) -> Uuid {
     PgImportRepo::new(pool.clone())
         .list(owner, Some(ImportSource::Hubspot), None)
         .await
@@ -706,7 +706,7 @@ async fn row_id(pool: &PgPool, owner: &MacroUserIdStr<'static>, key: &str) -> Uu
         .id
 }
 
-pub(super) fn crm_for(team: Uuid, members: &[&MacroUserIdStr<'static>]) -> Arc<Crm> {
+pub(super) fn crm_for(team: Uuid, members: &[&QuewdUserIdStr<'static>]) -> Arc<Crm> {
     Arc::new(Crm {
         team: Some(CrmTeam {
             team_id: team,
@@ -728,7 +728,7 @@ pub(super) fn crm_for(team: Uuid, members: &[&MacroUserIdStr<'static>]) -> Arc<C
     })
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn writes_a_portal_into_the_crm_and_reruns_add_nothing(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-owner", team).await;
@@ -878,7 +878,7 @@ async fn writes_a_portal_into_the_crm_and_reruns_add_nothing(pool: PgPool) {
     assert_eq!(crm.entries.lock().unwrap().len(), 2);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_object_is_reported_and_the_next_run_writes_only_it(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-retry", team).await;
@@ -916,7 +916,7 @@ async fn a_failed_object_is_reported_and_the_next_run_writes_only_it(pool: PgPoo
     assert_eq!(emails.len(), 4);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_crm_access_nothing_is_planned(pool: PgPool) {
     let owner = teammate(&pool, "hubspot-denied", Uuid::now_v7()).await;
     let service = hubspot_service(
@@ -941,7 +941,7 @@ async fn without_crm_access_nothing_is_planned(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_a_connection_the_user_is_asked_to_connect_and_no_import_fails(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-unconnected", team).await;
@@ -974,7 +974,7 @@ async fn without_a_connection_the_user_is_asked_to_connect_and_no_import_fails(p
     assert_eq!(report.status, None, "{report:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_row_staged_before_the_crm_import_was_shared_is_written(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "hubspot-stored-row", team).await;

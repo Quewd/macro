@@ -9,7 +9,7 @@ use axum::{Router, extract::State, response::Json, routing::post};
 use model::response::ErrorResponse;
 use models_search::document::DocumentSearchResponseItemWithMetadata;
 use opensearch_client::media::MediaKind;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -210,7 +210,7 @@ async fn try_media_items(
 )]
 pub async fn handler(
     State(ctx): State<SearchHandlerState>,
-    authorization: MacroAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
     Json(req): Json<MediaSearchRequest>,
 ) -> Result<Json<MediaSearchResponse>, MediaRouteError> {
     if !enabled() {

@@ -6,7 +6,7 @@ use super::{
 use ai_toolset::ToolCaller;
 use async_trait::async_trait;
 use code_execution::domain::{ContextShape, ExecuteRequest, ProgramExecutor, RunEnvironment};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -20,7 +20,7 @@ pub trait UserExecutionCredentials: Send + Sync + 'static {
     /// generated code; an agent caller's SDK writes are attributed to it.
     async fn issue(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: &ToolCaller,
         session: Option<uuid::Uuid>,
     ) -> Result<RunEnvironment, CodeModeError>;
@@ -34,7 +34,7 @@ pub trait UserPrograms: Send + Sync + 'static {
     /// Keep the module an execution runs, for the user it runs as.
     async fn save(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         module: &str,
     ) -> Result<(), CodeModeError>;
@@ -42,7 +42,7 @@ pub trait UserPrograms: Send + Sync + 'static {
     /// for another user's execution.
     async fn get(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<Option<String>, CodeModeError>;
 }
@@ -73,7 +73,7 @@ pub trait UserCodeMode: Send + Sync + 'static {
     /// API writes stand.
     async fn execute(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: &ToolCaller,
         session: Option<uuid::Uuid>,
         request: ProgramRequest,
@@ -107,7 +107,7 @@ impl UserCodeModeService {
     /// Another user's execution reads as missing.
     async fn module(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         program: Program,
     ) -> Result<String, CodeModeError> {
         match program {
@@ -142,7 +142,7 @@ impl UserCodeMode for UserCodeModeService {
     )]
     async fn execute(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: &ToolCaller,
         session: Option<uuid::Uuid>,
         request: ProgramRequest,

@@ -211,7 +211,7 @@ async fn scan(repo: &PgCalendarRepository, work_id: Uuid) -> (Uuid, bool) {
     (work.scan_id, work.full_scan)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_full_outlook_read_shows_teammates_its_busy_time_and_time_off(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
@@ -240,7 +240,7 @@ async fn a_full_outlook_read_shows_teammates_its_busy_time_and_time_off(pool: Pg
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_role_change_withdraws_the_calendar_until_every_event_is_read_again(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
@@ -287,7 +287,7 @@ async fn a_role_change_withdraws_the_calendar_until_every_event_is_read_again(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_copy_written_under_a_stale_role_stays_out_until_a_scan_reads_it_again(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
@@ -339,8 +339,8 @@ async fn a_copy_written_under_a_stale_role_stays_out_until_a_scan_reads_it_again
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn an_event_macro_cannot_read_keeps_the_calendar_uncertified_without_rescans(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn an_event_quewd_cannot_read_keeps_the_calendar_uncertified_without_rescans(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
     let unreadable =
@@ -361,7 +361,7 @@ async fn an_event_macro_cannot_read_keeps_the_calendar_uncertified_without_resca
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_synced_before_certification_gets_one_full_scan(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
@@ -405,7 +405,7 @@ async fn a_calendar_synced_before_certification_gets_one_full_scan(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_calendar_listed_again_after_its_removal_is_imported_anew(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;
@@ -445,7 +445,7 @@ async fn a_calendar_listed_again_after_its_removal_is_imported_anew(pool: PgPool
     assert_eq!(team_view(&repo, &owner).await, unavailable());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_series_read_again_without_an_occurrence_loses_the_role_an_older_build_stored(
     pool: PgPool,
 ) {
@@ -474,7 +474,7 @@ async fn a_series_read_again_without_an_occurrence_loses_the_role_an_older_build
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stale_role_a_delta_round_passes_still_gets_its_full_scan(pool: PgPool) {
     let (repo, _, owner) = mailbox(&pool).await;
     teammate(&pool, &owner).await;

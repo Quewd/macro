@@ -31,7 +31,7 @@ All deployment-specific values are Worker bindings:
 
 - `MACRO_BOT_TOKEN`: API key for a team-owned Quewd bot.
 - `MACRO_ENV`: `dev`, `prod`, or `local`.
-- `MACRO_STORAGE_URL`: optional storage API base URL override for a custom
+- `QUEWD_STORAGE_URL`: optional storage API base URL override for a custom
   Quewd deployment.
 - `STRIPE_API_KEY`: restricted or secret Stripe API key.
 - `STRIPE_WEBHOOK_SECRET`: signing secret for this deployment's Stripe webhook
@@ -53,7 +53,7 @@ For a nonstandard Quewd storage endpoint, also set:
 
 ```bash
 printf '%s' 'https://your-storage-api.example.com' | \
-  wrangler secret put MACRO_STORAGE_URL
+  wrangler secret put QUEWD_STORAGE_URL
 ```
 
 `STRIPE_API_KEY` can be a restricted key with read access to subscriptions and

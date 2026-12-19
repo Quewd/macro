@@ -9,7 +9,7 @@ use contacts::domain::{
     ports::{ContactListIngress, ContactsIngress},
 };
 use email_api_client::domain::models::{CalendarPart, ChangeBatch};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{
     attachment::{Attachment, AttachmentUploadArgs},
     message::Message,
@@ -122,7 +122,7 @@ impl InboxSyncContacts for InboxSyncEffects {
     fn connect<'a>(
         &'a self,
         link: &'a Link,
-        contacts: Vec<MacroUserIdStr<'static>>,
+        contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> BoxFuture<'a, anyhow::Result<()>> {
         Box::pin(async move {
             let connections = contacts

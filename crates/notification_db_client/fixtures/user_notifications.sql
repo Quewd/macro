@@ -16,7 +16,7 @@ VALUES
     'document',
     'test',
     '{}',
-    'macro|user2@user.com'
+    'macro|user2@user.example.com'
   );
 
 INSERT INTO
@@ -86,7 +86,7 @@ INSERT INTO
   user_notification (user_id, notification_id, created_at)
 VALUES
   (
-    'macro|user@user.com',
+    'macro|user@user.example.com',
     '0193b1ea-a542-7589-893b-2b4a509c1e76',
     '2019-10-16 00:00:00'
   );
@@ -95,7 +95,7 @@ INSERT INTO
   user_notification (user_id, notification_id, created_at)
 VALUES
   (
-    'macro|user@user.com',
+    'macro|user@user.example.com',
     '0193b1ea-a542-7589-893b-2b4a509c1e75',
     '2019-10-17 00:00:00'
   );
@@ -104,7 +104,7 @@ INSERT INTO
   user_notification (user_id, notification_id, created_at)
 VALUES
   (
-    'macro|user@user.com',
+    'macro|user@user.example.com',
     '0193b1ea-a542-7589-893b-2b4a509c1e74',
     '2019-10-18 00:00:00'
   );
@@ -113,7 +113,7 @@ INSERT INTO
   user_notification (user_id, notification_id, created_at, seen_at, state)
 VALUES
   (
-    'macro|user@user.com',
+    'macro|user@user.example.com',
     '0193b1ea-a542-7589-893b-2b4a509c1e73',
     '2019-10-18 00:00:00',
     '2019-10-18 00:00:00',

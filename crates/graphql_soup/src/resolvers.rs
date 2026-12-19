@@ -9,13 +9,13 @@ use email::{
 };
 use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::OptionalMacroUserTeamExtractorV2,
+    inbound::axum_extractors::OptionalQuewdUserTeamExtractorV2,
 };
 use futures::Stream;
 use graphql_common::{extract_part, require_authorized_user};
 use graphql_email::EmailThreadMutationOutput;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use models_pagination::TypeEraseCursor;
 use soup::domain::{
@@ -43,8 +43,8 @@ pub async fn resolve_soup_updates<R, Auth, St, Edges>(
 >
 where
     R: SoupRealtimeSubscriptionService,
-    Auth: MacroAuthorizationService,
-    MacroAuthorizationState<Auth>: FromRef<St>,
+    Auth: QuewdAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<St>,
     St: Clone + Send + Sync + 'static,
     Edges: SoupEntityEdges,
 {
@@ -98,8 +98,8 @@ pub async fn resolve_grouped_soup<S, Auth, St, Edges>(
 ) -> async_graphql::Result<GroupedSoup<Edges>>
 where
     S: SoupService,
-    Auth: MacroAuthorizationService,
-    MacroAuthorizationState<Auth>: FromRef<St>,
+    Auth: QuewdAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<St>,
     St: Clone + Send + Sync + 'static,
     Edges: SoupEntityEdges,
 {
@@ -149,7 +149,7 @@ where
 )]
 pub async fn resolve_soup_email_thread<Edges>(
     ctx: &Context<'_>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     thread_id: uuid::Uuid,
 ) -> async_graphql::Result<Option<GraphqlSoupEmailThread<Edges>>>
 where
@@ -173,7 +173,7 @@ where
 /// item loader. Missing or inaccessible threads are left out.
 pub async fn resolve_soup_email_threads<Edges>(
     ctx: &Context<'_>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     thread_ids: Vec<uuid::Uuid>,
 ) -> async_graphql::Result<Vec<GraphqlSoupEmailThread<Edges>>>
 where
@@ -208,7 +208,7 @@ where
 /// [`AgentSessionEntityLoader`].
 pub async fn resolve_soup_agent_session<Edges>(
     ctx: &Context<'_>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     session_id: uuid::Uuid,
 ) -> async_graphql::Result<Option<GraphqlSoupAgentSession<Edges>>>
 where
@@ -222,7 +222,7 @@ where
 /// which outlives its request context.
 pub async fn load_soup_agent_session<Edges>(
     loader: &AgentSessionEntityLoader,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     session_id: uuid::Uuid,
 ) -> async_graphql::Result<Option<GraphqlSoupAgentSession<Edges>>>
 where
@@ -246,7 +246,7 @@ where
 /// Reads the primary: see [`PrimarySoupItemLoader`].
 pub async fn resolve_soup_entity<Edges>(
     ctx: &Context<'_>,
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     entity: model_entity::Entity<'static>,
 ) -> async_graphql::Result<Option<GraphqlSoupEntity<Edges>>>
 where
@@ -268,7 +268,7 @@ where
 
     fn load_email_thread<'ctx>(
         ctx: &'ctx Context<'_>,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         thread_id: uuid::Uuid,
     ) -> Pin<Box<dyn Future<Output = async_graphql::Result<Option<Self::Thread>>> + Send + 'ctx>>
     {
@@ -338,11 +338,11 @@ where
     S: SoupService,
     E: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Clone + Send + Sync + 'static,
     EmailRouterState<E>: FromRef<St>,
     Arc<EAS>: FromRef<St>,
-    MacroAuthorizationState<Auth>: FromRef<St>,
+    QuewdAuthorizationState<Auth>: FromRef<St>,
     Edges: SoupEntityEdges,
 {
     let result = resolve_soup_page::<S, E, EAS, Auth, St, Edges>(service, ctx, input).await;
@@ -371,11 +371,11 @@ where
     S: SoupService,
     E: EmailService,
     EAS: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     St: Clone + Send + Sync + 'static,
     EmailRouterState<E>: FromRef<St>,
     Arc<EAS>: FromRef<St>,
-    MacroAuthorizationState<Auth>: FromRef<St>,
+    QuewdAuthorizationState<Auth>: FromRef<St>,
     Edges: SoupEntityEdges,
 {
     let span = tracing::Span::current();
@@ -428,7 +428,7 @@ where
     // Always forward the optional team receipt: Soup uses it for all
     // team-scoped foreign entities, not only CRM-scoped filters.
     let Cached(team) = extract_part::<
-        Cached<OptionalMacroUserTeamExtractorV2<MemberTeamRole, EAS, Auth>>,
+        Cached<OptionalQuewdUserTeamExtractorV2<MemberTeamRole, EAS, Auth>>,
         St,
     >(ctx)
     .await?;

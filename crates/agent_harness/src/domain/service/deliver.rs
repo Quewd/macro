@@ -499,10 +499,10 @@ where
         session_id: AgentSessionId,
         action_id: AgentActionId,
         notifications: &[agent_runtime_protocol::domain::notification::Notification],
-    ) -> Result<Option<MacroUserIdStr<'static>>> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>> {
         use crate::domain::owner_wakes::{may_act_for_owner, reviews_described, wake_authority};
         use agent_session::domain::model::PrompterKind;
-        let nobody = |reason: &'static str| -> Result<Option<MacroUserIdStr<'static>>> {
+        let nobody = |reason: &'static str| -> Result<Option<QuewdUserIdStr<'static>>> {
             tracing::info!(%session_id, reason, "waking batch acts for nobody");
             Ok(None)
         };
@@ -695,7 +695,7 @@ where
         &self,
         session_id: AgentSessionId,
         action: &mut AgentAction,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
         announce: Option<&AnnounceOrigin>,
         context: Option<&TriggerContext>,
         first_turn: bool,
@@ -777,7 +777,7 @@ where
     pub(super) async fn authorize_prompt_origin(
         &self,
         origin: &AnnounceOrigin,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
     ) -> Result<()> {
         let actor = actor.ok_or_else(|| {
             HarnessError::PromptContext(rootcause::report!(
@@ -796,7 +796,7 @@ where
         &self,
         session_id: AgentSessionId,
         action: &AgentAction,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
         announce: Option<AnnounceOrigin>,
         prompted_message_id: MessageId,
     ) -> Result<Option<SessionAnnouncement>> {
@@ -951,7 +951,7 @@ where
         session_id: AgentSessionId,
         message_id: Option<quewd_uuid::Uuid>,
         origin: Option<&AnnounceOrigin>,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
         outcome: ReplyOutcome,
         turn: agent_fold::domain::model::TurnId,
         segments: Vec<agent_fold::domain::model::ProjectedSegment>,

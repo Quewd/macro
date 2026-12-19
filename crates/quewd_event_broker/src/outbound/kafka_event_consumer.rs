@@ -10,19 +10,19 @@ use rdkafka::{
     message::{BorrowedMessage, Message as _},
 };
 
-use crate::{EventConsumer, MacroEventCollection, MessageWrapper};
+use crate::{EventConsumer, QuewdEventCollection, MessageWrapper};
 
 /// Topic-aware wrapper around a [`KafkaEventConsumer`].
 ///
 /// `T` selects grouped or [`Ungrouped`] consumption. `M` records the
-/// [`MacroEventCollection`] whose topics were assigned or subscribed, so the
+/// [`QuewdEventCollection`] whose topics were assigned or subscribed, so the
 /// configured topic set remains visible in the adapter's type.
 pub struct KafkaConsumerAdapter<T, M> {
     inner: KafkaEventConsumer<T>,
     topics: PhantomData<fn() -> M>,
 }
 
-impl<M: MacroEventCollection> KafkaConsumerAdapter<Ungrouped, M> {
+impl<M: QuewdEventCollection> KafkaConsumerAdapter<Ungrouped, M> {
     /// Creates an ungrouped adapter and manually assigns every topic in `M`.
     ///
     /// Every current partition starts at `initial_offset`. Topic metadata must
@@ -57,7 +57,7 @@ impl<T: GroupName, M> KafkaConsumerAdapter<T, M> {
     /// Kafka subscription is synchronous, replaces the previous subscription,
     /// and causes the group coordinator to rebalance asynchronously while the
     /// consumer is polled. The returned adapter records `M2` in its type.
-    pub fn subscribe<M2: MacroEventCollection>(
+    pub fn subscribe<M2: QuewdEventCollection>(
         self,
     ) -> Result<KafkaConsumerAdapter<T, M2>, rootcause::Report> {
         let KafkaConsumerAdapter { inner, .. } = self;
@@ -108,7 +108,7 @@ impl<T: GroupName, M> KafkaConsumerAdapter<T, M> {
     }
 }
 
-impl<T, M: MacroEventCollection> KafkaConsumerAdapter<T, M> {
+impl<T, M: QuewdEventCollection> KafkaConsumerAdapter<T, M> {
     /// Pauses the partition containing `message`.
     ///
     /// Grouped consumers can use this to prevent a later cumulative commit
@@ -125,7 +125,7 @@ impl<T, M: MacroEventCollection> KafkaConsumerAdapter<T, M> {
 impl<T, M> EventConsumer<M> for KafkaConsumerAdapter<T, M>
 where
     T: Send + Sync + 'static,
-    M: MacroEventCollection + 'static,
+    M: QuewdEventCollection + 'static,
 {
     type MessageType<'a> = BorrowedMessage<'a>;
 

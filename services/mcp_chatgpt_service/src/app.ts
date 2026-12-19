@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import {
@@ -160,7 +160,7 @@ export function createHandler(config: Config) {
   );
   const validators = new InputValidators(catalog);
   const hosts = Object.fromEntries(
-    Object.entries(config.MACRO_HOSTS ?? {}).filter(([name]) =>
+    Object.entries(config.QUEWD_HOSTS ?? {}).filter(([name]) =>
       isServiceName(name)
     )
   );
@@ -170,7 +170,7 @@ export function createHandler(config: Config) {
       crypto.getRandomValues(new Uint8Array(32))
   );
 
-  function macroFor(token: string) {
+  function quewdFor(token: string) {
     return new Quewd({
       token,
       env: config.MACRO_ENV,
@@ -185,7 +185,7 @@ export function createHandler(config: Config) {
       let viewer = VIEWERS.get(key);
       if (!viewer) {
         if (VIEWERS.size >= MAX_VIEWERS) VIEWERS.clear();
-        viewer = macroFor(token).myPrincipalId();
+        viewer = quewdFor(token).myPrincipalId();
         viewer.catch(() => VIEWERS.delete(key));
         VIEWERS.set(key, viewer);
       }
@@ -212,7 +212,7 @@ export function createHandler(config: Config) {
         )
       );
     const people = personTokens(token);
-    const macro = macroFor(token);
+    const macro = quewdFor(token);
     const found = await Promise.all(
       tokens.map(async (personToken: string) => {
         try {
@@ -284,7 +284,7 @@ export function createHandler(config: Config) {
       const raw = await runOperation({
         operation: selected.operation,
         input,
-        macro: macroFor(token),
+        macro: quewdFor(token),
         catalog,
         classes: handleClasses,
         validators,

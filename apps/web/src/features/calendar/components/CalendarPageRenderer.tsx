@@ -1,5 +1,5 @@
 import type { Calendar } from '@fullcalendar/core';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   type Accessor,
   createRenderEffect,

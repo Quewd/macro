@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use rate_limit::{RateLimitKey, TokenBucketConfig, TokenBucketPort, TokenBucketResult};
 use rootcause::Report;
 
@@ -50,13 +50,13 @@ impl TokenBucketPort for Buckets {
 #[tokio::test]
 async fn every_api_key_of_one_account_draws_on_one_bucket_of_200_refilled_each_second() {
     let buckets = Buckets::answering(Answer::Bucket(TokenBucketResult::Taken { remaining: 7 }));
-    let account = MacroUserId::parse_from_str("macro|ada@example.com")
+    let account = QuewdUserId::parse_from_str("macro|ada@example.com")
         .unwrap()
         .lowercase();
-    let same_account = MacroUserId::parse_from_str("macro|Ada@Example.com")
+    let same_account = QuewdUserId::parse_from_str("macro|Ada@Example.com")
         .unwrap()
         .lowercase();
-    let other_account = MacroUserId::parse_from_str("macro|grace@example.com")
+    let other_account = QuewdUserId::parse_from_str("macro|grace@example.com")
         .unwrap()
         .lowercase();
 
@@ -84,7 +84,7 @@ async fn an_empty_bucket_limits_the_search_until_its_next_token() {
     let buckets = Buckets::answering(Answer::Bucket(TokenBucketResult::Empty {
         retry_after: Duration::from_millis(400),
     }));
-    let account = MacroUserId::parse_from_str("macro|ada@example.com")
+    let account = QuewdUserId::parse_from_str("macro|ada@example.com")
         .unwrap()
         .lowercase();
 
@@ -99,7 +99,7 @@ async fn an_empty_bucket_limits_the_search_until_its_next_token() {
 #[tokio::test]
 async fn a_search_runs_when_its_bucket_cannot_be_read() {
     let buckets = Buckets::answering(Answer::Down);
-    let account = MacroUserId::parse_from_str("macro|ada@example.com")
+    let account = QuewdUserId::parse_from_str("macro|ada@example.com")
         .unwrap()
         .lowercase();
 
@@ -112,7 +112,7 @@ async fn a_search_runs_when_its_bucket_cannot_be_read() {
 #[tokio::test(start_paused = true)]
 async fn a_search_waits_at_most_half_a_second_on_a_bucket_that_does_not_answer() {
     let buckets = Buckets::answering(Answer::Silent);
-    let account = MacroUserId::parse_from_str("macro|ada@example.com")
+    let account = QuewdUserId::parse_from_str("macro|ada@example.com")
         .unwrap()
         .lowercase();
 

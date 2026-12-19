@@ -8,4 +8,4 @@
 /**
  * GitHub user ids linked to Quewd users within the record's source, resolved at read time.
  */
-export type StoredGithubPullRequestLinkedMacroUsers = { [key: string]: string };
+export type StoredGithubPullRequestLinkedQuewdUsers = { [key: string]: string };

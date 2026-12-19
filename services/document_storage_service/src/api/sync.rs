@@ -13,7 +13,7 @@ use axum::{
     routing::get,
 };
 use axum_extra::extract::Cached;
-use quewd_authorization::{OptionalMacroAuthorizationExtractor, UserOrInternalService};
+use quewd_authorization::{OptionalQuewdAuthorizationExtractor, UserOrInternalService};
 use opentelemetry::trace::TraceContextExt;
 use std::time::Duration;
 use sync_router::session::{
@@ -38,7 +38,7 @@ struct TraceQuery {
 async fn upgrade(
     State(state): State<ApiContext>,
     Cached(auth): Cached<
-        OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+        OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     >,
     Query(trace): Query<TraceQuery>,
     upgrade: WebSocketUpgrade,

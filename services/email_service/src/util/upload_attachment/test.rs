@@ -44,7 +44,7 @@ fn name_and_type(filename: &str, mime_type: &str) -> (String, String) {
 }
 
 #[test]
-fn a_known_extension_decides_unless_the_mime_type_names_another_macro_type() {
+fn a_known_extension_decides_unless_the_mime_type_names_another_quewd_type() {
     let wrong: Vec<_> = [
         ("notes.txt", "text/plain", ("notes", "txt")),
         ("notes.md", "text/plain", ("notes", "md")),

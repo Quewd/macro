@@ -62,7 +62,7 @@ internal object CallTracing {
                     .addSpanProcessor(BatchSpanProcessor.builder(exporter).setScheduleDelay(1, TimeUnit.SECONDS)
                         .setMaxQueueSize(512).build()).build()
             }.getOrElse {
-                android.util.Log.w("MacroCall", "Native call tracing initialization failed: ${it.javaClass.simpleName}")
+                android.util.Log.w("QuewdCall", "Native call tracing initialization failed: ${it.javaClass.simpleName}")
                 null
             }
         }

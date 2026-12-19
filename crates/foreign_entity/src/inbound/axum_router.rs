@@ -17,8 +17,8 @@ use entity_access::{
     inbound::axum_extractors::ForeignEntityAccessLevelExtractor,
 };
 use quewd_authorization::{
-    AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor,
+    AnyPrincipal, QuewdAuthorization, QuewdAuthorizationService, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor,
 };
 use model_error_response::ErrorResponse;
 
@@ -32,7 +32,7 @@ use crate::domain::{
 pub struct ForeignEntityRouterState<S, AccessSvc, Auth> {
     service: Arc<S>,
     access_service: Arc<AccessSvc>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<S, AccessSvc, Auth> Clone for ForeignEntityRouterState<S, AccessSvc, Auth> {
@@ -54,7 +54,7 @@ where
     pub fn new(
         service: Arc<S>,
         access_service: Arc<AccessSvc>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             service,
@@ -71,7 +71,7 @@ impl<S, AccessSvc, Auth> FromRef<ForeignEntityRouterState<S, AccessSvc, Auth>> f
 }
 
 impl<S, AccessSvc, Auth> FromRef<ForeignEntityRouterState<S, AccessSvc, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &ForeignEntityRouterState<S, AccessSvc, Auth>) -> Self {
         state.authorization_state.clone()
@@ -92,7 +92,7 @@ pub fn foreign_entity_router<S, AccessSvc, Auth, T>(
 where
     S: ForeignEntityService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -132,7 +132,7 @@ pub async fn get_foreign_entity_handler<S, AccessSvc, Auth>(
 where
     S: ForeignEntityService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let foreign_entity = state
         .service
@@ -176,13 +176,13 @@ where
 #[tracing::instrument(err, skip_all)]
 pub async fn get_foreign_entity_by_source_handler<S, AccessSvc, Auth>(
     State(state): State<ForeignEntityRouterState<S, AccessSvc, Auth>>,
-    authorization: OptionalMacroAuthorizationExtractor<Auth, AnyPrincipal>,
+    authorization: OptionalQuewdAuthorizationExtractor<Auth, AnyPrincipal>,
     Path((source, foreign_entity_id)): Path<(String, String)>,
 ) -> Result<Json<ForeignEntity>, ForeignEntityError>
 where
     S: ForeignEntityService,
     AccessSvc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let caller = lookup_caller(authorization.authorization.as_ref())?;
 
@@ -200,17 +200,17 @@ where
 
 /// Resolve the transport credential into the identity the lookup runs as.
 fn lookup_caller(
-    authorization: Option<&MacroAuthorization>,
+    authorization: Option<&QuewdAuthorization>,
 ) -> Result<ForeignEntityLookupCaller, ForeignEntityError> {
     match authorization {
-        Some(MacroAuthorization::User(user)) | Some(MacroAuthorization::Internal(Some(user))) => {
+        Some(QuewdAuthorization::User(user)) | Some(QuewdAuthorization::Internal(Some(user))) => {
             Ok(ForeignEntityLookupCaller::User(user.macro_user_id.clone()))
         }
-        Some(MacroAuthorization::Internal(None)) => Ok(ForeignEntityLookupCaller::Internal),
-        Some(MacroAuthorization::Harness(harness)) => Ok(ForeignEntityLookupCaller::User(
+        Some(QuewdAuthorization::Internal(None)) => Ok(ForeignEntityLookupCaller::Internal),
+        Some(QuewdAuthorization::Harness(harness)) => Ok(ForeignEntityLookupCaller::User(
             harness.acting_user.macro_user_id.clone(),
         )),
-        Some(MacroAuthorization::Bot(_)) | None => Err(ForeignEntityError::Unauthorized),
+        Some(QuewdAuthorization::Bot(_)) | None => Err(ForeignEntityError::Unauthorized),
     }
 }
 

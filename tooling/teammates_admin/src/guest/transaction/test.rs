@@ -212,10 +212,10 @@ impl BundleDownload for Fake {
 
 /// A runtime's files: its template and its muppet's API level.
 fn write_runtime(root: &Path, muppet: &str) {
-    std::fs::create_dir_all(root.join("node_modules/@macro-inc/muppet")).unwrap();
+    std::fs::create_dir_all(root.join("node_modules/@quewd/muppet")).unwrap();
     std::fs::write(root.join("template.json"), TEMPLATE).unwrap();
     std::fs::write(
-        root.join("node_modules/@macro-inc/muppet/package.json"),
+        root.join("node_modules/@quewd/muppet/package.json"),
         muppet,
     )
     .unwrap();
@@ -226,7 +226,7 @@ fn bundle_archive(muppet: &str) -> (Vec<u8>, String) {
     let mut builder = tar::Builder::new(Vec::new());
     for (path, contents, mode) in [
         ("template.json", TEMPLATE, 0o644),
-        ("node_modules/@macro-inc/muppet/package.json", muppet, 0o644),
+        ("node_modules/@quewd/muppet/package.json", muppet, 0o644),
         ("node_modules/.bin/tool", "#!/bin/sh\n", 0o755),
     ] {
         let mut header = tar::Header::new_gnu();

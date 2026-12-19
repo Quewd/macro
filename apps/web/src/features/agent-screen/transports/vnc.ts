@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { ViewerAttempt } from './attempt-telemetry';
 import {
   parseServerMessage,

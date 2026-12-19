@@ -7,9 +7,9 @@
 mod test;
 
 use bot_id::BotId;
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroTeamsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdTeamsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::Owner;
 use serde::{Deserialize, Serialize};
 use shared_entity_registry::RegisteredEntityType;
@@ -27,7 +27,7 @@ pub struct TeamCreatedMetadata {
     /// Stable team slug.
     pub slug: String,
     /// User who owns the team.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// Whether the team has enterprise features.
     pub enterprise: bool,
     /// Whether the team has a paid subscription, without exposing billing identifiers.
@@ -42,7 +42,7 @@ pub struct TeamUpdatedMetadata {
     /// Identifier of the updated team.
     pub team_id: Uuid,
     /// Authenticated user who updated the team.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
     /// Requested display name, or `None` when the PATCH omitted it.
     pub name: Option<String>,
     /// Requested slug, or `None` when the PATCH omitted it.
@@ -55,9 +55,9 @@ pub struct TeamDeletedMetadata {
     /// Identifier of the deleted team.
     pub team_id: Uuid,
     /// Authenticated owner who deleted the team.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
     /// Users who belonged to the team when it was deleted.
-    pub member_user_ids: Vec<MacroUserIdStr<'static>>,
+    pub member_user_ids: Vec<QuewdUserIdStr<'static>>,
     /// Every bot the team had, soft-deleted ones included, in id order.
     /// Missing on events published before this field existed.
     #[serde(default)]
@@ -100,7 +100,7 @@ pub struct TeamInviteCreatedMetadata {
     /// Lowercase email address invited to the team.
     pub email: String,
     /// User who created the invite.
-    pub invited_by: MacroUserIdStr<'static>,
+    pub invited_by: QuewdUserIdStr<'static>,
     /// Team display name when it could be retrieved.
     pub team_name: Option<String>,
 }
@@ -115,7 +115,7 @@ pub struct TeamInviteRejectedMetadata {
     /// Lowercase email address that rejected the invite.
     pub email: String,
     /// Invited user who rejected the invite.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
 }
 
 /// Metadata for [`TeamTopicEvent::InviteRevoked`].
@@ -128,7 +128,7 @@ pub struct TeamInviteRevokedMetadata {
     /// Lowercase email address whose invite was revoked.
     pub email: String,
     /// Authenticated administrator who revoked the invite.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
 }
 
 /// How a user joined a team. Spans record only its variant name, since its
@@ -142,7 +142,7 @@ pub enum TeamJoinMethod {
         /// Identifier of the accepted invite.
         invite_id: Uuid,
         /// User who originally sent the invite.
-        invited_by: MacroUserIdStr<'static>,
+        invited_by: QuewdUserIdStr<'static>,
     },
     /// The user joined because their email matched the team's automatic-join domain.
     DomainAutoJoin,
@@ -151,7 +151,7 @@ pub enum TeamJoinMethod {
     /// A team admin added this account as a team agent, on an included seat.
     TeamAgent {
         /// Admin who added the agent.
-        added_by: MacroUserIdStr<'static>,
+        added_by: QuewdUserIdStr<'static>,
     },
 }
 
@@ -161,14 +161,14 @@ pub struct TeamMemberJoinedMetadata {
     /// Identifier of the joined team.
     pub team_id: Uuid,
     /// User who joined the team.
-    pub member_id: MacroUserIdStr<'static>,
+    pub member_id: QuewdUserIdStr<'static>,
     /// Other current teammates the joining member should have a DM with.
     ///
     /// Sorted and de-duplicated. Empty when the roster could not be loaded or
     /// the team has no other members. Missing on events published before this
     /// field existed.
     #[serde(default)]
-    pub teammate_ids: Vec<MacroUserIdStr<'static>>,
+    pub teammate_ids: Vec<QuewdUserIdStr<'static>>,
     /// Role assigned to the new member.
     pub role: TeamRole,
     /// Mechanism by which the member joined.
@@ -181,9 +181,9 @@ pub struct TeamMemberRemovedMetadata {
     /// Identifier of the team the member left.
     pub team_id: Uuid,
     /// User removed from the team.
-    pub member_id: MacroUserIdStr<'static>,
+    pub member_id: QuewdUserIdStr<'static>,
     /// User who performed the removal.
-    pub removed_by: MacroUserIdStr<'static>,
+    pub removed_by: QuewdUserIdStr<'static>,
     /// Member's role before removal.
     pub role: TeamRole,
 }
@@ -194,9 +194,9 @@ pub struct TeamMemberRoleChangedMetadata {
     /// Identifier of the team whose member changed role.
     pub team_id: Uuid,
     /// Authenticated user who changed the role.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
     /// User whose role changed.
-    pub member_id: MacroUserIdStr<'static>,
+    pub member_id: QuewdUserIdStr<'static>,
     /// Newly assigned role.
     pub role: TeamRole,
     /// Role held before the change, when known.
@@ -209,12 +209,12 @@ pub struct TeamAutoJoinDomainToggledMetadata {
     /// Identifier of the team whose setting changed.
     pub team_id: Uuid,
     /// Authenticated user who changed the setting.
-    pub actor_user_id: MacroUserIdStr<'static>,
+    pub actor_user_id: QuewdUserIdStr<'static>,
     /// Newly enabled automatic-join domain, or `None` when disabled.
     pub auto_join_domain: Option<String>,
 }
 
-/// Lifecycle, invite, and membership events published to [`MacroTeamsTopic`].
+/// Lifecycle, invite, and membership events published to [`QuewdTeamsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum TeamTopicEvent {
@@ -251,18 +251,18 @@ pub enum TeamTopicEvent {
 }
 
 impl TopicEvent for TeamTopicEvent {
-    type Topic = MacroTeamsTopic;
+    type Topic = QuewdTeamsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroTeamsTopic`], keyed by the team's bare UUID.
-pub struct TeamMacroEvent {
+/// Publishable event for [`QuewdTeamsTopic`], keyed by the team's bare UUID.
+pub struct TeamQuewdEvent {
     key: String,
     event: Event<TeamTopicEvent>,
 }
 
-impl TeamMacroEvent {
+impl TeamQuewdEvent {
     /// Build a team-created event.
     pub fn created(metadata: TeamCreatedMetadata) -> Self {
         Self::new(metadata.team_id, TeamTopicEvent::Created(metadata))
@@ -328,7 +328,7 @@ impl TeamMacroEvent {
     }
 }
 
-impl MacroEvent for TeamMacroEvent {
+impl QuewdEvent for TeamQuewdEvent {
     type EventPayload = TeamTopicEvent;
 
     fn key(&self) -> &str {

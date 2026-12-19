@@ -1,5 +1,5 @@
 use axum::http::request::Builder;
-use quewd_authorization::{BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER};
+use quewd_authorization::{BOT_FOR_QUEWD_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER};
 use serde_json::{Value, json};
 
 use super::*;
@@ -44,7 +44,7 @@ fn with_user_bot(builder: Builder) -> Builder {
     builder
         .header(BOT_TOKEN_HEADER, BOT_TOKEN)
         .header(BOT_SCOPE_HEADER, "user")
-        .header(BOT_FOR_MACRO_USER_ID_HEADER, ACTING_USER_ID)
+        .header(BOT_FOR_QUEWD_USER_ID_HEADER, ACTING_USER_ID)
 }
 
 fn with_team_bot(builder: Builder) -> Builder {
@@ -82,7 +82,7 @@ async fn send(router: Router, builder: Builder) -> (StatusCode, Value) {
 
 fn user_owner(user_id: &str) -> Owner {
     Owner::User(
-        MacroUserIdStr::try_from(user_id.to_string()).expect("test user id should be valid"),
+        QuewdUserIdStr::try_from(user_id.to_string()).expect("test user id should be valid"),
     )
 }
 

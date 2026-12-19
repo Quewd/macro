@@ -6,7 +6,7 @@ use email_api_client::domain::models::{
     StreamPosition,
 };
 use email_api_client::domain::request_count;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -103,7 +103,7 @@ async fn enumerated_mailbox(db: &PgPool) -> (PgMailboxSync, Uuid) {
     (repo, link)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn import_completes_once_when_its_last_import_row_settles(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -146,7 +146,7 @@ async fn import_completes_once_when_its_last_import_row_settles(db: PgPool) {
     assert_eq!(reconciled[0]["outlook.graph_calls"], "2");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn workers_finishing_the_last_rows_together_report_one_completion(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -162,7 +162,7 @@ async fn workers_finishing_the_last_rows_together_report_one_completion(db: PgPo
     assert_eq!(telemetry.events("outlook import completed").len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn deferrals_name_their_reason_and_gate_refusals_stay_quiet(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -257,7 +257,7 @@ async fn deferrals_name_their_reason_and_gate_refusals_stay_quiet(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn enumeration_reports_the_page_it_committed(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -303,7 +303,7 @@ async fn enumeration_reports_the_page_it_committed(db: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn persistence_errors_name_their_sqlstate(db: PgPool) {
     let mut connection = db.acquire().await.unwrap();
     sqlx::query_scalar!("SELECT set_config('statement_timeout', '1', false)")
@@ -352,13 +352,13 @@ async fn persistence_errors_name_their_sqlstate(db: PgPool) {
 struct PendingUpload(Uuid);
 
 impl crate::domain::mailbox::projection::MailboxProjectionEffects for PendingUpload {
-    async fn publish(&self, _: crate::domain::events::EmailMacroEvent) -> Result<(), MailboxError> {
+    async fn publish(&self, _: crate::domain::events::EmailQuewdEvent) -> Result<(), MailboxError> {
         Ok(())
     }
     async fn refresh(
         &self,
         _: Uuid,
-        _: &std::collections::HashSet<quewd_user_id::user_id::MacroUserIdStr<'static>>,
+        _: &std::collections::HashSet<quewd_user_id::user_id::QuewdUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         Err(MailboxError::Effect(
             crate::domain::mailbox::EffectFailure::AttachmentUploadPending {
@@ -396,7 +396,7 @@ impl crate::domain::mailbox::projection::MailboxProjectionEffects for PendingUpl
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn effect_deferrals_name_the_effect_and_its_attachment(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -482,7 +482,7 @@ async fn outlook_link(db: &PgPool, email: &str, active: bool, needs_reauth: bool
     link
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn health_snapshot_counts_the_current_queue_streams_and_recent_imports(db: PgPool) {
     let (repo, active) = super::super::test::fixture(&db).await;
     sqlx::query!(
@@ -582,7 +582,7 @@ async fn health_snapshot_counts_the_current_queue_streams_and_recent_imports(db:
     assert_eq!(retained, 2, "counts older than a day are dropped");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_folder_line_counts_what_a_claim_could_take_with_the_longest_wait(db: PgPool) {
     let repo = PgMailboxSync::new(db.clone());
     let active = outlook_link(&db, "active@example.com", true, false).await;
@@ -621,7 +621,7 @@ async fn the_folder_line_counts_what_a_claim_could_take_with_the_longest_wait(db
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn import_counts_from_several_workers_add_up_in_the_snapshot(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -734,7 +734,7 @@ async fn notify(repo: &PgMailboxSync, attempt: Uuid) {
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_notified_change_reports_its_wait_and_lag_but_a_polled_change_does_not(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -793,7 +793,7 @@ async fn a_notified_change_reports_its_wait_and_lag_but_a_polled_change_does_not
     assert!(!polled.contains_key("outlook.notification_lag_ms"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sync_work_a_notification_made_due_joins_the_webhook_trace_but_retries_do_not(db: PgPool) {
     use opentelemetry::trace::TracerProvider as _;
     use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};

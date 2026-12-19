@@ -18,7 +18,7 @@ use brain_gateway::domain::rejection::{REFUSAL_HEADER, RefusalCode};
 use computer_screen::domain::service::Hold;
 use feature_flags::FeatureFlags;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use user_api_key::domain::{models::UserApiKey, ports::UserApiKeysRepo};
 use user_api_key::outbound::pg_user_api_keys_repo::PgUserApiKeysRepo;
@@ -28,13 +28,13 @@ use uuid::Uuid;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct BrainCaller {
     /// The agent account the key belongs to.
-    pub(crate) user_id: MacroUserIdStr<'static>,
+    pub(crate) user_id: QuewdUserIdStr<'static>,
     /// The agent's team.
     pub(crate) team_id: Uuid,
     /// Who its model calls are billed to, as their own AI usage: its creator,
     /// or its team's owner when the creator's account is gone (as the
     /// rollout follows, `agent_credentials::rollout`).
-    pub(crate) payer: MacroUserIdStr<'static>,
+    pub(crate) payer: QuewdUserIdStr<'static>,
 }
 
 /// Why a brain could not be let through.
@@ -119,7 +119,7 @@ impl BrainAuthenticator for HeldBrains {
 }
 
 type Evaluate =
-    dyn Fn(MacroUserIdStr<'static>) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync;
+    dyn Fn(QuewdUserIdStr<'static>) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync;
 
 /// `enable-agent-teammates` for the agent's creator
 /// ([`agent_credentials::rollout`]). No provider, no creator, a failed load
@@ -161,7 +161,7 @@ impl BrainRollout {
         }
     }
 
-    pub(crate) async fn enabled(&self, agent: &MacroUserIdStr<'static>) -> bool {
+    pub(crate) async fn enabled(&self, agent: &QuewdUserIdStr<'static>) -> bool {
         let Some(evaluate) = &self.evaluate else {
             return false;
         };

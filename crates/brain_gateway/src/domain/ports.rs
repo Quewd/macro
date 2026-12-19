@@ -8,7 +8,7 @@ use std::time::Duration;
 use agent_wake::WakeId;
 use bytes::Bytes;
 use futures::stream::BoxStream;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::models::{BrainCaller, BrainModel, Provider};
 use super::request::Operation;
@@ -66,7 +66,7 @@ pub trait ScreenNotices: Send + Sync + 'static {
     /// Claim the agent's pending notices.
     fn claim(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Vec<ClaimedNotice<Self::Claim>>, rootcause::Report>> + Send;
 
     /// The answer that carried `claims` finished: delete them.
@@ -85,7 +85,7 @@ impl ScreenNotices for NoScreenNotices {
 
     async fn claim(
         &self,
-        _agent: &MacroUserIdStr<'static>,
+        _agent: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ClaimedNotice<()>>, rootcause::Report> {
         Ok(Vec::new())
     }

@@ -25,7 +25,7 @@ import {
   getEntityProjectId,
 } from '@entity';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { useRemoveFavoriteMutation } from '@queries/favorites/favorites';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { invalidateDeletedItems } from '@queries/storage/deleted';

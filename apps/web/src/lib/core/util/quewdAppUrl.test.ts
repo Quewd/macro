@@ -2,7 +2,7 @@ import { isTauri } from '@core/util/platform';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   isQuewdHost,
-  isValidMacroAppHostname,
+  isValidQuewdAppHostname,
   parseInternalAppLink,
 } from './quewdAppUrl';
 
@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 // jsdom's window.location.hostname is 'localhost', which
-// isValidMacroAppHostname pairs with dev.quewd.com outside of Tauri.
+// isValidQuewdAppHostname pairs with dev.quewd.com outside of Tauri.
 describe('parseInternalAppLink', () => {
   it('parses a macro app link into path and query', () => {
     expect(
@@ -126,11 +126,11 @@ describe('parseInternalAppLink', () => {
 describe('Quewd hosts', () => {
   it('accepts quewd.com and the legacy quewd.com hosts under Tauri', () => {
     vi.mocked(isTauri).mockReturnValue(true);
-    expect(isValidMacroAppHostname('quewd.com')).toBe(true);
-    expect(isValidMacroAppHostname('www.quewd.com')).toBe(true);
-    expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
-    expect(isValidMacroAppHostname('quewd.com')).toBe(true);
-    expect(isValidMacroAppHostname('evil.com')).toBe(false);
+    expect(isValidQuewdAppHostname('quewd.com')).toBe(true);
+    expect(isValidQuewdAppHostname('www.quewd.com')).toBe(true);
+    expect(isValidQuewdAppHostname('app.quewd.com')).toBe(true);
+    expect(isValidQuewdAppHostname('quewd.com')).toBe(true);
+    expect(isValidQuewdAppHostname('evil.com')).toBe(false);
     expect(parseInternalAppLink('https://quewd.com/app/channel/123')).toEqual({
       path: '/channel/123',
       query: '',
@@ -145,11 +145,11 @@ describe('Quewd hosts', () => {
       value: new URL('https://quewd.com/app/#/home'),
     });
     try {
-      expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
-      expect(isValidMacroAppHostname('quewd.com')).toBe(true);
-      expect(isValidMacroAppHostname('evil.com')).toBe(false);
+      expect(isValidQuewdAppHostname('app.quewd.com')).toBe(true);
+      expect(isValidQuewdAppHostname('quewd.com')).toBe(true);
+      expect(isValidQuewdAppHostname('evil.com')).toBe(false);
       vi.mocked(isTauri).mockReturnValue(false);
-      expect(isValidMacroAppHostname('quewd.com')).toBe(false);
+      expect(isValidQuewdAppHostname('quewd.com')).toBe(false);
     } finally {
       Object.defineProperty(window, 'location', {
         configurable: true,

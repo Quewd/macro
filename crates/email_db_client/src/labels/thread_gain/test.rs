@@ -1,6 +1,6 @@
 use super::*;
 use anyhow::Result;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const GMAIL: Uuid = Uuid::from_u128(0xa1);
@@ -49,7 +49,7 @@ async fn pending_category(pool: &PgPool, message: Uuid, name: &str, desired: boo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn only_this_inboxs_user_labels_missing_from_sent_mail_are_absent(
@@ -71,7 +71,7 @@ async fn only_this_inboxs_user_labels_missing_from_sent_mail_are_absent(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn a_thread_that_does_not_exist_yet_lacks_every_label(pool: PgPool) -> Result<()> {
@@ -89,7 +89,7 @@ async fn a_thread_that_does_not_exist_yet_lacks_every_label(pool: PgPool) -> Res
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn a_write_waiting_on_outlook_already_counts(pool: PgPool) -> Result<()> {
@@ -108,7 +108,7 @@ async fn a_write_waiting_on_outlook_already_counts(pool: PgPool) -> Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn a_label_on_many_messages_is_carried_once_and_never_by_a_draft(pool: PgPool) -> Result<()> {
@@ -133,7 +133,7 @@ async fn a_label_on_many_messages_is_carried_once_and_never_by_a_draft(pool: PgP
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn a_thread_imported_whole_gains_what_its_earlier_messages_lack(pool: PgPool) -> Result<()> {
@@ -147,7 +147,7 @@ async fn a_thread_imported_whole_gains_what_its_earlier_messages_lack(pool: PgPo
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("thread_gain"))
 )]
 async fn of_two_messages_at_the_same_time_only_one_brings_a_label(pool: PgPool) -> Result<()> {

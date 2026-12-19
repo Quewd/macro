@@ -3,12 +3,12 @@ use crate::domain::connected_apps::ConnectedAppKind;
 use serde_json::json;
 use std::sync::Mutex;
 
-fn teammate() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
+fn teammate() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("teammate@agents.macro.invalid").unwrap()
 }
 
-fn person() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("person@example.com").unwrap()
+fn person() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("person@example.com").unwrap()
 }
 
 /// Only [`teammate`] is a teammate.
@@ -16,7 +16,7 @@ struct OneTeammate;
 
 #[async_trait]
 impl Teammates for OneTeammate {
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool, CodeModeError> {
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, CodeModeError> {
         Ok(*user == teammate())
     }
 }
@@ -36,7 +36,7 @@ fn linear() -> ConnectedAppRef {
 
 #[async_trait]
 impl OwnConnectedApps for Apps {
-    async fn apps(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<ConnectedApp>, CodeModeError> {
+    async fn apps(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<ConnectedApp>, CodeModeError> {
         Ok(vec![
             ConnectedApp {
                 kind: ConnectedAppKind::App,
@@ -53,7 +53,7 @@ impl OwnConnectedApps for Apps {
 
     async fn tools(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         app: &ConnectedAppRef,
     ) -> Result<Vec<ConnectedTool>, CodeModeError> {
         match app.kind {
@@ -68,7 +68,7 @@ impl OwnConnectedApps for Apps {
 
     async fn call(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         _: &ConnectedAppRef,
         call: CallConnectedTool,
     ) -> Result<ConnectedToolResult, CodeModeError> {
@@ -162,7 +162,7 @@ struct DirectoryDown;
 
 #[async_trait]
 impl Teammates for DirectoryDown {
-    async fn is_teammate(&self, _: &MacroUserIdStr<'static>) -> Result<bool, CodeModeError> {
+    async fn is_teammate(&self, _: &QuewdUserIdStr<'static>) -> Result<bool, CodeModeError> {
         Err(CodeModeError::Unavailable)
     }
 }

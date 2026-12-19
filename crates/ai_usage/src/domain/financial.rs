@@ -9,7 +9,7 @@ use std::num::NonZeroU16;
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use thiserror::Error;
 
@@ -398,7 +398,7 @@ pub struct BeginInvocation {
     /// Provider attempt identity, retained only across delivery retries.
     pub invocation_id: InvocationId,
     /// Authenticated originating user; funding resolves payer/seat attribution.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// Calling feature, verified by the host.
     pub feature: AiFeature,
     /// Related entity, if any.

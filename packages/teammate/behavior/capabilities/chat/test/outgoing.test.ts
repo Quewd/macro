@@ -126,7 +126,7 @@ test('raw errors and the runtime package are internal wording', async () => {
     'It broke at loadThread (/home/macro/agent/workspace/x.ts:12:3).',
   ])
     expect(await reasonsFor(text)).toEqual(['raw-error']);
-  expect(await reasonsFor('That lives in @macro-inc/muppet/core.')).toEqual([
+  expect(await reasonsFor('That lives in @quewd/muppet/core.')).toEqual([
     'execution-details',
   ]);
   expect(await reasonsFor('I checked macro.email.inbox().')).toEqual([

@@ -11,7 +11,7 @@ use serde_json::json;
 
 use std::sync::{Arc, Mutex};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use self::fake_clears::FakeClears;
 use super::*;
@@ -42,7 +42,7 @@ struct FakeClearUpdates {
 }
 
 impl ClearUpdates for FakeClearUpdates {
-    async fn updated(&self, _user: &MacroUserIdStr<'static>, action: &ClearAction) {
+    async fn updated(&self, _user: &QuewdUserIdStr<'static>, action: &ClearAction) {
         self.sent.lock().unwrap().push(action.clone());
     }
 }

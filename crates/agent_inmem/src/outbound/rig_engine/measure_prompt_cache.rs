@@ -126,7 +126,7 @@ async fn send(
         native.for_turn(false),
         Arc::clone(&native.deferred),
     ));
-    let user = MacroUserIdStr::try_from_email("cache-measure@quewd.com").unwrap();
+    let user = QuewdUserIdStr::try_from_email("cache-measure@quewd.com").unwrap();
     let usage = UsageContext::new(AiFeature::AgentSession, user);
     let recorded = Arc::new(RecordedUsage::default());
     let metering = agent::MeteringContext::tracking_only(recorded.clone(), usage.clone());

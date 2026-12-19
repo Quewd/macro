@@ -7,7 +7,7 @@ use crate::domain::InputError;
 use ai_billing::AiAdmissionService;
 use ai_usage::{AiFeature, UsageContext};
 use chrono::NaiveDate;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::{future::Future, sync::Arc};
@@ -339,7 +339,7 @@ impl<E: ThreadFactExtractor> ThreadDueDateService<E> {
     )]
     pub async fn due_date(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         request: ThreadDueDateRequest,
     ) -> Result<ThreadDueDateResponse, InputError> {
         validate(&request)?;

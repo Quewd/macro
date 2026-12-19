@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use futures::StreamExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 
 use super::*;
@@ -543,7 +543,7 @@ where
     #[tracing::instrument(name = "computer.next_wake.record", skip_all, fields(computer_id = tracing::field::Empty, scheduled = at.is_some()), err)]
     pub async fn set_agent_next_wake(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         at: Option<DateTime<Utc>>,
     ) -> Result<bool, ComputerError> {
         let Some(computer_id) = self
@@ -565,7 +565,7 @@ where
     /// Wake the computer that runs `agent` as its agent teammate, for
     /// something it must hear about. Doesn't wait for its macrod.
     #[tracing::instrument(name = "computer.overcommit.agent_wake", skip_all, fields(computer_id = tracing::field::Empty, outcome = tracing::field::Empty), err)]
-    pub async fn wake_agent(&self, agent: &MacroUserIdStr<'_>) -> Result<AgentWake, ComputerError> {
+    pub async fn wake_agent(&self, agent: &QuewdUserIdStr<'_>) -> Result<AgentWake, ComputerError> {
         let Some(computer_id) = self
             .repo
             .live_computer_of_agent(agent)

@@ -12,8 +12,8 @@ use crate::domain::models::TEAMMATE_IMPORTED;
 async fn parked(
     pool: &PgPool,
     crm: Arc<Crm>,
-    mate: &MacroUserIdStr<'static>,
-    owner: &MacroUserIdStr<'static>,
+    mate: &QuewdUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
 ) -> (Planned, crate::domain::ports::RunLease, Uuid) {
     let inventory = portal("hubspot-parked@example.com");
     let theirs = plan(pool, inventory.clone(), crm.clone(), mate).await;
@@ -51,7 +51,7 @@ async fn parked(
     (theirs, lease, mine)
 }
 
-async fn team_of(pool: &PgPool, user: &MacroUserIdStr<'static>) -> Uuid {
+async fn team_of(pool: &PgPool, user: &QuewdUserIdStr<'static>) -> Uuid {
     sqlx::query_scalar!(
         "SELECT team_id FROM team_user WHERE user_id = $1",
         user.as_ref()
@@ -61,7 +61,7 @@ async fn team_of(pool: &PgPool, user: &MacroUserIdStr<'static>) -> Uuid {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_parked_member_is_not_linked_to_a_company_hidden_from_them(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-parked-admin", team).await;
@@ -138,7 +138,7 @@ async fn a_parked_member_is_not_linked_to_a_company_hidden_from_them(pool: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_parked_member_who_changed_teams_is_not_linked(pool: PgPool) {
     let team = Uuid::now_v7();
     let mate = teammate(&pool, "hubspot-parked-stays", team).await;

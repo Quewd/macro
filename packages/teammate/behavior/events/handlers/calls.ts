@@ -1,4 +1,4 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
+import { behavior } from '@quewd/muppet/core/behavior';
 import { inWake } from '../../agent/wakes.ts';
 import type { CallsContext } from '../../capabilities/calls/context.ts';
 import { tick } from '../../capabilities/calls/watch.ts';

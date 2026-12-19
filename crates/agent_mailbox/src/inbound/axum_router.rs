@@ -19,11 +19,11 @@ use axum::{
     routing::{delete, get, post},
 };
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
     UserOrInternal,
 };
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Deserialize;
 
 use chrono::{DateTime, Utc};
@@ -44,7 +44,7 @@ pub struct AgentMailboxRouterState<Service, Auth> {
     /// The agent mailbox use cases.
     pub service: Arc<Service>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Service, Auth> Clone for AgentMailboxRouterState<Service, Auth> {
@@ -57,7 +57,7 @@ impl<Service, Auth> Clone for AgentMailboxRouterState<Service, Auth> {
 }
 
 impl<Service, Auth> FromRef<AgentMailboxRouterState<Service, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &AgentMailboxRouterState<Service, Auth>) -> Self {
         state.authorization_state.clone()
@@ -140,8 +140,8 @@ fn message_path(message_id: &str) -> Result<ProviderMessageId, AgentMailboxHttpE
     ProviderMessageId::parse(message_id).map_err(|_| AgentMailboxHttpError::BadPath("message id"))
 }
 
-fn agent_path(agent_user_id: &str) -> Result<MacroUserIdStr<'static>, AgentMailboxHttpError> {
-    MacroUserIdStr::parse_from_str(agent_user_id)
+fn agent_path(agent_user_id: &str) -> Result<QuewdUserIdStr<'static>, AgentMailboxHttpError> {
+    QuewdUserIdStr::parse_from_str(agent_user_id)
         .map(CowLike::into_owned)
         .map_err(|_| AgentMailboxHttpError::BadPath("agent user id"))
 }
@@ -160,7 +160,7 @@ pub fn agent_mailbox_router<Service, Auth, State2>(
 ) -> Router<State2>
 where
     Service: AgentMailboxUseCases,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     State2: Send + Sync + 'static,
 {
     Router::new()
@@ -202,7 +202,7 @@ pub fn internal_agent_mailbox_router<Service, Auth, State2>(
 ) -> Router<State2>
 where
     Service: AgentMailboxUseCases,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     State2: Send + Sync + 'static,
 {
     Router::new()
@@ -242,8 +242,8 @@ where
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn get_own_mailbox<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn get_own_mailbox<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
 ) -> Result<Json<AgentMailboxResponse>, AgentMailboxHttpError> {
     let agent = &authorization.authorization.user.macro_user_id;
@@ -267,8 +267,8 @@ pub async fn get_own_mailbox<Service: AgentMailboxUseCases, Auth: MacroAuthoriza
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn list_messages<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn list_messages<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Query(query): Query<ListMessagesQuery>,
 ) -> Result<Json<MessageList>, AgentMailboxHttpError> {
@@ -305,8 +305,8 @@ pub struct ListArrivalsQuery {
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn list_arrivals<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn list_arrivals<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Query(query): Query<ListArrivalsQuery>,
 ) -> Result<Json<WakeArrivals>, AgentMailboxHttpError> {
@@ -330,8 +330,8 @@ pub async fn list_arrivals<Service: AgentMailboxUseCases, Auth: MacroAuthorizati
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn read_message<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn read_message<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(message_id): Path<String>,
 ) -> Result<Json<MailMessage>, AgentMailboxHttpError> {
@@ -361,8 +361,8 @@ pub async fn read_message<Service: AgentMailboxUseCases, Auth: MacroAuthorizatio
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn send_message<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn send_message<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Json(body): Json<SendAgentMessageRequest>,
 ) -> Result<(StatusCode, Json<SendOutcome>), AgentMailboxHttpError> {
@@ -401,8 +401,8 @@ pub async fn send_message<Service: AgentMailboxUseCases, Auth: MacroAuthorizatio
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn reply_to_message<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn reply_to_message<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(message_id): Path<String>,
     Json(body): Json<ReplyAgentMessageRequest>,
@@ -437,8 +437,8 @@ pub async fn reply_to_message<Service: AgentMailboxUseCases, Auth: MacroAuthoriz
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn cancel_queued<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn cancel_queued<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(queued_id): Path<String>,
 ) -> Result<StatusCode, AgentMailboxHttpError> {
@@ -464,8 +464,8 @@ pub async fn cancel_queued<Service: AgentMailboxUseCases, Auth: MacroAuthorizati
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn send_caps<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+pub async fn send_caps<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    authorization: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
 ) -> Result<Json<SendCaps>, AgentMailboxHttpError> {
     let agent = &authorization.authorization.user.macro_user_id;
@@ -482,8 +482,8 @@ pub async fn send_caps<Service: AgentMailboxUseCases, Auth: MacroAuthorizationSe
     responses((status = 204), (status = 503, body = AgentMailboxErrorBody, description = "The provider failed; retry"))
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn release<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+pub async fn release<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(user_id): Path<String>,
 ) -> Result<StatusCode, AgentMailboxHttpError> {
@@ -506,8 +506,8 @@ pub async fn release<Service: AgentMailboxUseCases, Auth: MacroAuthorizationServ
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn provision<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+pub async fn provision<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(user_id): Path<String>,
 ) -> Result<StatusCode, AgentMailboxHttpError> {
@@ -531,9 +531,9 @@ pub async fn provision<Service: AgentMailboxUseCases, Auth: MacroAuthorizationSe
 #[tracing::instrument(err, skip_all)]
 pub async fn get_existing_mailbox<
     Service: AgentMailboxUseCases,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(user_id): Path<String>,
 ) -> Result<Json<ExistingAgentMailboxResponse>, AgentMailboxHttpError> {
@@ -561,9 +561,9 @@ pub async fn get_existing_mailbox<
 #[tracing::instrument(err, skip_all)]
 pub async fn list_existing_messages<
     Service: AgentMailboxUseCases,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(user_id): Path<String>,
     Query(query): Query<ListMessagesQuery>,
@@ -594,9 +594,9 @@ pub async fn list_existing_messages<
 #[tracing::instrument(err, skip_all)]
 pub async fn read_existing_message<
     Service: AgentMailboxUseCases,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path((user_id, message_id)): Path<(String, String)>,
 ) -> Result<Json<OverseenMailMessage>, AgentMailboxHttpError> {
@@ -632,8 +632,8 @@ pub struct IndexPageQuery {
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn list_indexed<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+pub async fn list_indexed<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path(user_id): Path<String>,
     Query(query): Query<IndexPageQuery>,
@@ -671,8 +671,8 @@ pub async fn list_indexed<Service: AgentMailboxUseCases, Auth: MacroAuthorizatio
     )
 )]
 #[tracing::instrument(err, skip_all)]
-pub async fn read_indexed<Service: AgentMailboxUseCases, Auth: MacroAuthorizationService>(
-    _internal: MacroAuthorizationExtractor<Auth, InternalOnly>,
+pub async fn read_indexed<Service: AgentMailboxUseCases, Auth: QuewdAuthorizationService>(
+    _internal: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<AgentMailboxRouterState<Service, Auth>>,
     Path((user_id, message_id)): Path<(String, String)>,
 ) -> Result<Json<IndexedMessage>, AgentMailboxHttpError> {

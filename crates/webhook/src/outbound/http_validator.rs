@@ -108,7 +108,7 @@ impl WebhookValidationClient for ReqwestWebhookValidationClient {
             .header("X-Quewd-Signature", signature);
 
         for (name, value) in webhook.headers {
-            if is_reserved_macro_header(&name) {
+            if is_reserved_quewd_header(&name) {
                 return Ok(failure(None, "reserved Quewd headers cannot be overridden"));
             }
             request = request.header(name, value);
@@ -253,7 +253,7 @@ fn validate_endpoint_url(
     Ok(url)
 }
 
-pub(super) fn is_reserved_macro_header(name: &str) -> bool {
+pub(super) fn is_reserved_quewd_header(name: &str) -> bool {
     matches!(
         name.to_ascii_lowercase().as_str(),
         "x-quewd-event" | "x-quewd-event-id" | "x-quewd-timestamp" | "x-quewd-signature"

@@ -8,7 +8,7 @@
 //! a person keeps using their apps through sessions.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 use super::CodeModeError;
@@ -24,7 +24,7 @@ mod test;
 #[async_trait]
 pub trait Teammates: Send + Sync + 'static {
     /// Whether `user` is an agent teammate.
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool, CodeModeError>;
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, CodeModeError>;
 }
 
 /// An account's own connected apps and custom servers.
@@ -34,18 +34,18 @@ pub trait OwnConnectedApps: Send + Sync + 'static {
     /// any of them.
     async fn apps(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ConnectedApp>, CodeModeError>;
     /// The tools `app` serves.
     async fn tools(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectedAppRef,
     ) -> Result<Vec<ConnectedTool>, CodeModeError>;
     /// Call one of `app`'s tools as `user`.
     async fn call(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectedAppRef,
         call: CallConnectedTool,
     ) -> Result<ConnectedToolResult, CodeModeError>;
@@ -77,7 +77,7 @@ impl TeammateAppService {
     }
 
     /// Admit only an agent teammate's own account.
-    async fn admit(&self, caller: &MacroUserIdStr<'static>) -> Result<(), CodeModeError> {
+    async fn admit(&self, caller: &QuewdUserIdStr<'static>) -> Result<(), CodeModeError> {
         if self
             .teammates
             .is_teammate(caller)
@@ -94,7 +94,7 @@ impl TeammateAppService {
     #[tracing::instrument(skip_all, err, fields(apps = tracing::field::Empty))]
     pub async fn apps(
         &self,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ConnectedApp>, CodeModeError> {
         self.admit(caller).await?;
         let apps = self.apps.apps(caller).await.map_err(teammate_outage)?;
@@ -106,7 +106,7 @@ impl TeammateAppService {
     #[tracing::instrument(skip_all, err, fields(app.kind = ?app.kind, app.key = %app.key))]
     pub async fn tools(
         &self,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         app: ConnectedAppRef,
     ) -> Result<Vec<ConnectedTool>, CodeModeError> {
         self.admit(caller).await?;
@@ -121,7 +121,7 @@ impl TeammateAppService {
     )]
     pub async fn call(
         &self,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         app: ConnectedAppRef,
         call: CallConnectedTool,
     ) -> Result<ConnectedToolResult, CodeModeError> {
@@ -140,7 +140,7 @@ impl TeammateAppService {
     #[tracing::instrument(skip_all, err)]
     pub async fn search_tools(
         &self,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         query: &str,
     ) -> Result<ConnectedToolSearch, CodeModeError> {
         self.admit(caller).await?;

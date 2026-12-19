@@ -62,12 +62,12 @@ pub async fn get_chat(
 mod tests {
     use super::*;
 
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[ignore]
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../fixtures", scripts("chat_example"))
     )]
     /// chat three has 2 messages,
@@ -78,7 +78,7 @@ mod tests {
         let chat = get_chat(&ctx, "chat-three", "user").await.unwrap();
 
         assert_eq!(chat.id, "chat-three".to_string());
-        assert_eq!(chat.user_id, "macro|user@user.com".to_string());
+        assert_eq!(chat.user_id, "macro|user@user.example.com".to_string());
         assert_eq!(chat.name, "test-chat 3".to_string());
         assert!(chat.model.is_some(), "some model");
 

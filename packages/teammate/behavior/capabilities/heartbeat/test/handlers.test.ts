@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
-import type { Agent, Woke } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { channel } from '@macro-inc/muppet/core/event';
-import { parallel } from '@macro-inc/muppet/runtimes/parallel';
+import type { Agent, Woke } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { channel } from '@quewd/muppet/core/event';
+import { parallel } from '@quewd/muppet/runtimes/parallel';
 import {
   type Fired,
   memoryStore,
   scheduler,
-} from '@macro-inc/muppet/utilities/schedules';
-import { spanRing } from '@macro-inc/muppet/utilities/telemetry';
+} from '@quewd/muppet/utilities/schedules';
+import { spanRing } from '@quewd/muppet/utilities/telemetry';
 import { roles } from '../../../agent/roles.ts';
 import { passthrough, type Trace } from '../../../agent/trace.ts';
 import { config as makeConfig } from '../../../context/config.ts';
@@ -20,7 +20,7 @@ import type { Ran, Shell } from '../../../context/shell.ts';
 import { state as makeState } from '../../../context/state.ts';
 import { watchedRing } from '../../../context/telemetry.ts';
 import { fixedClock, join, memoryDisk } from '../../../context/test/fakes.ts';
-import { MacroUserId } from '../../../context/user-id.ts';
+import { QuewdUserId } from '../../../context/user-id.ts';
 import { heartbeatHandlers } from '../../../events/handlers/heartbeat.ts';
 import type { Receipt } from '../../chat/receipts.ts';
 import { logs, paths } from '../config.ts';
@@ -49,8 +49,8 @@ const setup = (
     home: '/home/owner',
     join,
     settings: {
-      owner: MacroUserId.parse(owner),
-      me: MacroUserId.parse('macro|agent@example.com'),
+      owner: QuewdUserId.parse(owner),
+      me: QuewdUserId.parse('macro|agent@example.com'),
       name: 'Agent',
       email: 'agent@example.com',
       timeZone: 'America/New_York',

@@ -1,7 +1,7 @@
 import { TraceFlow, useFlow } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { DocumentEntity } from '@entity';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import {
   createLoroManager,
   type LoroManager,

@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike as _;
 use uuid::Uuid;
 
@@ -55,10 +55,10 @@ async fn insert_agent(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_line_is_written_and_announced_only_when_it_changed(pool: PgPool) {
     insert_agent(&pool).await;
-    let bot = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let bot = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let tasks = TaskTracker::new();
@@ -134,10 +134,10 @@ async fn a_line_is_written_and_announced_only_when_it_changed(pool: PgPool) {
     tasks.wait().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_team_agent_carries_its_last_line_until_its_seat_is_removed(pool: PgPool) {
     insert_agent(&pool).await;
-    let bot = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let bot = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let store = PgActivityStore::new(pool.clone());
@@ -163,10 +163,10 @@ async fn the_team_agent_carries_its_last_line_until_its_seat_is_removed(pool: Pg
     assert_eq!(store.read(&bot).await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_listener_that_loses_its_connection_says_to_resync_and_hears_changes_again(pool: PgPool) {
     insert_agent(&pool).await;
-    let bot = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let bot = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let tasks = TaskTracker::new();

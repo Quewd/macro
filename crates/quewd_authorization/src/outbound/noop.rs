@@ -4,7 +4,7 @@ mod test;
 use rootcause::Report;
 
 use crate::domain::{
-    models::{MacroAuthorizationError, ValidatedCredential},
+    models::{QuewdAuthorizationError, ValidatedCredential},
     ports::JwtValidator,
 };
 
@@ -12,13 +12,13 @@ use crate::domain::{
 ///
 /// Calling [`JwtValidator::validate_credential`] is a configuration error and will panic.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct NoopMacroAuthJwtValidator;
+pub struct NoopQuewdAuthJwtValidator;
 
-impl JwtValidator for NoopMacroAuthJwtValidator {
+impl JwtValidator for NoopQuewdAuthJwtValidator {
     fn validate_credential(
         &self,
         _jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
-        unimplemented!("NoopMacroAuthJwtValidator cannot validate JWTs")
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
+        unimplemented!("NoopQuewdAuthJwtValidator cannot validate JWTs")
     }
 }

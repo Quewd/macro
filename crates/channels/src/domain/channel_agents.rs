@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::ports::ChannelMutationErr;
@@ -27,7 +27,7 @@ pub enum ChannelAgentKind {
     /// prompts it, and it acts with their access.
     Direct {
         /// The user who owns the conversation.
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     },
     /// A member of a shared channel. Nothing adds these yet, and nothing
     /// routes messages to them until a flow does.

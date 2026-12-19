@@ -5,7 +5,7 @@ use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -16,7 +16,7 @@ use super::{
     previews::{MEMBER, OUTSIDER, OWNER, app, send},
 };
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
 async fn an_old_id_previews_and_reads_the_company_it_was_merged_into(pool: PgPool) {
     let visible = Uuid::from_u128(101);
     let hidden = Uuid::from_u128(106);
@@ -66,7 +66,7 @@ async fn an_old_id_previews_and_reads_the_company_it_was_merged_into(pool: PgPoo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS", fixtures("fixtures/previews.sql"))]
 async fn a_contact_moved_to_an_old_id_joins_the_company_it_was_merged_into(pool: PgPool) {
     let (into_visible, into_foreign) = (Uuid::now_v7(), Uuid::now_v7());
     insert_company_alias(&pool, into_visible, Uuid::from_u128(105)).await;

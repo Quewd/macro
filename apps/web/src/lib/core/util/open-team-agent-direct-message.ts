@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import type { SplitContent } from '@components/app/split-layout/layoutManager';
 import { toast } from '@core/component/Toast/Toast';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,

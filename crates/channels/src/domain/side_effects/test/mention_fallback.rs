@@ -1,6 +1,6 @@
 use super::*;
 
-fn member(channel_id: Uuid, user_id: &MacroUserIdStr<'static>) -> ChannelParticipant {
+fn member(channel_id: Uuid, user_id: &QuewdUserIdStr<'static>) -> ChannelParticipant {
     ChannelParticipant {
         channel_id,
         user_id: user_id.as_ref().to_string(),
@@ -13,7 +13,7 @@ fn member(channel_id: Uuid, user_id: &MacroUserIdStr<'static>) -> ChannelPartici
 fn posted(
     channel_id: Uuid,
     thread_id: Option<Uuid>,
-    sender: &MacroUserIdStr<'static>,
+    sender: &QuewdUserIdStr<'static>,
     participants: Vec<ChannelParticipant>,
     mentions: Vec<SimpleMention>,
 ) -> ChannelEvent {

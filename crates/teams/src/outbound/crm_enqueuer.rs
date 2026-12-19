@@ -10,7 +10,7 @@
 //! using a no-op) never pull `models_email` in.
 
 use crate::domain::crm_enqueuer::CrmEnqueuer;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_email::email::service::backfill::{
     BackfillOperation, BackfillPubsubMessage, DepopulateCrmForUserPayload,
     PopulateCrmForUserPayload,
@@ -38,16 +38,16 @@ impl CrmEnqueuer for SqsCrmEnqueuer {
     #[tracing::instrument(skip(self, macro_id), err)]
     async fn enqueue_populate_crm_for_user(
         &self,
-        macro_id: &MacroUserIdStr<'_>,
+        macro_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), Self::Err> {
         // The payload owns the macro_id with a 'static lifetime — clone
-        // into an owned `MacroUserIdStr<'static>` so it can be serialized
+        // into an owned `QuewdUserIdStr<'static>` so it can be serialized
         // and shipped through SQS.
-        let macro_id_owned: MacroUserIdStr<'static> = macro_id.clone().into_owned();
+        let quewd_id_owned: QuewdUserIdStr<'static> = macro_id.clone().into_owned();
 
         let message = BackfillPubsubMessage {
             backfill_operation: BackfillOperation::PopulateCrmForUser(PopulateCrmForUserPayload {
-                macro_id: macro_id_owned,
+                macro_id: quewd_id_owned,
             }),
         };
 
@@ -58,14 +58,14 @@ impl CrmEnqueuer for SqsCrmEnqueuer {
     async fn enqueue_depopulate_crm_for_user(
         &self,
         team_id: &uuid::Uuid,
-        macro_id: &MacroUserIdStr<'_>,
+        macro_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), Self::Err> {
-        let macro_id_owned: MacroUserIdStr<'static> = macro_id.clone().into_owned();
+        let quewd_id_owned: QuewdUserIdStr<'static> = macro_id.clone().into_owned();
 
         let message = BackfillPubsubMessage {
             backfill_operation: BackfillOperation::DepopulateCrmForUser(
                 DepopulateCrmForUserPayload {
-                    macro_id: macro_id_owned,
+                    macro_id: quewd_id_owned,
                     team_id: *team_id,
                 },
             ),

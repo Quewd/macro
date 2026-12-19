@@ -1,7 +1,7 @@
 //! The operator's teammate runtime routes: the teammates control plane's
 //! `POST /internal/admin` (`teammates_admin runtime`), and the release
 //! channel and runtime update routes it replaces (`teammates_admin
-//! channels`), over MacroDB and the release catalog in
+//! channels`), over QuewdDB and the release catalog in
 //! `TEAMMATE_RUNTIME_BUCKET`, and, where this deployment drives a fleet, the
 //! computer operator. Internal callers only, so the operator needs neither
 //! database nor AWS access.
@@ -18,7 +18,7 @@ use hosted_runtimes::inbound::operator_router::{
 };
 use hosted_runtimes::outbound::pg::PgReleaseChannels;
 use hosted_runtimes::outbound::runtime_release_catalog::S3RuntimeReleaseCatalog;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use sqlx::PgPool;
 use teammates_control::domain::ControlPlane;
 use teammates_control::inbound::admin_router::{self, AdminRouterState};
@@ -28,11 +28,11 @@ use crate::config::Config;
 
 /// `/internal/admin`, `/internal/release-channels*`, and
 /// `/internal/runtime-updates*` when `operator` is present.
-pub(crate) async fn router<Auth: MacroAuthorizationService>(
+pub(crate) async fn router<Auth: QuewdAuthorizationService>(
     config: &Config,
     pool: &PgPool,
     operator: Option<Arc<Operator>>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router {
     let catalog = S3RuntimeReleaseCatalog::from_client(
         quewd_aws_config::s3_client().await,

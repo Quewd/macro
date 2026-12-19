@@ -9,7 +9,7 @@ use email::domain::send_attempt::{
     EmailSendService, SendAttempt, SendAttemptId, SendAttemptStatus, SendSnapshot,
 };
 use graphql_common::{parse_id, require_authenticated_user};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{marker::PhantomData, sync::Arc};
 
 /// Identifies one send action independently of its server message identity.
@@ -191,7 +191,7 @@ impl<S: EmailSendService + 'static, O: EmailThreadMutationOutput> GraphqlEmailSe
 
 async fn payload<O: EmailThreadMutationOutput>(
     ctx: &Context<'_>,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     attempt: SendAttempt,
 ) -> async_graphql::Result<SendEmailAttemptPayload<O>> {
     use async_graphql::ErrorExtensions;
@@ -215,7 +215,7 @@ async fn payload<O: EmailThreadMutationOutput>(
 /// Resolve status on the authenticated viewer without resubmitting delivery.
 pub async fn load_send_attempt<S: EmailSendService>(
     service: &S,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     input: EmailSendAttemptInput,
 ) -> async_graphql::Result<Option<EmailSendAttemptPayload>> {
     service
@@ -250,7 +250,7 @@ pub struct PendingEmailSends {
 /// Parse the cursor and delegate ownership/access policy to the email domain.
 pub async fn load_pending_sends<S: EmailSendService>(
     service: &S,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     after: Option<String>,
 ) -> async_graphql::Result<PendingEmailSends> {
     let cursor = after

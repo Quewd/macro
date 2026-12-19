@@ -28,7 +28,7 @@ vi.mock('@core/auth/session-refresh', () => ({
   isSigningOut: () => false,
 }));
 vi.mock('@service-auth/fetch', () => ({ fetchWithAuth: vi.fn() }));
-vi.mock('@macro-inc/observability', () => {
+vi.mock('@quewd/observability', () => {
   const span = {
     run: <T>(operation: () => T) => operation(),
     setAttr: mocks.attributes,

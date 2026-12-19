@@ -17,7 +17,7 @@ use rig_agent::completion::PromptError;
 use super::*;
 use crate::domain::engine::TurnEngine;
 use crate::testing::{HangingEngine, ScriptedEngine, TestAdmission};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 struct Harness {
     notifications: std::sync::Mutex<Vec<SessionNotification>>,
@@ -182,7 +182,7 @@ async fn record<Engine: TurnEngine, Out>(
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine,
         funding: agent_api_keys::domain::SessionFunding::new(agent_keys, admission),
@@ -477,7 +477,7 @@ struct WaitingAdmission(tokio::sync::Notify);
 impl AiAdmissionService for WaitingAdmission {
     fn admit<'a>(
         &'a self,
-        _: &'a MacroUserIdStr<'_>,
+        _: &'a QuewdUserIdStr<'_>,
         _: ai_usage::AiFeature,
     ) -> ai_billing::domain::AdmissionFuture<'a> {
         Box::pin(async move {
@@ -537,7 +537,7 @@ impl agent_api_keys::domain::AgentKeys for OneAgentKey {
     async fn usable_provider(
         &self,
         _bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Ok(self.0)
     }
@@ -545,7 +545,7 @@ impl agent_api_keys::domain::AgentKeys for OneAgentKey {
     async fn usable_key(
         &self,
         bot_id: quewd_uuid::Uuid,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Ok(self
             .0
@@ -1982,7 +1982,7 @@ async fn serve_with_mcp(
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine,
         funding: agent_api_keys::domain::SessionFunding::new(
@@ -2045,7 +2045,7 @@ async fn session_new_dials_the_advertised_servers_except_macros_own() {
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine: Arc::new(ScriptedEngine::new(Vec::new())),
         funding: agent_api_keys::domain::SessionFunding::new(
@@ -2141,7 +2141,7 @@ async fn first_prompt_waits_for_background_mcp_connect() {
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine: Arc::clone(&engine) as Arc<dyn TurnEngine>,
         funding: agent_api_keys::domain::SessionFunding::new(
@@ -2252,7 +2252,7 @@ where
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine,
         funding: agent_api_keys::domain::SessionFunding::new(
@@ -3692,7 +3692,7 @@ async fn turns_redial_a_session_whose_connect_lacks_code_mode_tools() {
         delivery: crate::domain::engine::ReplyDelivery::Streamed,
         session_id,
         owner: model_owner::Owner::User(
-            MacroUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
+            QuewdUserIdStr::try_from_email("owner@quewd.com").expect("a valid user id"),
         ),
         engine: Arc::new(ScriptedEngine::new(Vec::new())),
         funding: agent_api_keys::domain::SessionFunding::new(

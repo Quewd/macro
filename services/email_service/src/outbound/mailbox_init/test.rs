@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 #[derive(Clone)]
 struct Grants(VerifiedMailboxGrant);
@@ -16,9 +16,9 @@ impl CompletedMailboxGrantSource for Grants {
     }
 }
 
-async fn actor(db: &PgPool, email: &str) -> (Uuid, MacroUserIdStr<'static>) {
+async fn actor(db: &PgPool, email: &str) -> (Uuid, QuewdUserIdStr<'static>) {
     let id = quewd_uuid::generate_uuid_v7();
-    let macro_id = MacroUserIdStr::try_from(format!("macro|{email}")).unwrap();
+    let macro_id = QuewdUserIdStr::try_from(format!("macro|{email}")).unwrap();
     sqlx::query!(
         "INSERT INTO macro_user (id,username,email,stripe_customer_id) VALUES ($1,$2,$3,$4)",
         id,
@@ -41,7 +41,7 @@ async fn actor(db: &PgPool, email: &str) -> (Uuid, MacroUserIdStr<'static>) {
     (id, macro_id)
 }
 
-async fn attempt(db: &PgPool, actor: (Uuid, MacroUserIdStr<'static>)) -> InitializeMailbox {
+async fn attempt(db: &PgPool, actor: (Uuid, QuewdUserIdStr<'static>)) -> InitializeMailbox {
     let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO in_progress_user_link (id,macro_user_id,email_provider,linked_email) VALUES ($1,$2,'OUTLOOK','mailbox@example.com')",id,actor.0)
         .execute(db).await.unwrap();
@@ -71,7 +71,7 @@ fn grant(owner: Uuid) -> VerifiedMailboxGrant {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn initialization_is_atomic_idempotent_and_seeds_independent_provider_streams(db: PgPool) {
     let actor = actor(&db, "owner@example.com").await;
     let request = attempt(&db, actor.clone()).await;
@@ -122,7 +122,7 @@ async fn initialization_is_atomic_idempotent_and_seeds_independent_provider_stre
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn shared_promotion_keeps_one_inbox_and_both_scoped_access_edges(db: PgPool) {
     let first = actor(&db, "first@example.com").await;
     let second = actor(&db, "second@example.com").await;
@@ -174,7 +174,7 @@ async fn shared_promotion_keeps_one_inbox_and_both_scoped_access_edges(db: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn wrong_actor_and_changed_snapshot_cannot_consume_an_attempt(db: PgPool) {
     let owner = actor(&db, "owner@example.com").await;
     let other = actor(&db, "other@example.com").await;
@@ -215,7 +215,7 @@ async fn wrong_actor_and_changed_snapshot_cannot_consume_an_attempt(db: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mixed_provider_connection_limit_is_rechecked_without_blocking_reconnect(db: PgPool) {
     let owner = actor(&db, "limit@example.com").await;
     let req = attempt(&db, owner.clone()).await;
@@ -240,7 +240,7 @@ async fn mixed_provider_connection_limit_is_rechecked_without_blocking_reconnect
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn gmail_reservation_counts_outlook_and_allows_only_verified_reconnect(db: PgPool) {
     let owner = actor(&db, "gmail-limit@example.com").await;
     for (address, provider) in [
@@ -304,7 +304,7 @@ async fn gmail_reservation_counts_outlook_and_allows_only_verified_reconnect(db:
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn admission_pause_rejects_new_mailbox_but_preserves_reconnect(db: PgPool) {
     let owner = actor(&db, "pause@example.com").await;
     let request = attempt(&db, owner.clone()).await;
@@ -331,7 +331,7 @@ async fn admission_pause_rejects_new_mailbox_but_preserves_reconnect(db: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_resumes_organization_commands_under_the_new_grant(db: PgPool) {
     use email::domain::{
         mailbox::commands::MailboxCommandRepository,
@@ -472,7 +472,7 @@ async fn reconnect_resumes_organization_commands_under_the_new_grant(db: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reconnect_deletes_the_superseded_generations_sync_work(db: PgPool) {
     let owner = actor(&db, "superseded@example.com").await;
     let link = MailboxInitializationService::new(
@@ -571,7 +571,7 @@ async fn reconnect_deletes_the_superseded_generations_sync_work(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_gmail_and_outlook_connections_share_one_remaining_free_slot(db: PgPool) {
     let owner = actor(&db, "concurrent-limit@example.com").await;
     sqlx::query!("INSERT INTO email_links(id,macro_id,fusionauth_user_id,email_address,provider) VALUES($1,$2,$3,'first@gmail.example','GMAIL')",Uuid::new_v4(),owner.1.as_ref(),owner.0.to_string()).execute(&db).await.unwrap();
@@ -596,7 +596,7 @@ async fn concurrent_gmail_and_outlook_connections_share_one_remaining_free_slot(
     assert_eq!(count, Some(2));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_addresss_own_account_takes_over_the_inbox_another_account_added(db: PgPool) {
     let first = actor(&db, "first@example.com").await;
     let link = MailboxInitializationService::new(
@@ -654,7 +654,7 @@ async fn the_addresss_own_account_takes_over_the_inbox_another_account_added(db:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_inbox_left_by_a_deleted_account_connects_without_sharing(db: PgPool) {
     let first = actor(&db, "first@example.com").await;
     let link = MailboxInitializationService::new(
@@ -690,7 +690,7 @@ async fn an_inbox_left_by_a_deleted_account_connects_without_sharing(db: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_promotion_whose_owner_account_disappears_is_retried_not_failed(db: PgPool) {
     let first = actor(&db, "first@example.com").await;
     let link = MailboxInitializationService::new(
@@ -719,7 +719,7 @@ async fn a_promotion_whose_owner_account_disappears_is_retried_not_failed(db: Pg
     assert_eq!(service.initialize(request).await.unwrap(), link);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_inbox_being_removed_asks_to_wait_for_its_removal(db: PgPool) {
     let owner = actor(&db, "owner@example.com").await;
     let service = MailboxInitializationService::new(
@@ -743,7 +743,7 @@ async fn an_inbox_being_removed_asks_to_wait_for_its_removal(db: PgPool) {
     ));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reconnect_with_the_same_grant_makes_the_work_a_missing_mailbox_held_due(db: PgPool) {
     let owner = actor(&db, "unlicensed@example.com").await;
     let same = grant(owner.0);
@@ -809,7 +809,7 @@ async fn a_reconnect_with_the_same_grant_makes_the_work_a_missing_mailbox_held_d
     assert_eq!((upkeep.failures, upkeep.due), (0, true));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_reconnect_behind_a_population_is_busy_and_keeps_its_attempt(db: PgPool) {
     let actor = actor(&db, "owner@example.com").await;
     let service = MailboxInitializationService::new(
@@ -854,7 +854,7 @@ async fn a_reconnect_behind_a_population_is_busy_and_keeps_its_attempt(db: PgPoo
     assert_eq!(service.initialize(again).await.unwrap(), link);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_icloud_attempt_becomes_an_icloud_inbox_with_only_folder_sync(db: PgPool) {
     let actor = actor(&db, "owner@example.com").await;
     let id = quewd_uuid::generate_uuid_v7();
@@ -915,7 +915,7 @@ async fn an_icloud_attempt_becomes_an_icloud_inbox_with_only_folder_sync(db: PgP
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_outlook_inbox_is_not_adopted_by_an_icloud_grant_for_the_same_address(db: PgPool) {
     let actor = actor(&db, "owner@example.com").await;
     let outlook = MailboxInitializationService::new(

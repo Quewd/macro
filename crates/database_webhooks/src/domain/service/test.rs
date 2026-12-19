@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use databases::domain::models::{DatabaseError, OpRefusal};
 use entity_access::domain::models::{EntityAccessReceipt, EntityType};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::{CellValue, CellWrite, ColumnId, ColumnKind, DatabaseId, RowId, TableId};
 use serde_json::json;
 use uuid::Uuid;
@@ -15,15 +15,15 @@ use crate::domain::mapping::WebhookColumn;
 use crate::domain::models::{NewWebhook, PayloadProblem};
 use crate::domain::token;
 
-const ALICE: &str = "macro|alice@acme.com";
+const ALICE: &str = "macro|alice@acme.example.com";
 const DATABASE: DatabaseId = DatabaseId::from_uuid(Uuid::from_u128(1));
 const OTHER_DATABASE: DatabaseId = DatabaseId::from_uuid(Uuid::from_u128(2));
 const MEETINGS: TableId = TableId::from_uuid(Uuid::from_u128(10));
 const TITLE: ColumnId = ColumnId::from_uuid(Uuid::from_u128(20));
 const DURATION: ColumnId = ColumnId::from_uuid(Uuid::from_u128(21));
 
-fn alice() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(ALICE).unwrap()
+fn alice() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(ALICE).unwrap()
 }
 
 fn alice_edits(database: DatabaseId) -> EntityAccessReceipt<EditAccessLevel> {

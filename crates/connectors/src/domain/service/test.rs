@@ -4,7 +4,7 @@
 use super::*;
 use crate::domain::models::{PermitRefused, Selection};
 use crate::fake::source::{FakeRow, FakeSource, FakeStore, SharedStore, lock};
-use crate::fake::{FakeConnection, FakeConnectors, FakeMacroConnectEnabledFlag, FakeOverlays};
+use crate::fake::{FakeConnection, FakeConnectors, FakeQuewdConnectEnabledFlag, FakeOverlays};
 use ai_toolset::ToolSet;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -13,12 +13,12 @@ mod remove_all;
 
 const STRIPE_SERVER: &str = "https://mcp.stripe.com";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|user@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|user@example.com").unwrap()
 }
 
-fn other_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap()
+fn other_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap()
 }
 
 fn app(slug: &str) -> ConnectorId {
@@ -38,7 +38,7 @@ fn server_key(url: &str) -> ConnectorKey {
 /// with an API and Granola and GitHub for MCP only; Stripe is overlaid.
 struct World {
     store: SharedStore,
-    flags: HashMap<MacroUserIdStr<'static>, Result<bool, String>>,
+    flags: HashMap<QuewdUserIdStr<'static>, Result<bool, String>>,
     /// Sources whose listing fails.
     down: Vec<SourceKind>,
     /// Sources whose catalog (`supports`) fails.
@@ -58,12 +58,12 @@ impl World {
         }
     }
 
-    fn flagged(mut self, user: &MacroUserIdStr<'static>) -> Self {
+    fn flagged(mut self, user: &QuewdUserIdStr<'static>) -> Self {
         self.flags.insert(user.clone(), Ok(true));
         self
     }
 
-    fn flag_failing(mut self, user: &MacroUserIdStr<'static>) -> Self {
+    fn flag_failing(mut self, user: &QuewdUserIdStr<'static>) -> Self {
         self.flags
             .insert(user.clone(), Err("flag service down".to_owned()));
         self
@@ -147,7 +147,7 @@ impl World {
         Connectors::new(
             sources,
             Some(Arc::new(self.source(SourceKind::Native))),
-            FakeMacroConnectEnabledFlag(self.flags.clone()),
+            FakeQuewdConnectEnabledFlag(self.flags.clone()),
             FakeOverlays(Self::overlays()),
         )
     }
@@ -174,7 +174,7 @@ impl Source for Down {
 
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, rootcause::Report> {
         if self.store_down {
             return Err(rootcause::report!("store down"));
@@ -192,13 +192,13 @@ impl Source for Down {
     async fn holders(
         &self,
         app: &ConnectorId,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         self.source.holders(app).await
     }
 
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, rootcause::Report> {
         self.source.start_connect(user, key).await
@@ -206,7 +206,7 @@ impl Source for Down {
 
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, rootcause::Report> {
         self.source.complete_connect(user, app).await
@@ -214,7 +214,7 @@ impl Source for Down {
 
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), rootcause::Report> {
@@ -223,7 +223,7 @@ impl Source for Down {
 
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), rootcause::Report> {
@@ -232,7 +232,7 @@ impl Source for Down {
 
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report> {
         if self.removal_down {
@@ -244,7 +244,7 @@ impl Source for Down {
     /// Closing fails as removing does while revocation is down.
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), rootcause::Report> {
         self.remove(user, key).await
@@ -660,9 +660,9 @@ async fn an_mcp_only_connection_gives_no_api_access() {
 
 #[tokio::test]
 async fn holders_are_only_users_whose_counted_connection_gives_api() {
-    let flagged_old = MacroUserIdStr::parse_from_str("macro|flagged-old@example.com").unwrap();
+    let flagged_old = QuewdUserIdStr::parse_from_str("macro|flagged-old@example.com").unwrap();
     let mut disabled = FakeRow::new(
-        MacroUserIdStr::parse_from_str("macro|disabled@example.com").unwrap(),
+        QuewdUserIdStr::parse_from_str("macro|disabled@example.com").unwrap(),
         SourceKind::Pipedream,
         app_key("granola"),
         true,
@@ -955,7 +955,7 @@ async fn the_shared_fake_puts_each_connection_where_the_rules_count_it() {
     let fake = FakeConnectors::new()
         .with_connect_app("linear", true)
         .with_overlay("stripe", STRIPE_SERVER)
-        .with_macro_connect_enabled(&other_user())
+        .with_quewd_connect_enabled(&other_user())
         .with_connection(&user(), FakeConnection::app("linear"))
         .with_connection(&user(), FakeConnection::app("stripe").disabled())
         .with_connection(&other_user(), FakeConnection::app("linear"));
@@ -1064,7 +1064,7 @@ async fn a_connect_api_handle_names_no_credential_but_a_pipedream_one_does() {
     let fake = FakeConnectors::new()
         .with_catalog_app("linear")
         .with_connect_app("attio", true)
-        .with_macro_connect_enabled(&user())
+        .with_quewd_connect_enabled(&user())
         .with_connection(&user(), FakeConnection::app("attio"))
         .with_connection(&other_user(), FakeConnection::app("linear"));
     let connectors = fake.build();

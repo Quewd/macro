@@ -243,7 +243,7 @@ function PhaseStatus(props: {
 }
 
 /** Objects a teammate already imported; this import links to their copies. */
-function AlreadyInMacro(props: {
+function AlreadyInQuewd(props: {
   summary: string;
   entries: (ImportPlanEntry & { alreadyImported: ImportedCopy })[];
   entityHref: (copy: ImportedCopy) => string | undefined;
@@ -315,7 +315,7 @@ type ImportPlanCardProps = {
   totals: ImportTotal[];
   /** What planning is doing, while the plan is still being made. */
   planningStatus: string;
-  alreadyInMacroSummary: string;
+  alreadyInQuewdSummary: string;
   /** Objects a teammate already imported, left out of the plan tree. */
   alreadyInMacro: (ImportPlanEntry & { alreadyImported: ImportedCopy })[];
   /** Where a teammate's copy opens; `undefined` when it cannot be linked. */
@@ -586,8 +586,8 @@ function PlanContents(
         </Show>
       </Show>
       <Show when={props.alreadyInMacro.length > 0 && !planFailed()}>
-        <AlreadyInMacro
-          summary={props.alreadyInMacroSummary}
+        <AlreadyInQuewd
+          summary={props.alreadyInQuewdSummary}
           entries={props.alreadyInMacro}
           entityHref={props.entityHref}
           onOpenEntity={props.onOpenEntity}

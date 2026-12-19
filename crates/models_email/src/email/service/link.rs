@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -14,7 +14,7 @@ mod test;
 pub struct Link {
     pub id: Uuid,
     #[schema(value_type = String)]
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     pub fusionauth_user_id: String,
     #[schema(value_type = String)]
     pub email_address: EmailStr<'static>,
@@ -44,7 +44,7 @@ impl std::fmt::Debug for Link {
 impl Link {
     /// Client-side mirror of the `email_links.is_primary` generated column,
     /// for constructing a [`Link`] that hasn't been persisted yet.
-    pub fn derive_is_primary(macro_id: &MacroUserIdStr<'_>, email_address: &EmailStr<'_>) -> bool {
+    pub fn derive_is_primary(macro_id: &QuewdUserIdStr<'_>, email_address: &EmailStr<'_>) -> bool {
         email_address
             .0
             .as_ref()

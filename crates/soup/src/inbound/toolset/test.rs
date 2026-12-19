@@ -26,7 +26,7 @@ fn test_list_entities_schema_validation() {
 }
 
 #[test]
-fn test_list_entities_schema_guides_macro_task_queries() {
+fn test_list_entities_schema_guides_quewd_task_queries() {
     let validated = generate_validated_input_schema::<ListEntities>().unwrap();
     let schema_json = serde_json::to_string(&validated.schema).unwrap();
 
@@ -45,7 +45,7 @@ fn test_list_entities_schema_guides_macro_task_queries() {
 }
 
 #[test]
-fn test_macro_task_completed_assigned_to_me_filter_deserializes() {
+fn test_quewd_task_completed_assigned_to_me_filter_deserializes() {
     let input = serde_json::json!({
         "includeTypes": ["document"],
         "df": {
@@ -441,7 +441,7 @@ fn test_from_soup_item_resolves_tags_via_caller_map() {
         appearance: None,
         id: Uuid::new_v4(),
         document_version_id: 1,
-        owner_id: Owner::try_from("macro|user1@test.com".to_string()).unwrap(),
+        owner_id: Owner::try_from("macro|user1@test.example.com".to_string()).unwrap(),
         name: "tagged.md".to_string(),
         file_type: None,
         sha: None,

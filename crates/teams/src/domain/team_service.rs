@@ -20,12 +20,12 @@ use channels::domain::{
 use entity_access::domain::models::{
     AdminTeamRole, EntityAccessReceipt, MemberTeamRole, OwnerTeamRole,
 };
-use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{QuewdEventBroker, NoopQuewdEventBroker};
 use quewd_user_id::{
     cowlike::CowLike,
     email::{Email, ReadEmailParts},
     lowercased::Lowercase,
-    user_id::MacroUserIdStr,
+    user_id::QuewdUserIdStr,
 };
 use roles_and_permissions::domain::{
     model::{RoleId, UserRolesAndPermissionsError},
@@ -47,7 +47,7 @@ use crate::domain::{
     events::{
         OwnedEntityMetadata, TeamAutoJoinDomainToggledMetadata, TeamCreatedMetadata,
         TeamDeletedMetadata, TeamInviteCreatedMetadata, TeamInviteRejectedMetadata,
-        TeamInviteRevokedMetadata, TeamJoinMethod, TeamMacroEvent, TeamMemberJoinedMetadata,
+        TeamInviteRevokedMetadata, TeamJoinMethod, TeamQuewdEvent, TeamMemberJoinedMetadata,
         TeamMemberRemovedMetadata, TeamMemberRoleChangedMetadata, TeamUpdatedMetadata,
     },
     invite_rewards::{InviteRewardEvent, InviteRewarder, NoOpInviteRewarder},
@@ -123,7 +123,7 @@ pub struct TeamServiceImpl<
     TCRMS,
     TA = NoOpTeamAnalytics,
     CNE = NoOpContactsEnqueuer,
-    EB = NoopMacroEventBroker,
+    EB = NoopQuewdEventBroker,
     OSR = NoOpOpenSeatRelease,
     OEC = UnwiredOwnedEntityCleanup,
 > where
@@ -136,7 +136,7 @@ pub struct TeamServiceImpl<
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker,
+    EB: QuewdEventBroker,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -190,7 +190,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker + Clone,
+    EB: QuewdEventBroker + Clone,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -225,7 +225,7 @@ impl<TR, CR, CS, URPS, NI, CE, TCRMS>
         TCRMS,
         NoOpTeamAnalytics,
         NoOpContactsEnqueuer,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         NoOpOpenSeatRelease,
         UnwiredOwnedEntityCleanup,
     >
@@ -272,7 +272,7 @@ impl<TR, CR, CS, URPS, NI, CE, TCRMS, TA>
         TCRMS,
         TA,
         NoOpContactsEnqueuer,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
         NoOpOpenSeatRelease,
         UnwiredOwnedEntityCleanup,
     >
@@ -311,7 +311,7 @@ where
             team_crm_settings_repository,
             team_analytics,
             contacts_enqueuer: NoOpContactsEnqueuer,
-            event_broker: NoopMacroEventBroker,
+            event_broker: NoopQuewdEventBroker,
             open_seat_release: NoOpOpenSeatRelease,
             owned_entity_cleanup: UnwiredOwnedEntityCleanup,
             invite_rewarder: Arc::new(NoOpInviteRewarder),
@@ -332,7 +332,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker,
+    EB: QuewdEventBroker,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -344,7 +344,7 @@ where
     async fn join_team_directly(
         &self,
         team_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         join_method: TeamJoinMethod,
         seat_billing: SeatBilling,
     ) -> Result<Option<TeamMember<'static>>, JoinTeamDirectlyError> {
@@ -368,7 +368,7 @@ where
         let teammate_ids = self.welcome_member(&team_member).await;
         // NOTE: no TeamJoined analytics event here - that event is tied to
         // the team invite that was accepted, and a direct join has none.
-        self.publish_team_event(&TeamMacroEvent::member_joined(TeamMemberJoinedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::member_joined(TeamMemberJoinedMetadata {
             team_id,
             member_id: team_member.user_id.clone().into_owned(),
             teammate_ids,
@@ -382,7 +382,7 @@ where
     /// The best-effort side effects of a join, once it has committed: seed
     /// the member's CRM from their sent mail, and tell the member and their
     /// teammates about each other. Returns the teammates.
-    async fn welcome_member(&self, member: &TeamMember<'_>) -> Vec<MacroUserIdStr<'static>> {
+    async fn welcome_member(&self, member: &TeamMember<'_>) -> Vec<QuewdUserIdStr<'static>> {
         // A missed enqueue is covered by per-message CRM fan-out, and the
         // email-service consumer is idempotent, so it never fails the join.
         if let Err(e) = self
@@ -528,7 +528,7 @@ where
         &self,
         team_id: &uuid::Uuid,
         subscription_id: &stripe::SubscriptionId,
-        except: Option<&MacroUserIdStr<'_>>,
+        except: Option<&QuewdUserIdStr<'_>>,
     ) -> Result<Vec<TeamMember<'static>>, E>
     where
         E: From<TeamError> + From<CustomerError>,
@@ -633,7 +633,7 @@ where
         event_broker: EB2,
     ) -> TeamServiceImpl<TR, CR, CS, URPS, NI, CE, TCRMS, TA, CNE, EB2, OSR, OEC>
     where
-        EB2: MacroEventBroker,
+        EB2: QuewdEventBroker,
     {
         TeamServiceImpl {
             team_repository: self.team_repository,
@@ -694,8 +694,8 @@ where
     /// Rewards `inviter` for `joined`, best-effort: the join already happened.
     pub(crate) async fn reward_inviter(
         &self,
-        inviter: &MacroUserIdStr<'_>,
-        joined: &MacroUserIdStr<'_>,
+        inviter: &QuewdUserIdStr<'_>,
+        joined: &QuewdUserIdStr<'_>,
         event_key: String,
     ) {
         if inviter == joined {
@@ -747,7 +747,7 @@ where
         removed_member: &RemovedTeamMember<'_>,
         seat_included: bool,
         subscription_id: Option<&stripe::SubscriptionId>,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         left_channel_ids: &[uuid::Uuid],
         failed_step: &'static str,
     ) {
@@ -792,7 +792,7 @@ where
     async fn restore_pending_seat_change(
         &self,
         subscription_id: Option<&stripe::SubscriptionId>,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         pending_downgrade: Option<SeatDowngrade>,
     ) {
         if let (Some(subscription), Some(downgrade)) = (subscription_id, pending_downgrade) {
@@ -820,7 +820,7 @@ where
     async fn delete_team_as(
         &self,
         team_id: uuid::Uuid,
-        actor_user_id: MacroUserIdStr<'static>,
+        actor_user_id: QuewdUserIdStr<'static>,
     ) -> Result<(), DeleteTeamError> {
         let members = self.team_repository.get_all_team_members(&team_id).await?;
         let member_user_ids: Vec<_> = members
@@ -863,7 +863,7 @@ where
             self.send_directory_changed(&team_id, member_user_ids.clone(), member_user_ids.clone())
                 .await;
         }
-        self.publish_team_event(&TeamMacroEvent::deleted(TeamDeletedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::deleted(TeamDeletedMetadata {
             team_id,
             actor_user_id,
             member_user_ids,
@@ -901,8 +901,8 @@ where
     async fn remove_member(
         &self,
         team_id: uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
-        removed_by_id: MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'_>,
+        removed_by_id: QuewdUserIdStr<'static>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let enterprise = self
             .team_repository
@@ -1127,7 +1127,7 @@ where
             role: removed_member.member.role,
         })
         .await;
-        self.publish_team_event(&TeamMacroEvent::member_removed(TeamMemberRemovedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::member_removed(TeamMemberRemovedMetadata {
             team_id,
             member_id: removed_member.member.user_id.into_owned(),
             removed_by: removed_by_id,
@@ -1141,7 +1141,7 @@ where
         dead_code,
         reason = "team mutations publish events in follow-up changes"
     )]
-    fn publish_team_event(&self, event: &TeamMacroEvent) {
+    fn publish_team_event(&self, event: &TeamQuewdEvent) {
         drop(self.event_broker.send_event(event).inspect_err(|error| {
             tracing::error!(error = ?error, "failed to schedule team event");
         }));
@@ -1163,8 +1163,8 @@ where
     async fn teammate_ids_except(
         &self,
         team_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
-    ) -> Vec<MacroUserIdStr<'static>> {
+        user_id: &QuewdUserIdStr<'_>,
+    ) -> Vec<QuewdUserIdStr<'static>> {
         let Some(team_with_members) = self
             .team_repository
             .get_team_by_id(team_id)
@@ -1200,8 +1200,8 @@ where
 
     async fn enqueue_joining_user_contacts(
         &self,
-        user_id: &MacroUserIdStr<'_>,
-        teammate_ids: &[MacroUserIdStr<'static>],
+        user_id: &QuewdUserIdStr<'_>,
+        teammate_ids: &[QuewdUserIdStr<'static>],
     ) {
         if teammate_ids.is_empty() {
             return;
@@ -1233,8 +1233,8 @@ where
     async fn send_teammates_changed(
         &self,
         team_id: &uuid::Uuid,
-        member: &MacroUserIdStr<'_>,
-        roster: &[MacroUserIdStr<'static>],
+        member: &QuewdUserIdStr<'_>,
+        roster: &[QuewdUserIdStr<'static>],
     ) {
         if roster.is_empty() {
             return;
@@ -1253,8 +1253,8 @@ where
     async fn send_directory_changed(
         &self,
         team_id: &uuid::Uuid,
-        users: Vec<MacroUserIdStr<'static>>,
-        changed: Vec<MacroUserIdStr<'static>>,
+        users: Vec<QuewdUserIdStr<'static>>,
+        changed: Vec<QuewdUserIdStr<'static>>,
     ) {
         self.contacts_enqueuer
             .directory_changed(users, changed)
@@ -1308,7 +1308,7 @@ where
     async fn link_owner_subscription_locked(
         &self,
         team_id: &uuid::Uuid,
-        joining: Option<&MacroUserIdStr<'_>>,
+        joining: Option<&QuewdUserIdStr<'_>>,
     ) -> Result<Option<stripe::SubscriptionId>, GetTeamSubscriptionError> {
         let team_owner = self
             .team_repository
@@ -1376,7 +1376,7 @@ where
 
     /// Whether the user's Stripe customer still has an active or trialing
     /// subscription.
-    async fn has_live_subscription(&self, user_id: &MacroUserIdStr<'_>) -> Result<bool, TeamError> {
+    async fn has_live_subscription(&self, user_id: &QuewdUserIdStr<'_>) -> Result<bool, TeamError> {
         let Some(customer_id) = self.team_repository.get_stripe_customer_id(user_id).await? else {
             return Ok(false);
         };
@@ -1395,7 +1395,7 @@ where
     async fn joining_seat_plan(
         &self,
         team_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         subscription_id: &stripe::SubscriptionId,
         plan: SeatPlan,
     ) -> Result<SeatPlan, JoinTeamError> {
@@ -1416,7 +1416,7 @@ where
 
     /// The inviter's display name for invite emails. The email falls back to the
     /// inviter's address, so a failed lookup is logged rather than failing the invite.
-    async fn inviter_name(&self, inviter: &MacroUserIdStr<'_>) -> Option<String> {
+    async fn inviter_name(&self, inviter: &QuewdUserIdStr<'_>) -> Option<String> {
         self.team_repository
             .get_user_display_name(inviter)
             .await
@@ -1429,7 +1429,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn send_invite_notification(
         &self,
-        recipient_id: MacroUserIdStr<'_>,
+        recipient_id: QuewdUserIdStr<'_>,
         team_invite_id: uuid::Uuid,
         notification: InviteToTeamMetadata,
     ) -> anyhow::Result<()> {
@@ -1497,7 +1497,7 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker + Clone,
+    EB: QuewdEventBroker + Clone,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
@@ -1528,14 +1528,14 @@ where
     TCRMS: TeamCrmSettingsRepository,
     TA: TeamAnalytics,
     CNE: ContactsEnqueuer,
-    EB: MacroEventBroker + Clone,
+    EB: QuewdEventBroker + Clone,
     OSR: OpenSeatRelease,
     OEC: OwnedEntityCleanup,
 {
     #[tracing::instrument(skip(self), err)]
     async fn create_team(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         team_name: &str,
         subscription_id: Option<&stripe::SubscriptionId>,
         allow_domain_join: bool,
@@ -1602,7 +1602,7 @@ where
             team_name: team.name().to_owned(),
         })
         .await;
-        self.publish_team_event(&TeamMacroEvent::created(TeamCreatedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::created(TeamCreatedMetadata {
             team_id: *team.id(),
             name: team.name().to_owned(),
             slug: team.slug().to_owned(),
@@ -1619,7 +1619,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn is_user_premium(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<stripe::SubscriptionId>, TeamError> {
         let Some(customer_id) = self.team_repository.get_stripe_customer_id(user_id).await? else {
             return Ok(None);
@@ -1751,7 +1751,7 @@ where
             for invite in &invited {
                 if self
                     .send_invite_notification(
-                        MacroUserIdStr::try_from_email(invite.email.as_ref())
+                        QuewdUserIdStr::try_from_email(invite.email.as_ref())
                             .expect("this cannot fail"),
                         invite.team_invite_id,
                         InviteToTeamMetadata {
@@ -1797,7 +1797,7 @@ where
                 team_name: team_name.clone(),
             })
             .await;
-            self.publish_team_event(&TeamMacroEvent::invite_created(TeamInviteCreatedMetadata {
+            self.publish_team_event(&TeamQuewdEvent::invite_created(TeamInviteCreatedMetadata {
                 team_id,
                 invite_id: invite.team_invite_id,
                 email: invite.email.as_ref().to_owned(),
@@ -1830,7 +1830,7 @@ where
     async fn remove_user_from_team(
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let team_id =
             quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
@@ -1881,7 +1881,7 @@ where
     async fn remove_team_agent(
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let team_id =
             quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
@@ -1899,8 +1899,8 @@ where
     async fn take_back_team_agent(
         &self,
         team_id: uuid::Uuid,
-        agent_user_id: &MacroUserIdStr<'_>,
-        removed_by: MacroUserIdStr<'static>,
+        agent_user_id: &QuewdUserIdStr<'_>,
+        removed_by: QuewdUserIdStr<'static>,
     ) -> Result<(), RemoveUserFromTeamError> {
         self.remove_member(team_id, agent_user_id, removed_by).await
     }
@@ -1908,7 +1908,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn reject_invitation(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         team_invite_id: &uuid::Uuid,
     ) -> Result<(), RemoveTeamInviteError> {
         let team_invite = self
@@ -1924,7 +1924,7 @@ where
             .delete_team_invite(&team_invite.team_id, team_invite_id)
             .await?;
 
-        self.publish_team_event(&TeamMacroEvent::invite_rejected(
+        self.publish_team_event(&TeamQuewdEvent::invite_rejected(
             TeamInviteRejectedMetadata {
                 team_id: team_invite.team_id,
                 invite_id: team_invite.team_invite_id,
@@ -1958,7 +1958,7 @@ where
             .delete_team_invite(&team_id, team_invite_id)
             .await?;
 
-        self.publish_team_event(&TeamMacroEvent::invite_revoked(TeamInviteRevokedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::invite_revoked(TeamInviteRevokedMetadata {
             team_id,
             invite_id: team_invite.team_invite_id,
             email: team_invite.email.as_ref().to_owned(),
@@ -1987,7 +1987,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn remove_user_from_all_teams(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromAllTeamsError> {
         let teams = self.team_repository.get_user_teams(user_id).await?;
         for team in teams {
@@ -2015,7 +2015,7 @@ where
     async fn join_team(
         &self,
         team_invite_id: &uuid::Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<TeamMember<'_>, JoinTeamError> {
         let team_id = self
             .team_repository
@@ -2053,7 +2053,7 @@ where
             role: team_member.role,
         })
         .await;
-        self.publish_team_event(&TeamMacroEvent::member_joined(TeamMemberJoinedMetadata {
+        self.publish_team_event(&TeamQuewdEvent::member_joined(TeamMemberJoinedMetadata {
             team_id: team_member.team_id,
             member_id: team_member.user_id.clone().into_owned(),
             teammate_ids,
@@ -2175,7 +2175,7 @@ where
     #[tracing::instrument(skip_all, fields(team_id = tracing::field::Empty, restored = tracing::field::Empty), err)]
     async fn restore_member_seat_roles(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RestorePermissionsForTeamMembersError> {
         let span = tracing::Span::current();
         let Some(team_id) = self
@@ -2245,7 +2245,7 @@ where
     async fn set_team_member_plan(
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         plan: SeatPlan,
     ) -> Result<TeamMember<'static>, SetTeamMemberPlanError> {
         let team_id =
@@ -2558,14 +2558,14 @@ where
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn get_user_teams(&self, user_id: &MacroUserIdStr<'_>) -> Result<Vec<Team>, TeamError> {
+    async fn get_user_teams(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Vec<Team>, TeamError> {
         self.team_repository.get_user_teams(user_id).await
     }
 
     #[tracing::instrument(skip(self), err)]
     async fn get_user_invites(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<TeamInviteDetails>, TeamError> {
         self.team_repository.get_user_team_invites(user_id).await
     }
@@ -2638,7 +2638,7 @@ where
                     self.team_repository
                         .patch_team_user_role(&team_id, &update.team_user_id, update.role)
                         .await?;
-                    self.publish_team_event(&TeamMacroEvent::member_role_changed(
+                    self.publish_team_event(&TeamQuewdEvent::member_role_changed(
                         TeamMemberRoleChangedMetadata {
                             team_id,
                             actor_user_id: actor_user_id.clone(),
@@ -2653,7 +2653,7 @@ where
 
         self.team_repository.patch_team(&team_id, req).await?;
         if req.name.is_some() || req.slug.is_some() {
-            self.publish_team_event(&TeamMacroEvent::updated(TeamUpdatedMetadata {
+            self.publish_team_event(&TeamQuewdEvent::updated(TeamUpdatedMetadata {
                 team_id,
                 actor_user_id,
                 name: req.name.clone(),
@@ -2667,7 +2667,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn get_team_user_permissions(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<HashSet<roles_and_permissions::domain::model::PermissionId>, TeamError> {
         self.user_roles_and_permissions_service
             .get_user_permissions(user_id)
@@ -2713,7 +2713,7 @@ where
             .team_repository
             .toggle_auto_join_domain(&team_id)
             .await?;
-        self.publish_team_event(&TeamMacroEvent::auto_join_domain_toggled(
+        self.publish_team_event(&TeamQuewdEvent::auto_join_domain_toggled(
             TeamAutoJoinDomainToggledMetadata {
                 team_id,
                 actor_user_id,
@@ -2740,7 +2740,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn try_join_team_by_domain(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<TeamMember<'static>>, JoinTeamDirectlyError> {
         let Some(team_id) = self.team_repository.get_team_id_by_domain(user_id).await? else {
             return Ok(None);
@@ -2759,7 +2759,7 @@ where
     async fn add_team_agent(
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<TeamMember<'static>, JoinTeamDirectlyError> {
         let team_id = quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
             .map_err(|_| TeamError::TeamDoesNotExist)?;
@@ -2783,7 +2783,7 @@ where
     async fn undo_team_agent_join(
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent_user_id: &MacroUserIdStr<'_>,
+        agent_user_id: &QuewdUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let team_id = quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
             .map_err(|_| RemoveUserFromTeamError::TeamDoesNotExist)?;

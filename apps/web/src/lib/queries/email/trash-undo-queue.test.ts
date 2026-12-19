@@ -2,7 +2,7 @@ import { normalizedCacheExchange } from '@graphql-cache/exchange/normalized-cach
 import { optimisticResolversExchange } from '@graphql-cache/exchange/optimistic-resolvers';
 import type { CacheHost } from '@graphql-cache/host/types';
 import type { MutationSettlement } from '@graphql-cache/protocol';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createEmailMailboxEffectsExchange } from '@service-storage/email-mailbox-effects-exchange';
 import {
   createEmailRestoreDeletionExchange,

@@ -915,11 +915,11 @@ export default {
     personal: 'Personlig',
   },
   bookingPage: {
-    backToMacro: 'Tilbake til Quewd',
+    backToQuewd: 'Tilbake til Quewd',
     brandLabel: 'Quewd Timebestilling',
     brandProduct: 'Timebestilling',
     language: 'Språk',
-    schedulingByMacro: 'Timebestilling fra Quewd',
+    schedulingByQuewd: 'Timebestilling fra Quewd',
     pageLoading: 'Laster inn bookingsiden…',
     pageUnavailable: 'Denne bookingsiden er ikke tilgjengelig.',
     pageUnreachable: 'Kunne ikke laste inn denne bookingsiden.',
@@ -1565,7 +1565,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Kalenderen din viser deg som fraværende i dette tidsrommet; overlappende invitasjoner forblir urørt.',
     guestEditsRestricted: 'Bare arrangøren kan endre denne hendelsen.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Gi denne hendelsen en varighet før du legger til en Quewd-samtale.',
     callDetailsNotUpdated:
       'Hendelsen er lagret, men samtaledetaljene kunne ikke oppdateres',
@@ -1749,7 +1749,7 @@ export default {
     detailsOutOfOffice: 'Ikke på kontoret',
     detailsSnapshot:
       'Din kopi av en delt hendelse. Den oppdateres ikke når arrangøren endrer den.',
-    joinMacroCall: 'Bli med i Quewd-samtale',
+    joinQuewdCall: 'Bli med i Quewd-samtale',
     joinGoogleMeet: 'Bli med i Google Meet',
     joinMicrosoftTeams: 'Bli med i Microsoft Teams',
     joinMeeting: 'Bli med i møtet',

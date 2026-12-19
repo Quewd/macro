@@ -189,13 +189,13 @@ where
 /// Quewd AI's bot but is that client's: it goes by the client's name and does
 /// not make the thread Quewd AI's, so replies to it never pull Quewd AI in.
 fn transcript_message(message: &Message) -> TranscriptMessage {
-    let is_macro_bot =
+    let is_quewd_bot =
         message.sender_id.as_bot().map(|bot| bot.bot_id()) == Some(bot_id::MACRO_AI_BOT_ID);
     let client = message
         .sender_id
         .as_bot()
         .and(message.triggered_via.as_ref());
-    let from_agent = is_macro_bot && client.is_none();
+    let from_agent = is_quewd_bot && client.is_none();
     let sender = match (client, &message.bot_profile) {
         (Some(client), _) => client.clone(),
         (None, Some(profile)) if !from_agent => profile.name.clone(),

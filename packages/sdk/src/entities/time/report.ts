@@ -5,8 +5,8 @@ import type {
   TimeScopeName,
   TimeTotal as TimeTotalRecord,
 } from '../../../generated/storage/types.gen';
-import { MacroError } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
 import type { Initiative } from '../initiatives/initiative';
 import { Task } from '../tasks/task';
@@ -112,14 +112,14 @@ const GROUPINGS: readonly TimeGrouping[] = ['person', 'task', 'day'];
 
 function checkGrouping(method: string, field: string, value: unknown): void {
   if (!GROUPINGS.includes(value as TimeGrouping))
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`${field}\` is one of person, task or day, not ${String(value)}.`,
     );
 }
 
 function checkScope(method: string, scope: ReportScope): void {
   if (!['project', 'mine', 'team'].includes(scope.scope))
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`scope\` is 'mine' or 'team', not ${String(scope.scope)}; a project's time is initiative.timeSummary.`,
     );
 }
@@ -138,7 +138,7 @@ function scopeQuery(scope: ReportScope): {
     : { scope: scope.scope };
 }
 
-function keyOf(client: MacroClient, key: TimeGroupKeyRecord): TimeTotalKey {
+function keyOf(client: QuewdClient, key: TimeGroupKeyRecord): TimeTotalKey {
   return match(key)
     .with(
       { by: 'person' },
@@ -156,25 +156,25 @@ function keyOf(client: MacroClient, key: TimeGroupKeyRecord): TimeTotalKey {
     )
     .with({ by: 'day' }, ({ date }): TimeTotalKey => ({ by: 'day', date }))
     .exhaustive((unknown) => {
-      throw new MacroError(
+      throw new QuewdError(
         `A time summary total is for something this SDK does not know: ${JSON.stringify(unknown)}.`,
       );
     });
 }
 
-function totalOf(client: MacroClient, total: TimeTotalRecord): TimeTotal {
+function totalOf(client: QuewdClient, total: TimeTotalRecord): TimeTotal {
   return { key: keyOf(client, total.key), minutes: total.minutes };
 }
 
 /** @internal `initiative.timeSummary` and `macro.time.summary`. */
 export async function readTimeSummary(
-  client: MacroClient,
+  client: QuewdClient,
   method: string,
   scope: ReportScope,
   opts: TimeSummaryOptions,
 ): Promise<TimeSummary> {
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(
+    throw new QuewdError(
       `${method} takes an options object, { from, to, groupBy, thenBy }.`,
     );
   rejectUnknownOptions(method, opts, {
@@ -218,13 +218,13 @@ export async function readTimeSummary(
 
 /** @internal `initiative.exportTime` and `macro.time.export`. */
 export async function readTimeExport(
-  client: MacroClient,
+  client: QuewdClient,
   method: string,
   scope: ReportScope,
   opts: TimePeriodOptions,
 ): Promise<TimeExport> {
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(`${method} takes an options object, { from, to }.`);
+    throw new QuewdError(`${method} takes an options object, { from, to }.`);
   rejectUnknownOptions(method, opts, {
     ...(scope.scope !== 'project' && { scope: true }),
     from: true,

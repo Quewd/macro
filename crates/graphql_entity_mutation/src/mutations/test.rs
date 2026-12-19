@@ -8,7 +8,7 @@ use entity_mutation::{
 };
 use graphql_permission::GraphqlEntityAccessLevel;
 use graphql_soup::SoupEntityEdges;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_permissions::share_permission::{LinkShare, access_level::AccessLevel};
 use tracing::{
@@ -253,7 +253,7 @@ impl QueryRoot {
 async fn appearance_preserves_a_committed_write_when_soup_hydration_fails() {
     let schema = Schema::build(QueryRoot, async_graphql::EmptyMutation, EmptySubscription)
         .data(EntityMutationActor {
-            user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+            user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
             organization_id: None,
         })
         .finish();
@@ -299,7 +299,7 @@ async fn appearance_requires_an_actor_and_preserves_domain_refusals() {
     assert!(response.errors[0].message.contains("EntityMutationActor"));
     let response = schema
         .execute(Request::new(OPERATION).data(EntityMutationActor {
-            user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+            user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
             organization_id: None,
         }))
         .await;
@@ -324,7 +324,7 @@ async fn appearance_requires_an_actor_and_preserves_domain_refusals() {
 async fn mutation_results_return_typed_errors() {
     let service = Arc::new(UnavailableEntityMutationService);
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: Some(42),
     };
     let request = Request::new(
@@ -383,7 +383,7 @@ async fn mutation_results_return_typed_errors() {
 #[tokio::test]
 async fn unsupported_soup_deletion_is_a_graphql_error() {
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: Some(42),
     };
     let response = Schema::build(QueryRoot, async_graphql::EmptyMutation, EmptySubscription)
@@ -402,7 +402,7 @@ async fn unsupported_soup_deletion_is_a_graphql_error() {
 #[tokio::test]
 async fn an_effect_error_preserves_committed_batch_outcomes() {
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: None,
     };
     let response = Schema::build(QueryRoot, async_graphql::EmptyMutation, EmptySubscription)
@@ -474,7 +474,7 @@ async fn duplicate_rejects_two_folder_roots_before_dispatched_writes() {
 #[tokio::test]
 async fn duplicate_caps_folder_roots_across_aliases() {
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: None,
     };
     let response = Schema::build(
@@ -509,7 +509,7 @@ async fn duplicate_caps_folder_roots_across_aliases() {
 #[tokio::test]
 async fn database_and_form_deletions_are_soup_cache_deletions() {
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: Some(42),
     };
     let response = Schema::build(QueryRoot, async_graphql::EmptyMutation, EmptySubscription)
@@ -808,7 +808,7 @@ async fn batch_span_records_per_item_failures() {
     let fields = RecordedSpanFields::default();
     let _guard = tracing::subscriber::set_default(Registry::default().with(fields.clone()));
     let actor = EntityMutationActor {
-        user_id: MacroUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str("macro|graphql-test@example.com").unwrap(),
         organization_id: Some(42),
     };
     let response = Schema::build(

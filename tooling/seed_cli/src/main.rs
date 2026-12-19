@@ -9,7 +9,7 @@ use anyhow::Context;
 use clap::Parser;
 use entity::EntityCommand;
 use fusionauth::FusionAuthClient;
-use quewd_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::QuewdEntrypoint;
 use quewd_env::Environment;
 use service::{auth::Auth, db::Db};
 use sqlx::postgres::PgPoolOptions;
@@ -32,7 +32,7 @@ pub struct Cli {
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
     // Force to use local tracing
-    MacroEntrypoint::new(Environment::Local).init();
+    QuewdEntrypoint::new(Environment::Local).init();
     let cli = Cli::parse();
     // The gmail entity talks only to Google — dispatch it before the required
     // env vars / database connection so it works without the local stack.

@@ -3,10 +3,10 @@ import { useCurrentTeamQuery } from '@queries/team/teams';
 import { type Accessor, createEffect, createMemo } from 'solid-js';
 import { createAssertedContextProvider } from './createContext';
 
-export const MACRO_TEAM_SLUG = 'MACRO';
+export const QUEWD_TEAM_SLUG = 'MACRO';
 
 type TeamContextValue = {
-  isMacroTeam: Accessor<boolean>;
+  isQuewdTeam: Accessor<boolean>;
 };
 
 export const [TeamContextProvider, useTeamContext] =
@@ -15,9 +15,9 @@ export const [TeamContextProvider, useTeamContext] =
     const currentTeam = useCurrentTeamQuery();
     // Guarded: `data` suspends while the team query waits on sign-in, and this
     // provider wraps the whole app.
-    const isMacroTeam = createMemo(
+    const isQuewdTeam = createMemo(
       () =>
-        currentTeam.isSuccess && currentTeam.data?.team.slug === MACRO_TEAM_SLUG
+        currentTeam.isSuccess && currentTeam.data?.team.slug === QUEWD_TEAM_SLUG
     );
 
     // Keep the PostHog team group in step with membership: creating, joining,
@@ -30,10 +30,10 @@ export const [TeamContextProvider, useTeamContext] =
     });
 
     return {
-      isMacroTeam,
+      isQuewdTeam,
     };
   });
 
-export function useIsMacroTeam() {
-  return useTeamContext().isMacroTeam;
+export function useIsQuewdTeam() {
+  return useTeamContext().isQuewdTeam;
 }

@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 async fn fixture(db: &PgPool) -> (PgMailboxSync, Uuid) {
     let (repo, link) = super::super::test::fixture(db).await;
@@ -21,7 +21,7 @@ async fn due(db: &PgPool, link: Uuid) {
     sqlx::query!("UPDATE email_sync_streams SET next_run_at = now() WHERE link_id = $1 AND kind = 'contacts'",link).execute(db).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn multiple_addresses_and_deletion_restore_header_names_without_deleting_contacts(
     db: PgPool,
 ) {
@@ -77,7 +77,7 @@ async fn multiple_addresses_and_deletion_restore_header_names_without_deleting_c
     assert_eq!(rows[1].name, None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_generation_commits_neither_cursor_nor_contact(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let work = repo
@@ -116,7 +116,7 @@ async fn stale_generation_commits_neither_cursor_nor_contact(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn expired_cursor_only_retires_missing_entries_at_final_page(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let work = repo
@@ -188,7 +188,7 @@ async fn expired_cursor_only_retires_missing_entries_at_final_page(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_in_flight_photo_cannot_restore_a_deleted_contact(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let work = repo
@@ -238,7 +238,7 @@ async fn an_in_flight_photo_cannot_restore_a_deleted_contact(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn photo_claims_take_due_sources_in_order_and_skip_backed_off_and_deleted_ones(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!(r#"

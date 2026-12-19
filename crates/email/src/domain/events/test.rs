@@ -4,8 +4,8 @@ use serde_json::json;
 
 use super::*;
 
-fn user_id(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user_id(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn timestamp() -> DateTime<Utc> {
@@ -14,11 +14,11 @@ fn timestamp() -> DateTime<Utc> {
         .with_timezone(&Utc)
 }
 
-fn new_contract_events(link_id: Uuid) -> Vec<EmailMacroEvent> {
+fn new_contract_events(link_id: Uuid) -> Vec<EmailQuewdEvent> {
     let owner = user_id("macro|owner@example.com");
 
     vec![
-        EmailMacroEvent::message_draft_synced(MessageDraftSyncedMetadata {
+        EmailQuewdEvent::message_draft_synced(MessageDraftSyncedMetadata {
             link_id,
             owner: owner.clone(),
             message_id: Uuid::new_v4(),
@@ -27,18 +27,18 @@ fn new_contract_events(link_id: Uuid) -> Vec<EmailMacroEvent> {
             provider_thread_id: "gmail-thread-1".to_string(),
             is_spam_or_trash: false,
         }),
-        EmailMacroEvent::thread_backfilled(ThreadBackfilledMetadata {
+        EmailQuewdEvent::thread_backfilled(ThreadBackfilledMetadata {
             link_id,
             owner: owner.clone(),
             thread_id: Uuid::new_v4(),
         }),
-        EmailMacroEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
+        EmailQuewdEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
             link_id,
             owner: owner.clone(),
             thread_ids: vec![Uuid::new_v4(), Uuid::new_v4()],
             reason: ThreadsReindexReason::ContactsChanged,
         }),
-        EmailMacroEvent::thread_spam_changed(ThreadSpamChangedMetadata {
+        EmailQuewdEvent::thread_spam_changed(ThreadSpamChangedMetadata {
             link_id,
             owner,
             actor: None,
@@ -172,7 +172,7 @@ fn thread_archived_wire_shape_with_origin() {
 #[test]
 fn decode_round_trips() {
     let link_id = Uuid::new_v4();
-    let original = EmailMacroEvent::message_deleted(MessageDeletedMetadata {
+    let original = EmailQuewdEvent::message_deleted(MessageDeletedMetadata {
         link_id,
         owner: user_id("macro|owner@example.com"),
         message_id: Uuid::new_v4(),
@@ -181,7 +181,7 @@ fn decode_round_trips() {
     });
 
     let payload = serde_json::to_vec(original.event()).expect("serializable");
-    let decoded = EmailMacroEvent::decode(original.key(), &payload).expect("decodable payload");
+    let decoded = EmailQuewdEvent::decode(original.key(), &payload).expect("decodable payload");
 
     assert_eq!(decoded.key(), link_id.to_string());
     assert_eq!(decoded.event(), original.event());
@@ -193,7 +193,7 @@ fn new_contract_events_decode_round_trip() {
 
     for original in new_contract_events(link_id) {
         let payload = serde_json::to_vec(original.event()).expect("serializable");
-        let decoded = EmailMacroEvent::decode(original.key(), &payload).expect("decodable payload");
+        let decoded = EmailQuewdEvent::decode(original.key(), &payload).expect("decodable payload");
 
         assert_eq!(decoded.key(), link_id.to_string());
         assert_eq!(decoded.event(), original.event());
@@ -203,7 +203,7 @@ fn new_contract_events_decode_round_trip() {
 #[test]
 fn events_are_keyed_by_link_id() {
     let link_id = Uuid::new_v4();
-    let event = EmailMacroEvent::link_disconnected(LinkDisconnectedMetadata {
+    let event = EmailQuewdEvent::link_disconnected(LinkDisconnectedMetadata {
         link_id,
         owner: user_id("macro|owner@example.com"),
         email_address: "owner@example.com".to_string(),
@@ -237,7 +237,7 @@ fn event_type_strings_follow_dot_convention() {
 
     let cases = vec![
         (
-            EmailMacroEvent::link_connected(LinkConnectedMetadata {
+            EmailQuewdEvent::link_connected(LinkConnectedMetadata {
                 link_id,
                 owner: owner.clone(),
                 email_address: "owner@example.com".to_string(),
@@ -248,7 +248,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.link_connected",
         ),
         (
-            EmailMacroEvent::link_disconnected(LinkDisconnectedMetadata {
+            EmailQuewdEvent::link_disconnected(LinkDisconnectedMetadata {
                 link_id,
                 owner: owner.clone(),
                 email_address: "owner@example.com".to_string(),
@@ -257,7 +257,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.link_disconnected",
         ),
         (
-            EmailMacroEvent::link_reauth_required(LinkReauthRequiredMetadata {
+            EmailQuewdEvent::link_reauth_required(LinkReauthRequiredMetadata {
                 link_id,
                 owner: owner.clone(),
                 email_address: "owner@example.com".to_string(),
@@ -266,7 +266,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.link_reauth_required",
         ),
         (
-            EmailMacroEvent::message_received(MessageReceivedMetadata {
+            EmailQuewdEvent::message_received(MessageReceivedMetadata {
                 link_id,
                 owner: owner.clone(),
                 message_id: Uuid::nil(),
@@ -286,7 +286,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_received",
         ),
         (
-            EmailMacroEvent::message_draft_synced(MessageDraftSyncedMetadata {
+            EmailQuewdEvent::message_draft_synced(MessageDraftSyncedMetadata {
                 link_id,
                 owner: owner.clone(),
                 message_id: Uuid::nil(),
@@ -298,7 +298,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_draft_synced",
         ),
         (
-            EmailMacroEvent::message_sent(MessageSentMetadata {
+            EmailQuewdEvent::message_sent(MessageSentMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -315,7 +315,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_sent",
         ),
         (
-            EmailMacroEvent::message_deleted(MessageDeletedMetadata {
+            EmailQuewdEvent::message_deleted(MessageDeletedMetadata {
                 link_id,
                 owner: owner.clone(),
                 message_id: Uuid::nil(),
@@ -325,7 +325,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_deleted",
         ),
         (
-            EmailMacroEvent::message_send_queued(MessageSendQueuedMetadata {
+            EmailQuewdEvent::message_send_queued(MessageSendQueuedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -337,7 +337,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_send_queued",
         ),
         (
-            EmailMacroEvent::message_send_cancelled(MessageSendCancelledMetadata {
+            EmailQuewdEvent::message_send_cancelled(MessageSendCancelledMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -348,7 +348,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.message_send_cancelled",
         ),
         (
-            EmailMacroEvent::thread_archived(ThreadArchivedMetadata {
+            EmailQuewdEvent::thread_archived(ThreadArchivedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -359,7 +359,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_archived",
         ),
         (
-            EmailMacroEvent::thread_trashed(ThreadTrashedMetadata {
+            EmailQuewdEvent::thread_trashed(ThreadTrashedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -370,7 +370,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_trashed",
         ),
         (
-            EmailMacroEvent::thread_read(ThreadReadMetadata {
+            EmailQuewdEvent::thread_read(ThreadReadMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -381,7 +381,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_read",
         ),
         (
-            EmailMacroEvent::thread_starred(ThreadStarredMetadata {
+            EmailQuewdEvent::thread_starred(ThreadStarredMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -392,7 +392,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_starred",
         ),
         (
-            EmailMacroEvent::thread_spam_changed(ThreadSpamChangedMetadata {
+            EmailQuewdEvent::thread_spam_changed(ThreadSpamChangedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -403,7 +403,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_spam_changed",
         ),
         (
-            EmailMacroEvent::thread_project_changed(ThreadProjectChangedMetadata {
+            EmailQuewdEvent::thread_project_changed(ThreadProjectChangedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: user_id("macro|actor@example.com"),
@@ -414,7 +414,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_project_changed",
         ),
         (
-            EmailMacroEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
+            EmailQuewdEvent::thread_labels_updated(ThreadLabelsUpdatedMetadata {
                 link_id,
                 owner: owner.clone(),
                 actor: actor.clone(),
@@ -433,7 +433,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_labels_updated",
         ),
         (
-            EmailMacroEvent::thread_backfilled(ThreadBackfilledMetadata {
+            EmailQuewdEvent::thread_backfilled(ThreadBackfilledMetadata {
                 link_id,
                 owner: owner.clone(),
                 thread_id: Uuid::nil(),
@@ -441,7 +441,7 @@ fn event_type_strings_follow_dot_convention() {
             "email.thread_backfilled",
         ),
         (
-            EmailMacroEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
+            EmailQuewdEvent::threads_reindex_requested(ThreadsReindexRequestedMetadata {
                 link_id,
                 owner,
                 thread_ids: vec![Uuid::nil()],
@@ -473,8 +473,8 @@ fn system_label(provider_label_id: &str) -> LabelRef {
     }
 }
 
-fn label_change(label: LabelRef, added: bool) -> EmailMacroEvent {
-    EmailMacroEvent::thread_label_change(
+fn label_change(label: LabelRef, added: bool) -> EmailQuewdEvent {
+    EmailQuewdEvent::thread_label_change(
         Uuid::nil(),
         user_id("macro|owner@example.com"),
         None,

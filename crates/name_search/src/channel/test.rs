@@ -2,13 +2,13 @@
 
 use std::collections::BTreeSet;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 use super::*;
 
 const MACRO: &str = "11111111-1111-1111-1111-111111111111";
-const MACRO_PLANNING: &str = "22222222-2222-2222-2222-222222222222";
+const QUEWD_PLANNING: &str = "22222222-2222-2222-2222-222222222222";
 const MACARONI: &str = "33333333-3333-3333-3333-333333333333";
 const GABRIEL_DM: &str = "66666666-6666-6666-6666-666666666666";
 const PETER_TEO_GROUP: &str = "77777777-7777-7777-7777-777777777777";
@@ -19,11 +19,11 @@ const DESIGN_DECKS: &str = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 const HOLLIS_DM: &str = "cccccccc-cccc-cccc-cccc-cccccccccccc";
 const UNKNOWN_BOT_DM: &str = "dddddddd-dddd-dddd-dddd-dddddddddddd";
 
-const MEMBER: &str = "macro|member@test.com";
-const GABRIEL: &str = "macro|gabriel@test.com";
+const MEMBER: &str = "macro|member@test.example.com";
+const GABRIEL: &str = "macro|gabriel@test.example.com";
 
-fn user(id: &str) -> MacroUserId<Lowercase<'_>> {
-    MacroUserId::parse_from_str(id).unwrap().lowercase()
+fn user(id: &str) -> QuewdUserId<Lowercase<'_>> {
+    QuewdUserId::parse_from_str(id).unwrap().lowercase()
 }
 
 fn ids(results: &PaginatedResult<NameSearchResult>) -> Vec<String> {
@@ -35,7 +35,7 @@ fn ids(results: &PaginatedResult<NameSearchResult>) -> Vec<String> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn member_sees_matching_channels_but_non_member_does_not(
@@ -52,7 +52,7 @@ async fn member_sees_matching_channels_but_non_member_does_not(
     )
     .await?;
 
-    assert_eq!(ids(&member_results), [MACRO_PLANNING, MACRO]);
+    assert_eq!(ids(&member_results), [QUEWD_PLANNING, MACRO]);
     assert!(member_results.items.iter().all(|hit| {
         hit.entity_type == SearchEntityType::Channels
             && hit.name.contains("<macro_em>Macro</macro_em>")
@@ -74,7 +74,7 @@ async fn member_sees_matching_channels_but_non_member_does_not(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn partial_matches_substrings_while_exact_requires_a_complete_token(
@@ -90,7 +90,7 @@ async fn partial_matches_substrings_while_exact_requires_a_complete_token(
         None,
     )
     .await?;
-    assert_eq!(ids(&prefix), [MACARONI, MACRO_PLANNING, MACRO]);
+    assert_eq!(ids(&prefix), [MACARONI, QUEWD_PLANNING, MACRO]);
 
     let infix = search_channel_names(
         &pool,
@@ -102,7 +102,7 @@ async fn partial_matches_substrings_while_exact_requires_a_complete_token(
         None,
     )
     .await?;
-    assert_eq!(ids(&infix), [MACRO_PLANNING, MACRO]);
+    assert_eq!(ids(&infix), [QUEWD_PLANNING, MACRO]);
 
     let exact_prefix = search_channel_names(
         &pool,
@@ -126,12 +126,12 @@ async fn partial_matches_substrings_while_exact_requires_a_complete_token(
         None,
     )
     .await?;
-    assert_eq!(ids(&exact_token), [MACRO_PLANNING, MACRO]);
+    assert_eq!(ids(&exact_token), [QUEWD_PLANNING, MACRO]);
     Ok(())
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn former_participant_cannot_find_channel(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -151,7 +151,7 @@ async fn former_participant_cannot_find_channel(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn direct_message_is_found_by_the_other_participants_name(
@@ -192,7 +192,7 @@ async fn direct_message_is_found_by_the_other_participants_name(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn direct_message_falls_back_to_the_email_local_part(
@@ -227,7 +227,7 @@ async fn direct_message_falls_back_to_the_email_local_part(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn viewer_is_never_part_of_their_own_direct_message_name(
@@ -260,7 +260,7 @@ async fn viewer_is_never_part_of_their_own_direct_message_name(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn display_name_skips_not_available_parts(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -281,7 +281,7 @@ async fn display_name_skips_not_available_parts(pool: Pool<Postgres>) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn unnamed_private_channel_is_found_by_any_other_participant(
@@ -322,7 +322,7 @@ async fn unnamed_private_channel_is_found_by_any_other_participant(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn every_term_must_match_the_stored_name_or_some_other_participant(
@@ -378,7 +378,7 @@ async fn every_term_must_match_the_stored_name_or_some_other_participant(
         None,
     )
     .await?;
-    assert_eq!(ids(&two_words_of_a_stored_name), [MACRO_PLANNING]);
+    assert_eq!(ids(&two_words_of_a_stored_name), [QUEWD_PLANNING]);
     assert_eq!(
         two_words_of_a_stored_name.items[0].name,
         "<macro_em>Macro</macro_em> <macro_em>Plan</macro_em>ning"
@@ -387,7 +387,7 @@ async fn every_term_must_match_the_stored_name_or_some_other_participant(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn persona_direct_messages_are_found_by_bot_name(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -433,7 +433,7 @@ async fn persona_direct_messages_are_found_by_bot_name(pool: Pool<Postgres>) -> 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn channel_types_narrow_the_search(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -484,7 +484,7 @@ async fn channel_types_narrow_the_search(pool: Pool<Postgres>) -> anyhow::Result
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn channel_ids_narrow_the_search(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -508,7 +508,7 @@ async fn channel_ids_narrow_the_search(pool: Pool<Postgres>) -> anyhow::Result<(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn pages_through_mixed_named_and_direct_message_results(
@@ -545,7 +545,7 @@ async fn pages_through_mixed_named_and_direct_message_results(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn blank_terms_and_thread_cursors_are_rejected(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -584,7 +584,7 @@ async fn blank_terms_and_thread_cursors_are_rejected(pool: Pool<Postgres>) -> an
 /// The SQL match and the Rust name resolution implement one rule: a channel is
 /// returned exactly when the name the viewer sees contains every term.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn results_match_the_names_the_viewer_sees(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -596,7 +596,7 @@ async fn results_match_the_names_the_viewer_sees(pool: Pool<Postgres>) -> anyhow
     .fetch_all(&pool)
     .await?;
     let resolved_names =
-        batch_resolve_channel_names(&pool, &channel_ids, MacroUserIdStr(viewer.clone())).await?;
+        batch_resolve_channel_names(&pool, &channel_ids, QuewdUserIdStr(viewer.clone())).await?;
     assert_eq!(resolved_names.len(), 11);
 
     for term in [
@@ -654,7 +654,7 @@ async fn results_match_the_names_the_viewer_sees(pool: Pool<Postgres>) -> anyhow
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel"))
 )]
 async fn a_left_out_word_drops_channels_whose_name_as_the_viewer_sees_it_holds_it(
@@ -694,7 +694,7 @@ async fn a_left_out_word_drops_channels_whose_name_as_the_viewer_sees_it_holds_i
     let partial = search("macro", &["plan"], false).await?;
     assert_eq!(ids(&partial), [MACRO]);
     let exact = search("macro", &["plan"], true).await?;
-    assert_eq!(ids(&exact), [MACRO_PLANNING, MACRO]);
+    assert_eq!(ids(&exact), [QUEWD_PLANNING, MACRO]);
     Ok(())
 }
 
@@ -730,7 +730,7 @@ async fn search_as(
 /// member whose address holds it, whatever its case; each keeps its own name,
 /// unmarked.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel_members"))
 )]
 async fn a_members_address_finds_the_channels_shared_with_them(
@@ -776,7 +776,7 @@ async fn a_members_address_finds_the_channels_shared_with_them(
 /// An address never reveals a channel the searcher isn't in or has left, and
 /// the searcher's own address names nothing.
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("channel_members"))
 )]
 async fn an_address_never_reveals_a_channel_the_searcher_is_not_in(
@@ -836,7 +836,7 @@ async fn the_search_span_leaves_out_the_user_id() {
     let db = sqlx::postgres::PgPoolOptions::new()
         .connect_lazy("postgres://localhost/unused")
         .expect("a lazy pool never connects");
-    let user_id = MacroUserId::parse_from_str("macro|searcher@example.com")
+    let user_id = QuewdUserId::parse_from_str("macro|searcher@example.com")
         .map(|l| l.lowercase())
         .unwrap();
 

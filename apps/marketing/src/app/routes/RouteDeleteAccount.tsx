@@ -11,7 +11,7 @@ You can request deletion of your Quewd account and associated personal data by e
 
 ## Request deletion by email
 
-1. Email [support@quewd.com](mailto:support@quewd.com?subject=Delete%20my%20Macro%20account) from the email address associated with your Quewd account.
+1. Email [support@quewd.com](mailto:support@quewd.com?subject=Delete%20my%20Quewd%20account) from the email address associated with your Quewd account.
 2. Use the subject “Delete my Quewd account” and say that you want your account and associated personal data deleted.
 3. We may ask you to verify your identity before fulfilling the request. Do not send your password or sign-in codes.
 

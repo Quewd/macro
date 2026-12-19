@@ -16,12 +16,12 @@ use contacts::domain::backfill::{
 };
 use contacts::outbound::repository::DbContactsRepository;
 use database_env_vars::DatabaseUrl;
-use quewd_entrypoint::MacroEntrypoint;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_entrypoint::QuewdEntrypoint;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
-/// Every address the signup support roster (`MACRO_SUPPORT_EMAILS` in
+/// Every address the signup support roster (`QUEWD_SUPPORT_EMAILS` in
 /// `authentication_service`'s `create_user_webhook.rs`) has held. Each
 /// version kept the first three, so any channel created from one holds an
 /// address here.
@@ -125,7 +125,7 @@ impl From<Pass> for BackfillPass {
 
 #[tokio::main]
 async fn main() -> Result<(), Report> {
-    MacroEntrypoint::default().init();
+    QuewdEntrypoint::default().init();
     let cli = Cli::parse();
 
     let roster: Vec<String> = if cli.support_roster.is_empty() {
@@ -138,7 +138,7 @@ async fn main() -> Result<(), Report> {
     };
     let support_roster = roster
         .iter()
-        .map(|email| MacroUserIdStr::try_from_email(email.trim()))
+        .map(|email| QuewdUserIdStr::try_from_email(email.trim()))
         .collect::<Result<HashSet<_>, _>>()?;
 
     // Opened first, so a bad path fails before anything is written.

@@ -43,7 +43,7 @@ Put the handler in the owning crate's `src/inbound/axum_router.rs`. Some older
 services (notification, auth) keep handlers in `services/<svc>/src/api/`; extend
 those in place, but new routers live in the crate.
 
-- **Authentication:** `MacroAuthorizationExtractor<Auth, Policy>` with the
+- **Authentication:** `QuewdAuthorizationExtractor<Auth, Policy>` with the
   narrowest policy in `crates/quewd_authorization/src/inbound/axum/policy.rs`
   (`UserOnly`, `UserOrInternal`, `InternalOnly`, `UserOrBot`, ...).
   Use `AccountHolderOrInternal` for a route that mints a credential outliving its

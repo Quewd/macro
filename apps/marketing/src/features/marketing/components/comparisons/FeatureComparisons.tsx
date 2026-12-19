@@ -25,7 +25,7 @@ export function FeatureComparisons(props: {
       .map((row) => ({
         feature: row.feature,
         cellNotes: [
-          row.macroNote,
+          row.quewdNote,
           ...props.comparisons.map(
             (comparison) =>
               comparison.rows.find(

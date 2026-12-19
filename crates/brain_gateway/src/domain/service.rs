@@ -194,7 +194,7 @@ where
     /// or a body with nowhere to put them leaves them for the next request.
     async fn claim(
         &self,
-        agent: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        agent: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
         checked: &mut request::Checked,
         span: &Span,
     ) -> Option<Carried<Notices>> {

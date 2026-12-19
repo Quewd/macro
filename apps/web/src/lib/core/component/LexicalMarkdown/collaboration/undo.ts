@@ -4,7 +4,7 @@
  */
 
 import { mergeRegister } from '@lexical/utils';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import { COLLAB_SELECTION_TAG, COLLABORATION_TAG } from '@quewd/lexical-core';
 import type { EditorState, LexicalEditor } from 'lexical';

@@ -17,7 +17,7 @@ use foreign_entity::domain::{
     ports::{ForeignEntityListQuery, ForeignEntityService},
 };
 use item_filters::ast::{LiteralTree, github_pull_request::GithubPullRequestLiteral};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::{Cursor, CursorVal, Query, SimpleSortMethod};
 use uuid::Uuid;
 
@@ -265,7 +265,7 @@ impl GithubPullRequestRepository for StubPullRequestRows {
         &self,
         keys: &[String],
         _source: &foreign_entity::domain::models::SourceId,
-        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &quewd_user_id::user_id::QuewdUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, uuid::Uuid>, Self::Err> {
         let ids = self.stack_ids.lock().unwrap();
         Ok(keys
@@ -313,7 +313,7 @@ impl GithubPullRequestRepository for StubPullRequestRows {
         &self,
         github_user_ids: &[String],
         source: &SourceId,
-        _viewer: &MacroUserIdStr<'static>,
+        _viewer: &QuewdUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, String>, Self::Err> {
         self.people_requests
             .lock()
@@ -933,8 +933,8 @@ async fn listing_reports_repository_failures() {
     assert!(error.to_string().contains("listing failed"));
 }
 
-fn facet_user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(USER_ID).unwrap()
+fn facet_user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(USER_ID).unwrap()
 }
 
 #[tokio::test]

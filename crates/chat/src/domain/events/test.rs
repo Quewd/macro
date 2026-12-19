@@ -1,6 +1,6 @@
-use quewd_event_broker::{Event, MacroEvent};
-use quewd_event_topics::{MacroChatsTopic, Topic};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent};
+use quewd_event_topics::{QuewdChatsTopic, Topic};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -12,8 +12,8 @@ const MESSAGE_ID: &str = "7d2c1e5a-4b3f-4c6d-8e9f-0a1b2c3d4e5f";
 const PROJECT_ID: &str = "c1a2b3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
 const EVENT_ID: &str = "01998a30-1a2b-7c3d-9e4f-5a6b7c8d9e0f";
 
-fn user_id(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid user id")
+fn user_id(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid user id")
 }
 
 #[test]
@@ -34,7 +34,7 @@ fn created_round_trips_all_owner_kinds_with_the_v1_string_wire_format() {
                 "project_id": null,
             },
         });
-        let decoded = ChatMacroEvent::decode(CHAT_ID, &serde_json::to_vec(&payload).unwrap())
+        let decoded = ChatQuewdEvent::decode(CHAT_ID, &serde_json::to_vec(&payload).unwrap())
             .expect("v1 owner strings decode through the broker");
         assert_eq!(decoded.event().schema_version, 1);
         assert_eq!(<ChatTopicEvent as TopicEvent>::SCHEMA_VERSION, 1);
@@ -157,7 +157,7 @@ fn topic_events() -> Vec<(ChatTopicEvent, Value)> {
                 message_id: MESSAGE_ID.to_string(),
                 role: ChatMessageRole::User,
                 model: "gpt-test".to_string(),
-                actor_user_id: Some(user_id("macro|sender@acme.com")),
+                actor_user_id: Some(user_id("macro|sender@acme.example.com")),
                 attachment_count: 2,
             }),
             json!({
@@ -167,7 +167,7 @@ fn topic_events() -> Vec<(ChatTopicEvent, Value)> {
                     "message_id": MESSAGE_ID,
                     "role": "user",
                     "model": "gpt-test",
-                    "actor_user_id": "macro|sender@acme.com",
+                    "actor_user_id": "macro|sender@acme.example.com",
                     "attachment_count": 2
                 }
             }),
@@ -209,20 +209,20 @@ fn topic_events() -> Vec<(ChatTopicEvent, Value)> {
     ]
 }
 
-fn macro_events() -> Vec<ChatMacroEvent> {
+fn quewd_events() -> Vec<ChatQuewdEvent> {
     topic_events()
         .into_iter()
         .map(|(event, _)| match event {
-            ChatTopicEvent::Created(metadata) => ChatMacroEvent::created(metadata),
-            ChatTopicEvent::Updated(metadata) => ChatMacroEvent::updated(metadata),
-            ChatTopicEvent::Deleted(metadata) => ChatMacroEvent::deleted(metadata),
+            ChatTopicEvent::Created(metadata) => ChatQuewdEvent::created(metadata),
+            ChatTopicEvent::Updated(metadata) => ChatQuewdEvent::updated(metadata),
+            ChatTopicEvent::Deleted(metadata) => ChatQuewdEvent::deleted(metadata),
             ChatTopicEvent::PermanentlyDeleted(metadata) => {
-                ChatMacroEvent::permanently_deleted(metadata)
+                ChatQuewdEvent::permanently_deleted(metadata)
             }
-            ChatTopicEvent::Restored(metadata) => ChatMacroEvent::restored(metadata),
-            ChatTopicEvent::Copied(metadata) => ChatMacroEvent::copied(metadata),
-            ChatTopicEvent::MessageSent(metadata) => ChatMacroEvent::message_sent(metadata),
-            ChatTopicEvent::MessageDeleted(metadata) => ChatMacroEvent::message_deleted(metadata),
+            ChatTopicEvent::Restored(metadata) => ChatQuewdEvent::restored(metadata),
+            ChatTopicEvent::Copied(metadata) => ChatQuewdEvent::copied(metadata),
+            ChatTopicEvent::MessageSent(metadata) => ChatQuewdEvent::message_sent(metadata),
+            ChatTopicEvent::MessageDeleted(metadata) => ChatQuewdEvent::message_deleted(metadata),
         })
         .collect()
 }
@@ -247,20 +247,20 @@ fn every_variant_has_exact_json_envelope() {
 
 #[test]
 fn every_variant_round_trips() {
-    for original in macro_events() {
+    for original in quewd_events() {
         let payload = serde_json::to_vec(original.event()).expect("serializable event");
-        let decoded = ChatMacroEvent::decode(original.key(), &payload).expect("decodable event");
+        let decoded = ChatQuewdEvent::decode(original.key(), &payload).expect("decodable event");
 
         assert_eq!(decoded.key(), CHAT_ID);
         assert_eq!(decoded.event(), original.event());
-        assert_eq!(decoded.topic(), MacroChatsTopic::TOPIC_STR);
+        assert_eq!(decoded.topic(), QuewdChatsTopic::TOPIC_STR);
         assert_eq!(decoded.topic(), "macro.chats");
     }
 }
 
 #[test]
 fn constructors_use_chats_topic_bare_chat_id_key_and_schema_version_one() {
-    for event in macro_events() {
+    for event in quewd_events() {
         assert_eq!(event.key(), CHAT_ID);
         assert_eq!(event.topic(), "macro.chats");
         assert_eq!(event.event().schema_version, 1);

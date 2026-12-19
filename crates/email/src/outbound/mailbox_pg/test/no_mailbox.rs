@@ -17,8 +17,8 @@ use crate::domain::mailbox::{MailboxError, MailboxSyncRepository, MailboxSyncSer
 use crate::outbound::mailbox_pg::PgMailboxSync;
 use crate::telemetry_capture::Telemetry;
 use email_api_client::domain::models::EmailApiError;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use outlook_emulator::{Fault, FaultError, OutlookEmulator, Route, Seed};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -180,7 +180,7 @@ const EVERY_KIND: [&str; 7] = [
     "command",
 ];
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_account_graph_serves_no_mailbox_is_marked_and_only_discovery_looks_again(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -260,8 +260,8 @@ async fn an_account_graph_serves_no_mailbox_is_marked_and_only_discovery_looks_a
         .find(|backlog| backlog.link_id == link)
         .unwrap();
     assert!(mailbox.mailbox_unavailable);
-    let owner = MacroUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap();
-    let inboxes = email_db_client::links::get::fetch_inbox_details_for_macro_id(&db, &owner)
+    let owner = QuewdUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap();
+    let inboxes = email_db_client::links::get::fetch_inbox_details_for_quewd_id(&db, &owner)
         .await
         .unwrap();
     assert!(inboxes.iter().all(|inbox| inbox.mailbox_unavailable));
@@ -278,7 +278,7 @@ async fn an_account_graph_serves_no_mailbox_is_marked_and_only_discovery_looks_a
     emulator.shutdown().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_discovery_that_finds_the_mailbox_clears_the_mark_and_wakes_its_work(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let (repo, service) = service(&db, &emulator);
@@ -343,7 +343,7 @@ async fn the_discovery_that_finds_the_mailbox_clears_the_mark_and_wakes_its_work
     emulator.shutdown().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_server_error_at_the_inbox_leaves_the_link_unmarked(db: PgPool) {
     let emulator = OutlookEmulator::start(seed()).await.unwrap();
     let (repo, service) = service(&db, &emulator);
@@ -369,7 +369,7 @@ async fn a_server_error_at_the_inbox_leaves_the_link_unmarked(db: PgPool) {
     emulator.shutdown().await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_discovery_that_lost_its_lease_does_not_mark_the_link(db: PgPool) {
     let link = connected(&db).await;
     let repo = PgMailboxSync::new(db.clone());
@@ -394,7 +394,7 @@ async fn a_discovery_that_lost_its_lease_does_not_mark_the_link(db: PgPool) {
     assert!(!marked(&db, link).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mark_behind_a_share_locked_link_fails_fast_then_marks(db: PgPool) {
     let link = connected(&db).await;
     let repo = PgMailboxSync::new(db.clone());

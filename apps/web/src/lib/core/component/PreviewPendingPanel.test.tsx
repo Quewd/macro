@@ -46,7 +46,7 @@ vi.mock('./FileDownload', () => ({
     <button onClick={() => props.download.start()}>Download</button>
   ),
 }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: {
     span: (_name: string, run: (span: { setAttr: () => void }) => unknown) =>
       run({ setAttr: () => {} }),

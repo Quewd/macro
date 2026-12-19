@@ -33,7 +33,7 @@ use entity_access::domain::{
     },
     ports::{EntityAccessService, NoOpEntityAccessService},
 };
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId, user_id::QuewdUserIdStr};
 use std::{
     collections::HashMap,
     sync::{
@@ -342,13 +342,13 @@ impl messages::domain::api::MessageReader for RecordingMessages {
     }
 }
 
-fn user_id() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(TEST_USER_ID.to_string()).expect("valid macro user id")
+fn user_id() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(TEST_USER_ID.to_string()).expect("valid macro user id")
 }
 
 type CreatedChannelCall = (
     Sender,
-    Option<MacroUserIdStr<'static>>,
+    Option<QuewdUserIdStr<'static>>,
     CreateChannelRequest,
 );
 type PatchChannelCall = (Sender, Uuid, PatchChannelRequest);
@@ -367,9 +367,9 @@ struct ToolTestChannelService {
     adds: Arc<Mutex<Vec<AddParticipantsCall>>>,
     removes: Arc<Mutex<Vec<RemoveParticipantsCall>>>,
     metadata_name: Option<String>,
-    shares: Arc<Mutex<Vec<(MacroUserIdStr<'static>, Uuid, Vec<ReferencedShareItem>)>>>,
+    shares: Arc<Mutex<Vec<(QuewdUserIdStr<'static>, Uuid, Vec<ReferencedShareItem>)>>>,
     deny_share: bool,
-    user_names: HashMap<MacroUserIdStr<'static>, String>,
+    user_names: HashMap<QuewdUserIdStr<'static>, String>,
     fail_user_names: bool,
 }
 
@@ -377,7 +377,7 @@ impl ToolTestChannelService {
     fn record_created(
         &self,
         actor: Sender,
-        on_behalf_of: Option<MacroUserIdStr<'static>>,
+        on_behalf_of: Option<QuewdUserIdStr<'static>>,
         req: CreateChannelRequest,
     ) -> Result<CreateChannelResponse, ChannelMutationErr> {
         if let Some(message) = &self.create_error {
@@ -452,7 +452,7 @@ impl ChannelService for ToolTestChannelService {
     async fn get_channel_metadata(
         &self,
         _channel_id: Uuid,
-        _viewer_user_id: MacroUserIdStr<'static>,
+        _viewer_user_id: QuewdUserIdStr<'static>,
     ) -> Result<ChannelMetadata, crate::domain::ports::ChannelMessagesErr> {
         Ok(ChannelMetadata {
             channel_type: ChannelType::Private,
@@ -466,8 +466,8 @@ impl ChannelService for ToolTestChannelService {
 
     async fn get_user_display_names(
         &self,
-        user_ids: Vec<MacroUserIdStr<'static>>,
-    ) -> Result<HashMap<MacroUserIdStr<'static>, String>, crate::domain::ports::ChannelMessagesErr>
+        user_ids: Vec<QuewdUserIdStr<'static>>,
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, String>, crate::domain::ports::ChannelMessagesErr>
     {
         if self.fail_user_names {
             return Err(crate::domain::ports::ChannelMessagesErr::Repo(
@@ -507,7 +507,7 @@ impl ChannelService for ToolTestChannelService {
 
     async fn create_channel_on_behalf(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         actor: BotId,
         req: CreateChannelRequest,
     ) -> Result<CreateChannelResponse, ChannelMutationErr> {
@@ -564,7 +564,7 @@ impl ChannelService for ToolTestChannelService {
 
     async fn share_referenced_items_with_channel(
         &self,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         channel_id: Uuid,
         items: Vec<ReferencedShareItem>,
     ) -> Result<Vec<ReferenceShareResult>, ChannelMutationErr> {
@@ -614,7 +614,7 @@ impl Default for ToolTestAccessService {
 impl EntityAccessService for ToolTestAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -662,7 +662,7 @@ impl EntityAccessService for ToolTestAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -671,7 +671,7 @@ impl EntityAccessService for ToolTestAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         required_level: AccessLevel,
@@ -694,7 +694,7 @@ impl EntityAccessService for ToolTestAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -704,7 +704,7 @@ impl EntityAccessService for ToolTestAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -715,7 +715,7 @@ impl EntityAccessService for ToolTestAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Err(AccessError::internal("test access failure"))
     }
 
@@ -735,7 +735,7 @@ impl EntityAccessService for ToolTestAccessService {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(self.team)
     }
@@ -933,9 +933,9 @@ fn channel_name_trims_and_rejects_empty() {
 #[test]
 fn parse_participants_accepts_ids_and_emails_and_dedupes() {
     let parsed = parse_participants(&[
-        "macro|ana@acme.com".to_string(),
-        "bo@acme.com".to_string(),
-        "  macro|ana@acme.com  ".to_string(),
+        "macro|ana@acme.example.com".to_string(),
+        "bo@acme.example.com".to_string(),
+        "  macro|ana@acme.example.com  ".to_string(),
     ])
     .expect("valid participants");
     assert_eq!(
@@ -943,7 +943,7 @@ fn parse_participants_accepts_ids_and_emails_and_dedupes() {
             .iter()
             .map(|id| id.as_ref().to_string())
             .collect::<Vec<_>>(),
-        vec!["macro|ana@acme.com", "macro|bo@acme.com"]
+        vec!["macro|ana@acme.example.com", "macro|bo@acme.example.com"]
     );
 }
 
@@ -987,7 +987,7 @@ async fn create_private_channel_does_not_resolve_a_team() {
     let response = CreateChannel {
         name: "  Planning  ".to_string(),
         channel_type: NewChannelType::Private,
-        participants: vec!["bo@acme.com".to_string()],
+        participants: vec!["bo@acme.example.com".to_string()],
     }
     .call(ServiceContext(context), RequestContext::new(user_id()))
     .await
@@ -996,7 +996,7 @@ async fn create_private_channel_does_not_resolve_a_team() {
     assert_eq!(response.channel_id, channel_id);
     assert_eq!(response.name, "Planning");
     assert_eq!(response.channel_type, NewChannelType::Private);
-    assert_eq!(response.participants, vec!["macro|bo@acme.com"]);
+    assert_eq!(response.participants, vec!["macro|bo@acme.example.com"]);
     let (actor, on_behalf_of, req) = created
         .lock()
         .expect("create lock")
@@ -1447,20 +1447,20 @@ async fn manage_participants_adds_canonical_ids() {
     let response = ManageChannelParticipants {
         channel_id,
         action: ParticipantAction::Add,
-        participants: vec!["bo@acme.com".to_string()],
+        participants: vec!["bo@acme.example.com".to_string()],
     }
     .call(ServiceContext(context), RequestContext::new(user_id()))
     .await
     .expect("member can add");
 
     assert_eq!(response.action, ParticipantAction::Add);
-    assert_eq!(response.participants, vec!["macro|bo@acme.com"]);
+    assert_eq!(response.participants, vec!["macro|bo@acme.example.com"]);
     let (actor, added_id, req) = adds.lock().expect("add lock").pop().expect("added");
     assert_eq!(actor.as_user(), Some(&user_id()));
     assert_eq!(added_id, channel_id);
     assert!(
         req.participants
-            .contains(&MacroUserIdStr::try_from_email("bo@acme.com").expect("email"))
+            .contains(&QuewdUserIdStr::try_from_email("bo@acme.example.com").expect("email"))
     );
 }
 
@@ -1478,14 +1478,14 @@ async fn manage_participants_canonicalizes_remove_ids() {
     ManageChannelParticipants {
         channel_id,
         action: ParticipantAction::Remove,
-        participants: vec!["bo@acme.com".to_string()],
+        participants: vec!["bo@acme.example.com".to_string()],
     }
     .call(ServiceContext(context), RequestContext::new(user_id()))
     .await
     .expect("member can remove");
 
     let (_, _, req) = removes.lock().expect("remove lock").pop().expect("removed");
-    assert_eq!(req.participants, vec!["macro|bo@acme.com"]);
+    assert_eq!(req.participants, vec!["macro|bo@acme.example.com"]);
 }
 
 #[tokio::test]
@@ -1522,7 +1522,7 @@ async fn manage_participants_requires_membership() {
     let error = ManageChannelParticipants {
         channel_id: Uuid::new_v4(),
         action: ParticipantAction::Add,
-        participants: vec!["bo@acme.com".to_string()],
+        participants: vec!["bo@acme.example.com".to_string()],
     }
     .call(ServiceContext(context), RequestContext::new(user_id()))
     .await
@@ -1545,7 +1545,7 @@ async fn manage_participants_distinguishes_missing_channels() {
     let error = ManageChannelParticipants {
         channel_id: Uuid::new_v4(),
         action: ParticipantAction::Remove,
-        participants: vec!["bo@acme.com".to_string()],
+        participants: vec!["bo@acme.example.com".to_string()],
     }
     .call(ServiceContext(context), RequestContext::new(user_id()))
     .await
@@ -1709,7 +1709,7 @@ async fn edit_channel_message_rejects_empty_content_before_any_access_check() {
 async fn edit_channel_message_explains_a_forbidden_edit() {
     let messages = RecordingMessages {
         stored_sender: Some(Sender::new_from_user(
-            MacroUserIdStr::try_from(OTHER_USER_ID.to_string()).unwrap(),
+            QuewdUserIdStr::try_from(OTHER_USER_ID.to_string()).unwrap(),
         )),
         mutation_error: Some(|| messages::domain::ports::MessageError::Forbidden),
         ..RecordingMessages::default()
@@ -1978,8 +1978,8 @@ fn channel_message(
     }
 }
 
-fn person(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{email}")).expect("valid macro user id")
+fn person(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{email}")).expect("valid macro user id")
 }
 
 fn read_latest(channel_id: Uuid) -> ReadChannelMessages {

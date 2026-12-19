@@ -45,7 +45,7 @@ use crate::api::agent_api_keys::{
 use crate::api::cursor_api_key::{CursorApiKeyStatus, put_cursor_api_key::PutCursorApiKeyRequest};
 use crate::api::email::generate_email_link::GenerateEmailLinkRequest;
 use crate::api::email::resend_fusionauth_verify_user_email::ResendFusionauthVerifyUserEmailRequest;
-use crate::api::jwt::quewd_api_token::MacroApiTokenResponse;
+use crate::api::jwt::quewd_api_token::QuewdApiTokenResponse;
 use crate::api::link::create_in_progress_link::CreateInProgressLinkResponse;
 use crate::api::link::github::{GithubLinkStatusResponse, InitGithubLinkResponse};
 use crate::api::link::gmail::{GmailLinkStatusResponse, InitGmailLinkResponse};
@@ -317,7 +317,7 @@ use model::user::{
                         PostGetNamesRequestBody,
                         UserTokensResponse,
                         UserLinkResponse,
-                        MacroApiTokenResponse,
+                        QuewdApiTokenResponse,
                         ResendFusionauthVerifyUserEmailRequest,
                         GenerateEmailLinkRequest,
                         CreateInProgressLinkResponse,

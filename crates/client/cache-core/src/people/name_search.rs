@@ -2,7 +2,7 @@
 //! The active menu reader is switched only with its storage/host integration.
 use super::{MAX_LIST_KEY_BYTES, PeopleError};
 use crate::value::{CacheValue, Record};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use std::collections::BTreeSet;
 use subsequence_match::{
     MAX_QUERY_BYTES,
@@ -41,7 +41,7 @@ pub enum NameSearch {
     /// Only actual email prefixes, never a display-name alias.
     EmailPrefix(String),
     /// Canonical explicit identity, including complete email input.
-    Identity(MacroUserIdStr<'static>),
+    Identity(QuewdUserIdStr<'static>),
 }
 impl NameSearch {
     /// Parse before reading storage. Preserve strict identity markers; do not
@@ -55,12 +55,12 @@ impl NameSearch {
             .get(..6)
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("macro|"))
         {
-            return MacroUserIdStr::parse_from_str(input)
+            return QuewdUserIdStr::parse_from_str(input)
                 .map(|id| Self::Identity(id.into_owned()))
                 .map_err(|_| PeopleError::InvalidInput);
         }
         if input.contains('@') {
-            return Ok(match MacroUserIdStr::try_from_email(input) {
+            return Ok(match QuewdUserIdStr::try_from_email(input) {
                 Ok(id) => Self::Identity(id.into_owned()),
                 Err(_) => Self::EmailPrefix(input.to_lowercase()),
             });
@@ -71,7 +71,7 @@ impl NameSearch {
     }
     /// Classify normalized name and canonical identity; callers establish
     /// membership before invoking this method or exposing the label.
-    pub fn classify(&self, normalized_name: &str, user: &MacroUserIdStr<'_>) -> Option<NameStage> {
+    pub fn classify(&self, normalized_name: &str, user: &QuewdUserIdStr<'_>) -> Option<NameStage> {
         match self {
             Self::Identity(id) => (id.as_ref() == user.as_ref()).then_some(NameStage::Identity),
             Self::EmailPrefix(prefix) => user
@@ -145,7 +145,7 @@ pub fn list_prefix(key: &str) -> Vec<u8> {
 pub struct RecentKey(Vec<u8>);
 impl RecentKey {
     /// Missing activity retains the existing zero-timestamp convention.
-    pub fn new(timestamp: Option<i64>, user: &MacroUserIdStr<'_>) -> Self {
+    pub fn new(timestamp: Option<i64>, user: &QuewdUserIdStr<'_>) -> Self {
         let mut time = timestamp.unwrap_or(0).to_be_bytes();
         time[0] ^= 0x80;
         for byte in &mut time {

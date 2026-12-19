@@ -11,7 +11,7 @@ use email_api_client::domain::models::{
     EmailApiError, MailFolder, MailFolderCatalog, MailboxChangePage, MailboxMessage, ProviderId,
     RoundStart, StreamPosition, StreamToken,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -146,7 +146,7 @@ async fn set_live_pass_due(db: &PgPool, link: Uuid, due: bool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_round_reads_newest_first_and_opens_a_live_pass(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let live = Folder::answering(Vec::new());
@@ -170,7 +170,7 @@ async fn an_import_round_reads_newest_first_and_opens_a_live_pass(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_the_switch_off_an_import_round_reads_as_before(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let live = Folder::answering(Vec::new());
@@ -204,7 +204,7 @@ async fn with_the_switch_off_an_import_round_reads_as_before(db: PgPool) {
     assert!(live.reads().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_live_pass_is_read_first_through_the_live_reader_and_never_paced(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -268,7 +268,7 @@ async fn the_live_pass_is_read_first_through_the_live_reader_and_never_paced(db:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_rounds_checkpoint_retires_its_live_pass_and_completes_the_import(db: PgPool) {
     let telemetry = Telemetry::default();
     let _guard = telemetry.install();
@@ -301,7 +301,7 @@ async fn the_rounds_checkpoint_retires_its_live_pass_and_completes_the_import(db
     assert_eq!(fields["folders"], "1", "a live pass is not a folder");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_live_pass_opened_at_a_later_page_lists_mail_from_the_rounds_start(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let live = Folder::answering(Vec::new());
@@ -331,7 +331,7 @@ async fn a_live_pass_opened_at_a_later_page_lists_mail_from_the_rounds_start(db:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_expired_folder_cursor_retires_its_live_pass(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let live = Folder::answering(Vec::new());
@@ -357,7 +357,7 @@ async fn an_expired_folder_cursor_retires_its_live_pass(db: PgPool) {
     assert!(!folder.initial_complete);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_expired_live_pass_cursor_starts_it_over_without_requeueing_the_folder(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let live = Folder::answering(vec![Err(EmailApiError::OutdatedCursor)]);
@@ -392,7 +392,7 @@ async fn an_expired_live_pass_cursor_starts_it_over_without_requeueing_the_folde
     assert_eq!(queued(&db, link).await, vec![("old-1".into(), true)]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_removed_folder_takes_its_live_pass_with_it(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!(

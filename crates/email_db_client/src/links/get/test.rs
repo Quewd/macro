@@ -1,10 +1,10 @@
 use crate::links::get::{
-    SearchInbox, fetch_inbox_details_for_macro_id, fetch_inboxes_for_macro_id, fetch_link_by_email,
-    fetch_link_by_macro_id_and_email_address, fetch_owned_link_for_message,
-    fetch_owned_link_for_thread, fetch_readable_owned_inboxes, fetch_search_inboxes_for_macro_id,
+    SearchInbox, fetch_inbox_details_for_quewd_id, fetch_inboxes_for_macro_id, fetch_link_by_email,
+    fetch_link_by_quewd_id_and_email_address, fetch_owned_link_for_message,
+    fetch_owned_link_for_thread, fetch_readable_owned_inboxes, fetch_search_inboxes_for_quewd_id,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::db;
 use models_email::service::backfill::BackfillJobStatus;
 use models_email::service::link::UserProvider;
@@ -15,8 +15,8 @@ const CHILD: &str = "macro|sharedbox@corp.test"; // owns the inbox
 const PRIMARY: &str = "macro|primary@corp.test"; // delegate
 const STRANGER: &str = "macro|stranger@corp.test"; // no relationship
 
-fn macro_id(s: &str) -> MacroUserIdStr<'_> {
-    MacroUserIdStr::try_from(s).unwrap()
+fn macro_id(s: &str) -> QuewdUserIdStr<'_> {
+    QuewdUserIdStr::try_from(s).unwrap()
 }
 
 /// macro_user + "User" rows so macro_user_links FKs resolve.
@@ -186,7 +186,7 @@ async fn insert_delegation(pool: &Pool<Postgres>, primary: &str, child: &str, li
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn resolves_inbox_for_owner_and_delegate(pool: Pool<Postgres>) -> anyhow::Result<()> {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
     insert_user(&pool, PRIMARY, "primary@corp.test").await;
@@ -219,7 +219,7 @@ async fn resolves_inbox_for_owner_and_delegate(pool: Pool<Postgres>) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn resolves_nothing_for_unrelated_caller(pool: Pool<Postgres>) -> anyhow::Result<()> {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
     insert_user(&pool, PRIMARY, "primary@corp.test").await;
@@ -243,7 +243,7 @@ async fn resolves_nothing_for_unrelated_caller(pool: Pool<Postgres>) -> anyhow::
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn search_inboxes_flag_a_mailbox_being_disconnected(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -257,20 +257,20 @@ async fn search_inboxes_flag_a_mailbox_being_disconnected(
     crate::links::delete::mark_link_deleting(&pool, leaving).await?;
 
     let inbox = |id, deleting| SearchInbox { id, deleting };
-    let mut owned = fetch_search_inboxes_for_macro_id(&pool, CHILD).await?;
+    let mut owned = fetch_search_inboxes_for_quewd_id(&pool, CHILD).await?;
     owned.sort_by_key(|inbox| inbox.id);
     let mut expected = vec![inbox(kept, false), inbox(leaving, true)];
     expected.sort_by_key(|inbox| inbox.id);
     assert_eq!(owned, expected);
     assert_eq!(
-        fetch_search_inboxes_for_macro_id(&pool, PRIMARY).await?,
+        fetch_search_inboxes_for_quewd_id(&pool, PRIMARY).await?,
         [inbox(leaving, true)],
         "a delegate sees the disconnect too"
     );
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn scoped_delegation_sees_only_its_link(pool: Pool<Postgres>) -> anyhow::Result<()> {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
     insert_user(&pool, PRIMARY, "primary@corp.test").await;
@@ -315,7 +315,7 @@ async fn scoped_delegation_sees_only_its_link(pool: Pool<Postgres>) -> anyhow::R
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_joins_settings_backfill_and_photo(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -358,7 +358,7 @@ async fn fetch_inbox_details_joins_settings_backfill_and_photo(
     )
     .await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     let inbox = &details[0];
     assert_eq!(inbox.link.id, link_id);
@@ -374,7 +374,7 @@ async fn fetch_inbox_details_joins_settings_backfill_and_photo(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_reads_google_scopes_from_side_table(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -401,7 +401,7 @@ async fn fetch_inbox_details_reads_google_scopes_from_side_table(
     .execute(&pool)
     .await?;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     assert_eq!(details[0].provider_granted_scopes, granted_scopes);
     assert!(!details[0].calendar_disabled);
@@ -413,7 +413,7 @@ async fn fetch_inbox_details_reads_google_scopes_from_side_table(
     .execute(&pool)
     .await?;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert!(
         details[0].calendar_disabled,
         "an opted-out inbox reads as deliberately disabled, not merely ungranted"
@@ -426,7 +426,7 @@ async fn fetch_inbox_details_reads_google_scopes_from_side_table(
     .execute(&pool)
     .await?;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     assert!(details[0].provider_granted_scopes.is_empty());
     assert!(!details[0].calendar_disabled);
@@ -434,7 +434,7 @@ async fn fetch_inbox_details_reads_google_scopes_from_side_table(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_includes_delegated_inbox_with_optional_fields_absent(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -447,7 +447,7 @@ async fn fetch_inbox_details_includes_delegated_inbox_with_optional_fields_absen
 
     // No backfill jobs and no self-contact — the delegate still sees the inbox,
     // with the optional details absent.
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(PRIMARY)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(PRIMARY)).await?;
     assert_eq!(details.len(), 1);
     let inbox = &details[0];
     assert_eq!(inbox.link.id, link_id);
@@ -459,7 +459,7 @@ async fn fetch_inbox_details_includes_delegated_inbox_with_optional_fields_absen
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_orders_newest_first_and_pairs_rows_per_inbox(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -490,7 +490,7 @@ async fn fetch_inbox_details_orders_newest_first_and_pairs_rows_per_inbox(
     )
     .await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     let ids: Vec<Uuid> = details.iter().map(|d| d.link.id).collect();
     assert_eq!(ids, vec![link_b, link_a]);
 
@@ -511,7 +511,7 @@ async fn fetch_inbox_details_orders_newest_first_and_pairs_rows_per_inbox(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_dedupes_inbox_that_is_both_owned_and_delegated(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -526,14 +526,14 @@ async fn fetch_inbox_details_dedupes_inbox_that_is_both_owned_and_delegated(
     // user). Both UNION branches match and must collapse to one row.
     insert_delegation(&pool, CHILD, PRIMARY, link_id).await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     assert_eq!(details[0].link.id, link_id);
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_photo_ignores_matching_email_on_other_link(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -556,14 +556,14 @@ async fn fetch_inbox_details_photo_ignores_matching_email_on_other_link(
     )
     .await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     assert!(details[0].photo_url.is_none());
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_photo_absent_when_self_contact_has_no_photo(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -575,14 +575,14 @@ async fn fetch_inbox_details_photo_absent_when_self_contact_has_no_photo(
     // Self-contact row exists but has no SFS photo yet.
     insert_contact_with_photo(&pool, link_id, "sharedbox@corp.test", None).await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     assert!(details[0].photo_url.is_none());
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_maps_each_backfill_status(pool: Pool<Postgres>) -> anyhow::Result<()> {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
 
@@ -619,7 +619,7 @@ async fn fetch_inbox_details_maps_each_backfill_status(pool: Pool<Postgres>) -> 
         expected_by_link.push((link_id, expected));
     }
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), expected_by_link.len());
     for (link_id, expected) in expected_by_link {
         let inbox = details.iter().find(|d| d.link.id == link_id).unwrap();
@@ -629,19 +629,19 @@ async fn fetch_inbox_details_maps_each_backfill_status(pool: Pool<Postgres>) -> 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_empty_for_user_without_inboxes(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert!(details.is_empty());
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_defaults_settings_when_row_missing(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -651,7 +651,7 @@ async fn fetch_inbox_details_defaults_settings_when_row_missing(
 
     // A legacy link with no email_settings row must still be listed, with
     // default settings.
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert_eq!(details.len(), 1);
     let inbox = &details[0];
     assert_eq!(inbox.link.id, link_id);
@@ -662,8 +662,8 @@ async fn fetch_inbox_details_defaults_settings_when_row_missing(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn fetch_link_by_email_finds_link_owned_by_another_macro_user(
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn fetch_link_by_email_finds_link_owned_by_another_quewd_user(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // A shared external mailbox connected by one Quewd user as a data-source link
@@ -682,7 +682,7 @@ async fn fetch_link_by_email_finds_link_owned_by_another_macro_user(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_link_by_email_none_when_mailbox_unconnected(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -693,8 +693,8 @@ async fn fetch_link_by_email_none_when_mailbox_unconnected(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn fetch_link_by_macro_id_and_email_address_picks_own_inbox_not_newest(
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn fetch_link_by_quewd_id_and_email_address_picks_own_inbox_not_newest(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // A user with two inboxes under one macro_id. CRM backfill must resolve the
@@ -711,14 +711,14 @@ async fn fetch_link_by_macro_id_and_email_address_picks_own_inbox_not_newest(
     assert_ne!(own_link, other_link);
 
     let found =
-        fetch_link_by_macro_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
+        fetch_link_by_quewd_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
     assert_eq!(found.map(|l| l.id), Some(own_link));
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn fetch_link_by_macro_id_and_email_address_is_case_insensitive(
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn fetch_link_by_quewd_id_and_email_address_is_case_insensitive(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // The macro_id email is always lowercased, but a stored email_address may
@@ -728,14 +728,14 @@ async fn fetch_link_by_macro_id_and_email_address_is_case_insensitive(
         insert_inbox_with_thread_and_message(&pool, CHILD, "SharedBox@Corp.Test").await;
 
     let found =
-        fetch_link_by_macro_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
+        fetch_link_by_quewd_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
     assert_eq!(found.map(|l| l.id), Some(link_id));
 
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn fetch_link_by_macro_id_and_email_address_none_when_no_match(
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn fetch_link_by_quewd_id_and_email_address_none_when_no_match(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     // Macro_id has a link, but none whose address matches the macro_id email.
@@ -743,7 +743,7 @@ async fn fetch_link_by_macro_id_and_email_address_none_when_no_match(
     insert_inbox_with_thread_and_message(&pool, CHILD, "delegated@corp.test").await;
 
     let found =
-        fetch_link_by_macro_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
+        fetch_link_by_quewd_id_and_email_address(&pool, CHILD, "sharedbox@corp.test").await?;
     assert!(found.is_none());
 
     Ok(())
@@ -752,7 +752,7 @@ async fn fetch_link_by_macro_id_and_email_address_none_when_no_match(
 /// Removing an inbox's calendar data has to stay reachable no matter what the
 /// recorded scopes say, so the flag tracks the account row rather than the
 /// grant: a calendar synced under an older scope set still reads as present.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn fetch_inbox_details_reports_calendar_data_from_the_account_row(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -760,7 +760,7 @@ async fn fetch_inbox_details_reports_calendar_data_from_the_account_row(
     let (link_id, _, _) =
         insert_inbox_with_thread_and_message(&pool, CHILD, "sharedbox@corp.test").await;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert!(!details[0].has_calendar_data);
 
     sqlx::query!(
@@ -777,7 +777,7 @@ async fn fetch_inbox_details_reports_calendar_data_from_the_account_row(
     .execute(&pool)
     .await?;
 
-    let details = fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD)).await?;
+    let details = fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD)).await?;
     assert!(details[0].has_calendar_data);
     assert!(
         details[0].provider_granted_scopes.is_empty(),
@@ -787,7 +787,7 @@ async fn fetch_inbox_details_reports_calendar_data_from_the_account_row(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn readable_owned_inboxes_skip_delegated_inactive_and_reauth_links(pool: Pool<Postgres>) {
     insert_user(&pool, CHILD, "sharedbox@corp.test").await;
     insert_user(&pool, PRIMARY, "primary@corp.test").await;
@@ -870,7 +870,7 @@ async fn insert_link_of_newer_provider(pool: &Pool<Postgres>, macro_id: &str, em
     link_id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_newer_providers_link_does_not_hide_or_fail_the_users_other_inboxes(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
@@ -889,7 +889,7 @@ async fn a_newer_providers_link_does_not_hide_or_fail_the_users_other_inboxes(
         Some(gmail)
     );
     assert_eq!(
-        fetch_link_by_macro_id_and_email_address(&pool, CHILD, "sharedbox@corp.test")
+        fetch_link_by_quewd_id_and_email_address(&pool, CHILD, "sharedbox@corp.test")
             .await?
             .map(|l| l.id),
         Some(gmail)
@@ -906,7 +906,7 @@ async fn a_newer_providers_link_does_not_hide_or_fail_the_users_other_inboxes(
     );
     assert!(fetch_inboxes_for_macro_id(&pool, PRIMARY).await?.is_empty());
     assert_eq!(
-        fetch_inbox_details_for_macro_id(&pool, &macro_id(CHILD))
+        fetch_inbox_details_for_quewd_id(&pool, &macro_id(CHILD))
             .await?
             .into_iter()
             .map(|inbox| inbox.link.id)
@@ -928,7 +928,7 @@ async fn a_newer_providers_link_does_not_hide_or_fail_the_users_other_inboxes(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_icloud_inbox_reads_back_as_icloud(pool: Pool<Postgres>) {
     insert_user(&pool, PRIMARY, "primary@corp.test").await;
     let (icloud, _, _) =

@@ -1,6 +1,6 @@
 import type { PropertyInput } from '../../../generated/storage/types.gen';
-import { MacroError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
 import { Document, searchHitDetail } from '../documents/document';
 import type { Initiative } from '../initiatives/initiative';
@@ -115,7 +115,7 @@ export interface SimilarTask {
  */
 export class Task extends Document {
   /** A handle to a task by document id. Details load on first access. */
-  static byId(client: MacroClient, id: string): Task {
+  static byId(client: QuewdClient, id: string): Task {
     return new Task(client, id);
   }
 
@@ -124,7 +124,7 @@ export class Task extends Document {
    * same request. The task starts Not started.
    */
   static async create(
-    client: MacroClient,
+    client: QuewdClient,
     opts: {
       name: string;
       markdown?: string;
@@ -159,7 +159,7 @@ export class Task extends Document {
     },
   ): Promise<Task> {
     if (typeof opts !== 'object' || opts === null)
-      throw new MacroError(
+      throw new QuewdError(
         'tasks.create takes an options object, { name, markdown, ... }.',
       );
     rejectUnknownOptions('tasks.create', opts, {
@@ -175,7 +175,7 @@ export class Task extends Document {
       shareWithTeam: true,
     });
     if (typeof opts.name !== 'string' || !opts.name.trim())
-      throw new MacroError('tasks.create needs `name`, the task title.');
+      throw new QuewdError('tasks.create needs `name`, the task title.');
     const { documentId } = unwrap(
       await client.storage.createTaskHandler({
         body: {
@@ -196,7 +196,7 @@ export class Task extends Document {
    * that no longer exist are left out.
    */
   static async summaries(
-    client: MacroClient,
+    client: QuewdClient,
     tasks: Task[],
   ): Promise<TaskSummary[]> {
     if (tasks.length === 0) return [];
@@ -232,7 +232,7 @@ export class Task extends Document {
    * @internal
    */
   static row(
-    client: MacroClient,
+    client: QuewdClient,
     id: string,
     name: string,
     properties: readonly {
@@ -282,11 +282,11 @@ export class Task extends Document {
    * changes nothing; check it before creating a task.
    */
   static async findSimilar(
-    client: MacroClient,
+    client: QuewdClient,
     opts: { title: string; body?: string },
   ): Promise<SimilarTask[]> {
     if (typeof opts !== 'object' || opts === null)
-      throw new MacroError(
+      throw new QuewdError(
         'tasks.findSimilar takes an options object, { title, body }.',
       );
     rejectUnknownOptions('tasks.findSimilar', opts, {
@@ -294,7 +294,7 @@ export class Task extends Document {
       body: true,
     });
     if (typeof opts.title !== 'string' || !opts.title.trim())
-      throw new MacroError(
+      throw new QuewdError(
         'tasks.findSimilar needs `title`, the title of the task you would create.',
       );
     const { results } = unwrap(
@@ -315,7 +315,7 @@ export class Task extends Document {
    * cannot see the pull request; tasks the caller cannot open still appear.
    */
   static async forPullRequest(
-    client: MacroClient,
+    client: QuewdClient,
     url: string,
   ): Promise<Task[]> {
     const githubKey = pullRequestKey(url);
@@ -532,11 +532,11 @@ function dayValue(day: string, withTime: boolean | undefined) {
     Number.isNaN(parsed.getTime()) ||
     parsed.toISOString() !== value
   )
-    throw new MacroError(
+    throw new QuewdError(
       `tasks.create takes a task date as a Date or a 'YYYY-MM-DD' day, not '${day}'.`,
     );
   if (withTime)
-    throw new MacroError(
+    throw new QuewdError(
       `tasks.create's \`withTimes\` needs Date values; '${day}' is a whole day.`,
     );
   return { type: 'date' as const, value };
@@ -548,7 +548,7 @@ function dayValue(day: string, withTime: boolean | undefined) {
  * so the defaults are spelled out here.
  */
 async function initialProperties(
-  client: MacroClient,
+  client: QuewdClient,
   opts: Parameters<typeof Task.create>[1],
 ): Promise<PropertyInput[] | null> {
   if (!opts.initiative && !opts.assignees && !opts.dueDate && !opts.startDate)

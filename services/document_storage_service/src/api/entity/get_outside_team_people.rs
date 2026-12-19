@@ -6,7 +6,7 @@ use entity_access::{
     domain::{models::EditAccessLevel, ports::OutsideTeamPeopleLookup},
     inbound::axum_extractors::{EntityPermissionExtractor, ExtractorError},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::Serialize;
 use utoipa::ToSchema;
 
@@ -14,7 +14,7 @@ use utoipa::ToSchema;
 #[derive(Debug, Serialize, ToSchema)]
 pub struct OutsideTeamPeopleResponse {
     /// Their user ids, the people it is shared with by name first.
-    pub user_ids: Vec<MacroUserIdStr<'static>>,
+    pub user_ids: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// List the people outside the caller's team who can already open a document

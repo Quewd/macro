@@ -4,7 +4,7 @@ import {
   TRACE_PARENT_CONTEXT_KEY,
 } from '@app/lib/urql-solid/trace-parent-exchange';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import type { TraceContext } from '@macro-inc/observability';
+import type { TraceContext } from '@quewd/observability';
 import { queryAccountSession } from '@queries/auth/account-scope';
 import {
   DRIVE_FOLDERS_READ_REVISION,

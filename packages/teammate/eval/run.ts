@@ -6,8 +6,8 @@
 import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { ModelRuntime } from '@earendil-works/pi-coding-agent';
-import type { AgentState, Woke } from '@macro-inc/muppet/core/agent';
-import { systemPromptFor } from '@macro-inc/muppet/runtimes/pieces';
+import type { AgentState, Woke } from '@quewd/muppet/core/agent';
+import { systemPromptFor } from '@quewd/muppet/runtimes/pieces';
 import type { Guard } from '../behavior/agent/guard.ts';
 import { guards as realGuards } from '../behavior/agent/guards/index.ts';
 import { profile } from '../behavior/agent/profile.ts';

@@ -74,7 +74,7 @@ fn test_link(id: Uuid, owner: &str, email: &str, is_primary: bool) -> Link {
     use crate::domain::models::UserProvider;
     Link {
         id,
-        macro_id: quewd_user_id::user_id::MacroUserIdStr::try_from_email(owner).unwrap(),
+        macro_id: quewd_user_id::user_id::QuewdUserIdStr::try_from_email(owner).unwrap(),
         fusionauth_user_id: "fa-user".to_string(),
         email_address: quewd_user_id::email::EmailStr::try_from(email.to_string()).unwrap(),
         provider: UserProvider::Gmail,
@@ -85,8 +85,8 @@ fn test_link(id: Uuid, owner: &str, email: &str, is_primary: bool) -> Link {
     }
 }
 
-fn caller() -> quewd_user_id::user_id::MacroUserIdStr<'static> {
-    quewd_user_id::user_id::MacroUserIdStr::try_from_email("user@test.com").unwrap()
+fn caller() -> quewd_user_id::user_id::QuewdUserIdStr<'static> {
+    quewd_user_id::user_id::QuewdUserIdStr::try_from_email("user@test.example.com").unwrap()
 }
 
 #[test]
@@ -94,8 +94,8 @@ fn explicit_link_id_selects_accessible_link() {
     let id1 = Uuid::from_u128(1);
     let id2 = Uuid::from_u128(2);
     let links = vec![
-        test_link(id1, "user@test.com", "user@test.com", true),
-        test_link(id2, "user@test.com", "other@test.com", false),
+        test_link(id1, "user@test.example.com", "user@test.example.com", true),
+        test_link(id2, "user@test.example.com", "other@test.example.com", false),
     ];
     let resolved = resolve_target_link(&links, Some(id2), &caller()).unwrap();
     assert_eq!(resolved.id, id2);
@@ -105,8 +105,8 @@ fn explicit_link_id_selects_accessible_link() {
 fn explicit_link_id_outside_accessible_set_is_rejected() {
     let links = vec![test_link(
         Uuid::from_u128(1),
-        "user@test.com",
-        "user@test.com",
+        "user@test.example.com",
+        "user@test.example.com",
         true,
     )];
     let result = resolve_target_link(&links, Some(Uuid::from_u128(99)), &caller());
@@ -119,11 +119,11 @@ fn no_link_id_falls_back_to_callers_primary() {
     let links = vec![
         test_link(
             Uuid::from_u128(2),
-            "user@test.com",
+            "user@test.example.com",
             "secondary@test.com",
             false,
         ),
-        test_link(primary, "user@test.com", "user@test.com", true),
+        test_link(primary, "user@test.example.com", "user@test.example.com", true),
     ];
     let resolved = resolve_target_link(&links, None, &caller()).unwrap();
     assert_eq!(resolved.id, primary);
@@ -141,7 +141,7 @@ fn delegated_primary_is_never_the_callers_default() {
             "delegator@test.com",
             true,
         ),
-        test_link(own_primary, "user@test.com", "user@test.com", true),
+        test_link(own_primary, "user@test.example.com", "user@test.example.com", true),
     ];
     let resolved = resolve_target_link(&links, None, &caller()).unwrap();
     assert_eq!(resolved.id, own_primary);

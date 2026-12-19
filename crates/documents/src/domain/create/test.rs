@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bot_id::{BotId, NonSystemBotId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::FileType;
 use model_owner::CreationPrincipal;
 
@@ -28,8 +28,8 @@ use model::document::response::DocumentResponseMetadata;
 const DOCUMENT_ID: &str = "created-task";
 const EMAIL_SEED: &str = r#"<m-document-mention>{"documentId":"thread-7","blockName":"email","documentName":"Re: invoice"}</m-document-mention>"#;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap()
 }
 
 fn team_bot() -> CreationPrincipal {
@@ -306,7 +306,7 @@ impl DocumentMentionTrackingPort for &RecordingMentionTracker {
     async fn track_document_mentions(
         &self,
         document_id: &str,
-        user_id: Option<&MacroUserIdStr<'static>>,
+        user_id: Option<&QuewdUserIdStr<'static>>,
         markdown: &str,
     ) -> anyhow::Result<()> {
         self.calls.lock().unwrap().push((
@@ -587,7 +587,7 @@ async fn native_spreadsheet_creation_uses_shared_service_without_upload_or_markd
     let project = uuid::Uuid::new_v4();
     let principal = CreationPrincipal::BotForUser {
         bot: bot_id::MACRO_AI_BOT_ID,
-        user: MacroUserIdStr::try_from_email("owner@quewd.com").unwrap(),
+        user: QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap(),
     };
     let result = creator
         .create_spreadsheet(
@@ -1036,7 +1036,7 @@ async fn an_import_pending_create_never_records_the_importing_user() {
     use tracing::instrument::WithSubscriber as _;
     use tracing_subscriber::layer::SubscriberExt as _;
 
-    let user = MacroUserIdStr::try_from("macro|span-probe@example.com".to_string()).unwrap();
+    let user = QuewdUserIdStr::try_from("macro|span-probe@example.com".to_string()).unwrap();
     let principal = CreationPrincipal::User(user);
     let recorded = RecordedFields::default();
     let subscriber = tracing_subscriber::registry().with(recorded.clone());

@@ -5,7 +5,7 @@ use axum::{
     response::{Html, IntoResponse, Redirect, Response},
 };
 use github::domain::{models::GithubError, ports::GithubLinkService};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserId};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserId};
 use model::response::ErrorResponse;
 use tower_cookies::Cookies;
 
@@ -91,7 +91,7 @@ async fn link_user(
     code: &str,
 ) -> Result<(), GithubLinkError> {
     let fusionauth_user_id =
-        quewd_db_client::in_progress_user_link::get_macro_user_id_by_link_id(&ctx.db, link_id)
+        quewd_db_client::in_progress_user_link::get_quewd_user_id_by_link_id(&ctx.db, link_id)
             .await?;
 
     // SAFETY: we don't support multi-profile at this time but we do need to support the method for
@@ -104,7 +104,7 @@ async fn link_user(
 
     let macro_user_id = macro_user_id.first().context("expected user profile")?;
 
-    let macro_user_id = MacroUserId::parse_from_str(macro_user_id)
+    let macro_user_id = QuewdUserId::parse_from_str(macro_user_id)
         .map(|id| id.into_owned().lowercase())
         .context("valid macro user id")?;
 

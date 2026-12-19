@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use ai_usage::financial::RunId;
 use ai_usage::{UsageEvent, UsageRecorder, UsageTracking};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 use super::*;
 use crate::domain::models::{BrainCaller, BrainModel};
@@ -36,7 +36,7 @@ impl ScreenNotices for Notices {
 
     async fn claim(
         &self,
-        _agent: &MacroUserIdStr<'static>,
+        _agent: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<ClaimedNotice<u32>>, rootcause::Report> {
         Ok(Vec::new())
     }
@@ -56,9 +56,9 @@ async fn a_caller_that_stops_reading_counts_as_hung_up_and_the_answer_is_still_m
     let (settled, mut settles) = tokio::sync::mpsc::unbounded_channel();
     let tasks = tokio_util::task::TaskTracker::new();
     let caller = BrainCaller {
-        agent: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        agent: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
         team_id: uuid::Uuid::nil(),
-        payer: MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
+        payer: QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned(),
         telemetry_id: "agent-telemetry".to_owned(),
     };
     let mut meter = UsageMeter::begin(

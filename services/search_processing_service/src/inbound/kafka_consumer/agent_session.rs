@@ -1,9 +1,9 @@
 //! Lifecycle events trigger an authoritative reread, including deletion.
 
 use ::agent_session::domain::events::{
-    AgentSessionLifecycleEvent, AgentSessionLifecycleEventName, AgentSessionLifecycleMacroEvent,
+    AgentSessionLifecycleEvent, AgentSessionLifecycleEventName, AgentSessionLifecycleQuewdEvent,
 };
-use quewd_event_broker::MacroEvent as _;
+use quewd_event_broker::QuewdEvent as _;
 
 use super::{Attempted, Attempts, KafkaProcessingContext};
 use crate::domain::agent_session_index::ReconcileTrigger;
@@ -16,7 +16,7 @@ use crate::domain::agent_session_index::ReconcileTrigger;
 /// changed the reply. `mentioned` is published when a prompt is accepted,
 /// before the prompt reaches the log. `command_rejected` is refused before the
 /// runtime, so nothing reaches the log.
-pub(super) fn changes_search_projection(event: &AgentSessionLifecycleMacroEvent) -> bool {
+pub(super) fn changes_search_projection(event: &AgentSessionLifecycleQuewdEvent) -> bool {
     match &event.event().event {
         AgentSessionLifecycleEvent::Settled(_) | AgentSessionLifecycleEvent::CommandRejected(_) => {
             false
@@ -39,13 +39,13 @@ pub(super) fn changes_search_projection(event: &AgentSessionLifecycleMacroEvent)
 /// queued for the session and not yet started covers any later event for it. Keep this in
 /// step with [`process_agent_session_event`]: an event kind handled any other
 /// way must not be coalesced.
-pub(super) fn reread_key(event: &AgentSessionLifecycleMacroEvent) -> String {
+pub(super) fn reread_key(event: &AgentSessionLifecycleQuewdEvent) -> String {
     event.event().event.session_id().to_string()
 }
 
 pub(super) async fn process_agent_session_event(
     context: &KafkaProcessingContext,
-    event: &AgentSessionLifecycleMacroEvent,
+    event: &AgentSessionLifecycleQuewdEvent,
     attempts: &Attempts,
 ) -> Attempted {
     let id = event.event().event.session_id();

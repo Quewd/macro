@@ -18,7 +18,7 @@ async fn assert_compacted(pool: &Pool<Postgres>, attempt: SendAttemptId) -> anyh
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_and_delivery_clear_content_without_losing_replay_identity(
@@ -74,7 +74,7 @@ async fn cancellation_and_delivery_clear_content_without_losing_replay_identity(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn deleting_an_active_message_retains_delivery_content_and_job(

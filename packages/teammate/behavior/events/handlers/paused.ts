@@ -5,8 +5,8 @@
  * Not in the owner's own DM: the owner's line (`budget.ts`) already says so
  * there.
  */
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Woke } from '@quewd/muppet/core/agent';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { dayAt } from '../../agent/budget.ts';
 import { type PausedReplies, pausedLine } from '../../agent/paused.ts';
 import type { TraceSpan } from '../../agent/trace.ts';

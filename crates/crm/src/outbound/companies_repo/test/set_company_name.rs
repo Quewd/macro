@@ -6,16 +6,16 @@ use crate::domain::service::{CrmService, CrmServiceImpl};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use crate::outbound::no_op_resolver::NoOpCompanyMetadataResolver;
 use entity_access::domain::models::ViewAccessLevel;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_name_writes_override_that_wins_over_directory(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     // Populate-style company: no custom_name, display name resolved
     // from the global directory.
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
@@ -50,12 +50,12 @@ async fn set_company_name_writes_override_that_wins_over_directory(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_name_returns_not_found_for_unknown_company(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
 
     let repo = CompaniesRepositoryImpl::new(pool);
     let result = repo
@@ -66,7 +66,7 @@ async fn set_company_name_returns_not_found_for_unknown_company(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_name_isolates_companies_across_teams(pool: PgPool) -> anyhow::Result<()> {
     let team_a = Uuid::now_v7();
     let team_b = Uuid::now_v7();
@@ -87,10 +87,10 @@ async fn set_company_name_isolates_companies_across_teams(pool: PgPool) -> anyho
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_name_respects_hidden_gate(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let repo = CompaniesRepositoryImpl::new(pool.clone());
     repo.set_company_hidden(&team_id, &company_id, true).await?;
@@ -115,10 +115,10 @@ async fn set_company_name_respects_hidden_gate(pool: PgPool) -> anyhow::Result<(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn service_set_company_name_trims_and_persists(pool: PgPool) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let company_id = insert_company(&pool, team_id, true, &["acme.com"]).await?;
 
     let service = CrmServiceImpl::new(
@@ -137,12 +137,12 @@ async fn service_set_company_name_trims_and_persists(pool: PgPool) -> anyhow::Re
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn set_company_name_refuses_a_name_another_company_in_the_team_has(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let team_id = Uuid::now_v7();
-    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    seed_team(&pool, team_id, "macro|owner@test.example.com").await?;
     let first = insert_company(&pool, team_id, true, &["acme.com"]).await?;
     let second = insert_company(&pool, team_id, true, &["acme.org"]).await?;
     // A third company's directory name counts as its name too.
@@ -167,7 +167,7 @@ async fn set_company_name_refuses_a_name_another_company_in_the_team_has(
     repo.set_company_custom_name(&team_id, &first, "acme", false).await?;
     // another team may use the name
     let other_team = Uuid::now_v7();
-    seed_team(&pool, other_team, "macro|other@test.com").await?;
+    seed_team(&pool, other_team, "macro|other@test.example.com").await?;
     let theirs = insert_company(&pool, other_team, true, &["acme.net"]).await?;
     repo.set_company_custom_name(&other_team, &theirs, "Acme", false).await?;
     let _ = third;

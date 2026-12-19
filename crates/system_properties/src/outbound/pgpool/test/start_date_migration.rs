@@ -1,7 +1,7 @@
 //! The Start Date migration keeps every team and personal property already
 //! named Start Date working, and loses none of its values.
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
@@ -42,7 +42,7 @@ INSERT INTO entity_properties (id, entity_id, entity_type, property_definition_i
     ('00000000-0000-0000-0000-00000000e007', 'task-taken', 'TASK', '00000000-0000-0000-0000-000000005d04', '{"type": "Date", "value": "2026-11-30T08:00:00Z"}', '2026-11-01');
 "#;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn custom_start_dates_move_to_the_built_in_property_and_keep_working(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {

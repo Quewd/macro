@@ -3,12 +3,12 @@
 use crm::domain::{auth::CrmTeamReceipt, contact_listing::CrmContactListQuery};
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
 use item_filters::ast::EntityFilterAst;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::{SoupErr, SoupRequest, SoupSortDirection};
 
 pub(crate) struct GetCrmContactsRequest {
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     pub access: Option<CrmTeamReceipt<MemberTeamRole>>,
     pub query: CrmContactListQuery,
 }

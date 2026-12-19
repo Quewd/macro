@@ -12,7 +12,7 @@ import {
   getInitialsFromName,
   getShownEmailFor,
   macroIdToEmail,
-  tryMacroId,
+  tryQuewdId,
   useIsConnectedSecondaryInbox,
 } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -52,12 +52,12 @@ function ProfileImage(props: {
   initials?: string;
 }) {
   const macroId = createMemo(() =>
-    props.id ? tryMacroId(props.id) : undefined
+    props.id ? tryQuewdId(props.id) : undefined
   );
 
   const email = createMemo(() => {
     if (props.id) {
-      const id = tryMacroId(props.id);
+      const id = tryQuewdId(props.id);
       return id ? macroIdToEmail(id) : props.email || 'User';
     }
     return props.email || 'User';
@@ -159,7 +159,7 @@ export function UserIcon(props: UserIconProps) {
   const size = () => props.size ?? 'md';
 
   const macroId = createMemo(() =>
-    props.id ? tryMacroId(props.id) : undefined
+    props.id ? tryQuewdId(props.id) : undefined
   );
 
   const displayName = () => props.name ?? getDisplayName(macroId());
@@ -174,7 +174,7 @@ export function UserIcon(props: UserIconProps) {
     if (!props.id || isConnectedSecondaryInbox(props.id)) return;
     // A person opens their profile, which has the Message button; an agent
     // has no profile, so it still opens the conversation.
-    if (tryMacroId(props.id)) {
+    if (tryQuewdId(props.id)) {
       fireAndForget(
         openPersonProfile(props.id, { preferNewSplit: event.shiftKey }),
         'quips-open-person'

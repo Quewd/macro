@@ -10,7 +10,7 @@ import {
   type CheckerRequest,
   checkerClient,
   type RemoteChecker,
-} from '@macro-inc/muppet/utilities/scripts';
+} from '@quewd/muppet/utilities/scripts';
 
 /** What `script-checker-worker.ts` is started with. */
 export type CheckerData = {

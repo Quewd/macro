@@ -375,7 +375,7 @@ pub async fn recompute_signal(
                     OR (NOT (rules.address_false OR (rules.domain_false AND NOT rules.address_true)) AND facts.provider_is_primary))
         ) AS signal) calc
         WHERE t.id = $1 AND t.is_signal IS DISTINCT FROM calc.signal
-    "#,thread_id,email_utils::MACRO_NOTIFICATION_SENDER_DOMAIN).execute(tx).await?;
+    "#,thread_id,email_utils::QUEWD_NOTIFICATION_SENDER_DOMAIN).execute(tx).await?;
     Ok(())
 }
 

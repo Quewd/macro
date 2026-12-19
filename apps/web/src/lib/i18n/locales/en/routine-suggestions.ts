@@ -25,7 +25,7 @@ export default {
   templates: 'Templates',
   draft: 'Draft',
   template: 'Template',
-  fromMacro: 'From Quewd',
+  fromQuewd: 'From Quewd',
   turnOn: 'Turn on',
   turnOnName: 'Turn on {{name}}',
   turningOn: 'Turning on…',

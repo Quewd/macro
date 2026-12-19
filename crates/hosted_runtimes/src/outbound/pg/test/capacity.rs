@@ -1,6 +1,6 @@
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn offers_use_free_sold_units(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);
@@ -14,7 +14,7 @@ async fn offers_use_free_sold_units(pool: PgPool) {
     assert!(sold_out(&repo, 4).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reserve_skips_hosts_too_small_to_wake_the_size(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);
@@ -36,7 +36,7 @@ async fn reserve_skips_hosts_too_small_to_wake_the_size(pool: PgPool) {
     assert_ne!(small.id, large.id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_purchases_share_the_sold_unit_limit(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);
@@ -66,7 +66,7 @@ async fn concurrent_purchases_share_the_sold_unit_limit(pool: PgPool) {
     assert_eq!(accepted, 3);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn allocation_counts_what_reserve_counts(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);
@@ -104,7 +104,7 @@ async fn allocation_counts_what_reserve_counts(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pending_reservation_counts_toward_allocation(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool);

@@ -22,7 +22,7 @@ use crate::domain::{
     SettlementState, plan_reload, plan_settlement,
 };
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 use std::str::FromStr;
@@ -85,7 +85,7 @@ async fn reload_committed_cents(
 
 async fn book_credit_reload(
     conn: &mut sqlx::PgConnection,
-    payer: &MacroUserIdStr<'_>,
+    payer: &QuewdUserIdStr<'_>,
     amount_cents: i64,
     stripe_invoice_id: &str,
     kind: CreditReloadKind,
@@ -116,7 +116,7 @@ async fn book_credit_reload(
 impl BillingRepo for PgBillingRepo {
     async fn legacy_seats(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
         period: crate::domain::BillingPeriod,
         mut seats: Vec<SeatAllowance>,
     ) -> Result<Vec<SeatAllowance>> {
@@ -150,7 +150,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn record_plan_change(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         record: crate::domain::plan_change::RecordedPlanChange,
     ) -> Result<()> {
         let previous_plan = plan_name(record.change.from);
@@ -177,7 +177,7 @@ impl BillingRepo for PgBillingRepo {
         Ok(())
     }
 
-    async fn settings(&self, payer: &MacroUserIdStr<'_>) -> Result<BillingSettings> {
+    async fn settings(&self, payer: &QuewdUserIdStr<'_>) -> Result<BillingSettings> {
         let row = sqlx::query!(
             r#"
             SELECT overage_enabled, overage_limit_cents, overage_suspended_at,
@@ -212,7 +212,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn credit_reload_committed_cents(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         month: BillingPeriod,
     ) -> Result<i64> {
         let mut conn = self.pool.acquire().await.map_err(storage)?;
@@ -221,7 +221,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn update_overage(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         limit_cents: i64,
     ) -> Result<()> {
@@ -247,7 +247,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn set_period(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         start: DateTime<Utc>,
         end: DateTime<Utc>,
     ) -> Result<()> {
@@ -275,7 +275,7 @@ impl BillingRepo for PgBillingRepo {
         Ok(())
     }
 
-    async fn suspend_overage(&self, payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn suspend_overage(&self, payer: &QuewdUserIdStr<'_>) -> Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO ai_billing_account (user_id, overage_suspended_at)
@@ -292,7 +292,7 @@ impl BillingRepo for PgBillingRepo {
         Ok(())
     }
 
-    async fn clear_overage_suspension(&self, payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn clear_overage_suspension(&self, payer: &QuewdUserIdStr<'_>) -> Result<()> {
         sqlx::query!(
             r#"
             UPDATE ai_billing_account
@@ -307,7 +307,7 @@ impl BillingRepo for PgBillingRepo {
         Ok(())
     }
 
-    async fn free_allowance_bonus_cents(&self, user: &MacroUserIdStr<'_>) -> Result<i64> {
+    async fn free_allowance_bonus_cents(&self, user: &QuewdUserIdStr<'_>) -> Result<i64> {
         sqlx::query_scalar!(
             r#"
             SELECT COALESCE(SUM(cost_cents), 0)::bigint AS "bonus!"
@@ -321,7 +321,7 @@ impl BillingRepo for PgBillingRepo {
         .map_err(storage)
     }
 
-    async fn credit_balance_cents(&self, payer: &MacroUserIdStr<'_>) -> Result<i64> {
+    async fn credit_balance_cents(&self, payer: &QuewdUserIdStr<'_>) -> Result<i64> {
         let balance = sqlx::query_scalar!(
             r#"
             SELECT COALESCE(SUM(delta_cents), 0)::bigint AS "balance!"
@@ -338,7 +338,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn period_ledger(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> Result<PeriodLedger> {
         let mut conn = self.pool.acquire().await.map_err(storage)?;
@@ -347,7 +347,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn period_allowance(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
     ) -> Result<Option<PeriodAllowance>> {
         let row = sqlx::query!(
@@ -377,7 +377,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn frozen_period_starts(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         since: DateTime<Utc>,
         before: DateTime<Utc>,
     ) -> Result<Vec<DateTime<Utc>>> {
@@ -401,7 +401,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn store_open_allowance(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
         seats: &[SeatAllowance],
         observed: SeatGeneration,
@@ -477,9 +477,9 @@ impl BillingRepo for PgBillingRepo {
 
     async fn release_open_seat(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period: OpenPeriodStart,
-        member: &MacroUserIdStr<'_>,
+        member: &QuewdUserIdStr<'_>,
     ) -> Result<()> {
         let payer = payer.as_ref();
         let mut tx = self.pool.begin().await.map_err(storage)?;
@@ -553,7 +553,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn record_credit_purchase(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_reference: &str,
     ) -> Result<bool> {
@@ -582,7 +582,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn apply_settlement(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         policy: SettlementPolicy,
@@ -797,7 +797,7 @@ impl BillingRepo for PgBillingRepo {
         &self,
         stripe_invoice_id: &str,
         status: OverageChargeStatus,
-    ) -> Result<Option<MacroUserIdStr<'static>>> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>> {
         // `paid` is terminal and re-reporting the current status changes
         // nothing, so a late or duplicate webhook cannot un-pay a charge or
         // count twice.
@@ -816,13 +816,13 @@ impl BillingRepo for PgBillingRepo {
         .fetch_optional(&self.pool)
         .await
         .map_err(storage)?;
-        row.map(|r| MacroUserIdStr::try_from(r.user_id).map_err(invalid_payer))
+        row.map(|r| QuewdUserIdStr::try_from(r.user_id).map_err(invalid_payer))
             .transpose()
     }
 
     async fn latest_charge_status(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> Result<Option<OverageChargeStatus>> {
         let status = sqlx::query_scalar!(
             r#"
@@ -848,7 +848,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn update_auto_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         enabled: bool,
         overage_limit_cents: i64,
         thresholds: Option<&AutoReloadThresholds>,
@@ -900,7 +900,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn reserve_credit_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         period_start: DateTime<Utc>,
         chargeable_customer_cents: i64,
         now: DateTime<Utc>,
@@ -1063,8 +1063,8 @@ impl BillingRepo for PgBillingRepo {
     #[tracing::instrument(skip(self), err)]
     async fn reserve_credit_purchase(
         &self,
-        payer: &MacroUserIdStr<'_>,
-        purchased_by: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
+        purchased_by: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         monthly_limit_cents: Option<i64>,
         now: DateTime<Utc>,
@@ -1164,7 +1164,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn declined_credit_purchases(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<PendingReload>> {
         let rows = sqlx::query!(
             r#"
@@ -1232,7 +1232,7 @@ impl BillingRepo for PgBillingRepo {
 
     async fn record_credit_reload(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         amount_cents: i64,
         stripe_invoice_id: &str,
         kind: CreditReloadKind,
@@ -1276,7 +1276,7 @@ impl BillingRepo for PgBillingRepo {
         else {
             return Ok(None);
         };
-        let payer = MacroUserIdStr::try_from(payer).map_err(invalid_payer)?;
+        let payer = QuewdUserIdStr::try_from(payer).map_err(invalid_payer)?;
         // Match the account-before-reload lock order used by reload reservation.
         lock_payer(&mut tx, payer.as_ref())
             .await
@@ -1308,7 +1308,7 @@ impl BillingRepo for PgBillingRepo {
             return Ok(None);
         };
         let resolved = ResolvedReload {
-            payer: MacroUserIdStr::try_from(row.user_id).map_err(invalid_payer)?,
+            payer: QuewdUserIdStr::try_from(row.user_id).map_err(invalid_payer)?,
             amount_cents: row.amount_cents,
             kind: CreditReloadKind::from_str(&row.kind).map_err(|e| {
                 BillingError::Storage(anyhow::anyhow!(
@@ -1331,7 +1331,7 @@ impl BillingRepo for PgBillingRepo {
         Ok(Some(resolved))
     }
 
-    async fn suspend_auto_reload(&self, payer: &MacroUserIdStr<'_>) -> Result<()> {
+    async fn suspend_auto_reload(&self, payer: &QuewdUserIdStr<'_>) -> Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO ai_billing_account (user_id, auto_reload_suspended_at)
@@ -1408,7 +1408,7 @@ fn parse_seat_allowances(
         .into_iter()
         .zip(included_cents_by_user)
         .map(|(id, included_cents)| {
-            let user = MacroUserIdStr::try_from(id).map_err(|e| {
+            let user = QuewdUserIdStr::try_from(id).map_err(|e| {
                 BillingError::Storage(anyhow::anyhow!("invalid billed user id: {e}"))
             })?;
             Ok(SeatAllowance {

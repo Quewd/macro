@@ -11,7 +11,7 @@ import {
   legacyContentRoute,
   notFoundRoute,
 } from '@app/routes/routes';
-import { createMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { createQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { toast } from '@core/component/Toast/Toast';
 import type { EmailEntity } from '@entity';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -47,7 +47,7 @@ const routes = createRoutesManifest({
   ],
   defaultRoute: () => paneRoute({ id: emailSplitRoute.id, params: {} }),
 } satisfies SplitRoutes);
-const resolveMention = createMacroMentionLinkResolver(routes);
+const resolveMention = createQuewdMentionLinkResolver(routes);
 
 const threadId = '019a1f40-2c7e-7d10-9a4b-6f2b0c1d2e3f';
 const thread: EmailEntity = {

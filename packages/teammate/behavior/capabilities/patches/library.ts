@@ -3,7 +3,7 @@
  * on a branch of main for `land`, or removed the same way. Over ports, so
  * it runs in a test against real repositories.
  */
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { Disk } from '../../context/disk.ts';
 import { output, type Shell } from '../../context/shell.ts';
@@ -40,7 +40,7 @@ export type Ports = {
 const Prepared = Record.omit({ created: true });
 
 /**
- * A package name as a directory or branch name: `@macro-inc/teammate` →
+ * A package name as a directory or branch name: `@quewd/teammate` →
  * `macro-inc+teammate`. npm names have no `+`, so two never share one.
  */
 const slug = (name: string): string => name.replace(/^@/, '').replace('/', '+');

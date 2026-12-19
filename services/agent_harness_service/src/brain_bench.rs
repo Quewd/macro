@@ -6,7 +6,7 @@
 //! Gemini adapters and the Postgres solver-run store, behind a fixed bench
 //! key.
 //!
-//! - `--database-url` (required): a migrated MacroDB holding the solver
+//! - `--database-url` (required): a migrated QuewdDB holding the solver
 //!   runs and solves; `--agent` must be a `"User"` row in it.
 //! - `BRAIN_BENCH_KEY` (required): the one bearer key it accepts, mapped to
 //!   `--agent` and a fixed team.
@@ -35,7 +35,7 @@ use ai_billing::DisabledAiAdmissionService;
 use ai_usage::{UsageAmount, UsageEvent, UsageRecorder};
 use axum::{Json, Router, extract::State, routing::get};
 use clap::Parser;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -80,7 +80,7 @@ struct Args {
 /// Accepts exactly the bench key.
 struct BenchAuthenticator {
     key: BrainBenchKey,
-    agent: MacroUserIdStr<'static>,
+    agent: QuewdUserIdStr<'static>,
 }
 
 impl BrainAuthenticator for BenchAuthenticator {
@@ -163,7 +163,7 @@ pub fn run() -> impl std::future::Future<Output = anyhow::Result<()>> {
 
 async fn serve() -> anyhow::Result<()> {
     let args = Args::parse();
-    let agent = MacroUserIdStr::parse_from_str(&args.agent)
+    let agent = QuewdUserIdStr::parse_from_str(&args.agent)
         .map_err(|error| anyhow::anyhow!("--agent is not a Quewd user id: {error:?}"))?
         .into_owned();
     let pool = sqlx::postgres::PgPoolOptions::new()
@@ -298,8 +298,8 @@ struct NeverOutOfCredits;
 impl crate::teammates::CreditPauseRecorder for NeverOutOfCredits {
     fn out_of_credits<'a>(
         &'a self,
-        _agent: &'a MacroUserIdStr<'static>,
-        _payer: &'a MacroUserIdStr<'static>,
+        _agent: &'a QuewdUserIdStr<'static>,
+        _payer: &'a QuewdUserIdStr<'static>,
         _reason: ai_billing::DenyReason,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + 'a>> {
         unreachable!("the bench's admission never refuses")

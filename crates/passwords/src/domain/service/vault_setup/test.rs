@@ -1,6 +1,6 @@
 use super::super::test::fakes::*;
 use super::*;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use std::sync::atomic::Ordering;
 
 struct Fixture {
@@ -19,7 +19,7 @@ fn fixture() -> Fixture {
     provider.unprovisioned.store(true, Ordering::SeqCst);
     let setup = Arc::new(FakeVaultSetup::new(provider.clone()));
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -343,7 +343,7 @@ async fn without_a_provisioner_a_missing_vault_stays_not_provisioned() {
     let provider = Arc::new(FakeProvider::new());
     provider.unprovisioned.store(true, Ordering::SeqCst);
     let owner = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|owner@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|owner@example.test")
             .expect("valid fixture")
             .into_owned(),
     };
@@ -441,7 +441,7 @@ async fn readiness_reports_every_state_without_starting_a_setup() {
         );
     }
     let stranger = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|stranger@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|stranger@example.test")
             .expect("valid fixture")
             .into_owned(),
     };

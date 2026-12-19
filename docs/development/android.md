@@ -1069,7 +1069,7 @@ ordinary alert.
 Call pushes are data-only, high priority, have a 60-second TTL, and include a recipient-specific
 LiveKit token and HTTPS ring-status URL. The receiver checks the registered
 account and message age. Tokens are kept in memory and never logged or persisted.
-A dropped call push logs its reason under the `MacroCall` logcat tag (another
+A dropped call push logs its reason under the `QuewdCall` logcat tag (another
 account, invalid payload, stale, recently ended, or another call active).
 While ringing, the native coordinator polls the existing ring-status endpoint;
 answering rechecks it before connecting. Answered-elsewhere, cancelled, expired,

@@ -6,7 +6,7 @@ mod test;
 use super::{
     blocked_address::is_blocked_host,
     events::{
-        WebhookCreatedMetadata, WebhookDeletedMetadata, WebhookMacroEvent, WebhookUpdatedMetadata,
+        WebhookCreatedMetadata, WebhookDeletedMetadata, WebhookQuewdEvent, WebhookUpdatedMetadata,
         WebhookValidatedMetadata,
     },
     models::{
@@ -17,8 +17,8 @@ use super::{
     ports::{WebhookError, WebhookRepo, WebhookService, WebhookValidationClient},
 };
 use chrono::Utc;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use url::Url;
 
 const MAX_NAME_LEN: usize = 128;
@@ -217,7 +217,7 @@ fn webhook_is_missing(webhook: &Webhook) -> bool {
     webhook.deleted_at.is_some()
 }
 
-fn generate_signing_secret(caller: &MacroUserIdStr<'_>) -> String {
+fn generate_signing_secret(caller: &QuewdUserIdStr<'_>) -> String {
     format!(
         "whsec_{}_{}",
         caller.as_ref(),
@@ -241,9 +241,9 @@ impl<R, V, B> WebhookServiceImpl<R, V, B>
 where
     R: WebhookRepo,
     V: WebhookValidationClient,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
-    fn publish_webhook_event(&self, event: &WebhookMacroEvent) {
+    fn publish_webhook_event(&self, event: &WebhookQuewdEvent) {
         drop(self.event_broker.send_event(event).inspect_err(|error| {
             tracing::error!(error=?error, "failed to schedule webhook lifecycle event");
         }));
@@ -251,7 +251,7 @@ where
 
     async fn workspace_id_for_scope(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         scope: WebhookScope,
     ) -> Result<String, WebhookError> {
         match scope {
@@ -271,7 +271,7 @@ where
 
     async fn caller_owns_workspace(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         workspace_id: &str,
     ) -> Result<bool, WebhookError> {
         if workspace_id == caller.as_ref() {
@@ -290,7 +290,7 @@ where
     /// The workspaces the caller owns: their personal workspace, plus their team's if any.
     async fn caller_workspace_ids(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
     ) -> Result<Vec<String>, WebhookError> {
         let mut workspace_ids = vec![caller.as_ref().to_string()];
         if let Some(team_workspace_id) = self
@@ -306,7 +306,7 @@ where
 
     async fn load_authorized_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<Webhook, WebhookError> {
         let webhook = self
@@ -332,11 +332,11 @@ impl<R, V, B> WebhookService for WebhookServiceImpl<R, V, B>
 where
     R: WebhookRepo,
     V: WebhookValidationClient,
-    B: MacroEventBroker + Clone,
+    B: QuewdEventBroker + Clone,
 {
     async fn create_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         request: CreateWebhookRequest,
     ) -> Result<Webhook, WebhookError> {
         validate_create_request(&request, self.endpoint_scheme_policy)?;
@@ -368,7 +368,7 @@ where
         };
         webhook.is_valid = false;
 
-        self.publish_webhook_event(&WebhookMacroEvent::created(
+        self.publish_webhook_event(&WebhookQuewdEvent::created(
             webhook.id.clone(),
             WebhookCreatedMetadata {
                 webhook_id: webhook.id.clone(),
@@ -390,7 +390,7 @@ where
 
     async fn get_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<Webhook, WebhookError> {
         self.load_authorized_webhook(caller, webhook_id).await
@@ -399,7 +399,7 @@ where
     /// All webhooks they can access.
     async fn list_webhooks(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
     ) -> Result<ListWebhooksResponse, WebhookError> {
         let workspace_ids = self.caller_workspace_ids(caller).await?;
         let webhooks = self
@@ -412,7 +412,7 @@ where
 
     async fn patch_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
         request: PatchWebhookRequest,
     ) -> Result<Webhook, WebhookError> {
@@ -446,7 +446,7 @@ where
             patched
         };
 
-        self.publish_webhook_event(&WebhookMacroEvent::updated(
+        self.publish_webhook_event(&WebhookQuewdEvent::updated(
             final_webhook.id.clone(),
             WebhookUpdatedMetadata {
                 webhook_id: final_webhook.id.clone(),
@@ -468,7 +468,7 @@ where
 
     async fn validate_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<ValidateWebhookResponse, WebhookError> {
         let webhook = self
@@ -487,7 +487,7 @@ where
             .map_err(|err| WebhookError::Repo(err.into()))?
             .ok_or_else(|| WebhookError::NotFound("webhook not found".to_string()))?;
 
-        self.publish_webhook_event(&WebhookMacroEvent::validated(
+        self.publish_webhook_event(&WebhookQuewdEvent::validated(
             webhook_id.clone(),
             WebhookValidatedMetadata {
                 webhook_id: webhook_id.clone(),
@@ -504,7 +504,7 @@ where
 
     async fn delete_webhook(
         &self,
-        caller: MacroUserIdStr<'static>,
+        caller: QuewdUserIdStr<'static>,
         webhook_id: WebhookId,
     ) -> Result<(), WebhookError> {
         let webhook = self
@@ -517,7 +517,7 @@ where
             .map_err(|err| WebhookError::Repo(err.into()))?
             .ok_or_else(|| WebhookError::NotFound("webhook not found".to_string()))?;
 
-        self.publish_webhook_event(&WebhookMacroEvent::deleted(
+        self.publish_webhook_event(&WebhookQuewdEvent::deleted(
             webhook.id.clone(),
             WebhookDeletedMetadata {
                 webhook_id: webhook.id,

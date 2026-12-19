@@ -19,7 +19,7 @@ import type { TeamAgent } from '@service-auth/team-agents';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../theme/themes/quewd-light';
+import { quewdLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { TeammateAgentsSection } from '../../views/agents-sidebar/teammate-agents-section';
 import { agentId, ago, ME, params, TEAM_ID } from './stubs/data';
@@ -30,7 +30,7 @@ import { agentId, ago, ME, params, TEAM_ID } from './stubs/data';
  * + opens an agent being invited, as the Agents view does; the page's
  * `window.agentDraft` names it as the creator would, and adds it.
  */
-for (const [key, token] of Object.entries(themeCssVars(macroLightTheme)))
+for (const [key, token] of Object.entries(themeCssVars(quewdLightTheme)))
   document.documentElement.style.setProperty(key, token);
 document.documentElement.dataset.themeLight = 'true';
 // The same touch variant switch as the app entry point.

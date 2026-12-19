@@ -1,5 +1,5 @@
 import { OnboardingShell } from '@app/features/onboarding/components/onboarding-shell';
-import { MacroMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
+import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { type JSX, Show } from 'solid-js';
 
 /** The centered sign-in card, framed and styled like onboarding's slides. */
@@ -14,7 +14,7 @@ export function LoginCard(props: {
     <OnboardingShell>
       <div class="mx-auto flex w-full max-w-sm flex-col items-center text-center">
         <Show when={!props.compact}>
-          <MacroMarkTile />
+          <QuewdMarkTile />
           <h1
             tabindex="-1"
             class="mt-8 font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"

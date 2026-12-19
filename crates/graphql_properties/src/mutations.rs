@@ -2,7 +2,7 @@ use async_graphql::{Context, ID, Object};
 use entity_access::domain::models::{EditAccessLevel, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
 use graphql_common::{GraphqlCacheDeletion, GraphqlPropertyEntityType, parse_id};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::api::requests::SetPropertyValue;
 use models_properties::service::entity_property_with_definition::EntityPropertyWithDefinition;
 use models_properties::shared::{DateRange, EntityReference};
@@ -129,7 +129,7 @@ pub struct PropertiesEntityPropertyWriter<P, A> {
     /// Access service used to authorize writes.
     pub(crate) entity_access_service: Arc<A>,
     /// Authenticated user performing the write.
-    pub(crate) user_id: MacroUserIdStr<'static>,
+    pub(crate) user_id: QuewdUserIdStr<'static>,
     /// Team definitions other features manage, which catalog writes refuse.
     pub(crate) managed_team_definitions: ManagedTeamDefinitions,
 }
@@ -139,7 +139,7 @@ impl<P, A> PropertiesEntityPropertyWriter<P, A> {
     pub fn new(
         properties_service: Arc<P>,
         entity_access_service: Arc<A>,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Self {
         Self {
             properties_service,

@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::Utc;
 use quewd_event_broker::{
-    EventBrokerError, EventPublisher, MacroEvent, MacroEventBrokerService, Spawner,
+    EventBrokerError, EventPublisher, QuewdEvent, QuewdEventBrokerService, Spawner,
 };
 use quewd_event_topics::Topic;
 use model_entity::EntityType;
@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 use super::*;
 use crate::domain::models::websocket_notification_event::{
-    NotificationMacroEvent, NotificationTopicEvent, WebSocketNotificationMetadata,
+    NotificationQuewdEvent, NotificationTopicEvent, WebSocketNotificationMetadata,
 };
 
 #[derive(Debug)]
@@ -63,8 +63,8 @@ impl Spawner for TokioSpawner {
     }
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn notification() -> RealtimeNotif<serde_json::Value> {
@@ -90,7 +90,7 @@ fn notification() -> RealtimeNotif<serde_json::Value> {
 #[tokio::test]
 async fn publishes_one_event_per_call_with_all_recipients() {
     let records = Arc::new(Mutex::new(Vec::new()));
-    let sender = KafkaRealtimeSender::new(MacroEventBrokerService::new(
+    let sender = KafkaRealtimeSender::new(QuewdEventBrokerService::new(
         RecordingPublisher {
             records: records.clone(),
             fail: false,
@@ -149,7 +149,7 @@ async fn publishes_one_event_per_call_with_all_recipients() {
         "macro|second@example.com"
     );
 
-    let decoded = NotificationMacroEvent::decode(record.key.clone(), &record.payload)
+    let decoded = NotificationQuewdEvent::decode(record.key.clone(), &record.payload)
         .expect("event round-trips");
     let NotificationTopicEvent::WebSocketDeliveryRequested(actual_metadata) =
         decoded.into_topic_event()
@@ -162,7 +162,7 @@ async fn publishes_one_event_per_call_with_all_recipients() {
 #[tokio::test]
 async fn empty_recipients_still_publishes_one_event() {
     let records = Arc::new(Mutex::new(Vec::new()));
-    let sender = KafkaRealtimeSender::new(MacroEventBrokerService::new(
+    let sender = KafkaRealtimeSender::new(QuewdEventBrokerService::new(
         RecordingPublisher {
             records: records.clone(),
             fail: false,
@@ -184,7 +184,7 @@ async fn empty_recipients_still_publishes_one_event() {
 
 #[tokio::test]
 async fn propagates_publish_failures() {
-    let sender = KafkaRealtimeSender::new(MacroEventBrokerService::new(
+    let sender = KafkaRealtimeSender::new(QuewdEventBrokerService::new(
         RecordingPublisher {
             records: Arc::new(Mutex::new(Vec::new())),
             fail: true,
@@ -212,7 +212,7 @@ impl Serialize for SerializationFailure {
 #[tokio::test]
 async fn propagates_serialization_failures_without_publishing() {
     let records = Arc::new(Mutex::new(Vec::new()));
-    let sender = KafkaRealtimeSender::new(MacroEventBrokerService::new(
+    let sender = KafkaRealtimeSender::new(QuewdEventBrokerService::new(
         RecordingPublisher {
             records: records.clone(),
             fail: false,

@@ -22,10 +22,10 @@ const PROGRAM_SETTINGS_REFUSAL: &str = "An agent's program cannot change call re
 pub async fn get_recording_settings_handler<
     S: CallService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
 ) -> Result<Json<OwnCallRecordingSettings>, CallError> {
     let settings = state
         .service
@@ -52,10 +52,10 @@ pub async fn get_recording_settings_handler<
 pub async fn set_recording_settings_handler<
     S: CallService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
     Json(settings): Json<CallRecordingSettings>,
 ) -> Result<Json<OwnCallRecordingSettings>, CallError> {

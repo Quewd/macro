@@ -62,7 +62,7 @@ async fn echo_then_trash(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn trashing_a_provider_echoed_send_retires_its_attempt(
@@ -81,7 +81,7 @@ async fn trashing_a_provider_echoed_send_retires_its_attempt(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancel_of_trashed_provider_draft_cannot_cancel_its_replacement(
@@ -134,7 +134,7 @@ async fn preserve_replacement(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn legacy_orphan_cancellation_preserves_newer_send(
@@ -144,7 +144,7 @@ async fn legacy_orphan_cancellation_preserves_newer_send(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn legacy_orphan_cancellation_preserves_newer_cancelled_draft(

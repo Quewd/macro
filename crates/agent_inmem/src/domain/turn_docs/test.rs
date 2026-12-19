@@ -50,7 +50,7 @@ fn each_request_keeps_the_documentation_it_received_in_place() {
     assert_eq!(
         messages[0].content,
         ChatMessageContent::Text(
-            "find my notes\n\n<macro_sdk>\ncatalog\n\n## documents</macro_sdk>\n".to_owned()
+            "find my notes\n\n<quewd_sdk>\ncatalog\n\n## documents</quewd_sdk>\n".to_owned()
         )
     );
     assert_eq!(
@@ -60,7 +60,7 @@ fn each_request_keeps_the_documentation_it_received_in_place() {
     assert_eq!(
         messages[2].content,
         ChatMessageContent::Text(
-            "make a task for each\n\n<macro_sdk>\n\n## tasks</macro_sdk>\n".to_owned()
+            "make a task for each\n\n<quewd_sdk>\n\n## tasks</quewd_sdk>\n".to_owned()
         )
     );
 }
@@ -100,9 +100,9 @@ fn documentation_any_earlier_request_holds_is_not_sent_again() {
         vec![
             (
                 0,
-                "\n<macro_sdk>\ncatalog\n\n## documents</macro_sdk>\n".to_owned()
+                "\n<quewd_sdk>\ncatalog\n\n## documents</quewd_sdk>\n".to_owned()
             ),
-            (1, "\n<macro_sdk>\n\n## tasks</macro_sdk>\n".to_owned()),
+            (1, "\n<quewd_sdk>\n\n## tasks</quewd_sdk>\n".to_owned()),
         ]
     );
 }
@@ -140,8 +140,8 @@ fn a_request_that_runs_again_replaces_what_it_received() {
     assert_eq!(
         received,
         vec![
-            (0, "\n<macro_sdk>\n\n## documents</macro_sdk>\n".to_owned()),
-            (1, "\n<macro_sdk>\n\n## emails</macro_sdk>\n".to_owned()),
+            (0, "\n<quewd_sdk>\n\n## documents</quewd_sdk>\n".to_owned()),
+            (1, "\n<quewd_sdk>\n\n## emails</quewd_sdk>\n".to_owned()),
         ]
     );
 }
@@ -183,8 +183,8 @@ fn a_summary_that_replaced_earlier_requests_forgets_their_documentation() {
     assert_eq!(
         received,
         vec![
-            (1, "\n<macro_sdk>\n\n## tasks</macro_sdk>\n".to_owned()),
-            (2, "\n<macro_sdk>\n\n## documents</macro_sdk>\n".to_owned()),
+            (1, "\n<quewd_sdk>\n\n## tasks</quewd_sdk>\n".to_owned()),
+            (2, "\n<quewd_sdk>\n\n## documents</quewd_sdk>\n".to_owned()),
         ]
     );
 }

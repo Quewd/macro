@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -18,8 +18,8 @@ struct RecordingEventBroker {
     published: Mutex<Vec<PublishedEvent>>,
 }
 
-impl MacroEventBroker for RecordingEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for RecordingEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -35,8 +35,8 @@ impl MacroEventBroker for RecordingEventBroker {
 
 struct FailingEventBroker;
 
-impl MacroEventBroker for FailingEventBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for FailingEventBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         _event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {

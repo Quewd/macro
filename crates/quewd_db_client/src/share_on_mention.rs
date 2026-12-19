@@ -6,7 +6,7 @@
 //! TEAM link, every mentioned user is granted the selected link-share access
 //! level. Documents without link sharing are left untouched.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{Pool, Postgres};
 
 #[cfg(test)]
@@ -28,7 +28,7 @@ mod test;
 pub async fn share_link_shared_document_with_mentioned_users(
     db: &Pool<Postgres>,
     document_id: &str,
-    mentioned_user_ids: &[MacroUserIdStr<'_>],
+    mentioned_user_ids: &[QuewdUserIdStr<'_>],
 ) -> anyhow::Result<()> {
     if mentioned_user_ids.is_empty() {
         return Ok(());

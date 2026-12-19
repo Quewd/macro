@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use async_graphql::{Context, ID, Object};
 use graphql_common::GraphqlCacheDeletion;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use passwords::domain::{
     agent::{ResolveRequest, RevokeBody, RevokeScope},
     models::{Actor, Grant, GranteeKind, ItemId, TeamId},
@@ -363,7 +363,7 @@ impl PasswordsMutationRoot {
         let (actor, team) = self::scope(ctx, &vault_id)?;
         let item = ItemId(uuid(&item_id, "itemId")?);
         record_id("item_id", item.0);
-        let agent = MacroUserIdStr::parse_from_str(agent_account_id.as_str())
+        let agent = QuewdUserIdStr::parse_from_str(agent_account_id.as_str())
             .map(quewd_user_id::cowlike::CowLike::into_owned)
             .map_err(|_| bad_input("agentAccountId is not an account id"))?;
         let services = ctx.data::<PasswordsGraphqlContext>()?;

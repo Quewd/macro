@@ -8,7 +8,7 @@
 
 use std::{collections::HashSet, str::FromStr};
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use sqlx::PgPool;
 
@@ -28,7 +28,7 @@ mod test;
 #[tracing::instrument(err, skip(db, user_id, types), fields(types = types.len()))]
 pub(super) async fn attention_unread_entities(
     db: &PgPool,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     types: &[EntityType],
     limit: u16,
 ) -> Result<Vec<Entity<'static>>, sqlx::Error> {

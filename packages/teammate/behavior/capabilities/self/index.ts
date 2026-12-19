@@ -4,8 +4,8 @@
  * standing instructions). The change passes every gate before it lands,
  * and every attempt goes in its changes log in memory.
  */
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { module } from '@macro-inc/muppet/core/capability';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { module } from '@quewd/muppet/core/capability';
 import type { Base } from '../../context/index.ts';
 import { variables } from '../../context/startup.ts';
 import type { Chat } from '../chat/macro.ts';

@@ -58,7 +58,7 @@ async fn document_id(parts: &mut Parts) -> Result<String, StatusCode> {
 fn internal(parts: &Parts, state: &Secrets) -> bool {
     parts
         .headers
-        .get(header_names::MACRO_INTERNAL_AUTH_KEY_HEADER_KEY)
+        .get(header_names::QUEWD_INTERNAL_AUTH_KEY_HEADER_KEY)
         .is_some_and(|key| bool::from(key.as_bytes().ct_eq(state.internal_api_secret.as_bytes())))
 }
 

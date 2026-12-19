@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
-import type { Woke } from '@macro-inc/muppet/core/agent';
-import { memoryStore, scheduler } from '@macro-inc/muppet/utilities/schedules';
-import type { TaskPriority } from '@macro-inc/sdk';
+import type { Woke } from '@quewd/muppet/core/agent';
+import { memoryStore, scheduler } from '@quewd/muppet/utilities/schedules';
+import type { TaskPriority } from '@quewd/sdk';
 import { invoke } from '../../../../test/invoke.ts';
 import type { TraceSpan } from '../../../agent/trace.ts';
 import { cancelledWake, wakeStops } from '../../../agent/wake.ts';

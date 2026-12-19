@@ -18,7 +18,7 @@ import {
 import { SplitToolbarLeft } from '@components/app/split-layout/components/SplitToolbar';
 import { RecipientSelector } from '@core/component/RecipientSelector';
 import { ENABLE_AGENT_DMS } from '@core/constant/featureFlags';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { useSendMessageToPeople } from '@core/util/channels';
 import { getDestinationFromOptions } from '@core/util/destination';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -58,7 +58,7 @@ export function ChannelCompose() {
     const recipient = selectedRecipients()[0];
     if (recipient?.kind === 'agent') return recipient.data.name;
     const id = dmUserId();
-    return id ? getDisplayName(tryMacroId(id)) : undefined;
+    return id ? getDisplayName(tryQuewdId(id)) : undefined;
   });
 
   const [triedToSubmit, _setTriedToSubmit] = createSignal(false);
@@ -83,7 +83,7 @@ export function ChannelCompose() {
         .map((r) => {
           if (r.kind === 'agent' || r.kind === 'channel') return r.data.name;
           if (r.kind === 'user') {
-            return getDisplayName(tryMacroId(r.data.id));
+            return getDisplayName(tryQuewdId(r.data.id));
           }
           return r.data.email || 'Unknown';
         })

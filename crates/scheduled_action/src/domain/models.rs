@@ -3,7 +3,7 @@ use bot_id::BotId;
 use chrono::{DateTime, Duration, Utc};
 use chrono_tz::Tz;
 use cron::Schedule as CronSchedule;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::{Owner, OwnerType};
@@ -671,7 +671,7 @@ impl ScheduledAction {
     /// creating a chat in their account, reading their memory, spending their
     /// AI budget, notifying them. Asking here fails typed for a bot or team
     /// instead of treating one as a person.
-    pub fn owner_user(&self) -> Result<&MacroUserIdStr<'static>, OwnerNotUserError> {
+    pub fn owner_user(&self) -> Result<&QuewdUserIdStr<'static>, OwnerNotUserError> {
         self.owner.as_user().ok_or(OwnerNotUserError {
             owner_type: self.owner.owner_type(),
         })
@@ -889,7 +889,7 @@ pub enum DispatchEvent {
 pub enum ScheduledActionUpdate {
     Started {
         #[schema(value_type = String)]
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         #[schema(value_type = String, format = Uuid)]
         action_id: Uuid,
         chat_id: Option<String>,
@@ -898,7 +898,7 @@ pub enum ScheduledActionUpdate {
     },
     Stopped {
         #[schema(value_type = String)]
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         #[schema(value_type = String, format = Uuid)]
         action_id: Uuid,
         chat_id: Option<String>,
@@ -909,7 +909,7 @@ pub enum ScheduledActionUpdate {
 }
 
 impl ScheduledActionUpdate {
-    pub fn owner(&self) -> &MacroUserIdStr<'static> {
+    pub fn owner(&self) -> &QuewdUserIdStr<'static> {
         match self {
             ScheduledActionUpdate::Started { owner, .. } => owner,
             ScheduledActionUpdate::Stopped { owner, .. } => owner,

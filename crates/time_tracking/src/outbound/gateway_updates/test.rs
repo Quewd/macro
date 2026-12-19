@@ -1,4 +1,4 @@
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use serde_json::{Value, json};
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -24,7 +24,7 @@ async fn gateway() -> (MockServer, ConnectionGatewayClient) {
 /// Send `change` and wait for its push, as shutdown drains it.
 async fn send(client: ConnectionGatewayClient, change: TimeTrackingChange) {
     let tasks = TaskTracker::new();
-    let person = MacroUserIdStr::parse_from_str(PERSON)
+    let person = QuewdUserIdStr::parse_from_str(PERSON)
         .expect("valid user id")
         .into_owned();
     GatewayTimeTrackingUpdates::new(client, tasks.clone()).changed(&person, change);

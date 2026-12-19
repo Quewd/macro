@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { AgentMailMessage } from './message';
 import { AgentMailboxNamespace } from './namespace';
 import { AgentMailQueued, QueuedSendInProgressError } from './queued';
@@ -29,7 +29,7 @@ describe('agentMailbox', () => {
           return { data: { status: 'sent', id: 'sent-1', threadId: 't-1' } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const mailbox = new AgentMailboxNamespace(client);
 
     const page = await mailbox.messages();
@@ -76,7 +76,7 @@ describe('agentMailbox', () => {
           return { data: { ...listed, textBody: 'The full body' } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const [message] = (await new AgentMailboxNamespace(client).messages())
       .messages;
@@ -98,7 +98,7 @@ describe('agentMailbox', () => {
         sendAgentMailboxMessage: record,
         replyAgentMailboxMessage: record,
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const mailbox = new AgentMailboxNamespace(client);
     // Code-mode programs are untyped: a missing key must fail, not mint one.
     const untyped = {
@@ -125,7 +125,7 @@ describe('agentMailbox', () => {
           return { data: { status: 'sent', id: 'sent-1', threadId: 't-1' } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const mailbox = new AgentMailboxNamespace(client);
     const options = {
       to: ['a@example.com'],
@@ -146,7 +146,7 @@ describe('agentMailbox', () => {
   });
 
   test('a send key is derived from a stable purpose, so a re-run of a program reuses it', () => {
-    const client = { email: {} } as unknown as MacroClient;
+    const client = { email: {} } as unknown as QuewdClient;
     const purpose = 'reply to m-1 for task t-9';
 
     const first = new AgentMailboxNamespace(client).sendKey(purpose);
@@ -181,7 +181,7 @@ describe('agentMailbox', () => {
           return { data: undefined };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const mailbox = new AgentMailboxNamespace(client);
 
     const result = await mailbox.send({
@@ -209,7 +209,7 @@ describe('agentMailbox', () => {
           },
         }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     expect(await new AgentMailboxNamespace(client).sendCaps()).toEqual({
       hour: {
@@ -235,7 +235,7 @@ describe('agentMailbox', () => {
           response: new Response(null, { status: 409 }),
         }),
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await expect(
       AgentMailQueued.byId(client, 'queued-1').cancel(),

@@ -1,7 +1,7 @@
 //! Maps calendar event changes to search-index reconciliations and processes them.
 
-use calendar_events::domain::events::{CalendarMacroEvent, CalendarTopicEvent};
-use quewd_event_broker::MacroEvent as _;
+use calendar_events::domain::events::{CalendarQuewdEvent, CalendarTopicEvent};
+use quewd_event_broker::QuewdEvent as _;
 use sqs_client::search::calendar_event::UpsertCalendarEvent;
 
 use super::{Attempted, Attempts, KafkaProcessingContext};
@@ -28,7 +28,7 @@ pub(super) fn index_action(event: &CalendarTopicEvent) -> (CalendarIndexAction, 
 /// Reconcile one event's search document.
 pub(super) async fn process_calendar_event(
     context: &KafkaProcessingContext,
-    event: &CalendarMacroEvent,
+    event: &CalendarQuewdEvent,
     partition: i32,
     offset: i64,
     attempts: &Attempts,

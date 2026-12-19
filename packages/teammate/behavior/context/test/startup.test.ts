@@ -395,11 +395,11 @@ describe('addresses', () => {
     });
   });
 
-  test("a call's speech goes where enrollment says (MACRO_SPEECH_URL), not via the gateway", () => {
+  test("a call's speech goes where enrollment says (QUEWD_SPEECH_URL), not via the gateway", () => {
     expect(
       addresses({
         MACRO_GATEWAY: 'http://proxy:21233',
-        MACRO_SPEECH_URL: 'http://agent-harness-service:8102/brain/inference/',
+        QUEWD_SPEECH_URL: 'http://agent-harness-service:8102/brain/inference/',
       })
     ).toMatchObject({
       kind: 'configured',
@@ -408,7 +408,7 @@ describe('addresses', () => {
     expect(
       addresses({
         MACRO_GATEWAY: 'https://g.example',
-        MACRO_SPEECH_URL: 'not a url',
+        QUEWD_SPEECH_URL: 'not a url',
       })
     ).toMatchObject({ kind: 'invalid' });
   });

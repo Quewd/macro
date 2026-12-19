@@ -10,7 +10,7 @@ import {
 } from '@graphql-cache/exchange/optimistic';
 import type { CacheHost } from '@graphql-cache/host/types';
 import type { TypedDocumentNode } from '@graphql-typed-document-node/core';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import type { AnyVariables, CombinedError, OperationContext } from '@urql/core';
 import { createEffect, createRoot, onCleanup } from 'solid-js';
 import {

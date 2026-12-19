@@ -124,7 +124,7 @@ fn test_contains_email_with_valid_emails() {
     assert!(contains_email("test_email@test-domain.org"));
     assert!(contains_email("Contact john@example.com for info"));
     assert!(contains_email("John Doe (john@example.com)"));
-    assert!(contains_email("Email: alice@test.com"));
+    assert!(contains_email("Email: alice@test.example.com"));
     assert!(contains_email("john@example.com - John Doe"));
     assert!(contains_email("Reply to support@company.io today"));
 }

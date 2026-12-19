@@ -1,11 +1,11 @@
 //! Message-label batch writes and compensation when a provider write cannot be queued.
 
-use super::events::{EmailEventOrigin, EmailMacroEvent, LabelRef};
+use super::events::{EmailEventOrigin, EmailQuewdEvent, LabelRef};
 use super::models::UserProvider;
 use super::models::mailbox_action::{MailboxAction, MailboxActionMessage, MailboxActionTarget};
 use super::ports::EmailMessageEnqueuer;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// Provider settlement and retry policy for queued Gmail label writes.
@@ -24,7 +24,7 @@ pub const MAX_MESSAGE_LABEL_BATCH: usize = 10;
 /// An authenticated caller's requested label change.
 pub struct MessageLabelChange {
     /// Caller whose own and delegated inboxes may resolve the first message.
-    pub caller: MacroUserIdStr<'static>,
+    pub caller: QuewdUserIdStr<'static>,
     /// Authentication identity used by the existing message lookup scope.
     pub caller_fusionauth_user_id: String,
     /// Message ids in request order, including any duplicates.
@@ -104,7 +104,7 @@ pub struct MessageLabelInbox {
     /// Database identifier of the inbox.
     pub id: Uuid,
     /// Inbox owner attributed in label-change events.
-    pub macro_id: MacroUserIdStr<'static>,
+    pub macro_id: QuewdUserIdStr<'static>,
     /// Provider the label change is written to.
     pub provider: UserProvider,
 }
@@ -228,7 +228,7 @@ pub trait MessageLabelRepository: Send + Sync + 'static {
     fn enqueue_mailbox_action(
         &self,
         link_id: Uuid,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         action: &MailboxAction,
         targets: &[MailboxActionTarget],
     ) -> impl Future<Output = Result<Uuid, Self::Err>> + Send;
@@ -249,7 +249,7 @@ where
     R: MessageLabelRepository,
     Q: EmailMessageEnqueuer,
     Q::Err: std::fmt::Debug,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
     /// Stage a label batch, publish its events, and queue or compensate the provider write.
     pub async fn change(
@@ -325,7 +325,7 @@ where
         let automated = agent_correlation::context::by_program();
         for thread_id in &thread_ids {
             let gained = gaining.iter().find(|gained| gained.thread_id == *thread_id);
-            let event = EmailMacroEvent::thread_label_change(
+            let event = EmailQuewdEvent::thread_label_change(
                 link.id,
                 link.macro_id.clone(),
                 actor.clone(),
@@ -385,7 +385,7 @@ where
             // The change is published above, so a reader may have seen the
             // labels this undid.
             for thread_id in &thread_ids {
-                let event = EmailMacroEvent::thread_reindex_requested(
+                let event = EmailQuewdEvent::thread_reindex_requested(
                     link.id,
                     link.macro_id.clone(),
                     *thread_id,
@@ -413,7 +413,7 @@ where
     async fn queue_outlook_category(
         &self,
         link_id: Uuid,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         action: MailboxAction,
         messages: &[MessageLabelTarget],
         missing_ids: Vec<Uuid>,

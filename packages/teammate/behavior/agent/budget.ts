@@ -14,8 +14,8 @@
  * is a pause too: the owner hears it in their DM once a day, and a person
  * whose message woke the agent hears the paused line (`paused.ts`).
  */
-import type { Agent, Woke } from '@macro-inc/muppet/core/agent';
-import { type Clock, isoText } from '@macro-inc/muppet/utilities/time';
+import type { Agent, Woke } from '@quewd/muppet/core/agent';
+import { type Clock, isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { type Disk, jsonLine, parseLines } from '../context/disk.ts';
 import { outOfCredits } from './billing.ts';

@@ -2,8 +2,8 @@ use super::*;
 use crate::domain::models::{ApiRequest, ApiResponse};
 use crate::domain::service::ApiConnectionsService;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 fn get(url: &str) -> ApiRequest {

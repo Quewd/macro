@@ -15,7 +15,7 @@ use crate::domain::models::{
     OwnerParticipantRole, ParticipantRole, UserTeamInfo, ViewAccessLevel, ViewOnly,
 };
 use crate::domain::ports::{AccessibleForms, ScheduledActionGrants};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_permissions::share_permission::access_level::OwnerAccessLevel;
 use std::sync::{
     Arc,
@@ -58,7 +58,7 @@ struct MockRepo {
     form_access: Arc<Mutex<Option<AccessLevel>>>,
     form_access_callers: Arc<Mutex<Vec<Option<String>>>>,
     forms_access_list: Arc<Mutex<Vec<(Uuid, AccessLevel)>>>,
-    form_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    form_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
     form_access_list: Arc<Mutex<Vec<(Uuid, AccessLevel)>>>,
     external_chat_access: Arc<Mutex<Option<AccessLevel>>>,
     external_chat_access_callers: Arc<Mutex<Vec<Option<String>>>>,
@@ -79,19 +79,19 @@ struct MockRepo {
     channel_membership: Arc<Mutex<Vec<Uuid>>>,
     channel_role: Arc<Mutex<ChannelRoleResult>>,
     last_channel_role_request: Arc<Mutex<Option<(String, Option<i64>)>>>,
-    document_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
-    chat_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
-    project_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
-    thread_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
-    agent_session_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
-    database_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    document_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
+    chat_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
+    project_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
+    thread_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
+    agent_session_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
+    database_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
     database_row_database: Arc<Mutex<Option<Uuid>>>,
-    channel_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    channel_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
     call_channel: Arc<Mutex<Option<CallChannelInfo>>>,
-    call_users: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    call_users: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
     user_team: Arc<Mutex<Option<UserTeamInfo>>>,
     grant_audience_lookups: Arc<AtomicUsize>,
-    outside_team_people: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    outside_team_people: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
     /// Each outside-team lookup's entity id, type and limit.
     outside_team_people_calls: Arc<Mutex<Vec<(Uuid, EntityType, u8)>>>,
 }
@@ -250,7 +250,7 @@ impl MockRepo {
         self
     }
 
-    fn with_form_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_form_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.form_users = Arc::new(Mutex::new(users));
         self
     }
@@ -327,12 +327,12 @@ impl MockRepo {
         self
     }
 
-    fn with_document_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_document_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.document_users = Arc::new(Mutex::new(users));
         self
     }
 
-    fn with_database_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_database_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.database_users = Arc::new(Mutex::new(users));
         self
     }
@@ -342,22 +342,22 @@ impl MockRepo {
         self
     }
 
-    fn with_chat_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_chat_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.chat_users = Arc::new(Mutex::new(users));
         self
     }
 
-    fn with_project_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_project_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.project_users = Arc::new(Mutex::new(users));
         self
     }
 
-    fn with_thread_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_thread_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.thread_users = Arc::new(Mutex::new(users));
         self
     }
 
-    fn with_agent_session_users(mut self, users: Vec<MacroUserIdStr<'static>>) -> Self {
+    fn with_agent_session_users(mut self, users: Vec<QuewdUserIdStr<'static>>) -> Self {
         self.agent_session_users = Arc::new(Mutex::new(users));
         self
     }
@@ -383,7 +383,7 @@ impl AccessRepository for MockRepo {
     async fn get_document_access(
         &self,
         _document_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         self.document_access_calls.fetch_add(1, Ordering::SeqCst);
         Ok(*self.document_access.lock().await)
@@ -392,7 +392,7 @@ impl AccessRepository for MockRepo {
     async fn get_documents_access(
         &self,
         document_ids: &[String],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<HashMap<String, AccessLevel>, AccessError> {
         self.documents_access_calls.fetch_add(1, Ordering::SeqCst);
         if self.documents_access_fails {
@@ -407,7 +407,7 @@ impl AccessRepository for MockRepo {
 
     async fn get_entities_share_provenance(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
         _entities: &[(Uuid, EntityType)],
     ) -> Result<Vec<crate::domain::models::EntityShareProvenance>, AccessError> {
         Ok(Vec::new())
@@ -415,11 +415,11 @@ impl AccessRepository for MockRepo {
 
     async fn get_outside_team_people(
         &self,
-        _viewer: &MacroUserId<Lowercase<'_>>,
+        _viewer: &QuewdUserId<Lowercase<'_>>,
         entity_id: Uuid,
         entity_type: EntityType,
         limit: u8,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         self.outside_team_people_calls
             .lock()
             .await
@@ -430,7 +430,7 @@ impl AccessRepository for MockRepo {
     async fn get_chat_access(
         &self,
         _chat_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.chat_access.lock().await)
     }
@@ -438,7 +438,7 @@ impl AccessRepository for MockRepo {
     async fn get_project_access(
         &self,
         _project_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.project_access.lock().await)
     }
@@ -446,7 +446,7 @@ impl AccessRepository for MockRepo {
     async fn get_thread_access(
         &self,
         _thread_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         self.thread_access_calls.fetch_add(1, Ordering::SeqCst);
         Ok(*self.thread_access.lock().await)
@@ -455,7 +455,7 @@ impl AccessRepository for MockRepo {
     async fn get_calendar_event_access(
         &self,
         _event_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.calendar_event_access.lock().await)
     }
@@ -463,7 +463,7 @@ impl AccessRepository for MockRepo {
     async fn get_owned_email_thread_ids(
         &self,
         thread_ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<Uuid>, AccessError> {
         let owned = self.owned_email_thread_ids.lock().await;
         Ok(thread_ids
@@ -476,7 +476,7 @@ impl AccessRepository for MockRepo {
     async fn get_threads_access(
         &self,
         thread_ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<EmailThreadsAccess, AccessError> {
         self.threads_access_calls.fetch_add(1, Ordering::SeqCst);
         if self.threads_access_unavailable {
@@ -510,7 +510,7 @@ impl AccessRepository for MockRepo {
 
     async fn check_user_channel_membership(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _channel_ids: &[Uuid],
     ) -> Result<Vec<Uuid>, AccessError> {
         Ok(self.channel_membership.lock().await.clone())
@@ -519,7 +519,7 @@ impl AccessRepository for MockRepo {
     async fn get_channel_role(
         &self,
         _channel_id: &Uuid,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         user_org_id: Option<i64>,
     ) -> Result<ChannelRoleResult, AccessError> {
         *self.last_channel_role_request.lock().await = Some((
@@ -532,7 +532,7 @@ impl AccessRepository for MockRepo {
     async fn get_call_access(
         &self,
         _call_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.call_access.lock().await)
     }
@@ -540,7 +540,7 @@ impl AccessRepository for MockRepo {
     async fn get_agent_session_access(
         &self,
         _agent_session_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.agent_session_access.lock().await)
     }
@@ -548,7 +548,7 @@ impl AccessRepository for MockRepo {
     async fn get_initiative_access(
         &self,
         _initiative_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.initiative_access.lock().await)
     }
@@ -556,20 +556,20 @@ impl AccessRepository for MockRepo {
     async fn get_pipeline_access(
         &self,
         _id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.pipeline_access.lock().await)
     }
     async fn list_pipeline_access(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<(Uuid, AccessLevel)>, AccessError> {
         Ok(self.pipeline_access_list.lock().await.clone())
     }
     async fn get_pipelines_access(
         &self,
         ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<HashMap<Uuid, AccessLevel>, AccessError> {
         Ok(self
             .pipeline_access_list
@@ -584,14 +584,14 @@ impl AccessRepository for MockRepo {
     async fn get_database_access(
         &self,
         _database_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.database_access.lock().await)
     }
 
     async fn list_database_access(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<(Uuid, AccessLevel)>, AccessError> {
         Ok(self.database_access_list.lock().await.clone())
     }
@@ -599,7 +599,7 @@ impl AccessRepository for MockRepo {
     async fn get_form_access(
         &self,
         _form_id: &str,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         self.form_access_callers
             .lock()
@@ -611,7 +611,7 @@ impl AccessRepository for MockRepo {
     async fn get_harness_access(
         &self,
         _harness_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.harness_access.lock().await)
     }
@@ -619,7 +619,7 @@ impl AccessRepository for MockRepo {
     async fn get_external_chat_access(
         &self,
         _group_id: &str,
-        user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         self.external_chat_access_callers
             .lock()
@@ -630,7 +630,7 @@ impl AccessRepository for MockRepo {
 
     async fn list_form_access(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<(Uuid, AccessLevel)>, AccessError> {
         Ok(self.form_access_list.lock().await.clone())
     }
@@ -638,7 +638,7 @@ impl AccessRepository for MockRepo {
     async fn get_database_row_access(
         &self,
         _row_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         self.database_row_access_calls
             .fetch_add(1, Ordering::SeqCst);
@@ -648,7 +648,7 @@ impl AccessRepository for MockRepo {
     async fn get_databases_access(
         &self,
         database_ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<HashMap<Uuid, AccessLevel>, AccessError> {
         Ok(self
             .database_access_list
@@ -663,7 +663,7 @@ impl AccessRepository for MockRepo {
     async fn get_forms_access(
         &self,
         form_ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<HashMap<Uuid, AccessLevel>, AccessError> {
         Ok(self
             .forms_access_list
@@ -678,7 +678,7 @@ impl AccessRepository for MockRepo {
     async fn get_database_rows_access(
         &self,
         row_ids: &[Uuid],
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<HashMap<Uuid, AccessLevel>, AccessError> {
         self.database_row_access_calls
             .fetch_add(1, Ordering::SeqCst);
@@ -692,14 +692,14 @@ impl AccessRepository for MockRepo {
     async fn get_scheduled_action_access(
         &self,
         _scheduled_action_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.scheduled_action_access.lock().await)
     }
 
     async fn accessible_scheduled_action_ids(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Vec<Uuid>, AccessError> {
         Ok(self.accessible_scheduled_action_ids.lock().await.clone())
     }
@@ -707,7 +707,7 @@ impl AccessRepository for MockRepo {
     async fn get_reminder_access(
         &self,
         _reminder_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<AccessLevel>, AccessError> {
         Ok(*self.reminder_access.lock().await)
     }
@@ -768,7 +768,7 @@ impl AccessRepository for MockRepo {
     async fn has_foreign_entity_access(
         &self,
         _foreign_entity_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<bool, AccessError> {
         Ok(*self.foreign_entity_access.lock().await)
     }
@@ -776,7 +776,7 @@ impl AccessRepository for MockRepo {
     async fn get_crm_company_access(
         &self,
         _company_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<CrmEntityAccess>, AccessError> {
         // Owning team / role are irrelevant to these access-level tests.
         Ok(
@@ -791,7 +791,7 @@ impl AccessRepository for MockRepo {
     async fn get_import_pipeline_access(
         &self,
         _pipeline_id: Uuid,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<ImportAccess<Option<AccessLevel>>, AccessError> {
         Err(AccessError::internal("the mock does not check imports"))
     }
@@ -799,7 +799,7 @@ impl AccessRepository for MockRepo {
     async fn get_import_crm_company_access(
         &self,
         _company_id: Uuid,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<ImportAccess<Option<CrmEntityAccess>>, AccessError> {
         Err(AccessError::internal("the mock does not check imports"))
     }
@@ -807,7 +807,7 @@ impl AccessRepository for MockRepo {
     async fn get_import_crm_contact_access(
         &self,
         _contact_id: Uuid,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<ImportAccess<Option<CrmEntityAccess>>, AccessError> {
         Err(AccessError::internal("the mock does not check imports"))
     }
@@ -829,7 +829,7 @@ impl AccessRepository for MockRepo {
     async fn get_crm_contact_access(
         &self,
         _contact_id: &str,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
     ) -> Result<Option<CrmEntityAccess>, AccessError> {
         // Owning team / role are irrelevant to these access-level tests.
         Ok(
@@ -845,7 +845,7 @@ impl AccessRepository for MockRepo {
         &self,
         _entity_id: &uuid::Uuid,
         entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         match entity_type {
             EntityType::Document => Ok(self.document_users.lock().await.clone()),
             EntityType::Chat => Ok(self.chat_users.lock().await.clone()),
@@ -879,7 +879,7 @@ impl AccessRepository for MockRepo {
         &self,
         _entity_id: &Uuid,
         entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         assert_eq!(entity_type, EntityType::Call);
         Ok(self.call_users.lock().await.clone())
     }
@@ -887,14 +887,14 @@ impl AccessRepository for MockRepo {
     async fn get_channel_users(
         &self,
         _channel_id: &Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(self.channel_users.lock().await.clone())
     }
 
     async fn get_current_channel_users(
         &self,
         _channel_id: &Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         Ok(self.channel_users.lock().await.clone())
     }
 
@@ -918,14 +918,14 @@ impl AccessRepository for MockRepo {
 
     async fn get_user_team(
         &self,
-        _user_id: &MacroUserId<Lowercase<'_>>,
+        _user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         Ok(*self.user_team.lock().await)
     }
 }
 
-fn test_user_id() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|test@test.com".to_string()).unwrap()
+fn test_user_id() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|test@test.example.com".to_string()).unwrap()
 }
 
 fn test_bot_id() -> BotId {
@@ -949,8 +949,8 @@ fn test_user_bot_scope(user_org_id: Option<i64>) -> BotAccessScope {
     }
 }
 
-fn user_id(s: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(s.to_string()).unwrap()
+fn user_id(s: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(s.to_string()).unwrap()
 }
 
 const FOREIGN_ENTITY_ID: &str = "22222222-2222-2222-2222-222222222222";
@@ -2952,8 +2952,8 @@ async fn test_generate_receipt_unsupported_type_returns_bad_request() {
 #[tokio::test]
 async fn test_get_users_by_entity_document_returns_users() {
     let users = vec![
-        user_id("macro|alice@test.com"),
-        user_id("macro|bob@test.com"),
+        user_id("macro|alice@test.example.com"),
+        user_id("macro|bob@test.example.com"),
     ];
     let repo = MockRepo::new().with_document_users(users.clone());
     let service = EntityAccessServiceImpl::new(repo);
@@ -2964,8 +2964,8 @@ async fn test_get_users_by_entity_document_returns_users() {
         .unwrap();
 
     assert_eq!(result.len(), 2);
-    assert_eq!(result[0].to_string(), "macro|alice@test.com");
-    assert_eq!(result[1].to_string(), "macro|bob@test.com");
+    assert_eq!(result[0].to_string(), "macro|alice@test.example.com");
+    assert_eq!(result[1].to_string(), "macro|bob@test.example.com");
 }
 
 /// Sessions grant their owner and their originating channel, both of which
@@ -2973,7 +2973,7 @@ async fn test_get_users_by_entity_document_returns_users() {
 #[tokio::test]
 async fn test_get_users_by_entity_agent_session_returns_users() {
     let users = vec![
-        user_id("macro|owner@test.com"),
+        user_id("macro|owner@test.example.com"),
         user_id("macro|channel-member@test.com"),
     ];
     let repo = MockRepo::new().with_agent_session_users(users.clone());
@@ -3034,8 +3034,8 @@ async fn test_get_users_by_entity_chat_returns_empty_when_no_users() {
 #[tokio::test]
 async fn test_get_users_by_entity_project_returns_users() {
     let users = vec![
-        user_id("macro|alice@test.com"),
-        user_id("macro|bob@test.com"),
+        user_id("macro|alice@test.example.com"),
+        user_id("macro|bob@test.example.com"),
         user_id("macro|charlie@test.com"),
     ];
     let repo = MockRepo::new().with_project_users(users.clone());
@@ -3047,8 +3047,8 @@ async fn test_get_users_by_entity_project_returns_users() {
         .unwrap();
 
     assert_eq!(result.len(), 3);
-    assert_eq!(result[0].to_string(), "macro|alice@test.com");
-    assert_eq!(result[1].to_string(), "macro|bob@test.com");
+    assert_eq!(result[0].to_string(), "macro|alice@test.example.com");
+    assert_eq!(result[1].to_string(), "macro|bob@test.example.com");
     assert_eq!(result[2].to_string(), "macro|charlie@test.com");
 }
 
@@ -3135,7 +3135,7 @@ async fn test_get_users_by_entity_database_row_reaches_its_databases_users() {
         )
         .await
         .unwrap(),
-        Vec::<MacroUserIdStr<'static>>::new()
+        Vec::<QuewdUserIdStr<'static>>::new()
     );
 }
 
@@ -3237,7 +3237,7 @@ async fn test_get_users_by_entity_document_with_single_user() {
 
 #[tokio::test]
 async fn test_get_users_by_entity_project_with_many_users() {
-    let users: Vec<MacroUserIdStr<'static>> = (0..50)
+    let users: Vec<QuewdUserIdStr<'static>> = (0..50)
         .map(|i| user_id(&format!("macro|user{}@test.com", i)))
         .collect();
     let repo = MockRepo::new().with_project_users(users.clone());
@@ -3287,7 +3287,7 @@ async fn document_session_access_tracks_current_document_permission() {
 #[tokio::test]
 async fn standalone_call_recipients_use_explicit_entity_grants() {
     let repo = MockRepo::new();
-    let granted = MacroUserIdStr::parse_from_str("macro|participant@example.com")
+    let granted = QuewdUserIdStr::parse_from_str("macro|participant@example.com")
         .unwrap()
         .into_owned();
     *repo.call_channel.lock().await = Some(CallChannelInfo {
@@ -3297,7 +3297,7 @@ async fn standalone_call_recipients_use_explicit_entity_grants() {
     });
     *repo.call_users.lock().await = vec![granted.clone()];
     *repo.channel_users.lock().await = vec![
-        MacroUserIdStr::parse_from_str("macro|unrelated@example.com")
+        QuewdUserIdStr::parse_from_str("macro|unrelated@example.com")
             .unwrap()
             .into_owned(),
     ];
@@ -3312,7 +3312,7 @@ async fn standalone_call_recipients_use_explicit_entity_grants() {
 #[tokio::test]
 async fn channel_call_recipients_still_use_channel_membership() {
     let repo = MockRepo::new();
-    let member = MacroUserIdStr::parse_from_str("macro|member@example.com")
+    let member = QuewdUserIdStr::parse_from_str("macro|member@example.com")
         .unwrap()
         .into_owned();
     *repo.call_channel.lock().await = Some(CallChannelInfo {
@@ -3452,7 +3452,7 @@ async fn a_members_form_has_no_public_access() {
 
 #[tokio::test]
 async fn a_form_audience_is_its_entity_access_users() {
-    let respondent = MacroUserIdStr::try_from_email("respondent@example.com")
+    let respondent = QuewdUserIdStr::try_from_email("respondent@example.com")
         .unwrap()
         .into_owned();
     let service =
@@ -3517,7 +3517,7 @@ async fn accessible_forms_are_the_repository_listing() {
 async fn pipeline_receipts_use_their_own_grants() {
     let repo = MockRepo::new().with_database_access(AccessLevel::Owner);
     let service = EntityAccessServiceImpl::new(repo.clone());
-    let user = MacroUserIdStr::try_from_email("pipeline@quewd.com").unwrap();
+    let user = QuewdUserIdStr::try_from_email("pipeline@quewd.com").unwrap();
     let id = Uuid::now_v7().to_string();
     assert!(
         service

@@ -8,16 +8,16 @@
  */
 import { appendFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Module } from '@macro-inc/muppet/core/capability';
+import type { Module } from '@quewd/muppet/core/capability';
 import {
   type CodeMode,
   codeMode,
   type Execute,
   inSubprocess,
-} from '@macro-inc/muppet/core/code';
-import { withTab } from '@macro-inc/muppet/utilities/browser';
-import { checker, loader } from '@macro-inc/muppet/utilities/scripts';
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+} from '@quewd/muppet/core/code';
+import { withTab } from '@quewd/muppet/utilities/browser';
+import { checker, loader } from '@quewd/muppet/utilities/scripts';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import typescript from 'typescript';
 import type { Trace } from '../../behavior/agent/trace.ts';
 import { aboutModule as realAbout } from '../../behavior/capabilities/about/index.ts';
@@ -144,7 +144,7 @@ const clock: Clock = {
 };
 
 /** Is this a page of Quewd itself (quewd.com or one of its subdomains)? */
-export const macroPage = (url: string): boolean => {
+export const quewdPage = (url: string): boolean => {
   try {
     const host = new URL(url).hostname;
     return host === 'quewd.com' || host.endsWith('.quewd.com');
@@ -218,7 +218,7 @@ export const browserBridge = ({
   });
   const handle = bridgeHandler(async (action, parent) => {
     // Quewd is the SDK's, never the browser's: an eval never reaches it.
-    if (action.kind === 'open' && macroPage(action.url)) {
+    if (action.kind === 'open' && quewdPage(action.url)) {
       await appendFile(escapesLog, `browser opened ${action.url}\n`);
       throw new Error('Quewd opens through the SDK, not the browser');
     }

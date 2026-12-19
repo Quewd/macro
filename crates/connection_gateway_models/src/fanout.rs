@@ -19,7 +19,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -84,7 +84,7 @@ pub enum FromGateway {
         /// Gateway-local id of the websocket connection.
         conn: ConnId,
         /// User the gateway authenticated at the socket edge.
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     },
     /// One client frame, in per-connection order, unparsed.
     Frame {

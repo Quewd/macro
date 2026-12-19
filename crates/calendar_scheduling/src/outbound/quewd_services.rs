@@ -6,7 +6,7 @@ use crate::domain::{
 };
 use calendar_events::domain::{
     labels::{CalendarLabels, attends_meeting},
-    meeting_links::{MacroCallEventError, create_event_with_macro_call, first_macro_call_url},
+    meeting_links::{QuewdCallEventError, create_event_with_quewd_call, first_quewd_call_url},
     models::{
         CalendarAttendeeInput, CalendarEvent, CalendarEventDraft, ConferenceChange, EventTime,
         EventTransparency, OccurrenceRange, VisibleCalendar,
@@ -28,13 +28,13 @@ use teams::domain::{
 use uuid::Uuid;
 
 /// Adapter composed from existing domain services, never their outbound implementations.
-pub struct MacroCalendars<O, M, L = UnavailableMeetingLinks> {
+pub struct QuewdCalendars<O, M, L = UnavailableMeetingLinks> {
     occurrences: Arc<O>,
     mutations: Arc<M>,
     meeting_links: Arc<L>,
     management_origin: Option<String>,
 }
-impl<O, M> MacroCalendars<O, M, UnavailableMeetingLinks> {
+impl<O, M> QuewdCalendars<O, M, UnavailableMeetingLinks> {
     /// Wire the host's calendar domain capabilities without Quewd call creation.
     pub fn new(occurrences: Arc<O>, mutations: Arc<M>, management_origin: Option<String>) -> Self {
         Self::with_meeting_links(
@@ -45,7 +45,7 @@ impl<O, M> MacroCalendars<O, M, UnavailableMeetingLinks> {
         )
     }
 }
-impl<O, M, L> MacroCalendars<O, M, L> {
+impl<O, M, L> QuewdCalendars<O, M, L> {
     /// Wire calendar capabilities and the meeting service that mints Quewd calls.
     pub fn with_meeting_links(
         occurrences: Arc<O>,
@@ -61,7 +61,7 @@ impl<O, M, L> MacroCalendars<O, M, L> {
         }
     }
 }
-impl<O: CalendarSyncHealthReader, M, L> MacroCalendars<O, M, L> {
+impl<O: CalendarSyncHealthReader, M, L> QuewdCalendars<O, M, L> {
     /// Check that `calendars`, the host's, are current enough to offer their
     /// free time, and that one can take the booking (`inbox`'s, when the link
     /// books on a chosen connected inbox).
@@ -89,19 +89,19 @@ impl<O: CalendarSyncHealthReader, M, L> MacroCalendars<O, M, L> {
         })
     }
 }
-impl<O, M, L> MacroCalendars<O, M, L>
+impl<O, M, L> QuewdCalendars<O, M, L>
 where
     O: CalendarOccurrenceService,
     M: CalendarCreationRecoveryService,
     L: MeetingLinkProvider,
 {
-    async fn create_macro_call(
+    async fn create_quewd_call(
         &self,
         organizer: &str,
         calendar_id: Option<Uuid>,
         draft: CalendarEventDraft,
     ) -> Result<(Uuid, String), Error> {
-        let created = create_event_with_macro_call(
+        let created = create_event_with_quewd_call(
             &*self.mutations,
             &*self.meeting_links,
             organizer,
@@ -113,8 +113,8 @@ where
         .map_err(|error| {
             tracing::error!(error = ?error, "scheduling Quewd call creation failed");
             match &error {
-                MacroCallEventError::Calendar(error) => calendar_failure(error),
-                MacroCallEventError::MeetingLink(_) => Error::CalendarUnavailable,
+                QuewdCallEventError::Calendar(error) => calendar_failure(error),
+                QuewdCallEventError::MeetingLink(_) => Error::CalendarUnavailable,
             }
         })?;
         let minted = created.meeting_link.url;
@@ -138,7 +138,7 @@ where
                 "failed to cancel a Quewd call minted for an existing booking event"
             );
         }
-        let url = first_macro_call_url(
+        let url = first_quewd_call_url(
             created.event.location.as_deref(),
             created.event.description.as_deref(),
         )
@@ -148,7 +148,7 @@ where
         Ok((created.event.id, url))
     }
 }
-impl<O, M: CalendarEventDetailsReader, L> MacroCalendars<O, M, L> {
+impl<O, M: CalendarEventDetailsReader, L> QuewdCalendars<O, M, L> {
     /// The event's description with its management line relabeled in the
     /// booking's language, or `None` to leave the description as it is. The
     /// line only helps the guest, so a failed read moves the booking without
@@ -176,7 +176,7 @@ impl<O, M: CalendarEventDetailsReader, L> MacroCalendars<O, M, L> {
         relabel(stored.description.as_deref()?, &url, language)
     }
 }
-impl<O, M, L> Calendars for MacroCalendars<O, M, L>
+impl<O, M, L> Calendars for QuewdCalendars<O, M, L>
 where
     O: CalendarOccurrenceService + CalendarSyncHealthReader,
     M: CalendarCreationRecoveryService + CalendarEventDetailsReader,
@@ -345,7 +345,7 @@ where
             .ok_or(Error::CalendarRejected)?;
         let mut emails = vec![record.booking.email.clone()];
         for host in record.booking.hosts.iter().skip(1) {
-            let user: quewd_user_id::user_id::MacroUserIdStr<'_> = host
+            let user: quewd_user_id::user_id::QuewdUserIdStr<'_> = host
                 .as_str()
                 .try_into()
                 .map_err(|_| Error::CalendarRejected)?;
@@ -407,7 +407,7 @@ where
                 return Err(Error::CalendarRejected);
             }
             return self
-                .create_macro_call(organizer, record.calendar_id, draft)
+                .create_quewd_call(organizer, record.calendar_id, draft)
                 .await;
         }
         let result = self
@@ -525,8 +525,8 @@ fn calendar_failure(error: &CalendarMutationError) -> Error {
     }
 }
 /// Membership adapter over the owning teams repository port.
-pub struct MacroDirectory<T>(pub T);
-impl<T: TeamRepository> Directory for MacroDirectory<T> {
+pub struct QuewdDirectory<T>(pub T);
+impl<T: TeamRepository> Directory for QuewdDirectory<T> {
     async fn user_teams(&self, user: &str) -> Result<Vec<Uuid>, Error> {
         let user = user.try_into().map_err(|_| Error::Forbidden)?;
         self.0
@@ -564,7 +564,7 @@ impl<T: TeamRepository> Directory for MacroDirectory<T> {
     }
 }
 
-impl<O, M, L> crate::domain::ports::AttachmentReadiness for MacroCalendars<O, M, L>
+impl<O, M, L> crate::domain::ports::AttachmentReadiness for QuewdCalendars<O, M, L>
 where
     O: CalendarSyncHealthReader,
     M: calendar_events::domain::ports::CalendarMutationService,
@@ -592,7 +592,7 @@ where
 }
 
 impl<O: CalendarOccurrenceService, M: Send + Sync + 'static, L: Send + Sync + 'static>
-    BookingAccounts for MacroCalendars<O, M, L>
+    BookingAccounts for QuewdCalendars<O, M, L>
 {
     async fn booking_accounts(&self, host: &str) -> Result<Vec<BookingAccount>, Error> {
         booking_accounts(&*self.occurrences, host).await
@@ -601,9 +601,9 @@ impl<O: CalendarOccurrenceService, M: Send + Sync + 'static, L: Send + Sync + 's
 
 /// The connected accounts a host's personal links can book on, for settings
 /// surfaces that make no calendar writes.
-pub struct MacroBookingAccounts<O>(pub Arc<O>);
+pub struct QuewdBookingAccounts<O>(pub Arc<O>);
 
-impl<O: CalendarOccurrenceService> BookingAccounts for MacroBookingAccounts<O> {
+impl<O: CalendarOccurrenceService> BookingAccounts for QuewdBookingAccounts<O> {
     async fn booking_accounts(&self, host: &str) -> Result<Vec<BookingAccount>, Error> {
         booking_accounts(&*self.0, host).await
     }

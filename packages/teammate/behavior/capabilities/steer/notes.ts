@@ -11,8 +11,8 @@
  * aside, never dropped: whoever left it finds it there and answers for the
  * job.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
-import { isoText } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
+import { isoText } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { type Disk, readJson, writeJson } from '../../context/disk.ts';
 

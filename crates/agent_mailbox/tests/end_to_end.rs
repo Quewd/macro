@@ -18,10 +18,10 @@ use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use model_user::UserContext;
 use rootcause::Report;
 use serde_json::{Value, json};
@@ -38,10 +38,10 @@ const INTERNAL_KEY: &str = "internal-key";
 #[derive(Clone)]
 struct BearerIsTheAgent;
 
-impl MacroAuthorizationService for BearerIsTheAgent {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for BearerIsTheAgent {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != ADA && jwt != BEN {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: jwt.to_owned(),
@@ -54,10 +54,10 @@ impl MacroAuthorizationService for BearerIsTheAgent {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let mut credential =
             quewd_authorization::ValidatedCredential::session(self.authorize(jwt).await?);
-        credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+        credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
         Ok(credential)
     }
 
@@ -65,11 +65,11 @@ impl MacroAuthorizationService for BearerIsTheAgent {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -119,7 +119,7 @@ async fn insert_agent(pool: &PgPool, id: &str, name: &str) {
 struct RolloutOn;
 
 impl TeammatesRollout for RolloutOn {
-    async fn enabled(&self, _agent: &quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, _agent: &quewd_user_id::user_id::QuewdUserIdStr<'_>) -> bool {
         true
     }
 }
@@ -150,7 +150,7 @@ async fn stack(pool: PgPool) -> Stack {
     );
     let state = AgentMailboxRouterState {
         service: Arc::new(service),
-        authorization_state: MacroAuthorizationState::new(Arc::new(BearerIsTheAgent)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(BearerIsTheAgent)),
     };
     Stack {
         agent_routes: agent_mailbox_router(state.clone()),
@@ -189,7 +189,7 @@ async fn call(
     (status, json)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn two_teammates_send_receive_and_reply_and_removal_deletes_the_mailbox(pool: PgPool) {
     insert_agent(&pool, ADA, "Ada").await;
     insert_agent(&pool, BEN, "Ben").await;

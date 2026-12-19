@@ -1,10 +1,10 @@
 import { match, P } from 'ts-pattern';
 
 /** Base for every error the SDK throws. */
-export class MacroError extends Error {
+export class QuewdError extends Error {
   constructor(message: string) {
     super(message);
-    this.name = 'MacroError';
+    this.name = 'QuewdError';
   }
 }
 
@@ -29,7 +29,7 @@ function errorDetail(data: unknown): string {
  * The message includes the server's explanation, such as a validation error,
  * and `data` holds the parsed error body.
  */
-export class MacroApiError extends MacroError {
+export class QuewdApiError extends QuewdError {
   constructor(
     readonly status: number,
     readonly data: unknown,
@@ -40,7 +40,7 @@ export class MacroApiError extends MacroError {
         ? `Quewd API error ${status}: ${detail}`
         : `Quewd API error ${status}`,
     );
-    this.name = 'MacroApiError';
+    this.name = 'QuewdApiError';
   }
 }
 
@@ -62,10 +62,10 @@ export class MacroApiError extends MacroError {
  * references an item), needs edit access to both: read `access.state()` on
  * each and request access on the one whose `accessLevel` is below `edit`.
  */
-export class MacroForbiddenError extends MacroApiError {
+export class QuewdForbiddenError extends QuewdApiError {
   constructor(data: unknown) {
     super(403, data);
-    this.name = 'MacroForbiddenError';
+    this.name = 'QuewdForbiddenError';
   }
 }
 
@@ -74,13 +74,13 @@ export class MacroForbiddenError extends MacroApiError {
  * `retryAfterSeconds` is how long it asked to wait, when it said; retry the
  * same call no sooner.
  */
-export class MacroRateLimitedError extends MacroApiError {
+export class QuewdRateLimitedError extends QuewdApiError {
   constructor(
     data: unknown,
     readonly retryAfterSeconds: number | undefined,
   ) {
     super(429, data);
-    this.name = 'MacroRateLimitedError';
+    this.name = 'QuewdRateLimitedError';
   }
 }
 
@@ -95,29 +95,29 @@ function apiError(
   status: number,
   data: unknown,
   response: Response | undefined,
-): MacroApiError {
+): QuewdApiError {
   return match(status)
-    .returnType<MacroApiError>()
-    .with(403, () => new MacroForbiddenError(data))
+    .returnType<QuewdApiError>()
+    .with(403, () => new QuewdForbiddenError(data))
     .with(
       429,
-      () => new MacroRateLimitedError(data, retryAfterSeconds(response)),
+      () => new QuewdRateLimitedError(data, retryAfterSeconds(response)),
     )
-    .otherwise(() => new MacroApiError(status, data));
+    .otherwise(() => new QuewdApiError(status, data));
 }
 
 /** The API succeeded but the addressed entity doesn't exist in the result. */
-export class MacroNotFoundError extends MacroError {
+export class QuewdNotFoundError extends QuewdError {
   constructor(message: string) {
     super(message);
-    this.name = 'MacroNotFoundError';
+    this.name = 'QuewdNotFoundError';
   }
 }
 
 /**
  * Turn a hey-api `{ data, error, response? }` result into either the success
- * payload or a thrown MacroApiError (MacroForbiddenError for a 403,
- * MacroRateLimitedError for a 429).
+ * payload or a thrown QuewdApiError (QuewdForbiddenError for a 403,
+ * QuewdRateLimitedError for a 429).
  */
 export function unwrap<TData, TError>(res: {
   data?: TData;

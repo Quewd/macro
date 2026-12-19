@@ -19,7 +19,7 @@ mod test;
 use bot_id::BotId;
 use harness_id::{HarnessSlug, HarnessSlugParseError};
 use messages::domain::events::MessageEventAttachment;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use trigger_context::TriggerContext;
 mod current_time;
@@ -212,7 +212,7 @@ impl AgentKind {
         match harness {
             HarnessSlug::Cursor => Self::Cursor,
             HarnessSlug::CodexCloud => Self::CodexCloud,
-            HarnessSlug::InMemory | HarnessSlug::MacroInMemory => Self::InMemory,
+            HarnessSlug::InMemory | HarnessSlug::QuewdInMemory => Self::InMemory,
             // The agent's `harness_id` names whose daemon serves it.
             HarnessSlug::Macrod => Self::External,
             HarnessSlug::SelfHosted(_) => Self::External,
@@ -481,7 +481,7 @@ pub struct ReplyPresentation {
     /// The bot the session speaks as; the message is posted as it.
     pub bot_id: BotId,
     /// Who prompted the turn; the bot writes on their current capability.
-    pub triggered_by: MacroUserIdStr<'static>,
+    pub triggered_by: QuewdUserIdStr<'static>,
     /// Where the reply is shown.
     pub parent: messages::domain::models::MessageParent,
     /// The thread it is shown in; `None` for a timeline.
@@ -512,7 +512,7 @@ pub struct AgentTypingUpdate {
     /// The bot the session speaks as.
     pub bot_id: BotId,
     /// Who prompted the turn; the bot types on their current capability.
-    pub triggered_by: MacroUserIdStr<'static>,
+    pub triggered_by: QuewdUserIdStr<'static>,
     /// Where the reply will appear.
     pub parent: messages::domain::models::MessageParent,
     /// The thread it will appear in; `None` for a timeline.
@@ -547,9 +547,9 @@ pub struct AnnounceOrigin {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptPeople {
     /// The session's owner.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// The prompt's sender; absent when a bot sent it on nobody's behalf.
-    pub sender: Option<MacroUserIdStr<'static>>,
+    pub sender: Option<QuewdUserIdStr<'static>>,
 }
 
 /// Do something in a session that already exists.
@@ -561,7 +561,7 @@ pub struct DeliverAction {
     /// What the agent is being asked to do.
     pub action: AgentAction,
     /// The user responsible, absent when nobody in particular is.
-    pub actor: Option<MacroUserIdStr<'static>>,
+    pub actor: Option<QuewdUserIdStr<'static>>,
     /// Where to announce this, for prompts that arrived from elsewhere.
     ///
     /// `None` means "do not announce": either the caller drove the session
@@ -651,7 +651,7 @@ pub enum HarnessCommand {
     /// Persist a nonblocking tool card on the replica owning this session.
     PresentTool {
         /// Authenticated session owner.
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         /// Stable component identity and presentation payload.
         presentation: agent_session::domain::model::SessionToolPresentation,
     },
@@ -668,7 +668,7 @@ pub enum HarnessCommand {
         /// The user responsible, judged by the same gates as sending: whoever
         /// may not prompt a session may not rewrite what it is about to be
         /// prompted with.
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         /// Whether a person or a program for them rewrote it.
         #[serde(default, skip_serializing_if = "PrompterKind::is_user")]
         prompter: PrompterKind,
@@ -678,7 +678,7 @@ pub enum HarnessCommand {
         /// The queue entry to remove.
         action_id: AgentActionId,
         /// The user responsible, as on [`Self::EditQueued`].
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
     },
     /// Run a queued action next: move it to the front and, when a turn is in
     /// flight, cancel that turn so this entry flushes ahead of the rest.
@@ -686,7 +686,7 @@ pub enum HarnessCommand {
         /// The queue entry to run next.
         action_id: AgentActionId,
         /// The user responsible, as on [`Self::EditQueued`].
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
     },
     /// The session's fold reported a turn fact: an ended turn clears the
     /// busy mark and dispatches the next queued action; a raised or cleared
@@ -727,7 +727,7 @@ pub enum HarnessCommand {
     /// attached, archived or not in-memory session.
     Prestart {
         /// The user opening the session; only its owner may.
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
     },
 }
 
@@ -749,7 +749,7 @@ impl DeliverAction {
     /// ride along; `AgentAction::prompt(text)` is the plain-text form.
     pub fn prompt(
         action: AgentAction,
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
         announce: Option<AnnounceOrigin>,
     ) -> Self {
         Self {
@@ -799,7 +799,7 @@ pub struct AnnouncePrompt {
     /// The mention's text, shown in the announcement's reply target.
     pub content: String,
     /// Who mentioned the bot.
-    pub sender: MacroUserIdStr<'static>,
+    pub sender: QuewdUserIdStr<'static>,
 }
 
 /// Facts required to announce one prompt into its originating context.
@@ -829,7 +829,7 @@ pub struct SessionAnnouncement {
     /// Text of the prompting message, shown in the reply target.
     pub prompted_content: String,
     /// User whose mention triggered the announcement.
-    pub triggered_by: MacroUserIdStr<'static>,
+    pub triggered_by: QuewdUserIdStr<'static>,
 }
 
 impl SessionAnnouncement {
@@ -865,7 +865,7 @@ pub struct DeclinedMention {
     /// Where the mention was posted, and so where the reply goes.
     pub origin: AnnounceOrigin,
     /// Who mentioned the bot.
-    pub triggered_by: MacroUserIdStr<'static>,
+    pub triggered_by: QuewdUserIdStr<'static>,
     /// What stands between them and a session.
     pub blocker: SessionBlocker,
 }
@@ -984,7 +984,7 @@ pub struct ResolvedReply {
     /// Channel or document the mention was posted in.
     pub origin_parent: messages::domain::models::MessageParent,
     /// Who prompted the turn.
-    pub triggered_by: MacroUserIdStr<'static>,
+    pub triggered_by: QuewdUserIdStr<'static>,
     /// What the reply should say now.
     pub outcome: ReplyOutcome,
     /// The turn the reply answers.
@@ -1062,7 +1062,7 @@ pub const SESSION_TOKEN_VARIABLE: &str = "MACRO_SESSION_TOKEN";
 ///
 /// Purely a display name now - resolution happens by route, not by name - but
 /// kept short and stable because agents namespace tool names under it.
-pub const MACRO_MCP_NAME: &str = "macro";
+pub const QUEWD_MCP_NAME: &str = "macro";
 
 /// Harness-owned session tools, separate from the workspace MCP catalog.
 pub const INTERNAL_MCP_NAME: &str = "macro_internal";
@@ -1076,7 +1076,7 @@ impl SandboxEgress {
 
     /// Where the proxy serves Quewd's own MCP server: its own route, so no
     /// connected app's slug can ever name it.
-    pub fn macro_mcp_url(&self) -> String {
+    pub fn quewd_mcp_url(&self) -> String {
         format!("{}/mcp-macro", self.base_url)
     }
 
@@ -1131,7 +1131,7 @@ impl SandboxEgress {
     /// with an earlier entry, suffixed with a piece of its key.
     pub fn server_entries(&self) -> impl Iterator<Item = (String, String)> + '_ {
         let mut entries: Vec<(String, String)> = vec![
-            (MACRO_MCP_NAME.to_owned(), self.macro_mcp_url()),
+            (QUEWD_MCP_NAME.to_owned(), self.quewd_mcp_url()),
             (
                 INTERNAL_MCP_NAME.to_owned(),
                 format!("{}/mcp/internal", self.base_url),

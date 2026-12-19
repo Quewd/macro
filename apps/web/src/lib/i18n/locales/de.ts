@@ -928,11 +928,11 @@ export default {
     personal: 'Persönlich',
   },
   bookingPage: {
-    backToMacro: 'Zurück zu Quewd',
+    backToQuewd: 'Zurück zu Quewd',
     brandLabel: 'Quewd Terminplanung',
     brandProduct: 'Terminplanung',
     language: 'Sprache',
-    schedulingByMacro: 'Terminplanung von Quewd',
+    schedulingByQuewd: 'Terminplanung von Quewd',
     pageLoading: 'Buchungsseite wird geladen…',
     pageUnavailable: 'Diese Buchungsseite ist nicht verfügbar.',
     pageUnreachable: 'Diese Buchungsseite konnte nicht geladen werden.',
@@ -1583,7 +1583,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Ihr Kalender zeigt Sie in diesem Zeitraum als abwesend an; überschneidende Einladungen bleiben unverändert.',
     guestEditsRestricted: 'Nur der Organisator kann diesen Termin ändern.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Geben Sie diesem Termin eine Dauer, bevor Sie einen Quewd-Anruf hinzufügen.',
     callDetailsNotUpdated:
       'Termin gespeichert, aber die Anrufdetails konnten nicht aktualisiert werden',
@@ -1766,7 +1766,7 @@ export default {
     detailsOutOfOffice: 'Abwesend',
     detailsSnapshot:
       'Ihre Kopie eines geteilten Termins. Sie wird nicht aktualisiert, wenn der Organisator den Termin ändert.',
-    joinMacroCall: 'Quewd-Anruf beitreten',
+    joinQuewdCall: 'Quewd-Anruf beitreten',
     joinGoogleMeet: 'Google Meet beitreten',
     joinMicrosoftTeams: 'Microsoft Teams beitreten',
     joinMeeting: 'Meeting beitreten',

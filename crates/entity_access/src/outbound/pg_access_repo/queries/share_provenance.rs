@@ -5,7 +5,7 @@ mod test;
 
 use std::collections::{HashMap, HashSet};
 
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use model_entity::EntityType;
 use models_entity_access_management::EntityAccessSourceType;
 use sqlx::PgPool;
@@ -42,7 +42,7 @@ struct Grant {
 )]
 pub async fn get_entities_share_provenance(
     pool: &PgPool,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
     source_ids: &SourceIds,
     entities: &[(Uuid, EntityType)],
 ) -> Result<Vec<EntityShareProvenance>, sqlx::Error> {

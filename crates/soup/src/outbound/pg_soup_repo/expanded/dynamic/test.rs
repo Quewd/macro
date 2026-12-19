@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use std::sync::Arc;
 
 #[test]
@@ -377,7 +377,7 @@ fn task_only_filters_omit_redundant_namespace_joins() {
         path = "../../../../../../quewd_db_client/fixtures",
         scripts("mixed_items_expanded")
     ),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 #[ignore = "local EXPLAIN diagnostic; run explicitly with --ignored --nocapture"]
 async fn grouped_query_explain_local(pool: PgPool) -> anyhow::Result<()> {
@@ -386,7 +386,7 @@ async fn grouped_query_explain_local(pool: PgPool) -> anyhow::Result<()> {
         .collect::<Vec<_>>();
     sqlx::query!(
         r#"INSERT INTO "Document" (id, name, owner, "createdAt", "updatedAt")
-        SELECT id, 'explain task', 'macro|user-1@test.com', '2026-01-01', '2026-01-02'
+        SELECT id, 'explain task', 'macro|user-1@test.example.com', '2026-01-01', '2026-01-02'
         FROM unnest($1::text[]) id ON CONFLICT DO NOTHING"#,
         &ids,
     )
@@ -397,12 +397,12 @@ async fn grouped_query_explain_local(pool: PgPool) -> anyhow::Result<()> {
         &ids[..120],
     ).execute(&pool).await?;
     sqlx::query!(
-        "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level) SELECT id::uuid, 'document', 'macro|user-1@test.com', 'user', 'view' FROM unnest($1::text[]) id ON CONFLICT DO NOTHING",
+        "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level) SELECT id::uuid, 'document', 'macro|user-1@test.example.com', 'user', 'view' FROM unnest($1::text[]) id ON CONFLICT DO NOTHING",
         &ids,
     ).execute(&pool).await?;
     // Also exercise duplicate direct + inherited grants over the larger corpus.
     sqlx::query!(
-        "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level, granted_from_project_id) SELECT id::uuid, 'document', 'macro|user-1@test.com', 'user', 'view', 'aaaaaaaa-ffff-ffff-ffff-ffffffffffff' FROM unnest($1::text[]) id ON CONFLICT DO NOTHING",
+        "INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level, granted_from_project_id) SELECT id::uuid, 'document', 'macro|user-1@test.example.com', 'user', 'view', 'aaaaaaaa-ffff-ffff-ffff-ffffffffffff' FROM unnest($1::text[]) id ON CONFLICT DO NOTHING",
         &ids,
     ).execute(&pool).await?;
     sqlx::query!("ANALYZE").execute(&pool).await?;
@@ -486,7 +486,7 @@ async fn grouped_query_explain_local(pool: PgPool) -> anyhow::Result<()> {
                     reason = "explains SQL generated from the AST and grouping"
                 )]
                 let query = sqlx::query_scalar::<_, serde_json::Value>(&sql)
-                    .bind("macro|user-1@test.com")
+                    .bind("macro|user-1@test.example.com")
                     .bind(sort.to_string())
                     .bind(50_i64)
                     .bind(timestamp)
@@ -701,7 +701,7 @@ async fn explain_first_page(
 
 #[sqlx::test(
     fixtures("../../initiative/test/access_paths.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn initiative_listing_reads_the_callers_initiatives_not_the_table(
     pool: PgPool,
@@ -728,7 +728,7 @@ async fn initiative_listing_reads_the_callers_initiatives_not_the_table(
 
 #[sqlx::test(
     fixtures("../../initiative/test/access_paths.sql"),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn initiatives_named_by_id_check_access_per_row(pool: PgPool) -> anyhow::Result<()> {
     // The viewer can also list 5,000 initiatives other people shared with them.
@@ -878,7 +878,7 @@ fn scan_bound_limits_source_scans_only() {
 /// to the pool inside a transaction. If it does, the snapshot `BEGIN` below
 /// fails on that connection ("SET TRANSACTION ISOLATION LEVEL must be called
 /// before any query") and leaves it aborted, so every later read on it fails.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_begin_dropped_mid_flight_leaves_the_connection_clean(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -953,7 +953,7 @@ async fn held_backend_pid(
 /// A nested begin the server refuses (its transaction already aborted) opens
 /// no savepoint, so it must leave the outer transaction to roll back as usual
 /// rather than queue a rollback to a savepoint that does not exist.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_refused_savepoint_leaves_its_transaction_to_roll_back(
     pool: PgPool,
 ) -> anyhow::Result<()> {

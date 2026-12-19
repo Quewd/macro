@@ -10,7 +10,7 @@ use import_notion::domain::model::{
 mod fixture;
 use fixture::{Inline, InlineConnected};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn databases_and_views_exist_before_page_and_row_cards_and_sharing_stays_independent(
     pool: PgPool,
 ) {
@@ -135,7 +135,7 @@ async fn databases_and_views_exist_before_page_and_row_cards_and_sharing_stays_i
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn excluded_sources_keep_named_notion_links_in_the_page(pool: PgPool) {
     let owner = user("inline-excluded");
     let tracker = TaskTracker::new();
@@ -214,7 +214,7 @@ async fn excluded_sources_keep_named_notion_links_in_the_page(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_database_keeps_its_safe_page_folder(pool: PgPool) {
     let owner = user("inline-root");
     let tracker = TaskTracker::new();
@@ -266,7 +266,7 @@ async fn a_personal_database_keeps_its_safe_page_folder(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn folder_sharing_finishes_before_any_database_is_filed(pool: PgPool) {
     let owner = teammate(&pool, "inline-team", Uuid::now_v7()).await;
     let tracker = TaskTracker::new();
@@ -313,7 +313,7 @@ async fn folder_sharing_finishes_before_any_database_is_filed(pool: PgPool) {
     assert!(steps.iter().any(|step| *step == "share_database"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn same_titles_from_distinct_workspaces_keep_distinct_source_destinations(pool: PgPool) {
     let owner = user("inline-identities");
     let tracker = TaskTracker::new();
@@ -358,7 +358,7 @@ async fn same_titles_from_distinct_workspaces_keep_distinct_source_destinations(
     assert_ne!(databases[0].0, databases[1].0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_waiting_database_stops_bodies_until_a_retry_can_resolve_its_holder(pool: PgPool) {
     let team = Uuid::now_v7();
     let first = teammate(&pool, "inline-holder", team).await;
@@ -461,7 +461,7 @@ async fn a_waiting_database_stops_bodies_until_a_retry_can_resolve_its_holder(po
     assert!(documents[0].2.databases.iter().all(|occurrence| matches!(occurrence.target, NotionDatabaseTarget::Resolved { database_id, .. } if database_id == database)));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teammates_source_uses_its_authorized_recorded_table_and_fidelity_report(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use models_databases::{
@@ -560,7 +560,7 @@ async fn a_teammates_source_uses_its_authorized_recorded_table_and_fidelity_repo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_shared_source_without_a_holder_table_marker_keeps_unresolved_links(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     let team = Uuid::now_v7();
@@ -626,7 +626,7 @@ async fn a_shared_source_without_a_holder_table_marker_keeps_unresolved_links(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_approved_tasks_source_keeps_not_imported_links_in_its_page(pool: PgPool) {
     let owner = user("inline-tasks");
     let tracker = TaskTracker::new();
@@ -683,7 +683,7 @@ async fn an_approved_tasks_source_keeps_not_imported_links_in_its_page(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_changed_schema_on_resume_stops_only_its_source_and_falls_back_in_cards(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use crate::domain::ports::WrittenObjects;
@@ -759,7 +759,7 @@ async fn a_changed_schema_on_resume_stops_only_its_source_and_falls_back_in_card
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_revoked_database_grant_prevents_holder_lookup_and_keeps_no_access_links(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     let team = Uuid::now_v7();
@@ -828,7 +828,7 @@ async fn a_revoked_database_grant_prevents_holder_lookup_and_keeps_no_access_lin
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_personal_inline_database_never_lands_under_a_team_shared_folder(pool: PgPool) {
     let owner = teammate(&pool, "personal-inline-owner", Uuid::now_v7()).await;
     let tracker = TaskTracker::new();

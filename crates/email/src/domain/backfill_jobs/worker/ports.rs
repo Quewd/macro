@@ -13,8 +13,8 @@ use crm::domain::{
 };
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use futures::future::BoxFuture;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{backfill::*, link::Link, pubsub::ProcessingError};
 use uuid::Uuid;
 
@@ -189,7 +189,7 @@ pub trait BackfillWritePermit: Send {
 
 /// Existing progress, upload and publication effects.
 pub trait BackfillEffects:
-    BackfillImportEffects + BackfillLifecycleEffects + MacroEventBroker + Send + Sync + 'static
+    BackfillImportEffects + BackfillLifecycleEffects + QuewdEventBroker + Send + Sync + 'static
 {
     /// CRM write admission lease.
     type Permit: BackfillWritePermit;
@@ -208,7 +208,7 @@ pub trait BackfillEffects:
     fn connect(
         &self,
         link: &Link,
-        recipients: Vec<MacroUserIdStr<'static>>,
+        recipients: Vec<QuewdUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), rootcause::Report>> + Send;
     /// One of a team's CRM population slots if one is free now, without
     /// waiting.

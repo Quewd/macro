@@ -7,7 +7,7 @@ use entity_access::domain::{
     },
     ports::{EntityAccessService, EntityAudienceLookup},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_value::PropertyValue;
 use properties::{PropertiesErr, PropertiesService};
 use std::{collections::HashMap, sync::Arc};
@@ -59,7 +59,7 @@ where
     }
     fn initial_property_values(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: InitiativeId,
         property_ids: Vec<uuid::Uuid>,
     ) -> ResourceFuture<'_, HashMap<uuid::Uuid, PropertyValue>> {
@@ -85,7 +85,7 @@ where
     }
     fn set_initial_properties(
         &self,
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         id: InitiativeId,
         values: Vec<InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -143,7 +143,7 @@ where
             Ok(())
         })
     }
-    fn audience(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<MacroUserIdStr<'static>>> {
+    fn audience(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<QuewdUserIdStr<'static>>> {
         Box::pin(async move {
             // Read now: the cached audience can still hold the pre-write answer.
             // It includes the owner's team while the link share is `TEAM`.

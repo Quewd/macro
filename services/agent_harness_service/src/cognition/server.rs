@@ -45,8 +45,8 @@ use github_pull_requests::{
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
+    InternalAuthConfig, QuewdAuthJwtValidator, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_service_urls::{
     AppServiceUrl, AuthServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
@@ -167,8 +167,8 @@ pub async fn build(
             .context("failed to create jwt validation args")?;
 
     let authorization_state =
-        MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
-            MacroAuthJwtValidator::new(jwt_args),
+        QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
+            QuewdAuthJwtValidator::new(jwt_args),
             InternalAuthConfig {
                 api_key: internal_api_key.clone(),
                 default_user_id: None,
@@ -322,7 +322,7 @@ pub async fn build(
         presigned_url_expiry_seconds: 3600,
         browser_cache_expiry_seconds: 86400,
     };
-    let macro_event_broker = quewd_event_broker::MacroEventBrokerService::new(
+    let macro_event_broker = quewd_event_broker::QuewdEventBrokerService::new(
         quewd_event_broker::KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),
@@ -492,7 +492,7 @@ pub async fn build(
                 auth_service_client.clone(),
             ),
         ))
-        .with_macro_event_broker(macro_event_broker.clone()),
+        .with_quewd_event_broker(macro_event_broker.clone()),
     );
     let email_tool_context = email::inbound::toolset::EmailToolContext::new(
         user_email_service.clone(),
@@ -547,7 +547,7 @@ pub async fn build(
     );
     let user_permissions_service = Arc::new(
         roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl::new(
-            roles_and_permissions::outbound::pgpool::MacroDB::new(db.clone()),
+            roles_and_permissions::outbound::pgpool::QuewdDB::new(db.clone()),
         ),
     );
 

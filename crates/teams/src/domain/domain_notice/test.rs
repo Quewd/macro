@@ -8,8 +8,8 @@ use crate::domain::join_announcement::JoinAnnouncementError;
 
 const TEAM: Uuid = Uuid::from_u128(0x2222);
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 fn receipt(sender: &str) -> EntityAccessReceipt<AdminTeamRole> {
@@ -28,8 +28,8 @@ struct FakeDirectory {
 impl ColleagueDirectory for FakeDirectory {
     async fn contacts(
         &self,
-        _user_id: &MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _user_id: &QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         if self.fail {
             return Err(rootcause::report!("contacts unavailable"));
         }
@@ -61,14 +61,14 @@ impl JoinAnnouncementService for FakeAnnouncer {
 async fn only_contacts_on_the_senders_domain_are_announced_to() {
     let service = DomainNoticeServiceImpl::new(
         FakeDirectory {
-            contacts: vec!["bob@acme.com", "eve@other.com", "Carol@ACME.com"],
+            contacts: vec!["bob@acme.example.com", "eve@other.example.com", "Carol@ACME.example.com"],
             fail: false,
         },
         FakeAnnouncer::default(),
     );
 
     let report = service
-        .send_domain_notice(receipt("alice@acme.com"))
+        .send_domain_notice(receipt("alice@acme.example.com"))
         .await
         .unwrap();
 
@@ -78,24 +78,24 @@ async fn only_contacts_on_the_senders_domain_are_announced_to() {
         panic!("expected one announcement");
     };
     assert_eq!(request.team_id, TEAM);
-    assert_eq!(request.joined, user("alice@acme.com"));
+    assert_eq!(request.joined, user("alice@acme.example.com"));
     assert_eq!(request.joined_name, None);
     let candidates: Vec<&str> = request.candidates.iter().map(|c| c.email_str()).collect();
-    assert_eq!(candidates, vec!["bob@acme.com", "carol@acme.com"]);
+    assert_eq!(candidates, vec!["bob@acme.example.com", "carol@acme.example.com"]);
 }
 
 #[tokio::test]
 async fn a_contacts_failure_sends_nothing() {
     let service = DomainNoticeServiceImpl::new(
         FakeDirectory {
-            contacts: vec!["bob@acme.com"],
+            contacts: vec!["bob@acme.example.com"],
             fail: true,
         },
         FakeAnnouncer::default(),
     );
 
     let error = service
-        .send_domain_notice(receipt("alice@acme.com"))
+        .send_domain_notice(receipt("alice@acme.example.com"))
         .await
         .unwrap_err();
 

@@ -19,7 +19,7 @@ struct Without(ImportSource);
 
 #[async_trait]
 impl ImportRollout for Without {
-    async fn enabled_for(&self, _: &MacroUserIdStr<'static>, source: ImportSource) -> bool {
+    async fn enabled_for(&self, _: &QuewdUserIdStr<'static>, source: ImportSource) -> bool {
         source != self.0
     }
 }
@@ -34,14 +34,14 @@ struct Counting {
 impl HubspotConnections for Counting {
     async fn connected(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<bool, HubspotError> {
         self.reads.fetch_add(1, Ordering::SeqCst);
         Ok(true)
     }
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> std::result::Result<Inventory, HubspotError> {
         self.reads.fetch_add(1, Ordering::SeqCst);
@@ -49,7 +49,7 @@ impl HubspotConnections for Counting {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_source_the_rollout_leaves_out_is_refused_and_an_adopted_run_reads_nothing(pool: PgPool) {
     let team = Uuid::now_v7();
     let owner = teammate(&pool, "rollout-owner", team).await;
@@ -113,7 +113,7 @@ struct CountingTracker {
 impl import_tracker::domain::model::TrackerConnections for CountingTracker {
     async fn inventory(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &(dyn Fn(usize, usize) + Send + Sync),
     ) -> std::result::Result<
         import_tracker::domain::model::Inventory,
@@ -127,7 +127,7 @@ impl import_tracker::domain::model::TrackerConnections for CountingTracker {
 /// Asana waits on its rollout flag: with it off, planning is refused before a
 /// run starts and an adopted run reads nothing, while Linear and Jira, which
 /// wait on no flag, still plan.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn asana_waits_on_its_rollout_and_other_trackers_do_not(pool: PgPool) {
     let owner = user("asana-rollout-owner");
     let asana = Arc::new(CountingTracker::default());

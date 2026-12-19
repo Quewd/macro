@@ -18,7 +18,7 @@ const RESERVATION_CONCURRENCY: usize = 4;
 
 struct ReservationContext<'a, Api> {
     api: &'a super::databases::CachedNotion<Api>,
-    user: &'a MacroUserIdStr<'static>,
+    user: &'a QuewdUserIdStr<'static>,
     place: &'a Place<'a>,
     team: Option<Uuid>,
     written: &'a [crate::domain::models::WrittenObject],
@@ -52,7 +52,7 @@ where
     pub(super) async fn reserve_databases(
         &self,
         api: &super::databases::CachedNotion<N::Api>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         set: &WriteSet,
         place: &Place<'_>,
         team: Option<Uuid>,
@@ -378,7 +378,7 @@ where
 async fn reuse_database<Writer: WorkspaceWriter, Store: WrittenObjects>(
     writer: &Writer,
     store: &Store,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     source: &NotionId,
     database: Uuid,
     progress: &write::Progress<'_, Store>,

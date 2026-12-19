@@ -19,28 +19,28 @@ impl FakeGateway {
 }
 
 impl UserDeletionGateway for FakeGateway {
-    async fn delete_scheduled_actions(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_scheduled_actions(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("actions", user.as_ref())
     }
-    async fn delete_agent_sessions(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_agent_sessions(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("sessions", user.as_ref())
     }
-    async fn delete_agent_mailbox(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_agent_mailbox(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("mailbox", user.as_ref())
     }
-    async fn leave_teams(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn leave_teams(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("teams", user.as_ref())
     }
-    async fn delete_items(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_items(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("items", user.as_ref())
     }
-    async fn delete_onboarding(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_onboarding(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("onboarding", user.as_ref())
     }
-    async fn delete_contacts(&self, user: &MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn delete_contacts(&self, user: &QuewdUserIdStr<'static>) -> Result<(), Report> {
         self.call("contacts", user.as_ref())
     }
-    async fn delete_profile(&self, user: &MacroUserIdStr<'static>, _: &Uuid) -> Result<(), Report> {
+    async fn delete_profile(&self, user: &QuewdUserIdStr<'static>, _: &Uuid) -> Result<(), Report> {
         self.call("profile", user.as_ref())
     }
     async fn delete_billing_customer(&self, _: &Uuid) -> Result<(), Report> {
@@ -51,10 +51,10 @@ impl UserDeletionGateway for FakeGateway {
     }
 }
 
-fn users() -> Vec<MacroUserIdStr<'static>> {
+fn users() -> Vec<QuewdUserIdStr<'static>> {
     ["a@example.com", "b@example.com"]
         .into_iter()
-        .map(|email| MacroUserIdStr::try_from_email(email).unwrap())
+        .map(|email| QuewdUserIdStr::try_from_email(email).unwrap())
         .collect()
 }
 
@@ -117,8 +117,8 @@ async fn retry_after_profiles_are_gone_still_deletes_the_account() {
 #[tokio::test]
 async fn profiles_sharing_a_canonical_id_are_deleted_once() {
     let gateway = FakeGateway::default();
-    let user = MacroUserIdStr::try_from("macro|E@example.com".to_owned()).unwrap();
-    let same_user = MacroUserIdStr::try_from("macro|e@example.com".to_owned()).unwrap();
+    let user = QuewdUserIdStr::try_from("macro|E@example.com".to_owned()).unwrap();
+    let same_user = QuewdUserIdStr::try_from("macro|e@example.com".to_owned()).unwrap();
 
     delete_user_data(&gateway, &Uuid::now_v7(), &[user, same_user])
         .await

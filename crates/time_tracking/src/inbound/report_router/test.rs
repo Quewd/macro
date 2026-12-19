@@ -6,7 +6,7 @@ use axum::{
 };
 use entity_access::domain::models::AccessLevel;
 use http_body_util::BodyExt;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 use tower::ServiceExt;
 
@@ -37,7 +37,7 @@ impl RecordingReports {
 
     fn record(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         scope: &TimeScope,
         period: TimePeriod,
         breakdown: Option<TimeBreakdown>,
@@ -63,7 +63,7 @@ impl RecordingReports {
 impl TimeReportService for RecordingReports {
     async fn summary(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
         breakdown: TimeBreakdown,
@@ -83,7 +83,7 @@ impl TimeReportService for RecordingReports {
 
     async fn export(
         &self,
-        user_id: &MacroUserIdStr<'static>,
+        user_id: &QuewdUserIdStr<'static>,
         scope: TimeScope,
         period: TimePeriod,
     ) -> Result<TimeExport, TimeTrackingError> {
@@ -100,7 +100,7 @@ fn app(reports: Arc<RecordingReports>, access: FakeAccess) -> Router {
     time_report_router(TimeReportRouterState::new(
         reports,
         Arc::new(access),
-        MacroAuthorizationState::new(Arc::new(BearerIsUser)),
+        QuewdAuthorizationState::new(Arc::new(BearerIsUser)),
     ))
 }
 

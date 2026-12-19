@@ -1,4 +1,4 @@
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Project } from '../projects/project';
 import type { SearchOpts } from '../search/options';
 import { Chat } from './chat';
@@ -14,7 +14,7 @@ import { Chat } from './chat';
  * @routing Use when reading or continuing one of the user's AI chats with Quewd's assistant; not agent sessions or channels.
  */
 export class ChatNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /** A handle to an AI chat by id; read its messages with `history()`. */
   byId(id: string): Chat {

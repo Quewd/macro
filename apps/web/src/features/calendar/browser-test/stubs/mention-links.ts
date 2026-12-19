@@ -1,3 +1,3 @@
-export function useMacroMentionLinkResolver() {
+export function useQuewdMentionLinkResolver() {
   return () => undefined;
 }

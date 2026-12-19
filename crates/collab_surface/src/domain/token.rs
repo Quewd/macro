@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use entity_access::domain::models::EntityPermission;
 use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::DocumentPermissionsToken;
 use model_entity::EntityType;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -64,7 +64,7 @@ pub fn surface_access_level(
 
 /// Sign a sync-service connection token for `surface_id`.
 pub fn encode_surface_token(
-    user_id: MacroUserIdStr<'static>,
+    user_id: QuewdUserIdStr<'static>,
     surface_id: String,
     access_level: AccessLevel,
     jwt_secret: &str,

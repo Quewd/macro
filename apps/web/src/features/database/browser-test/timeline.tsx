@@ -2,8 +2,8 @@ import '@fontsource-variable/inter';
 import '../../../index.css';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { toCellTimeRange } from '../core/cell-date-range';
 import type { DatabaseViewColumn } from '../core/database-view';
@@ -142,7 +142,7 @@ function Fixture() {
 const dark = params.get('theme') === 'dark';
 document.documentElement.dataset.themeLight = String(!dark);
 for (const [key, token] of Object.entries(
-  themeCssVars(dark ? macroDarkTheme : macroLightTheme)
+  themeCssVars(dark ? quewdDarkTheme : quewdLightTheme)
 ))
   document.documentElement.style.setProperty(key, token);
 const root = document.getElementById('root');

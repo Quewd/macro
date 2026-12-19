@@ -11,10 +11,10 @@ use entity_access::domain::models::{BotAccessScope, BotId, EntityAccessReceipt, 
 use http_body_util::BodyExt;
 use item_filters::EntityFilters;
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
-    MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalIdentityClaims,
+    QuewdAuthorizationError, QuewdAuthorizationService, QuewdAuthorizationState,
 };
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use model_user::UserContext;
 use models_pagination::{
     CursorVal, CursorWithValAndFilter, Frecency, FrecencyValue, Identify, PaginateOn, Query,
@@ -235,7 +235,7 @@ impl SoupService for MockSoup {
 
     async fn group_labels<'a>(
         &'a self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
         _group_by: &'a crate::domain::models::grouping::GroupByField,
         _keys: &'a [String],
     ) -> Result<crate::domain::models::grouping::GroupLabels, SoupErr> {
@@ -244,7 +244,7 @@ impl SoupService for MockSoup {
 
     async fn caller_tag_sets<'a>(
         &self,
-        _user_id: MacroUserIdStr<'a>,
+        _user_id: QuewdUserIdStr<'a>,
     ) -> Result<
         Vec<models_properties::service::property_definition_with_options::PropertyDefinitionWithOptions>,
         SoupErr,
@@ -258,7 +258,7 @@ struct MockEmail;
 impl EmailService for MockEmail {
     async fn resolve_thread_read_id(
         &self,
-        _macro_id: MacroUserIdStr<'_>,
+        _macro_id: QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Uuid, EmailErr> {
         Ok(thread_id)
@@ -266,7 +266,7 @@ impl EmailService for MockEmail {
 
     async fn resolve_message_operation(
         &self,
-        _actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         _request: email::domain::models::mailbox_operation::MessageResolutionRequest,
     ) -> Result<Uuid, EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("unused test capability")))
@@ -274,7 +274,7 @@ impl EmailService for MockEmail {
 
     async fn send_message_for_user(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _link: Option<uuid::Uuid>,
         _input: email::domain::models::CreateDraftInput,
     ) -> Result<email::domain::models::CreatedDraft, EmailErr> {
@@ -283,7 +283,7 @@ impl EmailService for MockEmail {
 
     async fn set_thread_archived(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _id: uuid::Uuid,
         _archived: bool,
     ) -> Result<(), EmailErr> {
@@ -292,7 +292,7 @@ impl EmailService for MockEmail {
 
     async fn mark_thread_unread(
         &self,
-        _macro_id: MacroUserIdStr<'static>,
+        _macro_id: QuewdUserIdStr<'static>,
         _thread_id: uuid::Uuid,
     ) -> Result<(), EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
@@ -313,16 +313,16 @@ impl EmailService for MockEmail {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
     }
 
-    async fn get_link_by_auth_id_and_macro_id(
+    async fn get_link_by_auth_id_and_quewd_id(
         &self,
         _auth_id: &str,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<Option<email::domain::models::Link>, email::domain::models::EmailErr> {
         Ok(Some(email::domain::models::Link {
             id: Uuid::new_v4(),
-            macro_id: MacroUserIdStr::parse_from_str("macro|example@test.com").unwrap(),
+            macro_id: QuewdUserIdStr::parse_from_str("macro|example@test.example.com").unwrap(),
             fusionauth_user_id: String::new(),
-            email_address: EmailStr::try_from("example@test.com".to_string()).unwrap(),
+            email_address: EmailStr::try_from("example@test.example.com".to_string()).unwrap(),
             provider: UserProvider::Gmail,
             is_sync_active: true,
             is_primary: true,
@@ -333,22 +333,22 @@ impl EmailService for MockEmail {
 
     async fn resolve_sending_inbox(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _request: email::domain::models::SendingInboxRequest<'_>,
     ) -> Result<email::domain::models::ResolvedSendingInbox, email::domain::models::EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
     }
 
-    async fn get_inboxes_for_macro_id(
+    async fn get_inboxes_for_quewd_id(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<Vec<email::domain::models::Link>, email::domain::models::EmailErr> {
         Ok(Vec::new())
     }
 
     async fn get_owned_link_for_thread(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _thread_id: uuid::Uuid,
     ) -> Result<Option<email::domain::models::Link>, email::domain::models::EmailErr> {
         Ok(None)
@@ -383,7 +383,7 @@ impl EmailService for MockEmail {
 
     async fn save_draft_for_user(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _link_id: Option<uuid::Uuid>,
         _input: email::domain::models::CreateDraftInput,
     ) -> Result<email::domain::models::SavedUserDraft, EmailErr> {
@@ -392,7 +392,7 @@ impl EmailService for MockEmail {
 
     async fn delete_draft_for_user(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _draft_id: uuid::Uuid,
         _expected_generation: i32,
     ) -> Result<email::domain::models::DeletedUserDraft, EmailErr> {
@@ -446,7 +446,7 @@ impl EmailService for MockEmail {
 
     async fn set_sender_policy(
         &self,
-        _actor: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _actor: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _link: &email::domain::models::Link,
         _sender_email: &str,
         _policy: email::domain::models::SenderPolicy,
@@ -478,7 +478,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
         T: entity_access::domain::models::RequiredPermission,
     >(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+        _user_id: &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
         _user_org_id: Option<i64>,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
@@ -507,7 +507,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
     async fn get_access_level(
         &self,
         _user_id: Option<
-            &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+            &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
         >,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
@@ -521,7 +521,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
     async fn check_access(
         &self,
         _user_id: Option<
-            &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+            &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
         >,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
@@ -548,7 +548,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
     async fn get_entity_permission(
         &self,
         _user_id: Option<
-            &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+            &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
         >,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
@@ -563,7 +563,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
     async fn get_crm_entity_permission_with_team(
         &self,
         _user_id: Option<
-            &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+            &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
         >,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
@@ -582,7 +582,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
         &self,
         _entity_id: &str,
         _entity_type: entity_access::domain::models::EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, entity_access::domain::models::AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, entity_access::domain::models::AccessError> {
         unimplemented!()
     }
 
@@ -608,7 +608,7 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
 
     async fn get_user_team(
         &self,
-        _user_id: &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'_>>,
+        _user_id: &quewd_user_id::user_id::QuewdUserId<quewd_user_id::lowercased::Lowercase<'_>>,
     ) -> Result<
         Option<entity_access::domain::models::UserTeamInfo>,
         entity_access::domain::models::AccessError,
@@ -620,19 +620,19 @@ impl entity_access::domain::ports::EntityAccessService for MockEntityAccess {
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(user_context(USER_ID)),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -642,9 +642,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         provided_key: &str,
         claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if provided_key != VALID_INTERNAL_KEY {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
 
         Ok(claims.user_id.map(|user_id| user_context(&user_id)))
@@ -671,7 +671,7 @@ where
         service,
         email,
         Arc::new(MockEntityAccess),
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     )
 }
 
@@ -748,7 +748,7 @@ async fn internal_credentials_use_the_acting_user() {
     let calls = soup.called.clone();
     let request = Request::get(format!("/soup?cursor={CURSOR}"))
         .header(INTERNAL_API_KEY_HEADER, VALID_INTERNAL_KEY)
-        .header(INTERNAL_MACRO_USER_ID_HEADER, INTERNAL_USER_ID)
+        .header(INTERNAL_QUEWD_USER_ID_HEADER, INTERNAL_USER_ID)
         .body(axum::body::Body::empty())
         .unwrap();
 
@@ -772,7 +772,7 @@ struct MockEmailLinkResult {
 impl EmailService for MockEmailLinkResult {
     async fn resolve_thread_read_id(
         &self,
-        _macro_id: MacroUserIdStr<'_>,
+        _macro_id: QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Uuid, EmailErr> {
         Ok(thread_id)
@@ -780,7 +780,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn resolve_message_operation(
         &self,
-        _actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        _actor: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         _request: email::domain::models::mailbox_operation::MessageResolutionRequest,
     ) -> Result<Uuid, EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("unused test capability")))
@@ -788,7 +788,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn send_message_for_user(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _link: Option<uuid::Uuid>,
         _input: email::domain::models::CreateDraftInput,
     ) -> Result<email::domain::models::CreatedDraft, EmailErr> {
@@ -797,7 +797,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn set_thread_archived(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _id: uuid::Uuid,
         _archived: bool,
     ) -> Result<(), EmailErr> {
@@ -806,7 +806,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn mark_thread_unread(
         &self,
-        _macro_id: MacroUserIdStr<'static>,
+        _macro_id: QuewdUserIdStr<'static>,
         _thread_id: uuid::Uuid,
     ) -> Result<(), EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
@@ -827,32 +827,32 @@ impl EmailService for MockEmailLinkResult {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
     }
 
-    async fn get_link_by_auth_id_and_macro_id(
+    async fn get_link_by_auth_id_and_quewd_id(
         &self,
         _auth_id: &str,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<Option<email::domain::models::Link>, email::domain::models::EmailErr> {
         (self.get_link_result)()
     }
 
     async fn resolve_sending_inbox(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _request: email::domain::models::SendingInboxRequest<'_>,
     ) -> Result<email::domain::models::ResolvedSendingInbox, email::domain::models::EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("Not implemented")))
     }
 
-    async fn get_inboxes_for_macro_id(
+    async fn get_inboxes_for_quewd_id(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<Vec<email::domain::models::Link>, email::domain::models::EmailErr> {
         (self.get_link_result)().map(|opt| opt.into_iter().collect())
     }
 
     async fn get_owned_link_for_thread(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _thread_id: uuid::Uuid,
     ) -> Result<Option<email::domain::models::Link>, email::domain::models::EmailErr> {
         (self.get_link_result)()
@@ -887,7 +887,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn save_draft_for_user(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _link_id: Option<uuid::Uuid>,
         _input: email::domain::models::CreateDraftInput,
     ) -> Result<email::domain::models::SavedUserDraft, EmailErr> {
@@ -896,7 +896,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn delete_draft_for_user(
         &self,
-        _macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _macro_id: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _draft_id: uuid::Uuid,
         _expected_generation: i32,
     ) -> Result<email::domain::models::DeletedUserDraft, EmailErr> {
@@ -950,7 +950,7 @@ impl EmailService for MockEmailLinkResult {
 
     async fn set_sender_policy(
         &self,
-        _actor: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _actor: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _link: &email::domain::models::Link,
         _sender_email: &str,
         _policy: email::domain::models::SenderPolicy,
@@ -1863,7 +1863,7 @@ fn ast_endpoint_email_crm_domains_stamps_scope_and_ands_into_tree() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };
@@ -1881,7 +1881,7 @@ fn ast_endpoint_email_crm_domains_stamps_scope_and_ands_into_tree() {
 #[test]
 fn ast_endpoint_email_crm_addresses_stamps_scope() {
     let js = json!({
-        "eca": ["alice@acme.com"],
+        "eca": ["alice@acme.example.com"],
     });
     let api: ApiEntityFilterAst = serde_json::from_value(js).unwrap();
     let req = SoupRequest {
@@ -1892,7 +1892,7 @@ fn ast_endpoint_email_crm_addresses_stamps_scope() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };
@@ -1902,7 +1902,7 @@ fn ast_endpoint_email_crm_addresses_stamps_scope() {
         _ => panic!("expected simple sort"),
     };
     let scope = ast.email_filter.crm_scope.as_ref().expect("scope set");
-    assert!(matches!(scope, CrmScope::Addresses(a) if a == &vec!["alice@acme.com".to_string()]));
+    assert!(matches!(scope, CrmScope::Addresses(a) if a == &vec!["alice@acme.example.com".to_string()]));
     assert!(ast.email_filter.tree.is_some());
 }
 
@@ -1910,7 +1910,7 @@ fn ast_endpoint_email_crm_addresses_stamps_scope() {
 fn ast_endpoint_email_crm_both_lists_rejected() {
     let js = json!({
         "ecd": ["acme.com"],
-        "eca": ["alice@acme.com"],
+        "eca": ["alice@acme.example.com"],
     });
     let api: ApiEntityFilterAst = serde_json::from_value(js).unwrap();
     let req = SoupRequest {
@@ -1921,7 +1921,7 @@ fn ast_endpoint_email_crm_both_lists_rejected() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };
@@ -1943,7 +1943,7 @@ fn ast_endpoint_empty_crm_lists_leaves_scope_none() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };
@@ -1978,7 +1978,7 @@ fn ast_endpoint_crm_ands_with_existing_freeform_ef() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };
@@ -2055,7 +2055,7 @@ fn ast_endpoint_crm_domains_are_lowercased_in_scope() {
             SimpleSortMethod::ViewedAt,
             api,
         ))),
-        user: MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
+        user: QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap(),
         email_preview_view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
         link_ids: vec![],
     };

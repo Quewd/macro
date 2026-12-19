@@ -137,18 +137,18 @@ describe('getMacroApiToken', () => {
     macroApiToken
       .mockReturnValueOnce(held.promise)
       .mockResolvedValueOnce(ok({ macro_api_token: next }));
-    const { getMacroApiToken, resetMacroApiToken } = await import('./fetch');
+    const { getMacroApiToken, resetQuewdApiToken } = await import('./fetch');
     const obsolete = getMacroApiToken();
     const rejected = expect(obsolete).rejects.toThrow(
       'Authentication session changed'
     );
-    resetMacroApiToken();
+    resetQuewdApiToken();
     await expect(getMacroApiToken()).resolves.toBe(next);
     held.resolve(ok({ macro_api_token: old }));
     await rejected;
     await expect(getMacroApiToken()).resolves.toBe(next);
     expect(macroApiToken).toHaveBeenCalledTimes(2);
-    resetMacroApiToken();
+    resetQuewdApiToken();
     macroApiToken.mockResolvedValueOnce(ok({ macro_api_token: old }));
     await expect(getMacroApiToken()).resolves.toBe(old);
     expect(macroApiToken).toHaveBeenCalledTimes(3);
@@ -159,14 +159,14 @@ describe('getMacroApiToken', () => {
       Promise.withResolvers<Ok<{ macro_api_token: string }, unknown>>();
     macroApiToken.mockReturnValueOnce(held.promise);
     const nativeFetch = vi.spyOn(globalThis, 'fetch');
-    const { fetchWithAuth, resetMacroApiToken } = await import('./fetch');
+    const { fetchWithAuth, resetQuewdApiToken } = await import('./fetch');
     const pending = fetchWithAuth('/user/get_names_with_email', {
       method: 'POST',
     });
     const rejected = expect(pending).rejects.toThrow(
       'Authentication session changed'
     );
-    resetMacroApiToken();
+    resetQuewdApiToken();
     held.resolve(
       ok({ macro_api_token: jwt(Math.floor(Date.now() / 1000) + 3600) })
     );
@@ -188,13 +188,13 @@ describe('getMacroApiToken', () => {
         return response.promise;
       });
     try {
-      const { fetchWithAuth, resetMacroApiToken } = await import('./fetch');
+      const { fetchWithAuth, resetQuewdApiToken } = await import('./fetch');
       const pending = fetchWithAuth('/user/name');
       const rejected = expect(pending).rejects.toThrow(
         'Authentication session changed'
       );
       await entered.promise;
-      resetMacroApiToken();
+      resetQuewdApiToken();
       response.resolve(
         new Response(JSON.stringify({ first_name: 'Old private name' }), {
           status: 200,

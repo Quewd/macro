@@ -11,11 +11,11 @@ use std::time::Duration;
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
 use quewd_event_broker::{
-    EventBrokerError, KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection,
-    MacroEventConsumerService,
+    EventBrokerError, KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection,
+    QuewdEventConsumerService,
 };
 use opentelemetry::trace::TraceContextExt as _;
-use password_events::vault::PasswordVaultMacroEvent;
+use password_events::vault::PasswordVaultQuewdEvent;
 use rdkafka::message::Message as _;
 use rootcause::prelude::{Report, ResultExt as _};
 
@@ -24,10 +24,10 @@ use crate::domain::{VaultHint, VaultHintConsumer};
 /// Maximum time to wait for topic metadata during partition assignment.
 const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 
-type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
-type VaultEventConsumer = MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
+type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredQuewdEvent>;
+type VaultEventConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, IndependentKafkaConsumer>;
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: PasswordVaultMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: PasswordVaultQuewdEvent);
 
 /// Independent consumer of vault hints, from the end of every partition.
 pub struct VaultTopicConsumer {
@@ -43,7 +43,7 @@ impl VaultTopicConsumer {
         let consumer =
             IndependentKafkaConsumer::new(consumer, InitialOffset::Latest, TOPIC_METADATA_TIMEOUT)
                 .context("failed to assign password vault topic partitions")?;
-        tracing::info!(topics = ?DeclaredMacroEvent::topics(), "password vault hint consumer listening");
+        tracing::info!(topics = ?DeclaredQuewdEvent::topics(), "password vault hint consumer listening");
         Ok(Self {
             consumer: VaultEventConsumer::new(consumer),
         })
@@ -60,7 +60,7 @@ impl VaultHintConsumer for VaultTopicConsumer {
                 .await
                 .context("failed to receive a password vault hint")?;
             match message.decode_payload() {
-                Ok(DeclaredMacroEvent::PasswordVaultMacroEvent(event)) => {
+                Ok(DeclaredQuewdEvent::PasswordVaultQuewdEvent(event)) => {
                     let origin = kafka_util::record_trace_context(message.inner())
                         .map(|context| context.span().span_context().clone());
                     return Ok(VaultHint {

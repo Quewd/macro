@@ -1,7 +1,7 @@
 use crate::api::context::AuthorizationService;
 use crate::api::documents::initialize_starter_docs::{HOW_TO_GUIDE_NAME, starter_doc_id};
 use axum::Json;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::GenericErrorResponse;
 use utoipa::ToSchema;
 
@@ -25,7 +25,7 @@ pub struct StarterDocumentsResponse {
 #[tracing::instrument(skip(user), fields(user_id=?user.authorization.user.macro_user_id))]
 #[axum::debug_handler(state = crate::api::context::ApiContext)]
 pub async fn handler(
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Json<StarterDocumentsResponse> {
     Json(StarterDocumentsResponse {
         how_to_guide_id: starter_doc_id(&user.authorization.user.macro_user_id, HOW_TO_GUIDE_NAME)

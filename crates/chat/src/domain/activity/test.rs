@@ -1,5 +1,5 @@
 use ::activity::Action;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -10,15 +10,15 @@ use crate::domain::events::{
     ChatCreatedMetadata, ChatMessageSentMetadata, ChatPermanentlyDeletedMetadata,
 };
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_string()).expect("valid user id")
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_string()).expect("valid user id")
 }
 
 fn envelope(event: ChatTopicEvent) -> Event<ChatTopicEvent> {
     Event::with_event_id(Uuid::now_v7(), event)
 }
 
-fn message(role: ChatMessageRole, actor: Option<MacroUserIdStr<'static>>) -> ChatTopicEvent {
+fn message(role: ChatMessageRole, actor: Option<QuewdUserIdStr<'static>>) -> ChatTopicEvent {
     ChatTopicEvent::MessageSent(ChatMessageSentMetadata {
         chat_id: "chat-1".to_string(),
         message_id: "msg-1".to_string(),

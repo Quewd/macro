@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { refreshActiveGraphqlSoupQueries } from './active-queries';
 import { soupInputFilters } from './input-readers';
 

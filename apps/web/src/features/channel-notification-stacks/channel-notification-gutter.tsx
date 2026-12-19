@@ -4,10 +4,10 @@ import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { toast } from '@core/component/Toast/Toast';
 import { enableChannelNotificationGutter } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
-import { getDisplayNameParts, tryMacroId } from '@core/user';
+import { getDisplayNameParts, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { UnifiedNotification } from '@notifications/types';
 import {
   CHANNEL_ACTIVE_NOTIFICATION_LIMIT,
@@ -26,7 +26,7 @@ const MESSAGE_COLUMN_WIDTH = 920;
 
 /** A sender's first name, else their full name, or nothing while it loads. */
 function senderName(userId: string) {
-  const parts = getDisplayNameParts(tryMacroId(userId));
+  const parts = getDisplayNameParts(tryQuewdId(userId));
   return parts.firstName || parts.fullName || undefined;
 }
 

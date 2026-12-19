@@ -29,7 +29,7 @@ use crate::inbox::{Mail, Provider};
 use crate::infra::postgres::Database;
 use crate::infra::redis::RedisDatabase;
 use crate::infra::sqs::Queues;
-use crate::quewd_services::{HeldRequest, MacroServices, ServiceRequest};
+use crate::quewd_services::{HeldRequest, QuewdServices, ServiceRequest};
 use crate::process::ServiceProcess;
 use crate::recording_proxy::RecordingProxy;
 use crate::tls::TlsFront;
@@ -159,7 +159,7 @@ pub struct Stack {
     redis: Option<RedisDatabase>,
     queues: Option<Queues>,
     aws: Option<Aws>,
-    macro_services: Option<MacroServices>,
+    macro_services: Option<QuewdServices>,
     tls: Option<TlsFront>,
     /// What the scenario made the services do.
     recorder: Recorder,
@@ -598,7 +598,7 @@ impl Stack {
         recorder: &Recorder,
     ) -> Result<Booted, Report> {
         let aws = Aws::start(&servers.sqs, recorder.clone()).await?;
-        let macro_services = MacroServices::start(
+        let macro_services = QuewdServices::start(
             &gmail.base_url(),
             &outlook.base_url(),
             &format!("{}/{}", aws.url(), environment::UPLOADS_BUCKET),
@@ -762,7 +762,7 @@ impl Stack {
     pub fn service_requests(&self) -> Vec<ServiceRequest> {
         self.macro_services
             .as_ref()
-            .map(MacroServices::requests)
+            .map(QuewdServices::requests)
             .unwrap_or_default()
     }
 
@@ -1210,7 +1210,7 @@ impl Stack {
         let gmail_tokens = self
             .macro_services
             .as_ref()
-            .map(MacroServices::gmail_token_requests)
+            .map(QuewdServices::gmail_token_requests)
             .unwrap_or_default()
             .into_iter()
             .map(|(method, status)| {
@@ -1552,7 +1552,7 @@ async fn start_calendar(
 /// What [`Stack::boot`] started.
 struct Booted {
     aws: Aws,
-    macro_services: MacroServices,
+    macro_services: QuewdServices,
     http: reqwest::Client,
     api: ServiceProcess,
     tls: TlsFront,

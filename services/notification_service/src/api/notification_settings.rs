@@ -11,7 +11,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, patch, put},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::{EmptyResponse, ErrorResponse};
 use notification::domain::channel_settings::{
     ChannelKindsChange, ChannelNotificationKind, ChannelNotificationSettings,
@@ -145,7 +145,7 @@ fn update_error(error: ChannelNotificationSettingsError) -> Response {
 #[tracing::instrument(skip_all)]
 pub async fn list_channel_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     let settings = ctx
         .channel_settings
@@ -183,7 +183,7 @@ pub async fn list_channel_settings(
 #[tracing::instrument(skip_all, fields(channel_id = %channel_id))]
 pub async fn update_channel_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(ChannelPathParams { channel_id }): Path<ChannelPathParams>,
     Json(request): Json<UpdateChannelNotificationSettingsRequest>,
 ) -> Result<Response, Response> {
@@ -233,7 +233,7 @@ pub async fn update_channel_settings(
 #[tracing::instrument(skip_all, fields(channel_id = %channel_id))]
 pub async fn reset_channel_settings(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(ChannelPathParams { channel_id }): Path<ChannelPathParams>,
 ) -> Result<Response, Response> {
     ctx.channel_settings

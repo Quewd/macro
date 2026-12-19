@@ -8,7 +8,7 @@ mod config;
 use chrono::{DateTime, Utc};
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use import::outbound::pg_import_repo::PgImportRepo;
-use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{QuewdEntrypoint, shutdown_signal};
 use quewd_queues::{SlackImportDlq, SlackImportQueue};
 use quewd_service_urls::SearchProcessingServiceUrl;
 use slack_import_worker::composition::{
@@ -43,7 +43,7 @@ impl Clock for SystemClock {
 
 #[tokio::main]
 async fn main() -> Result<(), rootcause::Report> {
-    let entrypoint = MacroEntrypoint::default().init();
+    let entrypoint = QuewdEntrypoint::default().init();
     let result = run().await;
     entrypoint.shutdown();
     result

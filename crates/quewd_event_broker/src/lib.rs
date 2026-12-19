@@ -3,12 +3,12 @@
 //!
 //! The [`domain`] layer defines typed event envelopes, per-topic
 //! [`TopicEvent`](domain::models::TopicEvent) enums, the
-//! [`MacroEvent`](domain::models::MacroEvent) event abstraction, the inbound
-//! [`MacroEventBroker`](domain::ports::MacroEventBroker) API, the outbound
+//! [`QuewdEvent`](domain::models::QuewdEvent) event abstraction, the inbound
+//! [`QuewdEventBroker`](domain::ports::QuewdEventBroker) API, the outbound
 //! [`EventPublisher`](domain::ports::EventPublisher) and
 //! [`Spawner`](domain::ports::Spawner) ports, the producing
-//! [`MacroEventBrokerService`](domain::service::MacroEventBrokerService), and the
-//! typed [`MacroEventConsumerService`](domain::service::MacroEventConsumerService),
+//! [`QuewdEventBrokerService`](domain::service::QuewdEventBrokerService), and the
+//! typed [`QuewdEventConsumerService`](domain::service::QuewdEventConsumerService),
 //! which receives messages through the [`EventConsumer`](domain::ports::EventConsumer) port.
 //! Kafka topic definitions live in the `macro_event_topics` crate. Shared Kafka
 //! producer and consumer transports live in `kafka_util`, while the [`outbound`]
@@ -21,17 +21,17 @@ pub use agent_correlation::AgentVerb;
 #[doc(hidden)]
 pub use uuid::Uuid as EventUuid;
 
-pub use domain::models::{Event, EventBrokerError, MacroEvent, MessageWrapper, TopicEvent};
+pub use domain::models::{Event, EventBrokerError, QuewdEvent, MessageWrapper, TopicEvent};
 pub use quewd_event_topics::{
-    MacroChannelsTopic, MacroDocumentsTopic, MacroEmailTopic, MacroExampleTopic,
-    MacroProjectsTopic, Topic,
+    QuewdChannelsTopic, QuewdDocumentsTopic, QuewdEmailTopic, QuewdExampleTopic,
+    QuewdProjectsTopic, Topic,
 };
 
 pub use domain::ports::{
-    EventConsumer, EventPublisher, MacroEventBroker, MacroEventCollection, MessageParts, Spawner,
+    EventConsumer, EventPublisher, QuewdEventBroker, QuewdEventCollection, MessageParts, Spawner,
 };
 pub use domain::service::{
-    MacroEventBrokerService, MacroEventConsumerService, NoopMacroEventBroker,
+    QuewdEventBrokerService, QuewdEventConsumerService, NoopQuewdEventBroker,
 };
 #[cfg(feature = "outbound")]
 pub use outbound::{

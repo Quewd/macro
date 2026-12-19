@@ -36,7 +36,7 @@ const WORD_MAIN_CONTENT_TYPES: [&str; 4] = [
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.template.main+xml",
     "application/vnd.ms-word.document.macroEnabled.main+xml",
-    "application/vnd.ms-word.template.macroEnabledTemplate.main+xml",
+    "application/vnd.ms-word.template.quewdEnabledTemplate.main+xml",
 ];
 
 /// What an uploaded `.docx` turned out to be.

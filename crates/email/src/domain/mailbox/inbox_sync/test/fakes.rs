@@ -1,6 +1,6 @@
 use super::super::*;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_event_broker::{EventBrokerError, QuewdEvent};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use models_email::{db, service};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};
@@ -138,7 +138,7 @@ pub(super) fn input(operation: InboxSyncOperation) -> InboxSyncPubsubMessage {
 pub(super) fn link() -> Link {
     Link {
         id: LINK,
-        macro_id: MacroUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap(),
+        macro_id: QuewdUserIdStr::try_from("macro|owner@example.com".to_string()).unwrap(),
         fusionauth_user_id: "fixture-owner".into(),
         email_address: EmailStr::try_from("Owner@example.com".to_string()).unwrap(),
         provider: service::link::UserProvider::Gmail,
@@ -380,7 +380,7 @@ impl ThreadReindexQueue for Fake {
     type ReindexError = Failure;
     async fn enqueue_thread_reindex(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         threads: Vec<Uuid>,
     ) -> Result<(), Failure> {
         self.step(
@@ -418,8 +418,8 @@ impl InboxSyncQueue for Fake {
     }
 }
 
-impl MacroEventBroker for Fake {
-    fn send_event<T: MacroEvent + ?Sized>(
+impl QuewdEventBroker for Fake {
+    fn send_event<T: QuewdEvent + ?Sized>(
         &self,
         event: &T,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {

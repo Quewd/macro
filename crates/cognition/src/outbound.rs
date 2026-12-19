@@ -5,8 +5,8 @@ use crate::domain::{
     GenerateObjectResponse, ModelId,
 };
 use async_trait::async_trait;
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, Url, header::HeaderValue};
 use rootcause::Report;
 use serde::{Deserialize, de::DeserializeOwned};
@@ -79,7 +79,7 @@ impl CognitionClient {
 
     async fn request<T: DeserializeOwned>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &str,
         body: Value,
     ) -> Result<T, Report> {
@@ -91,7 +91,7 @@ impl CognitionClient {
                 .post(self.base.join(path)?)
                 .headers(headers)
                 .header(INTERNAL_API_KEY_HEADER, self.key.clone())
-                .header(INTERNAL_MACRO_USER_ID_HEADER, user.as_ref())
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, user.as_ref())
                 .json(&body)
                 .send()
                 .await
@@ -137,7 +137,7 @@ impl Cognition for CognitionClient {
     #[tracing::instrument(skip_all, err)]
     async fn generate_object(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         request: GenerateObjectRequest,
     ) -> Result<GenerateObjectResponse, Report> {
         request.validate()?;
@@ -167,7 +167,7 @@ impl Cognition for CognitionClient {
     #[tracing::instrument(skip_all, err)]
     async fn decide(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         request: DecisionRequest,
     ) -> Result<DecisionResponse, Report> {
         request.validate()?;

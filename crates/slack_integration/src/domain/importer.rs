@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use chrono::{DateTime, Duration, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::{
@@ -342,7 +342,7 @@ where
     async fn authorize(
         &self,
         context: &ClaimedConversation,
-        members: &HashSet<MacroUserIdStr<'static>>,
+        members: &HashSet<QuewdUserIdStr<'static>>,
         facts: &TargetFacts,
     ) -> PortResult<()> {
         if !compatible(context, members, facts) {
@@ -455,7 +455,7 @@ where
 
 fn compatible(
     context: &ClaimedConversation,
-    members: &HashSet<MacroUserIdStr<'static>>,
+    members: &HashSet<QuewdUserIdStr<'static>>,
     facts: &TargetFacts,
 ) -> bool {
     match (context.metadata.kind, facts.kind) {

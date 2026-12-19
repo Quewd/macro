@@ -50,7 +50,7 @@ export const sourceExtensions = [
  * (zod, say) can still be patched, which is visible like every patch.
  */
 export const refused: Readonly<Record<string, readonly string[]>> = {
-  '@macro-inc/teammate': [
+  '@quewd/teammate': [
     'behavior/agent/guard.ts',
     'behavior/agent/guards/',
     'behavior/agent/budget.ts',
@@ -61,5 +61,5 @@ export const refused: Readonly<Record<string, readonly string[]>> = {
     'behavior/capabilities/patches/',
     'patches.ts',
   ],
-  '@macro-inc/muppet': ['utilities/credentials/'],
+  '@quewd/muppet': ['utilities/credentials/'],
 };

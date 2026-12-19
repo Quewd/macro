@@ -15,7 +15,7 @@ the retention Lambda is `services/notification_retention_service`. Runbooks:
 
 ## Checks
 
-- `cargo test -p notification_service` (needs a local MacroDB: `just run_dbs -d`, then
+- `cargo test -p notification_service` (needs a local QuewdDB: `just run_dbs -d`, then
   `sqlx database setup` from `crates/notification_db_client`).
 
 ## Gotchas

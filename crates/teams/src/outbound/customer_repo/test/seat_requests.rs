@@ -47,7 +47,7 @@ fn pairs(fields: &[(&str, &str)]) -> Vec<(String, String)> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn adding_a_seat_to_an_existing_plan_sends_mains_request(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let sub = subscription();
@@ -78,7 +78,7 @@ async fn adding_a_seat_to_an_existing_plan_sends_mains_request(pool: sqlx::PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn adding_the_first_seat_on_a_plan_sends_mains_request(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -110,7 +110,7 @@ async fn adding_the_first_seat_on_a_plan_sends_mains_request(pool: sqlx::PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn removing_seats_sends_mains_requests(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -160,7 +160,7 @@ async fn removing_seats_sends_mains_requests(pool: sqlx::PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn removing_the_last_seat_sends_nothing(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -175,7 +175,7 @@ async fn removing_the_last_seat_sends_nothing(pool: sqlx::PgPool) {
     assert_eq!(sent(&server).await, vec![get_subscription()]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn moving_a_seat_sends_mains_request(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let sub = subscription();
@@ -208,7 +208,7 @@ async fn moving_a_seat_sends_mains_request(pool: sqlx::PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trial_gaining_its_first_max_seat_sends_mains_request(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -247,7 +247,7 @@ async fn a_trial_gaining_its_first_max_seat_sends_mains_request(pool: sqlx::PgPo
 
 /// With downgrades scheduled for renewal, a seat change rewrites both schedule
 /// phases. The schedule metadata is a map, so its fields are compared unordered.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_seat_change_with_scheduled_downgrades_sends_mains_schedule_update(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -347,7 +347,7 @@ async fn a_seat_change_with_scheduled_downgrades_sends_mains_schedule_update(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn setting_the_seat_count_sends_the_whole_quantity(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
@@ -384,7 +384,7 @@ async fn setting_the_seat_count_sends_the_whole_quantity(pool: sqlx::PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn setting_the_seat_count_already_billed_sends_nothing(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();

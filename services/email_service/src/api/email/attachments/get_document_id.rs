@@ -4,7 +4,7 @@ use axum::{
     Json,
     extract::{Path, State},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use utoipa::ToSchema;
 use uuid::Uuid;
@@ -36,7 +36,7 @@ pub struct GetAttachmentDocumentIDResponse {
 #[tracing::instrument(skip(ctx, authorization), err)]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(attachment_id): Path<Uuid>,
 ) -> Result<Json<GetAttachmentDocumentIDResponse>, AttachmentApiError> {
     let document_id = ctx

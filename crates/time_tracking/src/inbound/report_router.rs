@@ -21,7 +21,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
@@ -41,7 +41,7 @@ use crate::{
 pub struct TimeReportRouterState<Rp, Eas, Auth> {
     reports: Arc<Rp>,
     entity_access_service: Arc<Eas>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Rp, Eas, Auth> Clone for TimeReportRouterState<Rp, Eas, Auth> {
@@ -59,7 +59,7 @@ impl<Rp, Eas, Auth> TimeReportRouterState<Rp, Eas, Auth> {
     pub fn new(
         reports: Arc<Rp>,
         entity_access_service: Arc<Eas>,
-        authorization_state: MacroAuthorizationState<Auth>,
+        authorization_state: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             reports,
@@ -70,7 +70,7 @@ impl<Rp, Eas, Auth> TimeReportRouterState<Rp, Eas, Auth> {
 }
 
 impl<Rp, Eas, Auth> FromRef<TimeReportRouterState<Rp, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &TimeReportRouterState<Rp, Eas, Auth>) -> Self {
         state.authorization_state.clone()
@@ -88,7 +88,7 @@ pub fn time_report_router<Rp, Eas, Auth, T>(
 where
     Rp: TimeReportService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -157,9 +157,9 @@ fn project_access_error(error: AccessError) -> TimeTrackingApiError {
     }
 }
 
-async fn scope<Eas: EntityAccessService, Auth: MacroAuthorizationService>(
+async fn scope<Eas: EntityAccessService, Auth: QuewdAuthorizationService>(
     access: &Eas,
-    user: &MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: &QuewdAuthorizationExtractor<Auth, UserOnly>,
     name: TimeScopeName,
     project_id: Option<Uuid>,
 ) -> Result<TimeScope, TimeTrackingApiError> {
@@ -211,13 +211,13 @@ async fn scope<Eas: EntityAccessService, Auth: MacroAuthorizationService>(
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn time_summary_handler<Rp, Eas, Auth>(
     State(state): State<TimeReportRouterState<Rp, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Query(query): Query<TimeSummaryQuery>,
 ) -> Result<Json<TimeSummary>, TimeTrackingApiError>
 where
     Rp: TimeReportService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let period = TimePeriod::new(query.from, query.to)?;
     let breakdown = TimeBreakdown::new(query.group_by, query.then_by)?;
@@ -258,13 +258,13 @@ where
 #[tracing::instrument(skip_all, err(level = Level::INFO))]
 pub async fn export_time_handler<Rp, Eas, Auth>(
     State(state): State<TimeReportRouterState<Rp, Eas, Auth>>,
-    user: MacroAuthorizationExtractor<Auth, UserOnly>,
+    user: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Query(query): Query<TimeExportQuery>,
 ) -> Result<Json<TimeExport>, TimeTrackingApiError>
 where
     Rp: TimeReportService,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let period = TimePeriod::new(query.from, query.to)?;
     let scope = scope(

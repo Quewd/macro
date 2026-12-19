@@ -10,8 +10,8 @@ import {
   setLiveThemeMode,
   setThemeColorTokens,
 } from '../../theme/signals/themeSignals';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import { normalizeThemeColorTokens } from '../../theme/utils/themeColorTokens';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import type { PromptDisplay } from '../core/displays';
@@ -140,7 +140,7 @@ function Fixture() {
   const desktop = query.has('desktop') ? fakeDesktop() : undefined;
   onMount(() => {
     const dark = query.has('dark');
-    const theme = dark ? macroDarkTheme : macroLightTheme;
+    const theme = dark ? quewdDarkTheme : quewdLightTheme;
     setLiveThemeMode(theme.mode);
     setThemeColorTokens(
       normalizeThemeColorTokens(theme.colorTokens, theme.mode)

@@ -39,7 +39,7 @@ use crate::domain::service::{
 };
 use chrono::Utc;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityType};
 use rate_limit::domain::models::RateLimitOk;
 use rootcause::{Report, report};
@@ -76,7 +76,7 @@ impl NotificationExtIos for TestNotification {
 
     fn as_apns<'a>(
         &self,
-        _sender: Option<MacroUserIdStr<'a>>,
+        _sender: Option<QuewdUserIdStr<'a>>,
         _entity: &model_entity::Entity<'_>,
         _notification_id: uuid::Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {
@@ -105,23 +105,23 @@ impl NotificationExtEmail for TestNotification {
 }
 
 /// Helper to create a test user ID.
-fn test_user_id(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn test_user_id(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 /// Mock repository that tracks calls.
 struct MockRepository {
     withdrawn_notifications: HashSet<Uuid>,
-    muted_users: HashSet<MacroUserIdStr<'static>>,
-    unsubscribed_users: HashSet<MacroUserIdStr<'static>>,
-    type_disabled_users: HashSet<MacroUserIdStr<'static>>,
-    disabled_types: HashMap<&'static str, HashSet<MacroUserIdStr<'static>>>,
-    channel_settings: HashMap<MacroUserIdStr<'static>, ChannelNotificationSettings>,
+    muted_users: HashSet<QuewdUserIdStr<'static>>,
+    unsubscribed_users: HashSet<QuewdUserIdStr<'static>>,
+    type_disabled_users: HashSet<QuewdUserIdStr<'static>>,
+    disabled_types: HashMap<&'static str, HashSet<QuewdUserIdStr<'static>>>,
+    channel_settings: HashMap<QuewdUserIdStr<'static>, ChannelNotificationSettings>,
     agent_session_settings:
-        HashMap<(Uuid, MacroUserIdStr<'static>), AgentSessionNotificationSettings>,
+        HashMap<(Uuid, QuewdUserIdStr<'static>), AgentSessionNotificationSettings>,
     section_settings:
-        HashMap<MacroUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
-    device_endpoints: HashMap<MacroUserIdStr<'static>, Vec<DeviceEndpoint>>,
+        HashMap<QuewdUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
+    device_endpoints: HashMap<QuewdUserIdStr<'static>, Vec<DeviceEndpoint>>,
     created_notifications: Mutex<Vec<Uuid>>,
     stored_collapse_keys: Mutex<Vec<(Uuid, Option<String>)>>,
     basic_notifications: Vec<NotificationIdAndCollapseKey>,
@@ -205,17 +205,17 @@ impl MockRepository {
         self
     }
 
-    fn with_muted_user(mut self, user_id: MacroUserIdStr<'static>) -> Self {
+    fn with_muted_user(mut self, user_id: QuewdUserIdStr<'static>) -> Self {
         self.muted_users.insert(user_id);
         self
     }
 
-    fn with_unsubscribed_user(mut self, user_id: MacroUserIdStr<'static>) -> Self {
+    fn with_unsubscribed_user(mut self, user_id: QuewdUserIdStr<'static>) -> Self {
         self.unsubscribed_users.insert(user_id);
         self
     }
 
-    fn with_type_disabled_user(mut self, user_id: MacroUserIdStr<'static>) -> Self {
+    fn with_type_disabled_user(mut self, user_id: QuewdUserIdStr<'static>) -> Self {
         self.type_disabled_users.insert(user_id);
         self
     }
@@ -224,7 +224,7 @@ impl MockRepository {
     fn with_disabled_type(
         mut self,
         notification_event_type: &'static str,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Self {
         self.disabled_types
             .entry(notification_event_type)
@@ -235,7 +235,7 @@ impl MockRepository {
 
     fn with_section_settings(
         mut self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         section: ChannelSection,
         settings: SectionNotificationSettings,
     ) -> Self {
@@ -248,7 +248,7 @@ impl MockRepository {
 
     fn with_channel_settings(
         mut self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         settings: ChannelNotificationSettings,
     ) -> Self {
         self.channel_settings.insert(user_id, settings);
@@ -258,7 +258,7 @@ impl MockRepository {
     fn with_agent_session_settings(
         mut self,
         session_id: Uuid,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         settings: AgentSessionNotificationSettings,
     ) -> Self {
         self.agent_session_settings
@@ -268,7 +268,7 @@ impl MockRepository {
 
     fn with_device_endpoint(
         mut self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
         endpoint: DeviceEndpoint,
     ) -> Self {
         self.device_endpoints
@@ -292,7 +292,7 @@ impl BulkDigestStateMachine for MockStateMachine {
 }
 
 fn updated_notification(
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     notification_id: Uuid,
     done: bool,
     viewed_at: Option<chrono::DateTime<Utc>>,
@@ -321,8 +321,8 @@ fn updated_notification(
 impl NotificationRepository for MockRepository {
     async fn get_muted_users<'a>(
         &self,
-        _user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        _user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         Ok(self.muted_users.clone())
     }
 
@@ -330,16 +330,16 @@ impl NotificationRepository for MockRepository {
         &self,
         _item_id: &str,
         _is_direct_mention: bool,
-        _user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        _user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         Ok(self.unsubscribed_users.clone())
     }
 
     async fn get_channel_notification_settings<'a>(
         &self,
         _channel_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, ChannelNotificationSettings>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, ChannelNotificationSettings>, Report> {
         Ok(self
             .channel_settings
             .iter()
@@ -351,8 +351,8 @@ impl NotificationRepository for MockRepository {
     async fn get_agent_session_notification_settings<'a>(
         &self,
         session_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
         Ok(self
             .agent_session_settings
             .iter()
@@ -363,9 +363,9 @@ impl NotificationRepository for MockRepository {
 
     async fn get_channel_section_settings<'a>(
         &self,
-        user_ids: &[MacroUserIdStr<'a>],
+        user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<
-        HashMap<MacroUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
+        HashMap<QuewdUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
         Report,
     > {
         Ok(self
@@ -432,15 +432,15 @@ impl NotificationRepository for MockRepository {
     async fn update_sent_status<'a>(
         &self,
         _notification_id: Uuid,
-        _user_ids: &[MacroUserIdStr<'a>],
+        _user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<(), Report> {
         Ok(())
     }
 
     async fn get_device_endpoints<'a>(
         &self,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, Vec<DeviceEndpoint>>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, Vec<DeviceEndpoint>>, Report> {
         Ok(self
             .device_endpoints
             .iter()
@@ -451,7 +451,7 @@ impl NotificationRepository for MockRepository {
 
     async fn mark_notifications_seen(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
         self.mark_seen_calls
@@ -470,7 +470,7 @@ impl NotificationRepository for MockRepository {
 
     async fn mark_notifications_done(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
         done: bool,
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
@@ -491,7 +491,7 @@ impl NotificationRepository for MockRepository {
 
     async fn reopen_notifications(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
         unseen: &[Uuid],
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
@@ -508,7 +508,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_notification_ids_for_entities(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         entities: &[model_entity::Entity<'_>],
         status: &NotificationStatus,
     ) -> Result<Vec<Uuid>, Report> {
@@ -545,7 +545,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_digest_eligible_notification_ids(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
     ) -> Result<HashSet<Uuid>, Report> {
         Ok(self
@@ -556,7 +556,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_user_notifications<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _limit: u32,
         _cursor: models_pagination::Query<Uuid, models_pagination::CreatedAt, ()>,
         _filters: crate::domain::models::request::NotificationListFilters,
@@ -566,7 +566,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_user_notifications_by_event_item_ids<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _event_item_ids: &[Uuid],
         _limit: u32,
         _cursor: models_pagination::Query<Uuid, models_pagination::CreatedAt, ()>,
@@ -577,7 +577,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_entity_notifications_batch(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         entities: Vec<Entity<'static>>,
         _query: crate::domain::models::entity_query::EntityNotificationQuery,
     ) -> Result<HashMap<Entity<'static>, Vec<UserNotificationRow<serde_json::Value>>>, Report> {
@@ -596,7 +596,7 @@ impl NotificationRepository for MockRepository {
 
     async fn get_user_notification_by_id<T: DeserializeOwned + Send>(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> Result<Option<UserNotificationRow<T>>, Report> {
         Ok(None)
@@ -604,7 +604,7 @@ impl NotificationRepository for MockRepository {
 
     async fn delete_user_notification(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_id: Uuid,
     ) -> Result<(), Report> {
         Ok(())
@@ -612,7 +612,7 @@ impl NotificationRepository for MockRepository {
 
     async fn bulk_delete_user_notifications(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_ids: &[Uuid],
     ) -> Result<(), Report> {
         Ok(())
@@ -620,7 +620,7 @@ impl NotificationRepository for MockRepository {
 
     async fn delete_all_user_notifications(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
     ) -> Result<(), Report> {
         Ok(())
     }
@@ -635,7 +635,7 @@ impl NotificationRepository for MockRepository {
 
     async fn upsert_device(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_endpoint: &str,
         _device_type: &DeviceType,
@@ -646,7 +646,7 @@ impl NotificationRepository for MockRepository {
 
     async fn delete_user_devices_by_token(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _device_token: &str,
         _device_type: &DeviceType,
     ) -> Result<Vec<String>, Report> {
@@ -673,8 +673,8 @@ impl NotificationRepository for MockRepository {
     async fn get_users_with_type_disabled<'a>(
         &self,
         notification_event_type: &str,
-        _user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        _user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         let mut disabled = self.type_disabled_users.clone();
         if let Some(users) = self.disabled_types.get(notification_event_type) {
             disabled.extend(users.iter().cloned());
@@ -684,14 +684,14 @@ impl NotificationRepository for MockRepository {
 
     async fn get_disabled_notification_types(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
     ) -> Result<Vec<crate::domain::models::DisabledNotificationType>, Report> {
         Ok(vec![])
     }
 
     async fn disable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_event_type: &str,
     ) -> Result<(), Report> {
         Ok(())
@@ -699,7 +699,7 @@ impl NotificationRepository for MockRepository {
 
     async fn enable_notification_type(
         &self,
-        _user_id: MacroUserIdStr<'_>,
+        _user_id: QuewdUserIdStr<'_>,
         _notification_event_type: &str,
     ) -> Result<(), Report> {
         Ok(())
@@ -709,8 +709,8 @@ impl NotificationRepository for MockRepository {
 impl NotificationRepository for std::sync::Arc<MockRepository> {
     async fn get_muted_users<'a>(
         &self,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         (**self).get_muted_users(user_ids).await
     }
 
@@ -718,8 +718,8 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
         &self,
         item_id: &str,
         is_direct_mention: bool,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         (**self)
             .get_unsubscribed_users(item_id, is_direct_mention, user_ids)
             .await
@@ -728,8 +728,8 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
     async fn get_channel_notification_settings<'a>(
         &self,
         channel_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, ChannelNotificationSettings>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, ChannelNotificationSettings>, Report> {
         (**self)
             .get_channel_notification_settings(channel_id, user_ids)
             .await
@@ -738,8 +738,8 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
     async fn get_agent_session_notification_settings<'a>(
         &self,
         session_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, AgentSessionNotificationSettings>, Report> {
         (**self)
             .get_agent_session_notification_settings(session_id, user_ids)
             .await
@@ -747,9 +747,9 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_channel_section_settings<'a>(
         &self,
-        user_ids: &[MacroUserIdStr<'a>],
+        user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<
-        HashMap<MacroUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
+        HashMap<QuewdUserIdStr<'static>, BTreeMap<ChannelSection, SectionNotificationSettings>>,
         Report,
     > {
         (**self).get_channel_section_settings(user_ids).await
@@ -780,21 +780,21 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
     async fn update_sent_status<'a>(
         &self,
         notification_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
+        user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<(), Report> {
         (**self).update_sent_status(notification_id, user_ids).await
     }
 
     async fn get_device_endpoints<'a>(
         &self,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashMap<MacroUserIdStr<'static>, Vec<DeviceEndpoint>>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashMap<QuewdUserIdStr<'static>, Vec<DeviceEndpoint>>, Report> {
         (**self).get_device_endpoints(user_ids).await
     }
 
     async fn mark_notifications_seen(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
         (**self)
@@ -804,7 +804,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn mark_notifications_done(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
         done: bool,
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
@@ -815,7 +815,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn reopen_notifications(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
         unseen: &[Uuid],
     ) -> Result<Vec<UserNotificationRow<serde_json::Value>>, Report> {
@@ -826,7 +826,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_notification_ids_for_entities(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         entities: &[model_entity::Entity<'_>],
         status: &NotificationStatus,
     ) -> Result<Vec<Uuid>, Report> {
@@ -844,7 +844,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_digest_eligible_notification_ids(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
     ) -> Result<HashSet<Uuid>, Report> {
         (**self)
@@ -854,7 +854,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_user_notifications<T: DeserializeOwned + Send>(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         limit: u32,
         cursor: models_pagination::Query<Uuid, models_pagination::CreatedAt, ()>,
         filters: crate::domain::models::request::NotificationListFilters,
@@ -866,7 +866,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_user_notifications_by_event_item_ids<T: DeserializeOwned + Send>(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         event_item_ids: &[Uuid],
         limit: u32,
         cursor: models_pagination::Query<Uuid, models_pagination::CreatedAt, ()>,
@@ -885,7 +885,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_entity_notifications_batch(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         entities: Vec<Entity<'static>>,
         query: crate::domain::models::entity_query::EntityNotificationQuery,
     ) -> Result<HashMap<Entity<'static>, Vec<UserNotificationRow<serde_json::Value>>>, Report> {
@@ -896,7 +896,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_user_notification_by_id<T: DeserializeOwned + Send>(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_id: Uuid,
     ) -> Result<Option<UserNotificationRow<T>>, Report> {
         (**self)
@@ -906,7 +906,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn delete_user_notification(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_id: Uuid,
     ) -> Result<(), Report> {
         (**self)
@@ -916,7 +916,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn bulk_delete_user_notifications(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_ids: &[Uuid],
     ) -> Result<(), Report> {
         (**self)
@@ -926,7 +926,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn delete_all_user_notifications(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<(), Report> {
         (**self).delete_all_user_notifications(user_id).await
     }
@@ -943,7 +943,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn upsert_device(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_endpoint: &str,
         device_type: &DeviceType,
@@ -962,7 +962,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn delete_user_devices_by_token(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         device_token: &str,
         device_type: &DeviceType,
     ) -> Result<Vec<String>, Report> {
@@ -989,8 +989,8 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
     async fn get_users_with_type_disabled<'a>(
         &self,
         notification_event_type: &str,
-        user_ids: &[MacroUserIdStr<'a>],
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+        user_ids: &[QuewdUserIdStr<'a>],
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         (**self)
             .get_users_with_type_disabled(notification_event_type, user_ids)
             .await
@@ -998,14 +998,14 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn get_disabled_notification_types(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
     ) -> Result<Vec<crate::domain::models::DisabledNotificationType>, Report> {
         (**self).get_disabled_notification_types(user_id).await
     }
 
     async fn disable_notification_type(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_event_type: &str,
     ) -> Result<(), Report> {
         (**self)
@@ -1015,7 +1015,7 @@ impl NotificationRepository for std::sync::Arc<MockRepository> {
 
     async fn enable_notification_type(
         &self,
-        user_id: MacroUserIdStr<'_>,
+        user_id: QuewdUserIdStr<'_>,
         notification_event_type: &str,
     ) -> Result<(), Report> {
         (**self)
@@ -1549,9 +1549,9 @@ struct MockRealtimeSender;
 impl RealtimeSender for MockRealtimeSender {
     async fn send_notifications<'a, T: Serialize + Send + Sync>(
         &self,
-        _recipients: &[MacroUserIdStr<'a>],
+        _recipients: &[QuewdUserIdStr<'a>],
         _notification: &T,
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         Ok(HashSet::new())
     }
 }
@@ -1585,7 +1585,7 @@ struct MockEmailSender;
 impl EmailSender for MockEmailSender {
     async fn send_email(
         &self,
-        _recipient: MacroUserIdStr<'_>,
+        _recipient: QuewdUserIdStr<'_>,
         _notification_type: &str,
         _content: &crate::domain::models::queue_message::EmailContent,
     ) -> Result<(), Report> {
@@ -2869,9 +2869,9 @@ struct HangingRealtimeSender;
 impl RealtimeSender for HangingRealtimeSender {
     async fn send_notifications<'a, T: Serialize + Send + Sync>(
         &self,
-        _recipients: &[MacroUserIdStr<'a>],
+        _recipients: &[QuewdUserIdStr<'a>],
         _notification: &T,
-    ) -> Result<HashSet<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<HashSet<QuewdUserIdStr<'static>>, Report> {
         // Sleep longer than DELIVERY_TIMEOUT to guarantee the timeout fires.
         tokio::time::sleep(super::egress::DELIVERY_TIMEOUT + Duration::from_secs(1)).await;
         Ok(HashSet::new())
@@ -3341,7 +3341,7 @@ async fn test_poll_email_digests_publishes_when_user_has_not_disabled_type() {
 }
 
 #[tokio::test]
-async fn connected_email_destination_keeps_the_macro_owner_as_notification_recipient() {
+async fn connected_email_destination_keeps_the_quewd_owner_as_notification_recipient() {
     let queue = std::sync::Arc::new(MockQueue::new());
     let service =
         NotificationIngressService::new(MockRepository::new(), queue.clone(), MockStateMachine);

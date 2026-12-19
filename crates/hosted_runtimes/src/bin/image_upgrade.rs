@@ -1,4 +1,4 @@
-//! Start an image upgrade and wait for it, straight against MacroDB: the
+//! Start an image upgrade and wait for it, straight against QuewdDB: the
 //! `firecracker-image-rollout` workflow runs it on the in-VPC runner with the
 //! environment's database URL. The control plane's upgrade pass does the
 //! rest (`hosted_runtimes::domain::image_upgrade`).

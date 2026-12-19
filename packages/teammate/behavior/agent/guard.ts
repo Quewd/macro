@@ -4,7 +4,7 @@
  * Every tool call of a wake is held to them before it runs (Pi's `tool_call`
  * hook), by the names and inputs the model sees.
  */
-import { codeTools } from '@macro-inc/muppet/agents/code-tools';
+import { codeTools } from '@quewd/muppet/agents/code-tools';
 
 export type ToolCall = {
   /** The tool's name as the model sees it: `bash`, `write`, `RunCapabilityScript`, or a desktop tool's `mcp__<server>__<tool>`. */

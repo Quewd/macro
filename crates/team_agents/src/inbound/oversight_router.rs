@@ -12,11 +12,11 @@ use axum::{
 };
 use entity_access::{
     domain::{models::AdminTeamRole, ports::EntityAccessService},
-    inbound::axum_extractors::MacroUserTeamExtractorV2,
+    inbound::axum_extractors::QuewdUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 
@@ -34,7 +34,7 @@ pub struct TeamAgentOversightRouterState<Oversight, Eas, Auth> {
     /// The entity access service, for team role checks.
     pub entity_access_service: Arc<Eas>,
     /// State for request authorization.
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Oversight, Eas, Auth> Clone for TeamAgentOversightRouterState<Oversight, Eas, Auth> {
@@ -56,7 +56,7 @@ impl<Oversight, Eas, Auth> FromRef<TeamAgentOversightRouterState<Oversight, Eas,
 }
 
 impl<Oversight, Eas, Auth> FromRef<TeamAgentOversightRouterState<Oversight, Eas, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(state: &TeamAgentOversightRouterState<Oversight, Eas, Auth>) -> Self {
         state.authorization_state.clone()
@@ -75,7 +75,7 @@ pub fn team_agent_oversight_router<Oversight, Eas, Auth, T>(
 where
     Oversight: TeamAgentOversight,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     T: Send + Sync + 'static,
 {
     Router::new()
@@ -98,9 +98,9 @@ where
         .with_state(state)
 }
 
-fn agent(path: &str) -> Result<MacroUserIdStr<'static>, TeamAgentError> {
-    MacroUserIdStr::parse_from_str(path)
-        .map(MacroUserIdStr::into_owned)
+fn agent(path: &str) -> Result<QuewdUserIdStr<'static>, TeamAgentError> {
+    QuewdUserIdStr::parse_from_str(path)
+        .map(QuewdUserIdStr::into_owned)
         .map_err(|_| TeamAgentError::InvalidAgentId)
 }
 
@@ -124,14 +124,14 @@ fn agent(path: &str) -> Result<MacroUserIdStr<'static>, TeamAgentError> {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_team_agent_mailbox_handler<Oversight, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentOversightRouterState<Oversight, Eas, Auth>>,
     Path(path): Path<AgentPath>,
 ) -> Result<Json<TeamAgentMailbox>, TeamAgentError>
 where
     Oversight: TeamAgentOversight,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let agent = agent(&path.agent_user_id)?;
     Ok(Json(
@@ -172,7 +172,7 @@ pub struct MailPageQuery {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn list_team_agent_mail_handler<Oversight, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentOversightRouterState<Oversight, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Query(query): Query<MailPageQuery>,
@@ -180,7 +180,7 @@ pub async fn list_team_agent_mail_handler<Oversight, Eas, Auth>(
 where
     Oversight: TeamAgentOversight,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let agent = agent(&path.agent_user_id)?;
     let page = MailPageRequest {
@@ -225,14 +225,14 @@ pub struct AgentMailPath {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_team_agent_mail_message_handler<Oversight, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentOversightRouterState<Oversight, Eas, Auth>>,
     Path(path): Path<AgentMailPath>,
 ) -> Result<Json<TeamAgentMail>, TeamAgentError>
 where
     Oversight: TeamAgentOversight,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let agent = agent(&path.agent_user_id)?;
     Ok(Json(
@@ -271,7 +271,7 @@ pub struct CostsQuery {
 )]
 #[tracing::instrument(err, skip_all)]
 pub async fn get_team_agent_costs_handler<Oversight, Eas, Auth>(
-    access: MacroUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
+    access: QuewdUserTeamExtractorV2<AdminTeamRole, Eas, Auth>,
     State(state): State<TeamAgentOversightRouterState<Oversight, Eas, Auth>>,
     Path(path): Path<AgentPath>,
     Query(query): Query<CostsQuery>,
@@ -279,7 +279,7 @@ pub async fn get_team_agent_costs_handler<Oversight, Eas, Auth>(
 where
     Oversight: TeamAgentOversight,
     Eas: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let agent = agent(&path.agent_user_id)?;
     let month = query.month.as_deref().map(CostMonth::parse).transpose()?;

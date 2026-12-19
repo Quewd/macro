@@ -9,7 +9,7 @@ use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::PendingNotification;
 use import_notion::domain::model::{ImportScope, NotionId};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::plan::held::{begin_held, bounded};
@@ -65,7 +65,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, job, user), err)]
     async fn take_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         owner: Uuid,
         lease: Duration,
         job: &NotionJob,
@@ -115,7 +115,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn renew_lease(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         held: RunLease,
         lease: Duration,
     ) -> Result<bool> {
@@ -141,7 +141,7 @@ impl NotionRunRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn release_lease(&self, user: &MacroUserIdStr<'static>, held: RunLease) -> Result<bool> {
+    async fn release_lease(&self, user: &QuewdUserIdStr<'static>, held: RunLease) -> Result<bool> {
         // Lapsed as of now, so the next adopter takes it straight away.
         let result = sqlx::query!(
             r#"
@@ -164,7 +164,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn adopt_stalled_runs(
         &self,
-        user: Option<&MacroUserIdStr<'static>>,
+        user: Option<&QuewdUserIdStr<'static>>,
         owner: Uuid,
         lease: Duration,
         stale_after: Duration,
@@ -206,7 +206,7 @@ impl NotionRunRepo for PgImportRepo {
         .await?;
         let mut adopted = Vec::with_capacity(rows.len());
         for row in rows {
-            let user = MacroUserIdStr::parse_from_str(&row.user_id)
+            let user = QuewdUserIdStr::parse_from_str(&row.user_id)
                 .map_err(|error| anyhow::anyhow!("unparseable import run user: {error:?}"))?
                 .into_owned();
             let status = RunStatus::from_str(&row.status)
@@ -251,7 +251,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, event, user), fields(notified = tracing::field::Empty), err)]
     async fn transition_reviewed_run<Event>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         from: &[RunStatus],
         to: RunStatus,
         error: Option<&str>,
@@ -321,7 +321,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, event, user), fields(attempts = tracing::field::Empty, released = tracing::field::Empty, notified = tracing::field::Empty), err)]
     async fn cancel_reviewed_run<Event>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         event: Event,
     ) -> Result<Option<CancelledRun>>
     where
@@ -352,7 +352,7 @@ impl NotionRunRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn root_folder(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Uuid>> {
+    async fn root_folder(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Uuid>> {
         let folder = sqlx::query_scalar!(
             r#"SELECT root_folder_id FROM import_run WHERE user_id = $1 AND source = $2"#,
             user.as_ref(),
@@ -363,7 +363,7 @@ impl NotionRunRepo for PgImportRepo {
         Ok(folder.flatten())
     }
 
-    async fn personal_root_folder(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Uuid>> {
+    async fn personal_root_folder(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Uuid>> {
         Ok(sqlx::query_scalar!(
             r#"
             SELECT personal_root_folder_id FROM import_run
@@ -379,7 +379,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn set_personal_root_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> Result<()> {
         let updated = sqlx::query!(
@@ -402,7 +402,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn personal_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &[String],
     ) -> Result<Option<Uuid>> {
         let key = serde_json::to_string(path)?;
@@ -427,7 +427,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn set_personal_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &[String],
         folder: Uuid,
     ) -> Result<()> {
@@ -455,7 +455,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn set_shared_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
     ) -> Result<()> {
@@ -485,7 +485,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, err)]
     async fn begin_plan_summary(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         held: RunLease,
         plan: Uuid,
@@ -509,7 +509,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn set_inventory_summary(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         plan: Uuid,
         attempt: RunAttempt,
@@ -536,7 +536,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, rows), fields(rows = rows.len()), err)]
     async fn replace_drive_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         plan: Uuid,
         attempt: RunAttempt,
@@ -548,7 +548,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn holds_attempt(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         attempt: RunAttempt,
     ) -> Result<bool> {
@@ -570,7 +570,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %row, document_id = %document, outcome = tracing::field::Empty), err)]
     async fn reserve_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         generation: &str,
@@ -650,7 +650,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %row, outcome = tracing::field::Empty), err)]
     async fn fail_drive_row(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         error: &str,
@@ -674,7 +674,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %copy.row, document_id = %copy.document, publish = copy.publish, settled = tracing::field::Empty), err)]
     async fn publish_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         copy: &DriveCopy,
     ) -> Result<bool> {
@@ -692,7 +692,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %row, document_id = %document, outcome = tracing::field::Empty), err)]
     async fn remove_superseded_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         row: Uuid,
         document: Uuid,
@@ -710,7 +710,7 @@ impl NotionRunRepo for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %row, document_id = %document, outcome = tracing::field::Empty), err)]
     async fn discard_stale_drive_copy(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         row: Uuid,
         document: Uuid,
     ) -> Result<StaleCopyOutcome> {
@@ -721,7 +721,7 @@ impl NotionRunRepo for PgImportRepo {
         Ok(outcome)
     }
 
-    async fn finish_stale_sweep(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn finish_stale_sweep(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         // Cleared only when no copy is left to resolve: no marker of the
         // owner's Drive rows keeps a fingerprint (in flight or stale).
         let cleared = sqlx::query!(
@@ -744,7 +744,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn stale_drive_copies(
         &self,
-        user: Option<&MacroUserIdStr<'static>>,
+        user: Option<&QuewdUserIdStr<'static>>,
         limit: u16,
     ) -> Result<Vec<StaleCopy>> {
         // Only candidates a resolution decides, so a batch never fills with
@@ -788,7 +788,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn record_personal_relocation(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
     ) -> Result<()> {
@@ -816,7 +816,7 @@ impl NotionRunRepo for PgImportRepo {
 
     async fn record_separate_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         folder: Uuid,
         reason: crate::domain::ports::FolderSeparation,
@@ -853,7 +853,7 @@ impl NotionRunRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn set_root_folder(&self, user: &MacroUserIdStr<'static>, folder: Uuid) -> Result<()> {
+    async fn set_root_folder(&self, user: &QuewdUserIdStr<'static>, folder: Uuid) -> Result<()> {
         sqlx::query!(
             r#"UPDATE import_run SET root_folder_id = $2 WHERE user_id = $1 AND source = $3"#,
             user.as_ref(),
@@ -866,7 +866,7 @@ impl NotionRunRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn settle_importing(&self, user: &MacroUserIdStr<'static>, reason: &str) -> Result<u64> {
+    async fn settle_importing(&self, user: &QuewdUserIdStr<'static>, reason: &str) -> Result<u64> {
         let mut transaction = self.pool.begin().await?;
         let settled = sqlx::query_scalar!(
             r#"
@@ -906,7 +906,7 @@ impl WrittenObjects for PgImportRepo {
     #[tracing::instrument(skip_all, fields(items = import_ids.len()), err)]
     async fn confirmed_notion_writes(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> Result<crate::domain::models::ConfirmedNotionWrites> {
         use crate::domain::models::ConfirmedNotionWrites;
@@ -972,7 +972,7 @@ impl WrittenObjects for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %import_id, review_id = %review_id, facts = facts.len()), err)]
     async fn replace_database_outage(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         review_id: Uuid,
         expected: Option<&str>,
@@ -985,7 +985,7 @@ impl WrittenObjects for PgImportRepo {
     #[tracing::instrument(skip_all, fields(import_id = %import_id), err)]
     async fn clear_database_reservation_failures(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> Result<()> {
         let mut tx = self.pool.begin().await?;
@@ -1036,7 +1036,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip_all, fields(review_id = %review, sources = import_ids.len(), included = included.len()), err)]
     async fn replace_dependency_inclusions(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         import_ids: &[Uuid],
         included: &[Uuid],
@@ -1109,7 +1109,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip(self, user), err)]
     async fn record_task_notice(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         task_id: Uuid,
         reason: crate::domain::ports::TaskImportNoticeReason,
@@ -1147,7 +1147,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip(self, user, import_ids), fields(items=import_ids.len()), err)]
     async fn task_notice_counts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> Result<Vec<crate::domain::ports::TaskImportNoticeCount>> {
         if import_ids.is_empty() {
@@ -1196,7 +1196,7 @@ GROUP BY written.import_id, written.object::jsonb ->> 'reason'
     #[tracing::instrument(skip(self, user), err)]
     async fn clear_task_notices(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
     ) -> Result<()> {
         let owned = sqlx::query_scalar!(
@@ -1227,7 +1227,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip_all, fields(source_id = %source, database_id = %database), err)]
     async fn database_mapping(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: &import_notion::domain::model::NotionId,
         database: Uuid,
         view: Option<&NotionId>,
@@ -1262,7 +1262,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip_all, fields(import_id = %import_id, warnings = warnings.len() as i64), err)]
     async fn record_warnings(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         warnings: &[crate::domain::models::FidelityWarning],
     ) -> Result<()> {
@@ -1292,7 +1292,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip(self, import_ids, user), fields(rows = import_ids.len()), err)]
     async fn written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_ids: &[Uuid],
     ) -> Result<Vec<WrittenObject>> {
         let rows = sqlx::query_as!(
@@ -1314,7 +1314,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
     #[tracing::instrument(skip(self, objects, user), fields(objects = objects.len()), err)]
     async fn record_written(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         objects: &[WrittenObject],
     ) -> Result<Vec<WrittenObject>> {
         if objects.is_empty() {
@@ -1377,7 +1377,7 @@ SELECT EXISTS (SELECT 1 FROM owned) AS "owned!"
 /// `attempt`; `false` when another attempt holds it (superseded).
 async fn lock_attempt(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     attempt: RunAttempt,
 ) -> Result<bool> {
     let held = sqlx::query_scalar!(
@@ -1402,7 +1402,7 @@ impl PgImportRepo {
     pub(crate) async fn publish_drive_copy_in(
         &self,
         tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         attempt: RunAttempt,
         copy: &DriveCopy,
     ) -> Result<bool> {
@@ -1495,7 +1495,7 @@ impl PgImportRepo {
 /// reservation is an hour old. Any other case waits.
 async fn resolve_stale_copy_in(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     row: Uuid,
     document: Uuid,
 ) -> Result<StaleCopyOutcome> {
@@ -1635,7 +1635,7 @@ impl StaleCandidate {
 
     fn copy(&self) -> Result<StaleCopy> {
         Ok(StaleCopy {
-            user: MacroUserIdStr::parse_from_str(&self.user_id)
+            user: QuewdUserIdStr::parse_from_str(&self.user_id)
                 .map_err(|error| anyhow::anyhow!("unparseable import user: {error:?}"))?
                 .into_owned(),
             row: self.import_id,
@@ -1809,7 +1809,7 @@ impl PgImportRepo {
     /// transaction.
     async fn try_cancel_reviewed_run<Event>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         event: &Event,
     ) -> std::result::Result<Option<CancelledRun>, CancelFailure>
     where

@@ -1,4 +1,4 @@
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { agentHarnessServiceClient } from '@service-agent-harness/client';
 import { err, ok, type Result } from 'neverthrow';
 import { match } from 'ts-pattern';

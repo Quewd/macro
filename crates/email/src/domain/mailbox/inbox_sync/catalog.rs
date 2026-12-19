@@ -1,7 +1,7 @@
 use super::super::telemetry::span_int;
 use super::{ConnectionSourceError, InboxSyncCatalog, LabelledMessage};
 use anyhow::Context;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::email::service::label::Label;
 use std::collections::{BTreeSet, HashMap};
 use tracing::field;
@@ -23,7 +23,7 @@ pub async fn sync_labels<R: LabelCatalogRepository, Q: ThreadReindexQueue>(
     db: &R,
     queue: &Q,
     link_id: Uuid,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     provider_labels: &[Label],
 ) -> anyhow::Result<()> {
     // Step 1: Fetch the persisted labels
@@ -147,7 +147,7 @@ async fn queue_renamed_label_reindex<R: LabelCatalogRepository, Q: ThreadReindex
     db: &R,
     queue: &Q,
     link_id: Uuid,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     renamed_labels: &[String],
 ) -> anyhow::Result<()> {
     let span = tracing::Span::current();
@@ -224,7 +224,7 @@ pub trait ThreadReindexQueue: Send + Sync + 'static {
     /// than a minute later, after the caller's own change is stored.
     fn enqueue_thread_reindex(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         threads: Vec<Uuid>,
     ) -> impl Future<Output = Result<(), Self::ReindexError>> + Send;
 }

@@ -13,13 +13,13 @@ import { StagesSection } from '../views/crm-settings';
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 
-const MACRO_STAGES: DealStage[] = [
+const QUEWD_STAGES: DealStage[] = [
   { id: 'lead', label: 'Lead' },
   { id: 'demo', label: 'Demo' },
   { id: 'customer', label: 'Customer' },
 ];
 
-const [stages, setStages] = createSignal(MACRO_STAGES);
+const [stages, setStages] = createSignal(QUEWD_STAGES);
 const [customized, setCustomized] = createSignal(true);
 
 const unused = (): never => {
@@ -50,7 +50,7 @@ const replaceStages = mutation<CrmStageInput[], CrmStagesResult>((input) => {
 });
 
 const resetStages = mutation<void, void>(() => {
-  setStages(MACRO_STAGES);
+  setStages(QUEWD_STAGES);
   setCustomized(false);
 });
 

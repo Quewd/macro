@@ -27,11 +27,11 @@ use anyhow::Context;
 use config::{Config, Environment};
 use lexical_client::LexicalClient;
 use quewd_authorization::{
-    InternalAuthConfig, MacroAuthorizationState, NoopMacroAuthJwtValidator,
+    InternalAuthConfig, QuewdAuthorizationState, NoopQuewdAuthJwtValidator,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use quewd_entrypoint::MacroEntrypoint;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_entrypoint::QuewdEntrypoint;
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use opensearch_client::OpensearchClient;
 #[cfg(all(feature = "pdf", not(feature = "no_pdf")))]
 use rust_embed::RustEmbed;
@@ -193,7 +193,7 @@ async fn supervise_event_consumer<L: Lane>(
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let telemetry = MacroEntrypoint::default().init();
+    let telemetry = QuewdEntrypoint::default().init();
 
     // Parse our configuration from the environment.
     let config = Config::from_env().context("expected to be able to generate config")?;
@@ -218,8 +218,8 @@ async fn main() -> anyhow::Result<()> {
         "initialized db connection"
     );
 
-    let authorization_state = MacroAuthorizationState::new(Arc::new(AuthorizationService::new(
-        NoopMacroAuthJwtValidator, // we only have internal calls in this service.
+    let authorization_state = QuewdAuthorizationState::new(Arc::new(AuthorizationService::new(
+        NoopQuewdAuthJwtValidator, // we only have internal calls in this service.
         InternalAuthConfig {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
@@ -353,7 +353,7 @@ async fn main() -> anyhow::Result<()> {
     let mailbox_delete_tracker = TaskTracker::new();
     #[cfg(feature = "processing")]
     let backlog_tracker = TaskTracker::new();
-    let macro_event_broker = MacroEventBrokerService::new(
+    let macro_event_broker = QuewdEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_broker_tracker.clone(),

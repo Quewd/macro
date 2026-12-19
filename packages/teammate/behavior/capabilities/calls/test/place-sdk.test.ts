@@ -3,11 +3,11 @@
  * request names real ids, and the call is started in the DM it opened.
  */
 import { afterEach, expect, test } from 'bun:test';
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 import { Temporal } from 'temporal-polyfill';
 import { idList, ledger } from '../ledger.ts';
 import { sdkCalls } from '../macro.ts';
-import { macroPlaceFacts, placeCall } from '../place.ts';
+import { quewdPlaceFacts, placeCall } from '../place.ts';
 import { type NewPlaceRow, PlaceRow } from '../types.ts';
 
 const agent = 'macro|james@agents.example.com';
@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 /** Quewd, as far as placing a call asks it; every request is recorded. */
-const fakeMacro = (requests: string[]) => {
+const fakeQuewd = (requests: string[]) => {
   const json = (body: unknown) =>
     new Response(JSON.stringify(body), {
       headers: { 'content-type': 'application/json' },
@@ -85,7 +85,7 @@ const memoryDisk = () => {
 
 test("the owner's 'call me' in a DM places the call, with real ids in every request", async () => {
   const requests: string[] = [];
-  fakeMacro(requests);
+  fakeQuewd(requests);
   const macro = new Quewd({ auth: { type: 'user', apiKey: 'mak_test' } });
   const api = sdkCalls({
     macro: async () => macro,
@@ -105,7 +105,7 @@ test("the owner's 'call me' in a DM places the call, with real ids in every requ
       message: { channel: dm, id: asked },
     },
     {
-      ...macroPlaceFacts(api),
+      ...quewdPlaceFacts(api),
       calledByAgent: async () => undefined,
       owner,
       clock,
@@ -131,7 +131,7 @@ test("the owner's 'call me' in a DM places the call, with real ids in every requ
 
 test("a message passed as { channelId, messageId } is refused, and Quewd isn't asked", async () => {
   const requests: string[] = [];
-  fakeMacro(requests);
+  fakeQuewd(requests);
   const macro = new Quewd({ auth: { type: 'user', apiKey: 'mak_test' } });
   const api = sdkCalls({
     macro: async () => macro,
@@ -156,7 +156,7 @@ test("a message passed as { channelId, messageId } is refused, and Quewd isn't a
       message: { channel: wrong.channelId, id: wrong.id },
     },
     {
-      ...macroPlaceFacts(api),
+      ...quewdPlaceFacts(api),
       calledByAgent: async () => undefined,
       owner,
       clock,

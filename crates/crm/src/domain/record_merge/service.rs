@@ -3,7 +3,7 @@
 use std::{collections::HashSet, sync::Arc};
 
 use entity_access::domain::models::MemberTeamRole;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::EntityType as PropertyEntityType;
 use uuid::Uuid;
 
@@ -83,7 +83,7 @@ pub trait RecordMergeRepository: CrmMemberAccess + Send + Sync + 'static {
 pub trait MergeGate: std::fmt::Debug + Send + Sync {
     /// Whether the user may merge records, or
     /// [`MergeError::AvailabilityUnknown`] when that couldn't be read.
-    async fn enabled_for(&self, user: MacroUserIdStr<'_>) -> Result<bool, MergeError>;
+    async fn enabled_for(&self, user: QuewdUserIdStr<'_>) -> Result<bool, MergeError>;
 }
 
 /// Publishes what a commit changed in other domains. Best effort: a failed
@@ -100,7 +100,7 @@ pub trait MergePipelineAccess: Send + Sync {
     /// Which of `pipelines` the user can open.
     async fn readable(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         pipelines: &[Uuid],
     ) -> Result<HashSet<Uuid>, MergeError>;
 }
@@ -112,7 +112,7 @@ pub trait MergeReferenceAccess: Send + Sync {
     /// Which of `entities` the user can open.
     async fn readable(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         entities: &[(PropertyEntityType, String)],
     ) -> Result<HashSet<(PropertyEntityType, String)>, MergeError>;
 }
@@ -205,7 +205,7 @@ impl<R: RecordMergeRepository> RecordMergeService<R> {
     /// access read.
     async fn visible_references(
         &self,
-        actor: &MacroUserIdStr<'static>,
+        actor: &QuewdUserIdStr<'static>,
         lists: &[&[super::ReferenceHolder]],
     ) -> Result<Vec<u32>, MergeError> {
         let Some(access) = &self.references else {

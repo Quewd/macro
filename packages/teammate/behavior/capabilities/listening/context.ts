@@ -7,7 +7,7 @@
  */
 import { open } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import { z } from 'zod';
 import { modelName } from '../../agent/pi/models.ts';
 import { childEnvironment } from '../../context/children.ts';

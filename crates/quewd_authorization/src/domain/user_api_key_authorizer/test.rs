@@ -5,7 +5,7 @@ use crate::domain::{
     models::{AccountManagerCredential, ResolvedApiKeyUser},
     ports::UserApiKeyAuthorizationRepo,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 const API_KEY: &str = "mak_test_secret";
@@ -84,7 +84,7 @@ impl UserApiKeyAuthorizationRepo for FakeRepo {
 
 fn resolved_user() -> ResolvedApiKeyUser {
     ResolvedApiKeyUser {
-        macro_user_id: MacroUserIdStr::try_from(USER_ID.to_string()).expect("valid Quewd user id"),
+        macro_user_id: QuewdUserIdStr::try_from(USER_ID.to_string()).expect("valid Quewd user id"),
         fusion_user_id: FUSION_USER_ID.to_string(),
         organization_id: Some(ORGANIZATION_ID),
         account_manager: None,
@@ -112,7 +112,7 @@ async fn a_manager_key_acts_as_the_managed_account_and_names_its_holder() {
     let grant_id = Uuid::now_v7();
     let credential = AccountManagerCredential {
         grant_id,
-        manager_user_id: MacroUserIdStr::try_from("macro|agent@example.com".to_string())
+        manager_user_id: QuewdUserIdStr::try_from("macro|agent@example.com".to_string())
             .expect("valid Quewd user id"),
     };
     let mut repo = FakeRepo::found();
@@ -143,7 +143,7 @@ async fn missing_key_is_invalid_credentials() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::InvalidCredentials
+        &QuewdAuthorizationError::InvalidCredentials
     );
 }
 
@@ -156,6 +156,6 @@ async fn repository_error_is_unavailable() {
 
     assert_eq!(
         error.current_context(),
-        &MacroAuthorizationError::Unavailable
+        &QuewdAuthorizationError::Unavailable
     );
 }

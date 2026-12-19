@@ -14,7 +14,7 @@ use uuid::{Uuid, uuid};
         scripts("mixed_items_expanded")
     ),
     fixtures(path = ".", scripts("project")),
-    migrator = "MACRO_DB_MIGRATIONS"
+    migrator = "QUEWD_DB_MIGRATIONS"
 )]
 async fn tasks_group_by_their_project_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let owner = sqlx::query_scalar!(
@@ -22,7 +22,7 @@ async fn tasks_group_by_their_project_property(pool: Pool<Postgres>) -> anyhow::
     )
     .fetch_one(&pool)
     .await?;
-    let user_id = MacroUserIdStr::parse_from_str(&owner)?;
+    let user_id = QuewdUserIdStr::parse_from_str(&owner)?;
     let filter = EntityFilterAst {
         document_filter: Some(Arc::new(Expr::val(DocumentLiteral::SubType(
             DocumentSubType::Task,

@@ -13,7 +13,7 @@ import {
   type CacheErrorCode,
   classifyCacheError,
 } from '@graphql-cache/telemetry';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { CombinedError } from '@urql/core';
 import { okAsync, type Result, ResultAsync } from 'neverthrow';
 import { match } from 'ts-pattern';

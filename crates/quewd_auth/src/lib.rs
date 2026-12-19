@@ -8,4 +8,4 @@ pub mod middleware;
 
 pub use internal_api_key::InternalApiKey;
 
-pub type Result<T, E = error::MacroAuthError> = std::result::Result<T, E>;
+pub type Result<T, E = error::QuewdAuthError> = std::result::Result<T, E>;

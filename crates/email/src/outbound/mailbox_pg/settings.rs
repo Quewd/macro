@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::mailbox::settings::*;
 use email_api_client::domain::models::EmailApiError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::service::{label::Label, link::UserProvider};
 
 #[cfg(test)]
@@ -9,7 +9,7 @@ mod test;
 
 async fn authorized(
     tx: &mut sqlx::PgConnection,
-    actor: &MacroUserIdStr<'_>,
+    actor: &QuewdUserIdStr<'_>,
     link: Uuid,
 ) -> Result<SettingsMailbox, MailboxError> {
     let row = sqlx::query!(r#"SELECT sync_generation,grant_generation,provider::text AS "provider!" FROM email_links l
@@ -83,7 +83,7 @@ async fn changed(tx: &mut sqlx::PgConnection, mailbox: MailboxKey) -> Result<(),
 impl MailboxSettingsRepository for PgMailboxSync {
     async fn accessible(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
     ) -> Result<SettingsMailbox, MailboxError> {
         // Only a pre-check: every write checks again under the link lock in its
@@ -101,7 +101,7 @@ impl MailboxSettingsRepository for PgMailboxSync {
     }
     async fn store_label(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         mailbox: SettingsMailbox,
         label: Label,
     ) -> Result<Label, MailboxError> {
@@ -121,7 +121,7 @@ impl MailboxSettingsRepository for PgMailboxSync {
     }
     async fn queue_label_creation(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         mailbox: SettingsMailbox,
         name: &str,
     ) -> Result<Label, MailboxError> {
@@ -181,7 +181,7 @@ impl MailboxSettingsRepository for PgMailboxSync {
     }
     async fn delete_label(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         label: Uuid,
     ) -> Result<(), MailboxError> {
@@ -214,7 +214,7 @@ impl MailboxSettingsRepository for PgMailboxSync {
     }
     async fn sender_block(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         sender: &str,
         blocked: bool,

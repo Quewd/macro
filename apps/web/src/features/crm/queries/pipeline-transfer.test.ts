@@ -158,7 +158,7 @@ describe('pipeline transfer', () => {
       [
         { name: 'Jane', key: 'jane@beta.io' },
         { name: 'Raj', key: 'raj@beta.io' },
-        { name: 'Ana', key: 'ana@acme.com' },
+        { name: 'Ana', key: 'ana@acme.example.com' },
         { name: 'Down', key: 'down@acme.com' },
       ],
       new AbortController().signal,
@@ -174,7 +174,7 @@ describe('pipeline transfer', () => {
       expect.arrayContaining([
         { companyId: 'beta.io-id', name: 'Jane', email: 'jane@beta.io' },
         { companyId: 'beta.io-id', name: 'Raj', email: 'raj@beta.io' },
-        { companyId: 'acme-id', name: 'Ana', email: 'ana@acme.com' },
+        { companyId: 'acme-id', name: 'Ana', email: 'ana@acme.example.com' },
       ])
     );
   });

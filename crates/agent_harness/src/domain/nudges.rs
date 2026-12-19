@@ -16,7 +16,7 @@ use std::time::Duration;
 
 use model_entity::EntityType;
 use model_notifications::{AgentSessionNotificationRef, AgentSessionSettledMetadata};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::notifications::{Notify, PlannedNotification};
@@ -64,7 +64,7 @@ pub struct NudgeCandidate {
     /// The agent's last words in the turn, when there are any.
     pub excerpt: Option<String>,
     /// Who has not looked yet.
-    pub recipients: Vec<MacroUserIdStr<'static>>,
+    pub recipients: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// The id of one turn's one nudge of one kind.

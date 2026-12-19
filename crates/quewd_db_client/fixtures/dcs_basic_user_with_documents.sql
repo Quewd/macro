@@ -2,24 +2,24 @@ INSERT INTO public."Organization" ("id", "name")
 (SELECT 1, 'test-org');
 
 INSERT INTO public."macro_user" ("id", "username", "email", "stripe_customer_id") VALUES
-    ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.com', 'stripe_id'),
-    ('a2222222-2222-2222-2222-222222222222', 'user2', 'user2@user.com', 'stripe_id2'),
-    ('a3333333-3333-3333-3333-333333333333', 'user3', 'user3@user.com', 'stripe_id3');
+    ('a1111111-1111-1111-1111-111111111111', 'user', 'user@user.example.com', 'stripe_id'),
+    ('a2222222-2222-2222-2222-222222222222', 'user2', 'user2@user.example.com', 'stripe_id2'),
+    ('a3333333-3333-3333-3333-333333333333', 'user3', 'user3@user.example.com', 'stripe_id3');
 
 INSERT INTO public."User" ("id","email","stripeCustomerId", "organizationId", "macro_user_id")
-(SELECT 'macro|user@user.com', 'user@user.com','stripe_id', 1, 'a1111111-1111-1111-1111-111111111111');
+(SELECT 'macro|user@user.example.com', 'user@user.example.com','stripe_id', 1, 'a1111111-1111-1111-1111-111111111111');
 
 INSERT INTO public."User" ("id","email","stripeCustomerId", "macro_user_id")
-(SELECT 'macro|user2@user.com', 'user2@user.com','stripe_id2', 'a2222222-2222-2222-2222-222222222222');
+(SELECT 'macro|user2@user.example.com', 'user2@user.example.com','stripe_id2', 'a2222222-2222-2222-2222-222222222222');
 
 INSERT INTO public."User" ("id","email","stripeCustomerId", "macro_user_id")
-(SELECT 'macro|user3@user.com', 'user3@user.com','stripe_id3', 'a3333333-3333-3333-3333-333333333333');
+(SELECT 'macro|user3@user.example.com', 'user3@user.example.com','stripe_id3', 'a3333333-3333-3333-3333-333333333333');
 
 INSERT INTO public."Project" ("id", "name", "userId", "createdAt", "updatedAt")
-(SELECT 'project-one', 'b', 'macro|user@user.com', '2019-10-16 00:00:00', '2019-10-16 04:00:00');
+(SELECT 'project-one', 'b', 'macro|user@user.example.com', '2019-10-16 00:00:00', '2019-10-16 04:00:00');
 
 INSERT INTO public."Chat" ("id","name","userId", "model", "createdAt", "updatedAt")
-(SELECT 'chat-one', 'test-chat', 'macro|user@user.com', 'gpt-4o', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
+(SELECT 'chat-one', 'test-chat', 'macro|user@user.example.com', 'gpt-4o', '2019-10-16 00:00:00', '2019-10-16 00:00:00');
 
 INSERT INTO public."SharePermission" ("id", "linkShare", "linkShareAccessLevel", "createdAt", "updatedAt")
 (SELECT 'sp-1', NULL, NULL, '2019-10-16 00:00:00', '2019-10-16 00:00:00');
@@ -28,7 +28,7 @@ INSERT INTO public."ChatPermission" ("chatId", "sharePermissionId")
 (SELECT 'chat-one', 'sp-1');
 
 INSERT INTO public."Document" ("id","name","fileType", "owner")
-(SELECT 'document-one', 'test_document_name','pdf', 'macro|user@user.com');
+(SELECT 'document-one', 'test_document_name','pdf', 'macro|user@user.example.com');
 
 INSERT INTO public."DocumentInstance" ("revisionName", "documentId", "sha")
 (SELECT 'test_document_name', 'document-one', 'sha-one');
@@ -37,4 +37,4 @@ INSERT INTO public."DocumentInstanceModificationData" ("documentInstanceId", "mo
 (SELECT 1, '{"testing": true}');
 
 INSERT INTO public."Document" ("id","name","fileType", "owner")
-(SELECT 'document-two', 'test_document_name','pdf', 'macro|user@user.com');
+(SELECT 'document-two', 'test_document_name','pdf', 'macro|user@user.example.com');

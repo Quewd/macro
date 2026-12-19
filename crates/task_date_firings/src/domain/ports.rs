@@ -4,7 +4,7 @@ use std::future::Future;
 
 use chrono::{DateTime, Utc};
 use chrono_tz::Tz;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use uuid::Uuid;
 
@@ -100,7 +100,7 @@ pub trait CurrentTasks: Send + Sync + 'static {
 pub trait OwnerZones: Send + Sync + 'static {
     /// The owner's time zone, when known. A failed lookup is `None`, and the
     /// date falls back to the zone it was picked in.
-    fn zone(&self, owner: &MacroUserIdStr<'static>) -> impl Future<Output = Option<Tz>> + Send;
+    fn zone(&self, owner: &QuewdUserIdStr<'static>) -> impl Future<Output = Option<Tz>> + Send;
 }
 
 /// What happens when a task date arrives: a routine trigger, a notification.

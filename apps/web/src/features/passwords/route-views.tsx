@@ -15,7 +15,7 @@ import {
   enableAgentTeammates,
   enablePasswords,
 } from '@core/constant/featureFlags';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { idToDisplayName } from '@core/user/util';
 import LockIcon from '@icon/system/regular/lock.svg';
 import { useUserNames } from '@queries/auth';
@@ -184,7 +184,7 @@ function PasswordsTeamView() {
                     writeClipboard: (value) =>
                       navigator.clipboard.writeText(value),
                     displayName: (accountId) =>
-                      getDisplayName(tryMacroId(accountId)),
+                      getDisplayName(tryQuewdId(accountId)),
                     // The parser and its worker load only when a file is chosen.
                     parseExport: async (file) =>
                       (

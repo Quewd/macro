@@ -300,7 +300,7 @@ const TYPECHECKS: [(&str, &str, &str); 16] = [
         "packages/teammate",
         "bun run check && ../../tooling/scripts/starter-agent-lock.sh --check",
     ),
-    // The template resolves @macro-inc/teammate as a workspace package.
+    // The template resolves @quewd/teammate as a workspace package.
     (
         "Check Starter Agent",
         "packages/starter-agent",

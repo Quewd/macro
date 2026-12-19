@@ -7,15 +7,15 @@ bun=$(printf '%s\n' /nix/store/*-bun-1.4.2/bin/bun | head -n1)
 install -d -m 755 /home/.macro-agent-runtime /run/macro-agent-runtime /run/macro-agent-restart
 install -d -m 700 -o macro -g macro /run/macro-agent-runtime/receipts /home/macro/.fixture /home/macro/agent/workspace /home/macro/agent/state
 image=/opt/fixture/image
-install -d -m 755 "$image/node_modules/@macro-inc/muppet/"{host,core} /opt/fixture/bin
-cp /fixture/host/maintenance.ts "$image/node_modules/@macro-inc/muppet/host/"
-cp /fixture/core/maintenance.ts "$image/node_modules/@macro-inc/muppet/core/"
+install -d -m 755 "$image/node_modules/@quewd/muppet/"{host,core} /opt/fixture/bin
+cp /fixture/host/maintenance.ts "$image/node_modules/@quewd/muppet/host/"
+cp /fixture/core/maintenance.ts "$image/node_modules/@quewd/muppet/core/"
 cat > /opt/fixture/candidate.json <<'JSON'
 {"name":"agent-fixture","muppetApi":4,"dependencies":{"x":"1.0.0"}}
 JSON
 cp /opt/fixture/candidate.json /opt/fixture/image/template.json
 cp /opt/fixture/candidate.json /home/macro/agent/workspace/package.json
-echo '{"apiLevel":4}' >/opt/fixture/image/node_modules/@macro-inc/muppet/package.json
+echo '{"apiLevel":4}' >/opt/fixture/image/node_modules/@quewd/muppet/package.json
 cp /fixture/service.ts /home/macro/agent/workspace/cli.ts
 echo '{}' >"$image/bun.lock"
 cp "$image/bun.lock" /home/macro/agent/workspace/bun.lock

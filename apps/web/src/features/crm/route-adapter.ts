@@ -25,7 +25,7 @@ import {
   fileTypeToResolvedBlockName,
 } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createEffect, on, untrack } from 'solid-js';
 import type {
   CrmCommentTarget,

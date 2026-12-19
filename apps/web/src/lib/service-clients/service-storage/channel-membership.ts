@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { createRequest, type Exchange } from '@urql/core';
 import { pipe, tap } from 'wonka';
 import {

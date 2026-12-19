@@ -458,7 +458,7 @@ fn dependency_suppression_overrides_enabled_logs_without_hiding_service_logs() {
     assert!(!text.contains("test-only-token"));
     assert!(text.contains("gateway ready"));
     assert!(text.contains("unrelated target"));
-    let entrypoint = MacroEntrypoint::default()
+    let entrypoint = QuewdEntrypoint::default()
         .suppress_dependency_logs(&["russh"])
         .local()
         .build();

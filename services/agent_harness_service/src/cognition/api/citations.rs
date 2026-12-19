@@ -7,7 +7,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{
-    OptionalMacroAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
+    OptionalQuewdAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
 use quewd_db_client::dcs::get_part_by_id::get_part_by_id;
 use model::citations::DocumentTextPart;
@@ -37,7 +37,7 @@ pub struct Params {
 #[tracing::instrument(skip(db, user), fields(actor = tracing::field::Empty))]
 pub async fn get_citation_handler(
     State(db): State<PgPool>,
-    user: OptionalMacroAuthorizationExtractor<DcsAuthorizationService, UserOrInternalService>,
+    user: OptionalQuewdAuthorizationExtractor<DcsAuthorizationService, UserOrInternalService>,
     Path(Params { id }): Path<Params>,
 ) -> Result<Json<DocumentTextPart>, (StatusCode, String)> {
     if let Some(actor) = user.acting_entity() {

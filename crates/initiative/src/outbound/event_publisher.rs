@@ -1,10 +1,10 @@
 //! Initiative event publication through Quewd's shared event broker.
 
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use std::{future::Future, pin::Pin};
 
 use crate::domain::{
-    events::{InitiativeEventPublisher, InitiativeMacroEvent},
+    events::{InitiativeEventPublisher, InitiativeQuewdEvent},
     models::InitiativeError,
 };
 
@@ -20,13 +20,13 @@ impl<B> BrokerInitiativeEventPublisher<B> {
     }
 }
 
-impl<B: MacroEventBroker + 'static> InitiativeEventPublisher for BrokerInitiativeEventPublisher<B> {
+impl<B: QuewdEventBroker + 'static> InitiativeEventPublisher for BrokerInitiativeEventPublisher<B> {
     /// Resolves once the broker has the event. Like document, chat and team events,
     /// delivery continues in the broker's own task, which logs failures, so a slow
     /// broker (bounded only by its publish timeout) never delays the mutation.
     fn publish(
         &self,
-        event: InitiativeMacroEvent,
+        event: InitiativeQuewdEvent,
     ) -> Pin<Box<dyn Future<Output = Result<(), InitiativeError>> + Send + '_>> {
         let scheduled = self
             .broker

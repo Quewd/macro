@@ -26,7 +26,7 @@ impl ActivityStore for FakeStore {
 
     async fn write(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         line: &ActivityLine,
         kind: ActivityKind,
         listening_until: Option<DateTime<chrono::Utc>>,
@@ -47,7 +47,7 @@ impl ActivityStore for FakeStore {
         Ok(Some(activity))
     }
 
-    async fn read(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<Activity>, FakeError> {
+    async fn read(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<Activity>, FakeError> {
         Ok(self.rows.lock().unwrap().get(agent.as_ref()).cloned())
     }
 }
@@ -67,12 +67,12 @@ struct FakeAudience {
 impl DirectMessageViewers for FakeAudience {
     type Err = FakeError;
 
-    async fn direct_messages(&self, _agent: &MacroUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
+    async fn direct_messages(&self, _agent: &QuewdUserIdStr<'_>) -> Result<Vec<Uuid>, FakeError> {
         self.lookups.lock().unwrap().push("direct_messages");
         Ok(self.viewers.iter().map(|(channel, _)| *channel).collect())
     }
 
-    async fn viewers(&self, channel: Uuid) -> Result<Vec<MacroUserIdStr<'static>>, FakeError> {
+    async fn viewers(&self, channel: Uuid) -> Result<Vec<QuewdUserIdStr<'static>>, FakeError> {
         let (_, viewers) = self
             .viewers
             .iter()
@@ -83,7 +83,7 @@ impl DirectMessageViewers for FakeAudience {
             .map(|viewers| {
                 viewers
                     .iter()
-                    .map(|viewer| MacroUserIdStr::parse_from_str(viewer).unwrap().into_owned())
+                    .map(|viewer| QuewdUserIdStr::parse_from_str(viewer).unwrap().into_owned())
                     .collect()
             })
             .ok_or(FakeError)
@@ -94,7 +94,7 @@ impl ActivityAudience for FakeAudience {
     async fn screen_watched(
         &self,
         team_id: Uuid,
-        _agent: &MacroUserIdStr<'_>,
+        _agent: &QuewdUserIdStr<'_>,
     ) -> Result<bool, FakeError> {
         assert_eq!(team_id, TEAM);
         self.lookups.lock().unwrap().push("screen");
@@ -135,7 +135,7 @@ fn a_line_is_trimmed_and_holds_at_most_eighty_characters_without_control_charact
 
 #[test]
 fn a_stored_line_round_trips_through_its_notification() {
-    let agent = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let change: ActivityChange = serde_json::from_str(
@@ -157,7 +157,7 @@ fn a_stored_line_round_trips_through_its_notification() {
 
 #[tokio::test]
 async fn asking_who_watches_writes_nothing() {
-    let agent = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let reports = ActivityReports::new(
@@ -196,7 +196,7 @@ async fn asking_who_watches_writes_nothing() {
 #[tokio::test]
 async fn a_changed_line_is_pushed_to_the_people_viewing_a_direct_message_and_the_same_line_is_not()
 {
-    let agent = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let reports = ActivityReports::new(
@@ -260,7 +260,7 @@ async fn a_changed_line_is_pushed_to_the_people_viewing_a_direct_message_and_the
         pushed,
         vec![vec![DmPush {
             users: vec![
-                MacroUserIdStr::parse_from_str("macro|ada@example.com")
+                QuewdUserIdStr::parse_from_str("macro|ada@example.com")
                     .unwrap()
                     .into_owned(),
             ],
@@ -292,7 +292,7 @@ async fn a_changed_line_is_pushed_to_the_people_viewing_a_direct_message_and_the
 
 #[tokio::test]
 async fn a_direct_message_only_the_agent_views_or_whose_viewers_cannot_be_read_is_unwatched() {
-    let agent = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let reports = ActivityReports::new(
@@ -341,7 +341,7 @@ async fn a_direct_message_only_the_agent_views_or_whose_viewers_cannot_be_read_i
 
 #[tokio::test(start_paused = true)]
 async fn unchanged_reports_reuse_who_watched_for_a_moment_and_direct_messages_for_a_minute() {
-    let agent = MacroUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
+    let agent = QuewdUserIdStr::parse_from_str("macro|bot@agents.macro.invalid")
         .unwrap()
         .into_owned();
     let reports = ActivityReports::new(

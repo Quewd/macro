@@ -5,7 +5,7 @@ use attention_feed::domain::models::{
     DoneReceipt, FeedKey, FeedNotification, FeedPosition, FeedRevision,
 };
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use notification::domain::bulk_action::BulkActionLease;
 use serde::{Deserialize, Serialize};
@@ -125,7 +125,7 @@ impl InboxRowId {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InboxActor {
     /// A Quewd user.
-    User(MacroUserIdStr<'static>),
+    User(QuewdUserIdStr<'static>),
     /// An agent, by the bot it runs as.
     Agent {
         /// The bot.
@@ -452,7 +452,7 @@ pub struct ClearRun {
 
 impl ClearRun {
     /// Whose inbox the clear belongs to.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.lease.user_id
     }
 

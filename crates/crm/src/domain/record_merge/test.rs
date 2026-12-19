@@ -660,7 +660,7 @@ mod service {
         BotReceiptScope, Entity, EntityAccessReceipt, EntityPermission, EntityType, MemberTeamRole,
         TeamRole,
     };
-    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
     use uuid::Uuid;
 
     use super::super::service::{
@@ -748,7 +748,7 @@ mod service {
 
     #[async_trait::async_trait]
     impl MergeGate for Gate {
-        async fn enabled_for(&self, _: MacroUserIdStr<'_>) -> Result<bool, MergeError> {
+        async fn enabled_for(&self, _: QuewdUserIdStr<'_>) -> Result<bool, MergeError> {
             self.0.ok_or(MergeError::AvailabilityUnknown)
         }
     }
@@ -759,7 +759,7 @@ mod service {
     impl MergePipelineAccess for Pipelines {
         async fn readable(
             &self,
-            user: &MacroUserIdStr<'static>,
+            user: &QuewdUserIdStr<'static>,
             pipelines: &[Uuid],
         ) -> Result<HashSet<Uuid>, MergeError> {
             assert_eq!(user.as_ref(), USER);
@@ -795,7 +795,7 @@ mod service {
     impl MergeReferenceAccess for Entities {
         async fn readable(
             &self,
-            user: &MacroUserIdStr<'static>,
+            user: &QuewdUserIdStr<'static>,
             entities: &[(PropertyEntityType, String)],
         ) -> Result<HashSet<(PropertyEntityType, String)>, MergeError> {
             assert_eq!(user.as_ref(), USER);
@@ -819,7 +819,7 @@ mod service {
     fn receipt(role: TeamRole) -> CrmTeamReceipt<MemberTeamRole> {
         CrmTeamReceipt::from_team_receipt(
             EntityAccessReceipt::<MemberTeamRole>::try_new_authenticated_user(
-                MacroUserIdStr::parse_from_str(USER).unwrap().into_owned(),
+                QuewdUserIdStr::parse_from_str(USER).unwrap().into_owned(),
                 Entity {
                     entity_id: Uuid::now_v7().to_string(),
                     entity_type: EntityType::Team,

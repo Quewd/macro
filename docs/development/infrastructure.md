@@ -105,7 +105,7 @@ specifically:
   service with `lcl`, `dev`, and `prd` environments, synced to Secrets Manager at
   `/doppler-sync/<project>/<dev|prod>`. Add the service to `SERVICE_NAMES`, using
   the Pulumi project name.
-- **`MacroConfig` reads only `APP_SECRETS_JSON` in ECS.** A plain container
+- **`QuewdConfig` reads only `APP_SECRETS_JSON` in ECS.** A plain container
   `environment:` entry is invisible to it. Put values that infra produces (ARNs,
   endpoints) into Doppler with a Pulumi `doppler.Secret`, as
   `infra/stacks/agent-harness-service` does; that stack then needs
@@ -155,7 +155,7 @@ local resources.
 - Pass the stack's `tags` object (`environment`, `tech_lead`, `project`) to every
   resource; there are no default tags.
 - Inside components, pass `{ parent: this }`.
-- `protect` stateful or adopted resources (MacroDB, KMS keys, WAF, Kafka in prod).
+- `protect` stateful or adopted resources (QuewdDB, KMS keys, WAF, Kafka in prod).
   Turning off a `deploy_*` config gate destroys what it guarded.
 - Remove `import:` options after adopting a resource, or the next run replaces it.
 - Format with Biome; `infra/biome.jsonc` excludes files uploaded verbatim.
@@ -201,7 +201,7 @@ older attempt; any other download error fails the job.
   separate `macro-openbao` account behind an NLB that DSS reaches through
   PrivateLink; dev's legacy vault still has its own internal ALB. Don't copy
   either for ordinary services.
-- Dev MacroDB's primary and replica are both configured as `db.t4g.large`
+- Dev QuewdDB's primary and replica are both configured as `db.t4g.large`
   (8 GiB). Replica resizing requires a separate `macrodb` deployment; dev's
   `applyImmediately` setting makes that resize interrupt replica connections.
   Resize the replica before deploying the DSS pool change through the service

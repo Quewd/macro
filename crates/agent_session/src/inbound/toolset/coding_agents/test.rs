@@ -1,20 +1,20 @@
 use std::pin::Pin;
 use std::sync::Mutex;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 
 #[derive(Default)]
 struct Service {
-    list_callers: Mutex<Vec<MacroUserIdStr<'static>>>,
+    list_callers: Mutex<Vec<QuewdUserIdStr<'static>>>,
     dispatched: Mutex<Vec<DispatchCodingAgentRequest>>,
 }
 
 impl CodingAgentService for Service {
     fn list_updates(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<
         Box<
             dyn Future<Output = Result<crate::domain::updates::AgentUpdates, CodingAgentError>>
@@ -41,7 +41,7 @@ impl CodingAgentService for Service {
 
     fn list(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<Vec<CodingAgent>, CodingAgentError>> + Send + '_>> {
         Box::pin(async move {
             self.list_callers.lock().unwrap().push(user_id);
@@ -73,7 +73,7 @@ async fn tools_always_use_the_authenticated_request_identity() {
         service: service.clone(),
         sessions: service.clone(),
     });
-    let caller = MacroUserIdStr::try_from("macro|requester@example.com".to_owned()).unwrap();
+    let caller = QuewdUserIdStr::try_from("macro|requester@example.com".to_owned()).unwrap();
     let request = RequestContext::new(caller.clone());
     let listed = ListCodingAgents {}
         .call(context.clone(), request.clone())
@@ -132,7 +132,7 @@ fn tools_reject_an_ai_supplied_user_identity() {
 impl crate::domain::tool_actions::SessionActions for Service {
     fn execute(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _id: Uuid,
         _action: crate::domain::tool_actions::SessionAction,
     ) -> Pin<

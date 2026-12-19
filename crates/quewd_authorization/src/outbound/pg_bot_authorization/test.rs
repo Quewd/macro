@@ -1,4 +1,4 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;
@@ -74,7 +74,7 @@ async fn insert_user(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn finds_valid_token_owner_and_marks_usage(pool: PgPool) {
     let (bot_id, token_id) = insert_bot_token(&pool, Some(USER_ID), false).await;
     let repo = PgBotAuthorizationRepo::new(pool.clone());
@@ -104,7 +104,7 @@ async fn finds_valid_token_owner_and_marks_usage(pool: PgPool) {
     assert!(last_used_at.is_some());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rejects_unknown_revoked_expired_and_deleted_bot_tokens(pool: PgPool) {
     let repo = PgBotAuthorizationRepo::new(pool.clone());
     assert!(
@@ -136,8 +136,8 @@ async fn rejects_unknown_revoked_expired_and_deleted_bot_tokens(pool: PgPool) {
     assert!(repo.find_valid_bot_token(TOKEN).await.unwrap().is_none());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn resolves_acting_users_by_macro_or_fusion_identifier(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn resolves_acting_users_by_quewd_or_fusion_identifier(pool: PgPool) {
     insert_user(&pool).await;
     let repo = PgBotAuthorizationRepo::new(pool);
 
@@ -164,7 +164,7 @@ async fn resolves_acting_users_by_macro_or_fusion_identifier(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn checks_current_team_membership(pool: PgPool) {
     insert_user(&pool).await;
     let team_id = Uuid::new_v4();

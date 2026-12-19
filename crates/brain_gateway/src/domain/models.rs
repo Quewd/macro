@@ -1,7 +1,7 @@
 //! Providers, the closed model allowlist, and who is calling.
 
 use agent::WireProtocol;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// A provider the gateway forwards to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr, strum::EnumIter)]
@@ -101,10 +101,10 @@ impl BrainModel {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BrainCaller {
     /// The agent account; its usage is kept per agent.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Who its model calls are billed to, as their own AI usage: its creator,
     /// or its team's owner when the creator's account is gone.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// The agent's team.
     pub team_id: uuid::Uuid,
     /// An opaque id for the agent, safe to put on spans.

@@ -8,8 +8,8 @@
 use std::{sync::Arc, time::Duration};
 
 use email::domain::focus::{DueDateExtractor, DueDateInput, ThreadDates};
-use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use reqwest::{Client, Url, header::HeaderValue};
 use rootcause::Report;
 use universal_input::domain::temporal::thread_due_date::{
@@ -95,7 +95,7 @@ fn request_failed(error: reqwest::Error) -> Report {
 impl DueDateExtractor for HarnessDueDates {
     async fn dates(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         thread_id: Uuid,
         input: &DueDateInput,
     ) -> Result<ThreadDates, Report> {
@@ -121,7 +121,7 @@ impl DueDateExtractor for HarnessDueDates {
             .post(self.url.clone())
             .headers(headers)
             .header(INTERNAL_API_KEY_HEADER, self.key.clone())
-            .header(INTERNAL_MACRO_USER_ID_HEADER, owner.as_ref())
+            .header(INTERNAL_QUEWD_USER_ID_HEADER, owner.as_ref())
             .json(&request)
             .send()
             .await

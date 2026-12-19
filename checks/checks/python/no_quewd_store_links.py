@@ -15,7 +15,7 @@ from pathlib import Path
 SCANNED = ["apps/web/src", "apps/web/tauri", "apps/web/index.html", "apps/marketing/src", "README.md"]
 SKIP_DIRS = {"node_modules", "dist", "target", "wasm", ".cache"}
 TEXT = re.compile(r"\.(tsx?|jsx?|mjs|json|html|md|mdx|plist|xml|kts|kt|swift|rs|toml)$")
-MACRO_STORE = [
+QUEWD_STORE = [
     (re.compile(r"id6743133649"), "Macro's App Store listing; use Quewd's"),
     (re.compile(r"com\.macro\.workspace"), "Macro's Google Play listing; use Quewd's"),
     (re.compile(r"apps\.apple\.com/[^\s'\"`)]*macro-app"), "Macro's App Store listing; use Quewd's"),
@@ -50,14 +50,14 @@ def main() -> int:
             continue
         for path in sorted(files(root)):
             text = path.read_text(encoding="utf-8", errors="ignore")
-            for pattern, what in MACRO_STORE:
+            for pattern, what in QUEWD_STORE:
                 if pattern.search(text):
                     offenders.add(path.as_posix())
                     if path.as_posix() not in ALLOWED:
                         print(f"{path.as_posix()}: links {what}")
                         failed = True
     for stale in sorted(set(ALLOWED) - offenders):
-        print(f"checks/checks/python/no_macro_store_links.py: {stale} no longer links Macro; remove it from ALLOWED")
+        print(f"checks/checks/python/no_quewd_store_links.py: {stale} no longer links Macro; remove it from ALLOWED")
         failed = True
     return 1 if failed else 0
 

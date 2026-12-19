@@ -1,4 +1,4 @@
-import type { WakeFailure, Woke } from '@macro-inc/muppet/core/agent';
+import type { WakeFailure, Woke } from '@quewd/muppet/core/agent';
 import type { TraceSpan } from '../../agent/trace.ts';
 
 /**

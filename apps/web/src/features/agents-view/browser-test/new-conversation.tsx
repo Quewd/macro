@@ -4,8 +4,8 @@ import { applyTheme } from '@app/features/theme/utils/themeUtils';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { CURSOR_BOT_PRINCIPAL_ID } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
-import { MACRO_CODER_PRINCIPAL_ID } from '@core/constant/quewdCoder';
+import { QUEWD_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
+import { QUEWD_CODER_PRINCIPAL_ID } from '@core/constant/quewdCoder';
 import { ChannelDirectoryProvider } from '@core/context/channels';
 import { EmailLinksContextProvider } from '@core/context/emailLinks';
 import { QuickAccessContextProvider } from '@core/context/quickAccess/context';
@@ -31,9 +31,9 @@ import { seedAiUsage } from './usage-fixture';
 import '../agents-view.css';
 
 const PEOPLE: UserItem[] = [
-  ['Quewd', MACRO_AGENT_PRINCIPAL_ID, 'macro'],
+  ['Quewd', QUEWD_AGENT_PRINCIPAL_ID, 'macro'],
   ['Cursor', CURSOR_BOT_PRINCIPAL_ID, 'cursor'],
-  ['Quewd Coding Agent', MACRO_CODER_PRINCIPAL_ID, 'coder'],
+  ['Quewd Coding Agent', QUEWD_CODER_PRINCIPAL_ID, 'coder'],
   ['Alex Rivera', 'macro|alex@example.com', 'alex@example.com'],
 ].map(([name, id, email], index) => ({
   kind: 'user',
@@ -78,7 +78,7 @@ const ROSTER = buildAgentRoster({
   runtimes: [],
   cursorConnected: true,
   cursorNeedsConnection: false,
-  macroDefaultModel: 'chat-default',
+  quewdDefaultModel: 'chat-default',
   cursorDefaultModel: 'cursor-default',
 });
 

@@ -4,7 +4,7 @@ use crate::domain::models::messages::ContactConnection;
 use std::sync::Mutex;
 use uuid::Uuid;
 
-type Pair = (MacroUserIdStr<'static>, MacroUserIdStr<'static>);
+type Pair = (QuewdUserIdStr<'static>, QuewdUserIdStr<'static>);
 
 #[derive(Default)]
 struct RecordingRepository {
@@ -12,23 +12,23 @@ struct RecordingRepository {
     /// What `record_interactions` reports as added.
     interactions_added: Vec<Pair>,
     /// What `missing_profiles` reports as deleted accounts.
-    missing: Vec<MacroUserIdStr<'static>>,
+    missing: Vec<QuewdUserIdStr<'static>>,
     /// The owners `delete_user_lists` reports as having lost the user.
-    lost: Vec<MacroUserIdStr<'static>>,
-    deleted_lists: Mutex<Vec<MacroUserIdStr<'static>>>,
+    lost: Vec<QuewdUserIdStr<'static>>,
+    deleted_lists: Mutex<Vec<QuewdUserIdStr<'static>>>,
 }
 
 impl ContactsRepository for RecordingRepository {
     async fn get_contacts(
         &self,
-        _user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(Vec::new())
     }
 
     async fn create_connections(
         &self,
-        connections: Vec<(MacroUserIdStr<'_>, MacroUserIdStr<'_>)>,
+        connections: Vec<(QuewdUserIdStr<'_>, QuewdUserIdStr<'_>)>,
     ) -> Result<(), rootcause::Report> {
         self.connections.lock().unwrap().extend(
             connections
@@ -42,32 +42,32 @@ impl ContactsRepository for RecordingRepository {
 impl ContactListRepository for RecordingRepository {
     async fn record_interactions(
         &self,
-        _users: &[MacroUserIdStr<'static>],
-        _peers: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<(MacroUserIdStr<'static>, MacroUserIdStr<'static>)>, rootcause::Report> {
+        _users: &[QuewdUserIdStr<'static>],
+        _peers: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<(QuewdUserIdStr<'static>, QuewdUserIdStr<'static>)>, rootcause::Report> {
         Ok(self.interactions_added.clone())
     }
 
     async fn record_inbox_contacts(
         &self,
         _inbox: &InboxSource,
-        _contacts: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        _contacts: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(Vec::new())
     }
 
     async fn record_invite(
         &self,
-        _owner: &MacroUserIdStr<'static>,
-        _contact: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
+        _contact: &QuewdUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         Ok(false)
     }
 
     async fn missing_profiles(
         &self,
-        ids: &[MacroUserIdStr<'static>],
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        ids: &[QuewdUserIdStr<'static>],
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(self
             .missing
             .iter()
@@ -78,8 +78,8 @@ impl ContactListRepository for RecordingRepository {
 
     async fn delete_user_lists(
         &self,
-        user: &MacroUserIdStr<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, rootcause::Report> {
+        user: &QuewdUserIdStr<'static>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, rootcause::Report> {
         self.deleted_lists.lock().unwrap().push(user.clone());
         Ok(self.lost.clone())
     }
@@ -119,14 +119,14 @@ impl ContactsIngressQueue for RecordingQueue {
     }
 }
 
-fn users(prefix: &str, count: usize) -> Vec<MacroUserIdStr<'static>> {
+fn users(prefix: &str, count: usize) -> Vec<QuewdUserIdStr<'static>> {
     (0..count)
         .map(|i| user(&format!("{prefix}{i}@example.com")))
         .collect()
 }
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 #[test]

@@ -55,7 +55,7 @@ fn entry(id: Uuid, minutes: u16) -> TimeEntry {
     TimeEntry {
         id,
         task_id: TASK_ID.to_string(),
-        user_id: MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
         date: NaiveDate::from_ymd_opt(2026, 11, 20).unwrap(),
         minutes,
         note: None,
@@ -97,7 +97,7 @@ impl TimeTrackingService for OneTaskTime {
 
     async fn update_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: TimeEntryChanges,
     ) -> Result<LoggedTime, TimeTrackingError> {
@@ -106,13 +106,13 @@ impl TimeTrackingService for OneTaskTime {
 
     async fn delete_entry(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<TaskTimeTotal, TimeTrackingError> {
         unimplemented!()
     }
 
-    async fn timer(&self, _: &MacroUserIdStr<'static>) -> Result<TimerState, TimeTrackingError> {
+    async fn timer(&self, _: &QuewdUserIdStr<'static>) -> Result<TimerState, TimeTrackingError> {
         Ok(TimerState {
             timer: Some(RunningTimer {
                 id: TIMER_ID,
@@ -134,7 +134,7 @@ impl TimeTrackingService for OneTaskTime {
 
     async fn stop_timer(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: StopTimer,
     ) -> Result<StoppedTimer, TimeTrackingError> {
         unimplemented!()
@@ -142,7 +142,7 @@ impl TimeTrackingService for OneTaskTime {
 
     async fn discard_timer(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<(), TimeTrackingError> {
         unimplemented!()
@@ -153,7 +153,7 @@ fn session(id: Uuid) -> PlannedSession {
     PlannedSession {
         id,
         task_id: TASK_ID.to_string(),
-        user_id: MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
+        user_id: QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap(),
         starts_at: noon(),
         ends_at: noon() + chrono::TimeDelta::minutes(30),
         minutes: 30,
@@ -191,7 +191,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn sessions_between(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: SessionRange,
     ) -> Result<PlannedSessions, TimeTrackingError> {
         Ok(PlannedSessions {
@@ -208,7 +208,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn logged_between(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: DayRange,
     ) -> Result<LoggedEntries, TimeTrackingError> {
         Ok(LoggedEntries {
@@ -219,7 +219,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<PlannedSession, TimeTrackingError> {
         unimplemented!("the web reads sessions in lists")
@@ -227,7 +227,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn move_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: chrono::DateTime<chrono::Utc>,
         _: chrono::DateTime<chrono::Utc>,
@@ -237,7 +237,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn remove_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> Result<(), TimeTrackingError> {
         unimplemented!()
@@ -245,7 +245,7 @@ impl PlannedSessionService for OneTaskTime {
 
     async fn log_session(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: LogPlannedSession,
     ) -> Result<LoggedTime, TimeTrackingError> {
@@ -267,7 +267,7 @@ struct EditsEveryTask;
 impl TimeTrackingAuthorizer for EditsEveryTask {
     async fn authorize<T: RequiredPermission>(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         task_id: &str,
     ) -> Result<EntityAccessReceipt<T>, AccessError> {
         EntityAccessReceipt::try_new_authenticated_user(
@@ -286,7 +286,7 @@ impl TimeTrackingAuthorizer for EditsEveryTask {
 impl TimeReportAuthorizer for EditsEveryTask {
     async fn authorize_project(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         project_id: Uuid,
     ) -> Result<EntityAccessReceipt<entity_access::domain::models::ViewAccessLevel>, AccessError>
     {
@@ -304,7 +304,7 @@ impl TimeReportAuthorizer for EditsEveryTask {
 }
 
 async fn execute_time_query(harness: &TestHarness, query: &str) -> async_graphql::Response {
-    let viewer = MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
+    let viewer = QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
     let context = TimeTrackingGraphqlContext::new(Arc::new(OneTaskTime), Arc::new(EditsEveryTask));
     harness
         .schema
@@ -580,7 +580,7 @@ struct OneTaskSummary;
 impl TimeReportService for OneTaskSummary {
     async fn summary(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: TimeScope,
         period: TimePeriod,
         _: TimeBreakdown,
@@ -606,7 +606,7 @@ impl TimeReportService for OneTaskSummary {
 
     async fn export(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: TimeScope,
         _: TimePeriod,
     ) -> Result<TimeExport, TimeTrackingError> {
@@ -620,7 +620,7 @@ async fn the_viewers_time_summary_resolves_each_task_row_to_its_task() {
     harness
         .primary_soup_service
         .set_raw_response(vec![soup_task(TASK_ID)]);
-    let viewer = MacroUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
+    let viewer = QuewdUserIdStr::parse_from_str(VALID_USER_ID).unwrap();
 
     let response = harness
         .schema

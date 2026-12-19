@@ -19,7 +19,7 @@ fn plain_text_angle_brackets_are_text() {
 }
 
 #[test]
-fn a_bookings_lines_stay_lines_before_its_macro_call_paragraph() {
+fn a_bookings_lines_stay_lines_before_its_quewd_call_paragraph() {
     let description = format!(
         "Bring the draft\nLink: https://example.com/o?x=1&y=é\n\nManage this booking: https://macro.example/booking/1\n{CALL}"
     );
@@ -74,7 +74,7 @@ fn tag_names_ignore_case() {
 }
 
 #[test]
-fn a_bookings_angle_brackets_stay_text_before_its_macro_call_paragraph() {
+fn a_bookings_angle_brackets_stay_text_before_its_quewd_call_paragraph() {
     let description = format!("Jane <jane@example.com>\nSee <https://example.com/x>\n{CALL}");
 
     assert_eq!(

@@ -10,8 +10,8 @@ import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { createMemo, createSignal, For, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
 import { match } from 'ts-pattern';
-import { macroDarkTheme } from '../../theme/themes/quewd-dark';
-import { macroLightTheme } from '../../theme/themes/quewd-light';
+import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
+import { quewdLightTheme } from '../../theme/themes/quewd-light';
 import type {
   RoutinesSource,
   SuggestionActions,
@@ -41,7 +41,7 @@ const PARAMS = new URLSearchParams(location.search);
 const IS_LIGHT = PARAMS.get('theme') === 'light';
 document.documentElement.dataset.themeLight = String(IS_LIGHT);
 for (const [token, value] of Object.entries(
-  (IS_LIGHT ? macroLightTheme : macroDarkTheme).colorTokens
+  (IS_LIGHT ? quewdLightTheme : quewdDarkTheme).colorTokens
 )) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
 }

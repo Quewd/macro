@@ -9,28 +9,28 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
-    MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationRejection, QuewdAuthorizationService,
+    QuewdAuthorizationState, UserOrInternal,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 
 /// Authenticated Quewd staff principal for GTM invite staff endpoints.
-pub struct GtmMacroStaffExtractor<Auth> {
+pub struct GtmQuewdStaffExtractor<Auth> {
     /// The authenticated staff user's id.
-    pub macro_user_id: MacroUserIdStr<'static>,
+    pub macro_user_id: QuewdUserIdStr<'static>,
     _auth: PhantomData<fn() -> Auth>,
 }
 
 /// Rejection returned when the Quewd staff check fails.
 #[derive(Debug, thiserror::Error)]
-pub enum GtmMacroStaffRejection {
+pub enum GtmQuewdStaffRejection {
     /// The request could not be authorized.
     #[error("authorization failed")]
-    Authorization(#[from] MacroAuthorizationRejection),
+    Authorization(#[from] QuewdAuthorizationRejection),
 }
 
-impl IntoResponse for GtmMacroStaffRejection {
+impl IntoResponse for GtmQuewdStaffRejection {
     fn into_response(self) -> Response {
         match self {
             Self::Authorization(rejection) => rejection.into_response(),
@@ -38,18 +38,18 @@ impl IntoResponse for GtmMacroStaffRejection {
     }
 }
 
-impl<S, Auth> FromRequestParts<S> for GtmMacroStaffExtractor<Auth>
+impl<S, Auth> FromRequestParts<S> for GtmQuewdStaffExtractor<Auth>
 where
-    MacroAuthorizationState<Auth>: FromRef<S>,
-    Auth: MacroAuthorizationService,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
-    type Rejection = GtmMacroStaffRejection;
+    type Rejection = GtmQuewdStaffRejection;
 
     #[tracing::instrument(err, skip(parts, state))]
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let authorization =
-            MacroAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
+            QuewdAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
                 .await?;
         let macro_user_id = authorization.authorization.user.macro_user_id;
 

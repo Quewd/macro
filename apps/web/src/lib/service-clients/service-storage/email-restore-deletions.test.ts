@@ -1,5 +1,5 @@
 import { UNKNOWN_CACHE_GENERATION } from '@graphql-cache/generation-mirror';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { trace } from '@opentelemetry/api';
 import {
   BasicTracerProvider,

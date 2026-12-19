@@ -4,7 +4,7 @@
 mod test;
 
 use chrono::Utc;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use roles_and_permissions::domain::port::{StaffDirectory, is_staff};
 
 use crate::domain::{
@@ -49,7 +49,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster, S: StaffDirectory + 'static> Sys
     #[tracing::instrument(skip_all, err)]
     async fn history(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<StatusUpdate>, SystemStatusError> {
         require_staff(&self.staff, caller).await?;
         Ok(self
@@ -70,7 +70,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster, S: StaffDirectory + 'static> Sys
     )]
     async fn set_status(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         status: SystemStatus,
     ) -> Result<StatusUpdate, SystemStatusError> {
         require_staff(&self.staff, caller).await?;
@@ -105,7 +105,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster, S: StaffDirectory + 'static> Sys
 
 async fn require_staff(
     staff: &impl StaffDirectory,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
 ) -> Result<(), SystemStatusError> {
     let staff = is_staff(staff, user)
         .await

@@ -1,8 +1,8 @@
 use super::*;
 use crate::domain::enrollment::ComputerRole;
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap()
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|ada-1@agents.macro.invalid".to_owned()).unwrap()
 }
 
 /// An agent computer's enrollment says only that it is one: the agent's
@@ -269,7 +269,7 @@ async fn an_agent_is_redelivered_by_its_account_on_its_computer() {
     let redelivered = operator.redeliver_agent_of(&ada()).await.unwrap();
 
     assert_eq!(redelivered.computer_id, id);
-    let nobody = MacroUserIdStr::try_from("macro|nobody@agents.macro.invalid".to_owned()).unwrap();
+    let nobody = QuewdUserIdStr::try_from("macro|nobody@agents.macro.invalid".to_owned()).unwrap();
     assert!(matches!(
         operator.redeliver_agent_of(&nobody).await,
         Err(crate::domain::agent_redelivery::AgentRedeliveryError::NotFound)

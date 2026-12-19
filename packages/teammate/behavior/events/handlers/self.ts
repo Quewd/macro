@@ -1,6 +1,6 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Fired } from '@macro-inc/muppet/utilities/schedules';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Fired } from '@quewd/muppet/utilities/schedules';
 import { revertsSchedule } from '../../capabilities/heartbeat/schedules.ts';
 import { actOnReverts, type Needs } from '../../capabilities/self/index.ts';
 

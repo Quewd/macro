@@ -341,7 +341,7 @@ jobs:
 
           build_runtime_bundle
           [[ $(jq -r .teammateVersion "$ARTIFACT_DIR/manifest.json") == "$package_version" ]] ||
-            fail "the built runtime's @macro-inc/teammate is not version $package_version"
+            fail "the built runtime's @quewd/teammate is not version $package_version"
 
           if [[ -n $newest ]]; then
             if [[ $(jq -r .digest "$work/release-$newest.json") == "$digest" ]]; then

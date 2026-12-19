@@ -11,7 +11,7 @@
 
 use crate::domain::channel_settings::{ChannelNotificationKind, ChannelNotificationSettings};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -105,7 +105,7 @@ pub trait SectionNotificationSettingsRepository: Send + Sync {
     /// This user's sections that have any settings. Ended snoozes read as unmuted.
     fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> impl Future<Output = Result<BTreeMap<ChannelSection, SectionNotificationSettings>, Report>> + Send;
 
@@ -113,7 +113,7 @@ pub trait SectionNotificationSettingsRepository: Send + Sync {
     /// A section left with nothing set loses its row.
     fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         section: ChannelSection,
         change: &SectionNotificationSettingsChange,
     ) -> impl Future<Output = Result<SectionNotificationSettings, SectionSettingsWriteError>> + Send;
@@ -163,7 +163,7 @@ impl<R: SectionNotificationSettingsRepository> SectionNotificationSettingsServic
     #[tracing::instrument(skip_all, err)]
     pub async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<BTreeMap<ChannelSection, SectionNotificationSettings>, Report> {
         self.repository.list(user, now).await
@@ -182,7 +182,7 @@ impl<R: SectionNotificationSettingsRepository> SectionNotificationSettingsServic
     )]
     pub async fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         section: ChannelSection,
         change: SectionNotificationSettingsChange,
         now: DateTime<Utc>,
@@ -217,14 +217,14 @@ pub struct ChannelSectionMembership {
     pub built_in: Option<ChannelSection>,
     /// The custom sections holding the channel, per user. Users without any
     /// are omitted.
-    pub labels: HashMap<MacroUserIdStr<'static>, Vec<Uuid>>,
+    pub labels: HashMap<QuewdUserIdStr<'static>, Vec<Uuid>>,
     /// Users who have the channel in their favorites.
-    pub favorites: HashSet<MacroUserIdStr<'static>>,
+    pub favorites: HashSet<QuewdUserIdStr<'static>>,
 }
 
 impl ChannelSectionMembership {
     /// The sections holding the channel for one user.
-    pub fn sections_for(&self, user: &MacroUserIdStr<'_>) -> Vec<ChannelSection> {
+    pub fn sections_for(&self, user: &QuewdUserIdStr<'_>) -> Vec<ChannelSection> {
         let labels = self.labels.get(user).map(Vec::as_slice).unwrap_or_default();
         let mut sections: Vec<_> = labels
             .iter()
@@ -254,7 +254,7 @@ pub trait ChannelSectionMembershipReader: Send + Sync + 'static {
     fn memberships<'a>(
         &self,
         channel_id: Uuid,
-        user_ids: &[MacroUserIdStr<'a>],
+        user_ids: &[QuewdUserIdStr<'a>],
     ) -> impl Future<Output = Result<ChannelSectionMembership, Report>> + Send;
 }
 
@@ -267,7 +267,7 @@ impl ChannelSectionMembershipReader for NoChannelSections {
     async fn memberships<'a>(
         &self,
         _channel_id: Uuid,
-        _user_ids: &[MacroUserIdStr<'a>],
+        _user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<ChannelSectionMembership, Report> {
         Ok(ChannelSectionMembership::default())
     }

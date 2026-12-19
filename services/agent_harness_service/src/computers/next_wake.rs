@@ -19,9 +19,9 @@ use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use hosted_runtimes::domain::service::ComputerError;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOnly,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
@@ -30,7 +30,7 @@ pub trait NextWakes: Send + Sync + 'static {
     /// The computer operator's `set_agent_next_wake`.
     fn set_agent_next_wake(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
         at: Option<DateTime<Utc>>,
     ) -> impl Future<Output = Result<bool, ComputerError>> + Send;
 }
@@ -38,7 +38,7 @@ pub trait NextWakes: Send + Sync + 'static {
 /// The route's state.
 pub struct NextWakeState<Wakes, Auth> {
     wakes: Arc<Wakes>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Wakes, Auth> Clone for NextWakeState<Wakes, Auth> {
@@ -50,16 +50,16 @@ impl<Wakes, Auth> Clone for NextWakeState<Wakes, Auth> {
     }
 }
 
-impl<Wakes, Auth> FromRef<NextWakeState<Wakes, Auth>> for MacroAuthorizationState<Auth> {
+impl<Wakes, Auth> FromRef<NextWakeState<Wakes, Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &NextWakeState<Wakes, Auth>) -> Self {
         state.authorization_state.clone()
     }
 }
 
 /// The route over `wakes`.
-pub fn router<Wakes: NextWakes, Auth: MacroAuthorizationService>(
+pub fn router<Wakes: NextWakes, Auth: QuewdAuthorizationService>(
     wakes: Arc<Wakes>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router {
     Router::new()
         .route(
@@ -101,9 +101,9 @@ pub struct NextWakeRecorded {
         (status = 503, description = "Storage unavailable"),
     )
 )]
-pub async fn set_next_wake_handler<Wakes: NextWakes, Auth: MacroAuthorizationService>(
+pub async fn set_next_wake_handler<Wakes: NextWakes, Auth: QuewdAuthorizationService>(
     State(state): State<NextWakeState<Wakes, Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, UserOnly>,
+    caller: QuewdAuthorizationExtractor<Auth, UserOnly>,
     Json(request): Json<NextWakeRequest>,
 ) -> Response {
     let agent = caller.authorization.macro_user_id.clone();

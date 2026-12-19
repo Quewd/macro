@@ -14,7 +14,7 @@ use ai_usage::financial::{
 };
 use ai_usage::{AiFeature, TrackedInvocation, UsageContext, UsageRecorder};
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use team_agents::domain::browser_network::ProxyUpstream;
 use tokio::time::Instant;
@@ -148,7 +148,7 @@ pub(crate) trait AgentExits: Send + Sync + 'static {
     /// none when it reaches the web directly or there is no pool.
     async fn upstream_of(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<Option<ProxyUpstream>, ExitUnknown>;
 }
 

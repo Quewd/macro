@@ -5,7 +5,7 @@ use crate::service::subscription_plan::{
 use crate::service::subscription_status::billing::BillingInterval;
 use crate::service::subscription_status::{SubscriptionPlanFacts, SubscriptionStatusGateway};
 use ai_billing::domain::SubscriptionScope;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use std::sync::Arc;
 use teams::domain::{
@@ -87,7 +87,7 @@ impl<Customers: CustomerRepository, Teams: teams::domain::team_repo::TeamReposit
 {
     async fn personal_subscription(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<PersonalSubscription, PlanChangeError> {
         let id = quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
             .await
@@ -122,7 +122,7 @@ impl<Customers: CustomerRepository, Teams: teams::domain::team_repo::TeamReposit
     }
     async fn apply(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         subscription: PersonalSubscription,
         target: SeatPlan,
         action: PlanAction,
@@ -166,7 +166,7 @@ impl<Customers: CustomerRepository, Teams: teams::domain::team_repo::TeamReposit
     async fn billing_access(
         &self,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
     ) -> Result<crate::service::subscription_status::billing_facts::BillingAccess, PlanChangeError>
     {
         self.billing.access(scope, user).await
@@ -176,7 +176,7 @@ impl<Customers: CustomerRepository, Teams: teams::domain::team_repo::TeamReposit
         &self,
         customer: &str,
         scope: SubscriptionScope,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         read_billing: bool,
     ) -> Result<Option<SubscriptionPlanFacts>, PlanChangeError> {
         let Some(subscription) = self.subscription(customer, scope).await? else {

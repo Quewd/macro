@@ -39,11 +39,11 @@ pub(crate) struct Channel {
 }
 
 /// The Macro Alerts channel, which the email and channels suites tell.
-pub(crate) const MACRO_ALERTS: Channel = Channel {
+pub(crate) const QUEWD_ALERTS: Channel = Channel {
     job: "Tell Macro Alerts",
     post: "post to Macro Alerts",
     label: "Macro Alerts",
-    webhook: vars::MACRO_BUILD_ALERT_WEBHOOK_URL,
+    webhook: vars::QUEWD_BUILD_ALERT_WEBHOOK_URL,
     token: vars::MACRO_BUILD_ALERT_BOT_TOKEN,
 };
 
@@ -101,11 +101,11 @@ pub(crate) const DECIDE: StepHandle<DecideOutputs> = StepHandle::new(
 const SHOWS_FAILING: &str = "the channel shows it failing";
 const SHOWS_PASSING: &str = "the channel shows it passing";
 
-/// The job telling [`MACRO_ALERTS`], after `needs`: every other job of the
+/// The job telling [`QUEWD_ALERTS`], after `needs`: every other job of the
 /// workflow. `report` is the artifact the workflow's coverage job uploads its
 /// report as.
 pub(crate) fn job(needs: &[&JobHandle<()>], report: &str) -> Job {
-    job_to(&MACRO_ALERTS, needs, report)
+    job_to(&QUEWD_ALERTS, needs, report)
 }
 
 /// [`job`], telling `channel`.
@@ -130,7 +130,7 @@ pub(crate) fn job_reading(
     last_green: Expr<Str>,
 ) -> Job {
     job_with(
-        &MACRO_ALERTS,
+        &QUEWD_ALERTS,
         needs.to_vec(),
         ActionsDownloadArtifact::new("download the test reports")
             .pattern(pattern)
@@ -210,7 +210,7 @@ fn posts_when_decided() -> Expr<Bool> {
 }
 
 fn post(channel: &Channel) -> Step<Run> {
-    steps::post_to_macro_channel(
+    steps::post_to_quewd_channel(
         channel.post,
         r#"message=$(cat "$EMAIL_E2E_ALERT_MESSAGE")"#,
         channel.label,

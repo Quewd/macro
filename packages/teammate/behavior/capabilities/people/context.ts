@@ -1,5 +1,5 @@
 import { chmod } from 'node:fs/promises';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
 import type { Base } from '../../context/index.ts';
 import type { Side } from '../../context/side.ts';
 import type { ChatContext } from '../chat/context.ts';

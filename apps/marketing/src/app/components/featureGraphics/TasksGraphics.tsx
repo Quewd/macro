@@ -4,7 +4,7 @@ import IconEmail from '@icon/system/regular/envelope.svg';
 import IconFolder from '@icon/system/regular/folder-simple.svg';
 import IconHome from '@icon/system/regular/house.svg';
 import IconTasks from '@icon/system/regular/list-checks.svg';
-import IconTaskMacro from '@icon/system/regular/list-checks.svg';
+import IconTaskQuewd from '@icon/system/regular/list-checks.svg';
 import IconSearch from '@icon/system/regular/magnifying-glass.svg';
 import IconCall from '@icon/system/regular/phone-call.svg';
 import IconPlus from '@icon/system/regular/plus.svg';
@@ -103,7 +103,7 @@ function navIconStyle(props: {
   };
 }
 
-function MacroNavIcon(props: {
+function QuewdNavIcon(props: {
   name: string;
   active?: boolean;
   accent?: boolean;
@@ -331,7 +331,7 @@ const heroTabs = ['Assigned', 'Created', 'All'];
 function TaskRowGlyph(props: { size?: number }) {
   const s = props.size ?? 15;
   return (
-    <IconTaskMacro
+    <IconTaskQuewd
       aria-hidden="true"
       style={{
         color: 'var(--a2)',
@@ -592,7 +592,7 @@ export function HeroTaskWindow() {
               gap: '8px',
             }}
           >
-            <MacroNavIcon name="tasks" active size={16} /> Tasks
+            <QuewdNavIcon name="tasks" active size={16} /> Tasks
           </span>
           <SsgDesktop>
             <TabsInset
@@ -1481,7 +1481,7 @@ export function CaptureTaskGraphic() {
               'min-width': 0,
             }}
           >
-            <MacroNavIcon name="channels" size={15} />
+            <QuewdNavIcon name="channels" size={15} />
             bug-reports
           </span>
           <span
@@ -1503,7 +1503,7 @@ export function CaptureTaskGraphic() {
               'white-space': 'nowrap',
             }}
           >
-            <MacroNavIcon name="tasks" size={13} />
+            <QuewdNavIcon name="tasks" size={13} />
             Create task
           </span>
         </div>
@@ -3567,7 +3567,7 @@ function CreatorBackdrop() {
                 padding: '13px 6px',
               }}
             >
-              <MacroNavIcon name={row.icon} size={15} />
+              <QuewdNavIcon name={row.icon} size={15} />
               <span
                 style={{
                   color: 'var(--c2)',
@@ -4393,7 +4393,7 @@ function TaskMentionInline(props: { label: string; status?: StatusKind }) {
           'vertical-align': 'middle',
         }}
       >
-        <IconTaskMacro
+        <IconTaskQuewd
           aria-hidden="true"
           style={{
             color: 'var(--a2)',
@@ -4589,7 +4589,7 @@ export function ChatTasksGraphic() {
               padding: '11px 14px',
             }}
           >
-            <MacroNavIcon name="channels" size={15} />
+            <QuewdNavIcon name="channels" size={15} />
             <span
               style={{
                 color: 'var(--c1)',
@@ -4726,7 +4726,7 @@ export function ChatTasksGraphic() {
                   'white-space': 'nowrap',
                 }}
               >
-                <MacroNavIcon name="tasks" size={13} accent />
+                <QuewdNavIcon name="tasks" size={13} accent />
                 Create task
                 <span
                   aria-hidden="true"
@@ -4937,7 +4937,7 @@ export function AgentHandoffGraphic() {
             padding: '11px 14px',
           }}
         >
-          <MacroNavIcon name="channels" size={15} />
+          <QuewdNavIcon name="channels" size={15} />
           <span
             style={{
               color: 'var(--c1)',

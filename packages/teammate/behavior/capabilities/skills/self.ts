@@ -6,10 +6,10 @@
  * skip a gate. Every proposal, made or refused, is a line in the changes
  * log in memory, which the limits count from.
  */
-import type { Schedule } from '@macro-inc/muppet/utilities/schedules';
-import { nextOccurrence } from '@macro-inc/muppet/utilities/schedules/rrule';
-import { epoch } from '@macro-inc/muppet/utilities/schedules/schedule';
-import { milliseconds } from '@macro-inc/muppet/utilities/time';
+import type { Schedule } from '@quewd/muppet/utilities/schedules';
+import { nextOccurrence } from '@quewd/muppet/utilities/schedules/rrule';
+import { epoch } from '@quewd/muppet/utilities/schedules/schedule';
+import { milliseconds } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { rateRefusal } from '../self/changes.ts';
 

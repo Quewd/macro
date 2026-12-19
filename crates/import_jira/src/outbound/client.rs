@@ -11,7 +11,7 @@ use import_tracker::domain::model::{
     Comment, Group, GroupKind, Inventory, Issue, ObjectId, TrackerConnections, TrackerError, User,
 };
 use import_tracker::outbound::connection::{Connections, Session};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 
@@ -149,7 +149,7 @@ impl<S: ApiConnectionsService> TrackerConnections for JiraConnections<S> {
     #[tracing::instrument(skip_all, err)]
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(usize, usize) + Send + Sync),
     ) -> Result<Inventory, TrackerError> {
         let client = Client(self.0.open(user).await?);

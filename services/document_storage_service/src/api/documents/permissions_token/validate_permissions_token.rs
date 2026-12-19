@@ -8,7 +8,7 @@ use axum::{
 };
 use jsonwebtoken::{Algorithm, DecodingKey, Validation};
 use quewd_authorization::{
-    OptionalMacroAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
+    OptionalQuewdAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
 use quewd_sync_service_jwt::ISSUER;
 use model::{document::DocumentPermissionsToken, response::ErrorResponse};
@@ -42,7 +42,7 @@ pub struct DocumentPermissionsTokenRequest {
 )]
 pub async fn handler(
     State(config_context): State<Arc<Config>>,
-    user: OptionalMacroAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
+    user: OptionalQuewdAuthorizationExtractor<AuthorizationService, UserOrInternalService>,
     extract::Json(DocumentPermissionsTokenRequest { token }): extract::Json<
         DocumentPermissionsTokenRequest,
     >,

@@ -1,7 +1,7 @@
 //! A HubSpot portal's CRM objects, read once for a reviewed import.
 
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
@@ -335,12 +335,12 @@ pub enum HubspotError {
 pub trait HubspotConnections: Send + Sync + 'static {
     /// Whether the user has a HubSpot connection to read through. Reads
     /// nothing from HubSpot.
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool, HubspotError>;
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool, HubspotError>;
     /// Read every non-archived company, contact and deal, with owners and
     /// pipelines, reporting counts as pages arrive.
     async fn inventory(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         progress: &(dyn Fn(ReadProgress) + Send + Sync),
     ) -> Result<Inventory, HubspotError>;
 }

@@ -7,8 +7,8 @@ use std::sync::Mutex;
 const DOCUMENT: &str = "019fd3b9-3c6c-7c05-89c2-a27f0121813c";
 const SECRET: &str = "local-word-document-test-secret";
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|words@quewd.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|words@quewd.com".to_owned()).unwrap()
 }
 
 fn receipt<T: RequiredPermission>(access_level: AccessLevel) -> EntityAccessReceipt<T> {

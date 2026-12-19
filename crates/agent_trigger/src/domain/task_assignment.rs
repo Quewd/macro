@@ -12,8 +12,8 @@ use crate::domain::fanout::{Admission, FanoutGuard};
 use agent_session::domain::lineage::SessionLineageRepo;
 use agent_session::domain::ports::AgentSessionRepo;
 use bot_id::{BotId, BotIdStr};
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::{
     api::MessageCommands,
@@ -28,7 +28,7 @@ mod project_context;
 pub use project_context::ProjectTaskAssignmentContext;
 
 use super::{
-    broker_events::{AgentAssignedToTaskEvent, AgentSessionMacroEvent, NewAgentSessionEvent},
+    broker_events::{AgentAssignedToTaskEvent, AgentSessionQuewdEvent, NewAgentSessionEvent},
     processing::ProcessMessageEventError,
     service::{
         AgentBotLookup, AgentTriggerService, ChannelParticipationLookup, ExplicitReplyExtractor,
@@ -78,7 +78,7 @@ pub struct TaskAssignment {
     /// Task document whose discussion receives the agent session link.
     pub parent: MessageParent,
     /// User whose assignment starts the work.
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
     /// Agents added by this change, in stable order.
     pub bots: Vec<BotId>,
     /// Who made the assignment, and how.
@@ -129,7 +129,7 @@ impl TaskAssignment {
 /// an agent made it for them.
 fn assignment_origin(
     updated: &EntityPropertyUpdatedMetadata,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
 ) -> TriggerOrigin {
     let acting_bot = updated.actor.as_ref().and_then(|actor| actor.as_bot());
     let by = match acting_bot {
@@ -190,7 +190,7 @@ where
     Replies: ExplicitReplyExtractor,
     Judge: ImplicitTriggerJudge,
     History: ThreadHistory,
-    Broker: MacroEventBroker,
+    Broker: QuewdEventBroker,
     Context: TaskAssignmentContext,
     People: PeopleDirectory,
     Lineage: SessionLineageRepo,
@@ -250,7 +250,7 @@ where
             continue;
         };
         let context = assigned_context(assignment, &brief, message.id, people).await?;
-        let event = AgentSessionMacroEvent::new_session(NewAgentSessionEvent::AssignedToTask(
+        let event = AgentSessionQuewdEvent::new_session(NewAgentSessionEvent::AssignedToTask(
             AgentAssignedToTaskEvent {
                 bot_id,
                 parent: assignment.parent.clone(),

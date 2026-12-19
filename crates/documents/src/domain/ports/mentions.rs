@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 /// Records the entity mentions embedded in a document's markdown, so a
 /// mentioned entity can surface the mentioning document in its references.
@@ -12,12 +12,12 @@ pub trait DocumentMentionTrackingPort: Send + Sync {
     fn track_document_mentions(
         &self,
         document_id: &str,
-        user_id: Option<&MacroUserIdStr<'static>>,
+        user_id: Option<&QuewdUserIdStr<'static>>,
         markdown: &str,
     ) -> impl Future<Output = anyhow::Result<()>> + Send;
 }
 
-/// Mention tracker that records nothing, for callers without a MacroDB pool.
+/// Mention tracker that records nothing, for callers without a QuewdDB pool.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct NoOpDocumentMentionTracker;
 
@@ -25,7 +25,7 @@ impl DocumentMentionTrackingPort for NoOpDocumentMentionTracker {
     async fn track_document_mentions(
         &self,
         _document_id: &str,
-        _user_id: Option<&MacroUserIdStr<'static>>,
+        _user_id: Option<&QuewdUserIdStr<'static>>,
         _markdown: &str,
     ) -> anyhow::Result<()> {
         Ok(())

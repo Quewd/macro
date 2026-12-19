@@ -16,7 +16,7 @@ import type { AgentSessionLifecycleEventOneOfSeven } from './agentSessionLifecyc
 import type { AgentSessionLifecycleEventOneOfThree } from './agentSessionLifecycleEventOneOfThree';
 
 /**
- * Events publishable to [`MacroAgentSessionLifecycleTopic`].
+ * Events publishable to [`QuewdAgentSessionLifecycleTopic`].
 
 The serde tag and [`AgentSessionLifecycleEventName`] spell the same wire
 names: subscribers filter on them, so they are API. The

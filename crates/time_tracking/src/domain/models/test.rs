@@ -11,8 +11,8 @@ fn day(year: i32, month: u32, date: u32) -> NaiveDate {
     NaiveDate::from_ymd_opt(year, month, date).unwrap()
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|logger@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|logger@example.com").unwrap()
 }
 
 fn timer_started_at(started_at: DateTime<Utc>) -> RunningTimer {
@@ -386,7 +386,7 @@ fn only_the_author_may_change_an_entry() {
         created_at: at(10, 0, 0),
         updated_at: at(10, 0, 0),
     };
-    let someone_else = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let someone_else = QuewdUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
 
     assert!(may_change_entry(&entry, &user()));
     assert!(!may_change_entry(&entry, &someone_else));

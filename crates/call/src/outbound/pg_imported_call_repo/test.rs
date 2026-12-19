@@ -1,10 +1,10 @@
 use super::*;
 use chrono::Utc;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&format!("macro|{email}@test.com"))
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&format!("macro|{email}@test.com"))
         .unwrap()
         .into_owned()
 }
@@ -55,13 +55,13 @@ fn snapshot(owner: &str, revision: chrono::DateTime<Utc>) -> ImportedCall {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("import_users"))
 )]
 async fn imports_are_private_idempotent_owner_scoped_and_revision_ordered(pool: PgPool) {
     let service = CallImportServiceImpl(
         PgImportedCallRepository::new(pool.clone()),
-        quewd_event_broker::NoopMacroEventBroker,
+        quewd_event_broker::NoopQuewdEventBroker,
     );
     let now = Utc::now();
     let id = service.ingest(snapshot("import-a", now)).await.unwrap();
@@ -101,13 +101,13 @@ async fn imports_are_private_idempotent_owner_scoped_and_revision_ordered(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("import_users"))
 )]
 async fn imports_require_a_complete_source_identity(pool: PgPool) {
     let service = CallImportServiceImpl(
         PgImportedCallRepository::new(pool),
-        quewd_event_broker::NoopMacroEventBroker,
+        quewd_event_broker::NoopQuewdEventBroker,
     );
     let mut call = snapshot("import-a", Utc::now());
     call.source.external_id = ExternalCallId(String::new());
@@ -118,13 +118,13 @@ async fn imports_require_a_complete_source_identity(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("import_users"))
 )]
 async fn source_records_list_one_providers_calls_for_their_owner_latest_first(pool: PgPool) {
     let service = CallImportServiceImpl(
         PgImportedCallRepository::new(pool),
-        quewd_event_broker::NoopMacroEventBroker,
+        quewd_event_broker::NoopQuewdEventBroker,
     );
     let revision = "2026-11-01T12:00:00Z"
         .parse::<chrono::DateTime<Utc>>()
@@ -186,10 +186,10 @@ async fn source_records_list_one_providers_calls_for_their_owner_latest_first(po
     untimed.source.external_id = ExternalCallId("not_untimed".into());
     let untimed_id = service.ingest(untimed).await.unwrap();
 
-    let mut macro_provider = snapshot("import-a", revision);
-    macro_provider.source.provider = CallProvider::Macro;
-    macro_provider.source.external_id = ExternalCallId("macro_call".into());
-    let macro_provider_id = service.ingest(macro_provider).await.unwrap();
+    let mut quewd_provider = snapshot("import-a", revision);
+    quewd_provider.source.provider = CallProvider::Macro;
+    quewd_provider.source.external_id = ExternalCallId("macro_call".into());
+    let quewd_provider_id = service.ingest(quewd_provider).await.unwrap();
 
     let mut other_owner = snapshot("import-b", revision);
     other_owner.started_at = Some(afternoon);
@@ -230,10 +230,10 @@ async fn source_records_list_one_providers_calls_for_their_owner_latest_first(po
     assert_eq!(records[2].started_at, None);
     assert_eq!(records[2].attendees, vec!["Guest".to_string()]);
 
-    let macro_records = service
+    let quewd_records = service
         .list_source_records(&user("import-a"), CallProvider::Macro)
         .await
         .unwrap();
-    let macro_ids: Vec<Uuid> = macro_records.iter().map(|r| r.id).collect();
-    assert_eq!(macro_ids, vec![macro_provider_id]);
+    let macro_ids: Vec<Uuid> = quewd_records.iter().map(|r| r.id).collect();
+    assert_eq!(macro_ids, vec![quewd_provider_id]);
 }

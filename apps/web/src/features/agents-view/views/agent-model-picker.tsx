@@ -3,7 +3,7 @@ import { modelLabel } from '@core/component/AI/constant/model-label';
 import { usePaywallState } from '@core/constant/PaywallState';
 import { createMemo } from 'solid-js';
 import { withLockedModels } from '../core/locked-models';
-import { MACRO_PERSONA_ID, type RosterAgent } from '../core/roster';
+import { QUEWD_PERSONA_ID, type RosterAgent } from '../core/roster';
 import { UnifiedModelSelector } from '../model-selector';
 import { createComposerModels } from '../queries/composer-models';
 
@@ -21,8 +21,8 @@ export function AgentModelPicker(props: {
   const { showPaywall } = usePaywallState();
   const selectedCatalog = createComposerModels(() => props.selected);
   const macro = () =>
-    props.agents.find((agent) => agent.id === MACRO_PERSONA_ID);
-  const macroCatalog = createComposerModels(macro);
+    props.agents.find((agent) => agent.id === QUEWD_PERSONA_ID);
+  const quewdCatalog = createComposerModels(macro);
   const models = createMemo(() =>
     selectedCatalog.models().map((option) => ({
       id: option.id,
@@ -32,7 +32,7 @@ export function AgentModelPicker(props: {
   );
   const suggestedModels = createMemo(() => {
     const options = (
-      macro() ? macroCatalog.models() : selectedCatalog.models()
+      macro() ? quewdCatalog.models() : selectedCatalog.models()
     ).map((option) => ({
       id: option.id,
       label: modelLabel(option.id, option.name, option.description),
@@ -48,14 +48,14 @@ export function AgentModelPicker(props: {
       state={{
         agent: props.selected,
         showModelLabel: true,
-        agents: props.agents.filter((agent) => agent.id !== MACRO_PERSONA_ID),
+        agents: props.agents.filter((agent) => agent.id !== QUEWD_PERSONA_ID),
         model:
           props.modelOverride ??
           props.selected?.defaultModel ??
           selectedCatalog.currentModel(),
         models: models(),
         suggestedModels: suggestedModels(),
-        suggestedSelected: props.selected?.id === MACRO_PERSONA_ID,
+        suggestedSelected: props.selected?.id === QUEWD_PERSONA_ID,
         suggestedDisabled: Boolean(
           (macro() ?? props.selected)?.unavailableReason
         ),

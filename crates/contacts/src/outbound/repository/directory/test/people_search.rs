@@ -20,7 +20,7 @@ fn summary(people: &[PersonMatch]) -> Vec<(&str, Option<&str>, Vec<ContactList>,
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn search_ranks_by_list_group_then_prefix_then_name(pool: PgPool) {
@@ -96,7 +96,7 @@ async fn search_ranks_by_list_group_then_prefix_then_name(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn the_viewer_ranks_with_their_team_and_has_no_lists(pool: PgPool) {
@@ -123,7 +123,7 @@ async fn the_viewer_ranks_with_their_team_and_has_no_lists(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../fixtures", scripts("people_search"))
 )]
 async fn a_directed_row_is_searchable_only_by_its_owner(pool: PgPool) {

@@ -6,7 +6,7 @@ use crate::domain::channel_settings::{
     ChannelSettingsWriteError,
 };
 use cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -65,7 +65,7 @@ fn settings(
 /// notification settings replace.
 async fn drop_legacy_mentions_only(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
     channel_id: Uuid,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
@@ -91,7 +91,7 @@ fn write_error(error: sqlx::Error) -> ChannelSettingsWriteError {
 impl ChannelNotificationSettingsRepository for PgChannelNotificationSettingsRepository {
     async fn list(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
     ) -> Result<BTreeMap<Uuid, ChannelNotificationSettings>, Report> {
         let rows = sqlx::query!(
             r#"SELECT channel_id, disabled_event_types, section_mute_override
@@ -114,7 +114,7 @@ impl ChannelNotificationSettingsRepository for PgChannelNotificationSettingsRepo
 
     async fn update(
         &self,
-        user: MacroUserIdStr<'_>,
+        user: QuewdUserIdStr<'_>,
         channel_id: Uuid,
         change: &ChannelNotificationSettingsChange,
     ) -> Result<ChannelNotificationSettings, ChannelSettingsWriteError> {
@@ -176,7 +176,7 @@ impl ChannelNotificationSettingsRepository for PgChannelNotificationSettingsRepo
         Ok(updated)
     }
 
-    async fn reset(&self, user: MacroUserIdStr<'_>, channel_id: Uuid) -> Result<(), Report> {
+    async fn reset(&self, user: QuewdUserIdStr<'_>, channel_id: Uuid) -> Result<(), Report> {
         let mut tx = self.0.begin().await?;
         sqlx::query!(
             "DELETE FROM user_channel_notification_setting WHERE user_id = $1 AND channel_id = $2",
@@ -196,8 +196,8 @@ impl ChannelNotificationSettingsRepository for PgChannelNotificationSettingsRepo
 pub(crate) async fn settings_for_recipients(
     pool: &PgPool,
     channel_id: Uuid,
-    user_ids: &[MacroUserIdStr<'_>],
-) -> Result<HashMap<MacroUserIdStr<'static>, ChannelNotificationSettings>, Report> {
+    user_ids: &[QuewdUserIdStr<'_>],
+) -> Result<HashMap<QuewdUserIdStr<'static>, ChannelNotificationSettings>, Report> {
     let ids: Vec<String> = user_ids.iter().map(|id| id.to_string()).collect();
     let rows = sqlx::query!(
         r#"SELECT user_id, disabled_event_types, section_mute_override
@@ -212,7 +212,7 @@ pub(crate) async fn settings_for_recipients(
     Ok(rows
         .into_iter()
         .filter_map(|row| {
-            let user_id = MacroUserIdStr::parse_from_str(&row.user_id)
+            let user_id = QuewdUserIdStr::parse_from_str(&row.user_id)
                 .map(CowLike::into_owned)
                 .ok()?;
             let settings = settings(row.disabled_event_types, row.section_mute_override);

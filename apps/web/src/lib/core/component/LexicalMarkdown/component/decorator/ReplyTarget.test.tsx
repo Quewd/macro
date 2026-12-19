@@ -22,7 +22,7 @@ vi.mock('@core/constant/featureFlags', async (importOriginal) => ({
 }));
 vi.mock('@core/user', () => ({
   getDisplayName: () => 'Eric',
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
 }));
 vi.mock('@core/util/openInNewSplit', () => ({
   openInNewSplitForMention: () => true,

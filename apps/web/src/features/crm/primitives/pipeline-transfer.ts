@@ -1,5 +1,5 @@
 import type { CellWrite } from '@core/database-sql/generated/types';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import {
   databaseCsvMessage,

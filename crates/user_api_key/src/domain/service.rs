@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{
     CreatedUserApiKey, UserApiKey, UserApiKeyError, UserApiKeyId, UserApiKeyInfo,
@@ -37,7 +37,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn create_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> Result<CreatedUserApiKey, UserApiKeyError> {
         let name = normalize_key_name(name)?;
@@ -65,7 +65,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn replace_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> Result<CreatedUserApiKey, UserApiKeyError> {
         let name = normalize_key_name(name)?;
@@ -83,7 +83,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn create_key_once(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
     ) -> Result<Option<CreatedUserApiKey>, UserApiKeyError> {
         let name = normalize_key_name(name)?;
@@ -101,7 +101,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn revoke_named_before(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         name: &str,
         key: &UserApiKey,
     ) -> Result<u64, UserApiKeyError> {
@@ -116,7 +116,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn list_keys(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Vec<UserApiKeyInfo>, UserApiKeyError> {
         Ok(self
             .repo
@@ -128,7 +128,7 @@ where
     #[tracing::instrument(err, skip_all)]
     async fn delete_key(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: UserApiKeyId,
     ) -> Result<(), UserApiKeyError> {
         let removed = self

@@ -1,9 +1,9 @@
 use super::*;
 use ai_billing::{AiAdmissionError, DenyReason};
 use axum::{body::Body, http::Request};
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::Mutex;
@@ -19,13 +19,13 @@ const TEST_FUSION_USER_ID: &str = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 #[derive(Clone)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
+impl QuewdAuthorizationService for FakeAuthorization {
     async fn authorize(
         &self,
         jwt: &str,
-    ) -> std::result::Result<UserContext, Report<MacroAuthorizationError>> {
+    ) -> std::result::Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: TEST_USER.to_string(),
@@ -40,7 +40,7 @@ impl MacroAuthorizationService for FakeAuthorization {
         jwt: &str,
     ) -> std::result::Result<
         quewd_authorization::ValidatedCredential,
-        Report<MacroAuthorizationError>,
+        Report<QuewdAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
@@ -51,15 +51,15 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> std::result::Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> std::result::Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 struct FakeImportService {
-    calls: Mutex<Vec<(MacroUserIdStr<'static>, ImportSource)>>,
+    calls: Mutex<Vec<(QuewdUserIdStr<'static>, ImportSource)>>,
     outcome: Mutex<Option<Result<bool>>>,
-    cancels: Mutex<Vec<MacroUserIdStr<'static>>>,
+    cancels: Mutex<Vec<QuewdUserIdStr<'static>>>,
     /// A cancel finds the ledger busy.
     busy: std::sync::atomic::AtomicBool,
 }
@@ -67,7 +67,7 @@ struct FakeImportService {
 impl NotionWorkspaceImporter for FakeImportService {
     async fn prepare_notion_import(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _scope: import_notion::domain::model::ImportScope,
         _sharing: Option<crate::domain::models::NotionSharing>,
         _wait: std::time::Duration,
@@ -77,7 +77,7 @@ impl NotionWorkspaceImporter for FakeImportService {
 
     async fn notion_import_report(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
     ) -> Result<NotionImportReport> {
         let cancelled = !self.cancels.lock().unwrap().is_empty();
         Ok(NotionImportReport {
@@ -93,7 +93,7 @@ impl NotionWorkspaceImporter for FakeImportService {
 
     async fn attach_notion_review(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _review_id: Uuid,
         _session_id: agent_session::domain::model::AgentSessionId,
     ) -> Result<u64> {
@@ -102,14 +102,14 @@ impl NotionWorkspaceImporter for FakeImportService {
 
     async fn start_notion_write(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _review_id: Uuid,
         _choices: crate::domain::models::NotionWriteChoices,
     ) -> Result<NotionImportReport> {
         unimplemented!("routes never write")
     }
 
-    async fn cancel_notion_import(&self, user: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn cancel_notion_import(&self, user: &QuewdUserIdStr<'static>) -> Result<bool> {
         if self.busy.load(std::sync::atomic::Ordering::SeqCst) {
             return Err(crate::domain::ports::ImportError::LedgerBusy);
         }
@@ -121,20 +121,20 @@ impl NotionWorkspaceImporter for FakeImportService {
 impl ImportService for FakeImportService {
     async fn start_discovery(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> Result<bool> {
         self.calls.lock().unwrap().push((user, source));
         self.outcome.lock().unwrap().take().unwrap()
     }
 
-    async fn state(&self, _user: MacroUserIdStr<'static>) -> Result<ImportState> {
+    async fn state(&self, _user: QuewdUserIdStr<'static>) -> Result<ImportState> {
         unimplemented!("discovery must not read state")
     }
 
     async fn run_import(
         &self,
-        _user: MacroUserIdStr<'static>,
+        _user: QuewdUserIdStr<'static>,
         _import_ids: Vec<Uuid>,
         _discard_ids: Vec<Uuid>,
     ) -> Result<RunImportOutcome> {
@@ -151,7 +151,7 @@ fn discovery_router(outcome: Result<bool>) -> (Router, Arc<FakeImportService>) {
     });
     let router = import_router(ImportRouterState {
         service: service.clone(),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     });
     (router, service)
 }
@@ -220,7 +220,7 @@ async fn discovery_accepts_slack_idempotently_and_forwards_identity() {
         assert_eq!(
             *service.calls.lock().unwrap(),
             vec![(
-                MacroUserIdStr::parse_from_str(TEST_USER).unwrap(),
+                QuewdUserIdStr::parse_from_str(TEST_USER).unwrap(),
                 ImportSource::Slack
             )]
         );
@@ -330,7 +330,7 @@ async fn cancelling_a_notion_import_cancels_it_for_the_caller_and_reports_where_
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
         service.cancels.lock().unwrap().as_slice(),
-        [MacroUserIdStr::parse_from_str(TEST_USER)
+        [QuewdUserIdStr::parse_from_str(TEST_USER)
             .unwrap()
             .into_owned()]
     );
@@ -345,7 +345,7 @@ async fn cancelling_a_notion_import_cancels_it_for_the_caller_and_reports_where_
 impl WorkspaceImporter for FakeImportService {
     async fn workspace_import_rolled_out(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
     ) -> bool {
         true
@@ -353,7 +353,7 @@ impl WorkspaceImporter for FakeImportService {
 
     async fn approve_workspace_dependencies(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: &[Uuid],
@@ -363,7 +363,7 @@ impl WorkspaceImporter for FakeImportService {
 
     async fn review_workspace_dependencies(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: &[Uuid],
@@ -374,7 +374,7 @@ impl WorkspaceImporter for FakeImportService {
 
     async fn prepare_workspace_import(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Option<crate::domain::models::NotionSharing>,
         _: std::time::Duration,
@@ -383,7 +383,7 @@ impl WorkspaceImporter for FakeImportService {
     }
     async fn workspace_import_report(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> Result<NotionImportReport> {
         self.calls.lock().unwrap().push((user.clone(), source));
@@ -391,7 +391,7 @@ impl WorkspaceImporter for FakeImportService {
     }
     async fn attach_workspace_review(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: agent_session::domain::model::AgentSessionId,
@@ -400,7 +400,7 @@ impl WorkspaceImporter for FakeImportService {
     }
     async fn release_workspace_review(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
     ) -> Result<()> {
@@ -408,7 +408,7 @@ impl WorkspaceImporter for FakeImportService {
     }
     async fn start_workspace_write(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: ImportSource,
         _: Uuid,
         _: crate::domain::models::NotionWriteChoices,
@@ -417,7 +417,7 @@ impl WorkspaceImporter for FakeImportService {
     }
     async fn cancel_workspace_import(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
     ) -> Result<bool> {
         self.calls.lock().unwrap().push((user.clone(), source));
@@ -489,7 +489,7 @@ fn ledger_row(source: ImportSource, foreign_id: &str, status: ImportStatus) -> I
 impl ImportStager for FakeImportService {
     async fn stage(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         _initiator: Initiator,
         source: ImportSource,
         foreign_id: &str,
@@ -513,7 +513,7 @@ impl ImportStager for FakeImportService {
 
     async fn record_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         _initiator: Initiator,
         source: ImportSource,
         foreign_id: &str,
@@ -533,7 +533,7 @@ impl ImportStager for FakeImportService {
 
     async fn discard_entity(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         id: Uuid,
     ) -> Result<DiscardOutcome> {
         Ok(if id.is_nil() {
@@ -545,7 +545,7 @@ impl ImportStager for FakeImportService {
 
     async fn list_entities(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: Option<ImportSource>,
         status: Option<ImportStatus>,
     ) -> Result<Vec<ImportEntity>> {
@@ -562,7 +562,7 @@ impl ImportStager for FakeImportService {
 impl NotionPageImporter for FakeImportService {
     async fn import_notion_page(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         page_url_or_id: &str,
     ) -> Result<ImportNotionPageOutcome> {
         self.calls

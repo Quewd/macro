@@ -39,7 +39,7 @@ fn snapshot() -> Inventory {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn failed_relationships_are_reported_and_retry_reuses_the_created_task(pool: PgPool) {
     let owner = teammate(&pool, "tracker-links", Uuid::now_v7()).await;
     let tracker = TaskTracker::new();
@@ -157,7 +157,7 @@ async fn failed_relationships_are_reported_and_retry_reuses_the_created_task(poo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn linking_a_teammates_copy_never_rewrites_its_relationships(pool: PgPool) {
     // Asana, like Jira, keeps one team copy through its own team index.
     for (source, issue_kind) in [
@@ -225,7 +225,7 @@ async fn linking_a_teammates_copy_never_rewrites_its_relationships(pool: PgPool)
         assert_eq!(b.team_id, None);
     }
 }
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn failed_projects_keep_child_relationships_retryable(pool: PgPool) {
     let owner = user("tracker-projects");
     let tracker = TaskTracker::new();
@@ -336,7 +336,7 @@ async fn failed_projects_keep_child_relationships_retryable(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_failed_project_whose_row_stays_busy_leaves_the_rest_written(pool: PgPool) {
     let owner = user("tracker-busy-project");
     let tracker = TaskTracker::new();
@@ -441,7 +441,7 @@ async fn a_failed_project_whose_row_stays_busy_leaves_the_rest_written(pool: PgP
     assert_eq!(run.status, RunStatus::Completed, "{run:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reviewed_tracker_visibility_controls_deferred_sharing(pool: PgPool) {
     use crate::domain::ports::ImportVisibility;
     for source in [
@@ -526,7 +526,7 @@ async fn reviewed_tracker_visibility_controls_deferred_sharing(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teamless_shared_verdict_still_reaches_each_tracker_writer(pool: PgPool) {
     for source in [
         ImportSource::Linear,
@@ -575,7 +575,7 @@ async fn a_teamless_shared_verdict_still_reaches_each_tracker_writer(pool: PgPoo
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn shared_tracker_retry_clears_the_sources_personal_omission_notice(pool: PgPool) {
     let owner = teammate(&pool, "tracker-personal-notice", Uuid::now_v7()).await;
     let tracker = TaskTracker::new();
@@ -747,7 +747,7 @@ enum Stop {
 /// partial approval an older binary left claims nothing, so it writes
 /// nothing rather than guessing. Every tracker approves this way (Asana and
 /// ClickUp shown).
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_adopted_write_resumes_only_from_the_committed_approval(pool: PgPool) {
     use crate::domain::ports::{ImportVisibility, ReviewedApproval};
     let stops = [
@@ -929,7 +929,7 @@ async fn an_adopted_write_resumes_only_from_the_committed_approval(pool: PgPool)
 /// A ready plan reports as the review its run records, with the inventory's
 /// warnings, whether it has no rows at all or only rows an earlier import
 /// holds (those keep their earlier review).
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_ready_plan_reports_as_its_review_with_its_warnings(pool: PgPool) {
     let owner = user("asana-ready-report");
     let source = ImportSource::Asana;

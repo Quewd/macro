@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use hosted_runtimes::domain::operator::AgentWake;
 use hosted_runtimes::domain::service::ComputerError;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
@@ -18,8 +18,8 @@ const ADA: &str = "macro|ada@example.com";
 const BEA: &str = "macro|bea@example.com";
 const CAL: &str = "macro|cal@example.com";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(id.to_owned()).unwrap()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(id.to_owned()).unwrap()
 }
 
 /// Records whom it woke; fails its first `failures` calls.
@@ -32,7 +32,7 @@ struct FakeWaker {
 impl AgentWaker for FakeWaker {
     async fn wake_agent(
         &self,
-        agent: &MacroUserIdStr<'static>,
+        agent: &QuewdUserIdStr<'static>,
     ) -> Result<AgentWake, ComputerError> {
         {
             let mut failures = self.failures.lock().unwrap();
@@ -52,7 +52,7 @@ impl AgentWaker for FakeWaker {
 /// its first `failures` lookups.
 #[derive(Default)]
 struct FakeAudience {
-    teammates: Vec<(MacroUserIdStr<'static>, WakeCause)>,
+    teammates: Vec<(QuewdUserIdStr<'static>, WakeCause)>,
     lookups: Mutex<u32>,
     failures: Mutex<u32>,
 }
@@ -61,7 +61,7 @@ impl TeammateAudience for FakeAudience {
     async fn teammates_to_wake(
         &self,
         _: &PostedMessage,
-    ) -> anyhow::Result<Vec<(MacroUserIdStr<'static>, WakeCause)>> {
+    ) -> anyhow::Result<Vec<(QuewdUserIdStr<'static>, WakeCause)>> {
         *self.lookups.lock().unwrap() += 1;
         {
             let mut failures = self.failures.lock().unwrap();
@@ -280,7 +280,7 @@ async fn woken_for(pool: &PgPool, message: PostedMessage) -> Vec<(String, WakeCa
     woken
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn teammates_are_woken_for_their_dms_threads_and_mentions(pool: PgPool) {
     person(&pool, PERSON).await;
     let team = Uuid::now_v7();

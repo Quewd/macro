@@ -7,7 +7,7 @@
 
 use crate::domain::models::{ConnectorId, ConnectorKey, Result, Status};
 use crate::domain::service::McpConnectionsService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -75,7 +75,7 @@ pub(crate) trait AppDirectory: Send + Sync {
     /// first, from `cursor`.
     async fn search(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: u32,
@@ -85,7 +85,7 @@ pub(crate) trait AppDirectory: Send + Sync {
     /// identity.
     async fn retrieve(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, rootcause::Report>;
 
@@ -93,7 +93,7 @@ pub(crate) trait AppDirectory: Send + Sync {
     /// connected it.
     async fn tools(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Vec<AppTool>, rootcause::Report>;
 }
@@ -104,7 +104,7 @@ pub trait ConnectorCatalogService: Send + Sync + 'static {
     /// is clamped to 1..=50 and defaults to 20.
     fn search(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: Option<u32>,
@@ -114,7 +114,7 @@ pub trait ConnectorCatalogService: Send + Sync + 'static {
     /// catalog has no such app.
     fn inspect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> impl Future<Output = Result<Option<AppDetails>>> + Send;
 }
@@ -148,7 +148,7 @@ impl<C: McpConnectionsService> ConnectorCatalogService for Catalog<C> {
     #[tracing::instrument(name = "connectors.catalog_search", skip(self, user, search), err, fields(apps = tracing::field::Empty))]
     async fn search(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         search: Option<&str>,
         cursor: Option<&str>,
         limit: Option<u32>,
@@ -164,7 +164,7 @@ impl<C: McpConnectionsService> ConnectorCatalogService for Catalog<C> {
     #[tracing::instrument(name = "connectors.catalog_inspect", skip(self, user), err)]
     async fn inspect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<AppDetails>> {
         let Some(entry) = self.directory.retrieve(user, app).await? else {

@@ -28,9 +28,9 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_event_broker::NoopMacroEventBroker;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_event_broker::NoopQuewdEventBroker;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use models_databases::*;
 use properties::PropertiesPgRepo;
 use serde_json::json;
@@ -42,7 +42,7 @@ const OWNER: &str = "macro|pipeline-owner@quewd.com";
 const MEMBER: &str = "macro|pipeline-member@quewd.com";
 const OUTSIDER: &str = "macro|pipeline-outsider@quewd.com";
 type Access = EntityAccessServiceImpl<PgAccessRepository>;
-type DatabaseService = PgDatabasesService<NoOpTableEventPublisher, NoopMacroEventBroker, Access>;
+type DatabaseService = PgDatabasesService<NoOpTableEventPublisher, NoopQuewdEventBroker, Access>;
 type Service = PipelineServiceImpl<
     PgPipelineRepo<PgCellStore<PropertiesPgRepo>>,
     DatabaseService,
@@ -69,8 +69,8 @@ impl DefaultStageStore for Stages {
         ]))
     }
 }
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 fn team_receipt(team: Uuid, id: &str) -> CrmTeamReceipt<MemberTeamRole> {
     CrmTeamReceipt::from_team_receipt(
@@ -151,7 +151,7 @@ async fn fixture(pool: &PgPool) -> (Service, Arc<DatabaseService>, Arc<Access>, 
         pool.clone(),
         a.clone(),
         NoOpTableEventPublisher,
-        NoopMacroEventBroker,
+        NoopQuewdEventBroker,
     ));
     let svc = Service::new(
         PgPipelineRepo::new(
@@ -224,7 +224,7 @@ fn inserted(result: &[OpResult]) -> RowId {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn private_defaults_team_sharing_and_revocation_cover_database_and_rows(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -379,7 +379,7 @@ async fn private_defaults_team_sharing_and_revocation_cover_database_and_rows(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn primary_record_is_required_and_protected_but_can_repeat(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -468,7 +468,7 @@ async fn primary_record_is_required_and_protected_but_can_repeat(pool: PgPool) {
     write(&s, &a, &p, vec![insert(&p, company)]).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn generic_pipeline_holds_free_form_rows_without_record_references(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let p = s
@@ -508,7 +508,7 @@ async fn generic_pipeline_holds_free_form_rows_without_record_references(pool: P
     // It shows in navigation, and never as a place a CRM record is tracked.
     let listed = s.list(team_receipt(team, OWNER)).await.unwrap();
     assert!(listed.iter().any(|entry| entry.pipeline.id == p.id));
-    let owner = MacroUserIdStr::try_from(OWNER.to_string()).unwrap();
+    let owner = QuewdUserIdStr::try_from(OWNER.to_string()).unwrap();
     assert!(
         s.entries(&owner, PipelineRecordType::Company, &[company])
             .await
@@ -551,7 +551,7 @@ async fn generic_pipeline_holds_free_form_rows_without_record_references(pool: P
     write(&s, &a, &p, vec![row]).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn references_can_cross_teams_only_when_the_editor_has_record_access(pool: PgPool) {
     let (s, _, a, team, _) = fixture(&pool).await;
     let other_team = Uuid::now_v7();
@@ -599,7 +599,7 @@ async fn references_can_cross_teams_only_when_the_editor_has_record_access(pool:
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn custom_columns_use_core_validation_and_preserve_values(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -655,7 +655,7 @@ async fn custom_columns_use_core_validation_and_preserve_values(pool: PgPool) {
     }))]).await, Err(PipelineError::Database(DatabaseError::InvalidOp(_)))));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn contact_pipelines_and_lifecycle_preserve_crm_records(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let contact = Uuid::now_v7();
@@ -728,7 +728,7 @@ async fn contact_pipelines_and_lifecycle_preserve_crm_records(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pipeline_storage_is_available_without_email_consent(pool: PgPool) {
     let (s, _, _, team, _) = fixture(&pool).await;
     assert!(
@@ -758,7 +758,7 @@ async fn pipeline_storage_is_available_without_email_consent(pool: PgPool) {
     assert_eq!(count, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn migration_rollback_preserves_records_and_grants(pool: PgPool) {
     let (s, _db, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -809,7 +809,7 @@ async fn migration_rollback_preserves_records_and_grants(pool: PgPool) {
 }
 
 #[cfg(feature = "inbound")]
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPool) {
     use axum::{
         Router,
@@ -818,8 +818,8 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
     };
     use crm::inbound::pipelines::{PipelineRouterState, router};
     use quewd_authorization::{
-        InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-        MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
+        InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+        QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
     use tower::ServiceExt;
     #[derive(Clone)]
@@ -830,11 +830,11 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
             jwt: &str,
         ) -> Result<
             quewd_authorization::ValidatedCredential,
-            rootcause::Report<MacroAuthorizationError>,
+            rootcause::Report<QuewdAuthorizationError>,
         > {
             if jwt != "owner" && jwt != "outsider" {
                 return Err(rootcause::Report::new(
-                    MacroAuthorizationError::InvalidCredentials,
+                    QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
             Ok(quewd_authorization::ValidatedCredential {
@@ -857,8 +857,8 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
         router(PipelineRouterState {
             service: Arc::new(service),
             access,
-            authorization: MacroAuthorizationState::new(Arc::new(
-                MacroAuthorizationServiceImpl::new(
+            authorization: QuewdAuthorizationState::new(Arc::new(
+                QuewdAuthorizationServiceImpl::new(
                     Token,
                     InternalAuthConfig {
                         api_key: "test-only".into(),
@@ -1006,7 +1006,7 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
     assert_eq!(body.as_array().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn queried_rows_filter_and_sort_before_paging_and_retain_hidden_records(pool: PgPool) {
     use databases::domain::storage::StorageRowsQuery;
     use models_properties::service::property_value::PropertyValue;
@@ -1163,7 +1163,7 @@ fn channel_grants(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn editors_share_with_people_and_only_the_owner_changes_team_access(pool: PgPool) {
     let (s, _db, a, team, _) = fixture(&pool).await;
     let owner = fresh_user(&pool, Some(team)).await;
@@ -1348,7 +1348,7 @@ async fn editors_share_with_people_and_only_the_owner_changes_team_access(pool: 
 #[path = "pipelines/requirements.rs"]
 mod requirements;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn board_positions_survive_reads_and_stay_with_the_authorized_pipeline(pool: PgPool) {
     use databases::domain::storage::DatabaseStorageService;
 

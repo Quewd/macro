@@ -4,7 +4,7 @@ use crate::domain::draft_reply::{
     DraftReplyStore, DraftReplyTrigger, ReplyAddress, ReplyThread, ReplyThreadMessage, WriteClaim,
 };
 use crate::outbound::email_pg_repo::draft;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::str::FromStr;
@@ -53,7 +53,7 @@ fn model(stored: Option<String>) -> Option<DraftModelId> {
 }
 
 impl DraftReplyStore for DraftReplyPg {
-    async fn settings(&self, user: &MacroUserIdStr<'_>) -> Result<DraftReplySettings, Report> {
+    async fn settings(&self, user: &QuewdUserIdStr<'_>) -> Result<DraftReplySettings, Report> {
         let row = sqlx::query!(
             "SELECT click_model, ahead_enabled, ahead_model
              FROM email_draft_reply_settings WHERE user_id = $1",
@@ -72,7 +72,7 @@ impl DraftReplyStore for DraftReplyPg {
 
     async fn save_settings(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         settings: &DraftReplySettings,
     ) -> Result<(), Report> {
         sqlx::query!(
@@ -99,7 +99,7 @@ impl DraftReplyStore for DraftReplyPg {
     #[tracing::instrument(name = "email.draft_reply.read_thread", skip_all, err)]
     async fn owned_thread(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Option<ReplyThread>, Report> {
         // The person's own inbox only: not a delegated inbox, not a share.
@@ -209,19 +209,19 @@ impl DraftReplyStore for DraftReplyPg {
 
     async fn claim_write(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         claim: WriteClaim,
     ) -> Result<ClaimedWrite, Report> {
-        Ok(draft::claim_macro_reply_write(&self.pool, user.as_ref(), claim).await?)
+        Ok(draft::claim_quewd_reply_write(&self.pool, user.as_ref(), claim).await?)
     }
 
     async fn finish_write(&self, write_id: Uuid) -> Result<(), Report> {
-        Ok(draft::finish_macro_reply_write(&self.pool, write_id).await?)
+        Ok(draft::finish_quewd_reply_write(&self.pool, write_id).await?)
     }
 
     async fn origins(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Vec<DraftReplyOrigin>, Report> {
         let rows = sqlx::query!(

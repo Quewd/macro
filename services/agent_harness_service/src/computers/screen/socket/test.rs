@@ -147,7 +147,7 @@ fn lease_of(user: &str, session: SessionId) -> Lease {
         computer_id: ComputerId::new_from_uuid(uuid::Uuid::from_u128(0xC0)),
         session_id: session,
         driver: Driver {
-            user_id: MacroUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
+            user_id: QuewdUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
             name: Some("Alice".to_owned()),
         },
         agent_user_id: None,
@@ -170,8 +170,8 @@ fn a_tab_whose_lease_moved_to_another_tab_is_told_it_does_not_drive_here() {
 #[test]
 fn any_tab_of_the_driver_may_hand_back_and_nobody_else() {
     let moved = lease_of("alice", SessionId::new());
-    let alice = MacroUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap();
-    let bob = MacroUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap();
+    let alice = QuewdUserIdStr::try_from("macro|alice@example.com".to_owned()).unwrap();
+    let bob = QuewdUserIdStr::try_from("macro|bob@example.com".to_owned()).unwrap();
 
     assert!(may_hand_back(Some(&moved), &alice));
     assert!(!may_hand_back(Some(&moved), &bob));
@@ -229,7 +229,7 @@ mod over_the_wire {
     use computer_screen::outbound::pg::PgScreenRepo;
     use futures::{SinkExt as _, StreamExt as _};
     use harness_id::HarnessId;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::PgPool;
     use team_agents::domain::activity::{ActivityKind, ActivityLine, ActivityStore as _};
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
@@ -238,7 +238,7 @@ mod over_the_wire {
     use tokio_util::task::TaskTracker;
 
     use super::*;
-    use crate::computers::screen::access::{HarnessScreenAccess, MacroPeople};
+    use crate::computers::screen::access::{HarnessScreenAccess, QuewdPeople};
     use crate::computers::screen::clipboard_secrets::ClearClipboard;
     use crate::computers::screen::guest_files::GuestFiles;
     use crate::computers::screen::media::VncMedia;
@@ -379,9 +379,9 @@ mod over_the_wire {
             harness_id: HarnessId::TEST_A,
             computer_id: COMPUTER,
             agent_user_id: Some(
-                MacroUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap(),
+                QuewdUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap(),
             ),
-            user_id: MacroUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
+            user_id: QuewdUserIdStr::try_from(format!("macro|{user}@example.com")).unwrap(),
             transport: Transport::Vnc,
             surface: Surface::Desktop,
             mode,
@@ -456,7 +456,7 @@ mod over_the_wire {
                 hosted_runtimes::domain::rollout::ComputerRollout::default(),
                 hosted_runtimes::outbound::pg::PgComputerAgents::new(pool.clone()),
             ),
-            MacroPeople::new(pool),
+            QuewdPeople::new(pool),
         ));
         let xvnc = Arc::new(FakeXvnc {
             script: Mutex::new(script),
@@ -573,7 +573,7 @@ mod over_the_wire {
         assert_relay_summary(journey, "ticket_redeemed", "socket_error");
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_successful_socket_emits_one_relay_summary_after_stop(pool: PgPool) {
         crate::test_spans::exported_spans();
         let rig = rig(pool, grant("viewer", Mode::View)).await;
@@ -631,7 +631,7 @@ mod over_the_wire {
         }
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_driver_takes_over_and_hands_back_with_a_note(pool: PgPool) {
         let rig = rig(pool.clone(), grant("alice", Mode::Drive)).await;
         let mut client = connect(&rig).await;
@@ -663,7 +663,7 @@ mod over_the_wire {
         assert_eq!(drive.end_reason.as_deref(), Some("handBack"));
         let notices = rig
             .screens
-            .claim_notices(&MacroUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap())
+            .claim_notices(&QuewdUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap())
             .await
             .unwrap();
         assert_eq!(notices.len(), 2);
@@ -672,7 +672,7 @@ mod over_the_wire {
 
     /// The agent's status line rides on every `state`, and a changed line
     /// sends a new one.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn the_agents_line_is_shown_and_sent_again_when_it_changes(pool: PgPool) {
         let owner = uuid::Uuid::from_u128(0x11);
         let scout = uuid::Uuid::from_u128(0x22);
@@ -720,7 +720,7 @@ mod over_the_wire {
         .await
         .unwrap();
         let store = team_agents::outbound::pg_activity::PgActivityStore::new(pool.clone());
-        let scout = MacroUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap();
+        let scout = QuewdUserIdStr::try_from("macro|scout@example.com".to_owned()).unwrap();
         store
             .write(
                 &scout,
@@ -775,7 +775,7 @@ mod over_the_wire {
 
     /// A tab that missed a newer drive of the same person, and hands back
     /// the drive it knew, ends nothing: the newer drive goes on.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_stale_tab_cannot_hand_back_a_newer_drive(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let mut stale = connect(&rig).await;
@@ -815,7 +815,7 @@ mod over_the_wire {
         );
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_viewer_cannot_take_over_or_type(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::View)).await;
         let mut client = connect(&rig).await;
@@ -835,7 +835,7 @@ mod over_the_wire {
         assert_eq!(control_of(&mut client, "error").await["code"], "notDriver");
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn raw_input_from_a_socket_that_does_not_drive_never_reaches_the_guest(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let mut client = connect(&rig).await;
@@ -861,7 +861,7 @@ mod over_the_wire {
         );
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_driver_who_loses_access_is_ended_and_frees_the_agent(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let mut client = connect(&rig).await;
@@ -900,7 +900,7 @@ mod over_the_wire {
     /// A viewer who only watches never gets the guest's clipboard: neither
     /// what the agent copies nor what the driver pastes. Large and extended
     /// cut texts are skipped whole, so what follows still arrives.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_viewer_who_only_watches_never_gets_the_guests_clipboard(pool: PgPool) {
         let plain_small: Vec<u8> = (0..100_000u32)
             .map(|index| b'a' + (index % 26) as u8)
@@ -968,7 +968,7 @@ mod over_the_wire {
 
     /// A viewer on a slow link that keeps sending (frame requests, pointer
     /// moves) must not wedge its socket: access is still rechecked.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_slow_viewer_that_keeps_sending_does_not_wedge_the_socket(pool: PgPool) {
         let rig = rig(pool.clone(), grant("alice", Mode::View)).await;
         // Same rig, flooding guest.
@@ -1050,7 +1050,7 @@ mod over_the_wire {
         );
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_socket_whose_access_cannot_be_checked_ends_after_three_tries(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::View)).await;
         let mut client = connect(&rig).await;
@@ -1093,7 +1093,7 @@ mod over_the_wire {
     /// A viewer whose bytes fill the media's queue, because the guest stopped
     /// reading them, never stops the socket's own loop: access is still
     /// rechecked, well before the guest counts as stuck.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_full_input_queue_never_stalls_the_socket(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1124,7 +1124,7 @@ mod over_the_wire {
         assert_eq!(ended["reason"], "accessRevoked");
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_socket_whose_row_was_ended_as_lost_ends(pool: PgPool) {
         let rig = rig(pool.clone(), grant("alice", Mode::View)).await;
         let mut client = connect(&rig).await;
@@ -1238,7 +1238,7 @@ mod over_the_wire {
     /// A drive that ends while the first typed input's injector connects:
     /// the socket reads the lease again and drops the input; the key never
     /// reaches the guest.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_drive_lost_while_the_injector_connects_types_nothing(pool: PgPool) {
         let guest = Arc::new(HeldInjector::default());
         let rig = rig_with(
@@ -1294,7 +1294,7 @@ mod over_the_wire {
         (session, lease)
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn typed_input_waits_for_the_injector_only_within_the_drive(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let (session, lease) = alice_drives(&rig.screens).await;
@@ -1330,7 +1330,7 @@ mod over_the_wire {
     /// A drive that ends while the injector connects (handed back from
     /// another tab) lets the waiting input through neither: the loop can't
     /// see the change meanwhile, so the lease is read after the connect.
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn typed_input_after_a_hand_back_during_the_connect_never_goes_in(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let (session, lease) = alice_drives(&rig.screens).await;
@@ -1371,7 +1371,7 @@ mod over_the_wire {
         hidden_for: Duration::from_millis(200),
     };
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_tab_that_never_says_it_is_visible_is_closed_as_idle(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1387,7 +1387,7 @@ mod over_the_wire {
         assert_eq!(control_of(&mut client, "ended").await["reason"], "idle");
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_visible_tab_stays_and_a_hidden_one_closes_soon_after(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1425,7 +1425,7 @@ mod over_the_wire {
         );
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_forgotten_take_over_hands_the_agent_back(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1450,7 +1450,7 @@ mod over_the_wire {
         assert_eq!(rig.screens.lease(COMPUTER).await.unwrap(), None);
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_take_over_after_losing_access_ends_the_socket_at_once(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1475,7 +1475,7 @@ mod over_the_wire {
         assert_eq!(rig.screens.lease(COMPUTER).await.unwrap(), None);
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn a_take_over_whose_access_cannot_be_checked_is_refused(pool: PgPool) {
         let rig = rig_with(
             pool,
@@ -1502,7 +1502,7 @@ mod over_the_wire {
         assert_eq!(control_of(&mut client, "state").await["drivingHere"], true);
     }
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn viewers_see_who_drives_by_name_never_by_user_id(pool: PgPool) {
         let rig = rig(pool, grant("alice", Mode::Drive)).await;
         let mut client = connect(&rig).await;

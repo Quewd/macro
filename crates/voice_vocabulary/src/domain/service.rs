@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{
     MAX_DICTIONARY_BYTES, MAX_SNIPPETS_BYTES, VoiceVocabulary, VoiceVocabularyError,
@@ -27,7 +27,7 @@ impl<R: VoiceVocabularyRepo> VoiceVocabularyService for VoiceVocabularyServiceIm
     #[tracing::instrument(err, skip_all)]
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<VoiceVocabulary, VoiceVocabularyError> {
         self.repo
             .get(user_id)
@@ -44,7 +44,7 @@ impl<R: VoiceVocabularyRepo> VoiceVocabularyService for VoiceVocabularyServiceIm
     ))]
     async fn set(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         vocabulary: VoiceVocabulary,
     ) -> Result<(), VoiceVocabularyError> {
         if vocabulary.dictionary.len() > MAX_DICTIONARY_BYTES

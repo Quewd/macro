@@ -4,7 +4,7 @@ import type {
   CapUse,
 } from '../../../generated/email/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import {
   AgentMailMessage,
   type AgentMailSendResult,
@@ -94,7 +94,7 @@ export type AgentMailPage = {
  */
 export class AgentMailboxNamespace {
   /** Bind the agent mailbox operations to this authenticated client. */
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * The caller's mailbox: its address and, on a deployment with no real

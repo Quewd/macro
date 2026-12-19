@@ -19,7 +19,7 @@ impl Inboxes {
 impl OwnerInboxes for Inboxes {
     async fn among(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         inboxes: &[Uuid],
     ) -> std::result::Result<Vec<Uuid>, crate::domain::ports::OwnerInboxesError> {
         assert_eq!(owner.as_ref(), user().as_ref());

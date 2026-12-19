@@ -7,9 +7,9 @@ use axum::{
 use http_body_util::BodyExt;
 use model_user::UserContext;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::{Value, json};
 use tower::ServiceExt;
@@ -22,10 +22,10 @@ const USER_ID: &str = "macro|sections-router@quewd.com";
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "valid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: USER_ID.to_string(),
@@ -38,7 +38,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -48,8 +48,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -61,14 +61,14 @@ struct MemoryRepo {
 impl SectionsRepo for MemoryRepo {
     async fn get(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<StoredSections>, SectionsError> {
         Ok(self.stored.lock().unwrap().clone())
     }
 
     async fn put(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         document: &Value,
         base_version: i64,
     ) -> Result<i64, SectionsError> {
@@ -88,7 +88,7 @@ impl SectionsRepo for MemoryRepo {
 fn app() -> Router {
     conversation_sections_router(SectionsRouterState::new(
         Arc::new(MemoryRepo::default()),
-        MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 

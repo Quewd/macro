@@ -1,5 +1,5 @@
 import { UserCardTrigger } from '@core/component/UserCardTrigger';
-import { getDisplayNameParts, getShownEmailFor, tryMacroId } from '@core/user';
+import { getDisplayNameParts, getShownEmailFor, tryQuewdId } from '@core/user';
 import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useBotProfile } from '@queries/bots/profiles';
 import { queryReadyGate } from '@queries/gate';
@@ -29,7 +29,7 @@ export function UserMention(props: UserMentionDecoratorProps) {
   const propDisplayName = () => props.displayName?.trim() ?? '';
 
   const macroId = createMemo(() =>
-    props.userId ? tryMacroId(userId()) : undefined
+    props.userId ? tryQuewdId(userId()) : undefined
   );
 
   // An agent mention shows the agent's name as it is now; the name stored in

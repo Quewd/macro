@@ -5,13 +5,13 @@ quewd_env_var::maybe_env_var! {
     struct RedisUrl;
 }
 
-fn cache() -> MacroCache {
+fn cache() -> QuewdCache {
     let redis_url = RedisUrl::new();
     let url = redis_url
         .as_ref()
         .and_then(RedisUrl::value)
         .unwrap_or("redis://127.0.0.1:6379");
-    MacroCache::new(url)
+    QuewdCache::new(url)
 }
 
 fn fresh_code(label: &str) -> String {
@@ -90,7 +90,7 @@ async fn a_restored_session_redeems_once_more_within_its_lifetime() {
         .await
         .unwrap()
         .unwrap();
-    let lifetime = std::time::Duration::from_secs(MACRO_MOBILE_LOGIN_SESSION_EXPIRY_SECONDS);
+    let lifetime = std::time::Duration::from_secs(QUEWD_MOBILE_LOGIN_SESSION_EXPIRY_SECONDS);
     assert!(!taken.remaining().is_zero() && taken.remaining() <= lifetime);
     // Most of the code's lifetime went by while the refresh failed.
     let left = std::time::Duration::from_secs(2);
@@ -155,7 +155,7 @@ async fn a_restore_never_overwrites_a_live_code() {
 
 #[tokio::test]
 async fn errors_and_debug_output_never_contain_the_code_or_token() {
-    let cache = MacroCache::new("redis://127.0.0.1:1");
+    let cache = QuewdCache::new("redis://127.0.0.1:1");
     let code = fresh_code("unreachable");
 
     let set = cache

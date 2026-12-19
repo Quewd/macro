@@ -111,7 +111,7 @@ interface UserIdentifyInfo {
   setOnce: Record<string, string>;
 }
 
-const MERGED_EMAIL_KEY = 'macro_ph_merged_email:';
+const MERGED_EMAIL_KEY = 'quewd_ph_merged_email:';
 
 const readMergedEmail = (userId: string): string | null => {
   try {

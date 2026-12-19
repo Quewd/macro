@@ -1,5 +1,5 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use readonly_pool::ReadOnlyPool;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -9,8 +9,8 @@ use crate::domain::operator_names::{
     OperatorNameSource, OperatorNamesService, OwnOrganizers, TypedNames,
 };
 
-fn viewer() -> MacroUserId<Lowercase<'static>> {
-    MacroUserId::parse_from_str("macro|viewer@example.com")
+fn viewer() -> QuewdUserId<Lowercase<'static>> {
+    QuewdUserId::parse_from_str("macro|viewer@example.com")
         .unwrap()
         .lowercase()
 }
@@ -22,7 +22,7 @@ struct NoPeople;
 impl crate::SearchPeopleNames for NoPeople {
     async fn people_named(
         &self,
-        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::QuewdUserIdStr<'_>,
         _: &str,
         _: usize,
     ) -> Result<Vec<String>, rootcause::Report> {
@@ -82,7 +82,7 @@ fn ids(ids: &[&str]) -> Vec<Uuid> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn a_channel_name_reaches_the_named_channels_the_viewer_is_in(pool: PgPool) {
@@ -103,7 +103,7 @@ async fn a_channel_name_reaches_the_named_channels_the_viewer_is_in(pool: PgPool
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn a_channel_name_is_the_whole_name_the_viewer_sees(pool: PgPool) {
@@ -124,7 +124,7 @@ async fn a_channel_name_is_the_whole_name_the_viewer_sees(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn a_channel_name_is_typed_with_its_quotes_left_out(pool: PgPool) {
@@ -141,7 +141,7 @@ async fn a_channel_name_is_typed_with_its_quotes_left_out(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn a_name_longer_than_any_channel_names_none(pool: PgPool) {
@@ -154,7 +154,7 @@ async fn a_name_longer_than_any_channel_names_none(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn a_channel_name_is_matched_literally(pool: PgPool) {
@@ -170,7 +170,7 @@ async fn a_channel_name_is_matched_literally(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("operator_names"))
 )]
 async fn names_resolve_to_the_viewers_own_tags_and_inboxes(pool: PgPool) {
@@ -212,7 +212,7 @@ async fn names_resolve_to_the_viewers_own_tags_and_inboxes(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../fixtures",
         scripts("operator_names", "operator_names_crowded")

@@ -8,10 +8,10 @@
  */
 import { readFile } from 'node:fs/promises';
 import type { ModelRuntime } from '@earendil-works/pi-coding-agent';
-import { parseEnvFile } from '@macro-inc/muppet/utilities/credentials';
+import { parseEnvFile } from '@quewd/muppet/utilities/credentials';
 import { addresses } from '../behavior/context/addresses.ts';
 import { anthropicUpstream } from '../behavior/context/children.ts';
-import { macroKey } from '../behavior/context/index.ts';
+import { quewdKey } from '../behavior/context/index.ts';
 import { relayedRuntime } from '../behavior/context/pi.ts';
 import { type Relay, startRelay } from '../behavior/context/relay.ts';
 import { variables } from '../behavior/context/startup.ts';
@@ -29,9 +29,9 @@ const relayed = async (file: string): Promise<Relay> => {
     throw new Error(`${file} line ${parsed.line}: ${parsed.reason}`);
   const found = addresses(parsed.values);
   if (found.kind === 'invalid') throw new Error(`${file}: ${found.message}`);
-  const apiKey = parsed.values[macroKey];
+  const apiKey = parsed.values[quewdKey];
   if (apiKey === undefined || apiKey === '')
-    throw new Error(`${file}: ${macroKey} is not in it`);
+    throw new Error(`${file}: ${quewdKey} is not in it`);
   return startRelay({
     targets: found.value.hosts,
     speech: found.value.speech,

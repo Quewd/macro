@@ -7,7 +7,7 @@ import {
   Timer,
   TimerOverLimitError,
 } from '../src/macro';
-import { MacroError, MacroForbiddenError } from '../src/utils';
+import { QuewdError, QuewdForbiddenError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
 const host = 'https://storage.example.test';
@@ -127,7 +127,7 @@ describe('task.logTime', () => {
     await expect(task.logTime({ minutes: 1.5 })).rejects.toThrow(
       'a whole number of minutes',
     );
-    await expect(task.logTime({ minutes: 0 })).rejects.toThrow(MacroError);
+    await expect(task.logTime({ minutes: 0 })).rejects.toThrow(QuewdError);
     await expect(
       task.logTime({ minutes: 30, date: '20/11/2026' }),
     ).rejects.toThrow('as YYYY-MM-DD');
@@ -153,7 +153,7 @@ describe('task.logTime', () => {
 
     const refusal = macro().tasks.byId(taskId).logTime({ minutes: 30 });
 
-    await expect(refusal).rejects.toBeInstanceOf(MacroForbiddenError);
+    await expect(refusal).rejects.toBeInstanceOf(QuewdForbiddenError);
     await expect(refusal).rejects.not.toBeInstanceOf(NotTimeEntryAuthorError);
   });
 });
@@ -333,7 +333,7 @@ describe('TimeEntry', () => {
       NotTimeEntryAuthorError,
     );
     await expect(found.remove()).rejects.not.toBeInstanceOf(
-      MacroForbiddenError,
+      QuewdForbiddenError,
     );
   });
 
@@ -669,7 +669,7 @@ describe('time summaries', () => {
             scope: 'team',
           } as Parameters<typeof time.summary>[0]),
     ])
-      await expect(call()).rejects.toBeInstanceOf(MacroError);
+      await expect(call()).rejects.toBeInstanceOf(QuewdError);
     expect(requests).toEqual([]);
   });
 });
@@ -742,7 +742,7 @@ describe('planned sessions', () => {
         >[0]),
       () => macro().time.plannedSessions({ from: end, to: start }),
     ])
-      await expect(call()).rejects.toBeInstanceOf(MacroError);
+      await expect(call()).rejects.toBeInstanceOf(QuewdError);
     expect(requests).toEqual([]);
   });
 

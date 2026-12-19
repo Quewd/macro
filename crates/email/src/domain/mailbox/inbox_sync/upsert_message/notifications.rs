@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::mailbox::new_mail::notifies_as_new_mail;
 use crate::domain::models::{PreviewCursorQuery, PreviewView, PreviewViewStandardLabel};
-use email_utils::is_macro_notification_sender;
+use email_utils::is_quewd_notification_sender;
 use filter_ast::Expr;
 use item_filters::{SharedEmailFilter, ast::email::EmailLiteral};
 use std::sync::Arc;
@@ -19,7 +19,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     // notify user of new messages
     send_notifications(ctx, link, new_message_provider_id).await?;
@@ -40,7 +40,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     if !ctx.features.notifications_enabled {
         return Ok(());
@@ -72,7 +72,7 @@ where
     // Quewd's own digest / system emails describe activity the user already
     // has in-app notifications for; never raise a new-email notification
     // (in-app row or push) on top of them.
-    if sender_contact.is_some_and(|contact| is_macro_notification_sender(&contact.email)) {
+    if sender_contact.is_some_and(|contact| is_quewd_notification_sender(&contact.email)) {
         tracing::debug!(
             thread_id = %message.thread_db_id,
             "skipping new-email notification for Quewd's own notification sender"
@@ -92,7 +92,7 @@ where
     });
 
     let sender_id =
-        sender_contact.and_then(|contact| MacroUserIdStr::try_from_email(&contact.email).ok());
+        sender_contact.and_then(|contact| QuewdUserIdStr::try_from_email(&contact.email).ok());
 
     let notification = InboxSyncNotification {
         sender,
@@ -141,11 +141,11 @@ where
 
 /// Split recipients so only staff (the admin role) are on the APNS path.
 fn partition_email_push_recipients(
-    recipient_ids: HashSet<MacroUserIdStr<'static>>,
-    staff: &HashSet<MacroUserIdStr<'static>>,
+    recipient_ids: HashSet<QuewdUserIdStr<'static>>,
+    staff: &HashSet<QuewdUserIdStr<'static>>,
 ) -> (
-    HashSet<MacroUserIdStr<'static>>,
-    HashSet<MacroUserIdStr<'static>>,
+    HashSet<QuewdUserIdStr<'static>>,
+    HashSet<QuewdUserIdStr<'static>>,
 ) {
     recipient_ids
         .into_iter()
@@ -155,14 +155,14 @@ fn partition_email_push_recipients(
 /// Which of `users` are Quewd staff (the admin role).
 async fn staff_among<L, R, G, Q, E>(
     ctx: &InboxSyncService<L, R, G, Q, E>,
-    users: Vec<MacroUserIdStr<'static>>,
-) -> result::Result<HashSet<MacroUserIdStr<'static>>, ProcessingError>
+    users: Vec<QuewdUserIdStr<'static>>,
+) -> result::Result<HashSet<QuewdUserIdStr<'static>>, ProcessingError>
 where
     L: GmailOpsLinks,
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     ctx.repository.staff_among(&users).await.map_err(|e| {
         ProcessingError::Retryable(DetailedError {
@@ -202,7 +202,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     let query = PreviewCursorQuery {
         view: PreviewView::StandardLabel(PreviewViewStandardLabel::Inbox),
@@ -241,7 +241,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     if thread_in_inbox(ctx, link, signal_filter(thread_id)).await? {
         return Ok(Some(NewEmailTier::Signal));
@@ -269,7 +269,7 @@ where
     R: InboxSyncImportRepository,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
 {
     let new_message = ctx
         .repository
@@ -302,13 +302,13 @@ where
 }
 /// Select the owner and valid delegated primaries for notification delivery.
 pub fn build_notification_recipients(
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     primaries: Vec<String>,
-) -> HashSet<MacroUserIdStr<'static>> {
+) -> HashSet<QuewdUserIdStr<'static>> {
     let mut recipient_ids = HashSet::from([owner.clone()]);
 
     for primary in primaries {
-        match MacroUserIdStr::try_from(primary) {
+        match QuewdUserIdStr::try_from(primary) {
             Ok(id) => {
                 recipient_ids.insert(id);
             }

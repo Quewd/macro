@@ -10,7 +10,7 @@ use std::str::FromStr;
 use ai_billing::FALLBACK_TOKEN_PRICES;
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
@@ -225,7 +225,7 @@ impl RoutineUsageRepo for PgRoutineUsage {
     )]
     async fn routines_usage(
         &self,
-        owner: &MacroUserIdStr<'_>,
+        owner: &QuewdUserIdStr<'_>,
         routines: &[Uuid],
         since: DateTime<Utc>,
         budget: UsageBudget,

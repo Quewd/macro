@@ -11,7 +11,7 @@ env_vars! {
 }
 
 /// Settings supplied by the deployment.
-#[derive(quewd_config::MacroConfig)]
+#[derive(quewd_config::QuewdConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// The probe user's key. Required: the probe has no other identity.

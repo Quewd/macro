@@ -22,12 +22,12 @@ use agent_runtime_protocol::domain::schema::v0::{
     AcpMessage, SystemEvent, ToRuntimeMessage, ToServerMessage,
 };
 use agent_runtime_protocol::domain::turn::RuntimeSessionClosedNotification;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::PROTOCOL_VERSION;
 use crate::domain::error::AgentSessionError;
 use crate::domain::model::{
-    AgentSessionId, MACRO_AGENT_SESSION_META_KEY, MACRO_PERMISSION_POLICY_META_KEY,
+    AgentSessionId, QUEWD_AGENT_SESSION_META_KEY, QUEWD_PERMISSION_POLICY_META_KEY,
 };
 
 use super::types::{
@@ -361,7 +361,7 @@ impl<Token> SessionMachine<Token> {
 
     fn on_command(
         &mut self,
-        from: Option<MacroUserIdStr<'static>>,
+        from: Option<QuewdUserIdStr<'static>>,
         action: AgentAction,
         action_id: AgentActionId,
         token: Token,
@@ -937,12 +937,12 @@ impl<Token> SessionMachine<Token> {
     fn session_meta(&self) -> agent_client_protocol::schema::v1::Meta {
         let mut meta = agent_client_protocol::schema::v1::Meta::new();
         meta.insert(
-            MACRO_AGENT_SESSION_META_KEY.to_owned(),
+            QUEWD_AGENT_SESSION_META_KEY.to_owned(),
             serde_json::Value::String(self.id.to_string()),
         );
         let permission_policy: &'static str = self.permission_policy.into();
         meta.insert(
-            MACRO_PERMISSION_POLICY_META_KEY.to_owned(),
+            QUEWD_PERMISSION_POLICY_META_KEY.to_owned(),
             serde_json::Value::String(permission_policy.to_owned()),
         );
         meta
@@ -1082,7 +1082,7 @@ impl<Token> SessionMachine<Token> {
     /// [`PermissionPolicy::Prompt`].
     fn on_permission_answer(
         &mut self,
-        from: Option<MacroUserIdStr<'static>>,
+        from: Option<QuewdUserIdStr<'static>>,
         answer: &AgentPermissionAction,
         token: Token,
         effects: &mut Vec<Effect<Token>>,
@@ -1212,7 +1212,7 @@ impl<Token> SessionMachine<Token> {
     /// resolved rather than left dangling on a turn that is ending anyway.
     fn cancel_pending_elicitation(
         &mut self,
-        from: Option<MacroUserIdStr<'static>>,
+        from: Option<QuewdUserIdStr<'static>>,
         effects: &mut Vec<Effect<Token>>,
     ) {
         let SessionPhase::Live { elicitation, .. } = &mut self.phase else {
@@ -1251,7 +1251,7 @@ impl<Token> SessionMachine<Token> {
 
     fn send_permission_response(
         &self,
-        from: Option<MacroUserIdStr<'static>>,
+        from: Option<QuewdUserIdStr<'static>>,
         request_id: RequestId,
         outcome: RequestPermissionOutcome,
         effects: &mut Vec<Effect<Token>>,

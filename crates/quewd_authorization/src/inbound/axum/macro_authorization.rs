@@ -7,10 +7,10 @@ use ::axum::{
 
 use quewd_auth::credential::{CredentialKind, TokenSource};
 
-use crate::{MacroAuthorization, MacroAuthorizationService};
+use crate::{QuewdAuthorization, QuewdAuthorizationService};
 
 use super::{
-    AuthorizationPolicy, MacroAuthorizationRejection, MacroAuthorizationState,
+    AuthorizationPolicy, QuewdAuthorizationRejection, QuewdAuthorizationState,
     bot::authorize_optional_bot_request,
     harness::authorize_optional_harness_request,
     internal::{authorize_internal_request, internal_header_convention},
@@ -21,20 +21,20 @@ use super::{
 
 /// Extracts and authorizes the request principal, then narrows it with `Policy`.
 #[non_exhaustive]
-pub struct MacroAuthorizationExtractor<Svc, Policy: AuthorizationPolicy> {
+pub struct QuewdAuthorizationExtractor<Svc, Policy: AuthorizationPolicy> {
     /// The policy-narrowed authorization established for the request.
     pub authorization: Policy::Output,
     _service: PhantomData<fn() -> Svc>,
 }
 
-impl<Svc, Policy: AuthorizationPolicy> MacroAuthorizationExtractor<Svc, Policy> {
+impl<Svc, Policy: AuthorizationPolicy> QuewdAuthorizationExtractor<Svc, Policy> {
     /// Return the authenticated entity responsible for this request.
     pub fn acting_entity(&self) -> Policy::ActingEntity<'_> {
         Policy::acting_entity(&self.authorization)
     }
 }
 
-impl<Svc, Policy: AuthorizationPolicy> Clone for MacroAuthorizationExtractor<Svc, Policy> {
+impl<Svc, Policy: AuthorizationPolicy> Clone for QuewdAuthorizationExtractor<Svc, Policy> {
     fn clone(&self) -> Self {
         Self {
             authorization: self.authorization.clone(),
@@ -43,14 +43,14 @@ impl<Svc, Policy: AuthorizationPolicy> Clone for MacroAuthorizationExtractor<Svc
     }
 }
 
-impl<S, Svc, Policy> FromRequestParts<S> for MacroAuthorizationExtractor<Svc, Policy>
+impl<S, Svc, Policy> FromRequestParts<S> for QuewdAuthorizationExtractor<Svc, Policy>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
     Policy: AuthorizationPolicy,
     S: Send + Sync + 'static,
 {
-    type Rejection = MacroAuthorizationRejection;
+    type Rejection = QuewdAuthorizationRejection;
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let authorization = authorize_request::<S, Svc>(parts, state)
@@ -67,10 +67,10 @@ where
 pub(super) async fn authorize_request<S, Svc>(
     parts: &mut Parts,
     state: &S,
-) -> Result<Option<MacroAuthorization>, MacroAuthorizationRejection>
+) -> Result<Option<QuewdAuthorization>, QuewdAuthorizationRejection>
 where
-    MacroAuthorizationState<Svc>: FromRef<S>,
-    Svc: MacroAuthorizationService,
+    QuewdAuthorizationState<Svc>: FromRef<S>,
+    Svc: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     // The one reading of the request's credential, shared with the agent
@@ -86,19 +86,19 @@ where
         }
         CredentialKind::UserApiKey => {
             let user = authorize_user_api_key_request::<S, Svc>(parts, state).await?;
-            return Ok(Some(MacroAuthorization::User(user)));
+            return Ok(Some(QuewdAuthorization::User(user)));
         }
         CredentialKind::Bot => {
             let bot = authorize_optional_bot_request::<S, Svc>(parts, state)
                 .await?
                 .ok_or_else(|| rejection("unauthorized"))?;
-            return Ok(Some(MacroAuthorization::Bot(bot)));
+            return Ok(Some(QuewdAuthorization::Bot(bot)));
         }
         CredentialKind::Harness => {
             let harness = authorize_optional_harness_request::<S, Svc>(parts, state)
                 .await?
                 .ok_or_else(|| rejection("unauthorized"))?;
-            return Ok(Some(MacroAuthorization::Harness(harness)));
+            return Ok(Some(QuewdAuthorization::Harness(harness)));
         }
         CredentialKind::MalformedAuthorization => return Err(rejection("unauthorized")),
         CredentialKind::UserToken { token, source } => Some(UserToken {
@@ -110,5 +110,5 @@ where
 
     authorize_optional_user_request::<S, Svc>(state, user_token)
         .await
-        .map(|user| user.map(MacroAuthorization::User))
+        .map(|user| user.map(QuewdAuthorization::User))
 }

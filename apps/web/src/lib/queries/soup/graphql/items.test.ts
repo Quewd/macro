@@ -1,7 +1,7 @@
 import { TRACE_PARENT_CONTEXT_KEY } from '@app/lib/urql-solid/trace-parent-exchange';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { NetworkRevalidation } from '@graphql-cache/exchange/network-revalidation-exchange';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { CodeReviewStack } from '@service-storage/generated/schemas';
 import type { SoupInitialInput } from '@service-storage/graphql/generated/graphql';
 import type {

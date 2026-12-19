@@ -7,7 +7,7 @@ use contacts::domain::{
     ports::{ContactListIngress, ContactsIngress},
 };
 use email::domain::{
-    events::EmailMacroEvent,
+    events::EmailQuewdEvent,
     invitation_extraction::InvitationExtractionRepository,
     mailbox::{
         DatabaseFailure, EffectFailure, MailboxError, MailboxKey, projection::*,
@@ -16,8 +16,8 @@ use email::domain::{
     models::calendar_invitation::CalendarInvitation,
 };
 use email_db_client::attachments::provider::upload::ClaimedAttachment;
-use quewd_event_broker::MacroEventBroker;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::QuewdEventBroker;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use model_notifications::NewEmailMetadata;
 use models_email::{
@@ -72,7 +72,7 @@ impl<A, I, B, N, C> MailboxProjectionEffects for MailboxEffects<A, I, B, N, C>
 where
     A: MailboxAttachmentAccess,
     I: InvitationExtractionRepository + 'static,
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
     N: NotificationIngress + 'static,
     C: ContactsIngress + ContactListIngress + 'static,
 {
@@ -102,7 +102,7 @@ where
     async fn photo_refresh(
         &self,
         link_id: Uuid,
-        viewers: &HashSet<MacroUserIdStr<'static>>,
+        viewers: &HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         for viewer in viewers {
             crate::pubsub::util::cg_refresh_email(
@@ -114,7 +114,7 @@ where
         }
         Ok(())
     }
-    async fn publish(&self, event: EmailMacroEvent) -> Result<(), MailboxError> {
+    async fn publish(&self, event: EmailQuewdEvent) -> Result<(), MailboxError> {
         // Await the broker acknowledgement before deleting durable work.
         self.broker
             .send_event(&event)
@@ -126,7 +126,7 @@ where
     async fn refresh(
         &self,
         link_id: Uuid,
-        viewers: &HashSet<MacroUserIdStr<'static>>,
+        viewers: &HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         for viewer in viewers {
             crate::pubsub::util::cg_refresh_email(

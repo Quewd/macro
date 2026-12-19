@@ -6,7 +6,7 @@ use agent_runtime_protocol::domain::notification::{
     ReviewSettlement,
 };
 use agent_session::domain::action_history::RecordedTurn;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::*;
@@ -14,20 +14,20 @@ use super::*;
 const CARD: &str =
     "Connect it below.\n\n<m-connect-app>{\"appSlug\":\"google_sheets\"}</m-connect-app>";
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).expect("a valid user id")
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).expect("a valid user id")
 }
 
-fn owner() -> MacroUserIdStr<'static> {
+fn owner() -> QuewdUserIdStr<'static> {
     user("owner@example.com")
 }
 
-fn other() -> MacroUserIdStr<'static> {
+fn other() -> QuewdUserIdStr<'static> {
     user("other@example.com")
 }
 
 /// A turn someone (or, with `None`, a bot) prompted, ending with `reply`.
-fn prompted(actor: Option<MacroUserIdStr<'static>>, reply: &str) -> RecordedTurn {
+fn prompted(actor: Option<QuewdUserIdStr<'static>>, reply: &str) -> RecordedTurn {
     RecordedTurn {
         action: AgentActionId::mint(),
         actor,
@@ -66,7 +66,7 @@ fn connected(app: &str) -> Notification {
     )
 }
 
-fn outcome(by: &MacroUserIdStr<'static>) -> ReviewOutcome {
+fn outcome(by: &QuewdUserIdStr<'static>) -> ReviewOutcome {
     ReviewOutcome {
         outcome: DecisionOutcome::Approved,
         by: by.to_string(),
@@ -76,7 +76,7 @@ fn outcome(by: &MacroUserIdStr<'static>) -> ReviewOutcome {
 }
 
 /// `by` approved `review`, and the actions it started are done.
-fn decided(review: Uuid, by: &MacroUserIdStr<'static>) -> Vec<Notification> {
+fn decided(review: Uuid, by: &QuewdUserIdStr<'static>) -> Vec<Notification> {
     vec![
         notification(review, NotificationEvent::ReviewDecided(outcome(by))),
         notification(

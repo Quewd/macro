@@ -24,7 +24,7 @@ use gh_workflow::{
     WorkflowRun, WorkflowRunType,
 };
 
-use crate::workflows::email_e2e_alert::MACRO_ALERTS;
+use crate::workflows::email_e2e_alert::QUEWD_ALERTS;
 use crate::workflows::{cancel_stuck_cloud_storage_deploys, deploy_on_push, runners, steps};
 
 #[cfg(test)]
@@ -92,7 +92,7 @@ fn posts() -> Expr<Bool> {
 
 fn job() -> Job {
     Job::default()
-        .name(MACRO_ALERTS.job)
+        .name(QUEWD_ALERTS.job)
         .cond(posts())
         .timeout_minutes(10u32)
         .runs_on(runners::GITHUB_LINUX)
@@ -137,7 +137,7 @@ fn decide() -> Step<Run> {
             cancel_stuck_cloud_storage_deploys::MAX_AGE_MINUTES,
         ))
         .add_env(("DEV_DEPLOY_ALERT_MESSAGE", message()))
-        .add_env(("DEV_DEPLOY_ALERT_JOB", MACRO_ALERTS.job))
+        .add_env(("DEV_DEPLOY_ALERT_JOB", QUEWD_ALERTS.job))
         .add_env(("DEV_DEPLOY_ALERT_FAILING_STEP", Shows::Failing.step()))
         .add_env(("DEV_DEPLOY_ALERT_DEPLOYING_STEP", Shows::Deploying.step()))
 }
@@ -149,7 +149,7 @@ fn posts_when_decided() -> Expr<Bool> {
 
 fn post() -> Step<Run> {
     steps::post_to_macro_alerts(
-        MACRO_ALERTS.post,
+        QUEWD_ALERTS.post,
         r#"message=$(cat "$DEV_DEPLOY_ALERT_MESSAGE")"#,
     )
     .add_env(("DEV_DEPLOY_ALERT_MESSAGE", message()))

@@ -79,7 +79,7 @@ type CalendarMeetingLink = {
 };
 
 const joinLabel = (link: CalendarMeetingLink) => {
-  if (link.kind === 'quewd') return t('calendar.joinMacroCall');
+  if (link.kind === 'quewd') return t('calendar.joinQuewdCall');
   return link.label
     ? t('calendar.searchJoin', { name: link.label })
     : t('calendar.searchJoinMeeting');

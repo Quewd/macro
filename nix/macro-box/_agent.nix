@@ -1,4 +1,4 @@
-# The agent teammate (packages/starter-agent on @macro-inc/teammate and packages/muppet): one agent
+# The agent teammate (packages/starter-agent on @quewd/teammate and packages/muppet): one agent
 # per computer. `macrod enroll` writes the agent's environment to
 # `agentEnvironment` when the enrollment carries an agent and rewrites it on
 # re-enrollment; without an agent the file is absent and nothing runs.
@@ -552,7 +552,7 @@ in
     runtime = lib.mkOption {
       type = lib.types.package;
       default = import ./_image-runtime.nix { inherit pkgs; };
-      description = "node_modules for the starter agent, with @macro-inc/muppet and @macro-inc/sdk: the published release image-runtime.json pins.";
+      description = "node_modules for the starter agent, with @quewd/muppet and @quewd/sdk: the published release image-runtime.json pins.";
     };
     computerUse = {
       package = lib.mkOption {

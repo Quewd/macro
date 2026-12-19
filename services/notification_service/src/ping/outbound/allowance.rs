@@ -5,7 +5,7 @@ mod test;
 
 use std::time::Duration;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rate_limit::{RateBudgetPort, RateLimitConfig, RateLimitKey, RateLimitPort};
 
 use crate::ping::{AllowanceExceeded, SendAllowance};
@@ -29,7 +29,7 @@ const KEY_SCOPE: &str = "ping-recipients";
 /// What the recipients' counters are filed under, beside the recipient.
 const RECEIVED_KEY_SCOPE: &str = "ping-recipient";
 
-fn received_key(recipient: &MacroUserIdStr<'_>) -> RateLimitKey {
+fn received_key(recipient: &QuewdUserIdStr<'_>) -> RateLimitKey {
     RateLimitKey::builder(&RECEIVED_KEY_SCOPE)
         .append(&recipient.as_ref())
         .finish()
@@ -42,7 +42,7 @@ pub(crate) struct HourlyAllowance<Budget>(pub Budget);
 impl<Budget: RateBudgetPort + RateLimitPort> SendAllowance for HourlyAllowance<Budget> {
     async fn take(
         &self,
-        sender: &MacroUserIdStr<'_>,
+        sender: &QuewdUserIdStr<'_>,
         notifications: u64,
     ) -> Result<Result<(), AllowanceExceeded>, rootcause::Report> {
         let key = RateLimitKey::builder(&KEY_SCOPE)
@@ -64,7 +64,7 @@ impl<Budget: RateBudgetPort + RateLimitPort> SendAllowance for HourlyAllowance<B
 
     async fn take_received(
         &self,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> Result<bool, rootcause::Report> {
         let counted = self
             .0
@@ -78,7 +78,7 @@ impl<Budget: RateBudgetPort + RateLimitPort> SendAllowance for HourlyAllowance<B
 
     async fn give_back_received(
         &self,
-        recipient: &MacroUserIdStr<'_>,
+        recipient: &QuewdUserIdStr<'_>,
     ) -> Result<(), rootcause::Report> {
         self.0.decrement(&received_key(recipient)).await
     }

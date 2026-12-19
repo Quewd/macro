@@ -1,7 +1,7 @@
 use device::{IsIpad, detect_is_ipad, is_ipad};
 use logger::Logger;
-use navigation_plugin::scheme::MacroScheme;
-use navigation_plugin::{MacroNavigationPlugin, NavigatePayload};
+use navigation_plugin::scheme::QuewdScheme;
+use navigation_plugin::{QuewdNavigationPlugin, NavigatePayload};
 use quewd_bundle_updater_plugin::domain::{
     asset_service::BundleAssetResolver, bundle_routes::BundleRoutes,
 };
@@ -99,8 +99,8 @@ fn bundle_updater(
     embedded_bundle_build: u64,
     bundle_routes: BundleRoutes,
     recording: bool,
-) -> quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin {
-    use quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin;
+) -> quewd_bundle_updater_plugin::inbound::plugin::QuewdBundleUpdaterPlugin {
+    use quewd_bundle_updater_plugin::inbound::plugin::QuewdBundleUpdaterPlugin;
     // Quewd's own update server, when the build names one in
     // `QUEWD_BUNDLE_UPDATE_BASE_URL`. There is no default: the inherited one
     // was the upstream gateway, which served the upstream web app over
@@ -108,7 +108,7 @@ fn bundle_updater(
     let server = update_server::configured(option_env!("QUEWD_BUNDLE_UPDATE_BASE_URL"));
     // The plugin needs a URL even when it never calls one.
     let base_url = server.unwrap_or("http://127.0.0.1/");
-    let updater = MacroBundleUpdaterPlugin::new(
+    let updater = QuewdBundleUpdaterPlugin::new(
         base_url.parse().expect("valid url"),
         embedded_bundle_build,
         bundle_routes,
@@ -195,8 +195,8 @@ static APP_LINK_HOSTS: &[&str] = &[
 ];
 
 /// The navigation policy of every webview the app opens.
-fn navigation_plugin() -> MacroNavigationPlugin {
-    MacroNavigationPlugin::new(ALLOWED_DOMAINS)
+fn navigation_plugin() -> QuewdNavigationPlugin {
+    QuewdNavigationPlugin::new(ALLOWED_DOMAINS)
         .expect("Domains must be valid urls")
         .with_app_link_hosts(APP_LINK_HOSTS)
 }
@@ -942,7 +942,7 @@ enum LaunchState {
 #[tauri::command]
 fn open_external_url(
     app: AppHandle<AppRuntime>,
-    navigation: tauri::State<'_, MacroNavigationPlugin>,
+    navigation: tauri::State<'_, QuewdNavigationPlugin>,
     url: Url,
 ) -> bool {
     navigation.open_external(&app, &url)
@@ -957,10 +957,10 @@ fn emit_navigate_for_deep_link(url: Url, handle: &AppHandle) -> Result<(), Repor
         return Ok(());
     }
     // Universal/App links come in as https:// URLs, custom scheme links come in as quewd:// (or the older macro://)
-    let macro_scheme = match url.scheme() {
-        s if is_app_scheme(s) => MacroScheme::new(url)?,
+    let quewd_scheme = match url.scheme() {
+        s if is_app_scheme(s) => QuewdScheme::new(url)?,
         "http" | "https" if navigation_plugin::is_app_link(APP_LINK_HOSTS, &url) => {
-            MacroScheme::from_url(&url)?
+            QuewdScheme::from_url(&url)?
         }
         scheme => {
             return Err(report!("unexpected deep link scheme: {}", scheme));
@@ -968,16 +968,16 @@ fn emit_navigate_for_deep_link(url: Url, handle: &AppHandle) -> Result<(), Repor
     };
 
     let payload = NavigatePayload {
-        path: macro_scheme.0.path(),
-        query: macro_scheme.0.query().unwrap_or_default(),
-        fragment: macro_scheme.0.fragment(),
+        path: quewd_scheme.0.path(),
+        query: quewd_scheme.0.query().unwrap_or_default(),
+        fragment: quewd_scheme.0.fragment(),
     };
     // we send a navigate event instead of calling navigate directly
     // because navigate performs a full browser navigation
     handle.emit("navigate", payload)?;
 
     // A clicked desktop notification, which the Windows smoke check looks for.
-    if let Some(notification_id) = notification_activation::notification_id(&macro_scheme.0) {
+    if let Some(notification_id) = notification_activation::notification_id(&quewd_scheme.0) {
         tracing::info!(%notification_id, "Opening notification");
     }
     Ok(())

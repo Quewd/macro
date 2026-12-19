@@ -20,7 +20,7 @@ mod planned;
 mod test;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{PgPool, Postgres, Transaction};
 use system_properties::time_logged;
 use uuid::Uuid;
@@ -192,7 +192,7 @@ impl TryFrom<EntryRow> for TimeEntry {
     type Error = PgTimeTrackingError;
 
     fn try_from(row: EntryRow) -> Result<Self, Self::Error> {
-        let user_id = MacroUserIdStr::parse_from_str(&row.user_id)
+        let user_id = QuewdUserIdStr::parse_from_str(&row.user_id)
             .map_err(|_| PgTimeTrackingError::InvalidRow(format!("entry {} user id", row.id)))?
             .into_owned();
         let minutes = u16::try_from(row.minutes)
@@ -347,7 +347,7 @@ impl PgTimeTrackingRepository {
 async fn replace_session(
     tx: &mut Transaction<'_, Postgres>,
     session_id: Option<Uuid>,
-    user_id: &MacroUserIdStr<'_>,
+    user_id: &QuewdUserIdStr<'_>,
 ) -> Result<Option<ReplacedSession>, PgTimeTrackingError> {
     let Some(session_id) = session_id else {
         return Ok(None);
@@ -460,7 +460,7 @@ impl TimeTrackingRepository for PgTimeTrackingRepository {
     async fn update_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         values: &EntryValues,
         read_updated_at: DateTime<Utc>,
     ) -> Result<UpdateEntryOutcome, Self::Err> {
@@ -531,7 +531,7 @@ impl TimeTrackingRepository for PgTimeTrackingRepository {
     async fn delete_entry(
         &self,
         id: Uuid,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<DeleteEntryOutcome, Self::Err> {
         let mut tx = self.begin().await?;
         let Some(task_id) = sqlx::query_scalar!(
@@ -567,7 +567,7 @@ impl TimeTrackingRepository for PgTimeTrackingRepository {
     }
 
     #[tracing::instrument(name = "time.read_timer_row", skip_all, err)]
-    async fn timer(&self, user_id: &MacroUserIdStr<'_>) -> Result<Option<RunningTimer>, Self::Err> {
+    async fn timer(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Option<RunningTimer>, Self::Err> {
         Ok(sqlx::query_as!(
             RunningTimer,
             "SELECT id, task_id, started_at, planned_session_id FROM time_timer WHERE user_id = $1",
@@ -585,7 +585,7 @@ impl TimeTrackingRepository for PgTimeTrackingRepository {
     )]
     async fn start_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer: &RunningTimer,
         previous: Option<PreviousTimer<'_>>,
         restore: Option<SessionSpan>,
@@ -764,7 +764,7 @@ impl TimeTrackingRepository for PgTimeTrackingRepository {
     #[tracing::instrument(name = "time.discard_timer_row", skip(self, user_id), err)]
     async fn discard_timer(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         timer_id: Uuid,
     ) -> Result<bool, Self::Err> {
         let mut tx = self.begin().await?;

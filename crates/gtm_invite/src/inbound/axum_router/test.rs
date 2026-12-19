@@ -10,10 +10,10 @@ use axum::{
 use chrono::{Duration, Utc};
 use http_body_util::BodyExt;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rate_limit::{
     RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitResult, RateLimitServiceImpl,
@@ -36,24 +36,24 @@ use crate::inbound::axum_router::{GtmInviteRouterState, gtm_invite_router};
 const STAFF_JWT: &str = "staff";
 const OUTSIDER_JWT: &str = "outsider";
 const STAFF_USER_ID: &str = "macro|staff.member@example.com";
-const OUTSIDER_USER_ID: &str = "macro|ada@startup.io";
+const OUTSIDER_USER_ID: &str = "macro|ada@startup.example.com";
 
 #[derive(Clone)]
 struct FakeAuthorizationService;
 
-impl MacroAuthorizationService for FakeAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         match jwt {
             STAFF_JWT => Ok(test_user_context(STAFF_USER_ID)),
             OUTSIDER_JWT => Ok(test_user_context(OUTSIDER_USER_ID)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -63,8 +63,8 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -91,10 +91,10 @@ fn sample_link() -> InviteLink {
         id: Uuid::now_v7(),
         token: InviteToken::generate(),
         first_name: "Ada".into(),
-        recipient_email: Some("ada@startup.io".into()),
+        recipient_email: Some("ada@startup.example.com".into()),
         note: None,
         promo_code: "1MF".parse().unwrap(),
-        created_by: MacroUserIdStr::try_from_email("staff.member@example.com").unwrap(),
+        created_by: QuewdUserIdStr::try_from_email("staff.member@example.com").unwrap(),
         created_at: now,
         expires_at: now + Duration::hours(48),
         revoked_at: None,
@@ -107,7 +107,7 @@ fn sample_link() -> InviteLink {
 fn redeemed_link() -> InviteLink {
     InviteLink {
         redemption: Some(InviteRedemption {
-            user_id: MacroUserIdStr::try_from_email("ada@startup.io").unwrap(),
+            user_id: QuewdUserIdStr::try_from_email("ada@startup.example.com").unwrap(),
             redeemed_at: Utc::now(),
             conversion: None,
         }),
@@ -144,7 +144,7 @@ impl FakeGtmInviteService {
 }
 
 /// The service decides who is staff (the admin role); this fake knows one.
-fn only_staff(user: &MacroUserIdStr<'_>) -> Result<(), GtmInviteError> {
+fn only_staff(user: &QuewdUserIdStr<'_>) -> Result<(), GtmInviteError> {
     if user.as_ref() == STAFF_USER_ID {
         Ok(())
     } else {
@@ -159,7 +159,7 @@ impl GtmInviteService for FakeGtmInviteService {
 
     async fn create_link(
         &self,
-        creator: &MacroUserIdStr<'_>,
+        creator: &QuewdUserIdStr<'_>,
         request: CreateInviteLink,
     ) -> Result<InviteLink, GtmInviteError> {
         only_staff(creator)?;
@@ -171,7 +171,7 @@ impl GtmInviteService for FakeGtmInviteService {
 
     async fn list_links(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         _only_mine: bool,
     ) -> Result<Vec<InviteLink>, GtmInviteError> {
         only_staff(caller)?;
@@ -180,7 +180,7 @@ impl GtmInviteService for FakeGtmInviteService {
 
     async fn revoke_link(
         &self,
-        caller: &MacroUserIdStr<'_>,
+        caller: &QuewdUserIdStr<'_>,
         _id: Uuid,
     ) -> Result<InviteLink, GtmInviteError> {
         only_staff(caller)?;
@@ -197,21 +197,21 @@ impl GtmInviteService for FakeGtmInviteService {
     async fn redeem_link(
         &self,
         _token: &InviteToken,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<InviteLink, GtmInviteError> {
         Self::clone_result(&self.resolve).map(|_| redeemed_link())
     }
 
     async fn active_offer_for_user(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
     ) -> Result<Option<InviteLink>, GtmInviteError> {
         Ok(self.offer.clone())
     }
 
     async fn mark_converted(
         &self,
-        _user: &MacroUserIdStr<'_>,
+        _user: &QuewdUserIdStr<'_>,
         _stripe_subscription_id: &str,
     ) -> Result<bool, GtmInviteError> {
         Ok(true)
@@ -255,7 +255,7 @@ fn build_router(service: FakeGtmInviteService, rate_limit_exceeded: bool) -> axu
     let state = GtmInviteRouterState {
         service: Arc::new(service),
         rate_limiter: rate_limiter(rate_limit_exceeded),
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     };
     gtm_invite_router(state).layer(Extension(ConnectInfo(SocketAddr::from((
         [127, 0, 0, 1],

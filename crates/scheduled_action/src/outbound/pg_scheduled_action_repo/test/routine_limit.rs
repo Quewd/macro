@@ -20,7 +20,7 @@ fn limit_reached(error: &anyhow::Error) -> bool {
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_active_create_at_the_limit_writes_nothing(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     insert_user(&pool, USER_B).await;
@@ -54,7 +54,7 @@ async fn an_active_create_at_the_limit_writes_nothing(pool: PgPool) {
     assert_eq!(owned_rows(&pool, USER_A).await, 11);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn paused_and_finished_routines_do_not_count(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -89,7 +89,7 @@ async fn paused_and_finished_routines_do_not_count(pool: PgPool) {
     assert!(limit_reached(&error));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_event_routine_counts_without_a_next_run(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -109,7 +109,7 @@ async fn an_event_routine_counts_without_a_next_run(pool: PgPool) {
     assert!(limit_reached(&error));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn enabling_at_the_limit_leaves_the_routine_paused(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -144,7 +144,7 @@ async fn enabling_at_the_limit_leaves_the_routine_paused(pool: PgPool) {
     assert_eq!(stored.configuration_revision, paused.configuration_revision);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_activation_waits_for_one_in_flight_and_then_counts_it(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());

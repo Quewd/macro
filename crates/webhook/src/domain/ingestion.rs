@@ -26,7 +26,7 @@ use entity_access::domain::models::{AccessError, EntityType};
 use entity_access::domain::ports::EntityAccessService;
 use futures::future::join_all;
 use quewd_event_broker::Event;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::models::MessageParent;
 use messages::outbound::broker::MessageTopicEvent;
 use password_events::PasswordTopicEvent;
@@ -193,7 +193,7 @@ where
         &self,
         entity_id: &str,
         entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, WebhookEventIngestionError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, WebhookEventIngestionError> {
         self.entity_access_service
             .get_users_by_entity(entity_id, entity_type)
             .await
@@ -410,7 +410,7 @@ pub(crate) fn normalized_channel_event(
 }
 
 /// The user a user fact is about.
-pub(crate) fn user_event_subject(event: &Event<UserTopicEvent>) -> MacroUserIdStr<'static> {
+pub(crate) fn user_event_subject(event: &Event<UserTopicEvent>) -> QuewdUserIdStr<'static> {
     match &event.event {
         UserTopicEvent::PictureChanged(metadata) => metadata.user_id.clone(),
     }
@@ -420,7 +420,7 @@ pub(crate) fn user_event_subject(event: &Event<UserTopicEvent>) -> MacroUserIdSt
 /// they are also the only audience.
 pub(crate) fn normalized_user_event(
     event: &Event<UserTopicEvent>,
-) -> Result<(NormalizedWebhookEvent, MacroUserIdStr<'static>), WebhookEventIngestionError> {
+) -> Result<(NormalizedWebhookEvent, QuewdUserIdStr<'static>), WebhookEventIngestionError> {
     let (event_name, user_id) = match &event.event {
         UserTopicEvent::PictureChanged(metadata) => {
             ("user.picture_changed", metadata.user_id.clone())
@@ -447,7 +447,7 @@ pub(crate) fn normalized_user_event(
 /// audience.
 pub(crate) fn normalized_password_event(
     event: &Event<PasswordTopicEvent>,
-) -> Result<(NormalizedWebhookEvent, MacroUserIdStr<'static>), WebhookEventIngestionError> {
+) -> Result<(NormalizedWebhookEvent, QuewdUserIdStr<'static>), WebhookEventIngestionError> {
     let (event_name, recipient, entity_type, entity_id) = match &event.event {
         PasswordTopicEvent::AccessRequestResolved(metadata) => (
             "passwords.access_request.resolved",
@@ -501,7 +501,7 @@ pub(crate) fn normalized_password_event(
 /// app's live mailbox view and reaches no webhook or stream.
 pub(crate) fn normalized_agent_mail_event(
     event: &Event<AgentMailTopicEvent>,
-) -> Result<Option<(NormalizedWebhookEvent, MacroUserIdStr<'static>)>, WebhookEventIngestionError> {
+) -> Result<Option<(NormalizedWebhookEvent, QuewdUserIdStr<'static>)>, WebhookEventIngestionError> {
     let (event_name, recipient, message_id) = match &event.event {
         AgentMailTopicEvent::Received(metadata) => (
             "mail.received",
@@ -649,7 +649,7 @@ pub(crate) enum TriggerAudience {
         entity_type: EntityType,
     },
     /// Named people, when nothing was posted anywhere to hold access to.
-    People(Vec<MacroUserIdStr<'static>>),
+    People(Vec<QuewdUserIdStr<'static>>),
 }
 
 impl TriggerAudience {
@@ -665,7 +665,7 @@ impl TriggerAudience {
     /// posted, so nobody else's access is in question. Their runtime, or
     /// their team's, is who serves it.
     fn requester(owner: &str) -> Result<Self, WebhookEventIngestionError> {
-        let owner = MacroUserIdStr::try_from(owner.to_owned()).map_err(|_| {
+        let owner = QuewdUserIdStr::try_from(owner.to_owned()).map_err(|_| {
             WebhookEventIngestionError::InvalidEntityId {
                 entity_type: "user",
                 entity_id: owner.to_owned(),
@@ -766,7 +766,7 @@ pub(crate) enum LifecycleAudience {
     /// The session is gone: its owner, plus the channel or document it was
     /// opened from.
     Departed {
-        owner: MacroUserIdStr<'static>,
+        owner: QuewdUserIdStr<'static>,
         origin_parent: Option<MessageParent>,
     },
 }

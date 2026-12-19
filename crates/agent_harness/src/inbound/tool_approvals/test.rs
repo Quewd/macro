@@ -99,12 +99,12 @@ fn a_person_can_approve_or_remember_a_held_call() {
 /// `agent_id`; the token alone must refuse its approval.
 #[test]
 fn a_routine_owner_token_cannot_approve_a_held_call_without_the_marker() {
-    let routine_step = quewd_authorization::MacroUserAuthentication {
-        origin: quewd_authorization::CredentialOrigin::MacroApiJwt,
+    let routine_step = quewd_authorization::QuewdUserAuthentication {
+        origin: quewd_authorization::CredentialOrigin::QuewdApiJwt,
         agent_id: None,
         agent_via: None,
         routine_id: Some(Uuid::from_u128(0x7001)),
-        macro_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
+        macro_user_id: quewd_user_id::user_id::QuewdUserIdStr::try_from_email("owner@example.com")
             .unwrap(),
         user_context: Default::default(),
     };

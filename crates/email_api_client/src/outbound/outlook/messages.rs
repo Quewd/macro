@@ -27,7 +27,7 @@ pub(super) const RECENT_MESSAGE_FIELDS: &str = "id,conversationId,parentFolderId
 const MAX_RECENT_PAGES: u32 = 10;
 
 const ARCHIVE_ROLE_PROPERTY: &str =
-    "String {81f532e3-7ace-4e0b-bae9-312ce0d50c8c} Name MacroFolderRole";
+    "String {81f532e3-7ace-4e0b-bae9-312ce0d50c8c} Name QuewdFolderRole";
 
 impl OutlookApiClientRepository {
     async fn archive_destination(&self, token: &AccessToken) -> Result<ProviderId, EmailApiError> {

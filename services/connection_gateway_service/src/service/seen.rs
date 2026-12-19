@@ -14,7 +14,7 @@ use std::{
 
 use activity::SeenLog;
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::time::{Instant, MissedTickBehavior};
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 use tracing::Instrument as _;
@@ -33,7 +33,7 @@ pub const FLUSH_EVERY: Duration = Duration::from_secs(30);
 /// gets through.
 const WRITTEN_WITHIN: Duration = Duration::from_secs(55 * 60);
 
-type Marked = Arc<Mutex<HashSet<MacroUserIdStr<'static>>>>;
+type Marked = Arc<Mutex<HashSet<QuewdUserIdStr<'static>>>>;
 
 /// Gathers the users this instance's connections mark as seen.
 #[derive(Clone, Default)]
@@ -54,7 +54,7 @@ impl SeenRecorder {
     }
 
     /// Marks `user` as seen now; the next round writes it.
-    pub fn mark(&self, user: &MacroUserIdStr<'static>) {
+    pub fn mark(&self, user: &QuewdUserIdStr<'static>) {
         lock(&self.marked).insert(user.clone());
     }
 
@@ -65,7 +65,7 @@ impl SeenRecorder {
     /// drops it when it closes.
     pub fn mark_while_open(
         &self,
-        user: MacroUserIdStr<'static>,
+        user: QuewdUserIdStr<'static>,
     ) -> impl Future<Output = ()> + Send + 'static {
         self.mark(&user);
         let next = Instant::now() + MARK_EVERY;
@@ -83,7 +83,7 @@ impl SeenRecorder {
 
 /// A poisoned set still holds valid ids: a panic elsewhere must not stop
 /// connections from being recorded.
-fn lock(marked: &Marked) -> MutexGuard<'_, HashSet<MacroUserIdStr<'static>>> {
+fn lock(marked: &Marked) -> MutexGuard<'_, HashSet<QuewdUserIdStr<'static>>> {
     marked.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
@@ -108,7 +108,7 @@ async fn flush_rounds<L: SeenLog>(marked: Marked, log: L, cancel: CancellationTo
 async fn flush<L: SeenLog>(
     marked: &Marked,
     log: &L,
-    written: &mut HashMap<MacroUserIdStr<'static>, Instant>,
+    written: &mut HashMap<QuewdUserIdStr<'static>, Instant>,
 ) {
     let now = Instant::now();
     written.retain(|_, at| now.duration_since(*at) < WRITTEN_WITHIN);

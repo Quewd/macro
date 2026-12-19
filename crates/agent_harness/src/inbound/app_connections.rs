@@ -18,7 +18,7 @@ use axum::routing::post;
 use entity_access::domain::models::EditAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::AgentSessionAccessLevelExtractor;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use quewd_uuid::Uuid;
 use serde::Deserialize;
 use utoipa::ToSchema;
@@ -43,7 +43,7 @@ pub struct AppConnectedRequest {
 pub struct AppConnectionsRouterState<Sessions, Apps, Notifications, Access, Auth> {
     continuation: Arc<AppConnectedContinuation<Sessions, Apps, Notifications>>,
     entity_access: Arc<Access>,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Sessions, Apps, Notifications, Access, Auth>
@@ -53,7 +53,7 @@ impl<Sessions, Apps, Notifications, Access, Auth>
     pub fn new(
         continuation: Arc<AppConnectedContinuation<Sessions, Apps, Notifications>>,
         entity_access: Arc<Access>,
-        authorization: MacroAuthorizationState<Auth>,
+        authorization: QuewdAuthorizationState<Auth>,
     ) -> Self {
         Self {
             continuation,
@@ -77,7 +77,7 @@ impl<Sessions, Apps, Notifications, Access, Auth> Clone
 
 impl<Sessions, Apps, Notifications, Access, Auth>
     FromRef<AppConnectionsRouterState<Sessions, Apps, Notifications, Access, Auth>>
-    for MacroAuthorizationState<Auth>
+    for QuewdAuthorizationState<Auth>
 {
     fn from_ref(
         state: &AppConnectionsRouterState<Sessions, Apps, Notifications, Access, Auth>,
@@ -106,7 +106,7 @@ where
     Apps: ConnectedApps,
     Notifications: SessionNotifications,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Clone + Send + Sync + 'static,
 {
     Router::new()
@@ -164,7 +164,7 @@ where
     Apps: ConnectedApps,
     Notifications: SessionNotifications,
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let user = access
         .entity_access_receipt

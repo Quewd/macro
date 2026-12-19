@@ -7,7 +7,7 @@ import {
   type PortraitBackground,
   type PortraitColour,
   portraitOf,
-} from '@macro-inc/agent-portrait';
+} from '@quewd/agent-portrait';
 import { Button, Tabs } from '@ui';
 import { createSignal, untrack } from 'solid-js';
 import { match } from 'ts-pattern';

@@ -119,7 +119,7 @@ A migration in the runtime with no record in the brain is pending.
 
 ## Table
 
-`teammate_repo_migration` (MacroDB), primary key
+`teammate_repo_migration` (QuewdDB), primary key
 `(agent_user_id, migration_id)`, deleted with its `agent_repos` row. It indexes
 the brains' records, so a lost write heals on the next push; no row means not
 answered.

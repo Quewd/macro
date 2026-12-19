@@ -312,7 +312,7 @@ async fn outlook_an_odd_message_does_not_keep_its_thread_out_of_search() -> Resu
 /// A thread trashed or reported as junk from Quewd leaves search, as the
 /// thread menu does it: Outlook keeps that state as folder facts, not labels.
 /// When this fails, mail the user threw away is still found.
-async fn a_thread_trashed_or_junked_in_macro_leaves_search(
+async fn a_thread_trashed_or_junked_in_quewd_leaves_search(
     provider: Provider,
 ) -> Result<(), Report> {
     let stack = search_stack().await?;
@@ -349,13 +349,13 @@ async fn a_thread_trashed_or_junked_in_macro_leaves_search(
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn gmail_a_thread_trashed_or_junked_in_macro_leaves_search() -> Result<(), Report> {
-    a_thread_trashed_or_junked_in_macro_leaves_search(Provider::Gmail).await
+async fn gmail_a_thread_trashed_or_junked_in_quewd_leaves_search() -> Result<(), Report> {
+    a_thread_trashed_or_junked_in_quewd_leaves_search(Provider::Gmail).await
 }
 
 #[tokio::test(flavor = "multi_thread")]
-async fn outlook_a_thread_trashed_or_junked_in_macro_leaves_search() -> Result<(), Report> {
-    a_thread_trashed_or_junked_in_macro_leaves_search(Provider::Outlook).await
+async fn outlook_a_thread_trashed_or_junked_in_quewd_leaves_search() -> Result<(), Report> {
+    a_thread_trashed_or_junked_in_quewd_leaves_search(Provider::Outlook).await
 }
 
 /// The words of the messages that arrive together in one new thread.
@@ -724,7 +724,7 @@ async fn a_label_put_on_and_taken_off_changes_what_it_finds(
 
     // In Quewd, as the label picker does.
     let labels = ada.get("/email/labels").await?.ok()?;
-    let macro_label = labels["labels"]
+    let quewd_label = labels["labels"]
         .as_array()
         .into_iter()
         .flatten()
@@ -740,7 +740,7 @@ async fn a_label_put_on_and_taken_off_changes_what_it_finds(
         inbox
             .patch(
                 &format!("/email/threads/{thread}/labels"),
-                Some(&json!({ "label_id": macro_label, "value": on })),
+                Some(&json!({ "label_id": quewd_label, "value": on })),
             )
             .await?
             .ok()?;
@@ -871,7 +871,7 @@ async fn gmail_a_renamed_label_finds_its_mail_under_the_new_name() -> Result<(),
 /// When this fails: a search for sent mail leaves out what was sent from
 /// Quewd, and one that leaves sent mail out keeps it.
 #[tokio::test(flavor = "multi_thread")]
-async fn gmail_mail_sent_from_macro_is_found_by_its_sent_label() -> Result<(), Report> {
+async fn gmail_mail_sent_from_quewd_is_found_by_its_sent_label() -> Result<(), Report> {
     let stack = search_stack().await?;
     let ada = stack.unique_user("ada").await?;
     let inbox = ada.link_gmail().await?;

@@ -3,9 +3,9 @@
 //! Channel messages are indexed; document discussions are not, so facts with
 //! a document parent are ignored here.
 
-use quewd_event_broker::MacroEvent as _;
+use quewd_event_broker::QuewdEvent as _;
 use messages::domain::models::MessageParent;
-use messages::outbound::broker::{MessageMacroEvent, MessageTopicEvent};
+use messages::outbound::broker::{MessageQuewdEvent, MessageTopicEvent};
 use opensearch_client::OpensearchClient;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -136,7 +136,7 @@ async fn process_message_index_action(
 pub(super) async fn process_message_event(
     db: &PgPool,
     opensearch_client: &OpensearchClient,
-    event: &MessageMacroEvent,
+    event: &MessageQuewdEvent,
     partition: i32,
     offset: i64,
     attempts: &Attempts,

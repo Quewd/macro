@@ -5,7 +5,7 @@ use document_storage_service_client::DocumentStorageServiceClient;
 use document_storage_service_client::document::CreateDocumentInternalError;
 use email_api_client::domain::models::EmailApiError;
 use quewd_user_id::lowercased::Lowercase;
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use model::document::response::{CreateDocumentRequest, CreateDocumentResponse};
 use model::document::{FileTypeExt, MAX_DOCUMENT_NAME_GRAPHEMES};
 use model_file_type::FileType;
@@ -501,8 +501,8 @@ fn email_attachment_property(p: &AttachmentUploadArgs) -> EmailAttachmentPropert
     }
 }
 
-fn macro_user_id(p: &AttachmentUploadArgs, email: &str) -> Option<MacroUserId<Lowercase<'static>>> {
-    match MacroUserIdStr::try_from_email(email) {
+fn macro_user_id(p: &AttachmentUploadArgs, email: &str) -> Option<QuewdUserId<Lowercase<'static>>> {
+    match QuewdUserIdStr::try_from_email(email) {
         Ok(id) => Some(id.0),
         // The parse error echoes the address, so it stays out of the log.
         Err(_) => {

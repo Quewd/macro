@@ -29,11 +29,11 @@ const PROGRAM_RESUME_REFUSAL: &str = "An agent's program cannot resume a call's 
 pub async fn resume_recording_handler<
     S: CallService,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
     axum::extract::Path(call_id): axum::extract::Path<Uuid>,
-    user: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<Auth, UserOrInternal>,
     headers: HeaderMap,
 ) -> Result<Json<CallRecordingResumed>, CallError> {
     if is_program_run(user.authorization.user.attribution(), &headers) {

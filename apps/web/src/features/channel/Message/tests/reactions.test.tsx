@@ -140,33 +140,33 @@ describe('formatReactorNames', () => {
   });
 
   it('shows the display name for a single other user', () => {
-    expect(formatReactorNames(['macro|alice@test.com'], 'user-1')).toBe(
-      'alice@test.com'
+    expect(formatReactorNames(['macro|alice@test.example.com'], 'user-1')).toBe(
+      'alice@test.example.com'
     );
   });
 
   it('joins two users with "and"', () => {
     expect(
-      formatReactorNames(['user-1', 'macro|alice@test.com'], 'user-1')
-    ).toBe('You and alice@test.com');
+      formatReactorNames(['user-1', 'macro|alice@test.example.com'], 'user-1')
+    ).toBe('You and alice@test.example.com');
   });
 
   it('uses Oxford comma for three or more users', () => {
     expect(
       formatReactorNames(
-        ['user-1', 'macro|alice@test.com', 'macro|bob@test.com'],
+        ['user-1', 'macro|alice@test.example.com', 'macro|bob@test.example.com'],
         'user-1'
       )
-    ).toBe('You, alice@test.com, and bob@test.com');
+    ).toBe('You, alice@test.example.com, and bob@test.example.com');
   });
 
   it('handles no current user match', () => {
     expect(
       formatReactorNames(
-        ['macro|alice@test.com', 'macro|bob@test.com'],
+        ['macro|alice@test.example.com', 'macro|bob@test.example.com'],
         'other-user'
       )
-    ).toBe('alice@test.com and bob@test.com');
+    ).toBe('alice@test.example.com and bob@test.example.com');
   });
 
   it('counts reactors outside Quewd instead of naming them', () => {
@@ -183,14 +183,14 @@ describe('formatReactorNames', () => {
 
   it('puts current user first regardless of input order', () => {
     expect(
-      formatReactorNames(['macro|alice@test.com', 'user-1'], 'user-1')
-    ).toBe('You and alice@test.com');
+      formatReactorNames(['macro|alice@test.example.com', 'user-1'], 'user-1')
+    ).toBe('You and alice@test.example.com');
 
     expect(
       formatReactorNames(
-        ['macro|alice@test.com', 'macro|bob@test.com', 'user-1'],
+        ['macro|alice@test.example.com', 'macro|bob@test.example.com', 'user-1'],
         'user-1'
       )
-    ).toBe('You, alice@test.com, and bob@test.com');
+    ).toBe('You, alice@test.example.com, and bob@test.example.com');
   });
 });

@@ -108,10 +108,10 @@ fn labels_the_thread_had_and_labels_a_program_added_start_nothing() {
 #[test]
 fn labels_reach_the_inbox_owner_and_its_delegates_only() {
     let event = labels_updated(&[LABEL], false);
-    let owner = MacroUserIdStr::parse_from_str(HUMAN).unwrap();
+    let owner = QuewdUserIdStr::parse_from_str(HUMAN).unwrap();
     assert!(event.is_for_owner(&owner));
     assert!(
-        !event.is_for_owner(&MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap())
+        !event.is_for_owner(&QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap())
     );
     assert_eq!(
         event.mail_inbox(),

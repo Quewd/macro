@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::FolderRole;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 mod claim_order;
 mod crm_cleanup;
@@ -56,7 +56,7 @@ pub(super) fn page() -> MailboxChangePage {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_round_records_the_reader_revision_it_started_at(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let first = repo
@@ -108,7 +108,7 @@ async fn a_round_records_the_reader_revision_it_started_at(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn checkpoint_commits_with_deduplicated_changes_and_folder_removals(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let lease = repo
@@ -139,7 +139,7 @@ async fn checkpoint_commits_with_deduplicated_changes_and_folder_removals(db: Pg
     assert!(jobs.iter().all(|row| row.is_import));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_worker_cannot_advance_cursor_or_enqueue_work(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let stale = repo
@@ -177,7 +177,7 @@ async fn stale_worker_cannot_advance_cursor_or_enqueue_work(db: PgPool) {
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn wakeup_arriving_during_reconciliation_survives_old_acknowledgement(db: PgPool) {
     let (repo, _) = fixture(&db).await;
     let stream = repo
@@ -215,7 +215,7 @@ async fn wakeup_arriving_during_reconciliation_survives_old_acknowledgement(db: 
     assert!(!row.is_import);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn expired_stream_reset_preserves_other_streams_and_pending_work(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let stream = repo
@@ -275,7 +275,7 @@ async fn expired_stream_reset_preserves_other_streams_and_pending_work(db: PgPoo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn complete_catalog_resolves_roles_and_creates_folder_streams(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!("INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'folder_catalog','mail')",quewd_uuid::generate_uuid_v7(),link).execute(&db).await.unwrap();
@@ -332,7 +332,7 @@ async fn complete_catalog_resolves_roles_and_creates_folder_streams(db: PgPool) 
     assert_eq!(folders[0].total_items, Some(251));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rediscovery_rewrites_only_changed_folders_and_retires_unlisted_ones(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!("INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'folder_catalog','mail')",quewd_uuid::generate_uuid_v7(),link).execute(&db).await.unwrap();
@@ -436,7 +436,7 @@ pub(super) fn snapshot(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn ingestion_commits_content_state_and_outbox_without_treating_categories_as_folders(
     db: PgPool,
 ) {
@@ -492,7 +492,7 @@ async fn ingestion_commits_content_state_and_outbox_without_treating_categories_
     assert!(!row.inbox_visible);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_ingestion_cannot_overwrite_a_reconnected_mailbox(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let stream = repo
@@ -535,7 +535,7 @@ async fn stale_ingestion_cannot_overwrite_a_reconnected_mailbox(db: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn projection_ack_keeps_version_watermark_and_exposes_normalized_state(db: PgPool) {
     use crate::domain::mailbox::projection::MailboxProjectionRepository;
     let (repo, link) = fixture(&db).await;
@@ -591,7 +591,7 @@ async fn projection_ack_keeps_version_watermark_and_exposes_normalized_state(db:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn projection_crash_reclaims_work_and_old_worker_cannot_ack_successor(db: PgPool) {
     use crate::domain::mailbox::projection::MailboxProjectionRepository;
     let (repo, link) = fixture(&db).await;
@@ -634,13 +634,13 @@ async fn projection_crash_reclaims_work_and_old_worker_cannot_ack_successor(db: 
     repo.finish_projection(&successor, None).await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mailbox_previews_distinguish_categories_trash_and_imported_drafts(db: PgPool) {
     use crate::domain::{
         models::{PreviewCursorQuery, PreviewView, PreviewViewStandardLabel},
         ports::EmailRepo,
     };
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use models_pagination::{Query, SimpleSortMethod};
     let (sync, link) = fixture(&db).await;
     let stream = sync
@@ -676,7 +676,7 @@ async fn mailbox_previews_distinguish_categories_trash_and_imported_drafts(db: P
                 query: Query::new(None, SimpleSortMethod::UpdatedAt, None),
                 team_id: None,
             },
-            MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap(),
+            QuewdUserIdStr::try_from_email("outlook-test@example.com").unwrap(),
         )
     };
     assert_eq!(
@@ -740,7 +740,7 @@ async fn mailbox_previews_distinguish_categories_trash_and_imported_drafts(db: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn folder_delete_and_restore_reprojects_unchanged_message_etags(db: PgPool) {
     use email_api_client::domain::models::MailboxState;
     let (repo, link) = fixture(&db).await;
@@ -814,7 +814,7 @@ async fn folder_delete_and_restore_reprojects_unchanged_message_etags(db: PgPool
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_moved_to_trash_turns_a_queued_import_recheck_into_live_work(db: PgPool) {
     use email_api_client::domain::models::MailboxState;
     let (repo, link) = fixture(&db).await;
@@ -863,7 +863,7 @@ async fn a_folder_moved_to_trash_turns_a_queued_import_recheck_into_live_work(db
     assert!(!row.is_import);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_404_read_before_a_newer_change_leaves_the_message_for_that_change(db: PgPool) {
     use email_api_client::domain::models::MailboxState;
     let (repo, link) = fixture(&db).await;
@@ -893,7 +893,7 @@ async fn a_404_read_before_a_newer_change_leaves_the_message_for_that_change(db:
     assert!(row.due, "the newer change is read next");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn completed_import_rechecks_attachments_after_later_sent_correspondence(db: PgPool) {
     use email_api_client::domain::models::MailboxState;
     use models_email::service::address::ContactInfo;
@@ -975,7 +975,7 @@ async fn completed_import_rechecks_attachments_after_later_sent_correspondence(d
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn native_outlook_attachment_identity_survives_metadata_collisions_and_empty_snapshots(
     db: PgPool,
 ) {
@@ -1023,7 +1023,7 @@ async fn native_outlook_attachment_identity_survives_metadata_collisions_and_emp
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn message_claims_take_due_live_changes_before_imports_and_skip_backed_off_rows(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!(r#"

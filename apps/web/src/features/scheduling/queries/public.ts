@@ -1,6 +1,6 @@
 import { interfaceLanguage } from '@app/lib/i18n';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { queryClient } from '@queries/client';
 import { schedulingClient } from '@service-email/scheduling';
 import {

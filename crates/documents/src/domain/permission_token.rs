@@ -7,7 +7,7 @@ mod test;
 use crate::domain::models::DocumentError;
 use entity_access::domain::models::{EntityAccessAuth, EntityAccessReceipt, RequiredPermission};
 use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_owner::CreationPrincipal;
 use models_permissions::share_permission::access_level::AccessLevel;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -19,7 +19,7 @@ pub(crate) struct PermissionTokenClaims {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) agent_correlation_id: Option<uuid::Uuid>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) user_id: Option<MacroUserIdStr<'static>>,
+    pub(crate) user_id: Option<QuewdUserIdStr<'static>>,
     document_id: String,
     pub(crate) access_level: AccessLevel,
     exp: usize,
@@ -37,7 +37,7 @@ pub fn encode_permission_token(
     actor: Option<String>,
 ) -> Result<DocumentPermissionToken, DocumentError> {
     let user_id = user_id
-        .map(MacroUserIdStr::try_from)
+        .map(QuewdUserIdStr::try_from)
         .transpose()
         .map_err(|e| DocumentError::Internal(anyhow::anyhow!("invalid user id: {e}")))?;
 

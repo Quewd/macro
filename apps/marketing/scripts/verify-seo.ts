@@ -87,7 +87,7 @@ for (const previous of indexedRoutes) {
     // The captured site was Macro's; the same pages now carry Quewd's name.
     const expectedTitle =
       updatedTitles[previous.path] ??
-      previous.title.replace(/\bMacro\b/g, 'Quewd');
+      previous.title.replace(/\bQuewd\b/g, 'Quewd');
     assert.equal(doc.title, expectedTitle, `${previous.path}: title changed`);
   }
   for (const type of previous.schemaTypes)

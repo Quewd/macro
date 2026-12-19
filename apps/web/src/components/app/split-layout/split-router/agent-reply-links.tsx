@@ -25,7 +25,7 @@ import { transformShortIdInUrlPathname } from '@core/util/url';
 import { createCallback } from '@solid-primitives/rootless';
 import { type ParentProps, useContext } from 'solid-js';
 import { upgradeLegacyPath } from './legacy-route';
-import { createMacroMentionLinkResolver } from './mention-links';
+import { createQuewdMentionLinkResolver } from './mention-links';
 
 /**
  * The location a Quewd app link shows in its last pane, as the router would
@@ -70,7 +70,7 @@ function useAgentReplyLinkOpener(
   const router = useOptionalSplitRouter();
   if (!router) return openOther;
 
-  const resolveMention = createMacroMentionLinkResolver(router.routes);
+  const resolveMention = createQuewdMentionLinkResolver(router.routes);
   const pane = useContext(PaneContext);
 
   return createCallback((url: string) => {

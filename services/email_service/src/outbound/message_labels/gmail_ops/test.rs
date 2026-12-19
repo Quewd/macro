@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use models_email::gmail::gmail_ops::ModifyMessageLabelsPayload;
 use models_email::gmail::gmail_ops::{GmailMessageRef, ModifyMessageLabelsBatchPayload};
 use std::io::Write;
@@ -183,7 +183,7 @@ async fn stage(pool: &PgPool, messages: &[u128], provider_label_id: &str, write_
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn newer_writes_count_the_messages_with_a_live_later_write_on_each_label(pool: PgPool) {
@@ -253,7 +253,7 @@ fn ids(values: &[u128]) -> Vec<Uuid> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn an_older_write_waits_for_a_newer_one_and_sends_once_gmail_rejects_it(pool: PgPool) {
@@ -288,7 +288,7 @@ async fn an_older_write_waits_for_a_newer_one_and_sends_once_gmail_rejects_it(po
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn a_confirmed_newer_write_supersedes_the_older_one(pool: PgPool) {
@@ -308,7 +308,7 @@ async fn a_confirmed_newer_write_supersedes_the_older_one(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn rejected_batch_reverts_only_the_messages_its_write_was_newest_on(pool: PgPool) {
@@ -339,7 +339,7 @@ async fn rejected_batch_reverts_only_the_messages_its_write_was_newest_on(pool: 
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn rejected_mark_read_restores_the_unread_message_and_thread(pool: PgPool) {
@@ -397,7 +397,7 @@ async fn rejected_mark_read_restores_the_unread_message_and_thread(pool: PgPool)
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("gmail_ops_label_revert"))
 )]
 async fn rejected_single_message_operation_reverts_its_message(pool: PgPool) {

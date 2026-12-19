@@ -1,10 +1,10 @@
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 use super::delete_chat;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "fixtures", scripts("users"))
 )]
 async fn delete_chat_removes_entity_row(pool: Pool<Postgres>) {

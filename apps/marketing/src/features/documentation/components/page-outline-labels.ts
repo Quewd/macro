@@ -23,7 +23,7 @@ export const pageOutlineLabels: Record<string, string> = {
   'connect-your-machine': 'Local connection',
   'run-agents-on-a-cloud-server': 'Cloud agents',
   'create-an-agent-that-uses-your-machine': 'Local agents',
-  'more-help-with-macrod': 'MacroD help',
+  'more-help-with-macrod': 'QuewdD help',
   'connect-from-a-remote-machine': 'Remote connection',
   'ide--json-configuration': 'IDE configuration',
   'need-help-moving-your-workspace': 'Migration help',

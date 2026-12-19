@@ -76,7 +76,7 @@ fn one_provider_connection_does_not_enable_another_provider() {
     assert!(!connections.available(&HarnessSlug::CodexCloud, None));
     assert!(!connections.available(&HarnessSlug::parse("unknown-runtime").unwrap(), None));
     assert!(connections.available(&HarnessSlug::InMemory, None));
-    assert!(connections.available(&HarnessSlug::MacroInMemory, None));
+    assert!(connections.available(&HarnessSlug::QuewdInMemory, None));
     assert!(!RuntimeConnections::default().available(&HarnessSlug::Cursor, None));
 }
 

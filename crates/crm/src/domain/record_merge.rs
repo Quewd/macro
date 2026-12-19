@@ -12,7 +12,7 @@ pub mod service;
 #[cfg(test)]
 mod test;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_value::PropertyValue;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -166,7 +166,7 @@ pub struct MergeScope {
     /// The team whose records are merged.
     pub team_id: Uuid,
     /// The admin or owner merging.
-    pub actor: MacroUserIdStr<'static>,
+    pub actor: QuewdUserIdStr<'static>,
 }
 
 /// A record as the review names it.

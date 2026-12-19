@@ -11,7 +11,7 @@ use chrono::Utc;
 use email::domain::draft_reply::{
     DraftReplyError, DraftReplyOrigin, DraftReplyOutcome, DraftReplySettings, DraftReplyTrigger,
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, UserOrInternal};
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -145,7 +145,7 @@ impl IntoResponse for DraftReplyApiError {
     ))]
 pub(crate) async fn draft(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(thread_id): Path<Uuid>,
 ) -> Result<Json<DraftReplyResponse>, DraftReplyApiError> {
     let user = authorization.authorization.user.macro_user_id.clone();
@@ -164,7 +164,7 @@ pub(crate) async fn draft(
     responses((status = 200, body = DraftReplyOrigins), (status = 403, body = DraftReplyErrorBody)))]
 pub(crate) async fn origins(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(thread_id): Path<Uuid>,
 ) -> Result<Json<DraftReplyOrigins>, DraftReplyApiError> {
     let user = authorization.authorization.user.macro_user_id.clone();
@@ -182,7 +182,7 @@ pub(crate) async fn origins(
     responses((status = 200, body = DraftReplySettings), (status = 403, body = DraftReplyErrorBody)))]
 pub(crate) async fn get_settings(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<DraftReplySettings>, DraftReplyApiError> {
     let user = authorization.authorization.user.macro_user_id.clone();
     ctx.draft_replies
@@ -199,7 +199,7 @@ pub(crate) async fn get_settings(
     responses((status = 200, body = DraftReplySettings), (status = 403, body = DraftReplyErrorBody)))]
 pub(crate) async fn put_settings(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(settings): Json<DraftReplySettings>,
 ) -> Result<Json<DraftReplySettings>, DraftReplyApiError> {
     let user = authorization.authorization.user.macro_user_id.clone();
@@ -214,7 +214,7 @@ pub(crate) async fn put_settings(
 /// as its owner: only when they turned that on, at most the day's cap.
 pub(crate) async fn draft_ahead(
     State(ctx): State<ApiContext>,
-    internal: MacroAuthorizationExtractor<AuthorizationService, InternalOnly>,
+    internal: QuewdAuthorizationExtractor<AuthorizationService, InternalOnly>,
     Path(thread_id): Path<Uuid>,
 ) -> Result<Json<DraftReplyResponse>, Response> {
     let Some(owner) = internal.authorization.acting_user else {

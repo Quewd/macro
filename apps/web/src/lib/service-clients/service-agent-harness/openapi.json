@@ -5589,7 +5589,7 @@
             "description": "Where the agent's own work came from."
           },
           "on_behalf_of": {
-            "$ref": "#/components/schemas/MacroUserIdStr",
+            "$ref": "#/components/schemas/QuewdUserIdStr",
             "description": "The person it acts for."
           }
         }
@@ -6870,7 +6870,7 @@
                 "enum": ["person"]
               },
               "user": {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Who."
               }
             }
@@ -8740,7 +8740,7 @@
           }
         }
       },
-      "MacroUserIdStr": {
+      "QuewdUserIdStr": {
         "type": "string"
       },
       "MergeSuggestionResponse": {
@@ -9784,7 +9784,7 @@
                 "enum": ["person"]
               },
               "user": {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Who."
               }
             }
@@ -10491,7 +10491,7 @@
             "required": ["by", "message_id", "origin"],
             "properties": {
               "by": {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Who wrote."
               },
               "message_id": {
@@ -10554,7 +10554,7 @@
             "required": ["by", "origin"],
             "properties": {
               "by": {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "Who opened it."
               },
               "origin": {
@@ -10569,7 +10569,7 @@
             "required": ["on_behalf_of", "origin"],
             "properties": {
               "on_behalf_of": {
-                "$ref": "#/components/schemas/MacroUserIdStr",
+                "$ref": "#/components/schemas/QuewdUserIdStr",
                 "description": "The user whose authority the work runs under."
               },
               "origin": {

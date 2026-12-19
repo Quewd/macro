@@ -1,8 +1,8 @@
 use super::*;
 use axum::body::{Body, to_bytes};
 use quewd_authorization::{
-    INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
-    MacroAuthorizationError, MacroAuthorizationServiceImpl, NoBotAuthorizer,
+    INTERNAL_API_KEY_HEADER, INTERNAL_QUEWD_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
+    QuewdAuthorizationError, QuewdAuthorizationServiceImpl, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
 use rootcause::Report;
@@ -21,7 +21,7 @@ impl JwtValidator for UserCredentials {
     fn validate_credential(
         &self,
         _: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         Ok(quewd_authorization::ValidatedCredential {
             origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
@@ -46,7 +46,7 @@ async fn updates_use_the_authenticated_internal_acting_user() {
                 .method("GET")
                 .uri("/internal/coding-agents/updates")
                 .header(INTERNAL_API_KEY_HEADER, KEY)
-                .header(INTERNAL_MACRO_USER_ID_HEADER, USER)
+                .header(INTERNAL_QUEWD_USER_ID_HEADER, USER)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -86,7 +86,7 @@ struct ServiceSpy {
 impl CodingAgentService for ServiceSpy {
     fn list_updates(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<
         Box<
             dyn Future<Output = Result<crate::domain::updates::AgentUpdates, CodingAgentError>>
@@ -116,7 +116,7 @@ impl CodingAgentService for ServiceSpy {
 
     fn list(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<Vec<CodingAgent>, CodingAgentError>> + Send + '_>> {
         Box::pin(async move {
             self.seen.lock().unwrap().push(json!({"user_id":user_id}));
@@ -149,7 +149,7 @@ impl CodingAgentService for ServiceSpy {
 fn app(service: Arc<ServiceSpy>) -> Router {
     coding_agents_router(CodingAgentsState::new(
         service,
-        MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
+        QuewdAuthorizationState::new(Arc::new(QuewdAuthorizationServiceImpl::new(
             UserCredentials,
             InternalAuthConfig {
                 api_key: KEY.into(),

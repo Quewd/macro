@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use quewd_event_broker::MacroEventCollection as _;
+use quewd_event_broker::QuewdEventCollection as _;
 use opentelemetry::metrics::MeterProvider as _;
 use opentelemetry_sdk::metrics::{
     InMemoryMetricExporter, SdkMeterProvider,
@@ -8,7 +8,7 @@ use opentelemetry_sdk::metrics::{
 };
 
 use super::*;
-use crate::inbound::kafka_consumer::DeclaredMacroEvent;
+use crate::inbound::kafka_consumer::DeclaredQuewdEvent;
 
 /// Instruments on a provider whose exports [`Exported::read`] returns.
 pub(in crate::inbound::kafka_consumer) struct Recorded {
@@ -188,7 +188,7 @@ fn a_reading_not_refreshed_goes_missing_instead_of_repeating() {
 
 #[test]
 fn every_subscribed_topic_has_its_own_entity_type() {
-    let entity_types: Vec<_> = DeclaredMacroEvent::topics()
+    let entity_types: Vec<_> = DeclaredQuewdEvent::topics()
         .iter()
         .map(|topic| EntityType::from_topic(topic))
         .collect();

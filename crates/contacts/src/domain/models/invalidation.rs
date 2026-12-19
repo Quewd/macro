@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[cfg(test)]
 mod test;
@@ -10,14 +10,14 @@ pub const MAX_CHANGED_CONTACTS: usize = 500;
 /// Tells one user's clients that their directory changed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContactsInvalidation {
-    user: MacroUserIdStr<'static>,
-    changed: Option<Vec<MacroUserIdStr<'static>>>,
+    user: QuewdUserIdStr<'static>,
+    changed: Option<Vec<QuewdUserIdStr<'static>>>,
 }
 
 impl ContactsInvalidation {
     /// Name the contacts to re-read. An empty list, or one over
     /// [`MAX_CHANGED_CONTACTS`], leaves the change unknown.
-    pub fn new(user: MacroUserIdStr<'static>, changed: Vec<MacroUserIdStr<'static>>) -> Self {
+    pub fn new(user: QuewdUserIdStr<'static>, changed: Vec<QuewdUserIdStr<'static>>) -> Self {
         let named = !changed.is_empty() && changed.len() <= MAX_CHANGED_CONTACTS;
         Self {
             user,
@@ -27,7 +27,7 @@ impl ContactsInvalidation {
 
     /// A change the clients cannot narrow down, such as a removal: they fall
     /// back to their periodic directory scan.
-    pub fn unknown(user: MacroUserIdStr<'static>) -> Self {
+    pub fn unknown(user: QuewdUserIdStr<'static>) -> Self {
         Self {
             user,
             changed: None,
@@ -35,12 +35,12 @@ impl ContactsInvalidation {
     }
 
     /// The user whose directory changed.
-    pub fn user(&self) -> &MacroUserIdStr<'static> {
+    pub fn user(&self) -> &QuewdUserIdStr<'static> {
         &self.user
     }
 
     /// The contacts to re-read, or `None` when the change is unknown.
-    pub fn changed(&self) -> Option<&[MacroUserIdStr<'static>]> {
+    pub fn changed(&self) -> Option<&[QuewdUserIdStr<'static>]> {
         self.changed.as_deref()
     }
 }

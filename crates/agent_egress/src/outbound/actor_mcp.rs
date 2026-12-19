@@ -5,7 +5,7 @@ use crate::domain::{
     ports::ActorMcpTransport,
 };
 use connectors::guarded_http::{self, AddressPolicy};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rmcp::transport::streamable_http_client::{
     StreamableHttpClientTransportConfig, StreamableHttpError,
 };
@@ -30,7 +30,7 @@ type Connection = Arc<OnceCell<Arc<Client>>>;
 #[derive(Hash, PartialEq, Eq)]
 struct AccountSession {
     caller: McpCaller,
-    actor: MacroUserIdStr<'static>,
+    actor: QuewdUserIdStr<'static>,
     endpoint: String,
     credential: [u8; 32],
 }
@@ -70,7 +70,7 @@ impl HttpActorMcpTransport {
     async fn connection(
         &self,
         caller: McpCaller,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         upstream: UpstreamCall,
     ) -> Result<Arc<Client>, EgressError> {
         let (policy, http) = if upstream.is_own_stack() {
@@ -145,7 +145,7 @@ impl ActorMcpTransport for HttpActorMcpTransport {
     async fn exchange(
         &self,
         caller: McpCaller,
-        actor: MacroUserIdStr<'static>,
+        actor: QuewdUserIdStr<'static>,
         upstream: UpstreamCall,
         request: Value,
     ) -> Result<Value, EgressError> {

@@ -9,8 +9,8 @@ use super::*;
 const ADA: &str = "macro|ada@agents.macro.invalid";
 const BEN: &str = "macro|ben@agents.macro.invalid";
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// Hands out queued hints, then waits forever.

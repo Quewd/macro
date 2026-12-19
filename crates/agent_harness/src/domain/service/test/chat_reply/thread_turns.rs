@@ -5,7 +5,7 @@
 use super::*;
 use crate::domain::conversation_turns::MAX_AUTO_RESUMES;
 use crate::domain::inflight_turns::InFlightTurnStore;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 fn staged(pool: &sqlx::PgPool) -> Arc<crate::outbound::inflight_turns::PgInFlightTurnStore> {
     let store = Arc::new(crate::outbound::inflight_turns::PgInFlightTurnStore::new(
@@ -66,7 +66,7 @@ fn failed_replies(announcer: &AnnouncerMock) -> usize {
 /// Must not break: a channel `@` mention whose replica is lost is resumed
 /// (bounded) with its reply still working, and past the limit the reply is
 /// settled with a failure instead of spinning forever.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mention_turn_lost_with_its_replica_resumes_then_settles_its_reply(pool: sqlx::PgPool) {
     let store = staged(&pool);
     let (service, _repo, containers, announcer, _) = harness();
@@ -143,7 +143,7 @@ async fn a_mention_turn_lost_with_its_replica_resumes_then_settles_its_reply(poo
 
 /// A tool call with no result has an unknown outcome: not re-run, and the
 /// reply is settled so the user can ask again.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_mention_turn_lost_in_a_tool_call_is_settled_not_rerun(pool: sqlx::PgPool) {
     let _store = staged(&pool);
     let (service, _repo, containers, announcer, _) = harness();
@@ -165,7 +165,7 @@ async fn a_mention_turn_lost_in_a_tool_call_is_settled_not_rerun(pool: sqlx::PgP
 
 /// A resume recorded but never dispatched (the replica died in between) is
 /// not left holding the reply: after 5 minutes it is settled with a failure.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_resume_that_never_dispatched_settles_the_reply(pool: sqlx::PgPool) {
     let store = staged(&pool);
     let (service, _repo, containers, announcer, _) = harness();

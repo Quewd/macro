@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use connectors::{ApiConnectionsService, ApiHandle, ApiRequest, ConnectorId, ConnectorsError};
 use http::header::{CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::rest::{
     NOTION_REQUEST_INTERVAL, NOTION_VERSION, NotionRead, NotionRestClient, NotionTransport,
@@ -30,7 +30,7 @@ const NOTION_API_URL: &str = "https://api.notion.com";
 /// Notion's requested hold lasts, so the next client still waits it out.
 pub struct ConnectedNotion<S> {
     service: Arc<S>,
-    pacers: Arc<Mutex<HashMap<MacroUserIdStr<'static>, Arc<RequestPacer>>>>,
+    pacers: Arc<Mutex<HashMap<QuewdUserIdStr<'static>, Arc<RequestPacer>>>>,
 }
 
 impl<S> Clone for ConnectedNotion<S> {
@@ -51,7 +51,7 @@ impl<S> ConnectedNotion<S> {
         }
     }
 
-    fn pacer(&self, user: &MacroUserIdStr<'static>) -> Arc<RequestPacer> {
+    fn pacer(&self, user: &QuewdUserIdStr<'static>) -> Arc<RequestPacer> {
         let mut pacers = self.pacers.lock().unwrap_or_else(PoisonError::into_inner);
         if let Some(pacer) = pacers.get(user) {
             return pacer.clone();
@@ -70,7 +70,7 @@ impl<S: ApiConnectionsService> NotionConnections for ConnectedNotion<S> {
     #[tracing::instrument(skip_all, err)]
     async fn for_user(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<Self::Api>, NotionError> {
         let app = ConnectorId::parse(NOTION_APP).map_err(|error| NotionError::Transport {
             class: TransportClass::Other,

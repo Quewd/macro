@@ -8,7 +8,7 @@ struct Counting {
 }
 
 impl FeatureFlags for Counting {
-    async fn load(&self, _: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, _: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail {
             return Err(rootcause::report!("provider unreachable"));
@@ -17,8 +17,8 @@ impl FeatureFlags for Counting {
     }
 }
 
-fn user(name: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(name).unwrap()
+fn user(name: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(name).unwrap()
 }
 
 fn loader(fail: bool) -> CachedFeatureFlags<Counting> {

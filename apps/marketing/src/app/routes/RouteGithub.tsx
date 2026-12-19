@@ -265,7 +265,7 @@ function navIconStyle(props: {
   };
 }
 
-function MacroNavIcon(props: {
+function QuewdNavIcon(props: {
   name: string;
   active?: boolean;
   accent?: boolean;
@@ -1465,7 +1465,7 @@ function _UnifiedInboxGraphic() {
             padding: '11px 16px',
           }}
         >
-          <MacroNavIcon name="inbox" active size={15} />
+          <QuewdNavIcon name="inbox" active size={15} />
           <span
             style={{
               color: 'var(--c1)',

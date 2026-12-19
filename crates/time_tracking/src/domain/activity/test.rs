@@ -1,6 +1,6 @@
 use activity::{Action, Ingest, TimeLog, TimeLogSource, activity_id};
 use chrono::NaiveDate;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use uuid::Uuid;
 
 use super::*;
@@ -11,7 +11,7 @@ fn change(source: TimeEntrySource) -> TimeEntryChange {
     TimeEntryChange {
         entry_id: Uuid::from_u128(7),
         task_id: TASK.to_owned(),
-        user_id: MacroUserIdStr::parse_from_str("macro|author@example.com")
+        user_id: QuewdUserIdStr::parse_from_str("macro|author@example.com")
             .expect("valid user id")
             .into_owned(),
         minutes: 90,

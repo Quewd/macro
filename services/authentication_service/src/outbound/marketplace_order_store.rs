@@ -1,4 +1,4 @@
-//! Listings and orders in MacroDB (`marketplace_listing`, `marketplace_order`
+//! Listings and orders in QuewdDB (`marketplace_listing`, `marketplace_order`
 //! and its thread tables).
 
 use chrono::{DateTime, Utc};
@@ -31,7 +31,7 @@ pub enum OrderStoreError {
     Corrupt(&'static str),
 }
 
-/// MacroDB.
+/// QuewdDB.
 #[derive(Clone)]
 pub struct PgOrderStore {
     pool: PgPool,
@@ -507,7 +507,7 @@ impl OrderStore for PgOrderStore {
         .await?;
         // The buyer may view what was delivered, and only that: written in the
         // same transaction, so nothing is shared unless the delivery stands.
-        let buyer = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(buyer_user_id)
+        let buyer = quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(buyer_user_id)
             .map_err(|_| OrderStoreError::Corrupt("buyer_user_id"))?;
         for document in &documents {
             let entity_id = quewd_uuid::string_to_uuid(document)

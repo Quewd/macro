@@ -1,7 +1,7 @@
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import type { CreateTaskTemplateRequest } from '@service-storage/generated/schemas/createTaskTemplateRequest';
 import type { TaskTemplate } from '@service-storage/generated/schemas/taskTemplate';
 import type { UpdateTaskTemplateRequest } from '@service-storage/generated/schemas/updateTaskTemplateRequest';

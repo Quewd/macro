@@ -12,7 +12,7 @@ use std::{
 
 use broadcast::{BroadcastManager, GlobalSpawner};
 use futures::{StreamExt as _, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::Entity;
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio::{sync::oneshot, task::JoinHandle};
@@ -47,7 +47,7 @@ where
     C: SoupRealtimeConsumer,
 {
     consumer: C,
-    broadcasts: BroadcastManager<GlobalSpawner, MacroUserIdStr<'static>, Patch<Entity<'static>>>,
+    broadcasts: BroadcastManager<GlobalSpawner, QuewdUserIdStr<'static>, Patch<Entity<'static>>>,
 }
 
 impl<C> SoupRealtimeConsumerService<C>
@@ -69,7 +69,7 @@ where
     #[must_use]
     pub fn subscribe(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> tokio::sync::mpsc::Receiver<Patch<Entity<'static>>> {
         self.broadcasts
             .subscribe(user_id, SUBSCRIBER_BUFFER_CAPACITY)
@@ -108,7 +108,7 @@ where
 {
     fn subscribe(
         &self,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> tokio::sync::mpsc::Receiver<Patch<Entity<'static>>> {
         SoupRealtimeConsumerService::subscribe(self, user_id)
     }
@@ -165,7 +165,7 @@ impl<A: UserAccessExpander, P: SoupRealtimePublisher> Worker<A, P> {
     async fn process_batch(&self, patches: Vec<SoupRealtimePatch>) -> Result<Delivery, Report> {
         // The audience lookup may answer from before the change these patches
         // report, so these rosters are read now.
-        let mut current_rosters: HashMap<&Entity<'static>, Vec<MacroUserIdStr<'static>>> =
+        let mut current_rosters: HashMap<&Entity<'static>, Vec<QuewdUserIdStr<'static>>> =
             HashMap::new();
         for entity in patches
             .iter()

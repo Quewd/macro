@@ -12,7 +12,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use graphql_common::require_authenticated_user;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::{marker::PhantomData, sync::Arc};
 use tokio_stream::Stream;
 
@@ -20,7 +20,7 @@ use tokio_stream::Stream;
 pub async fn record_visible<A: EntityAccessService>(
     access: &A,
     properties: &dyn ActivityPropertyVisibility,
-    viewer: &MacroUserIdStr<'_>,
+    viewer: &QuewdUserIdStr<'_>,
     record: &activity::ActivityRecord,
 ) -> async_graphql::Result<bool> {
     if !property_visible_to_user(properties, viewer, record)

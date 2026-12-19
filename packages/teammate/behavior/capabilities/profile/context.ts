@@ -4,9 +4,9 @@
  * SDK's `macro.me`). The only file of the area that touches the network or
  * the disk.
  */
-import type { AgentLook } from '@macro-inc/agent-portrait';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { StaticImage } from '@macro-inc/sdk';
+import type { AgentLook } from '@quewd/agent-portrait';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { StaticImage } from '@quewd/sdk';
 import type { Base } from '../../context/index.ts';
 
 /** The side of a stored picture: the portrait's, so every face is the same size. */

@@ -46,7 +46,7 @@ pub use principal::{message_sender_entity_access_receipt, principal_entity_acces
 pub use project::{ProjectAccessLevelExtractor, ProjectBodyAccessLevelExtractorV2};
 pub use reminder::ReminderAccessExtractor;
 pub use scheduled_action::ScheduledActionAccessExtractor;
-pub use team::{MacroUserTeamExtractorV2, OptionalMacroUserTeamExtractorV2, user_team_receipt};
+pub use team::{QuewdUserTeamExtractorV2, OptionalQuewdUserTeamExtractorV2, user_team_receipt};
 pub use thread::ThreadAccessLevelExtractor;
 
 use std::borrow::Cow;
@@ -57,7 +57,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_authorization::MacroAuthorizationRejection;
+use quewd_authorization::QuewdAuthorizationRejection;
 use model_error_response::ErrorResponse;
 
 pub use crate::domain::models::RequiredPermission;
@@ -114,8 +114,8 @@ impl From<AccessError> for ExtractorError {
     }
 }
 
-impl From<MacroAuthorizationRejection> for ExtractorError {
-    fn from(MacroAuthorizationRejection { status, message }: MacroAuthorizationRejection) -> Self {
+impl From<QuewdAuthorizationRejection> for ExtractorError {
+    fn from(QuewdAuthorizationRejection { status, message }: QuewdAuthorizationRejection) -> Self {
         Self::Authorization { status, message }
     }
 }

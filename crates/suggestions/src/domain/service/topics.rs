@@ -66,7 +66,7 @@ where
     /// items the suggestions `viewable` are about, so those aren't checked again.
     pub(super) async fn topics(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         suggestions: &[Suggestion],
         viewable: &[Suggestion],
     ) -> Result<Vec<Topic>, SuggestionError> {
@@ -101,7 +101,7 @@ where
     /// already known. Each item and each part is checked once, a few at a time.
     async fn open_sources(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         sources: HashSet<Target>,
         viewable: HashSet<Target>,
     ) -> HashSet<Target> {
@@ -137,7 +137,7 @@ where
     /// The person's topics `keys`, as stored.
     async fn stored_topics(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         keys: HashSet<String>,
     ) -> Result<Vec<StoredTopic>, SuggestionError> {
         if keys.is_empty() {
@@ -153,7 +153,7 @@ where
     /// The key of the topic `suggestion`, or a new one, has after `change`.
     pub(super) async fn topic_after(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         suggestion: Option<&Suggestion>,
         change: TopicChange,
         problems: &mut Vec<String>,
@@ -170,7 +170,7 @@ where
     /// The topic `key` a session gives a suggestion, when it has named it.
     async fn named_topic(
         &self,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         key: &str,
         problems: &mut Vec<String>,
     ) -> Result<Option<String>, SuggestionError> {

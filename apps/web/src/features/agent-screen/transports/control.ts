@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { z } from 'zod';
 import type { ScreenClientMessage, ScreenServerMessage } from './types';
 

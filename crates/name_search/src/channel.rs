@@ -8,7 +8,7 @@ use channels::outbound::channel_name::{
 };
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use models_search_cursor::{SearchCursorOption, SearchMethodCursor};
 use sqlx::{Pool, Postgres};
@@ -56,7 +56,7 @@ pub struct ChannelNameSearchScope<'a> {
 )]
 pub async fn search_channel_names<'a>(
     db: &Pool<Postgres>,
-    macro_user_id: &MacroUserId<Lowercase<'a>>,
+    macro_user_id: &QuewdUserId<Lowercase<'a>>,
     scope: ChannelNameSearchScope<'_>,
     term: String,
     exact_match: bool,
@@ -99,7 +99,7 @@ pub async fn search_channel_names<'a>(
         .iter()
         .map(|excluded| pattern(excluded))
         .collect();
-    let viewer_user_id = MacroUserIdStr(macro_user_id.clone());
+    let viewer_user_id = QuewdUserIdStr(macro_user_id.clone());
 
     let matches = match_channel_names(
         db,

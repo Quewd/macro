@@ -33,7 +33,7 @@ pub trait DatabaseDuplicateService: Send + Sync + 'static {
     fn duplicate_database(
         &self,
         receipt: EntityAccessReceipt<ViewAccessLevel>,
-        owner: quewd_user_id::user_id::MacroUserIdStr<'static>,
+        owner: quewd_user_id::user_id::QuewdUserIdStr<'static>,
         acting_bot: Option<bot_id::BotId>,
         name: Option<String>,
     ) -> impl Future<Output = Result<Database, DatabaseError>> + Send;

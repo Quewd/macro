@@ -87,7 +87,7 @@ function ChatRow(props: {
  * groups, then each community's groups, like Chat's rail. Folded sections
  * show their unread count.
  */
-export function InMacroChats(props: {
+export function InQuewdChats(props: {
   /** The provider's name: "WhatsApp chats in Quewd". */
   label: string;
   chats: ChatSummary[] | undefined;

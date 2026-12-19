@@ -3,8 +3,8 @@ use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 
-fn person() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|logger@example.com")
+fn person() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|logger@example.com")
         .unwrap()
         .into_owned()
 }

@@ -5,7 +5,7 @@ use activity::{Action, Actor, Attribution, RecordedAction};
 use model_entity::{AppearanceColor, EntityAppearance};
 use std::num::NonZeroU32;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn appearance_and_history_commit_without_changing_scheduling(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -95,7 +95,7 @@ async fn appearance_and_history_commit_without_changing_scheduling(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn history_failure_rolls_back_the_appearance(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -145,7 +145,7 @@ fn colored(color: AppearanceColor) -> EntityAppearance {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn agent_picks_until_the_owner_chooses(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -197,7 +197,7 @@ async fn agent_picks_until_the_owner_chooses(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn choosing_the_current_look_still_keeps_it(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -293,7 +293,7 @@ async fn stored_before_the_column(pool: &PgPool, id: Uuid, appearance: Option<se
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_look_the_owner_set_before_the_column_stays_theirs(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());
@@ -412,7 +412,7 @@ async fn chosen_on_an_older_replica(pool: &PgPool, id: Uuid, look: &EntityAppear
     tx.commit().await.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_owners_choice_on_an_older_replica_stays_theirs(pool: PgPool) {
     insert_user(&pool, USER_A).await;
     let repo = test_repo(pool.clone());

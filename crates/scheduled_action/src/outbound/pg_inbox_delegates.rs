@@ -1,7 +1,7 @@
 //! Who an inbox is delegated to, read from `macro_user_links` (multi-inbox):
 //! each edge lets its primary read one of its child's inboxes.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
@@ -31,9 +31,9 @@ impl InboxDelegates for PgInboxDelegates {
     )]
     async fn delegates(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         link_id: Uuid,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         // An edge whose child isn't the inbox's owner grants nothing.
         let primaries = sqlx::query_scalar!(
             r#"
@@ -51,7 +51,7 @@ impl InboxDelegates for PgInboxDelegates {
         // "User" ids are all user ids; one that isn't can't own a routine.
         let delegates: Vec<_> = primaries
             .into_iter()
-            .filter_map(|primary| MacroUserIdStr::try_from(primary).ok())
+            .filter_map(|primary| QuewdUserIdStr::try_from(primary).ok())
             .collect();
         tracing::Span::current().record("delegates", delegates.len());
         Ok(delegates)

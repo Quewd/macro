@@ -17,7 +17,7 @@ fn env_rejects_values_that_span_lines() {
     let mut values = BTreeMap::new();
     values.insert(
         AgentEnvKey::new("MACRO_API_KEY").unwrap(),
-        "mak_abc\nMACRO_GATEWAY=https://evil.example".to_owned(),
+        "mak_abc\nQUEWD_GATEWAY=https://evil.example".to_owned(),
     );
     assert!(AgentEnv::new(values).is_err());
 }
@@ -43,7 +43,7 @@ fn enrollment_round_trips_through_json() {
         "mak_secret_value".to_owned(),
     );
     let enrollment = AgentEnrollment {
-        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
+        agent_user_id: QuewdUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
         env: AgentEnv::new(values).unwrap(),
         browser_network_key: None,
     };
@@ -65,7 +65,7 @@ fn enrollment_round_trips_through_json() {
 #[test]
 fn the_browser_network_key_is_a_field_of_its_own() {
     let enrollment = AgentEnrollment {
-        agent_user_id: MacroUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
+        agent_user_id: QuewdUserIdStr::try_from("macro|ada-agent@quewd.com".to_owned()).unwrap(),
         env: AgentEnv::default(),
         browser_network_key: Some(AgentSecret::new("mbn_secret_value".to_owned())),
     };

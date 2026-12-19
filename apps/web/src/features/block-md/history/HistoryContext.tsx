@@ -1,4 +1,4 @@
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { ThrownResultError } from '@core/util/result';
 import { useDocumentPeersQuery } from '@queries/sync/document-peers';
 import { buildDiffState, buildWhoMap, diffStates } from '@quewd/lexical-core';
@@ -156,7 +156,7 @@ export function HistoryProvider(props: {
   const userEntries = mapArray(uniqueUserIds, (userId) => {
     const displayName = useAuthorName(
       () => userId,
-      (id) => getDisplayName(tryMacroId(id), { emailFallback: 'local-part' })
+      (id) => getDisplayName(tryQuewdId(id), { emailFallback: 'local-part' })
     );
     return { userId, displayName, color: userColor(userId) };
   });

@@ -7,7 +7,7 @@ use axum::{
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::authentication::user::GetUserInfo;
 use model::response::ErrorResponse;
 
@@ -25,7 +25,7 @@ use model::response::ErrorResponse;
 #[tracing::instrument(skip(ctx, authorization), fields(user_id=%authorization.authorization.user.macro_user_id))]
 pub async fn handler(
     State(ctx): State<ApiContext>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, Response> {
     let permissions = quewd_db_client::user::get_permissions::get_user_permissions(
         &ctx.db,

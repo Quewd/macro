@@ -24,8 +24,8 @@ use futures::{
     sink::SinkExt,
     stream::{SplitSink, StreamExt},
 };
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::handle_websocket_stream;
 use model::user::UserContext;
 use model_entity::EntityType;
@@ -47,7 +47,7 @@ pub fn router() -> Router<AppState> {
 )]
 pub async fn ws_handler(
     ws: WebSocketUpgrade,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     State(ctx): State<ApiContext>,
     State(config): State<Arc<Config>>,
 ) -> impl IntoResponse {
@@ -71,7 +71,7 @@ async fn handle_websocket_connection(
     socket: WebSocket,
     ctx: ApiContext,
     config: Arc<Config>,
-    macro_user_id: MacroUserIdStr<'static>,
+    macro_user_id: QuewdUserIdStr<'static>,
     user_context: UserContext,
     seen: bool,
 ) {

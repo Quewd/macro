@@ -1,5 +1,5 @@
 import type { DateTimeRangeProps } from '@app/components/date-time-range/date-time-range-context';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { useCalendarFirstSync } from '@queries/calendar/first-sync';
 import type { CalendarUpdateScope } from '@service-email/client';
 import type { JSX } from 'solid-js';
@@ -17,7 +17,7 @@ import { outOfOfficeNoticeFor } from './out-of-office';
 export interface EventFormProps {
   controller: CalendarEventFormController;
   /** Whether this host can create and attach Quewd call links. */
-  macroCallsEnabled: boolean;
+  quewdCallsEnabled: boolean;
   isEdit?: boolean;
   disabledFields?: EventEditorDisabledFields;
   /** The viewer may add guests but not remove the event's current ones. */
@@ -270,7 +270,7 @@ export function createEventForm(props: EventFormProps) {
     ids,
     controller,
     state,
-    resolveAppLink: useMacroMentionLinkResolver(),
+    resolveAppLink: useQuewdMentionLinkResolver(),
     isEdit,
     formIsDisabled,
     calendarFirstSync,

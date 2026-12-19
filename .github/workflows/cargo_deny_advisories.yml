@@ -75,5 +75,5 @@ jobs:
               --data-binary @- "$QUEWD_WEBHOOK_URL"
         shell: bash
         env:
-          QUEWD_WEBHOOK_URL: ${{ vars.MACRO_BUILD_ALERT_WEBHOOK_URL }}
+          QUEWD_WEBHOOK_URL: ${{ vars.QUEWD_BUILD_ALERT_WEBHOOK_URL }}
           MACRO_BOT_TOKEN: ${{ secrets.MACRO_BUILD_ALERT_BOT_TOKEN }}

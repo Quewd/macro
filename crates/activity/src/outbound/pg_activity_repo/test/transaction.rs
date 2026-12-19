@@ -4,7 +4,7 @@ use crate::outbound::pg_activity_repo::{
     appearance_changes_exceed, insert_activities, purge_entities,
 };
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn transactional_activity_writes_follow_commit_and_rollback(pool: PgPool) {
     let correlation = Uuid::now_v7();
     let event = agent_correlation::context::scope_with_verb(
@@ -86,7 +86,7 @@ fn appearance_changed() -> CommonAction {
     })
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn appearance_changes_exceed_counts_only_the_entitys_appearance_changes(pool: PgPool) {
     let routine = "0192f0a0-0000-7000-8000-000000000001";
     let exceeds = |known| {

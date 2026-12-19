@@ -229,7 +229,7 @@ export * from './linearIssueMetaUrl';
 export * from './linkShare';
 export * from './listImportEntitiesParams';
 export * from './listSkillsParams';
-export * from './macroUserIdStr';
+export * from './quewdUserIdStr';
 export * from './memoryEdit';
 export * from './memoryEditOneOf';
 export * from './memoryEditOneOfAction';

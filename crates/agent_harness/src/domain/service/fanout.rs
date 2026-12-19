@@ -49,7 +49,7 @@ where
     pub(super) async fn fanout_teammate(
         &self,
         session: &AgentSession,
-    ) -> Result<Option<MacroUserIdStr<'static>>> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>> {
         if !session.origin.caused_by_action() {
             return Ok(None);
         }

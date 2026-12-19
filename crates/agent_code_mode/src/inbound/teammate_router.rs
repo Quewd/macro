@@ -17,8 +17,8 @@ use axum::{
     routing::{get, post},
 };
 use quewd_authorization::{
-    AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use model_error_response::ErrorResponse;
 
@@ -76,12 +76,12 @@ impl IntoResponse for TeammateApiError {
 /// What the teammate routes need.
 pub struct TeammateAppsRouterState<Auth> {
     apps: TeammateAppService,
-    authorization: MacroAuthorizationState<Auth>,
+    authorization: QuewdAuthorizationState<Auth>,
 }
 
 impl<Auth> TeammateAppsRouterState<Auth> {
     /// Bind the service and the authorization boundary.
-    pub fn new(apps: TeammateAppService, authorization: MacroAuthorizationState<Auth>) -> Self {
+    pub fn new(apps: TeammateAppService, authorization: QuewdAuthorizationState<Auth>) -> Self {
         Self {
             apps,
             authorization,
@@ -98,7 +98,7 @@ impl<Auth> Clone for TeammateAppsRouterState<Auth> {
     }
 }
 
-impl<Auth> FromRef<TeammateAppsRouterState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<TeammateAppsRouterState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &TeammateAppsRouterState<Auth>) -> Self {
         state.authorization.clone()
     }
@@ -107,7 +107,7 @@ impl<Auth> FromRef<TeammateAppsRouterState<Auth>> for MacroAuthorizationState<Au
 /// The `/teammates` routes, mounted at the service root.
 pub fn teammate_apps_router<Auth>(state: TeammateAppsRouterState<Auth>) -> Router
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .route(
@@ -132,8 +132,8 @@ where
 #[utoipa::path(get, path = "/teammates/me/connected-apps", tag = "teammates", operation_id = "list_own_connected_apps",
     responses((status = 200, body = Vec<ConnectedApp>), (status = 401), (status = 403, body = ErrorResponse), (status = 503, body = ErrorResponse)))]
 /// The connected apps and custom MCP servers the calling teammate has.
-pub async fn list_own_connected_apps<Auth: MacroAuthorizationService>(
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+pub async fn list_own_connected_apps<Auth: QuewdAuthorizationService>(
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     State(state): State<TeammateAppsRouterState<Auth>>,
 ) -> Result<Json<Vec<ConnectedApp>>, TeammateApiError> {
     state
@@ -148,8 +148,8 @@ pub async fn list_own_connected_apps<Auth: MacroAuthorizationService>(
     params(ConnectedToolQuery),
     responses((status = 200, body = ConnectedToolSearch), (status = 401), (status = 403, body = ErrorResponse), (status = 503, body = ErrorResponse)))]
 /// Find tools across the calling teammate's connected apps by keywords.
-pub async fn search_own_connected_app_tools<Auth: MacroAuthorizationService>(
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+pub async fn search_own_connected_app_tools<Auth: QuewdAuthorizationService>(
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     State(state): State<TeammateAppsRouterState<Auth>>,
     Query(query): Query<ConnectedToolQuery>,
 ) -> Result<Json<ConnectedToolSearch>, TeammateApiError> {
@@ -165,8 +165,8 @@ pub async fn search_own_connected_app_tools<Auth: MacroAuthorizationService>(
     params(("kind" = ConnectedAppKind, Path), ("key" = String, Path, description = "The app's slug or custom server key")),
     responses((status = 200, body = Vec<ConnectedTool>), (status = 401), (status = 403, body = ErrorResponse), (status = 404, body = ErrorResponse), (status = 503, body = ErrorResponse)))]
 /// The tools one of the calling teammate's connected apps serves.
-pub async fn list_own_connected_app_tools<Auth: MacroAuthorizationService>(
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+pub async fn list_own_connected_app_tools<Auth: QuewdAuthorizationService>(
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     State(state): State<TeammateAppsRouterState<Auth>>,
     Path((kind, key)): Path<(ConnectedAppKind, String)>,
 ) -> Result<Json<Vec<ConnectedTool>>, TeammateApiError> {
@@ -186,8 +186,8 @@ pub async fn list_own_connected_app_tools<Auth: MacroAuthorizationService>(
     request_body = CallConnectedTool,
     responses((status = 200, body = ConnectedToolResult), (status = 400, body = ErrorResponse), (status = 401), (status = 403, body = ErrorResponse), (status = 404, body = ErrorResponse), (status = 429, body = ErrorResponse), (status = 502, body = ErrorResponse), (status = 503, body = ErrorResponse)))]
 /// Call one tool of the calling teammate's connected app, as the teammate.
-pub async fn call_own_connected_app_tool<Auth: MacroAuthorizationService>(
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+pub async fn call_own_connected_app_tool<Auth: QuewdAuthorizationService>(
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     State(state): State<TeammateAppsRouterState<Auth>>,
     Path((kind, key)): Path<(ConnectedAppKind, String)>,
     body: Bytes,

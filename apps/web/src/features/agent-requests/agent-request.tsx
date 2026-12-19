@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { UserIcon } from '@core/component/UserIcon';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isCurrentQueryAccount } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
@@ -36,7 +36,7 @@ import { MobileAgentRequestCard } from './views/mobile/agent-request-card';
 function displayName(userId: string): string {
   return (
     getBotDisplayName(userId) ||
-    getDisplayName(tryMacroId(userId)) ||
+    getDisplayName(tryQuewdId(userId)) ||
     t('agentRequests.someone')
   );
 }

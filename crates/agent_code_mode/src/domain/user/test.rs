@@ -9,7 +9,7 @@ struct Credentials(Mutex<Vec<(String, ToolCaller)>>);
 impl UserExecutionCredentials for Credentials {
     async fn issue(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         caller: &ToolCaller,
         _session: Option<uuid::Uuid>,
     ) -> Result<RunEnvironment, CodeModeError> {
@@ -31,7 +31,7 @@ struct Programs(Mutex<Vec<(String, ExecutionId, String)>>);
 impl UserPrograms for Programs {
     async fn save(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         module: &str,
     ) -> Result<(), CodeModeError> {
@@ -43,7 +43,7 @@ impl UserPrograms for Programs {
     }
     async fn get(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<Option<String>, CodeModeError> {
         Ok(self
@@ -99,8 +99,8 @@ impl ProgramExecutor for Returns {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|fixture@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|fixture@example.com").unwrap()
 }
 
 fn request() -> ProgramRequest {
@@ -356,7 +356,7 @@ async fn another_users_execution_cannot_be_revised() {
         )
         .await
         .unwrap();
-    let other = MacroUserIdStr::parse_from_str("macro|other@example.com").unwrap();
+    let other = QuewdUserIdStr::parse_from_str("macro|other@example.com").unwrap();
 
     let refused = service
         .execute(

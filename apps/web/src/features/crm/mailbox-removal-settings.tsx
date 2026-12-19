@@ -1,5 +1,5 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { Show } from 'solid-js';
 import { RemovalConfirmDialog } from './components/mailbox-removal';
@@ -17,7 +17,7 @@ import {
   TrashSection,
 } from './views/shared/mailbox-removal';
 
-const nameOf = (userId: string) => getDisplayName(tryMacroId(userId));
+const nameOf = (userId: string) => getDisplayName(tryQuewdId(userId));
 
 /**
  * Settings → CRM's Shared mailboxes, for owners and admins, whose ⋯ removes

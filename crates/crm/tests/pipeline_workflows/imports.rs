@@ -58,7 +58,7 @@ fn stages(overview: &PipelineOverview) -> Vec<String> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_imported_pipeline_is_made_whole_and_a_replay_leaves_the_users_changes(pool: PgPool) {
     let Fixture {
         workflows,
@@ -142,7 +142,7 @@ async fn an_imported_pipeline_is_made_whole_and_a_replay_leaves_the_users_change
     assert_ne!(other.pipeline.pipeline.id, id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_trashed_imported_pipeline_is_unavailable_not_made_again(pool: PgPool) {
     let Fixture {
         workflows,
@@ -188,7 +188,7 @@ async fn a_trashed_imported_pipeline_is_unavailable_not_made_again(pool: PgPool)
     assert_eq!(count, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_imports_of_one_pipeline_make_one(pool: PgPool) {
     let Fixture {
         workflows, access, ..
@@ -213,7 +213,7 @@ async fn concurrent_imports_of_one_pipeline_make_one(pool: PgPool) {
     assert_eq!(count, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_planned_for_another_team_is_refused_as_a_team_change(pool: PgPool) {
     let Fixture {
         workflows,
@@ -279,7 +279,7 @@ fn row(imported: ImportedEntry) -> Uuid {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_imported_entry_is_added_once_per_request(pool: PgPool) {
     let Fixture {
         workflows,
@@ -339,7 +339,7 @@ async fn an_imported_entry_is_added_once_per_request(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_imported_entry_is_unavailable_not_added_again(pool: PgPool) {
     let Fixture {
         workflows,
@@ -410,7 +410,7 @@ async fn fail_entry_stamps(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_entry_and_its_receipt_commit_together(pool: PgPool) {
     let Fixture {
         workflows,
@@ -479,7 +479,7 @@ async fn a_deal_entry_and_its_receipt_commit_together(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_imported_entry_replays_as_itself_after_its_link_is_edited(pool: PgPool) {
     let Fixture {
         workflows,
@@ -535,7 +535,7 @@ async fn an_imported_entry_replays_as_itself_after_its_link_is_edited(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_entry_of_a_trashed_imported_pipeline_is_unavailable(pool: PgPool) {
     let Fixture {
         workflows,
@@ -585,7 +585,7 @@ async fn an_entry_of_a_trashed_imported_pipeline_is_unavailable(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_entry_for_a_company_the_member_cannot_see_reserves_nothing(pool: PgPool) {
     let Fixture {
         workflows,
@@ -681,7 +681,7 @@ async fn company(pool: &PgPool, team: Uuid, name: &str) -> Uuid {
     id
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_for_a_merged_company_tracks_its_survivor(pool: PgPool) {
     let Fixture {
         workflows,
@@ -780,7 +780,7 @@ fn stale_entry_batch(
     }])
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stale_deal_writer_replays_past_a_changed_reference_or_stage_rule(pool: PgPool) {
     let Fixture {
         workflows,
@@ -941,7 +941,7 @@ async fn trash_while_waited_on<T>(
     replayed
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_trashed_while_its_replay_reads_it_is_unavailable(pool: PgPool) {
     let Fixture {
         workflows,
@@ -970,7 +970,7 @@ async fn a_pipeline_trashed_while_its_replay_reads_it_is_unavailable(pool: PgPoo
     assert_eq!(entry.unwrap(), Some(ImportedEntry::Unavailable));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_trashed_while_its_overview_replays_is_unavailable(pool: PgPool) {
     let Fixture {
         workflows, access, ..
@@ -998,7 +998,7 @@ async fn a_pipeline_trashed_while_its_overview_replays_is_unavailable(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_moved_while_their_pipeline_is_provisioned_makes_nothing(pool: PgPool) {
     let Fixture {
         workflows, access, ..
@@ -1105,7 +1105,7 @@ fn create_deals() -> crm::domain::pipelines::CreatePipeline {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_or_deal_import_by_a_member_who_left_is_a_team_change(pool: PgPool) {
     let Fixture {
         pipelines, access, ..
@@ -1143,7 +1143,7 @@ async fn a_pipeline_or_deal_import_by_a_member_who_left_is_a_team_change(pool: P
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_or_deal_import_by_a_member_without_crm_access_is_denied(pool: PgPool) {
     let Fixture {
         pipelines, access, ..
@@ -1184,7 +1184,7 @@ async fn a_pipeline_or_deal_import_by_a_member_without_crm_access_is_denied(pool
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_while_their_deal_waits_writes_nothing(pool: PgPool) {
     let Fixture {
         workflows,
@@ -1334,7 +1334,7 @@ pub(super) async fn delete_team_when(
     deleting.commit().await.map_err(|error| error.to_string())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_written_before_its_team_is_deleted_is_made_and_the_deletion_waits(pool: PgPool) {
     let Fixture {
         workflows,
@@ -1407,7 +1407,7 @@ async fn a_deal_written_before_its_team_is_deleted_is_made_and_the_deletion_wait
     deleted.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deal_written_after_its_team_is_deleted_is_a_team_change(pool: PgPool) {
     let Fixture {
         workflows,
@@ -1455,7 +1455,7 @@ async fn a_deal_written_after_its_team_is_deleted_is_a_team_change(pool: PgPool)
     assert!(error.team_changed(), "{error:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_whose_team_is_deleted_before_it_is_provisioned_is_a_team_change(pool: PgPool) {
     let Fixture {
         workflows, access, ..
@@ -1501,7 +1501,7 @@ async fn a_pipeline_whose_team_is_deleted_before_it_is_provisioned_is_a_team_cha
 /// unavailable: present for a pipeline removed in a live team, even once the
 /// member lost CRM access (the import's view stays `Unavailable`, never a
 /// second membership refusal); gone with a deleted team.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_made_pipelines_receipt_outlives_its_pipeline_but_not_its_team(pool: PgPool) {
     let Fixture {
         pipelines, access, ..

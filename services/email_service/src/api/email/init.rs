@@ -10,7 +10,7 @@ use email::domain::mailbox::connection::{
 };
 use email::domain::mailbox::initialization::InitializationError;
 use email_api_client::domain::models::EmailApiError;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use thiserror::Error;
 use utoipa::ToSchema;
@@ -291,10 +291,10 @@ pub struct InitParams {
 pub(crate) async fn handler(
     State(ctx): State<ApiContext>,
     query: Query<InitParams>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Response, InitError> {
     let request = ConnectionRequest {
-        actor_macro_id: authorization.authorization.user.macro_user_id.clone(),
+        actor_quewd_id: authorization.authorization.user.macro_user_id.clone(),
         actor_id: authorization
             .authorization
             .user

@@ -2,12 +2,12 @@
 
 use std::future::Future;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use crate::domain::models::{
     AppJwt, EnrichedGithubPullRequest, GithubAppInstallationSource, GithubAuthenticatedUser,
     GithubError, GithubInstallationAccessToken, GithubKey, GithubPullRequestDetails,
-    GithubRepository, GithubSetupAccessToken, GithubUserInstallation, MacroTaskId,
+    GithubRepository, GithubSetupAccessToken, GithubUserInstallation, QuewdTaskId,
     PullRequestIndexPage, PullRequestIndexRequest, ResolvedTeamTaskReference, TeamTaskReference,
     ValidatedGithubWebhookEvent,
 };
@@ -25,13 +25,13 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
     fn get_task_ids(
         &self,
         github_key: GithubKey,
-    ) -> impl Future<Output = Result<Vec<MacroTaskId>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdTaskId>, Self::Err>> + Send;
 
     /// Upserts task ids for a given github key
     fn upsert_task_ids(
         &self,
         github_key: GithubKey,
-        task_ids: &[MacroTaskId],
+        task_ids: &[QuewdTaskId],
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
     /// Filters out all pre-existing tasks for the github key
@@ -39,8 +39,8 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
     fn filter_duplicate_tasks(
         &self,
         github_key: GithubKey,
-        task_ids: &[MacroTaskId],
-    ) -> impl Future<Output = Result<Vec<MacroTaskId>, Self::Err>> + Send;
+        task_ids: &[QuewdTaskId],
+    ) -> impl Future<Output = Result<Vec<QuewdTaskId>, Self::Err>> + Send;
 
     /// Resolves team-scoped task references for a GitHub App installation.
     ///
@@ -62,7 +62,7 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
     /// A GitHub user ID absent from the result has no link; a GitHub user ID may map to
     /// multiple Quewd users because `github_links.github_user_id` is not unique (many Quewd
     /// users may share one GitHub account).
-    fn get_macro_ids_by_github_user_ids(
+    fn get_quewd_ids_by_github_user_ids(
         &self,
         github_user_ids: &[String],
     ) -> impl Future<Output = Result<std::collections::HashMap<String, Vec<String>>, Self::Err>> + Send;
@@ -72,7 +72,7 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
     /// Logins are matched case-insensitively and returned lowercased. A login absent
     /// from the result has no link; a login may map to multiple Quewd users because
     /// `github_links.github_username` is not unique.
-    fn get_macro_ids_by_github_logins(
+    fn get_quewd_ids_by_github_logins(
         &self,
         github_logins: &[String],
     ) -> impl Future<Output = Result<std::collections::HashMap<String, Vec<String>>, Self::Err>> + Send;
@@ -106,7 +106,7 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
     fn get_team_member_ids(
         &self,
         team_id: uuid::Uuid,
-    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Vec<QuewdUserIdStr<'static>>, Self::Err>> + Send;
 
     /// Upserts associations between a GitHub App installation and its sources.
     /// Ignores conflicts (idempotent).
@@ -272,7 +272,7 @@ pub trait GithubSyncService: Send + Sync + 'static {
     /// Begins an authenticated GitHub App installation setup flow.
     fn begin_installation_setup(
         &self,
-        _macro_user_id: &MacroUserIdStr<'_>,
+        _macro_user_id: &QuewdUserIdStr<'_>,
         _team_id: Option<uuid::Uuid>,
     ) -> impl Future<Output = Result<String, GithubError>> + Send {
         async {
@@ -316,7 +316,7 @@ pub trait GithubSyncRealtime: Send + Sync + 'static {
     /// Forward a saved entity; recipient selection belongs to the sync service.
     fn publish_pull_request(
         &self,
-        recipients: &[MacroUserIdStr<'static>],
+        recipients: &[QuewdUserIdStr<'static>],
         entity: &foreign_entity::domain::models::ForeignEntity,
     ) -> impl Future<Output = Result<(), GithubError>> + Send;
 }

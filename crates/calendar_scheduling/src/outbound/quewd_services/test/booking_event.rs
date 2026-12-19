@@ -59,14 +59,14 @@ fn url(record: &BookingRecord) -> String {
 fn calendars(
     stored: Option<&str>,
 ) -> (
-    MacroCalendars<FakeOccurrences, FakeMutations>,
+    QuewdCalendars<FakeOccurrences, FakeMutations>,
     Arc<FakeMutations>,
 ) {
     let mutations = Arc::new(FakeMutations {
         stored: stored.map(str::to_owned),
         ..Default::default()
     });
-    let calendars = MacroCalendars::new(
+    let calendars = QuewdCalendars::new(
         Arc::new(FakeOccurrences {
             calendars: vec![],
             listings: vec![],

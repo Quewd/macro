@@ -3,7 +3,7 @@ use std::sync::Mutex;
 
 use chrono::DateTime;
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::models::{
@@ -14,8 +14,8 @@ use crate::domain::models::{
 const ADA: &str = "macro|ada@agents.macro.invalid";
 const ADA_INBOX: &str = "inbox-ada";
 
-fn ada() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(ADA).unwrap().into_owned()
+fn ada() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(ADA).unwrap().into_owned()
 }
 
 /// Messages the provider holds, by id; only reads are used here.
@@ -202,7 +202,7 @@ struct FakeWakes(std::sync::Arc<Calls>);
 impl AgentWakes for FakeWakes {
     type Err = Down;
 
-    async fn wake(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn wake(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         if *self.0.fail_wake.lock().unwrap() {
             return Err(Down);
         }
@@ -214,7 +214,7 @@ impl AgentWakes for FakeWakes {
 struct FakeChanges(std::sync::Arc<Calls>);
 
 impl MailChanges for FakeChanges {
-    fn changed(&self, agent: &MacroUserIdStr<'_>, messages: &[ProviderMessageId]) {
+    fn changed(&self, agent: &QuewdUserIdStr<'_>, messages: &[ProviderMessageId]) {
         for message in messages {
             self.0
                 .changes

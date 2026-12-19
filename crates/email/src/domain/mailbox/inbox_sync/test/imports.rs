@@ -773,7 +773,7 @@ async fn staff_inbox_notifications_keep_both_partitions_without_realtime_or_apns
     {
         let mut s = fake.0.lock().unwrap();
         s.link.as_mut().unwrap().macro_id =
-            MacroUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap();
+            QuewdUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap();
         s.import.staff = vec!["macro|staff@example.com".into()];
         s.message = None;
         s.import.previews.extend([false, true]);

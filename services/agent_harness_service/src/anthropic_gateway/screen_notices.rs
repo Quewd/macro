@@ -13,7 +13,7 @@
 use axum::body::Bytes;
 use axum::http::HeaderMap;
 use computer_screen::domain::models::{AgentNotice, NoticeClaim, PendingNotice};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::Value;
 
 use crate::computers::screen::Screens;
@@ -47,7 +47,7 @@ pub(super) async fn deliver(
     body: Bytes,
     headers: &HeaderMap,
     screens: &Screens,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
 ) -> (Bytes, Vec<NoticeClaim>) {
     let Ok(mut request) = serde_json::from_slice::<Value>(&body) else {
         return (body, Vec::new());

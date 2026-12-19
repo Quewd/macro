@@ -1,8 +1,8 @@
 use super::*;
 use crm::domain::model::CrmError;
 use email_api_client::domain::models::EmailApiError;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_event_broker::{EventBrokerError, QuewdEvent};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use models_email::service::{cache::TokenCacheKey, link::UserProvider};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Mutex};
@@ -79,7 +79,7 @@ pub(super) fn service() -> (Service, Fake) {
 pub(super) fn link() -> Link {
     Link {
         id: LINK,
-        macro_id: MacroUserIdStr::try_from(OWNER.to_string()).unwrap(),
+        macro_id: QuewdUserIdStr::try_from(OWNER.to_string()).unwrap(),
         fusionauth_user_id: "credential-owner".into(),
         email_address: EmailStr::try_from("owner@example.com".to_string()).unwrap(),
         provider: UserProvider::Gmail,
@@ -265,13 +265,13 @@ impl LinkDeletionRefresh for Fake {
         self.step("refresh", Call::LinkRemoved(owner.into(), link_id))
             .unwrap();
     }
-    async fn directory_changed(&self, owner: &MacroUserIdStr<'static>) {
+    async fn directory_changed(&self, owner: &QuewdUserIdStr<'static>) {
         self.step("directory", Call::DirectoryChanged(owner.to_string()))
             .unwrap();
     }
 }
-impl MacroEventBroker for Fake {
-    fn send_event<T: MacroEvent + ?Sized>(
+impl QuewdEventBroker for Fake {
+    fn send_event<T: QuewdEvent + ?Sized>(
         &self,
         event: &T,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {

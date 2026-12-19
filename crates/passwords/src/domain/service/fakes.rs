@@ -113,14 +113,14 @@ impl Repository for FakeRepository {
     }
     async fn is_human(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<bool, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         Ok(!self.agents.lock().unwrap().contains(user.as_ref()))
     }
     async fn is_team_admin(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         team: TeamId,
     ) -> Result<bool, Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
@@ -433,7 +433,7 @@ impl Repository for FakeRepository {
         &self,
         operation: Uuid,
         record: &Record,
-        publisher: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        publisher: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<(), Error> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self
@@ -505,7 +505,7 @@ impl Repository for FakeRepository {
                 None => crate::domain::ports::IntentOrigin::Human,
                 Some((agent, action)) => crate::domain::ports::IntentOrigin::Agent {
                     agent: quewd_user_id::cowlike::CowLike::into_owned(
-                        quewd_user_id::user_id::MacroUserIdStr::parse_from_str(agent)
+                        quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(agent)
                             .expect("fixture agent"),
                     ),
                     action: *action,

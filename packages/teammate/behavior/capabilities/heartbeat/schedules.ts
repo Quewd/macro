@@ -8,7 +8,7 @@ import type {
   Fired,
   Schedule,
   Schedules,
-} from '@macro-inc/muppet/utilities/schedules';
+} from '@quewd/muppet/utilities/schedules';
 import { z } from 'zod';
 import reflectWake from '../../../skills/reflect-week/wake.md' with {
   type: 'text',

@@ -38,7 +38,7 @@ import {
   isSameTimeZone,
 } from '@app/features/calendar-time-zone/core/time-zone';
 import { t } from '@app/lib/i18n';
-import { useMacroMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
+import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { useUserId } from '@core/context/user';
 import { useAddInboxFlow } from '@core/email-link';
 import { calendarConsentScopes } from '@core/email-link/consent';
@@ -122,7 +122,7 @@ function CalendarDraftComposerFallback() {
 function CalendarDraftComposerContent(props: CalendarDraftComposerProps) {
   const [preferences] = useCalendarPreferences();
   const defaultTimeZone = useDefaultTimeZone();
-  const resolveAppLink = useMacroMentionLinkResolver();
+  const resolveAppLink = useQuewdMentionLinkResolver();
   const calendarsQuery = useVisibleCalendarsQuery();
   const { sourceById } = useCalendarSources();
   const linksQuery = useEmailLinksQuery();

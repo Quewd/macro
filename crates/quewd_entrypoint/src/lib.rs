@@ -96,7 +96,7 @@ fn install_rootcause_hooks() {
 
 /// unit struct which defines the behaviour for instantiation
 #[derive(Debug)]
-pub struct MacroEntrypoint {
+pub struct QuewdEntrypoint {
     env: Environment,
     /// describes options that only apply in local dev
     local: LocalOptions,
@@ -104,11 +104,11 @@ pub struct MacroEntrypoint {
     suppressed_targets: &'static [&'static str],
 }
 
-impl Default for MacroEntrypoint {
+impl Default for QuewdEntrypoint {
     fn default() -> Self {
         // Load .env file if it exists, but don't fail if it doesn't
         let _ = dotenvy::dotenv();
-        MacroEntrypoint {
+        QuewdEntrypoint {
             env: Environment::new_or_prod(),
             local: Default::default(),
             suppressed_targets: &[],
@@ -116,7 +116,7 @@ impl Default for MacroEntrypoint {
     }
 }
 
-/// sentinel struct which guarantees that we called [MacroEntrypoint::init]
+/// sentinel struct which guarantees that we called [QuewdEntrypoint::init]
 #[derive(Debug)]
 pub struct InitializedEntrypoint {
     tracer_provider: Option<SdkTracerProvider>,
@@ -186,7 +186,7 @@ impl InitializedEntrypoint {
     }
 }
 
-impl MacroEntrypoint {
+impl QuewdEntrypoint {
     /// Suppress credential-bearing dependency diagnostics in every sink, even if RUST_LOG enables trace.
     pub fn suppress_dependency_logs(mut self, targets: &'static [&'static str]) -> Self {
         self.suppressed_targets = targets;
@@ -467,7 +467,7 @@ fn init_opentelemetry(
 
 /// OTLP log export for the [`OpenTelemetryTracingBridge`]: tracing events
 /// become log records (with trace/span correlation) at the same endpoint the
-/// spans go to. Local-only today — see the prod arm of [`MacroEntrypoint::init`].
+/// spans go to. Local-only today — see the prod arm of [`QuewdEntrypoint::init`].
 fn init_otel_logs(deployment_environment: String) -> SdkLoggerProvider {
     let exporter = opentelemetry_otlp::LogExporter::builder()
         .with_tonic()
@@ -521,7 +521,7 @@ fn otel_logs_filter() -> EnvFilter {
 
 /// builder struct for modifying the local environment options
 pub struct LocalOptionsBuilder {
-    prev: MacroEntrypoint,
+    prev: QuewdEntrypoint,
     next: LocalOptions,
 }
 
@@ -533,8 +533,8 @@ impl LocalOptionsBuilder {
     }
 
     /// finish modifying the options for the local environment
-    pub fn build(self) -> MacroEntrypoint {
-        MacroEntrypoint {
+    pub fn build(self) -> QuewdEntrypoint {
+        QuewdEntrypoint {
             env: self.prev.env,
             local: self.next,
             suppressed_targets: self.prev.suppressed_targets,

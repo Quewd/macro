@@ -116,7 +116,7 @@ async fn merge_company(pool: &PgPool, retired: Uuid, survivor: Uuid) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_company_merged_away_after_its_import_replays_as_its_survivor(pool: PgPool) {
     let Setup {
         imports,
@@ -166,7 +166,7 @@ async fn a_company_merged_away_after_its_import_replays_as_its_survivor(pool: Pg
     assert_eq!(made_again, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_imported_company_is_unavailable_not_made_again(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -206,7 +206,7 @@ async fn a_deleted_imported_company_is_unavailable_not_made_again(pool: PgPool) 
     assert_eq!(companies, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_stopped_before_its_further_addresses_is_finished_by_the_next_call(pool: PgPool) {
     let Setup {
         imports,
@@ -267,7 +267,7 @@ async fn a_contact_stopped_before_its_further_addresses_is_finished_by_the_next_
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_import_request_planned_for_another_team_is_refused_as_a_team_change(pool: PgPool) {
     let Setup {
         imports,
@@ -347,7 +347,7 @@ async fn an_import_request_planned_for_another_team_is_refused_as_a_team_change(
     assert_eq!(contacts, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unfinished_contact_moved_away_from_a_deleted_company_is_finished_by_its_id(
     pool: PgPool,
 ) {
@@ -427,7 +427,7 @@ async fn an_unfinished_contact_moved_away_from_a_deleted_company_is_finished_by_
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unfinished_contact_replanned_without_addresses_is_finished(pool: PgPool) {
     let Setup {
         imports,
@@ -472,7 +472,7 @@ async fn an_unfinished_contact_replanned_without_addresses_is_finished(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_stopped_after_one_further_address_gets_the_rest(pool: PgPool) {
     let Setup {
         imports,
@@ -538,7 +538,7 @@ async fn a_contact_stopped_after_one_further_address_gets_the_rest(pool: PgPool)
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_hidden_imported_company_is_unavailable_to_a_member_who_cannot_see_it(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -574,7 +574,7 @@ async fn a_hidden_imported_company_is_unavailable_to_a_member_who_cannot_see_it(
     assert_eq!(looked_up, Requested::Unavailable);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_pipeline_replay_is_not_refused_for_stages_it_would_not_take_now(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -602,7 +602,7 @@ async fn a_pipeline_replay_is_not_refused_for_stages_it_would_not_take_now(pool:
     assert_eq!(again, Imported::Replayed(made));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_interactive_create_and_an_import_with_the_same_token_make_different_records(
     pool: PgPool,
 ) {
@@ -647,7 +647,7 @@ async fn an_interactive_create_and_an_import_with_the_same_token_make_different_
     assert_eq!(reserved.get_version_num(), 7);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_moved_to_another_company_after_its_import_replays_as_itself(pool: PgPool) {
     let Setup {
         imports,
@@ -738,7 +738,7 @@ async fn notify_reservations(pool: &PgPool) -> sqlx::postgres::PgListener {
     listener
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stale_company_writer_replays_instead_of_taking_a_new_holder_of_its_domain(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -808,7 +808,7 @@ async fn a_stale_company_writer_replays_instead_of_taking_a_new_holder_of_its_do
     assert_eq!(stale.unwrap(), Imported::Unavailable);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_stale_contact_writer_replays_a_contact_moved_from_its_deleted_company(pool: PgPool) {
     let Setup {
         imports,
@@ -893,7 +893,7 @@ async fn a_stale_contact_writer_replays_a_contact_moved_from_its_deleted_company
     assert_eq!(contacts, 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_team_move_while_a_filed_contact_is_written_is_a_team_change(pool: PgPool) {
     let Setup {
         imports,
@@ -954,7 +954,7 @@ async fn a_team_move_while_a_filed_contact_is_written_is_a_team_change(pool: PgP
     assert_eq!(made, 0);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_denied_crm_in_the_same_team_is_refused_without_a_team_change(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -1051,7 +1051,7 @@ impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Captured {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn import_telemetry_records_outcomes_and_never_the_source_text(pool: PgPool) {
     let Setup {
         imports,
@@ -1129,7 +1129,7 @@ async fn import_telemetry_records_outcomes_and_never_the_source_text(pool: PgPoo
     assert!(captured.contains(r#"error.kind="invalid"#), "{captured}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_moved_while_a_filed_contact_waits_on_its_company_writes_nothing(pool: PgPool) {
     let Setup {
         imports,
@@ -1235,7 +1235,7 @@ async fn blocked_by(pool: &PgPool, holder: i32, deadline: tokio::time::Instant) 
     panic!("no backend waited on backend {holder}'s locks before the deadline");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_left_every_team_is_refused_as_a_team_change(pool: PgPool) {
     let Setup {
         imports, team_id, ..
@@ -1269,7 +1269,7 @@ async fn a_member_who_left_every_team_is_refused_as_a_team_change(pool: PgPool) 
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_member_who_leaves_while_their_contact_is_finished_completes_nothing(pool: PgPool) {
     let Setup {
         imports,
@@ -1356,7 +1356,7 @@ async fn unfinished_contact(crm: &Crm, access: &Access, request: ImportRequest, 
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_finished_before_its_team_is_deleted_completes_and_the_deletion_waits(
     pool: PgPool,
 ) {
@@ -1411,7 +1411,7 @@ async fn a_contact_finished_before_its_team_is_deleted_completes_and_the_deletio
     deleted.unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_contact_finished_after_its_team_is_deleted_is_a_team_change(pool: PgPool) {
     let Setup {
         imports,
@@ -1458,7 +1458,7 @@ async fn a_contact_finished_after_its_team_is_deleted_is_a_team_change(pool: PgP
     assert!(error.team_changed(), "{error:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_company_whose_team_is_deleted_after_its_reservation_is_a_team_change(pool: PgPool) {
     let Setup {
         imports, team_id, ..

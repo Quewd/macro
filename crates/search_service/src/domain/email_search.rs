@@ -10,7 +10,7 @@
 
 use item_filters::ast::email::AttachmentKind;
 use item_filters::{EmailFilters, EmailSearchView, NotificationState, SharedEmailFilter};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use rootcause::Report;
 use std::collections::HashSet;
 use uuid::Uuid;
@@ -214,7 +214,7 @@ pub(crate) trait EmailSearchSource {
     /// narrowed to `requested` when it is not empty, at most `limit`.
     fn shared_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         requested: &[Uuid],
         limit: usize,
@@ -231,7 +231,7 @@ pub(crate) trait EmailSearchSource {
     )]
     fn project_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         project_ids: &[String],
         requested: &[Uuid],
@@ -244,7 +244,7 @@ pub(crate) trait EmailSearchSource {
     /// to the caller, and the inboxes holding them.
     fn project_shared_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         own_link_ids: &[Uuid],
         thread_ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<SharedThread>, Report>> + Send;
@@ -261,7 +261,7 @@ pub(crate) trait EmailSearchSource {
     /// carries no exclusions.
     fn threads_in_states(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         thread_ids: &[Uuid],
         states: &ThreadStates,
     ) -> impl Future<Output = Result<HashSet<Uuid>, Report>> + Send;
@@ -269,14 +269,14 @@ pub(crate) trait EmailSearchSource {
     /// The email threads among the caller's favorites, at most `limit`.
     fn favorite_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         limit: usize,
     ) -> impl Future<Output = Result<Vec<Uuid>, Report>> + Send;
 
     /// The options of every tag set the caller can apply.
     fn tag_options(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
     ) -> impl Future<Output = Result<Vec<TagOption>, Report>> + Send;
 
     /// The names of the labels in the given inboxes.
@@ -293,7 +293,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// match nothing.
     pub async fn scope(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         filters: &EmailFilters,
         inboxes: &ViewerInboxes,
     ) -> Result<EmailScope, Report> {
@@ -368,7 +368,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// drops them ([`as_typed`]).
     async fn label_conditions(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         filters: &EmailFilters,
         inboxes: &ViewerInboxes,
     ) -> Result<Option<Vec<LabelCondition>>, Report> {
@@ -414,7 +414,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// typed into the search narrow them.
     async fn base_scope(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         filters: &EmailFilters,
         inboxes: &ViewerInboxes,
         requested: Vec<Uuid>,
@@ -510,7 +510,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// other people's inboxes, which the per-inbox sets do not cover.
     async fn project_scope(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         filters: &EmailFilters,
         inboxes: &ViewerInboxes,
         project_ids: &[String],
@@ -546,7 +546,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// inboxes hold more than [`MAX_THREAD_SET_ALLOWLIST`].
     async fn set_allowlist(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         set: ThreadSet,
         shared: SharedEmailFilter,
         inboxes: &ViewerInboxes,
@@ -578,7 +578,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// Which of `thread_ids` meet `states` and none of its exclusions.
     pub async fn matching_threads(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         thread_ids: &[Uuid],
         states: &ThreadStates,
     ) -> Result<HashSet<Uuid>, Report> {
@@ -611,7 +611,7 @@ impl<S: EmailSearchSource> EmailSearchService<S> {
     /// inboxes holding those threads.
     pub async fn shared_among(
         &self,
-        user: &MacroUserId<Lowercase<'_>>,
+        user: &QuewdUserId<Lowercase<'_>>,
         inbox_link_ids: &[Uuid],
         thread_ids: &[Uuid],
     ) -> Result<Vec<SharedThread>, Report> {

@@ -209,7 +209,7 @@ impl NotionConnections for InlineConnected {
     type Api = Inline;
     async fn for_user(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
     ) -> std::result::Result<Option<Inline>, NotionError> {
         Ok(Some(Inline::default()))
     }

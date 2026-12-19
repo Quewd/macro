@@ -31,7 +31,7 @@ async fn forget_commercial_fields(pool: &PgPool, pipeline: Uuid) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn backfill_preserves_reserved_fields_and_explicit_currency(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -104,7 +104,7 @@ async fn backfill_preserves_reserved_fields_and_explicit_currency(pool: PgPool) 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn commercial_backfill_preserves_amounts_stages_and_row_identity(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -258,7 +258,7 @@ async fn commercial_backfill_preserves_amounts_stages_and_row_identity(pool: PgP
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn board_moves_cannot_clear_system_fields_even_after_regrouping(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let p = create(&s, team, PipelineRecordType::Company).await;
@@ -348,7 +348,7 @@ async fn forget_declined(pool: &PgPool, p: &Pipeline) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn declined_migration_adds_the_option_once_and_skips_pipelines_in_use(pool: PgPool) {
     let (s, _, a, team, company) = fixture(&pool).await;
     let idle = create(&s, team, PipelineRecordType::Company).await;

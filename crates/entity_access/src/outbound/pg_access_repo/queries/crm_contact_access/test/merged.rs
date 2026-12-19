@@ -39,7 +39,7 @@ async fn current_id(pool: &PgPool, id: &str, entity_type: EntityType) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../fixtures", scripts("user_team"))
 )]
 async fn an_old_id_names_the_contact_it_was_merged_into(pool: PgPool) -> anyhow::Result<()> {
@@ -66,7 +66,7 @@ async fn an_old_id_names_the_contact_it_was_merged_into(pool: PgPool) -> anyhow:
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../fixtures", scripts("user_team"))
 )]
 async fn an_old_id_names_nothing_once_its_contact_is_deleted(pool: PgPool) -> anyhow::Result<()> {
@@ -90,7 +90,7 @@ async fn an_old_id_names_nothing_once_its_contact_is_deleted(pool: PgPool) -> an
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../../fixtures", scripts("user_team"))
 )]
 async fn access_is_never_granted_through_an_old_id(pool: PgPool) -> anyhow::Result<()> {
@@ -107,7 +107,7 @@ async fn access_is_never_granted_through_an_old_id(pool: PgPool) -> anyhow::Resu
     )
     .fetch_one(&pool)
     .await?;
-    let admin = MacroUserId::parse_from_str(&admin).unwrap().lowercase();
+    let admin = QuewdUserId::parse_from_str(&admin).unwrap().lowercase();
     let current = get_crm_contact_access(&pool, &survivor, &admin).await?;
     assert!(current.is_some());
     assert_eq!(get_crm_contact_access(&pool, &retired, &admin).await?, None);

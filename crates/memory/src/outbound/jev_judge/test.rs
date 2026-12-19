@@ -45,8 +45,8 @@ impl YesNoClassifier for FakeClassifier {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap()
 }
 
 #[test]

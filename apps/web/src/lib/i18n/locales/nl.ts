@@ -918,11 +918,11 @@ export default {
     personal: 'Persoonlijk',
   },
   bookingPage: {
-    backToMacro: 'Terug naar Quewd',
+    backToQuewd: 'Terug naar Quewd',
     brandLabel: 'Quewd Planning',
     brandProduct: 'Planning',
     language: 'Taal',
-    schedulingByMacro: 'Planning door Quewd',
+    schedulingByQuewd: 'Planning door Quewd',
     pageLoading: 'Boekingspagina laden…',
     pageUnavailable: 'Deze boekingspagina is niet beschikbaar.',
     pageUnreachable: 'Kan deze boekingspagina niet laden.',
@@ -1568,7 +1568,7 @@ export default {
     outOfOfficeDeclinesNone:
       'Je agenda toont je als afwezig voor deze tijd; overlappende uitnodigingen blijven ongewijzigd.',
     guestEditsRestricted: 'Alleen de organisator kan deze afspraak wijzigen.',
-    macroCallNeedsDuration:
+    quewdCallNeedsDuration:
       'Geef deze afspraak een duur voordat je een Quewd-gesprek toevoegt.',
     callDetailsNotUpdated:
       'Afspraak opgeslagen, maar de gespreksgegevens konden niet worden bijgewerkt',
@@ -1752,7 +1752,7 @@ export default {
     detailsOutOfOffice: 'Afwezig',
     detailsSnapshot:
       'Je kopie van een gedeelde afspraak. Deze wordt niet bijgewerkt als de organisator de afspraak wijzigt.',
-    joinMacroCall: 'Deelnemen aan Quewd-gesprek',
+    joinQuewdCall: 'Deelnemen aan Quewd-gesprek',
     joinGoogleMeet: 'Deelnemen met Google Meet',
     joinMicrosoftTeams: 'Deelnemen met Microsoft Teams',
     joinMeeting: 'Deelnemen aan vergadering',

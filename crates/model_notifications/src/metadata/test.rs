@@ -4,8 +4,8 @@ use notification::domain::models::apple::{
     APNSPushNotification, Alert, AlertDictionary, PushNotificationData,
 };
 
-fn uid(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(value).unwrap().into_owned()
+fn uid(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(value).unwrap().into_owned()
 }
 
 fn utc_datetime(value: &str) -> DateTime<Utc> {
@@ -1896,7 +1896,7 @@ fn a_ping_names_its_sender_and_leaves_out_a_name_it_does_not_have() {
         agent: None,
         message: None,
     };
-    let sender = MacroUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
+    let sender = QuewdUserIdStr::parse_from_str("macro|ada@example.com").unwrap();
     assert_eq!(
         from_a_person.format_title(Some(sender.clone())).unwrap(),
         "ada pinged you"

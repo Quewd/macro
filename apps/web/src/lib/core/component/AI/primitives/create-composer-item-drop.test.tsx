@@ -4,7 +4,7 @@ import {
   buildConfig,
   type EditorConfigBuilder,
 } from '@core/component/LexicalMarkdown/builder/MarkdownConfigBuilder';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { DocumentMentionNode, SupportedNodeTypes } from '@quewd/lexical-core';
 import { cleanup, render } from '@solidjs/testing-library';
 import {

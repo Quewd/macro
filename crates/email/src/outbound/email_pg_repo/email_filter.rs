@@ -248,7 +248,7 @@ pub async fn resync_signal_flags_for_sender(
         link_id,
         email_address,
         email_domain,
-        email_utils::MACRO_NOTIFICATION_SENDER_DOMAIN,
+        email_utils::QUEWD_NOTIFICATION_SENDER_DOMAIN,
         i64::try_from(MAX_SENDER_FILTER_THREAD_UPDATES + 1)
             .expect("sender filter realtime limit fits in a Postgres bigint"),
     )

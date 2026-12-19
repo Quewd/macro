@@ -16,7 +16,7 @@ type Setting = {
   target?: string;
   keywords: string;
   /** Listed only with `enable-macro-computers` on. */
-  macroComputers?: true;
+  quewdComputers?: true;
   /** The notification event this setting toggles. */
   eventType?: string;
   /** Listed only with `enable-whatsapp-linked` on. */
@@ -69,7 +69,7 @@ const SETTINGS: Setting[] = [
       title: `${event.label} · ${group.label}`,
       target: group.label,
       keywords: `${group.label} ${event.description}`,
-      macroComputers: event.macroComputers,
+      quewdComputers: event.quewdComputers,
       eventType: event.type,
     }))
   ),
@@ -458,7 +458,7 @@ export function searchSettings(
     /** Phones always show Minimalist rows and leave out the choice. */
     emailRowStyle?: boolean;
     outlook?: boolean;
-    macroComputers?: boolean;
+    quewdComputers?: boolean;
     /** The desktop app's Downloads page has no installers to find. */
     desktopDownload?: boolean;
     /** Whether search lists the Agent pings notification setting. */
@@ -487,7 +487,7 @@ export function searchSettings(
         (options.emailRowStyle !== false ||
           setting.title !== 'Email row style') &&
         (options.outlook !== false || setting.title !== 'Outlook') &&
-        (options.macroComputers !== false || !setting.macroComputers) &&
+        (options.quewdComputers !== false || !setting.quewdComputers) &&
         (options.desktopDownload !== false ||
           setting.title !== 'Download the desktop app') &&
         (options.agentNotifications !== false ||

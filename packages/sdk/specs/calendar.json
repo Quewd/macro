@@ -1974,7 +1974,7 @@
           },
           "macroCall": {
             "type": "boolean",
-            "description": "Generate a Quewd call and attach its join link when someone books.\nMutually exclusive with Google Meet. Omitted on links saved before\nMacro calls were a booking option, which keep their previous conference."
+            "description": "Generate a Quewd call and attach its join link when someone books.\nMutually exclusive with Google Meet. Omitted on links saved before\nQuewd calls were a booking option, which keep their previous conference."
           },
           "mode": {
             "$ref": "#/components/schemas/SchedulingMode",
@@ -2689,7 +2689,7 @@
           },
           "isSnapshot": {
             "type": "boolean",
-            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nMacro added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
+            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nQuewd added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
           },
           "location": {
             "type": ["string", "null"],

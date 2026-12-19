@@ -3,12 +3,12 @@
  * can do, and what happens when an event fires. Each area's context is made
  * once here, and its sources, capabilities and handlers are given it.
  */
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import { behavior, type ContextOf } from '@macro-inc/muppet/core/behavior';
-import type { Module } from '@macro-inc/muppet/core/capability';
-import type { Script as ScriptOf } from '@macro-inc/muppet/core/code';
-import { boot } from '@macro-inc/muppet/utilities/boot';
-import { fileStore, scheduling } from '@macro-inc/muppet/utilities/schedules';
+import type { Agent } from '@quewd/muppet/core/agent';
+import { behavior, type ContextOf } from '@quewd/muppet/core/behavior';
+import type { Module } from '@quewd/muppet/core/capability';
+import type { Script as ScriptOf } from '@quewd/muppet/core/code';
+import { boot } from '@quewd/muppet/utilities/boot';
+import { fileStore, scheduling } from '@quewd/muppet/utilities/schedules';
 import packageJson from '../package.json' with { type: 'json' };
 import { budgetOwner, fileCreditsTold } from './agent/budget.ts';
 import { filePausedReplies } from './agent/paused.ts';

@@ -2,7 +2,7 @@ import { useOpenAgentDm } from '@app/features/agent-dms/open-agent-dm';
 import {
   type AgentKind,
   isCoderHarness,
-  isMacroHarness,
+  isQuewdHarness,
 } from '@app/features/agents-view/core/agent-kind';
 import { AGENTS_TOUR } from '@app/features/agents-view/tour';
 import { t } from '@app/lib/i18n';
@@ -22,15 +22,15 @@ import { toast } from '@core/component/Toast/Toast';
 import { ENABLE_AGENT_DMS } from '@core/constant/featureFlags';
 import {
   MACRO_AGENT_BOT_ID,
-  MACRO_AGENT_HANDLE,
-  MACRO_HARNESS_NAME,
+  QUEWD_AGENT_HANDLE,
+  QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
@@ -155,20 +155,20 @@ const DEFAULT_HARNESS_MODEL = 'default';
 
 const IN_MEMORY_HARNESS: ConnectedHarness = {
   id: 'in-memory',
-  name: MACRO_HARNESS_NAME,
+  name: QUEWD_HARNESS_NAME,
   kind: 'builtin',
   allowPermissionBypass: true,
   target: { harness: 'in-memory' },
 };
 
 /** Quewd's own row, its labels in the interface language. */
-function macroAgentSummary(): AgentSummary {
+function quewdAgentSummary(): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
     name: 'Quewd',
-    tag: MACRO_AGENT_HANDLE,
+    tag: QUEWD_AGENT_HANDLE,
     instructions: '',
-    whereItRuns: t('settingsAgents.inMacro'),
+    whereItRuns: t('settingsAgents.inQuewd'),
     defaultModel: MODEL_PRETTYNAME[Model.sonnet55],
     channelSummary: t('settingsAgents.allChannels'),
     share: 'Team',
@@ -339,7 +339,7 @@ export function Agents(props: {
     )
   );
   const teamAgents = createMemo(() => [
-    macroAgentSummary(),
+    quewdAgentSummary(),
     ...agents().filter((agent) => agent.share === 'Team'),
   ]);
   const privateAgents = createMemo(() =>
@@ -594,13 +594,13 @@ function summarizeAgent(
  * replacement, so it is shown and edited as that replacement. */
 function savedModelId(agent: AgentWithHarnessId): string {
   const harness = agent.harness_id ?? agent.harness;
-  return isMacroHarness(harness)
+  return isQuewdHarness(harness)
     ? currentModelId(agent.default_model)
     : agent.default_model;
 }
 
 function whereItRunsLabel(id: string, harness?: ConnectedHarness): string {
-  if (id === 'in-memory') return t('settingsAgents.inMacro');
+  if (id === 'in-memory') return t('settingsAgents.inQuewd');
   if (id === 'cursor') return t('settingsAgents.inCursor');
   // Any other id is a registered macrod harness uuid; if it is not in the
   // connected list any more, the harness has been removed.
@@ -703,7 +703,7 @@ function AgentAvatar(props: { agent: AgentSummary }) {
               when={props.agent.id === MACRO_AGENT_BOT_ID}
               fallback={<AgentIcon class="size-5" />}
             >
-              <MacroLogo class="size-5" />
+              <QuewdLogo class="size-5" />
             </Show>
           </Avatar.Fallback>
         }
@@ -1494,9 +1494,9 @@ function AgentEditorPage(props: {
                   </legend>
                   <WhereItRunsOption
                     value="in-memory"
-                    title={t('settingsAgents.inMacro')}
-                    description={t('settingsAgents.inMacroDescription')}
-                    icon={<MacroLogo />}
+                    title={t('settingsAgents.inQuewd')}
+                    description={t('settingsAgents.inQuewdDescription')}
+                    icon={<QuewdLogo />}
                     checked={harnessId() === IN_MEMORY_HARNESS.id}
                     onSelect={() => handleHarnessChange(IN_MEMORY_HARNESS.id)}
                   >

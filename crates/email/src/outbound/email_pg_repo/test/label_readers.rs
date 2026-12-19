@@ -49,12 +49,12 @@ fn sorted(labels: impl IntoIterator<Item = String>) -> Vec<String> {
     labels
 }
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 /// The person who owns `inbox`.
-async fn owner_of(pool: &Pool<Postgres>, inbox: Uuid) -> MacroUserIdStr<'static> {
+async fn owner_of(pool: &Pool<Postgres>, inbox: Uuid) -> QuewdUserIdStr<'static> {
     let owner = sqlx::query_scalar!("SELECT macro_id FROM email_links WHERE id = $1", inbox)
         .fetch_one(pool)
         .await
@@ -163,7 +163,7 @@ async fn labels_by_read(
 /// The labels of both threads on the rows `reader` gets by id.
 async fn labels_on_rows(
     pool: &Pool<Postgres>,
-    reader: MacroUserIdStr<'static>,
+    reader: QuewdUserIdStr<'static>,
 ) -> anyhow::Result<Labels> {
     let receipts = [SHARED_DIRECTLY, SHARED_BY_PROJECT]
         .map(|thread| receipt(EntityAccessAuth::Authenticated(reader.clone()), thread))
@@ -185,7 +185,7 @@ async fn labels_on_rows(
 /// the name of the read.
 async fn labels_by_person(
     pool: &Pool<Postgres>,
-    reader: MacroUserIdStr<'static>,
+    reader: QuewdUserIdStr<'static>,
     link_id: Uuid,
     filter: EmailLiteral,
 ) -> anyhow::Result<Vec<(&'static str, Labels)>> {
@@ -209,7 +209,7 @@ fn each_read(reads: &[(&'static str, Labels)], labels: Labels) -> Vec<(&'static 
 /// The labels on the rows of `reader`'s list.
 async fn labels_in_list(
     pool: &Pool<Postgres>,
-    reader: MacroUserIdStr<'static>,
+    reader: QuewdUserIdStr<'static>,
     link_ids: Vec<Uuid>,
     filter: EmailLiteral,
 ) -> anyhow::Result<Labels> {
@@ -241,7 +241,7 @@ async fn labels_in_list(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_shared_threads", "email_label_readers")
@@ -262,7 +262,7 @@ async fn a_shared_thread_shows_none_of_the_labels_its_inbox_made(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_shared_threads", "email_label_readers")
@@ -282,7 +282,7 @@ async fn a_reader_who_is_not_a_person_gets_system_labels_only(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../fixtures",
         scripts("email_dynamic_query", "email_shared_threads", "email_label_readers")

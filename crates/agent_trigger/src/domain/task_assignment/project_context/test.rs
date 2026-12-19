@@ -9,7 +9,7 @@ use entity_access::domain::models::{
     RequiredPermission,
 };
 use initiative::domain::models::{InitiativeBasic, InitiativeError, InitiativeId};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use properties::{EditReceipt, ViewReceipt};
 use std::{collections::HashMap, pin::Pin};
 use trigger_context::ProjectRef;
@@ -24,8 +24,8 @@ mockall::mock! {
     }
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("assigner@example.com").unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("assigner@example.com").unwrap()
 }
 
 fn receipt<T: RequiredPermission>(id: &str, entity_type: EntityType) -> EntityAccessReceipt<T> {

@@ -9,7 +9,7 @@
 //! an hour, and releases the mailbox of any agent no longer seated, whose
 //! removal could not.
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use opentelemetry::KeyValue;
 use tracing::Instrument;
 
@@ -102,7 +102,7 @@ where
     )]
     pub async fn provision(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<MailboxAddress, AgentMailboxError> {
         let made = self.ensure(agent).await;
         self.settle(agent, made.as_ref().map(|_| ()).map_err(failure_of))
@@ -118,7 +118,7 @@ where
     /// failures, or put its next attempt off.
     async fn settle(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         made: Result<(), ProvisionFailure>,
     ) -> Result<(), AgentMailboxError> {
         let outcome = match made {
@@ -156,7 +156,7 @@ where
     )]
     pub async fn setup(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<MailboxSetup, AgentMailboxError> {
         self.directory
             .agent_name(agent)
@@ -218,8 +218,8 @@ where
 
     async fn reconcile_round(
         &self,
-        due: &[MacroUserIdStr<'static>],
-        unseated: &[MacroUserIdStr<'static>],
+        due: &[QuewdUserIdStr<'static>],
+        unseated: &[QuewdUserIdStr<'static>],
     ) -> Reconciled {
         let mut round = Reconciled::default();
         for agent in due {

@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::service::test::fakes::*;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use std::sync::atomic::Ordering;
 
 fn fixture() -> (
@@ -13,7 +13,7 @@ fn fixture() -> (
     let repository = Arc::new(FakeRepository::new());
     let provider = Arc::new(FakeProvider::new());
     let actor = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|import@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|import@example.test")
             .unwrap()
             .into_owned(),
     };
@@ -727,7 +727,7 @@ async fn panic_and_folder_error_release_the_shared_lease() {
 async fn imported_favorite_belongs_to_importer_and_retry_does_not_restore_it() {
     let (service, repository, _, actor, team) = fixture();
     let viewer = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|viewer@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|viewer@example.test")
             .expect("fixture")
             .into_owned(),
     };

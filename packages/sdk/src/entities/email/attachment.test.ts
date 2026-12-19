@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { MacroApiError } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdApiError } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { EmailAttachment } from './attachment';
 import { EmailMessage } from './message';
 
@@ -29,7 +29,7 @@ describe('EmailAttachment.toDocument', () => {
           return { data: { document_id: `document-of-${path.id}` } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 
     const documents = await Promise.all(
@@ -52,14 +52,14 @@ describe('EmailAttachment.toDocument', () => {
           return busy();
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const error = await EmailAttachment.byId(client, 'report')
       .toDocument()
       .catch((caught: unknown) => caught);
 
-    expect(error).toBeInstanceOf(MacroApiError);
-    expect((error as MacroApiError).status).toBe(429);
+    expect(error).toBeInstanceOf(QuewdApiError);
+    expect((error as QuewdApiError).status).toBe(429);
     expect(calls).toBe(1);
   });
 });
@@ -105,7 +105,7 @@ describe('EmailMessage.forwardDraft', () => {
           return { data: { document_id: `document-of-${path.id}` } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const draft = await EmailMessage.byId(client, 'message').forwardDraft({
       to: [{ email: 'alan@example.com' }],

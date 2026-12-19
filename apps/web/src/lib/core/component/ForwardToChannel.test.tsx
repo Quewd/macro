@@ -1,5 +1,5 @@
 import { registerHotkey } from '@core/hotkey/hotkeys';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import {
   cleanup,
   fireEvent,

@@ -3,11 +3,11 @@
 #[cfg(test)]
 mod test;
 
-use quewd_event_broker::MacroEventBroker;
+use quewd_event_broker::QuewdEventBroker;
 use rootcause::prelude::{Report, ResultExt as _};
 
 use crate::domain::{
-    models::{SoupMacroEvent, SoupRealtimeMessage},
+    models::{SoupQuewdEvent, SoupRealtimeMessage},
     ports::SoupRealtimePublisher,
 };
 
@@ -25,12 +25,12 @@ impl<B> KafkaSoupRealtimePublisher<B> {
 
 impl<B> SoupRealtimePublisher for KafkaSoupRealtimePublisher<B>
 where
-    B: MacroEventBroker,
+    B: QuewdEventBroker,
 {
     // No span per message: one event can publish tens of thousands, which would
     // crowd its own batch spans out of the trace. Failures reach the batch span.
     async fn publish(&self, message: SoupRealtimeMessage) -> Result<(), Report> {
-        let event = SoupMacroEvent::from_message(message);
+        let event = SoupQuewdEvent::from_message(message);
         let publish = self
             .broker
             .send_event(&event)

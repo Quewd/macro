@@ -12,7 +12,7 @@ use crate::outbound::hosted_connections::{
 };
 use crate::outbound::quewd_connect::vendor::ConnectVendor;
 use connect_client::wire;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use mcp_toolset::McpServer;
 use rootcause::Report;
 use std::collections::HashMap;
@@ -29,7 +29,7 @@ const ACCESS_API: &str = "api";
 
 /// The slugs Quewd addresses a Connect app by: the Pipedream slugs it
 /// replaces, or its Connect id when it replaces none.
-fn macro_slugs(entry: &wire::CatalogEntry) -> &[String] {
+fn quewd_slugs(entry: &wire::CatalogEntry) -> &[String] {
     if entry.pipedream_app_slugs.is_empty() {
         std::slice::from_ref(&entry.id)
     } else {
@@ -39,7 +39,7 @@ fn macro_slugs(entry: &wire::CatalogEntry) -> &[String] {
 
 /// Whether Quewd addresses `entry` as `app`.
 fn serves(entry: &wire::CatalogEntry, app: &ConnectorId) -> bool {
-    macro_slugs(entry)
+    quewd_slugs(entry)
         .iter()
         .any(|slug| ConnectorId::parse(slug).is_ok_and(|id| id == *app))
 }
@@ -150,7 +150,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip_all, err)]
     async fn connections(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Vec<SourceConnection>, Report> {
         let rows = self.repo.list(user).await?;
         if rows.is_empty() {
@@ -187,7 +187,7 @@ impl Source for ConnectSource {
     }
 
     #[tracing::instrument(skip(self), fields(app = %app), err)]
-    async fn holders(&self, app: &ConnectorId) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    async fn holders(&self, app: &ConnectorId) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.repo.holders(&catalog::slugs_of(app)).await
     }
 
@@ -195,7 +195,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn start_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<ConnectStep, Report> {
         let app = app_of(key)?;
@@ -220,7 +220,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user), fields(app = %app), err)]
     async fn complete_connect(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<SourceConnection, Report> {
         let key = ConnectorKey::App(app.clone());
@@ -271,7 +271,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn set_enabled(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         enabled: bool,
     ) -> Result<(), Report> {
@@ -290,7 +290,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user, name), fields(key = %key), err)]
     async fn rename(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         name: &str,
     ) -> Result<(), Report> {
@@ -312,7 +312,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn remove(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove_revoking(user, key, Revocation::BestEffort)
@@ -324,7 +324,7 @@ impl Source for ConnectSource {
     #[tracing::instrument(skip(self, user), fields(key = %key), err)]
     async fn close(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
     ) -> Result<(), Report> {
         self.remove_revoking(user, key, Revocation::Required).await
@@ -334,7 +334,7 @@ impl Source for ConnectSource {
 impl ConnectSource {
     async fn remove_revoking(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         key: &ConnectorKey,
         revocation: Revocation,
     ) -> Result<(), Report> {
@@ -358,7 +358,7 @@ impl ConnectSource {
 /// its app's API.
 struct ConnectApp {
     vendor: Arc<dyn ConnectVendor>,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     app_id: String,
     key: ConnectorKey,
 }

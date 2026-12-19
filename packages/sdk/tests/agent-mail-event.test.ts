@@ -5,9 +5,9 @@ import {
 } from '../src/events/hydrate/agentMail';
 import type { EventMap } from '../src/events/types';
 import { Quewd } from '../src/macro';
-import type { MacroClient } from '../src/utils/client';
+import type { QuewdClient } from '../src/utils/client';
 
-const client = {} as unknown as MacroClient;
+const client = {} as unknown as QuewdClient;
 
 describe('hydrateAgentMailEvent', () => {
   test('mail.received carries the mailbox message, risk and trace', () => {

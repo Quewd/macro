@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use ai_toolset::{AsyncTool as _, RequestContext, ServiceContext};
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 use crate::domain::user_input::{UserInputError, UserInputRequester};
@@ -25,7 +25,7 @@ impl UserInputRequester for FakeRequester {
 
 fn request_context() -> RequestContext {
     RequestContext::new(
-        MacroUserIdStr::try_from("macro|ask-user-test@example.com".to_owned())
+        QuewdUserIdStr::try_from("macro|ask-user-test@example.com".to_owned())
             .expect("test user id should be valid"),
     )
 }

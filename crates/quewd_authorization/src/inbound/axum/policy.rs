@@ -5,11 +5,11 @@ use bot_id::BotId;
 use harness_id::HarnessId;
 
 use crate::{
-    BotAuthentication, CredentialOrigin, HarnessAuthentication, MacroAuthorization,
-    MacroUserAuthentication,
+    BotAuthentication, CredentialOrigin, HarnessAuthentication, QuewdAuthorization,
+    QuewdUserAuthentication,
 };
 
-use super::{ActingEntity, MacroAuthorizationRejection, rejection, status_rejection};
+use super::{ActingEntity, QuewdAuthorizationRejection, rejection, status_rejection};
 
 /// An endpoint's authorization policy: which authenticated principals the
 /// endpoint admits and the narrowed authorization type its handler receives.
@@ -26,8 +26,8 @@ pub trait AuthorizationPolicy: sealed::Sealed + Send + Sync + 'static {
 
     /// Validate an authenticated principal against the policy and narrow it.
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection>;
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection>;
 
     /// Derive the authenticated entity from the narrowed authorization.
     fn acting_entity(output: &Self::Output) -> Self::ActingEntity<'_>;
@@ -83,7 +83,7 @@ pub enum UserOrInternalCaller {
 #[non_exhaustive]
 pub struct UserOrInternalAuthorization {
     /// The verified acting user.
-    pub user: MacroUserAuthentication,
+    pub user: QuewdUserAuthentication,
     /// How the acting user was established.
     pub caller: UserOrInternalCaller,
 }
@@ -96,14 +96,14 @@ pub struct UserOrInternalAuthorization {
 #[derive(Clone, Debug)]
 pub enum UserOrInternalServiceAuthorization {
     /// A directly authenticated user.
-    User(MacroUserAuthentication),
+    User(QuewdUserAuthentication),
     /// An internal service, optionally acting for a user.
-    Internal(Option<MacroUserAuthentication>),
+    Internal(Option<QuewdUserAuthentication>),
 }
 
 impl UserOrInternalServiceAuthorization {
     /// Return the authenticated or verified user the caller acts for, if any.
-    pub fn acting_user(&self) -> Option<&MacroUserAuthentication> {
+    pub fn acting_user(&self) -> Option<&QuewdUserAuthentication> {
         match self {
             Self::User(user) => Some(user),
             Self::Internal(user) => user.as_ref(),
@@ -120,14 +120,14 @@ impl UserOrInternalServiceAuthorization {
 #[derive(Clone, Debug)]
 pub enum UserOrBotAuthorization {
     /// A directly authenticated user.
-    User(MacroUserAuthentication),
+    User(QuewdUserAuthentication),
     /// An authenticated bot, optionally acting for a user.
     Bot(BotAuthentication),
 }
 
 impl UserOrBotAuthorization {
     /// Return the authenticated or verified user the caller acts for, if any.
-    pub fn acting_user(&self) -> Option<&MacroUserAuthentication> {
+    pub fn acting_user(&self) -> Option<&QuewdUserAuthentication> {
         match self {
             Self::User(user) => Some(user),
             Self::Bot(bot) => bot.acting_user.as_ref(),
@@ -144,7 +144,7 @@ impl UserOrBotAuthorization {
 #[derive(Clone, Debug)]
 pub enum UserBotOrHarnessAuthorization {
     /// A directly authenticated user.
-    User(MacroUserAuthentication),
+    User(QuewdUserAuthentication),
     /// An authenticated bot, optionally acting for a user.
     Bot(BotAuthentication),
     /// An authenticated harness, acting for its verified user.
@@ -153,7 +153,7 @@ pub enum UserBotOrHarnessAuthorization {
 
 impl UserBotOrHarnessAuthorization {
     /// Return the authenticated or verified user the caller acts for, if any.
-    pub fn acting_user(&self) -> Option<&MacroUserAuthentication> {
+    pub fn acting_user(&self) -> Option<&QuewdUserAuthentication> {
         match self {
             Self::User(user) => Some(user),
             Self::Bot(bot) => bot.acting_user.as_ref(),
@@ -188,9 +188,9 @@ impl fmt::Display for UserBotOrHarnessEntity<'_> {
 #[non_exhaustive]
 pub struct ActingUserAuthorization {
     /// The full authenticating principal.
-    pub principal: MacroAuthorization,
+    pub principal: QuewdAuthorization,
     /// The verified acting user.
-    pub user: MacroUserAuthentication,
+    pub user: QuewdUserAuthentication,
 }
 
 /// An internal service caller.
@@ -199,7 +199,7 @@ pub struct ActingUserAuthorization {
 pub struct InternalAuthorization {
     /// The acting user verified from identity headers, if one was supplied or
     /// configured as the internal default.
-    pub acting_user: Option<MacroUserAuthentication>,
+    pub acting_user: Option<QuewdUserAuthentication>,
 }
 
 /// Acting entity for policies that admit users and internal services.
@@ -253,19 +253,19 @@ impl AuthorizationPolicy for UserOrInternal {
     type ActingEntity<'a> = UserOrInternalEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::User(user) => Ok(UserOrInternalAuthorization {
+            QuewdAuthorization::User(user) => Ok(UserOrInternalAuthorization {
                 user,
                 caller: UserOrInternalCaller::User,
             }),
-            MacroAuthorization::Internal(Some(user)) => Ok(UserOrInternalAuthorization {
+            QuewdAuthorization::Internal(Some(user)) => Ok(UserOrInternalAuthorization {
                 user,
                 caller: UserOrInternalCaller::Internal,
             }),
-            MacroAuthorization::Internal(None) => Err(rejection("unauthorized")),
-            MacroAuthorization::Bot(_) | MacroAuthorization::Harness(_) => Err(forbidden()),
+            QuewdAuthorization::Internal(None) => Err(rejection("unauthorized")),
+            QuewdAuthorization::Bot(_) | QuewdAuthorization::Harness(_) => Err(forbidden()),
         }
     }
 
@@ -284,12 +284,12 @@ impl AuthorizationPolicy for AccountHolderOrInternal {
     type ActingEntity<'a> = UserOrInternalEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
-        if let MacroAuthorization::User(user) = &authorization
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
+        if let QuewdAuthorization::User(user) = &authorization
             && matches!(
                 user.origin,
-                CredentialOrigin::AccountManager(_) | CredentialOrigin::ScopedMacroApiJwt
+                CredentialOrigin::AccountManager(_) | CredentialOrigin::ScopedQuewdApiJwt
             )
         {
             return Err(forbidden());
@@ -308,14 +308,14 @@ impl AuthorizationPolicy for UserOrInternalService {
     type ActingEntity<'a> = UserOrInternalEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::User(user) => Ok(UserOrInternalServiceAuthorization::User(user)),
-            MacroAuthorization::Internal(user) => {
+            QuewdAuthorization::User(user) => Ok(UserOrInternalServiceAuthorization::User(user)),
+            QuewdAuthorization::Internal(user) => {
                 Ok(UserOrInternalServiceAuthorization::Internal(user))
             }
-            MacroAuthorization::Bot(_) | MacroAuthorization::Harness(_) => Err(forbidden()),
+            QuewdAuthorization::Bot(_) | QuewdAuthorization::Harness(_) => Err(forbidden()),
         }
     }
 
@@ -334,8 +334,8 @@ impl AuthorizationPolicy for ActingUser {
     type ActingEntity<'a> = ActingEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         let user = authorization
             .acting_user()
             .cloned()
@@ -353,17 +353,17 @@ impl AuthorizationPolicy for ActingUser {
 }
 
 impl AuthorizationPolicy for UserOnly {
-    type Output = MacroUserAuthentication;
+    type Output = QuewdUserAuthentication;
     type ActingEntity<'a> = &'a str;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::User(user) => Ok(user),
-            MacroAuthorization::Bot(_)
-            | MacroAuthorization::Harness(_)
-            | MacroAuthorization::Internal(_) => Err(forbidden()),
+            QuewdAuthorization::User(user) => Ok(user),
+            QuewdAuthorization::Bot(_)
+            | QuewdAuthorization::Harness(_)
+            | QuewdAuthorization::Internal(_) => Err(forbidden()),
         }
     }
 
@@ -377,12 +377,12 @@ impl AuthorizationPolicy for UserOrBot {
     type ActingEntity<'a> = UserOrBotEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::User(user) => Ok(UserOrBotAuthorization::User(user)),
-            MacroAuthorization::Bot(bot) => Ok(UserOrBotAuthorization::Bot(bot)),
-            MacroAuthorization::Harness(_) | MacroAuthorization::Internal(_) => Err(forbidden()),
+            QuewdAuthorization::User(user) => Ok(UserOrBotAuthorization::User(user)),
+            QuewdAuthorization::Bot(bot) => Ok(UserOrBotAuthorization::Bot(bot)),
+            QuewdAuthorization::Harness(_) | QuewdAuthorization::Internal(_) => Err(forbidden()),
         }
     }
 
@@ -401,13 +401,13 @@ impl AuthorizationPolicy for BotOnly {
     type ActingEntity<'a> = BotId;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::Bot(bot) => Ok(bot),
-            MacroAuthorization::User(_)
-            | MacroAuthorization::Harness(_)
-            | MacroAuthorization::Internal(_) => Err(forbidden()),
+            QuewdAuthorization::Bot(bot) => Ok(bot),
+            QuewdAuthorization::User(_)
+            | QuewdAuthorization::Harness(_)
+            | QuewdAuthorization::Internal(_) => Err(forbidden()),
         }
     }
 
@@ -421,13 +421,13 @@ impl AuthorizationPolicy for HarnessOnly {
     type ActingEntity<'a> = HarnessId;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::Harness(harness) => Ok(harness),
-            MacroAuthorization::User(_)
-            | MacroAuthorization::Bot(_)
-            | MacroAuthorization::Internal(_) => Err(forbidden()),
+            QuewdAuthorization::Harness(harness) => Ok(harness),
+            QuewdAuthorization::User(_)
+            | QuewdAuthorization::Bot(_)
+            | QuewdAuthorization::Internal(_) => Err(forbidden()),
         }
     }
 
@@ -441,15 +441,15 @@ impl AuthorizationPolicy for UserBotOrHarness {
     type ActingEntity<'a> = UserBotOrHarnessEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::User(user) => Ok(UserBotOrHarnessAuthorization::User(user)),
-            MacroAuthorization::Bot(bot) => Ok(UserBotOrHarnessAuthorization::Bot(bot)),
-            MacroAuthorization::Harness(harness) => {
+            QuewdAuthorization::User(user) => Ok(UserBotOrHarnessAuthorization::User(user)),
+            QuewdAuthorization::Bot(bot) => Ok(UserBotOrHarnessAuthorization::Bot(bot)),
+            QuewdAuthorization::Harness(harness) => {
                 Ok(UserBotOrHarnessAuthorization::Harness(harness))
             }
-            MacroAuthorization::Internal(_) => Err(forbidden()),
+            QuewdAuthorization::Internal(_) => Err(forbidden()),
         }
     }
 
@@ -471,13 +471,13 @@ impl AuthorizationPolicy for InternalOnly {
     type ActingEntity<'a> = InternalEntity;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         match authorization {
-            MacroAuthorization::Internal(acting_user) => Ok(InternalAuthorization { acting_user }),
-            MacroAuthorization::User(_)
-            | MacroAuthorization::Bot(_)
-            | MacroAuthorization::Harness(_) => Err(forbidden()),
+            QuewdAuthorization::Internal(acting_user) => Ok(InternalAuthorization { acting_user }),
+            QuewdAuthorization::User(_)
+            | QuewdAuthorization::Bot(_)
+            | QuewdAuthorization::Harness(_) => Err(forbidden()),
         }
     }
 
@@ -487,12 +487,12 @@ impl AuthorizationPolicy for InternalOnly {
 }
 
 impl AuthorizationPolicy for AnyPrincipal {
-    type Output = MacroAuthorization;
+    type Output = QuewdAuthorization;
     type ActingEntity<'a> = ActingEntity<'a>;
 
     fn narrow(
-        authorization: MacroAuthorization,
-    ) -> Result<Self::Output, MacroAuthorizationRejection> {
+        authorization: QuewdAuthorization,
+    ) -> Result<Self::Output, QuewdAuthorizationRejection> {
         Ok(authorization)
     }
 
@@ -501,7 +501,7 @@ impl AuthorizationPolicy for AnyPrincipal {
     }
 }
 
-fn forbidden() -> MacroAuthorizationRejection {
+fn forbidden() -> QuewdAuthorizationRejection {
     status_rejection(StatusCode::FORBIDDEN, "forbidden")
 }
 

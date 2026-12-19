@@ -1,5 +1,5 @@
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { driveFoldersNetworkExchange } from '@service-storage/drive-folders-network';
 import { cacheExchange, createClient, fetchExchange } from '@urql/core';
 import { createRoot } from 'solid-js';

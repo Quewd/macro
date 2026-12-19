@@ -4,7 +4,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -37,8 +37,8 @@ impl PgCreditPauses {
     }
 }
 
-fn user_id(id: &str) -> Result<MacroUserIdStr<'static>, PgCreditPauseError> {
-    MacroUserIdStr::parse_from_str(id)
+fn user_id(id: &str) -> Result<QuewdUserIdStr<'static>, PgCreditPauseError> {
+    QuewdUserIdStr::parse_from_str(id)
         .map(|id| id.into_owned())
         .map_err(|_| PgCreditPauseError::BadUserId)
 }
@@ -194,7 +194,7 @@ impl CreditPauseStore for PgCreditPauses {
     #[tracing::instrument(name = "teammate.credits.restored", skip_all, err)]
     async fn restored(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
         limit: i64,
     ) -> Result<Vec<UsageRestored>, Self::Err> {

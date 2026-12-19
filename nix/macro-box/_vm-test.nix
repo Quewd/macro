@@ -561,14 +561,14 @@ pkgs.testers.runNixOSTest {
           agent.succeed("grep -Fx 'MACRO_API_KEY=\"mak_test\"' /var/lib/macrod/browser-network.env")
           agent.wait_until_succeeds("journalctl -u macro-agent.service | grep -F 'starting the runtime at'")
           # With muppet's maintenance hooks preloaded.
-          agent.wait_until_succeeds("pgrep -u macro -f 'bun --preload [^ ]+/node_modules/@macro-inc/muppet/host/maintenance.ts /home/macro/agent/workspace/cli.ts run'")
+          agent.wait_until_succeeds("pgrep -u macro -f 'bun --preload [^ ]+/node_modules/@quewd/muppet/host/maintenance.ts /home/macro/agent/workspace/cli.ts run'")
           agent.succeed("[ $(systemctl show macro-agent.service --property=User --value) = macro ]")
           agent.succeed("[ $(stat -c %U /home/macro/agent/workspace) = macro ]")
           # The runtime's packages, with muppet and the SDK beside them.
           agent.succeed("[ $(readlink /home/macro/agent/workspace/node_modules) = ${runtime}/node_modules ]")
-          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@macro-inc/sdk/dist/src/macro.js")
-          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@macro-inc/muppet/package.json")
-          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@macro-inc/observability/src/core.ts")
+          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@quewd/sdk/dist/src/macro.js")
+          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@quewd/muppet/package.json")
+          agent.succeed("test -f /home/macro/agent/workspace/node_modules/@quewd/observability/src/core.ts")
           git = "git -c safe.directory=/home/macro/agent/workspace -C /home/macro/agent/workspace"
           agent.succeed(f"[ \"$({git} config user.email)\" = ada@example.com ] && [ \"$({git} config user.name)\" = Ada ]")
           agent.fail("grep -rF test-token /home/macro/agent/workspace/.git/config")

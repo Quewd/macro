@@ -6,7 +6,7 @@ use channels::domain::{
     models::{GetOrCreateDmRequest, Sender},
     ports::ChannelService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quips::domain::{
     models::{QuipsError, ReportNotice, StoredFile},
     ports::DirectMessages,
@@ -22,7 +22,7 @@ pub(crate) struct QuipsDirectMessages(
 );
 
 fn account(id: &str) -> Result<Sender, QuipsError> {
-    let id = MacroUserIdStr::try_from(id.to_string())
+    let id = QuewdUserIdStr::try_from(id.to_string())
         .map_err(|_| QuipsError::Internal("malformed account id".into()))?;
     Ok(Sender::new_from_user(id))
 }

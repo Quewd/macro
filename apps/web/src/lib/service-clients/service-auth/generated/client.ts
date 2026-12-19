@@ -83,8 +83,8 @@ import type {
   JoinTeamByInviteLinkResponse,
   ListGtmInviteLinksParams,
   ListTeamAgentMailParams,
-  MacroApiTokenParams,
-  MacroApiTokenResponse,
+  QuewdApiTokenParams,
+  QuewdApiTokenResponse,
   MergeGithubPullRequestRequest,
   MergeGithubPullRequestResponse,
   PasswordlessCallbackParams,
@@ -3019,36 +3019,36 @@ headers
 Authorization: Bearer <access_token>
 This returns a new macro-api-token
  */
-export type macroApiTokenResponse200 = {
-  data: MacroApiTokenResponse;
+export type quewdApiTokenResponse200 = {
+  data: QuewdApiTokenResponse;
   status: 200;
 };
 
-export type macroApiTokenResponse401 = {
+export type quewdApiTokenResponse401 = {
   data: string;
   status: 401;
 };
 
-export type macroApiTokenResponse500 = {
+export type quewdApiTokenResponse500 = {
   data: string;
   status: 500;
 };
 
-export type macroApiTokenResponseSuccess = macroApiTokenResponse200 & {
+export type quewdApiTokenResponseSuccess = quewdApiTokenResponse200 & {
   headers: Headers;
 };
-export type macroApiTokenResponseError = (
-  | macroApiTokenResponse401
-  | macroApiTokenResponse500
+export type quewdApiTokenResponseError = (
+  | quewdApiTokenResponse401
+  | quewdApiTokenResponse500
 ) & {
   headers: Headers;
 };
 
-export type macroApiTokenResponse =
-  | macroApiTokenResponseSuccess
-  | macroApiTokenResponseError;
+export type quewdApiTokenResponse =
+  | quewdApiTokenResponseSuccess
+  | quewdApiTokenResponseError;
 
-export const getMacroApiTokenUrl = (params: MacroApiTokenParams) => {
+export const getQuewdApiTokenUrl = (params: QuewdApiTokenParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -3065,22 +3065,22 @@ export const getMacroApiTokenUrl = (params: MacroApiTokenParams) => {
 };
 
 export const macroApiToken = async (
-  params: MacroApiTokenParams,
+  params: QuewdApiTokenParams,
   options?: RequestInit
-): Promise<macroApiTokenResponse> => {
-  const res = await fetch(getMacroApiTokenUrl(params), {
+): Promise<quewdApiTokenResponse> => {
+  const res = await fetch(getQuewdApiTokenUrl(params), {
     ...options,
     method: 'GET',
   });
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: macroApiTokenResponse['data'] = body ? JSON.parse(body) : {};
+  const data: quewdApiTokenResponse['data'] = body ? JSON.parse(body) : {};
   return {
     data,
     status: res.status,
     headers: res.headers,
-  } as macroApiTokenResponse;
+  } as quewdApiTokenResponse;
 };
 
 /**
@@ -9902,7 +9902,7 @@ export const putProfilePictureFile = async (
 
 /**
  * @summary Reserves storage for a new profile picture. Static file storage has no
-MacroDB, so it cannot check API keys; this route lets key holders upload.
+QuewdDB, so it cannot check API keys; this route lets key holders upload.
  */
 export type createProfilePictureUploadResponse200 = {
   data: ProfilePictureUpload;

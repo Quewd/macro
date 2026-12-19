@@ -5,7 +5,7 @@ use crate::domain::events::{
     EmailEventOrigin, LabelRef, ThreadArchivedMetadata, ThreadLabelsUpdatedMetadata,
     ThreadReadMetadata, ThreadSpamChangedMetadata, ThreadStarredMetadata, ThreadTrashedMetadata,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_email::gmail::inbox_sync::{UpdateLabelsPayload, UpsertMessagePayload};
 use models_email::service::{self, link};
 use uuid::Uuid;
@@ -25,7 +25,7 @@ where
     R: InboxSyncRepository + InboxSyncCatalog,
     G: InboxSyncImportGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher + InboxSyncCatalogRefresh,
+    E: QuewdEventBroker + InboxSyncRefresher + InboxSyncCatalogRefresh,
 {
     let provider_message_id = &payload.provider_message_id;
 
@@ -248,7 +248,7 @@ fn label_diff(
 
 fn build_provider_spam_changed_metadata(
     link_id: Uuid,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     thread_id: Uuid,
     labels_to_add: &[String],
     labels_to_delete: &[String],
@@ -306,7 +306,7 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
     R: InboxSyncRepository,
     G: InboxSyncGmail,
     Q: InboxSyncQueue,
-    E: MacroEventBroker + InboxSyncRefresher,
+    E: QuewdEventBroker + InboxSyncRefresher,
 {
     let thread_db_id = message.thread_db_id;
     let added = |label: &str| labels_to_add.iter().any(|l| l == label);
@@ -328,11 +328,11 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
         None
     };
 
-    let mut events: Vec<EmailMacroEvent> = Vec::new();
+    let mut events: Vec<EmailQuewdEvent> = Vec::new();
 
     if added(service::label::system_labels::INBOX) || removed(service::label::system_labels::INBOX)
     {
-        events.push(EmailMacroEvent::thread_archived(ThreadArchivedMetadata {
+        events.push(EmailQuewdEvent::thread_archived(ThreadArchivedMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             actor: None,
@@ -347,7 +347,7 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
 
     if added(service::label::system_labels::TRASH) || removed(service::label::system_labels::TRASH)
     {
-        events.push(EmailMacroEvent::thread_trashed(ThreadTrashedMetadata {
+        events.push(EmailQuewdEvent::thread_trashed(ThreadTrashedMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             actor: None,
@@ -364,13 +364,13 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
         labels_to_add,
         labels_to_delete,
     ) {
-        events.push(EmailMacroEvent::thread_spam_changed(metadata));
+        events.push(EmailQuewdEvent::thread_spam_changed(metadata));
     }
 
     if added(service::label::system_labels::UNREAD)
         || removed(service::label::system_labels::UNREAD)
     {
-        events.push(EmailMacroEvent::thread_read(ThreadReadMetadata {
+        events.push(EmailQuewdEvent::thread_read(ThreadReadMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             actor: None,
@@ -386,7 +386,7 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
     if added(service::label::system_labels::STARRED)
         || removed(service::label::system_labels::STARRED)
     {
-        events.push(EmailMacroEvent::thread_starred(ThreadStarredMetadata {
+        events.push(EmailQuewdEvent::thread_starred(ThreadStarredMetadata {
             link_id: link.id,
             owner: link.macro_id.clone(),
             actor: None,
@@ -419,7 +419,7 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
         .collect();
 
     if !added_user.is_empty() || !removed_user.is_empty() {
-        events.push(EmailMacroEvent::thread_labels_updated(
+        events.push(EmailQuewdEvent::thread_labels_updated(
             ThreadLabelsUpdatedMetadata {
                 link_id: link.id,
                 owner: link.macro_id.clone(),
@@ -437,7 +437,7 @@ async fn publish_label_diff_events<L, R, G, Q, E>(
 
     // IMPORTANT, SENT, DRAFT and category labels have no event of their own.
     if events.is_empty() {
-        events.push(EmailMacroEvent::thread_reindex_requested(
+        events.push(EmailQuewdEvent::thread_reindex_requested(
             link.id,
             link.macro_id.clone(),
             thread_db_id,

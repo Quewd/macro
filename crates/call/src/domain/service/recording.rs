@@ -42,7 +42,7 @@ impl<
     Sm: CallSummarizer + Clone,
     V: VoipPushSender,
     Vr: VoiceRepository + Clone,
-    B: MacroEventBroker + Clone,
+    B: QuewdEventBroker + Clone,
 > CallServiceImpl<R, C, Cn, E, N, S, Sm, V, Vr, B>
 {
     /// Wait for the stops and resumes of recordings still running, after the
@@ -144,7 +144,7 @@ impl<
     /// is recorded: only the owner may stop or resume its recording.
     async fn owned_recorded_call(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         call_id: Uuid,
         span: &tracing::Span,
     ) -> Result<(Call, CallRecordingState), CallError> {
@@ -241,7 +241,7 @@ impl<
     )]
     pub(super) async fn stop_recording(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         call_id: Uuid,
     ) -> Result<CallRecordingStopped, CallError> {
         let span = tracing::Span::current();
@@ -285,7 +285,7 @@ impl<
     )]
     pub(super) async fn resume_recording(
         &self,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         call_id: Uuid,
     ) -> Result<CallRecordingResumed, CallError> {
         let span = tracing::Span::current();

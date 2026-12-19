@@ -1,4 +1,4 @@
-import { Quewd } from '@macro-inc/sdk';
+import { Quewd } from '@quewd/sdk';
 import { env } from './env';
 import { ensureWebhook } from './webhook';
 

@@ -17,7 +17,7 @@ use comms_db_client::model::SimpleMention;
 use entity_access_db_utils::{AccessLevel, EntityAccessSourceType, EntityType};
 use lexical_client::parse_markdown::MarkdownSnapshotOptions;
 use quewd_db_client::document::v2::create::CreateDocumentArgs;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::FileType;
 use model::item::ShareableItemType;
 use models_email::email::service::address::ContactInfo;
@@ -260,7 +260,7 @@ async fn seed_users(ctx: &SeedCliContext, spec: &ScenarioSpec) -> anyhow::Result
             .adopt_or_seed_user(crate::service::db::AdoptOrSeedUserArgs {
                 email: user.email.clone(),
                 user_id: spec.user_id(key),
-                derived_macro_user_id: spec.macro_user_uuid(key),
+                derived_quewd_user_id: spec.quewd_user_uuid(key),
                 first_name: user
                     .first_name
                     .clone()
@@ -591,7 +591,7 @@ async fn seed_documents(
         let name = document.name.as_deref().unwrap_or(key);
         let owner_id = spec.user_id(&document.owner);
         let owner =
-            MacroUserIdStr::parse_from_str(owner_id.clone().leak()).context("valid owner id")?;
+            QuewdUserIdStr::parse_from_str(owner_id.clone().leak()).context("valid owner id")?;
 
         let file_type = match (&document.content, document.file.as_deref()) {
             (Some(_), _) => Some(FileType::Md),
@@ -704,7 +704,7 @@ async fn seed_tasks(ctx: &SeedCliContext, spec: &ScenarioSpec) -> anyhow::Result
         let name = task.name.as_deref().unwrap_or(key);
         let owner_id = spec.user_id(&task.owner);
         let owner =
-            MacroUserIdStr::parse_from_str(owner_id.clone().leak()).context("valid owner id")?;
+            QuewdUserIdStr::parse_from_str(owner_id.clone().leak()).context("valid owner id")?;
 
         let project_id = task.project.as_deref().map(|p| spec.project_id(p));
         let project_name = task.project.as_deref().map(|p| {
@@ -928,7 +928,7 @@ async fn seed_emails(ctx: &SeedCliContext, spec: &ScenarioSpec) -> anyhow::Resul
             .unwrap_or_else(|| owner.email.clone());
         let link_id = spec.email_link_id(key);
 
-        let macro_id = MacroUserIdStr::parse_from_str(spec.user_id(&account.owner).leak())
+        let macro_id = QuewdUserIdStr::parse_from_str(spec.user_id(&account.owner).leak())
             .context("valid inbox owner id")?;
         let email_str = quewd_user_id::email::EmailStr::try_from(address.clone())
             .map_err(|e| anyhow::anyhow!("invalid inbox address {address}: {e:?}"))?;
@@ -994,7 +994,7 @@ async fn seed_emails(ctx: &SeedCliContext, spec: &ScenarioSpec) -> anyhow::Resul
 
         for delegate in &account.delegated_to {
             ctx.db
-                .insert_macro_user_link(
+                .insert_quewd_user_link(
                     &spec.user_id(delegate),
                     &spec.user_id(&account.owner),
                     link.id,

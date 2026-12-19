@@ -1,6 +1,6 @@
 import { currentModelId } from '@core/component/AI/constant/model';
 import { uniqueByKey } from '@core/util/compareUtils';
-import { isMacroHarness } from '../../agents-view/core/agent-kind';
+import { isQuewdHarness } from '../../agents-view/core/agent-kind';
 
 /**
  * The model a session shows. A Quewd session last run on a retired model moves
@@ -11,7 +11,7 @@ export function shownSessionModel(
   model: string,
   harness: string | null | undefined
 ): string {
-  return isMacroHarness(harness) ? currentModelId(model) : model;
+  return isQuewdHarness(harness) ? currentModelId(model) : model;
 }
 
 /** The runtime's own model list with each shown model once: a runtime that

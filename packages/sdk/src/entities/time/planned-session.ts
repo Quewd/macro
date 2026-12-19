@@ -2,10 +2,10 @@ import type {
   PlannedSessionCursor,
   PlannedSession as PlannedSessionRecord,
 } from '../../../generated/storage/types.gen';
-import { iterate, MacroError, paginate } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { iterate, QuewdError, paginate } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { rejectUnknownOptions } from '../../utils/options';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import { Task } from '../tasks/task';
 import { unwrapTime } from './errors';
 import {
@@ -61,11 +61,11 @@ function checkSpan(
     Number.isNaN(first.getTime()) ||
     Number.isNaN(last.getTime())
   )
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`${firstName}\` and \`${lastName}\` are Date objects, not ${String(first)} and ${String(last)}.`,
     );
   if (last <= first)
-    throw new MacroError(
+    throw new QuewdError(
       `${method}: \`${lastName}\` must come after \`${firstName}\`.`,
     );
 }
@@ -96,15 +96,15 @@ export interface LogSessionOptions {
  * `remove()` undoes the plan; `task.plannedSessions()` and
  * `macro.time.plannedSessions` find it again later.
  */
-export class PlannedSession extends MacroEntity<PlannedSessionRecord> {
+export class PlannedSession extends QuewdEntity<PlannedSessionRecord> {
   /** A handle to one of your planned sessions by id. Details load on first access. */
-  static byId(client: MacroClient, id: string): PlannedSession {
+  static byId(client: QuewdClient, id: string): PlannedSession {
     return new PlannedSession(client, id);
   }
 
   /** @internal A session the API returned. */
   static from(
-    client: MacroClient,
+    client: QuewdClient,
     record: PlannedSessionRecord,
   ): PlannedSession {
     return new PlannedSession(client, record.id, record);
@@ -147,7 +147,7 @@ export class PlannedSession extends MacroEntity<PlannedSessionRecord> {
    */
   async move(opts: MoveSessionOptions): Promise<this> {
     if (typeof opts !== 'object' || opts === null)
-      throw new MacroError(
+      throw new QuewdError(
         'plannedSession.move takes an options object, { start, end }.',
       );
     rejectUnknownOptions('plannedSession.move', opts, {
@@ -194,7 +194,7 @@ export class PlannedSession extends MacroEntity<PlannedSessionRecord> {
    */
   async log(opts: LogSessionOptions = {}): Promise<TimeEntry> {
     if (typeof opts !== 'object' || opts === null)
-      throw new MacroError(
+      throw new QuewdError(
         'plannedSession.log takes an options object, { timeZone, note }.',
       );
     rejectUnknownOptions('plannedSession.log', opts, {
@@ -225,12 +225,12 @@ export class PlannedSession extends MacroEntity<PlannedSessionRecord> {
 
 /** @internal `task.planTime`. */
 export async function planTime(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
   opts: PlanTimeOptions,
 ): Promise<PlannedSession> {
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(
+    throw new QuewdError(
       'task.planTime takes an options object, { start, end }.',
     );
   rejectUnknownOptions('task.planTime', opts, {
@@ -254,7 +254,7 @@ export async function planTime(
 
 /** @internal `task.plannedSessions`. */
 export function plannedSessions(
-  client: MacroClient,
+  client: QuewdClient,
   task: Task,
   opts?: PlannedSessionsOptions,
 ): AsyncGenerator<PlannedSession> {
@@ -282,11 +282,11 @@ export function plannedSessions(
 
 /** @internal `macro.time.plannedSessions`. */
 export async function plannedSessionsBetween(
-  client: MacroClient,
+  client: QuewdClient,
   opts: PlannedSessionRangeOptions,
 ): Promise<PlannedSessionRange> {
   if (typeof opts !== 'object' || opts === null)
-    throw new MacroError(
+    throw new QuewdError(
       'macro.time.plannedSessions takes an options object, { from, to }.',
     );
   rejectUnknownOptions('macro.time.plannedSessions', opts, {

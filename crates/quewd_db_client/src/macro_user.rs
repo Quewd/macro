@@ -1,6 +1,6 @@
 /// Creates a new quewd user in the database
 #[tracing::instrument(skip(transaction))]
-pub async fn create_macro_user(
+pub async fn create_quewd_user(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     fusionauth_user_id: &str,
     username: &str,
@@ -27,21 +27,21 @@ pub async fn create_macro_user(
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize)]
-pub struct MacroUser {
+pub struct QuewdUser {
     pub id: uuid::Uuid,
     pub username: String,
     pub stripe_customer_id: Option<String>,
 }
 
 /// Gets the quewd user
-pub async fn get_macro_user(
+pub async fn get_quewd_user(
     db: &sqlx::Pool<sqlx::Postgres>,
     id: &str,
-) -> anyhow::Result<MacroUser> {
+) -> anyhow::Result<QuewdUser> {
     let id = quewd_uuid::string_to_uuid(id)?;
 
     let result = sqlx::query_as!(
-        MacroUser,
+        QuewdUser,
         r#"
         SELECT id, username, stripe_customer_id
         FROM macro_user
@@ -55,7 +55,7 @@ pub async fn get_macro_user(
     Ok(result)
 }
 
-pub async fn delete_macro_user(
+pub async fn delete_quewd_user(
     db: &sqlx::Pool<sqlx::Postgres>,
     id: &uuid::Uuid,
 ) -> anyhow::Result<()> {

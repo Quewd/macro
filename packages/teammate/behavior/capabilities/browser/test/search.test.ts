@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 import type { Trace } from '../../../agent/trace.ts';
 import { searchWeb } from '../index.ts';
 

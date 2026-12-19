@@ -3,7 +3,7 @@ use crate::domain::models::{
 };
 use calendar_events::domain::models::GoogleScopeSet;
 use chrono::{DateTime, Utc};
-use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -13,10 +13,10 @@ use super::db_types::{DbLink, DbUserProvider};
 // binary can store links of another provider (see `email_db_client::links::get`).
 
 #[tracing::instrument(err, skip(pool, macro_id))]
-pub(super) async fn link_by_fusionauth_and_macro_id(
+pub(super) async fn link_by_fusionauth_and_quewd_id(
     pool: &PgPool,
     fusionauth_user_id: &str,
-    macro_id: MacroUserIdStr<'_>,
+    macro_id: QuewdUserIdStr<'_>,
     provider: UserProvider,
 ) -> Result<Option<Link>, sqlx::Error> {
     let provider: DbUserProvider = match provider {
@@ -86,7 +86,7 @@ pub(super) async fn link_by_fusionauth_email_provider(
 pub(super) async fn owned_link_for_thread(
     pool: &PgPool,
     thread_id: Uuid,
-    macro_id: MacroUserIdStr<'_>,
+    macro_id: QuewdUserIdStr<'_>,
 ) -> Result<Option<Link>, sqlx::Error> {
     let db_link: Option<DbLink> = sqlx::query_as!(
         DbLink,
@@ -117,9 +117,9 @@ pub(super) async fn owned_link_for_thread(
 }
 
 #[tracing::instrument(err, skip(pool, macro_id))]
-pub(super) async fn inboxes_for_macro_id(
+pub(super) async fn inboxes_for_quewd_id(
     pool: &PgPool,
-    macro_id: MacroUserIdStr<'_>,
+    macro_id: QuewdUserIdStr<'_>,
 ) -> Result<Vec<Link>, sqlx::Error> {
     let db_links: Vec<DbLink> = sqlx::query_as!(
         DbLink,
@@ -169,7 +169,7 @@ pub(super) async fn inboxes_for_macro_id(
 #[tracing::instrument(err, skip(pool, macro_id, ids), fields(ids = ids.len()))]
 pub(super) async fn inbox_ids_among(
     pool: &PgPool,
-    macro_id: MacroUserIdStr<'_>,
+    macro_id: QuewdUserIdStr<'_>,
     ids: &[Uuid],
 ) -> Result<Vec<Uuid>, sqlx::Error> {
     if ids.is_empty() {
@@ -269,7 +269,7 @@ impl DbInboxDetailsRow {
     fn try_into_model(self) -> Result<EmailInboxDetails, quewd_user_id::error::ParseErr> {
         Ok(EmailInboxDetails {
             id: self.id,
-            macro_id: MacroUserIdStr::try_from(self.macro_id)?,
+            macro_id: QuewdUserIdStr::try_from(self.macro_id)?,
             email_address: EmailStr::try_from(self.email_address)?,
             photo_url: self.photo_url,
             provider: match self.provider {
@@ -305,9 +305,9 @@ impl DbInboxDetailsRow {
 /// Fetch and map the enriched, user-scoped inbox details used by inbound
 /// email catalog adapters.
 #[tracing::instrument(err, skip(pool, macro_id))]
-pub(super) async fn inbox_details_for_macro_id(
+pub(super) async fn inbox_details_for_quewd_id(
     pool: &PgPool,
-    macro_id: &MacroUserIdStr<'_>,
+    macro_id: &QuewdUserIdStr<'_>,
 ) -> Result<Vec<EmailInboxDetails>, sqlx::Error> {
     let rows = sqlx::query_as!(
         DbInboxDetailsRow,

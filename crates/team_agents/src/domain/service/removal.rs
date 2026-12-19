@@ -3,7 +3,7 @@
 //! finishing a removal left half done, and a failed invite taken back.
 
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -48,7 +48,7 @@ where
     pub(super) async fn remove(
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         let team_id = team_id(&receipt)?;
         let record = self.team_record(&receipt, agent).await?;
@@ -68,7 +68,7 @@ where
     pub(super) async fn finish(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         // Only an agent account: a person is never removed this way.
         let is_agent = agent
@@ -116,7 +116,7 @@ where
     /// the agent goes on if email_service fails, and the failure is on the
     /// span and in the log. A re-added agent gets a fresh mailbox.
     #[tracing::instrument(name = "team_agents.release_mailbox", skip_all, fields(outcome))]
-    pub(super) async fn release_mailbox(&self, agent: &MacroUserIdStr<'_>) {
+    pub(super) async fn release_mailbox(&self, agent: &QuewdUserIdStr<'_>) {
         let outcome = match self.mailboxes.release(agent).await {
             Ok(()) => "released",
             Err(error) => {
@@ -140,7 +140,7 @@ where
     pub async fn undo_invite(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         let Some(record) = self
             .repository
@@ -168,7 +168,7 @@ where
     async fn release_computer(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(), TeamAgentError> {
         if let Some(computer_id) = self.computers.computer_for_agent(team_id, agent).await? {
             self.computers.release(team_id, computer_id).await?;
@@ -179,7 +179,7 @@ where
     /// Everything a removed agent held but its account: its keys, its
     /// connections, its mailbox and its repository. Each is idempotent, so a
     /// removal that failed part way finishes when run again.
-    async fn release_holdings(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn release_holdings(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.api_keys.revoke_all(agent).await?;
         self.repository
             .set_browser_network_key(agent, None)
@@ -197,7 +197,7 @@ where
     /// removing it again finishes. Deactivate, never delete: the account
     /// keeps what it owns (docs shared with the team, threads, routines).
     /// Without its seat nothing admits it as an agent.
-    async fn remove_seat(&self, agent: &MacroUserIdStr<'_>) -> Result<(), TeamAgentError> {
+    async fn remove_seat(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), TeamAgentError> {
         self.repository
             .remove_seat(agent)
             .await

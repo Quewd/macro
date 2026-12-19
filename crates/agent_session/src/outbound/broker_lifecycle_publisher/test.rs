@@ -2,9 +2,9 @@ use std::sync::{Arc, Mutex};
 
 use crate::domain::events::{AgentSessionLifecycleEvent, SessionDeletedMetadata, SessionIdentity};
 use bots::domain::models::BotId;
-use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, QuewdEvent, QuewdEventBroker};
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::BrokerLifecyclePublisher;
 use crate::domain::model::AgentSessionId;
@@ -24,8 +24,8 @@ struct FakeBroker {
     refuses: bool,
 }
 
-impl MacroEventBroker for FakeBroker {
-    fn send_event<E: MacroEvent + ?Sized>(
+impl QuewdEventBroker for FakeBroker {
+    fn send_event<E: QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<tokio::task::JoinHandle<Result<(), EventBrokerError>>, EventBrokerError> {
@@ -55,7 +55,7 @@ fn deleted() -> AgentSessionLifecycleEvent {
             session_name: "Agent Session".to_owned(),
             bot_id: BotId::TEST_A,
             bot_name: "Test Agent".to_owned(),
-            owner_id: MacroUserIdStr::parse_from_str("macro|owner@example.com")
+            owner_id: QuewdUserIdStr::parse_from_str("macro|owner@example.com")
                 .expect("valid user id")
                 .into_owned(),
             origin: None,

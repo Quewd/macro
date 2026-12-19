@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import type { CalendarCapabilities } from '@service-calendar/generated/schemas/calendarCapabilities';
 import { Dropdown } from '@ui';
@@ -42,7 +42,7 @@ export function ComposerConference(props: ComposerConferenceProps) {
         disabled={props.disabled}
       >
         <Show when={props.value === 'macro'}>
-          <MacroLogo class="size-3.5 text-ink-muted" />
+          <QuewdLogo class="size-3.5 text-ink-muted" />
         </Show>
         <span>{label()}</span>
         <CaretDownIcon class="size-3.5" />
@@ -54,7 +54,7 @@ export function ComposerConference(props: ComposerConferenceProps) {
               {(choice) => (
                 <Dropdown.RadioItem value={choice.value} closeOnSelect>
                   <Show when={choice.value === 'macro'}>
-                    <MacroLogo class="size-3.5 text-ink-muted" />
+                    <QuewdLogo class="size-3.5 text-ink-muted" />
                   </Show>
                   <span class="flex-1">{choice.label}</span>
                   <Dropdown.ItemIndicator />

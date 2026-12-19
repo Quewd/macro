@@ -6,7 +6,7 @@ use std::sync::Arc;
 use entity_access::domain::models::{AccessLevel, EntityPermission};
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike;
 use properties::outbound::properties_pg_repo::PropertiesPgRepo;
 use sqlx::PgPool;
@@ -17,7 +17,7 @@ use crate::domain::models::{CreateDatabase, FirstTable};
 use crate::domain::ports::DatabasesRepo;
 use crate::outbound::pg_databases_repo::PgDatabasesRepo;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_owner_gets_an_edit_receipt_and_a_stranger_none(pool: PgPool) {
     let owner_id = format!("macro|creators-owner-{}@quewd.com", Uuid::new_v4());
     let stranger_id = format!("macro|creators-stranger-{}@quewd.com", Uuid::new_v4());
@@ -40,10 +40,10 @@ async fn the_owner_gets_an_edit_receipt_and_a_stranger_none(pool: PgPool) {
         .await
         .unwrap();
     }
-    let owner = MacroUserIdStr::parse_from_str(&owner_id)
+    let owner = QuewdUserIdStr::parse_from_str(&owner_id)
         .unwrap()
         .into_owned();
-    let stranger = MacroUserIdStr::parse_from_str(&stranger_id)
+    let stranger = QuewdUserIdStr::parse_from_str(&stranger_id)
         .unwrap()
         .into_owned();
     let database = PgDatabasesRepo::new(pool.clone(), PropertiesPgRepo::new(pool.clone()))

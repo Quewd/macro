@@ -30,7 +30,7 @@ pub enum Environment {
 
 /// An error which can occur when constructing an [Environment]
 #[derive(Debug, Error)]
-pub enum MacroEnvErr {
+pub enum QuewdEnvErr {
     /// A std::env::var error while reading an env var
     #[error("{0}")]
     VarErr(#[from] VarNameErr),
@@ -42,7 +42,7 @@ pub enum MacroEnvErr {
 impl Environment {
     /// Attempt to construct a new version of [Environment] from the environment variables
     #[tracing::instrument(err, level = tracing::Level::TRACE)]
-    pub fn new_from_env() -> Result<Self, MacroEnvErr> {
+    pub fn new_from_env() -> Result<Self, QuewdEnvErr> {
         let v = var::Environment::new()?;
         Ok(Self::from_str(&v)?)
     }

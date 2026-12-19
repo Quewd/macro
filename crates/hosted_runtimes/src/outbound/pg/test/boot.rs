@@ -3,7 +3,7 @@ use crate::domain::lifecycle::MACROD_GRACE;
 use crate::domain::ports::HostScope;
 use crate::domain::ports::InstanceStatus;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn boot_timeout_uses_durable_timer_and_refreshes_grace_after_downtime(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

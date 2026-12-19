@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { type CacheRevision, parseCacheRevision } from '../protocol';
 import type {
   ContactReconcile,

@@ -8,7 +8,7 @@ import {
 import type { BundleUpdateStatus } from './TauriProvider';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
-vi.mock('@macro-inc/observability', () => ({
+vi.mock('@quewd/observability', () => ({
   Telemetry: { error: vi.fn() },
 }));
 

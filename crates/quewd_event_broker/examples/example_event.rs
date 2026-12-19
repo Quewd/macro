@@ -1,8 +1,8 @@
 use quewd_event_broker::{
-    Event, EventBrokerError, EventPublisher, GlobalSpawner, MacroEvent, MacroEventBroker,
-    MacroEventBrokerService, TopicEvent,
+    Event, EventBrokerError, EventPublisher, GlobalSpawner, QuewdEvent, QuewdEventBroker,
+    QuewdEventBrokerService, TopicEvent,
 };
-use quewd_event_topics::{MacroExampleTopic, Topic};
+use quewd_event_topics::{QuewdExampleTopic, Topic};
 use serde::{Deserialize, Serialize};
 
 /// Publisher used by the example. Real services should use the Kafka adapter.
@@ -42,7 +42,7 @@ pub struct ExampleUpdatedMetadata {
     pub count: String,
 }
 
-/// Events that can be published to [`MacroExampleTopic`].
+/// Events that can be published to [`QuewdExampleTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 pub enum ExampleTopicEvent {
@@ -55,18 +55,18 @@ pub enum ExampleTopicEvent {
 }
 
 impl TopicEvent for ExampleTopicEvent {
-    type Topic = MacroExampleTopic;
+    type Topic = QuewdExampleTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroExampleTopic`].
-pub struct ExampleMacroEvent {
+/// Publishable event for [`QuewdExampleTopic`].
+pub struct ExampleQuewdEvent {
     key: String,
     event: Event<ExampleTopicEvent>,
 }
 
-impl ExampleMacroEvent {
+impl ExampleQuewdEvent {
     /// Build a created event.
     pub fn created(key: impl Into<String>, metadata: ExampleCreatedMetadata) -> Self {
         Self::new(key, ExampleTopicEvent::Created(metadata))
@@ -91,7 +91,7 @@ impl ExampleMacroEvent {
     }
 }
 
-impl MacroEvent for ExampleMacroEvent {
+impl QuewdEvent for ExampleQuewdEvent {
     type EventPayload = ExampleTopicEvent;
 
     fn key(&self) -> &str {
@@ -109,16 +109,16 @@ impl MacroEvent for ExampleMacroEvent {
 
 /// Consumer-specific event enum for a consumer that subscribes to `macro.example`.
 pub enum ExampleConsumerEvent {
-    /// Event received on [`MacroExampleTopic`].
-    Example(ExampleMacroEvent),
+    /// Event received on [`QuewdExampleTopic`].
+    Example(ExampleQuewdEvent),
 }
 
 impl ExampleConsumerEvent {
     /// Decode one Kafka message into this consumer's event enum.
     pub fn decode(topic: &str, key: &str, payload: &[u8]) -> Result<Self, EventBrokerError> {
         match topic {
-            topic if topic == MacroExampleTopic::TOPIC_STR => {
-                Ok(Self::Example(ExampleMacroEvent::decode(key, payload)?))
+            topic if topic == QuewdExampleTopic::TOPIC_STR => {
+                Ok(Self::Example(ExampleQuewdEvent::decode(key, payload)?))
             }
             unknown => Err(EventBrokerError::UnknownTopic(unknown.to_string())),
         }
@@ -127,8 +127,8 @@ impl ExampleConsumerEvent {
 
 #[tokio::main]
 pub async fn main() -> Result<(), EventBrokerError> {
-    let service = MacroEventBrokerService::new(ExampleEventPublisher, GlobalSpawner);
-    let event = ExampleMacroEvent::created(
+    let service = QuewdEventBrokerService::new(ExampleEventPublisher, GlobalSpawner);
+    let event = ExampleQuewdEvent::created(
         "example-123",
         ExampleCreatedMetadata {
             name: "hello".to_string(),

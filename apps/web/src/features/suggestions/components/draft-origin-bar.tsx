@@ -24,7 +24,7 @@ export function DraftOriginBar(props: {
         fallback={
           <span class="inline-flex shrink-0 items-center gap-1.5 px-2 text-violet-ink">
             <SparkleIcon class="size-3.5" aria-hidden="true" />
-            {t('suggestions.draftedByMacro')}
+            {t('suggestions.draftedByQuewd')}
           </span>
         }
       >
@@ -37,7 +37,7 @@ export function DraftOriginBar(props: {
             onClick={() => open()()}
           >
             <SparkleIcon class="size-3.5" aria-hidden="true" />
-            {t('suggestions.draftedByMacro')}
+            {t('suggestions.draftedByQuewd')}
           </Button>
         )}
       </Show>

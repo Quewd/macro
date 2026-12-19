@@ -22,12 +22,12 @@ use entity_access::domain::{
 #[allow(deprecated)]
 use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, InternalAuthConfig, JwtValidator, LEGACY_DSS_INTERNAL_API_KEY_HEADER,
-    MacroAuthorizationError, MacroAuthorizationExtractor, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, UserOrInternal, ValidatedIdentity,
+    QuewdAuthorizationError, QuewdAuthorizationExtractor, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, UserOrInternal, ValidatedIdentity,
 };
 use quewd_user_id::{
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use rootcause::Report;
 use tower::ServiceExt;
@@ -51,7 +51,7 @@ const VALID_USER_ID: &str = "macro|valid@example.com";
 
 type TestPropertiesService =
     PropertiesServiceImpl<MockPropertiesRepo, MockPermissionService, MockNotificationService>;
-type TestAuthorizationService = MacroAuthorizationServiceImpl<FakeJwtValidator>;
+type TestAuthorizationService = QuewdAuthorizationServiceImpl<FakeJwtValidator>;
 
 #[derive(Clone, Debug, PartialEq)]
 enum AccessCall {
@@ -102,7 +102,7 @@ impl FakeEntityAccessService {
 impl EntityAccessService for FakeEntityAccessService {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
         user_org_id: Option<i64>,
         entity_id: &str,
         entity_type: EntityType,
@@ -120,7 +120,7 @@ impl EntityAccessService for FakeEntityAccessService {
             return Err(AccessError::Unauthorized);
         }
 
-        let user_id = MacroUserIdStr::try_from(user_id.as_ref().to_string())
+        let user_id = QuewdUserIdStr::try_from(user_id.as_ref().to_string())
             .expect("authorized test user id should be valid");
         Ok(EntityAccessReceipt::dangerously_assert_authenticated_user(
             user_id,
@@ -141,7 +141,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_access_level(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<Option<AccessLevel>, AccessError> {
@@ -150,7 +150,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn check_access(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _required_level: AccessLevel,
@@ -174,7 +174,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_entity_permission(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
         _user_org_id: Option<i64>,
@@ -184,7 +184,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_crm_entity_permission_with_team(
         &self,
-        _user_id: Option<&MacroUserId<Lowercase<'_>>>,
+        _user_id: Option<&QuewdUserId<Lowercase<'_>>>,
         _entity_id: &str,
         _entity_type: EntityType,
     ) -> Result<(EntityPermission, Uuid, TeamRole), AccessError> {
@@ -195,7 +195,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, AccessError> {
         panic!("unexpected entity-users request")
     }
 
@@ -215,7 +215,7 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_user_team(
         &self,
-        user_id: &MacroUserId<Lowercase<'_>>,
+        user_id: &QuewdUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
         self.record(AccessCall::UserTeam {
             user_id: user_id.as_ref().to_string(),
@@ -231,7 +231,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         match jwt {
             "valid" => Ok(quewd_authorization::ValidatedCredential {
                 origin: quewd_authorization::CredentialOrigin::Session,
@@ -245,8 +245,8 @@ impl JwtValidator for FakeJwtValidator {
                     permissions: None,
                 },
             }),
-            "expired" => Err(Report::new(MacroAuthorizationError::CredentialsExpired)),
-            _ => Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
+            "expired" => Err(Report::new(QuewdAuthorizationError::CredentialsExpired)),
+            _ => Err(Report::new(QuewdAuthorizationError::InvalidCredentials)),
         }
     }
 }
@@ -259,8 +259,8 @@ fn no_op_properties_service() -> TestPropertiesService {
     )
 }
 
-fn authorization_state() -> MacroAuthorizationState<TestAuthorizationService> {
-    let service = MacroAuthorizationServiceImpl::new(
+fn authorization_state() -> QuewdAuthorizationState<TestAuthorizationService> {
+    let service = QuewdAuthorizationServiceImpl::new(
         FakeJwtValidator,
         InternalAuthConfig {
             api_key: INTERNAL_API_KEY.to_string(),
@@ -269,7 +269,7 @@ fn authorization_state() -> MacroAuthorizationState<TestAuthorizationService> {
         quewd_authorization::NoBotAuthorizer,
         quewd_authorization::NoUserApiKeyAuthorizer,
     );
-    MacroAuthorizationState::new(Arc::new(service))
+    QuewdAuthorizationState::new(Arc::new(service))
 }
 
 fn test_router(entity_access_service: FakeEntityAccessService) -> Router {
@@ -288,7 +288,7 @@ fn test_router(entity_access_service: FakeEntityAccessService) -> Router {
 }
 
 async fn required_auth_handler(
-    authorization: MacroAuthorizationExtractor<TestAuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<TestAuthorizationService, UserOrInternal>,
 ) -> String {
     authorization.authorization.user.macro_user_id.to_string()
 }
@@ -989,7 +989,7 @@ async fn writes_to_a_managed_team_definition_are_forbidden() {
 async fn the_guard_only_covers_team_definitions_with_a_managed_name() {
     let definition_id = Uuid::from_u128(0xD003);
     let team_id = Uuid::from_u128(0x7EA3);
-    let user = MacroUserIdStr::try_from(VALID_USER_ID.to_string()).expect("valid user id");
+    let user = QuewdUserIdStr::try_from(VALID_USER_ID.to_string()).expect("valid user id");
     let cases = [
         (
             models_properties::PropertyOwner::User {

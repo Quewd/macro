@@ -9,8 +9,8 @@ use feature_flags::{FlagSnapshot, FlagValue};
 use quewd_user_id::cowlike::CowLike;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-fn user(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn user(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 fn page(ids: &[&str], next: Option<&str>) -> ContactIdPage {
@@ -45,7 +45,7 @@ impl Flags {
 }
 
 impl FeatureFlags for &'static Flags {
-    async fn load(&self, user_id: &MacroUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
+    async fn load(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FlagSnapshot, Report> {
         self.loads.fetch_add(1, Ordering::SeqCst);
         if let Some(gate) = &self.gate {
             gate.notified().await;
@@ -72,15 +72,15 @@ struct Legacy;
 impl ContactsPageService for Legacy {
     async fn lookup_contact_ids(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(vec![user("legacy@example.com")])
     }
 
     async fn contact_id_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -91,8 +91,8 @@ impl ContactsPageService for Legacy {
 impl ContactsService for Legacy {
     async fn query_contacts(
         &self,
-        user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(vec![user("legacy@example.com"), user_id.into_owned()])
     }
 
@@ -102,8 +102,8 @@ impl ContactsService for Legacy {
 
     async fn invite_contact(
         &self,
-        _inviter: MacroUserIdStr<'static>,
-        _invitee: MacroUserIdStr<'static>,
+        _inviter: QuewdUserIdStr<'static>,
+        _invitee: QuewdUserIdStr<'static>,
     ) -> Result<(), Report> {
         Ok(())
     }
@@ -125,7 +125,7 @@ fn person(viewer: &str, email: &str) -> PersonMatch {
 impl PeopleSearchService for Legacy {
     async fn search_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         _query: &PeopleSearchQuery,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -145,7 +145,7 @@ fn named(viewer: &str, email: &str, name: &str) -> PersonMatch {
 impl PeopleNamingService for Legacy {
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         _query: &NamedPeopleQuery,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -159,8 +159,8 @@ impl PeopleNamingService for Legacy {
 impl CorrespondentsService for Legacy {
     async fn correspondents(
         &self,
-        _user_id: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _user_id: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(vec![user("legacy@example.com")])
     }
 }
@@ -186,7 +186,7 @@ impl Lists {
 impl ContactListReader for Lists {
     async fn list_directory_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -200,9 +200,9 @@ impl ContactListReader for Lists {
 
     async fn lookup_listed_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.lookups.lock().unwrap().push(lookup.ids().len());
         // The directory holds everyone whose address starts with `listed`.
         Ok(lookup
@@ -216,7 +216,7 @@ impl ContactListReader for Lists {
     /// Everyone whose address starts with `listed` is in `interacted`.
     async fn contact_lists(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> Result<Vec<ListedContact>, Report> {
         Ok(lookup
@@ -232,7 +232,7 @@ impl ContactListReader for Lists {
 
     async fn audience_page(
         &self,
-        _subject: MacroUserIdStr<'_>,
+        _subject: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -241,7 +241,7 @@ impl ContactListReader for Lists {
 
     async fn search_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         _needle: &str,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -254,7 +254,7 @@ impl ContactListReader for Lists {
     /// whose rule is looser than the local ranking's could return them.
     async fn name_listed_people(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         _query: &NamedPeopleQuery,
         _limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {
@@ -268,14 +268,14 @@ impl ContactListReader for Lists {
 
     async fn inbox_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _viewer: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(vec![user("listed-inbox@example.com")])
     }
 
     async fn list_members(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         _list: ContactList,
         after: Option<&ContactCursor>,
         limit: ContactPageSize,

@@ -1,7 +1,7 @@
 import { AgentRuntime } from '@app/features/runtime-sharing/views/AgentRuntime';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isBotPrincipalId } from '@core/constant/quewdAgent';
-import { getShownEmailFor, isAgentAccount, tryMacroId } from '@core/user';
+import { getShownEmailFor, isAgentAccount, tryQuewdId } from '@core/user';
 import { copyFromMenu } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -101,7 +101,7 @@ function UserCardBody(props: {
             <div class="truncate text-base font-semibold text-ink">
               {props.user.displayName}
             </div>
-            <Show when={isAgentAccount(tryMacroId(props.user.id ?? ''))}>
+            <Show when={isAgentAccount(tryQuewdId(props.user.id ?? ''))}>
               <AgentTag userId={props.user.id ?? undefined} />
             </Show>
           </div>

@@ -9,9 +9,9 @@ static PRIVATE: std::sync::LazyLock<serde_json::Value> = std::sync::LazyLock::ne
     || json!({"linkShare": null, "teamShareAccessLevel": null, "channelSharePermissions": null}),
 );
 
-async fn server() -> (MockServer, MacroApi) {
+async fn server() -> (MockServer, QuewdApi) {
     let server = MockServer::start().await;
-    let api = MacroApi::new(&server.uri(), "mak_key").expect("a valid key");
+    let api = QuewdApi::new(&server.uri(), "mak_key").expect("a valid key");
     (server, api)
 }
 

@@ -1,11 +1,11 @@
-//! [`ScreenRepo`] over MacroDB's `computer_screen_*` tables.
+//! [`ScreenRepo`] over QuewdDB's `computer_screen_*` tables.
 
 use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -100,9 +100,9 @@ pub struct AgentDrive {
     /// The drive's audit row.
     pub id: Uuid,
     /// The agent whose computer was driven.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// Who drove.
-    pub driver: MacroUserIdStr<'static>,
+    pub driver: QuewdUserIdStr<'static>,
     /// When they took over.
     pub started_at: DateTime<Utc>,
     /// When it ended, if it has.
@@ -140,8 +140,8 @@ impl TryFrom<LeaseRow> for Lease {
     }
 }
 
-fn user_id(value: String) -> Result<MacroUserIdStr<'static>, PgScreenError> {
-    MacroUserIdStr::try_from(value).map_err(|_| PgScreenError::Corrupt("user id"))
+fn user_id(value: String) -> Result<QuewdUserIdStr<'static>, PgScreenError> {
+    QuewdUserIdStr::try_from(value).map_err(|_| PgScreenError::Corrupt("user id"))
 }
 
 fn ttl_seconds(ttl: Duration) -> f64 {
@@ -664,7 +664,7 @@ impl ScreenRepo for PgScreenRepo {
     #[tracing::instrument(skip_all, err)]
     async fn agent_lease(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<Lease>, PgScreenError> {
         // An agent runs on one computer; the oldest lease decides if a
         // second ever appears.
@@ -687,7 +687,7 @@ impl ScreenRepo for PgScreenRepo {
     #[tracing::instrument(skip_all, err)]
     async fn claim_notices(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         kept: Duration,
         claim_for: Duration,
     ) -> Result<Vec<PendingNotice>, PgScreenError> {
@@ -777,7 +777,7 @@ impl ScreenRepo for PgScreenRepo {
     async fn open_sockets(
         &self,
         computer: ComputerId,
-        user: &MacroUserIdStr<'_>,
+        user: &QuewdUserIdStr<'_>,
         fresh: Duration,
     ) -> Result<(u32, u32), PgScreenError> {
         let counts = sqlx::query!(

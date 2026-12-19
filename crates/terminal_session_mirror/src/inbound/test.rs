@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex};
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use model_user::UserContext;
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use tower::ServiceExt as _;
 
@@ -16,10 +16,10 @@ const ERIC: &str = "macro|eric@quewd.local";
 #[derive(Clone)]
 struct TestAuthorizationService;
 
-impl MacroAuthorizationService for TestAuthorizationService {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for TestAuthorizationService {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt != "eric" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: ERIC.to_owned(),
@@ -32,7 +32,7 @@ impl MacroAuthorizationService for TestAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -42,8 +42,8 @@ impl MacroAuthorizationService for TestAuthorizationService {
         &self,
         _provided_key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
@@ -56,7 +56,7 @@ struct Recorder {
 impl SessionMirror for Recorder {
     async fn replace(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         computer: ComputerName,
         sessions: Vec<MirroredSession>,
     ) -> Result<(), MirrorError> {
@@ -66,7 +66,7 @@ impl SessionMirror for Recorder {
         Ok(())
     }
 
-    async fn list(&self, _user_id: &MacroUserIdStr<'_>) -> Result<Vec<ComputerSession>, MirrorError> {
+    async fn list(&self, _user_id: &QuewdUserIdStr<'_>) -> Result<Vec<ComputerSession>, MirrorError> {
         Ok(Vec::new())
     }
 }
@@ -75,7 +75,7 @@ fn app() -> (Router, Arc<Recorder>) {
     let recorder = Arc::new(Recorder::default());
     let state = MirrorRouterState::new(
         recorder.clone(),
-        MacroAuthorizationState::new(Arc::new(TestAuthorizationService)),
+        QuewdAuthorizationState::new(Arc::new(TestAuthorizationService)),
     );
     (terminal_session_mirror_router(state), recorder)
 }

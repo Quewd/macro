@@ -26,7 +26,7 @@ import {
   CodeNode,
 } from '@lexical/code';
 import { mergeRegister } from '@lexical/utils';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { createAwareness } from '@quewd/collaboration/collab/awareness';
 import { createSyncEngine } from '@quewd/collaboration/collab/engine';
 import { logSyncService } from '@quewd/collaboration/collab/logger';

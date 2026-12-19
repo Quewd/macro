@@ -6,7 +6,7 @@ import {
   type Attributes,
   type ResourceAttributes,
   Telemetry,
-} from '@macro-inc/observability';
+} from '@quewd/observability';
 import { raceTimeout } from '@solid-primitives/promise';
 import { invoke } from '@tauri-apps/api/core';
 import { type Result, ResultAsync } from 'neverthrow';

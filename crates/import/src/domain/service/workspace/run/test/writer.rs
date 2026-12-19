@@ -135,7 +135,7 @@ impl crate::domain::ports::ImportedTargetReader for Writer {
 impl WorkspaceWriter for Writer {
     async fn create_tracker_project(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         _: &str,
         _: &str,
@@ -161,7 +161,7 @@ impl WorkspaceWriter for Writer {
     }
     async fn create_tracker_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         _: &str,
         _: &str,
@@ -188,7 +188,7 @@ impl WorkspaceWriter for Writer {
     }
     async fn link_tracker_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         _: &crate::domain::ports::TrackerTaskRelations,
     ) -> anyhow::Result<()> {
@@ -205,7 +205,7 @@ impl WorkspaceWriter for Writer {
 
     async fn create_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: crate::domain::ports::ImportVisibility,
@@ -241,7 +241,7 @@ impl WorkspaceWriter for Writer {
 
     async fn folder_has_explicit_grant(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         if self
@@ -270,7 +270,7 @@ impl WorkspaceWriter for Writer {
 
     async fn folder_has_team_edit_grant(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         folder: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(self
@@ -281,7 +281,7 @@ impl WorkspaceWriter for Writer {
             .any(|share| matches!(share, SharedEntity::Folder(id) if *id == folder)))
     }
 
-    async fn folder_exists(&self, _: &MacroUserIdStr<'static>, id: Uuid) -> anyhow::Result<bool> {
+    async fn folder_exists(&self, _: &QuewdUserIdStr<'static>, id: Uuid) -> anyhow::Result<bool> {
         if self.mirror_service_error == Some("exists") {
             anyhow::bail!("projects service request failed");
         }
@@ -293,7 +293,7 @@ impl WorkspaceWriter for Writer {
 
     async fn share_with_team(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         entity: SharedEntity,
     ) -> anyhow::Result<()> {
         if let SharedEntity::Document(id) = entity {
@@ -313,7 +313,7 @@ impl WorkspaceWriter for Writer {
 
     async fn create_document(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         _: &str,
@@ -349,7 +349,7 @@ impl WorkspaceWriter for Writer {
 
     async fn owns_notion_link_target(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         target: crate::domain::ports::ImportedTarget,
     ) -> anyhow::Result<bool> {
         Ok(match target {
@@ -363,7 +363,7 @@ impl WorkspaceWriter for Writer {
 
     async fn inspect_import_links(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         document: Uuid,
         receipt: Uuid,
     ) -> anyhow::Result<Option<crate::domain::ports::ImportedLinkBody>> {
@@ -384,7 +384,7 @@ impl WorkspaceWriter for Writer {
 
     async fn rewrite_import_links(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         document: Uuid,
         _: crate::domain::ports::ImportedLinkBody,
         links: &[(
@@ -404,7 +404,7 @@ impl WorkspaceWriter for Writer {
 
     async fn reapply_task_assignee(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: crate::domain::ports::ImportVisibility,
@@ -414,7 +414,7 @@ impl WorkspaceWriter for Writer {
 
     async fn create_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         _: &str,
         _: &str,
@@ -435,12 +435,12 @@ impl WorkspaceWriter for Writer {
         })
     }
 
-    async fn database_access(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> anyhow::Result<bool> {
+    async fn database_access(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> anyhow::Result<bool> {
         Ok(!self.deny_database_access)
     }
     async fn database(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         table: models_databases::TableId,
     ) -> anyhow::Result<crate::domain::ports::ImportedDatabase> {
@@ -460,7 +460,7 @@ impl WorkspaceWriter for Writer {
     }
     async fn ensure_database_view(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         database: Uuid,
         _: models_databases::TableId,
         id: models_databases::views::ViewId,
@@ -475,7 +475,7 @@ impl WorkspaceWriter for Writer {
     }
     async fn create_database(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         folder: Option<Uuid>,
@@ -521,7 +521,7 @@ impl WorkspaceWriter for Writer {
     }
     async fn apply_database_ops(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         ops: Vec<models_databases::DatabaseOp>,
     ) -> anyhow::Result<Vec<models_databases::OpResult>> {
@@ -563,7 +563,7 @@ impl WorkspaceWriter for Writer {
             .collect())
     }
 
-    async fn team_members(&self, _: &MacroUserIdStr<'static>) -> anyhow::Result<Vec<TeamMember>> {
+    async fn team_members(&self, _: &QuewdUserIdStr<'static>) -> anyhow::Result<Vec<TeamMember>> {
         Ok(Vec::new())
     }
 }
@@ -571,7 +571,7 @@ impl WorkspaceWriter for Writer {
 impl EntityCreator for Writer {
     async fn can_view(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: crate::domain::models::ImportSource,
         id: &str,
     ) -> anyhow::Result<bool> {
@@ -581,7 +581,7 @@ impl EntityCreator for Writer {
     }
     async fn create_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &str,
         _: &ImportedTaskProperties,
@@ -591,7 +591,7 @@ impl EntityCreator for Writer {
 
     async fn create_notion_document(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &str,
         _: &NotionLinks,
@@ -602,7 +602,7 @@ impl EntityCreator for Writer {
 
     async fn create_channel(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &str,
         _: &ImportTargetReservation,
         _: &[String],

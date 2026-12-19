@@ -1,4 +1,4 @@
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -38,8 +38,8 @@ impl PaidPlan for FakePlan {
     }
 }
 
-pub(crate) fn admin() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
+pub(crate) fn admin() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|admin@example.com".to_owned()).unwrap()
 }
 
 pub(crate) fn key(value: &str) -> PurchaseKey {

@@ -10,7 +10,7 @@ use bot_id::BotIdStr;
 use quewd_user_id::{
     cowlike::CowLike,
     lowercased::Lowercase,
-    user_id::{MacroUserId, MacroUserIdStr},
+    user_id::{QuewdUserId, QuewdUserIdStr},
 };
 use model_entity::EntityType;
 use single_flight::{DatabaseKey, SingleFlight};
@@ -73,7 +73,7 @@ static RUNNING_SOURCE_ID_LOOKUPS: LazyLock<SingleFlight<UserSourceIdsKey, UserSo
 /// `Arc<sqlx::Error>`.
 pub async fn get_user_source_ids(
     pool: &Pool<Postgres>,
-    user_id: Option<&MacroUserId<Lowercase<'_>>>,
+    user_id: Option<&QuewdUserId<Lowercase<'_>>>,
 ) -> anyhow::Result<SourceIds> {
     let source_ids = shared_user_source_ids(pool, user_id).await?;
 
@@ -104,7 +104,7 @@ pub async fn get_user_source_ids(
 )]
 async fn shared_user_source_ids(
     pool: &Pool<Postgres>,
-    user_id: Option<&MacroUserId<Lowercase<'_>>>,
+    user_id: Option<&QuewdUserId<Lowercase<'_>>>,
 ) -> anyhow::Result<Arc<SourceIds>> {
     let Some(user_id) = user_id else {
         return Ok(Arc::new(SourceIds(vec![])));
@@ -237,14 +237,14 @@ pub(in crate::outbound::pg_access_repo) async fn get_entity_users(
     pool: &Pool<Postgres>,
     entity_id: &uuid::Uuid,
     entity_type: EntityType,
-) -> anyhow::Result<Vec<MacroUserIdStr<'static>>> {
+) -> anyhow::Result<Vec<QuewdUserIdStr<'static>>> {
     if entity_type == EntityType::ForeignEntity {
         return foreign_entity_access::get_foreign_entity_users(pool, entity_id).await;
     }
     // because we don't store entity_access per email we need to also grab the owner
     // of the email to append to the list, plus any primary that delegates the inbox
     // via macro_user_links (shared inbox)
-    let mut email_owner: Vec<MacroUserIdStr> = if let EntityType::EmailThread = entity_type {
+    let mut email_owner: Vec<QuewdUserIdStr> = if let EntityType::EmailThread = entity_type {
         let macro_ids = sqlx::query_scalar!(
             r#"
         SELECT l.macro_id AS "macro_id!"
@@ -266,7 +266,7 @@ pub(in crate::outbound::pg_access_repo) async fn get_entity_users(
         macro_ids
             .into_iter()
             .map(|macro_id| {
-                MacroUserIdStr::parse_from_str(macro_id.as_str())
+                QuewdUserIdStr::parse_from_str(macro_id.as_str())
                     .map(|u| u.into_owned())
                     .context("Quewd user id should be valid")
             })
@@ -275,7 +275,7 @@ pub(in crate::outbound::pg_access_repo) async fn get_entity_users(
         vec![]
     };
 
-    let mut users: Vec<MacroUserIdStr<'static>> = sqlx::query_scalar!(
+    let mut users: Vec<QuewdUserIdStr<'static>> = sqlx::query_scalar!(
         r#"
     SELECT user_id FROM (
         -- Direct user grants
@@ -310,12 +310,12 @@ pub(in crate::outbound::pg_access_repo) async fn get_entity_users(
     .into_iter()
     .filter_map(|u| {
         u.and_then(|u| {
-            MacroUserIdStr::parse_from_str(u.as_str())
+            QuewdUserIdStr::parse_from_str(u.as_str())
                 .ok()
                 .map(|u| u.into_owned())
         })
     })
-    .collect::<Vec<MacroUserIdStr<'static>>>();
+    .collect::<Vec<QuewdUserIdStr<'static>>>();
 
     // add in email owner (if applicable)
     users.append(&mut email_owner);

@@ -1,6 +1,6 @@
 use super::*;
 
-const CONTEXT: &str = r#"import type { Quewd } from '@macro-inc/sdk';
+const CONTEXT: &str = r#"import type { Quewd } from '@quewd/sdk';
 declare global {
   interface StepContext { macro: Quewd; trigger: Record<string, unknown> }
 }

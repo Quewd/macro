@@ -1,4 +1,4 @@
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { WebsocketEvent } from '@quewd/collaboration/websocket';
 import { CombinedError, createClient, type Operation } from '@urql/core';
 import { createRoot, createSignal } from 'solid-js';

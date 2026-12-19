@@ -7,19 +7,19 @@ use syn::{
 };
 
 #[proc_macro_derive(
-    MacroConfig,
+    QuewdConfig,
     attributes(macro_config_default, serde, from_ref, from_ref_all)
 )]
 pub fn derive_macro_config(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
 
-    match expand_macro_config(input) {
+    match expand_quewd_config(input) {
         Ok(tokens) => tokens.into(),
         Err(error) => error.to_compile_error().into(),
     }
 }
 
-fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
+fn expand_quewd_config(input: DeriveInput) -> syn::Result<TokenStream2> {
     let struct_name = input.ident;
     let struct_name_string = struct_name.to_string();
     let rename_all = serde_rename_all(&input.attrs)?;
@@ -34,14 +34,14 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
             _ => {
                 return Err(syn::Error::new_spanned(
                     struct_name,
-                    "MacroConfig only supports structs with named fields",
+                    "QuewdConfig only supports structs with named fields",
                 ));
             }
         },
         _ => {
             return Err(syn::Error::new_spanned(
                 struct_name,
-                "MacroConfig only supports structs",
+                "QuewdConfig only supports structs",
             ));
         }
     };
@@ -49,7 +49,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
     let mut field_data = Vec::new();
     for (index, field) in fields.into_iter().enumerate() {
         let ident = field.ident.ok_or_else(|| {
-            syn::Error::new_spanned(&field.ty, "MacroConfig only supports named fields")
+            syn::Error::new_spanned(&field.ty, "QuewdConfig only supports named fields")
         })?;
         let ty = field.ty;
         let key = serde_rename(&field.attrs)?.unwrap_or_else(|| {
@@ -77,7 +77,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
     let field_matches = field_data.iter().map(|field| {
         let key = field.key.as_str();
         let variant = &field.variant;
-        quote! { #key => Ok(__MacroConfigField::#variant), }
+        quote! { #key => Ok(__QuewdConfigField::#variant), }
     });
     let initializers = field_data.iter().map(|field| {
         let ident = &field.ident;
@@ -95,7 +95,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
 
         match default {
             Some(default) => quote! {
-                __MacroConfigField::#variant => {
+                __QuewdConfigField::#variant => {
                     if #ident.is_some() {
                         return Err(<V::Error as ::quewd_config::__serde::de::Error>::duplicate_field(#key));
                     }
@@ -106,7 +106,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                 }
             },
             None => quote! {
-                __MacroConfigField::#variant => {
+                __QuewdConfigField::#variant => {
                     if #ident.is_some() {
                         return Err(<V::Error as ::quewd_config::__serde::de::Error>::duplicate_field(#key));
                     }
@@ -200,16 +200,16 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
         quote! {
             impl #inherent_impl_generics #struct_name #inherent_ty_generics #inherent_where_clause {
                 #[doc = "Resolve all `LocalOrRemoteSecret` fields through the provided secret manager."]
-                pub async fn resolve_remote_secrets<__MacroConfigSecretManager>(
+                pub async fn resolve_remote_secrets<__QuewdConfigSecretManager>(
                     self,
                     environment: ::quewd_config::__macro_env::Environment,
-                    secret_manager: &__MacroConfigSecretManager,
+                    secret_manager: &__QuewdConfigSecretManager,
                 ) -> ::core::result::Result<
                     Self,
-                    <__MacroConfigSecretManager as ::quewd_config::__remote_env_var::SecretManager>::Err,
+                    <__QuewdConfigSecretManager as ::quewd_config::__remote_env_var::SecretManager>::Err,
                 >
                 where
-                    __MacroConfigSecretManager: ::quewd_config::__remote_env_var::SecretManager,
+                    __QuewdConfigSecretManager: ::quewd_config::__remote_env_var::SecretManager,
                 {
                     let Self { #(#bindings),* } = self;
 
@@ -231,19 +231,19 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
             {
                 const FIELDS: &[&str] = &[#(#field_keys),*];
 
-                enum __MacroConfigField {
+                enum __QuewdConfigField {
                     #(#variants),*
                 }
 
-                impl<'de> ::quewd_config::__serde::Deserialize<'de> for __MacroConfigField {
+                impl<'de> ::quewd_config::__serde::Deserialize<'de> for __QuewdConfigField {
                     fn deserialize<__D>(deserializer: __D) -> Result<Self, __D::Error>
                     where
                         __D: ::quewd_config::__serde::Deserializer<'de>,
                     {
-                        struct __MacroConfigFieldVisitor;
+                        struct __QuewdConfigFieldVisitor;
 
-                        impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __MacroConfigFieldVisitor {
-                            type Value = __MacroConfigField;
+                        impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __QuewdConfigFieldVisitor {
+                            type Value = __QuewdConfigField;
 
                             fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
                                 formatter.write_str("a config field")
@@ -260,13 +260,13 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                             }
                         }
 
-                        deserializer.deserialize_identifier(__MacroConfigFieldVisitor)
+                        deserializer.deserialize_identifier(__QuewdConfigFieldVisitor)
                     }
                 }
 
-                struct __MacroConfigVisitor;
+                struct __QuewdConfigVisitor;
 
-                impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __MacroConfigVisitor {
+                impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __QuewdConfigVisitor {
                     type Value = #struct_name #ty_generics;
 
                     fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -279,7 +279,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                     {
                         #(#initializers)*
 
-                        while let Some(key) = map.next_key::<__MacroConfigField>()? {
+                        while let Some(key) = map.next_key::<__QuewdConfigField>()? {
                             match key {
                                 #(#value_matches)*
                             }
@@ -293,7 +293,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                     }
                 }
 
-                deserializer.deserialize_struct(#struct_name_string, FIELDS, __MacroConfigVisitor)
+                deserializer.deserialize_struct(#struct_name_string, FIELDS, __QuewdConfigVisitor)
             }
         }
 

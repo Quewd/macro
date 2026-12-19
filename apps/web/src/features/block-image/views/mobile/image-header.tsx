@@ -23,7 +23,7 @@ export function MobileImageHeader() {
       name={name() ?? ''}
       iconType="image"
       badges={<FileTypeChip />}
-      menuTools={[actions.askMacro, actions.share]}
+      menuTools={[actions.askQuewd, actions.share]}
       ops={ops}
     />
   );

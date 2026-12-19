@@ -8,7 +8,7 @@
  * Pure: the facts are the caller's.
  */
 
-import type { Status } from '@macro-inc/muppet/utilities/schedules';
+import type { Status } from '@quewd/muppet/utilities/schedules';
 import { match } from 'ts-pattern';
 import type { Digest } from '../jobs/digest.ts';
 

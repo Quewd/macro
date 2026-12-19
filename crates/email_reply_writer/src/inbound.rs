@@ -8,7 +8,7 @@ use axum::{
     routing::post,
 };
 use quewd_authorization::{
-    InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState,
 };
 use serde::Serialize;
 use std::sync::Arc;
@@ -19,7 +19,7 @@ pub const MODEL_REFUSED_CODE: &str = "model_refused";
 /// Route state; the model call is composed by the host.
 pub struct ReplyWriterRouterState<M, A> {
     service: Arc<ReplyWriterService<M>>,
-    authorization: MacroAuthorizationState<A>,
+    authorization: QuewdAuthorizationState<A>,
 }
 
 impl<M, A> Clone for ReplyWriterRouterState<M, A> {
@@ -35,7 +35,7 @@ impl<M, A> ReplyWriterRouterState<M, A> {
     /// Attach the use case and the host's authorization service.
     pub fn new(
         service: Arc<ReplyWriterService<M>>,
-        authorization: MacroAuthorizationState<A>,
+        authorization: QuewdAuthorizationState<A>,
     ) -> Self {
         Self {
             service,
@@ -44,7 +44,7 @@ impl<M, A> ReplyWriterRouterState<M, A> {
     }
 }
 
-impl<M, A> FromRef<ReplyWriterRouterState<M, A>> for MacroAuthorizationState<A> {
+impl<M, A> FromRef<ReplyWriterRouterState<M, A>> for QuewdAuthorizationState<A> {
     fn from_ref(state: &ReplyWriterRouterState<M, A>) -> Self {
         state.authorization.clone()
     }
@@ -55,7 +55,7 @@ impl<M, A> FromRef<ReplyWriterRouterState<M, A>> for MacroAuthorizationState<A> 
 pub fn reply_writer_router<M, A>(state: ReplyWriterRouterState<M, A>) -> Router
 where
     M: ReplyModel,
-    A: MacroAuthorizationService,
+    A: QuewdAuthorizationService,
 {
     Router::new()
         .route("/draft", post(write_reply::<M, A>))
@@ -71,12 +71,12 @@ struct ErrorBody {
 /// Write a reply for the acting user who owns the thread.
 async fn write_reply<M, A>(
     State(state): State<ReplyWriterRouterState<M, A>>,
-    internal: MacroAuthorizationExtractor<A, InternalOnly>,
+    internal: QuewdAuthorizationExtractor<A, InternalOnly>,
     Json(request): Json<WriteReplyRequest>,
 ) -> Result<Response, Response>
 where
     M: ReplyModel,
-    A: MacroAuthorizationService,
+    A: QuewdAuthorizationService,
 {
     let Some(owner) = internal.authorization.acting_user else {
         // Usage is the owner's: never guess whom to meter it against.

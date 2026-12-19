@@ -1,7 +1,7 @@
 //! [`ColleagueDirectory`] adapter backed by the contacts directory.
 
 use contacts::domain::ports::CorrespondentsService;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use crate::domain::domain_notice::ColleagueDirectory;
@@ -21,8 +21,8 @@ impl<S> ContactsColleagueDirectory<S> {
 impl<S: CorrespondentsService> ColleagueDirectory for ContactsColleagueDirectory<S> {
     async fn contacts(
         &self,
-        user_id: &MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        user_id: &QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         self.contacts.correspondents(user_id.clone()).await
     }
 }

@@ -1,5 +1,5 @@
-use quewd_event_broker::{Event, MacroEvent};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -24,8 +24,8 @@ fn bot_id() -> BotId {
     BotId::parse_uuid_str(BOT_ID).expect("valid bot id")
 }
 
-fn user_id(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid user id")
+fn user_id(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid user id")
 }
 
 fn topic_events() -> Vec<(TeamTopicEvent, Value)> {
@@ -253,23 +253,23 @@ fn topic_events() -> Vec<(TeamTopicEvent, Value)> {
     ]
 }
 
-fn macro_events() -> Vec<TeamMacroEvent> {
+fn quewd_events() -> Vec<TeamQuewdEvent> {
     topic_events()
         .into_iter()
         .map(|(event, _)| match event {
-            TeamTopicEvent::Created(metadata) => TeamMacroEvent::created(metadata),
-            TeamTopicEvent::Updated(metadata) => TeamMacroEvent::updated(metadata),
-            TeamTopicEvent::Deleted(metadata) => TeamMacroEvent::deleted(metadata),
-            TeamTopicEvent::InviteCreated(metadata) => TeamMacroEvent::invite_created(metadata),
-            TeamTopicEvent::InviteRejected(metadata) => TeamMacroEvent::invite_rejected(metadata),
-            TeamTopicEvent::InviteRevoked(metadata) => TeamMacroEvent::invite_revoked(metadata),
-            TeamTopicEvent::MemberJoined(metadata) => TeamMacroEvent::member_joined(metadata),
-            TeamTopicEvent::MemberRemoved(metadata) => TeamMacroEvent::member_removed(metadata),
+            TeamTopicEvent::Created(metadata) => TeamQuewdEvent::created(metadata),
+            TeamTopicEvent::Updated(metadata) => TeamQuewdEvent::updated(metadata),
+            TeamTopicEvent::Deleted(metadata) => TeamQuewdEvent::deleted(metadata),
+            TeamTopicEvent::InviteCreated(metadata) => TeamQuewdEvent::invite_created(metadata),
+            TeamTopicEvent::InviteRejected(metadata) => TeamQuewdEvent::invite_rejected(metadata),
+            TeamTopicEvent::InviteRevoked(metadata) => TeamQuewdEvent::invite_revoked(metadata),
+            TeamTopicEvent::MemberJoined(metadata) => TeamQuewdEvent::member_joined(metadata),
+            TeamTopicEvent::MemberRemoved(metadata) => TeamQuewdEvent::member_removed(metadata),
             TeamTopicEvent::MemberRoleChanged(metadata) => {
-                TeamMacroEvent::member_role_changed(metadata)
+                TeamQuewdEvent::member_role_changed(metadata)
             }
             TeamTopicEvent::AutoJoinDomainToggled(metadata) => {
-                TeamMacroEvent::auto_join_domain_toggled(metadata)
+                TeamQuewdEvent::auto_join_domain_toggled(metadata)
             }
         })
         .collect()
@@ -295,9 +295,9 @@ fn every_variant_has_exact_json_envelope() {
 
 #[test]
 fn every_variant_round_trips() {
-    for original in macro_events() {
+    for original in quewd_events() {
         let payload = serde_json::to_vec(original.event()).expect("serializable event");
-        let decoded = TeamMacroEvent::decode(original.key(), &payload).expect("decodable event");
+        let decoded = TeamQuewdEvent::decode(original.key(), &payload).expect("decodable event");
 
         assert_eq!(decoded.key(), TEAM_ID);
         assert_eq!(decoded.event(), original.event());
@@ -307,7 +307,7 @@ fn every_variant_round_trips() {
 
 #[test]
 fn constructors_use_teams_topic_bare_uuid_key_and_schema_version_one() {
-    for event in macro_events() {
+    for event in quewd_events() {
         assert_eq!(event.key(), TEAM_ID);
         assert!(!event.key().starts_with("team|"));
         assert_eq!(event.topic(), "macro.teams");
@@ -387,7 +387,7 @@ fn roles_and_join_methods_serialize_lowercase() {
 fn payloads_recursively_exclude_billing_fields() {
     let forbidden_terms = ["subscription", "customer", "stripe", "payment"];
 
-    for event in macro_events() {
+    for event in quewd_events() {
         let payload = serde_json::to_value(event.event()).expect("serializable event");
         assert_no_forbidden_fields(&payload, &forbidden_terms);
     }

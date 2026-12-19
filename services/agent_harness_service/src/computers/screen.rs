@@ -24,8 +24,8 @@ use computer_screen::outbound::lease_changes::PgLeaseChanges;
 use computer_screen::outbound::pg::PgScreenRepo;
 use harness_id::HarnessId;
 use quewd_authorization::{
-    AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
-    MacroAuthorizationState, is_program_run,
+    AccountHolderOrInternal, QuewdAuthorizationExtractor, QuewdAuthorizationService,
+    QuewdAuthorizationState, is_program_run,
 };
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument as _;
@@ -61,7 +61,7 @@ pub(crate) async fn test_screens(pool: sqlx::PgPool) -> Arc<Screens> {
             hosted_runtimes::domain::rollout::ComputerRollout::default(),
             hosted_runtimes::outbound::pg::PgComputerAgents::new(pool.clone()),
         ),
-        access::MacroPeople::new(pool),
+        access::QuewdPeople::new(pool),
     ))
 }
 
@@ -74,7 +74,7 @@ pub type Screens = ScreenService<
     guest_files::GuestFiles,
     PgLeaseChanges,
     access::HarnessScreenAccess,
-    access::MacroPeople,
+    access::QuewdPeople,
 >;
 
 /// Agents' status lines and their changes, shown in every `state`.
@@ -111,7 +111,7 @@ pub struct ScreenState<Auth> {
     macrod_connection: MacrodConnection,
     viewers: Arc<Viewers>,
     shutdown: CancellationToken,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 impl<Auth> Clone for ScreenState<Auth> {
@@ -130,7 +130,7 @@ impl<Auth> Clone for ScreenState<Auth> {
     }
 }
 
-impl<Auth> FromRef<ScreenState<Auth>> for MacroAuthorizationState<Auth> {
+impl<Auth> FromRef<ScreenState<Auth>> for QuewdAuthorizationState<Auth> {
     fn from_ref(state: &ScreenState<Auth>) -> Self {
         state.authorization_state.clone()
     }
@@ -145,13 +145,13 @@ pub struct ScreenRoutes<Auth> {
     pub medias: ScreenMedias,
     pub macrod_connection: MacrodConnection,
     pub shutdown: CancellationToken,
-    pub authorization_state: MacroAuthorizationState<Auth>,
+    pub authorization_state: QuewdAuthorizationState<Auth>,
 }
 
 /// Build the screen routes.
 pub fn router<Auth>(routes: ScreenRoutes<Auth>) -> Router
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let state = ScreenState {
         screens: routes.screens,
@@ -260,13 +260,13 @@ pub struct ScreenTicket {
 )]
 pub async fn ticket_handler<Auth>(
     State(state): State<ScreenState<Auth>>,
-    caller: MacroAuthorizationExtractor<Auth, AccountHolderOrInternal>,
+    caller: QuewdAuthorizationExtractor<Auth, AccountHolderOrInternal>,
     headers: HeaderMap,
     Path(path): Path<HarnessPath>,
     Json(body): Json<ScreenTicketRequest>,
 ) -> Result<Json<ScreenTicket>, TicketError>
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let span = tracing::info_span!(
         "computer.screen.ticket",
@@ -322,7 +322,7 @@ async fn socket_handler<Auth>(
     upgrade: WebSocketUpgrade,
 ) -> Response
 where
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     let redeemed = match state.screens.redeem(&TicketSecret::new(query.ticket)).await {
         Ok(Some(redeemed)) if redeemed.grant.harness_id == path.harness_id => redeemed,

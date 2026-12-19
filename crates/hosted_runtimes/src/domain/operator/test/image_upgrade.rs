@@ -239,7 +239,7 @@ async fn running(operator: &Operator, n: u128) -> ComputerId {
                     "standard@2026-11".to_owned(),
                 )
                 .unwrap(),
-                created_by: MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
+                created_by: QuewdUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap(),
                 provision_traceparent: None,
                 agent: None,
             },

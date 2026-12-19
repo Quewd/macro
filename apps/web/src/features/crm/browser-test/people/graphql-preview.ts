@@ -1,5 +1,5 @@
 import type { CacheHost } from '@app/lib/graphql-cache/host/types';
-import { NOOP_SPAN } from '@macro-inc/observability';
+import { NOOP_SPAN } from '@quewd/observability';
 import type {
   GraphqlCrmContactExpr,
   GraphqlCrmContactFieldsFragment,

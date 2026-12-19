@@ -1,9 +1,9 @@
 //! Maps property lifecycle events to search-index actions and processes them.
 
-use quewd_event_broker::MacroEvent as _;
+use quewd_event_broker::QuewdEvent as _;
 use models_properties::EntityType;
 use opensearch_client::OpensearchClient;
-use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
+use properties::domain::events::{PropertyQuewdEvent, PropertyTopicEvent};
 use sqlx::PgPool;
 
 use super::{
@@ -90,7 +90,7 @@ pub(super) async fn process_property_event(
     db: &PgPool,
     opensearch_client: &OpensearchClient,
     email_indexer: &EmailIndexer,
-    event: &PropertyMacroEvent,
+    event: &PropertyQuewdEvent,
     partition: i32,
     offset: i64,
     attempts: &Attempts,

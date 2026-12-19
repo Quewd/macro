@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use routine_program::{CodeStep, EntityKind, EntityValue, RoutineProgram, StepId};
 use serde::{Deserialize, Serialize};
@@ -77,7 +77,7 @@ fn article(noun: &str) -> &'static str {
 /// none picked, in order. Each item is looked up once.
 pub async fn unusable_items(
     entities: &dyn KnobEntities,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     steps: &[&CodeStep],
 ) -> Result<Vec<UnusableItem>, Report> {
     unusable_items_known(entities, owner, steps, &mut HashMap::new()).await
@@ -88,7 +88,7 @@ pub async fn unusable_items(
 /// map to every step, so an item several steps pick is looked up once a run.
 pub async fn unusable_items_known<'a>(
     entities: &dyn KnobEntities,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     steps: &[&'a CodeStep],
     known: &mut HashMap<&'a EntityValue, bool>,
 ) -> Result<Vec<UnusableItem>, Report> {
@@ -150,7 +150,7 @@ pub struct UnusableKnob {
 ))]
 pub async fn unusable_knobs(
     entities: &dyn KnobEntities,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     program: &RoutineProgram,
 ) -> Result<Vec<UnusableKnob>, Report> {
     let steps = program.code_steps();

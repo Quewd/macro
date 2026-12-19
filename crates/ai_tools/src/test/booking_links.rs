@@ -1,11 +1,11 @@
 //! Confirmed tool execution -> PostgreSQL -> public booking HTTP API.
 use ai_toolset::RequestContext;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@quewd.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@quewd.com").unwrap()
 }
 use ai_toolset::ToolSet;
 use calendar_scheduling::{
@@ -18,8 +18,8 @@ use calendar_scheduling::{
 };
 use chrono::{DateTime, Duration, Utc};
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState,
 };
 use model_user::UserContext;
 use rootcause::Report;
@@ -32,15 +32,15 @@ const EMPTY_PUBLIC_SCHEMA: &str = "DROP SCHEMA public CASCADE; CREATE SCHEMA pub
 
 #[derive(Clone)]
 struct NoAuth;
-impl MacroAuthorizationService for NoAuth {
-    async fn authorize(&self, _: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+impl QuewdAuthorizationService for NoAuth {
+    async fn authorize(&self, _: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt)
             .await
             .map(quewd_authorization::ValidatedCredential::session)
@@ -49,8 +49,8 @@ impl MacroAuthorizationService for NoAuth {
         &self,
         _: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 struct Members;
@@ -219,7 +219,7 @@ async fn confirmed_booking_is_saved_and_bookable_without_touching_other_links(po
     );
     let app: axum::Router = router(RouterState::new(
         service.clone(),
-        MacroAuthorizationState::new(Arc::new(NoAuth)),
+        QuewdAuthorizationState::new(Arc::new(NoAuth)),
     ));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let base = format!("http://{}", listener.local_addr().unwrap());

@@ -4,7 +4,7 @@
 mod test;
 
 use futures::{StreamExt as _, TryStreamExt as _};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::types::Uuid;
 use sqs_client::SQS;
 use sqs_client::search::{SearchQueueMessage, email::EmailThreadBatchMessage};
@@ -26,7 +26,7 @@ const CONCURRENT_SENDS: usize = 8;
 )]
 pub(crate) async fn enqueue(
     sqs: &SQS,
-    owner: &MacroUserIdStr<'static>,
+    owner: &QuewdUserIdStr<'static>,
     threads: Vec<Uuid>,
 ) -> anyhow::Result<()> {
     let messages: Vec<SearchQueueMessage> = threads

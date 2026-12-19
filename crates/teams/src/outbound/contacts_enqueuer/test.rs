@@ -7,7 +7,7 @@ use contacts::domain::{
     models::{list::InboxSource, messages::ContactConnection},
     ports::{ContactListIngress, ContactsIngress},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 
 use super::*;
@@ -20,7 +20,7 @@ struct FakeContactsIngress {
 impl ContactsIngress for FakeContactsIngress {
     async fn enqueue_contacts(
         &self,
-        _users: HashSet<MacroUserIdStr<'static>>,
+        _users: HashSet<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         panic!("unexpected complete-graph contacts enqueue")
     }
@@ -40,8 +40,8 @@ impl ContactsIngress for FakeContactsIngress {
 impl ContactListIngress for FakeContactsIngress {
     async fn record_interactions(
         &self,
-        _users: Vec<MacroUserIdStr<'static>>,
-        _peers: Vec<MacroUserIdStr<'static>>,
+        _users: Vec<QuewdUserIdStr<'static>>,
+        _peers: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         panic!("unexpected interactions enqueue")
     }
@@ -49,26 +49,26 @@ impl ContactListIngress for FakeContactsIngress {
     async fn record_inbox_contacts(
         &self,
         _inbox: InboxSource,
-        _contacts: Vec<MacroUserIdStr<'static>>,
+        _contacts: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         panic!("unexpected inbox contacts enqueue")
     }
 
     async fn directory_changed(
         &self,
-        _users: Vec<MacroUserIdStr<'static>>,
-        _changed: Vec<MacroUserIdStr<'static>>,
+        _users: Vec<QuewdUserIdStr<'static>>,
+        _changed: Vec<QuewdUserIdStr<'static>>,
     ) -> Result<(), Report> {
         panic!("unexpected directory change enqueue")
     }
 
-    async fn user_deleted(&self, _user: MacroUserIdStr<'static>) -> Result<(), Report> {
+    async fn user_deleted(&self, _user: QuewdUserIdStr<'static>) -> Result<(), Report> {
         panic!("unexpected user deletion enqueue")
     }
 }
 
-fn macro_user_id(value: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(value.to_string()).expect("valid macro user id")
+fn macro_user_id(value: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(value.to_string()).expect("valid macro user id")
 }
 
 #[tokio::test]

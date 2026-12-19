@@ -254,7 +254,7 @@ fn decode(
 ) -> Result<Record, Error> {
     Ok(Record {
         metadata: serde_json::from_value(metadata).map_err(|_| Error::Unavailable)?,
-        user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(&user_id)
+        user_id: quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(&user_id)
             .map(quewd_user_id::cowlike::CowLike::into_owned)
             .map_err(|_| Error::Unavailable)?,
         grants: serde_json::from_value(grants).map_err(|_| Error::Unavailable)?,
@@ -300,7 +300,7 @@ impl Repository for PgRepository {
     }
     async fn is_human(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<bool, Error> {
         sqlx::query_scalar!(
             r#"SELECT EXISTS(SELECT 1 FROM "User" WHERE id=$1 AND NOT "isAgent") AS "human!""#,
@@ -312,7 +312,7 @@ impl Repository for PgRepository {
     }
     async fn is_team_admin(
         &self,
-        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
         team: TeamId,
     ) -> Result<bool, Error> {
         sqlx::query_scalar!(r#"SELECT EXISTS(SELECT 1 FROM team_user WHERE team_id=$1 AND user_id=$2 AND team_role IN ('owner','admin')) AS "admin!""#,team.0,user.as_ref())
@@ -605,7 +605,7 @@ impl Repository for PgRepository {
         &self,
         operation: Uuid,
         record: &Record,
-        publisher: &quewd_user_id::user_id::MacroUserIdStr<'_>,
+        publisher: &quewd_user_id::user_id::QuewdUserIdStr<'_>,
     ) -> Result<(), Error> {
         let mut transaction = self.bounded_transaction().await?;
         reserve_operation(&mut transaction, operation).await?;
@@ -670,7 +670,7 @@ impl Repository for PgRepository {
             (None, _) => IntentOrigin::Human,
             (Some(agent), Some(action)) => IntentOrigin::Agent {
                 agent: quewd_user_id::cowlike::CowLike::into_owned(
-                    quewd_user_id::user_id::MacroUserIdStr::parse_from_str(&agent)
+                    quewd_user_id::user_id::QuewdUserIdStr::parse_from_str(&agent)
                         .map_err(|_| Error::Unavailable)?,
                 ),
                 action: serde_json::from_value(serde_json::Value::String(action))

@@ -15,7 +15,7 @@ use import_notion::domain::inventory::all_rows;
 use import_notion::domain::quewd_cells::{PeopleMap, capped_name, derived_id};
 use import_notion::domain::model::NotionId;
 use import_notion::domain::ports::NotionApi;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{
@@ -239,7 +239,7 @@ pub(in crate::domain::service) fn document_id(import_id: Uuid) -> Uuid {
 /// this one creates.
 pub(super) struct Progress<'a, Store> {
     store: &'a Store,
-    user: &'a MacroUserIdStr<'static>,
+    user: &'a QuewdUserIdStr<'static>,
     import_id: Uuid,
     review_id: Option<Uuid>,
     known: Mutex<HashMap<(WrittenKind, String), Uuid>>,
@@ -251,7 +251,7 @@ impl<'a, Store: WrittenObjects> Progress<'a, Store> {
     /// Progress for ledger row `import_id`, from everything recorded so far.
     pub fn new(
         store: &'a Store,
-        user: &'a MacroUserIdStr<'static>,
+        user: &'a QuewdUserIdStr<'static>,
         import_id: Uuid,
         written: &[WrittenObject],
     ) -> Self {
@@ -543,7 +543,7 @@ impl<'a, Store: WrittenObjects> Progress<'a, Store> {
 /// otherwise created and recorded.
 pub(super) async fn folder_once<Writer: WorkspaceWriter, Store: WrittenObjects>(
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     progress: &Progress<'_, Store>,
     kind: WrittenKind,
     name: &str,
@@ -568,7 +568,7 @@ pub(super) async fn folder_once<Writer: WorkspaceWriter, Store: WrittenObjects>(
 pub(super) async fn write_tasks<Api: NotionApi, Writer: WorkspaceWriter, Store: WrittenObjects>(
     api: &Api,
     writer: &Writer,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     item: &WriteItem,
     folder: Uuid,
     share: bool,

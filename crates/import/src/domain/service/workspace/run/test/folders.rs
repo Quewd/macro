@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::ports::ImportVisibility;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn page_folders_follow_all_shared_and_mixed_reviewed_contents(pool: PgPool) {
     for (child_shared, expected_folder) in [
         (true, ImportVisibility::Shared),
@@ -45,7 +45,7 @@ async fn page_folders_follow_all_shared_and_mixed_reviewed_contents(pool: PgPool
     }
 }
 
-async fn write_plan_rows(service: &Service, owner: &MacroUserIdStr<'static>, rows: &[PlanRow]) {
+async fn write_plan_rows(service: &Service, owner: &QuewdUserIdStr<'static>, rows: &[PlanRow]) {
     use crate::domain::service::notion_workspace::write::WriteItem;
     let rows = service
         .repo
@@ -86,12 +86,12 @@ async fn write_plan_rows(service: &Service, owner: &MacroUserIdStr<'static>, row
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn later_shared_plans_never_share_earlier_personal_folders(pool: PgPool) {
     reverse_leak_case(&pool, false).await;
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn later_shared_plans_never_share_the_personal_mirror(pool: PgPool) {
     reverse_leak_case(&pool, true).await;
 }
@@ -182,7 +182,7 @@ async fn reverse_leak_case(pool: &PgPool, mirrored: bool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn write_plan_routes_personal_pages_bodies_and_tasks_out_of_shared_folders(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use crate::domain::ports::{NotionRunRepo, WrittenObjects};
@@ -269,7 +269,7 @@ async fn write_plan_routes_personal_pages_bodies_and_tasks_out_of_shared_folders
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_existing_team_edit_folder_is_reused_without_another_grant(pool: PgPool) {
     use crate::domain::models::{WrittenKind, WrittenObject};
     use crate::domain::ports::WrittenObjects;
@@ -340,7 +340,7 @@ async fn an_existing_team_edit_folder_is_reused_without_another_grant(pool: PgPo
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_personal_paths_have_one_mirror_root_and_folder_chain(pool: PgPool) {
     let owner = user("parallel-mirror");
     let service = service(
@@ -370,7 +370,7 @@ async fn concurrent_personal_paths_have_one_mirror_root_and_folder_chain(pool: P
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_unshared_marked_folder_is_preserved_and_its_replacement_is_reused(pool: PgPool) {
     use crate::domain::models::WrittenKind;
     use crate::domain::ports::WrittenObjects;
@@ -454,7 +454,7 @@ async fn an_unshared_marked_folder_is_preserved_and_its_replacement_is_reused(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_teamless_shared_verdict_still_reaches_each_notion_writer(pool: PgPool) {
     let owner = user("teamless-notion");
     let service = service(
@@ -486,7 +486,7 @@ async fn a_teamless_shared_verdict_still_reaches_each_notion_writer(pool: PgPool
     assert!(service.creator.shares.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn shared_notion_re_review_clears_only_its_own_task_notices(pool: PgPool) {
     use crate::domain::{
         models::{Initiator, WrittenKind, WrittenObject},

@@ -41,7 +41,7 @@ use entity_mutation::{
 use entity_registry::PurgeOwnedEntity;
 use futures::{StreamExt, stream};
 use initiative::domain::{models::InitiativeError, ports::InitiativeService};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::{Entity, EntityAppearance, EntityType};
 use models_permissions::share_permission::{
     UpdateSharePermissionRequestV2, access_level::AccessLevel,
@@ -98,7 +98,7 @@ pub trait EntityLifecycleService: Send + Sync + 'static {
     fn thread_channel_shares(
         &self,
         thread_id: uuid::Uuid,
-        viewer: &MacroUserIdStr<'_>,
+        viewer: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<ThreadChannelShare>, LifecycleError>> + Send;
 
     /// Update an email thread's share policy.

@@ -1,6 +1,6 @@
 use activity::{Action, CallStart, PropertyChange, RecordedAction, TimeLog, TimeLogSource};
 use chrono::{NaiveDate, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -8,7 +8,7 @@ use super::*;
 
 fn actor() -> activity::Actor<'static> {
     activity::Actor::new_from_user(
-        MacroUserIdStr::try_from("macro|teo@example.com".to_string()).expect("valid user id"),
+        QuewdUserIdStr::try_from("macro|teo@example.com".to_string()).expect("valid user id"),
     )
 }
 

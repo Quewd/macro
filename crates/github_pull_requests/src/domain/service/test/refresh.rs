@@ -145,7 +145,7 @@ async fn detail_people_lookup_collects_every_author_once_and_guards_personal_sou
 }
 
 #[tokio::test]
-async fn detail_stack_keeps_stored_order_and_never_trusts_stored_macro_ids() {
+async fn detail_stack_keeps_stored_order_and_never_trusts_stored_quewd_ids() {
     use crate::domain::models::{
         CodeReviewStack, CodeReviewStackItem, CodeReviewStackSource, CodeReviewStackStatus,
     };

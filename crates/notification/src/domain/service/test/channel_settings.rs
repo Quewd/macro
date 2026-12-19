@@ -32,7 +32,7 @@ fn disabled(kinds: &[ChannelNotificationKind]) -> ChannelNotificationSettings {
 }
 
 fn channel_message(
-    recipients: &[&MacroUserIdStr<'static>],
+    recipients: &[&QuewdUserIdStr<'static>],
 ) -> SendNotificationRequest<'static, ChannelMessage, ()> {
     SendNotificationRequestBuilder {
         notification_entity: EntityType::Channel.with_entity_string(CHANNEL_ID.to_string()),
@@ -218,7 +218,7 @@ impl ChannelSectionMembershipReader for FakeSections {
     async fn memberships<'a>(
         &self,
         _channel_id: Uuid,
-        _user_ids: &[MacroUserIdStr<'a>],
+        _user_ids: &[QuewdUserIdStr<'a>],
     ) -> Result<ChannelSectionMembership, Report> {
         Ok(self.0.clone())
     }

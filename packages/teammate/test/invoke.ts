@@ -6,10 +6,10 @@
  */
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Module } from '@macro-inc/muppet/core/capability';
-import type { Exported } from '@macro-inc/muppet/core/code';
-import { describeError } from '@macro-inc/muppet/core/error';
-import { checker, scriptFiles } from '@macro-inc/muppet/utilities/scripts';
+import type { Module } from '@quewd/muppet/core/capability';
+import type { Exported } from '@quewd/muppet/core/code';
+import { describeError } from '@quewd/muppet/core/error';
+import { checker, scriptFiles } from '@quewd/muppet/utilities/scripts';
 import typescript from 'typescript';
 import { z } from 'zod';
 

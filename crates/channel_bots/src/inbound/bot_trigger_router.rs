@@ -9,7 +9,7 @@ use tracing::Instrument as _;
 use crate::domain::{
     models::BotEvent,
     ports::{AgentResponder, CommentMarks, ConversationAccess, TriggerDetector, UserTimeZones},
-    service::MacroAiHandler,
+    service::QuewdAiHandler,
 };
 
 /// Resolves the bot invocations for a committed post and runs their handlers.
@@ -24,14 +24,14 @@ use crate::domain::{
 /// are notified of mentions out of process via the trigger topic and webhooks
 /// instead (see the `agent_trigger` and `webhook` crates).
 pub struct BotTriggerRouter<R, D, Z> {
-    macro_ai: Arc<MacroAiHandler<R, Z>>,
+    quewd_ai: Arc<QuewdAiHandler<R, Z>>,
     detector: Arc<D>,
 }
 
 impl<R, D, Z> Clone for BotTriggerRouter<R, D, Z> {
     fn clone(&self) -> Self {
         Self {
-            macro_ai: self.macro_ai.clone(),
+            quewd_ai: self.quewd_ai.clone(),
             detector: self.detector.clone(),
         }
     }
@@ -75,8 +75,8 @@ where
         admission: Arc<dyn ai_billing::AiAdmissionService>,
     ) -> Self {
         Self {
-            macro_ai: Arc::new(
-                MacroAiHandler::new(messages, access, responder, time_zones, marks)
+            quewd_ai: Arc::new(
+                QuewdAiHandler::new(messages, access, responder, time_zones, marks)
                     .with_admission(admission),
             ),
             detector,
@@ -122,7 +122,7 @@ where
 
             // System bots are defined in code — no database lookup required.
             if invocation.bot_id == bot_id::MACRO_AI_BOT_ID {
-                if let Err(err) = self.macro_ai.handle(&event).await {
+                if let Err(err) = self.quewd_ai.handle(&event).await {
                     tracing::error!(error=?err, bot_id = %invocation.bot_id, "system bot handler failed");
                 }
             } else {

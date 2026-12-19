@@ -27,7 +27,7 @@ use entity_access::{
     inbound::axum_extractors::ExtractorError,
 };
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    QuewdAuthorizationExtractor, QuewdAuthorizationService, QuewdAuthorizationState, UserOrInternal,
 };
 use uuid::Uuid;
 
@@ -64,9 +64,9 @@ impl<T, S, Svc, Auth> FromRequestParts<S> for CrmCompanyAccessLevelExtractor<T, 
 where
     T: RequiredPermission,
     Arc<Svc>: FromRef<S>,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = ExtractorError;
@@ -82,7 +82,7 @@ where
         let requested_id = extract_company_id(&path_params)?.to_string();
 
         let authorization =
-            MacroAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
+            QuewdAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
                 .await
                 .map_err(ExtractorError::from)?;
         let macro_user_id = authorization.authorization.user.macro_user_id.clone();
@@ -125,9 +125,9 @@ impl<T, S, Svc, Auth> FromRequestParts<S> for CrmContactAccessLevelExtractor<T, 
 where
     T: RequiredPermission,
     Arc<Svc>: FromRef<S>,
-    MacroAuthorizationState<Auth>: FromRef<S>,
+    QuewdAuthorizationState<Auth>: FromRef<S>,
     Svc: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
     S: Send + Sync + 'static,
 {
     type Rejection = ExtractorError;
@@ -143,7 +143,7 @@ where
         let requested_id = extract_contact_id(&path_params)?.to_string();
 
         let authorization =
-            MacroAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
+            QuewdAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
                 .await
                 .map_err(ExtractorError::from)?;
         let macro_user_id = authorization.authorization.user.macro_user_id.clone();

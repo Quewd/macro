@@ -12,10 +12,10 @@ use serde::{Deserialize, Serialize};
 use super::{
     AttendeeInput, CalendarEventTypeInput, CalendarLabels, CalendarToolContext,
     EventRemindersInput, EventTimeInput, OutOfOfficeInput, ToolCalendarEvent,
-    macro_call_create_tool_error, mutation_tool_error,
+    quewd_call_create_tool_error, mutation_tool_error,
 };
 use crate::domain::{
-    meeting_links::create_event_with_macro_call,
+    meeting_links::create_event_with_quewd_call,
     models::{CalendarEventDraft, ConferenceChange, GuestPolicy},
     ports::{CalendarMutationService, CalendarOccurrenceService, MeetingLinkProvider},
 };
@@ -233,7 +233,7 @@ where
         };
 
         if self.add_macro_call {
-            let created = create_event_with_macro_call(
+            let created = create_event_with_quewd_call(
                 &*service_context.mutations,
                 &*service_context.meeting_links,
                 &requester_id,
@@ -242,9 +242,9 @@ where
                 draft,
             )
             .await
-            .map_err(macro_call_create_tool_error)?;
+            .map_err(quewd_call_create_tool_error)?;
             let labels = CalendarLabels::load(&*service_context.mutations, &requester_id).await;
-            return Ok(ToolCalendarEvent::from_event_with_macro_call(
+            return Ok(ToolCalendarEvent::from_event_with_quewd_call(
                 &created, &labels,
             ));
         }

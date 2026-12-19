@@ -9,8 +9,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{
-    AnyPrincipal, CredentialOrigin, MacroAuthorization, MacroAuthorizationState,
-    OptionalMacroAuthorizationExtractor, is_program_run,
+    AnyPrincipal, CredentialOrigin, QuewdAuthorization, QuewdAuthorizationState,
+    OptionalQuewdAuthorizationExtractor, is_program_run,
 };
 use model::response::ErrorResponse;
 
@@ -29,12 +29,12 @@ const PROGRAM_LINK_REFUSAL: &str = "An agent's program cannot link an account: t
 /// account manager's key and a scoped session are refused too. A credential that does not verify is rejected here, so a check that
 /// fails cannot let the request through.
 pub(in crate::api) async fn handler(
-    State(authorization): State<MacroAuthorizationState<AuthorizationService>>,
+    State(authorization): State<QuewdAuthorizationState<AuthorizationService>>,
     request: Request,
     next: Next,
 ) -> Response {
     let (mut parts, body) = request.into_parts();
-    let principal = match OptionalMacroAuthorizationExtractor::<AuthorizationService, AnyPrincipal>::from_request_parts(
+    let principal = match OptionalQuewdAuthorizationExtractor::<AuthorizationService, AnyPrincipal>::from_request_parts(
         &mut parts,
         &authorization,
     )
@@ -46,13 +46,13 @@ pub(in crate::api) async fn handler(
     let program = match &principal {
         // An account manager's key and a scoped session act for this
         // account but are not its holder; neither may add a sign-in to it.
-        Some(MacroAuthorization::User(user)) => {
+        Some(QuewdAuthorization::User(user)) => {
             matches!(
                 user.origin,
-                CredentialOrigin::AccountManager(_) | CredentialOrigin::ScopedMacroApiJwt
+                CredentialOrigin::AccountManager(_) | CredentialOrigin::ScopedQuewdApiJwt
             ) || is_program_run(user.attribution(), &parts.headers)
         }
-        Some(MacroAuthorization::Bot(_)) => true,
+        Some(QuewdAuthorization::Bot(_)) => true,
         _ => parts
             .headers
             .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),

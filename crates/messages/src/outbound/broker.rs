@@ -5,8 +5,8 @@ use crate::domain::events::{
     MessageMentionedMetadata, MessagePatchedMetadata, MessagePostedMetadata,
     MessageReactionAddedMetadata, MessageReactionRemovedMetadata,
 };
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroMessagesTopic;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdMessagesTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -46,18 +46,18 @@ pub enum MessageTopicEvent {
 }
 
 impl TopicEvent for MessageTopicEvent {
-    type Topic = MacroMessagesTopic;
+    type Topic = QuewdMessagesTopic;
     const SCHEMA_VERSION: u8 = 1;
 }
 
 /// Message facts keyed by thread root to preserve conversation ordering.
 #[derive(Debug, Clone)]
-pub struct MessageMacroEvent {
+pub struct MessageQuewdEvent {
     key: String,
     event: Event<MessageTopicEvent>,
 }
 
-impl MessageMacroEvent {
+impl MessageQuewdEvent {
     fn new(root_id: Uuid, event: MessageTopicEvent) -> Self {
         Self {
             key: root_id.to_string(),
@@ -115,7 +115,7 @@ impl MessageMacroEvent {
     }
 }
 
-impl MacroEvent for MessageMacroEvent {
+impl QuewdEvent for MessageQuewdEvent {
     type EventPayload = MessageTopicEvent;
     fn key(&self) -> &str {
         &self.key
@@ -142,7 +142,7 @@ impl<Broker> BrokerMessagePublisher<Broker> {
 }
 
 #[cfg(feature = "ports")]
-impl<Broker: quewd_event_broker::MacroEventBroker> crate::domain::ports::MessageEventPublisher
+impl<Broker: quewd_event_broker::QuewdEventBroker> crate::domain::ports::MessageEventPublisher
     for BrokerMessagePublisher<Broker>
 {
     async fn publish(
@@ -164,7 +164,7 @@ impl<Broker: quewd_event_broker::MacroEventBroker> crate::domain::ports::Message
 
 /// The topic facts a committed change produces, in publication order.
 #[cfg(feature = "ports")]
-pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMacroEvent> {
+pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageQuewdEvent> {
     use crate::domain::{events::MessageEventAttachment, ports::MessageChange};
     let Ok(actor) = channel_sender::ChannelSender::try_from(event.actor.clone()) else {
         return Vec::new();
@@ -174,9 +174,9 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
             message, mentions, ..
         } => {
             let posted = MessagePostedMetadata::from_message(message, mentions.clone());
-            let mut facts = vec![MessageMacroEvent::posted(posted.clone())];
+            let mut facts = vec![MessageQuewdEvent::posted(posted.clone())];
             if !posted.attachments.is_empty() {
-                facts.push(MessageMacroEvent::attachment_created(
+                facts.push(MessageQuewdEvent::attachment_created(
                     MessageAttachmentCreatedMetadata {
                         parent: message.parent.clone(),
                         message_id: message.id,
@@ -192,7 +192,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
                 if !seen.insert((mention.entity_type.as_str(), mention.entity_id.as_str())) {
                     continue;
                 }
-                facts.push(MessageMacroEvent::mentioned(MessageMentionedMetadata {
+                facts.push(MessageQuewdEvent::mentioned(MessageMentionedMetadata {
                     parent: message.parent.clone(),
                     message_id: message.id,
                     thread_id: message.thread_id,
@@ -210,7 +210,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
             previous_attachments,
             ..
         } => {
-            let mut facts = vec![MessageMacroEvent::patched(MessagePatchedMetadata {
+            let mut facts = vec![MessageQuewdEvent::patched(MessagePatchedMetadata {
                 completed_reply: event.agent_trigger(),
                 parent: message.parent.clone(),
                 message_id: message.id,
@@ -233,7 +233,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
                 .map(MessageEventAttachment::from)
                 .collect();
             if !added.is_empty() {
-                facts.push(MessageMacroEvent::attachment_created(
+                facts.push(MessageQuewdEvent::attachment_created(
                     MessageAttachmentCreatedMetadata {
                         parent: message.parent.clone(),
                         message_id: message.id,
@@ -245,7 +245,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
                 ));
             }
             if !removed.is_empty() {
-                facts.push(MessageMacroEvent::attachment_removed(
+                facts.push(MessageQuewdEvent::attachment_removed(
                     MessageAttachmentRemovedMetadata {
                         parent: message.parent.clone(),
                         message_id: message.id,
@@ -259,7 +259,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
             facts
         }
         MessageChange::MessageDeleted { message } => {
-            vec![MessageMacroEvent::deleted(MessageDeletedMetadata {
+            vec![MessageQuewdEvent::deleted(MessageDeletedMetadata {
                 parent: message.parent.clone(),
                 message_id: message.id,
                 thread_id: message.thread_id,
@@ -277,7 +277,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
         } => {
             let at = chrono::Utc::now();
             let fact = if *added {
-                MessageMacroEvent::reaction_added(MessageReactionAddedMetadata {
+                MessageQuewdEvent::reaction_added(MessageReactionAddedMetadata {
                     parent: message.parent.clone(),
                     message_id: message.id,
                     thread_id: message.thread_id,
@@ -287,7 +287,7 @@ pub fn topic_events(event: &crate::domain::ports::MessageEvent) -> Vec<MessageMa
                     added_at: at,
                 })
             } else {
-                MessageMacroEvent::reaction_removed(MessageReactionRemovedMetadata {
+                MessageQuewdEvent::reaction_removed(MessageReactionRemovedMetadata {
                     parent: message.parent.clone(),
                     message_id: message.id,
                     thread_id: message.thread_id,

@@ -5,4 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type MessageBodyMacro = string | null;
+/**
+ * Quewd body.
+ */
+export type ApiDraftOutputBodyQuewd = string | null;

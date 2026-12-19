@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Agent } from '@macro-inc/muppet/core/agent';
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import { source } from '@macro-inc/muppet/core/event';
-import { simple } from '@macro-inc/muppet/runtimes/simple';
-import { memoryStore, scheduler } from '@macro-inc/muppet/utilities/schedules';
+import type { Agent } from '@quewd/muppet/core/agent';
+import { behavior } from '@quewd/muppet/core/behavior';
+import { source } from '@quewd/muppet/core/event';
+import { simple } from '@quewd/muppet/runtimes/simple';
+import { memoryStore, scheduler } from '@quewd/muppet/utilities/schedules';
 import { chatModule as standInChat } from '../../../../eval/world/chat.ts';
 import { script as worldScript } from '../../../../eval/world/index.ts';
 import { invoke, scriptErrors } from '../../../../test/invoke.ts';

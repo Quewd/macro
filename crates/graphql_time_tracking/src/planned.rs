@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use futures::future::try_join_all;
 use graphql_common::parse_id;
 use graphql_soup::{GraphqlSoupDocument, SoupEntityEdges};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use time_tracking::domain::{
     models::{DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, TimeEntry, parse_time_zone},
     planned::{
@@ -282,7 +282,7 @@ impl<E: SoupEntityEdges> GraphqlPlannedSessionList<E> {
 /// their tasks.
 pub struct GraphqlLoggedTime<E> {
     entries: Vec<TimeEntry>,
-    viewer: MacroUserIdStr<'static>,
+    viewer: QuewdUserIdStr<'static>,
     complete: bool,
     _edges: PhantomData<fn() -> E>,
 }
@@ -328,7 +328,7 @@ impl<E: SoupEntityEdges> GraphqlLoggedTime<E> {
 #[tracing::instrument(skip_all, err(Debug))]
 pub async fn resolve_planned_sessions<E: SoupEntityEdges>(
     ctx: &Context<'_>,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     input: PlannedSessionsInput,
 ) -> async_graphql::Result<GraphqlPlannedSessionList<E>> {
     let range = SessionRange::new(
@@ -352,7 +352,7 @@ pub async fn resolve_planned_sessions<E: SoupEntityEdges>(
 #[tracing::instrument(skip_all, err(Debug))]
 pub async fn resolve_task_planned_sessions<E: SoupEntityEdges>(
     ctx: &Context<'_>,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     task_id: ID,
     limit: Option<i32>,
     after: Option<String>,
@@ -375,7 +375,7 @@ pub async fn resolve_task_planned_sessions<E: SoupEntityEdges>(
 #[tracing::instrument(skip_all, err(Debug))]
 pub async fn resolve_logged_time<E: SoupEntityEdges>(
     ctx: &Context<'_>,
-    user_id: &MacroUserIdStr<'static>,
+    user_id: &QuewdUserIdStr<'static>,
     input: LoggedTimeInput,
 ) -> async_graphql::Result<GraphqlLoggedTime<E>> {
     let days = DayRange::new(

@@ -23,29 +23,29 @@ use bot_id::BotId;
 use harness_id::HarnessId;
 use quewd_user_id::{
     cowlike::CowLike,
-    user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr},
+    user_id::{AGENT_EMAIL_DOMAIN, QuewdUserIdStr},
 };
 use model_error_response::ErrorResponse;
 use model_user::UserContext;
 use rootcause::Report;
 
 use crate::{
-    CredentialOrigin, MacroAuthorization, MacroAuthorizationError, MacroUserAuthentication,
+    CredentialOrigin, QuewdAuthorization, QuewdAuthorizationError, QuewdUserAuthentication,
 };
 
 pub use bot::{
-    BOT_FOR_FUSIONAUTH_USER_ID_HEADER, BOT_FOR_MACRO_USER_ID_HEADER,
+    BOT_FOR_FUSIONAUTH_USER_ID_HEADER, BOT_FOR_QUEWD_USER_ID_HEADER,
     BOT_FOR_ORGANIZATION_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER,
 };
-pub use harness::{HARNESS_FOR_MACRO_USER_ID_HEADER, HARNESS_TOKEN_HEADER};
+pub use harness::{HARNESS_FOR_QUEWD_USER_ID_HEADER, HARNESS_TOKEN_HEADER};
 #[allow(deprecated)]
 pub use internal::{
     INTERNAL_API_KEY_HEADER, INTERNAL_FUSIONAUTH_USER_ID_HEADER,
-    INTERNAL_MACRO_ORGANIZATION_ID_HEADER, INTERNAL_MACRO_USER_ID_HEADER,
-    LEGACY_DSS_INTERNAL_API_KEY_HEADER, LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER,
+    INTERNAL_QUEWD_ORGANIZATION_ID_HEADER, INTERNAL_QUEWD_USER_ID_HEADER,
+    LEGACY_DSS_INTERNAL_API_KEY_HEADER, LEGACY_DSS_INTERNAL_QUEWD_USER_ID_HEADER,
 };
-pub use macro_authorization::MacroAuthorizationExtractor;
-pub use optional::OptionalMacroAuthorizationExtractor;
+pub use macro_authorization::QuewdAuthorizationExtractor;
+pub use optional::OptionalQuewdAuthorizationExtractor;
 pub use policy::{
     AccountHolderOrInternal, ActingUser, ActingUserAuthorization, AnyPrincipal,
     AuthorizationPolicy, BotOnly, HarnessOnly, InternalAuthorization, InternalEntity, InternalOnly,
@@ -75,13 +75,13 @@ pub enum ActingEntity<'a> {
     Internal,
 }
 
-impl<'a> From<&'a MacroAuthorization> for ActingEntity<'a> {
-    fn from(authorization: &'a MacroAuthorization) -> Self {
+impl<'a> From<&'a QuewdAuthorization> for ActingEntity<'a> {
+    fn from(authorization: &'a QuewdAuthorization) -> Self {
         match authorization {
-            MacroAuthorization::User(user) => Self::User(user.macro_user_id.as_ref()),
-            MacroAuthorization::Bot(bot) => Self::Bot(bot.bot_id),
-            MacroAuthorization::Harness(harness) => Self::Harness(harness.harness_id),
-            MacroAuthorization::Internal(_) => Self::Internal,
+            QuewdAuthorization::User(user) => Self::User(user.macro_user_id.as_ref()),
+            QuewdAuthorization::Bot(bot) => Self::Bot(bot.bot_id),
+            QuewdAuthorization::Harness(harness) => Self::Harness(harness.harness_id),
+            QuewdAuthorization::Internal(_) => Self::Internal,
         }
     }
 }
@@ -99,22 +99,22 @@ impl fmt::Display for ActingEntity<'_> {
 
 /// Rejection returned when request credentials cannot authorize a user.
 #[derive(Clone, Debug)]
-pub struct MacroAuthorizationRejection {
+pub struct QuewdAuthorizationRejection {
     /// HTTP status returned to the client.
     pub status: StatusCode,
     /// Client-safe error message returned in the response body.
     pub message: Cow<'static, str>,
 }
 
-impl fmt::Display for MacroAuthorizationRejection {
+impl fmt::Display for QuewdAuthorizationRejection {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.message)
     }
 }
 
-impl std::error::Error for MacroAuthorizationRejection {}
+impl std::error::Error for QuewdAuthorizationRejection {}
 
-impl IntoResponse for MacroAuthorizationRejection {
+impl IntoResponse for QuewdAuthorizationRejection {
     fn into_response(self) -> Response {
         let Self { status, message } = self;
         (status, Json(ErrorResponse { message })).into_response()
@@ -122,18 +122,18 @@ impl IntoResponse for MacroAuthorizationRejection {
 }
 
 /// Axum state containing the service used by authorization extractors.
-pub struct MacroAuthorizationState<Svc> {
+pub struct QuewdAuthorizationState<Svc> {
     pub(super) service: Arc<Svc>,
 }
 
-impl<Svc> MacroAuthorizationState<Svc> {
+impl<Svc> QuewdAuthorizationState<Svc> {
     /// Create authorization state backed by the supplied service.
     pub fn new(service: Arc<Svc>) -> Self {
         Self { service }
     }
 }
 
-impl<Svc> Clone for MacroAuthorizationState<Svc> {
+impl<Svc> Clone for QuewdAuthorizationState<Svc> {
     fn clone(&self) -> Self {
         Self {
             service: self.service.clone(),
@@ -144,8 +144,8 @@ impl<Svc> Clone for MacroAuthorizationState<Svc> {
 pub(super) fn authenticated_user(
     user_context: UserContext,
     origin: CredentialOrigin,
-) -> Result<MacroUserAuthentication, MacroAuthorizationRejection> {
-    let macro_user_id = MacroUserIdStr::parse_from_str(&user_context.user_id)
+) -> Result<QuewdUserAuthentication, QuewdAuthorizationRejection> {
+    let macro_user_id = QuewdUserIdStr::parse_from_str(&user_context.user_id)
         .map(CowLike::into_owned)
         .map_err(|error| {
             tracing::error!(error=?error, "authorized context contained invalid macro user id");
@@ -153,7 +153,7 @@ pub(super) fn authenticated_user(
         })?;
 
     record_verified_user(credential_kind(&origin), &user_context);
-    Ok(MacroUserAuthentication {
+    Ok(QuewdUserAuthentication {
         origin,
         agent_id: None,
         agent_via: None,
@@ -183,8 +183,8 @@ pub const HARNESS_ATTRIBUTE: &str = "auth.harness_id";
 pub fn credential_kind(origin: &CredentialOrigin) -> &'static str {
     match origin {
         CredentialOrigin::Session => "session",
-        CredentialOrigin::MacroApiJwt => "macro_api_jwt",
-        CredentialOrigin::ScopedMacroApiJwt => "scoped_macro_api_jwt",
+        CredentialOrigin::QuewdApiJwt => "macro_api_jwt",
+        CredentialOrigin::ScopedQuewdApiJwt => "scoped_macro_api_jwt",
         CredentialOrigin::UserApiKey => "user_api_key",
         CredentialOrigin::AccountManager(_) => "account_manager",
         CredentialOrigin::Bot => "bot",
@@ -255,29 +255,29 @@ pub(super) fn record_verified_harness(harness: &crate::HarnessAuthentication) {
 /// credentials are routine client traffic, while an unavailable dependency is
 /// a server fault.
 pub(super) fn log_authorization_failure(
-    error: &Report<MacroAuthorizationError>,
+    error: &Report<QuewdAuthorizationError>,
     message: &'static str,
 ) {
     match error.current_context() {
-        MacroAuthorizationError::CredentialsExpired => tracing::info!(error=?error, "{message}"),
-        MacroAuthorizationError::InvalidCredentials
-        | MacroAuthorizationError::ActingUserNotAuthorized
-        | MacroAuthorizationError::BotScopeNotAuthorized => {
+        QuewdAuthorizationError::CredentialsExpired => tracing::info!(error=?error, "{message}"),
+        QuewdAuthorizationError::InvalidCredentials
+        | QuewdAuthorizationError::ActingUserNotAuthorized
+        | QuewdAuthorizationError::BotScopeNotAuthorized => {
             tracing::warn!(error=?error, "{message}")
         }
-        MacroAuthorizationError::Unavailable => tracing::error!(error=?error, "{message}"),
+        QuewdAuthorizationError::Unavailable => tracing::error!(error=?error, "{message}"),
     }
 }
 
-pub(super) fn rejection(message: &'static str) -> MacroAuthorizationRejection {
+pub(super) fn rejection(message: &'static str) -> QuewdAuthorizationRejection {
     status_rejection(StatusCode::UNAUTHORIZED, message)
 }
 
 pub(super) fn status_rejection(
     status: StatusCode,
     message: &'static str,
-) -> MacroAuthorizationRejection {
-    MacroAuthorizationRejection {
+) -> QuewdAuthorizationRejection {
+    QuewdAuthorizationRejection {
         status,
         message: message.into(),
     }

@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::{Postgres, Transaction};
 
 /// Upserts an item into the ItemLastAccessed table
@@ -41,7 +41,7 @@ pub async fn upsert_item_last_accessed_timestamp(
 #[tracing::instrument(skip(transaction))]
 pub async fn upsert_user_history(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     item_id: &str,
     item_type: &str,
 ) -> anyhow::Result<()> {
@@ -52,7 +52,7 @@ pub async fn upsert_user_history(
 #[tracing::instrument(skip(transaction))]
 pub async fn upsert_user_history_timestamp(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     item_id: &str,
     item_type: &str,
     timestamp: &DateTime<Utc>,
@@ -79,7 +79,7 @@ pub async fn upsert_user_history_timestamp(
 #[tracing::instrument(skip(transaction))]
 async fn insert_user_history_batch(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     item_ids: &Vec<String>,
     item_type: &str,
     timestamp: DateTime<Utc>,
@@ -112,7 +112,7 @@ async fn insert_user_history_batch(
 #[tracing::instrument(skip(transaction))]
 pub async fn add_user_history_for_project_tree(
     transaction: &mut Transaction<'_, Postgres>,
-    user_id: MacroUserIdStr<'_>,
+    user_id: QuewdUserIdStr<'_>,
     project_ids: &Vec<String>,
     document_ids: &Vec<String>,
 ) -> anyhow::Result<()> {
@@ -173,7 +173,7 @@ mod tests {
         let mut transaction = pool.begin().await.unwrap();
         upsert_user_history(
             &mut transaction,
-            MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap(),
             "document-one",
             "document",
         )
@@ -185,7 +185,7 @@ mod tests {
             r#"
             SELECT "createdAt" as created_at, "updatedAt" as updated_at FROM "UserHistory" WHERE "userId" = $1 AND "itemId" = $2
             "#,
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "document-one"
         )
         .fetch_one(&pool.clone())
@@ -197,7 +197,7 @@ mod tests {
         let mut transaction = pool.begin().await.unwrap();
         upsert_user_history(
             &mut transaction,
-            MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap(),
+            QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap(),
             "document-two",
             "document",
         )
@@ -209,7 +209,7 @@ mod tests {
             r#"
             SELECT "createdAt" as created_at, "updatedAt" as updated_at FROM "UserHistory" WHERE "userId" = $1 AND "itemId" = $2
             "#,
-            "macro|user@user.com",
+            "macro|user@user.example.com",
             "document-two"
         )
         .fetch_one(&pool.clone())
@@ -221,7 +221,7 @@ mod tests {
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("basic_user_history")))]
     async fn test_add_user_history_for_project_tree(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com").unwrap();
+        let user_id = QuewdUserIdStr::parse_from_str("macro|user@user.example.com").unwrap();
 
         let mut transaction = pool.begin().await?;
 

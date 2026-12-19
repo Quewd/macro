@@ -5,7 +5,7 @@ mod test;
 
 use agent_wake::WakeId;
 use chrono::{DateTime, TimeDelta, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 /// A wake with no model call for this long, and no finish, has ended.
@@ -20,7 +20,7 @@ pub struct WakeStamp {
     /// The wake.
     pub wake: WakeId,
     /// The teammate's account.
-    pub agent: MacroUserIdStr<'static>,
+    pub agent: QuewdUserIdStr<'static>,
     /// The teammate's team.
     pub team_id: Uuid,
 }

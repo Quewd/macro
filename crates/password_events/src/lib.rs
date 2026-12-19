@@ -11,9 +11,9 @@ mod test;
 pub mod vault;
 
 use chrono::{DateTime, Utc};
-use quewd_event_broker::{Event, MacroEvent, TopicEvent};
-use quewd_event_topics::MacroPasswordsTopic;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_event_broker::{Event, QuewdEvent, TopicEvent};
+use quewd_event_topics::QuewdPasswordsTopic;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -38,7 +38,7 @@ pub struct AccessRequestResolvedMetadata {
     /// Agent account the event is addressed to; routing only, removed
     /// before delivery, so it is not part of the published schema.
     #[cfg_attr(feature = "schema", schema(ignore))]
-    pub recipient_user_id: MacroUserIdStr<'static>,
+    pub recipient_user_id: QuewdUserIdStr<'static>,
     /// Team owning the item.
     pub team_id: Uuid,
     /// Requested item.
@@ -57,7 +57,7 @@ pub struct CredentialChangedMetadata {
     /// Agent account the event is addressed to; routing only, removed
     /// before delivery, so it is not part of the published schema.
     #[cfg_attr(feature = "schema", schema(ignore))]
-    pub recipient_user_id: MacroUserIdStr<'static>,
+    pub recipient_user_id: QuewdUserIdStr<'static>,
     /// Team owning the item.
     pub team_id: Uuid,
     /// Changed item.
@@ -88,7 +88,7 @@ pub enum CredentialNeed {
 pub struct CredentialRequestedMetadata {
     /// The asking agent; also the event's key.
     #[cfg_attr(feature = "schema", schema(value_type = String))]
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// Team whose vault answers it.
     pub team_id: Uuid,
     /// The request.
@@ -105,7 +105,7 @@ pub struct CredentialRequestedMetadata {
     pub expires_at: DateTime<Utc>,
     /// People asked to answer.
     #[cfg_attr(feature = "schema", schema(value_type = Vec<String>))]
-    pub addressed_to: Vec<MacroUserIdStr<'static>>,
+    pub addressed_to: Vec<QuewdUserIdStr<'static>>,
 }
 
 /// How an agent's credential request was answered.
@@ -129,7 +129,7 @@ pub struct CredentialRequestAnsweredMetadata {
     /// Agent account the event is addressed to; routing only, removed
     /// before delivery, so it is not part of the published schema.
     #[cfg_attr(feature = "schema", schema(ignore))]
-    pub recipient_user_id: MacroUserIdStr<'static>,
+    pub recipient_user_id: QuewdUserIdStr<'static>,
     /// Team whose vault answered.
     pub team_id: Uuid,
     /// The answered request.
@@ -140,7 +140,7 @@ pub struct CredentialRequestAnsweredMetadata {
     pub item_id: Option<Uuid>,
 }
 
-/// Events that can be published to [`MacroPasswordsTopic`].
+/// Events that can be published to [`QuewdPasswordsTopic`].
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "event_type", content = "metadata")]
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
@@ -161,18 +161,18 @@ pub enum PasswordTopicEvent {
 }
 
 impl TopicEvent for PasswordTopicEvent {
-    type Topic = MacroPasswordsTopic;
+    type Topic = QuewdPasswordsTopic;
 
     const SCHEMA_VERSION: u8 = 1;
 }
 
-/// Publishable event for [`MacroPasswordsTopic`], keyed by the addressed user.
-pub struct PasswordMacroEvent {
+/// Publishable event for [`QuewdPasswordsTopic`], keyed by the addressed user.
+pub struct PasswordQuewdEvent {
     key: String,
     event: Event<PasswordTopicEvent>,
 }
 
-impl PasswordMacroEvent {
+impl PasswordQuewdEvent {
     /// Build a resolution event with an explicit envelope id, so a redelivered
     /// outbox entry keeps its identity.
     pub fn access_request_resolved(
@@ -221,7 +221,7 @@ impl PasswordMacroEvent {
     }
 }
 
-impl MacroEvent for PasswordMacroEvent {
+impl QuewdEvent for PasswordQuewdEvent {
     type EventPayload = PasswordTopicEvent;
 
     fn key(&self) -> &str {

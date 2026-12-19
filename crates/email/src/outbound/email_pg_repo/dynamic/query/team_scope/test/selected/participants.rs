@@ -1,7 +1,7 @@
 use super::*;
 
 #[sqlx::test(
-    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS",
     fixtures(
         path = "../../../../../../../../fixtures",
         scripts("email_crm_selected", "email_crm_long_selected_thread")

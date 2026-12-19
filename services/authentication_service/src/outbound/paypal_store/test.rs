@@ -1,5 +1,5 @@
 use chrono::{Duration, TimeZone};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 
@@ -49,7 +49,7 @@ fn row(id: &str) -> StoredSubscription {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn insert_save_and_read_back(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool);
@@ -69,7 +69,7 @@ async fn insert_save_and_read_back(pool: PgPool) {
     assert_eq!(store.get("I-2").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn ended_lists_only_cancelled_rows_past_their_access(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool);
@@ -111,7 +111,7 @@ async fn ended_lists_only_cancelled_rows_past_their_access(pool: PgPool) {
     assert_eq!(ended, vec!["I-1".to_owned()]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rows_go_with_their_account(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool.clone());
@@ -123,8 +123,8 @@ async fn rows_go_with_their_account(pool: PgPool) {
     assert_eq!(store.get("I-1").await.unwrap(), None);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn the_payer_id_is_the_quewd_user_and_quantity_round_trips(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool.clone());
     let row = StoredSubscription {
@@ -142,7 +142,7 @@ async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
 
 /// One account's billing lock: a second holder waits until the first is
 /// dropped; another account is never blocked.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_account_lock_serializes_one_account_only(pool: PgPool) {
     let store = PgPayPalStore::new(pool);
     let first = store.lock(USER).await.unwrap();
@@ -171,7 +171,7 @@ async fn the_account_lock_serializes_one_account_only(pool: PgPool) {
 }
 
 /// The duplicate mark survives a save and read back.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_duplicate_mark_is_saved(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool);
@@ -188,7 +188,7 @@ async fn the_duplicate_mark_is_saved(pool: PgPool) {
 /// R20 (second review 3): many requests waiting on one account's lock never
 /// take every pooled connection: the holder still gets one for its reads
 /// and saves, and the others then get the lock in turn.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn waiting_on_one_accounts_lock_leaves_connections_for_the_holder(
     _options: sqlx::postgres::PgPoolOptions,
     connect: sqlx::postgres::PgConnectOptions,
@@ -229,7 +229,7 @@ async fn waiting_on_one_accounts_lock_leaves_connections_for_the_holder(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn stale_pending_lists_only_checkouts_awaiting_approval_past_the_cutoff(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool.clone());

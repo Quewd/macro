@@ -3,7 +3,7 @@
  * address, and sends that are recorded, never delivered. Each mirrors the
  * mailbox capability's function of its name.
  */
-import { module } from '@macro-inc/muppet/core/capability';
+import { module } from '@quewd/muppet/core/capability';
 import type * as real from '../../behavior/capabilities/mailbox/index.ts';
 import type {
   CancelReport,

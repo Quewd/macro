@@ -2,7 +2,7 @@ import { ENABLE_BEARER_TOKEN_AUTH } from '@core/constant/featureFlags';
 import { fetchToken } from '@core/util/fetchWithToken';
 import { platformFetch } from '@core/util/platformFetch';
 import { ThrownResultError } from '@core/util/result';
-import { type Span, Telemetry } from '@macro-inc/observability';
+import { type Span, Telemetry } from '@quewd/observability';
 import { getMacroApiToken } from '@service-auth/fetch';
 import { type DocumentNode, parse, print, visit } from 'graphql';
 import { mailCacheProfile } from './mail-cache-profile';

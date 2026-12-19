@@ -12,7 +12,7 @@ vi.mock('@core/component/UserIcon', () => ({
 vi.mock('@core/user', () => ({
   getDisplayName: () => 'Alex Smith',
   getShownEmailFor: () => 'alex@example.com',
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
 }));
 
 vi.mock('@ui', async () => ({

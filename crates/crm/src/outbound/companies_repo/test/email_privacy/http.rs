@@ -14,8 +14,8 @@ use axum::{
 };
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use quewd_authorization::{
-    InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
-    MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
+    InternalAuthConfig, JwtValidator, QuewdAuthorizationError, QuewdAuthorizationServiceImpl,
+    QuewdAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
     ValidatedIdentity,
 };
 use serde_json::{Value, json};
@@ -29,7 +29,7 @@ struct ThreadExclusionRollout(Arc<AtomicBool>);
 
 #[async_trait::async_trait]
 impl crate::domain::email_privacy::ThreadExclusionGate for ThreadExclusionRollout {
-    async fn enabled_for(&self, _: quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _: quewd_user_id::user_id::QuewdUserIdStr<'_>) -> bool {
         self.0.load(Ordering::SeqCst)
     }
 }
@@ -40,13 +40,13 @@ impl JwtValidator for FixtureCredential {
     fn validate_credential(
         &self,
         token: &str,
-    ) -> Result<ValidatedCredential, rootcause::Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, rootcause::Report<QuewdAuthorizationError>> {
         let user = match token {
             "owner" => OWNER,
             "member" => MEMBER,
             _ => {
                 return Err(rootcause::Report::new(
-                    MacroAuthorizationError::InvalidCredentials,
+                    QuewdAuthorizationError::InvalidCredentials,
                 ));
             }
         };
@@ -99,7 +99,7 @@ async fn request_path(
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn privacy_http_preserves_records_and_enforces_mailbox_and_role_boundaries(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -139,8 +139,8 @@ async fn privacy_http_preserves_records_and_enforces_mailbox_and_role_boundaries
         entity_access_service: Arc::new(EntityAccessServiceImpl::new(PgAccessRepository::new(
             pool.clone(),
         ))),
-        authorization_state: MacroAuthorizationState::new(Arc::new(
-            MacroAuthorizationServiceImpl::new(
+        authorization_state: QuewdAuthorizationState::new(Arc::new(
+            QuewdAuthorizationServiceImpl::new(
                 FixtureCredential,
                 InternalAuthConfig {
                     api_key: "fixture-only".into(),

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import type { GenerateImageRequest } from '../../../generated/cognition/types.gen';
 import type { PutFileRequest } from '../../../generated/static-files/types.gen';
 import type { EntityMessageCreateData } from '../../../generated/storage/types.gen';
-import { MacroClient } from '../../utils/client';
+import { QuewdClient } from '../../utils/client';
 import { Channel } from '../channels/channel';
 import { Document } from '../documents/document';
 import { StaticImage } from './image';
@@ -30,7 +30,7 @@ describe('images.generate', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     const image = await new ImagesNamespace(client).generate({
       prompt: 'a lighthouse at dusk',
@@ -79,7 +79,7 @@ describe('images.download', () => {
       },
     });
     try {
-      const client = new MacroClient({
+      const client = new QuewdClient({
         auth: { type: 'user', apiKey: 'mak_test' },
         hosts: { 'static-files': `http://127.0.0.1:${server.port}` },
       });
@@ -114,7 +114,7 @@ describe('images.upload', () => {
           };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
     const puts: { url: string; type: string | null; size: number }[] = [];
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async (url: string, init: RequestInit) => {
@@ -178,7 +178,7 @@ describe('channel.send with images', () => {
           return { data: { id: 'message' } };
         },
       },
-    } as unknown as MacroClient;
+    } as unknown as QuewdClient;
 
     await Channel.byId(client, 'channel').send('look', {
       images: [

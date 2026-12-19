@@ -185,7 +185,7 @@ test('ids, hashes, words, paths, public keys and images stay', () => {
     'https://quewd.com/app/md/550e8400-e29b-41d4-a716-446655440000',
     '/home/agent/state/private/owner/screenshots/1764600000000.png',
     'agentSessionLogSubscription',
-    'MacroAgentSessionLogAppended',
+    'QuewdAgentSessionLogAppended',
     'useFeatureFlagEnabledForTeam2024.ts',
     'iPhone15ProMaxUserAgentString',
     'handleOAuth2CallbackForGoogle',

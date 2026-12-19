@@ -8,11 +8,11 @@ import { Show } from 'solid-js';
 import { AgentAvatar } from '../../components/AgentGlyph';
 import { useUnifiedModelSelector } from '../../components/unified-model-selector/root';
 import { speedChoices, speedTier } from '../../core/model-selection';
-import { MACRO_PERSONA_ID } from '../../core/roster';
+import { QUEWD_PERSONA_ID } from '../../core/roster';
 
 export function UnifiedModelTriggerContent() {
   const state = useUnifiedModelSelector();
-  const custom = () => state.agent && state.agent.id !== MACRO_PERSONA_ID;
+  const custom = () => state.agent && state.agent.id !== QUEWD_PERSONA_ID;
   const model = () =>
     state.models.find((option) => option.id === state.model)?.label ??
     catalogModelLabel(state.model, state.models);

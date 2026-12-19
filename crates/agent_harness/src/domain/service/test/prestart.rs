@@ -19,7 +19,7 @@ async fn resume_without_a_prompt(container: &ContainerMock) {
     agent.resumes_session(ResumeSessionResponse::new());
 }
 
-fn owner() -> MacroUserIdStr<'static> {
+fn owner() -> QuewdUserIdStr<'static> {
     mention_origin(&open_command()).sender.clone()
 }
 
@@ -50,7 +50,7 @@ async fn prestarting_resumes_an_idle_session_once_and_sends_no_prompt() {
 async fn only_the_owner_may_prestart_a_session() {
     let (service, repo, containers, _announcer, _runtimes) = harness();
     let id = disconnected_in_memory_session(&repo, &containers).await;
-    let stranger = MacroUserIdStr::try_from_email("stranger@example.com").expect("a valid user id");
+    let stranger = QuewdUserIdStr::try_from_email("stranger@example.com").expect("a valid user id");
     assert!(matches!(
         service
             .execute(id, HarnessCommand::Prestart { actor: stranger })

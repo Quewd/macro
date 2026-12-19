@@ -16,8 +16,8 @@ use bots::outbound::pg_bots_repo::PgBotsRepo;
 use chrono::Utc;
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationState, UserOrInternal};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_authorization::{QuewdAuthorizationExtractor, QuewdAuthorizationState, UserOrInternal};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::domain::ports::NoMessageEventPublisher;
 use messages::domain::service::MessageService;
 use messages::outbound::pg_message_repo::PgMessageRepository;
@@ -57,7 +57,7 @@ pub(crate) type Notifications = Pings<
 /// State for the ping route.
 pub(crate) struct PingState {
     pub notifications: Arc<Notifications>,
-    pub authorization_state: MacroAuthorizationState<AuthorizationService>,
+    pub authorization_state: QuewdAuthorizationState<AuthorizationService>,
 }
 
 impl Clone for PingState {
@@ -69,7 +69,7 @@ impl Clone for PingState {
     }
 }
 
-impl FromRef<PingState> for MacroAuthorizationState<AuthorizationService> {
+impl FromRef<PingState> for QuewdAuthorizationState<AuthorizationService> {
     fn from_ref(state: &PingState) -> Self {
         state.authorization_state.clone()
     }
@@ -101,7 +101,7 @@ pub struct SendPingRequest {
     /// skipped, never given access.
     #[serde(default)]
     #[schema(value_type = Vec<String>)]
-    pub recipient_ids: Vec<MacroUserIdStr<'static>>,
+    pub recipient_ids: Vec<QuewdUserIdStr<'static>>,
     /// What to tell them, at most 280 characters once trimmed: one or two
     /// sentences, since `link` holds the detail.
     pub body: String,
@@ -142,7 +142,7 @@ pub(crate) fn router<S>(state: PingState) -> Router<S> {
 )]
 pub(crate) async fn send_ping(
     State(state): State<PingState>,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(request): Json<SendPingRequest>,
 ) -> Response {
     let user = authorization.authorization.user;

@@ -4,7 +4,7 @@
 mod test;
 
 use futures::{StreamExt as _, stream};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
@@ -44,7 +44,7 @@ fn purge_recipients(purged: &PurgedActivity) -> Vec<PurgeRecipient> {
     }
     recipients
         .into_iter()
-        .filter(|(user, _)| MacroUserIdStr::parse_from_str(user).is_ok())
+        .filter(|(user, _)| QuewdUserIdStr::parse_from_str(user).is_ok())
         .map(|(user, entity_ids)| PurgeRecipient {
             user_id: user.to_owned(),
             entity_ids: entity_ids.into_iter().map(str::to_owned).collect(),
@@ -139,7 +139,7 @@ impl<P: ActivityEventPublisher, A: ActivityAudienceExpander> ActivityAnnouncemen
             // Project moves can originate in a project the subject has never seen.
             // Its identifier must remain private, including after access is revoked.
             // Other domains retain their existing subject-feed behavior.
-            if let Ok(viewer) = MacroUserIdStr::parse_from_str(subject) {
+            if let Ok(viewer) = QuewdUserIdStr::parse_from_str(subject) {
                 let allowed = !matches!(
                     kind,
                     EntityType::Initiative

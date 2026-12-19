@@ -13,7 +13,7 @@ use ai_toolset::{
     ToolCallError, ToolResult,
 };
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -287,7 +287,7 @@ impl DiscoverConnectors {
     pub async fn run<S, C>(
         &self,
         context: &ConnectorToolContext<S, C>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<DiscoverConnectorsResponse, ConnectorToolError>
     where
         C: ConnectorCatalogService,
@@ -413,7 +413,7 @@ impl ConnectMcpServer {
     pub async fn run<S, C>(
         &self,
         context: &ConnectorToolContext<S, C>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<ConnectMcpServerResponse, ConnectorToolError>
     where
         S: ConnectionManagementService,

@@ -21,7 +21,7 @@ import {
   useSyncPayPalSubscriptionMutation,
   useTrialEligibilityQuery,
 } from '@queries/auth';
-import { useMacroComputersRollout } from '@queries/computers/computers';
+import { useQuewdComputersRollout } from '@queries/computers/computers';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { PaidPlan } from '@service-auth/ai-billing-types';
@@ -78,7 +78,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   const userId = useUserId();
   const team = useCurrentTeamQuery();
   const summary = useAiBillingSummaryQuery();
-  const macroComputers = useMacroComputersRollout();
+  const quewdComputers = useQuewdComputersRollout();
   const changePlan = useChangePlanMutation();
   const checkout = useCreateCheckoutSessionMutation();
   const portal = useCreateBillingPortalMutation();
@@ -312,7 +312,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       }
       computers={
         // Flag off: nothing to wait for, so no loading line flashes by.
-        <Show when={macroComputers().enabled}>
+        <Show when={quewdComputers().enabled}>
           <Suspense
             fallback={<p role="status">{t('settingsBilling.loading')}</p>}
           >

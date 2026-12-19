@@ -11,7 +11,7 @@ import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { isMobile } from '@core/mobile/isMobile';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
@@ -263,9 +263,9 @@ export function CallOverlay(props: {
     callCtx.trackVersion();
 
     const identity = callCtx.room()?.localParticipant.identity?.trim();
-    const macroIdentity = identity ? tryMacroId(identity) : undefined;
+    const quewdIdentity = identity ? tryQuewdId(identity) : undefined;
     const userId = currentUserId()?.trim();
-    return macroIdentity ?? (userId ? tryMacroId(userId) : undefined);
+    return quewdIdentity ?? (userId ? tryQuewdId(userId) : undefined);
   };
 
   const localVideoTrack = () => {
@@ -323,14 +323,14 @@ export function CallOverlay(props: {
     const participant = talking();
     if (participant === 'local') return localUserId();
     if (!participant) return undefined;
-    return tryMacroId(participant.identity);
+    return tryQuewdId(participant.identity);
   };
   const talkingName = () => {
     const participant = talking();
     return participant === 'local'
       ? t('calls.you')
       : participant?.name ||
-          (participant ? getDisplayName(tryMacroId(participant.identity)) : '');
+          (participant ? getDisplayName(tryQuewdId(participant.identity)) : '');
   };
   const stageClass = () => {
     if (staged()) return 'grid justify-center gap-2';

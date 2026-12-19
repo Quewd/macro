@@ -2,17 +2,17 @@ import type {
   Meeting as MeetingRecord,
   UpdateMeetingRequest,
 } from '../../../generated/storage/types.gen';
-import { MacroNotFoundError, unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import { QuewdNotFoundError, unwrap } from '../../utils';
+import type { QuewdClient } from '../../utils/client';
 import { CallRecord } from '../calls/call-record';
 import { CallConnection, type JoinOptions } from '../calls/connection';
 import { callAdmissionError } from '../calls/errors';
 import { Channel } from '../channels/channel';
-import { MacroEntity } from '../entity';
+import { QuewdEntity } from '../entity';
 import type { User } from '../users/user';
 
 /** A meeting's schedule and invitation link. */
-export class Meeting extends MacroEntity<MeetingRecord> {
+export class Meeting extends QuewdEntity<MeetingRecord> {
   /**
    * Join this meeting as the current account, always sending a program join
    * body; refused to an agent's program (ExecuteCode, a routine).
@@ -52,18 +52,18 @@ export class Meeting extends MacroEntity<MeetingRecord> {
 
   private lookupToken?: string;
 
-  private constructor(client: MacroClient, id: string, record?: MeetingRecord) {
+  private constructor(client: QuewdClient, id: string, record?: MeetingRecord) {
     super(client, id, record);
     this.lookupToken = record?.shareToken;
   }
 
   /** Construct a lazy meeting handle. */
-  static byId(client: MacroClient, id: string): Meeting {
+  static byId(client: QuewdClient, id: string): Meeting {
     return new Meeting(client, id);
   }
 
   /** Seed a meeting from a server response. */
-  static from(client: MacroClient, record: MeetingRecord): Meeting {
+  static from(client: QuewdClient, record: MeetingRecord): Meeting {
     return new Meeting(client, record.id, record);
   }
 
@@ -79,7 +79,7 @@ export class Meeting extends MacroEntity<MeetingRecord> {
       await this.client.storage.meetingList(),
     ).meetings.find((m) => m.id === this.id);
     if (!record)
-      throw new MacroNotFoundError(`Meeting ${this.id} is unavailable`);
+      throw new QuewdNotFoundError(`Meeting ${this.id} is unavailable`);
     this.lookupToken = record.shareToken;
     return record;
   }

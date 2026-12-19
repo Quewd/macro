@@ -12,7 +12,7 @@ use crate::domain::ports::{HeldWrite, ImportError, ImportRepo, Result};
 use agent_session::domain::notifications::NotificationWriter;
 use chrono::{DateTime, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use std::collections::HashSet;
 use std::str::FromStr;
@@ -28,7 +28,7 @@ pub mod targets;
 #[cfg(test)]
 mod test;
 
-/// Postgres-backed import repository (MacroDB).
+/// Postgres-backed import repository (QuewdDB).
 #[derive(Clone)]
 pub struct PgImportRepo {
     pool: PgPool,
@@ -37,7 +37,7 @@ pub struct PgImportRepo {
 }
 
 impl PgImportRepo {
-    /// Build the repository on the MacroDB pool.
+    /// Build the repository on the QuewdDB pool.
     pub fn new(pool: PgPool) -> Self {
         Self {
             pool,
@@ -230,7 +230,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, foreign_id), fields(source = source.as_ref(), import_id = tracing::field::Empty), err)]
     async fn get_own_by_foreign_id(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         foreign_id: &str,
     ) -> Result<Option<ImportEntity>> {
@@ -261,7 +261,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn find_team_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         foreign_id: &str,
     ) -> Result<Option<ImportEntity>> {
@@ -290,7 +290,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, metadata, user), err)]
     async fn upsert_staged(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         kind: ImportKind,
         initiator: Initiator,
@@ -326,7 +326,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, metadata, user), err)]
     async fn upsert_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         kind: ImportKind,
         initiator: Initiator,
@@ -382,7 +382,7 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn get(&self, user: &MacroUserIdStr<'static>, id: Uuid) -> Result<Option<ImportEntity>> {
+    async fn get(&self, user: &QuewdUserIdStr<'static>, id: Uuid) -> Result<Option<ImportEntity>> {
         let row = sqlx::query_as!(
             ImportEntityDbRow,
             r#"
@@ -406,7 +406,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn list(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: Option<ImportSource>,
         status: Option<ImportStatus>,
     ) -> Result<Vec<ImportEntity>> {
@@ -474,7 +474,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, ids, user), fields(count = ids.len()), err)]
     async fn mark_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         ids: &[Uuid],
     ) -> Result<Vec<ImportEntity>> {
         if ids.is_empty() {
@@ -501,7 +501,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn mark_imported(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         entity_id: &str,
         entity_type: &str,
@@ -521,7 +521,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn mark_import_failed(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         id: Uuid,
         error: &str,
     ) -> Result<bool> {
@@ -534,7 +534,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn fail_stale_importing(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         older_than_secs: i64,
     ) -> Result<u64> {
         let result = sqlx::query!(
@@ -559,7 +559,7 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, ids, user), fields(rows = ids.len()), err)]
-    async fn touch_importing(&self, user: &MacroUserIdStr<'static>, ids: &[Uuid]) -> Result<u64> {
+    async fn touch_importing(&self, user: &QuewdUserIdStr<'static>, ids: &[Uuid]) -> Result<u64> {
         let result = sqlx::query!(
             r#"
             UPDATE import_entity
@@ -575,7 +575,7 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn discard(&self, user: &MacroUserIdStr<'static>, id: Uuid) -> Result<bool> {
+    async fn discard(&self, user: &QuewdUserIdStr<'static>, id: Uuid) -> Result<bool> {
         let result = sqlx::query!(
             r#"
             UPDATE import_entity
@@ -591,7 +591,7 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn user_team_id(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Uuid>> {
+    async fn user_team_id(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Uuid>> {
         let team_id = sqlx::query_scalar!(
             r#"SELECT team_id FROM team_user WHERE user_id = $1"#,
             user.as_ref(),
@@ -602,13 +602,13 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self), err)]
-    async fn team_members(&self, team_id: Uuid) -> Result<Vec<MacroUserIdStr<'static>>> {
+    async fn team_members(&self, team_id: Uuid) -> Result<Vec<QuewdUserIdStr<'static>>> {
         let rows = sqlx::query!("SELECT user_id FROM team_user WHERE team_id = $1", team_id,)
             .fetch_all(&self.pool)
             .await?;
         let mut members = Vec::with_capacity(rows.len());
         for row in rows {
-            match MacroUserIdStr::parse_from_str(&row.user_id).map(|id| id.into_owned()) {
+            match QuewdUserIdStr::parse_from_str(&row.user_id).map(|id| id.into_owned()) {
                 Ok(id) => members.push(id),
                 Err(error) => {
                     tracing::warn!(?error, %team_id, "skipping unparseable team member id");
@@ -619,7 +619,7 @@ impl ImportRepo for PgImportRepo {
     }
 
     #[tracing::instrument(skip(self, user), err)]
-    async fn list_runs(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<ImportRun>> {
+    async fn list_runs(&self, user: &QuewdUserIdStr<'static>) -> Result<Vec<ImportRun>> {
         let rows = sqlx::query_as!(
             ImportRunDbRow,
             r#"
@@ -646,7 +646,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn start_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         from: &[RunStatus],
     ) -> Result<bool> {
@@ -676,7 +676,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user), err)]
     async fn fail_stale_runs(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         older_than_secs: i64,
     ) -> Result<u64> {
         let result = sqlx::query!(
@@ -704,7 +704,7 @@ impl ImportRepo for PgImportRepo {
     #[tracing::instrument(skip(self, user, error), err)]
     async fn finish_run(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         source: ImportSource,
         to: RunStatus,
         error: Option<&str>,
@@ -743,7 +743,7 @@ impl From<sqlx::Error> for ImportError {
 /// caller's transaction. Returns whether it moved.
 async fn fail_importing_in(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
-    user: &MacroUserIdStr<'static>,
+    user: &QuewdUserIdStr<'static>,
     id: Uuid,
     error: &str,
 ) -> Result<bool> {

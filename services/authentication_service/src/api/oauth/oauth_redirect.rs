@@ -17,7 +17,7 @@ use axum::{
     http::{HeaderValue, StatusCode},
     response::{IntoResponse, Response},
 };
-use quewd_auth::middleware::decode_jwt::decode_macro_access_token_allow_expired;
+use quewd_auth::middleware::decode_jwt::decode_quewd_access_token_allow_expired;
 use maud::{DOCTYPE, Markup, html};
 use model::response::ErrorResponse;
 use referral::domain::{models::ReferralCode, ports::ReferralService};
@@ -129,7 +129,7 @@ pub async fn handler(
                     "unable to store mobile session code"
                 );
             })
-            .map_err(InnerErr::MacroCacheErr)
+            .map_err(InnerErr::QuewdCacheErr)
     };
 
     let state: Option<SsoState> = if let Some(state) = params.state {
@@ -153,7 +153,7 @@ pub async fn handler(
         .await
         .map_err(IntoResponse::into_response)?;
 
-    let decoded_user_id = decode_macro_access_token_allow_expired(&access_token, &ctx.jwt_args);
+    let decoded_user_id = decode_quewd_access_token_allow_expired(&access_token, &ctx.jwt_args);
 
     let just_signed_up = match decoded_user_id.as_ref() {
         Ok(user_id) => {
@@ -207,7 +207,7 @@ enum InnerErr {
     #[error("{0}")]
     Serde(#[from] serde_json::Error),
     #[error("Quewd Cache Err {0}")]
-    MacroCacheErr(anyhow::Error),
+    QuewdCacheErr(anyhow::Error),
     #[error("Failed to parse url {0}")]
     ParseErr(#[from] url::ParseError),
     #[error("original_url is not allowed")]
@@ -224,7 +224,7 @@ impl IntoResponse for InnerErr {
                 }),
             )
                 .into_response(),
-            InnerErr::MacroCacheErr(_e) => (
+            InnerErr::QuewdCacheErr(_e) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse {
                     message: "unable to store session code".into(),

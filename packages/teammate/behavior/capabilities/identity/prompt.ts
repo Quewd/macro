@@ -2,9 +2,9 @@
  * What the agent is told about itself on every wake. Until it has written
  * down what its owner has told it, the name in agent.json is what it knows.
  */
-import type { Module } from '@macro-inc/muppet/core/capability';
-import type { Exported } from '@macro-inc/muppet/core/code';
-import { scriptStart } from '@macro-inc/muppet/runtimes/pieces';
+import type { Module } from '@quewd/muppet/core/capability';
+import type { Exported } from '@quewd/muppet/core/code';
+import { scriptStart } from '@quewd/muppet/runtimes/pieces';
 import { fill } from '../../prompt/fill.ts';
 import introduceText from './introduce.md' with { type: 'text' };
 import introduceFallbackText from './introduce-fallback.md' with {
@@ -59,8 +59,8 @@ export type HelloScript = {
  * and must still resolve after the runtime under it changes.
  */
 export const packagedHello: HelloScript = {
-  script: { file: '@macro-inc/teammate/behavior/index.ts', name: 'Script' },
-  chat: { file: '@macro-inc/teammate/capabilities/chat' },
+  script: { file: '@quewd/teammate/behavior/index.ts', name: 'Script' },
+  chat: { file: '@quewd/teammate/capabilities/chat' },
 };
 
 /** What the agent replaces with its words; left in, the script doesn't type-check, so it never posts. */

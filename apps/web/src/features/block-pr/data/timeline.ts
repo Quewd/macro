@@ -51,7 +51,7 @@ function threadRootId(
  */
 export function buildTimeline(
   githubItems: GithubPullRequestComment[],
-  macroThreads: DiscussionThread[],
+  quewdThreads: DiscussionThread[],
   options: { hideBots?: boolean } = {}
 ): TimelineEntry[] {
   const entries: TimelineEntry[] = [];
@@ -126,7 +126,7 @@ export function buildTimeline(
     entry.ts = anchor + ++anchorOffset;
   }
 
-  for (const thread of macroThreads) {
+  for (const thread of quewdThreads) {
     entries.push({
       kind: 'macro-thread',
       ts: timestamp(thread.comments[0]?.createdAt),

@@ -1,4 +1,4 @@
-import type { Files } from '@macro-inc/muppet/core/state';
+import type { Files } from '@quewd/muppet/core/state';
 import type { z } from 'zod';
 
 /** The filesystem, injected. A superset of lib's `Files`. */

@@ -21,7 +21,7 @@ import type {
   MessageActions,
 } from '@core/messages/types';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import type { IUser } from '@core/user/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
@@ -809,7 +809,7 @@ export function ExternalChatView(props: {
                                 : composerNote(
                                     group(),
                                     getDisplayName(
-                                      tryMacroId(group().ownerId)
+                                      tryQuewdId(group().ownerId)
                                     ) || undefined
                                   )}
                             </span>

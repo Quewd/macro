@@ -4,7 +4,7 @@ The WhatsApp provider of external chats: personal accounts linked as devices,
 owner-bound pairing, rosters, adopting chats as the adder's own `ExternalChat`,
 ingest and sends from each person's own account. DSS serves `/whatsapp/*`;
 `services/whatsapp_session_service` runs the sessions and calls
-`domain::session::SessionService` in-process. They share no HTTP: only MacroDB
+`domain::session::SessionService` in-process. They share no HTTP: only QuewdDB
 rows and Postgres `NOTIFY` (`src/signals.rs`) sent inside the writing
 transaction. Timeline, sharing and `/external-chats` live in
 `crates/external_chat`.

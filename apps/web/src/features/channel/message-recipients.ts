@@ -3,7 +3,7 @@ import type { ReferredFrom } from '@components/app/split-layout/layoutManager';
 import type { CombinedRecipientItem, WithCustomUserInput } from '@core/user';
 import type { RecipientSourceInput } from '@core/user/recipient-source';
 import type { useSendMessageToPeople } from '@core/util/channels';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import { createMemo, createSignal } from 'solid-js';
 

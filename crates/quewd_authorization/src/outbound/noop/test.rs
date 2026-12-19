@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-#[should_panic(expected = "NoopMacroAuthJwtValidator cannot validate JWTs")]
+#[should_panic(expected = "NoopQuewdAuthJwtValidator cannot validate JWTs")]
 fn validate_panics() {
-    let _ = NoopMacroAuthJwtValidator.validate("jwt");
+    let _ = NoopQuewdAuthJwtValidator.validate("jwt");
 }

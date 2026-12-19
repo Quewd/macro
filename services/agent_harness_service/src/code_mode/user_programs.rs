@@ -2,7 +2,7 @@
 //! call can revise one.
 use agent_code_mode::domain::{CodeModeError, ExecutionId, UserPrograms};
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use redis::AsyncCommands as _;
 use serde::{Deserialize, Serialize};
 
@@ -33,7 +33,7 @@ pub struct RedisUserPrograms(pub redis::Client);
 impl UserPrograms for RedisUserPrograms {
     async fn save(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
         module: &str,
     ) -> Result<(), CodeModeError> {
@@ -55,7 +55,7 @@ impl UserPrograms for RedisUserPrograms {
 
     async fn get(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<Option<String>, CodeModeError> {
         let mut connection = self

@@ -17,8 +17,8 @@ use axum::{
 };
 use channels::domain::models::ChannelHistoryInfo;
 use channels::outbound::channel_name::batch_resolve_channel_names;
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, UserOrInternal};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use models_search::MatchType;
 use models_search::channel::{
     ChannelMessageSearchResponseItem, ChannelNameSearchRequest, ChannelNameSearchResponse,
@@ -123,7 +123,7 @@ pub(in crate::api::search) async fn enrich_channel_messages(
     }
 
     let viewer_user_id =
-        MacroUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
+        QuewdUserIdStr::parse_from_str(user_id).map_err(|_| SearchError::InvalidUserId)?;
     let channel_ids: Vec<Uuid> = {
         let mut seen = HashSet::new();
         results
@@ -337,7 +337,7 @@ pub fn router() -> Router<SearchHandlerState> {
 /// Internal viewer-aware channel name search used by AI NameSearch.
 pub async fn name_handler(
     State(ctx): State<SearchHandlerState>,
-    authorization: MacroAuthorizationExtractor<SearchAuthorizationService, InternalOnly>,
+    authorization: QuewdAuthorizationExtractor<SearchAuthorizationService, InternalOnly>,
     extract::Query(query_params): extract::Query<SearchPaginationParams>,
     extract::Json(req): extract::Json<ChannelNameSearchRequest>,
 ) -> Result<Json<ChannelNameSearchResponse>, SearchError> {
@@ -355,7 +355,7 @@ pub async fn name_handler(
         return Err(SearchError::InvalidPageSize);
     }
 
-    let user_id = MacroUserId::parse_from_str(&user_context.user_id)
+    let user_id = QuewdUserId::parse_from_str(&user_context.user_id)
         .map_err(|_| SearchError::InvalidUserId)?
         .lowercase();
     let cursor = query_params
@@ -383,7 +383,7 @@ pub async fn name_handler(
 /// a channel's name is matched word by word.
 async fn search_names_for<'a>(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
+    user_id: &QuewdUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     query: &str,
     match_type: MatchType,
     page_size: u32,
@@ -472,7 +472,7 @@ fn channel_search_terms(
 )]
 pub async fn handler(
     State(ctx): State<SearchHandlerState>,
-    authorization: MacroAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
+    authorization: QuewdAuthorizationExtractor<SearchAuthorizationService, UserOrInternal>,
     extract::Query(query_params): extract::Query<SearchPaginationParams>,
     extract::Json(req): extract::Json<ChannelSearchRequest>,
 ) -> Result<Json<ChannelSearchResponse>, SearchError> {
@@ -485,7 +485,7 @@ pub async fn handler(
     if user_id.is_empty() {
         return Err(SearchError::NoUserId);
     }
-    let user_id = MacroUserId::parse_from_str(&user_id)
+    let user_id = QuewdUserId::parse_from_str(&user_id)
         .map_err(|_| SearchError::InvalidUserId)?
         .lowercase();
 

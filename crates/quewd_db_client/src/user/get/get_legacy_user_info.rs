@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::QuewdUserId};
 use quewd_uuid::ShortUuidConverter;
 
 #[derive(Debug, serde::Serialize)]
@@ -24,7 +24,7 @@ pub struct LegacyUserInfo {
 #[tracing::instrument(skip(db), err)]
 pub async fn get_legacy_user_info(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<Lowercase<'_>>,
+    user_id: &QuewdUserId<Lowercase<'_>>,
 ) -> anyhow::Result<LegacyUserInfo> {
     let converter = ShortUuidConverter::default();
 

@@ -20,8 +20,8 @@ mod agent_session_settings {
     use super::super::EntityAccessLinks;
     use entity_access::domain::service::EntityAccessServiceImpl;
     use entity_access::outbound::PgAccessRepository;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-    use quewd_user_id::user_id::MacroUserIdStr;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+    use quewd_user_id::user_id::QuewdUserIdStr;
     use notification::domain::agent_session_settings::{
         AgentSessionNotificationKind, AgentSessionNotificationSettings,
         AgentSessionNotificationSettingsService, AgentSessionSettingsWriteError,
@@ -36,12 +36,12 @@ mod agent_session_settings {
     /// user-1's alone.
     const PRIVATE: Uuid = Uuid::from_u128(0x77777777_0000_0000_0000_000000000002);
 
-    fn user(n: u8) -> MacroUserIdStr<'static> {
+    fn user(n: u8) -> QuewdUserIdStr<'static> {
         let id = match n {
             1 => "macro|user-1@example.com",
             _ => "macro|user-2@example.com",
         };
-        MacroUserIdStr::parse_from_str(id).unwrap()
+        QuewdUserIdStr::parse_from_str(id).unwrap()
     }
 
     fn turn_ends_off() -> AgentSessionNotificationSettings {
@@ -51,7 +51,7 @@ mod agent_session_settings {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../../../fixtures", scripts("ping_links"))
     )]
     async fn settings_are_only_for_sessions_the_user_can_see(pool: PgPool) {

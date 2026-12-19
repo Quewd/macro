@@ -1,4 +1,4 @@
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 
 /**
  * An audio file in static file storage, such as a voice memo uploaded with
@@ -15,7 +15,7 @@ export class StaticAudio {
   ) {}
 
   /** A handle to an audio file already in static file storage. */
-  static byId(client: MacroClient, id: string): StaticAudio {
+  static byId(client: QuewdClient, id: string): StaticAudio {
     return new StaticAudio(id, `${client.hosts['static-files']}/file/${id}`);
   }
 }

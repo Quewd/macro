@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::moves::{ComputerMoves, MoveStage, StartMoveError};
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_move_holds_capacity_on_its_target_and_flips_in_one_transaction(pool: PgPool) {
     insert_team(&pool).await;
     let repo = PgComputerRepo::new(pool.clone());

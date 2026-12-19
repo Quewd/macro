@@ -16,7 +16,7 @@ mod queued;
 mod test;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tracing::Instrument;
 use uuid::Uuid;
 
@@ -185,7 +185,7 @@ where
     #[tracing::instrument(name = "agent_mailbox.ensure", skip_all, fields(agent_mailbox.created, agent_mailbox.teammates_off), err)]
     async fn ensure(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<(AgentMailbox, ProvisionedMailbox), AgentMailboxError> {
         // Only a seated agent teammate uses a mailbox: a removed one keeps its
         // account, and must neither reach a mailbox a failed release left
@@ -303,7 +303,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<MailboxAddress, AgentMailboxError> {
         let (_, provisioned) = self.ensure(agent).await?;
         Ok(MailboxAddress {
@@ -316,7 +316,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.message_count), err)]
     pub async fn list_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> Result<MessageList, AgentMailboxError> {
         validate_page(&page)?;
@@ -328,7 +328,7 @@ where
     /// the agent first uses it.
     async fn existing(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProvisionedMailbox>, AgentMailboxError> {
         let mailbox = self.repository.mailbox(agent).await.map_err(internal)?;
         Ok(mailbox
@@ -342,7 +342,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.exists), err)]
     pub async fn existing_address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<MailboxAddress>, AgentMailboxError> {
         let existing = self.existing(agent).await?;
         tracing::Span::current().record("agent_mailbox.exists", existing.is_some());
@@ -357,7 +357,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.message_count), err)]
     pub async fn existing_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> Result<MessageList, AgentMailboxError> {
         validate_page(&page)?;
@@ -376,7 +376,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn existing_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<OverseenMailMessage, AgentMailboxError> {
         let provisioned = self
@@ -417,7 +417,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.text_from_html), err)]
     pub async fn read_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<MailMessage, AgentMailboxError> {
         let (_, provisioned) = self.ensure(agent).await?;
@@ -448,7 +448,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.recipient_count = message.to.len() + message.cc.len()), err)]
     pub async fn send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         message: OutgoingMessage,
     ) -> Result<SendOutcome, AgentMailboxError> {
@@ -500,7 +500,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub async fn reply(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
         idempotency_key: Uuid,
         reply: ReplyMessage,
@@ -572,7 +572,7 @@ where
     /// it.
     async fn finish_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         mut indexed: IndexedMessage,
         send_key: Uuid,
@@ -606,7 +606,7 @@ where
     /// answered as it stands.
     async fn queue(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         mut indexed: IndexedMessage,
         send_key: Uuid,
@@ -638,7 +638,7 @@ where
     /// ago; then the provider's window is unknown, and a whole one is waited.
     async fn provider_retry_at(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<DateTime<Utc>, AgentMailboxError> {
         let now = Utc::now();
         let caps = self
@@ -657,7 +657,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.message_count), err)]
     pub async fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&IndexCursor>,
     ) -> Result<IndexPage, AgentMailboxError> {
         let messages = self
@@ -683,7 +683,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.body_fetched, agent_mailbox.text_from_html), err)]
     pub async fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<IndexedMessage, AgentMailboxError> {
         let found = self
@@ -844,7 +844,7 @@ where
     /// fit it.
     async fn count_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         send_key: Uuid,
     ) -> Result<Admission, AgentMailboxError> {
         let reservation = self
@@ -869,7 +869,7 @@ where
     #[tracing::instrument(skip_all, fields(agent_mailbox.arrival_count), err)]
     pub async fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
     ) -> Result<WakeArrivals, AgentMailboxError> {
         self.ensure(agent).await?;
@@ -890,7 +890,7 @@ where
     /// too; a create that finds the row gone deletes what it made. The
     /// provider mailbox goes first, so a failure leaves the row for a retry.
     #[tracing::instrument(name = "agent_mailbox.release", skip_all, fields(agent_mailbox.had_mailbox), err)]
-    pub async fn release(&self, agent: &MacroUserIdStr<'_>) -> Result<(), AgentMailboxError> {
+    pub async fn release(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), AgentMailboxError> {
         // Its failed attempts go with it, so a release never leaves a retry.
         self.repository
             .clear_provisioning(agent)
@@ -1020,48 +1020,48 @@ pub trait AgentMailboxUseCases: Send + Sync + 'static {
     /// See [`AgentMailboxService::address`].
     fn address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxAddress, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::list_messages`].
     fn list_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> impl Future<Output = Result<MessageList, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::read_message`].
     fn read_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<MailMessage, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::existing_address`].
     fn existing_address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<MailboxAddress>, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::existing_messages`].
     fn existing_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> impl Future<Output = Result<MessageList, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::existing_message`].
     fn existing_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<OverseenMailMessage, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::send`].
     fn send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         message: OutgoingMessage,
     ) -> impl Future<Output = Result<SendOutcome, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::reply`].
     fn reply(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
         idempotency_key: Uuid,
         reply: ReplyMessage,
@@ -1069,45 +1069,45 @@ pub trait AgentMailboxUseCases: Send + Sync + 'static {
     /// See [`AgentMailboxService::cancel_queued`].
     fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> impl Future<Output = Result<(), AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::send_caps`].
     fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<SendCaps, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::provision`].
     fn provision(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxAddress, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::setup`].
     fn setup(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxSetup, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::release`].
     fn release(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::wake_arrivals`].
     fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
     ) -> impl Future<Output = Result<WakeArrivals, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::indexed_messages`].
     fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&IndexCursor>,
     ) -> impl Future<Output = Result<IndexPage, AgentMailboxError>> + Send;
     /// See [`AgentMailboxService::indexed_message`].
     fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<IndexedMessage, AgentMailboxError>> + Send;
 }
@@ -1123,14 +1123,14 @@ where
 {
     fn address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxAddress, AgentMailboxError>> + Send {
         AgentMailboxService::address(self, agent)
     }
 
     fn list_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> impl Future<Output = Result<MessageList, AgentMailboxError>> + Send {
         AgentMailboxService::list_messages(self, agent, page)
@@ -1138,7 +1138,7 @@ where
 
     fn read_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<MailMessage, AgentMailboxError>> + Send {
         AgentMailboxService::read_message(self, agent, message)
@@ -1146,14 +1146,14 @@ where
 
     fn existing_address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<MailboxAddress>, AgentMailboxError>> + Send {
         AgentMailboxService::existing_address(self, agent)
     }
 
     fn existing_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         page: MessagePage,
     ) -> impl Future<Output = Result<MessageList, AgentMailboxError>> + Send {
         AgentMailboxService::existing_messages(self, agent, page)
@@ -1161,7 +1161,7 @@ where
 
     fn existing_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<OverseenMailMessage, AgentMailboxError>> + Send {
         AgentMailboxService::existing_message(self, agent, message)
@@ -1169,7 +1169,7 @@ where
 
     fn send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         message: OutgoingMessage,
     ) -> impl Future<Output = Result<SendOutcome, AgentMailboxError>> + Send {
@@ -1178,7 +1178,7 @@ where
 
     fn reply(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
         idempotency_key: Uuid,
         reply: ReplyMessage,
@@ -1188,7 +1188,7 @@ where
 
     fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> impl Future<Output = Result<(), AgentMailboxError>> + Send {
         AgentMailboxService::cancel_queued(self, agent, queued)
@@ -1196,35 +1196,35 @@ where
 
     fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<SendCaps, AgentMailboxError>> + Send {
         AgentMailboxService::send_caps(self, agent)
     }
 
     fn provision(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxAddress, AgentMailboxError>> + Send {
         AgentMailboxService::provision(self, agent)
     }
 
     fn setup(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<MailboxSetup, AgentMailboxError>> + Send {
         AgentMailboxService::setup(self, agent)
     }
 
     fn release(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), AgentMailboxError>> + Send {
         AgentMailboxService::release(self, agent)
     }
 
     fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
     ) -> impl Future<Output = Result<WakeArrivals, AgentMailboxError>> + Send {
         AgentMailboxService::wake_arrivals(self, agent, after)
@@ -1232,7 +1232,7 @@ where
 
     fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&IndexCursor>,
     ) -> impl Future<Output = Result<IndexPage, AgentMailboxError>> + Send {
         AgentMailboxService::indexed_messages(self, agent, after)
@@ -1240,7 +1240,7 @@ where
 
     fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> impl Future<Output = Result<IndexedMessage, AgentMailboxError>> + Send {
         AgentMailboxService::indexed_message(self, agent, message)

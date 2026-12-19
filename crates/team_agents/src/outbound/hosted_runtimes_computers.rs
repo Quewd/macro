@@ -10,7 +10,7 @@ use hosted_runtimes::domain::{
     runtime_update::RuntimeUpdates,
     service::{Clock, ComputerError, ComputerService},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{
@@ -124,7 +124,7 @@ where
     #[tracing::instrument(skip_all, err)]
     async fn require_purchase_rollout(
         &self,
-        buyer: &MacroUserIdStr<'static>,
+        buyer: &QuewdUserIdStr<'static>,
     ) -> Result<(), TeamAgentError> {
         self.service
             .require_rollout(buyer)
@@ -152,7 +152,7 @@ where
     async fn computer_for_agent(
         &self,
         team_id: Uuid,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ComputerId>, TeamAgentError> {
         self.agents
             .computer_for_agent(team_id, agent)
@@ -163,7 +163,7 @@ where
     async fn agent_of(
         &self,
         computer_id: ComputerId,
-    ) -> Result<Option<MacroUserIdStr<'static>>, TeamAgentError> {
+    ) -> Result<Option<QuewdUserIdStr<'static>>, TeamAgentError> {
         self.agents
             .agent_of(computer_id)
             .await

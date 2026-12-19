@@ -27,28 +27,28 @@ describe('native call binary compatibility', () => {
     platform.version = '16';
     platform.native = true;
     platform.enabled = true;
-    delete window.__MACRO_ANDROID_CALL_KIT__;
+    delete window.__QUEWD_ANDROID_CALL_KIT__;
   });
   afterEach(() => {
-    delete window.__MACRO_ANDROID_CALL_KIT__;
+    delete window.__QUEWD_ANDROID_CALL_KIT__;
   });
   it('keeps older Android APKs on browser media even with a new frontend', () => {
     expect(isNativeCallEnabled()).toBe(false);
   });
   it('enables native calling only when the binary advertises the plugin', () => {
-    window.__MACRO_ANDROID_CALL_KIT__ = true;
+    window.__QUEWD_ANDROID_CALL_KIT__ = true;
     expect(isNativeCallEnabled()).toBe(true);
   });
   it.each(['7.0', '7.1.2', 'unknown'])(
     'preserves browser calling on unsupported Android %s',
     (version) => {
-      window.__MACRO_ANDROID_CALL_KIT__ = true;
+      window.__QUEWD_ANDROID_CALL_KIT__ = true;
       platform.version = version;
       expect(isNativeCallEnabled()).toBe(false);
     }
   );
   it('supports the minimum Telecom version, Android 8', () => {
-    window.__MACRO_ANDROID_CALL_KIT__ = true;
+    window.__QUEWD_ANDROID_CALL_KIT__ = true;
     platform.version = '8.0.0';
     expect(isNativeCallEnabled()).toBe(true);
   });
@@ -59,13 +59,13 @@ describe('native call binary compatibility', () => {
   it.each(['web', 'desktop'])(
     'keeps %s calling in the browser session',
     (os) => {
-      window.__MACRO_ANDROID_CALL_KIT__ = true;
+      window.__QUEWD_ANDROID_CALL_KIT__ = true;
       platform.os = os;
       expect(isNativeCallEnabled()).toBe(false);
     }
   );
   it('runs meetings natively only in the iOS app, not on native Android', () => {
-    window.__MACRO_ANDROID_CALL_KIT__ = true;
+    window.__QUEWD_ANDROID_CALL_KIT__ = true;
     expect(isNativeCallEnabled()).toBe(true);
     expect(isNativeIosCallKitEnabled()).toBe(false);
     platform.os = 'ios';

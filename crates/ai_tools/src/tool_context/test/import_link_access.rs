@@ -7,7 +7,7 @@ use import::domain::{
     models::{ImportSource, RunStatus},
     ports::{ImportRepo, ImportVisibility, NotionRunRepo, SharedEntity, WorkspaceWriter},
 };
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;
@@ -15,17 +15,17 @@ mod drive;
 mod host;
 
 struct Users {
-    owner: MacroUserIdStr<'static>,
-    teammate: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
+    teammate: QuewdUserIdStr<'static>,
     team: Uuid,
 }
 
 async fn users(pool: &PgPool) -> anyhow::Result<Users> {
     let run = Uuid::now_v7();
-    let owner = MacroUserIdStr::parse_from_str(&format!("macro|import-owner-{run}@example.com"))?
+    let owner = QuewdUserIdStr::parse_from_str(&format!("macro|import-owner-{run}@example.com"))?
         .into_owned();
     let teammate =
-        MacroUserIdStr::parse_from_str(&format!("macro|import-teammate-{run}@example.com"))?
+        QuewdUserIdStr::parse_from_str(&format!("macro|import-teammate-{run}@example.com"))?
             .into_owned();
     for user in [&owner, &teammate] {
         let id = Uuid::now_v7();
@@ -48,12 +48,12 @@ async fn users(pool: &PgPool) -> anyhow::Result<Users> {
     })
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn personal_imports_deny_teammate_link_access(pool: PgPool) -> anyhow::Result<()> {
     imported_access(&pool, ImportVisibility::Personal, None).await
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn shared_imports_retain_teammate_link_access(pool: PgPool) -> anyhow::Result<()> {
     imported_access(&pool, ImportVisibility::Shared, Some(AccessLevel::Edit)).await
 }
@@ -150,7 +150,7 @@ async fn imported_access(
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn team_folder_link_does_not_open_an_owner_only_child(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     let host = host::host(&pool).await;
@@ -220,7 +220,7 @@ fn no_connections() -> Arc<connectors::Connectors> {
     Arc::new(connectors::fake::FakeConnectors::new().build())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_new_personal_child_of_a_previously_shared_folder_stays_owner_only(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -343,7 +343,7 @@ async fn a_new_personal_child_of_a_previously_shared_folder_stays_owner_only(
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn the_personal_mirror_root_and_paths_survive_two_runs(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     let host = host::host(&pool).await;
@@ -398,7 +398,7 @@ async fn the_personal_mirror_root_and_paths_survive_two_runs(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn an_imported_folder_whose_name_is_taken_is_numbered(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     let host = host::host(&pool).await;
@@ -423,7 +423,7 @@ async fn an_imported_folder_whose_name_is_taken_is_numbered(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn teamless_shared_imports_keep_markdown_defaults(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     sqlx::query!(
@@ -501,7 +501,7 @@ async fn teamless_shared_imports_keep_markdown_defaults(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn shared_imports_keep_assignee_access_with_links_off(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     sqlx::query!(
@@ -560,7 +560,7 @@ async fn shared_imports_keep_assignee_access_with_links_off(pool: PgPool) -> any
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn omitted_personal_assignees_are_counted_once_in_the_import_report(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -641,7 +641,7 @@ async fn omitted_personal_assignees_are_counted_once_in_the_import_report(
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn a_shared_assignee_replay_grants_only_the_previously_omitted_assignee(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -696,7 +696,7 @@ async fn a_shared_assignee_replay_grants_only_the_previously_omitted_assignee(
     Ok(())
 }
 
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn an_assignee_replay_roster_outage_remains_retryable(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     let mut host = host::host(&pool).await;
@@ -773,7 +773,7 @@ impl<'writer> tracing_subscriber::fmt::MakeWriter<'writer> for Captured {
 /// then a roster read and a member list that fail, and a tag that cannot be
 /// created and one that cannot be attached.
 // Uses `EnvFilter` from `tracing-subscriber`'s `env-filter` feature.
-#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::QUEWD_DB_MIGRATIONS")]
 async fn an_imported_task_keeps_user_emails_out_of_traces(pool: PgPool) -> anyhow::Result<()> {
     let users = users(&pool).await?;
     let host = host::host(&pool).await;

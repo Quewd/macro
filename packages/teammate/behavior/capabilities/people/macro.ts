@@ -1,4 +1,4 @@
-import type { Quewd } from '@macro-inc/sdk';
+import type { Quewd } from '@quewd/sdk';
 
 /** Who wrote a message, by Quewd's record, and whether it was in a DM. */
 export type Author = {

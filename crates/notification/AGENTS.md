@@ -7,7 +7,7 @@ channel settings combine only in `channel_delivery`.
 
 ## Checks
 
-- `cargo test -p notification --all-features` (local MacroDB and Redis).
+- `cargo test -p notification --all-features` (local QuewdDB and Redis).
 - Test edits: `RUSTFLAGS=-Dwarnings cargo check -p notification --all-features
   --tests` (clippy skips test-only code; CI rejects its warnings).
 

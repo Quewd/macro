@@ -27,7 +27,7 @@ use std::time::Duration;
 
 use agent_runtime_protocol::domain::tool_approval::ToolApprovalStatus;
 use bytes::Bytes;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use tokio::sync::mpsc;
 
 use crate::domain::error::EgressError;
@@ -59,19 +59,19 @@ pub const HOLD_LIMIT_WITH_PROGRESS: Duration = Duration::from_secs(30 * 60);
 pub const HOLD_LIMIT: Duration = Duration::from_secs(4 * 60);
 
 /// The server slug Quewd's own tools are held under.
-pub const MACRO_SERVER_SLUG: &str = "macro";
+pub const QUEWD_SERVER_SLUG: &str = "macro";
 
 /// Quewd's tools that use nobody's access: looking things up on the public
 /// web, and Quewd's help about itself. Everything else on Quewd's server
 /// reads or changes the owner's own data, and every connected app is the
 /// owner's own account.
-const MACRO_TOOLS_WITHOUT_OWNER_ACCESS: [&str; 3] = ["WebSearch", "WebFetch", "SelfKnowledge"];
+const QUEWD_TOOLS_WITHOUT_OWNER_ACCESS: [&str; 3] = ["WebSearch", "WebFetch", "SelfKnowledge"];
 
 /// Whether calling `tool` on `server_slug` spends the owner's access, and so
 /// waits for them in a turn somebody else prompted.
 #[must_use]
 pub fn spends_owner_access(server_slug: &str, tool: &str) -> bool {
-    server_slug != MACRO_SERVER_SLUG || !MACRO_TOOLS_WITHOUT_OWNER_ACCESS.contains(&tool)
+    server_slug != QUEWD_SERVER_SLUG || !QUEWD_TOOLS_WITHOUT_OWNER_ACCESS.contains(&tool)
 }
 
 /// Connected apps whose tools that change the owner's data wait for the
@@ -157,7 +157,7 @@ pub struct HeldCall {
     /// The session whose agent made it.
     pub session: AgentSessionId,
     /// The owner whose approval it waits on.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// Who prompted the turn it was made in.
     pub prompter: TurnPrompter,
     /// `macro`, or the connected app's slug.
@@ -336,7 +336,7 @@ pub struct InProcessCall {
     /// The session whose agent made it.
     pub session: AgentSessionId,
     /// The owner whose approval it waits on.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// Who prompted the turn it was made in.
     pub prompter: TurnPrompter,
     /// `macro`, or the connected app's slug.
@@ -402,7 +402,7 @@ pub trait ToolApprovalAnswers: Send + Sync + 'static {
         session: AgentSessionId,
         id: ToolApprovalId,
         answer: ApprovalAnswer,
-        by: &MacroUserIdStr<'static>,
+        by: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<ToolApproval, ToolApprovalError>> + Send;
 
     /// Stop holding every call `session` is waiting on: its turn ended, it
@@ -419,7 +419,7 @@ impl<Answers: ToolApprovalAnswers> ToolApprovalAnswers for Arc<Answers> {
         session: AgentSessionId,
         id: ToolApprovalId,
         answer: ApprovalAnswer,
-        by: &MacroUserIdStr<'static>,
+        by: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<ToolApproval, ToolApprovalError>> + Send {
         (**self).answer(session, id, answer, by)
     }
@@ -444,7 +444,7 @@ where
         session: AgentSessionId,
         id: ToolApprovalId,
         answer: ApprovalAnswer,
-        by: &MacroUserIdStr<'static>,
+        by: &QuewdUserIdStr<'static>,
     ) -> Result<ToolApproval, ToolApprovalError> {
         let approval = self
             .inner
@@ -490,7 +490,7 @@ where
         &self,
         id: ToolApprovalId,
         status: ToolApprovalStatus,
-        by: Option<&MacroUserIdStr<'static>>,
+        by: Option<&QuewdUserIdStr<'static>>,
     ) -> Result<Option<ToolApproval>, EgressError> {
         self.settle(id, status, by, false).await
     }
@@ -500,7 +500,7 @@ where
         &self,
         id: ToolApprovalId,
         status: ToolApprovalStatus,
-        by: Option<&MacroUserIdStr<'static>>,
+        by: Option<&QuewdUserIdStr<'static>>,
         remembered: bool,
     ) -> Result<Option<ToolApproval>, EgressError> {
         let resolved = self.store.resolve(id, status, by, remembered).await?;
@@ -567,7 +567,7 @@ where
     async fn approve_for_good(
         &self,
         approval: &ToolApproval,
-        by: &MacroUserIdStr<'static>,
+        by: &QuewdUserIdStr<'static>,
     ) -> Result<ToolApproval, ToolApprovalError> {
         let standing =
             StandingApproval::covering(approval, by).ok_or(ToolApprovalError::NobodyToRemember)?;

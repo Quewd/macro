@@ -1,5 +1,5 @@
 import PdfJsWorker from '@block-pdf/PdfViewer/pdfjs-worker?worker';
-import type { Span } from '@macro-inc/observability';
+import type { Span } from '@quewd/observability';
 import { loadDocumentFile } from '@queries/storage/binary-document';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';

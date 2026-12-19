@@ -1,8 +1,8 @@
 //! Memory research can't reach mail or calendars, whatever the model asks.
 use std::sync::Mutex;
 
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::types::Uuid;
 
 use super::*;
@@ -58,7 +58,7 @@ impl MailFiles for Unavailable {
 }
 
 fn caller() -> RequestContext {
-    RequestContext::new(MacroUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap())
+    RequestContext::new(QuewdUserIdStr::try_from("macro|ada@example.com".to_owned()).unwrap())
 }
 
 async fn call<M: MailFiles>(
@@ -272,7 +272,7 @@ async fn a_tool_this_rule_does_not_know_is_refused() {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_database_tells_saved_attachments_from_written_documents(pool: PgPool) {
     // Only the link between a document and an attachment matters here.
     let mut tx = pool.begin().await.unwrap();
@@ -295,7 +295,7 @@ async fn the_database_tells_saved_attachments_from_written_documents(pool: PgPoo
 }
 
 /// The file stays when its message or inbox goes, and so does where it came from.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_file_from_mail_stays_one_after_its_mail_is_gone(pool: PgPool) {
     const COPY: &str = "0196a000-0000-7000-8000-00000000000c";
     let mut db = pool.acquire().await.unwrap();
@@ -345,7 +345,7 @@ async fn a_file_from_mail_stays_one_after_its_mail_is_gone(pool: PgPool) {
 }
 
 /// An agent may have written what it read in mail or a calendar.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_document_an_agent_wrote_counts_as_one_from_mail(pool: PgPool) {
     const OPENED: &str = "0196a000-0000-7000-8000-00000000000c";
     const EDITED: &str = "0196a000-0000-7000-8000-00000000000d";

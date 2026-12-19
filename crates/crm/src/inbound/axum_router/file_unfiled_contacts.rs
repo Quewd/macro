@@ -6,7 +6,7 @@ use axum::{
     Json,
     extract::{Path, State},
 };
-use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, QuewdAuthorizationExtractor, QuewdAuthorizationService};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -116,14 +116,14 @@ impl FileUnfiledContactsResponse {
 /// busy for five seconds is one).
 #[tracing::instrument(skip_all, fields(%team_id, dry_run = request.dry_run), err)]
 pub async fn handler<C, St, Eas, Auth>(
-    _auth: MacroAuthorizationExtractor<Auth, InternalOnly>,
+    _auth: QuewdAuthorizationExtractor<Auth, InternalOnly>,
     State(state): State<CrmRouterState<C, St, Eas, Auth>>,
     Path(team_id): Path<Uuid>,
     Json(request): Json<FileUnfiledContactsRequest>,
 ) -> Result<Json<FileUnfiledContactsResponse>, CrmError>
 where
     C: ContactFilingService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     if request.limit == 0 || request.limit > MAX_FILING_BATCH {
         return Err(CrmError::InvalidRequest(format!(

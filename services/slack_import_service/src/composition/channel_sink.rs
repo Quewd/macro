@@ -16,7 +16,7 @@ use channels::{
 use chrono::{DateTime, Utc};
 use entity_access::domain::ports::EntityAccessService;
 use import::outbound::pg_import_repo::targets as ledger;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use messages::{
     domain::historical as messages_model, outbound::pg_message_repo::PgMessageRepository,
 };
@@ -215,7 +215,7 @@ impl<A: EntityAccessService> HistoricalSink for ChannelImportSink<A> {
 impl<A: EntityAccessService> ImportTargets for ChannelImportSink<A> {
     async fn find_dm(
         &self,
-        pair: &[MacroUserIdStr<'static>; 2],
+        pair: &[QuewdUserIdStr<'static>; 2],
     ) -> PortResult<Option<TargetFacts>> {
         let pair =
             DmPair::new(pair[0].clone(), pair[1].clone()).map_err(|_| ImportError::InvalidInput)?;

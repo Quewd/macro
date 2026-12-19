@@ -1,7 +1,7 @@
 use super::*;
 use crate::outbound::postgres::test::folder_fixture;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 
 async fn item(repository: &PgRepository, base: &Record, name: &str, kind: ItemKind) -> Record {
     let mut item = base.clone();
@@ -34,7 +34,7 @@ fn names(rows: &[RankedRecord]) -> Vec<&str> {
         .collect()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn pages_run_by_name_and_resume_after_the_last_row(pool: PgPool) {
     let (repository, actor, record) = folder_fixture(pool).await;
     let team = record.metadata.team_id;
@@ -70,7 +70,7 @@ async fn pages_run_by_name_and_resume_after_the_last_row(pool: PgPool) {
     assert!(last.is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn search_pages_keep_their_ranking_when_the_item_a_page_ended_on_changes(pool: PgPool) {
     let (repository, actor, record) = folder_fixture(pool).await;
     let team = record.metadata.team_id;
@@ -113,7 +113,7 @@ async fn search_pages_keep_their_ranking_when_the_item_a_page_ended_on_changes(p
     assert_eq!(rest, ["Google Drive", "Gogle typo"]);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn filters_keep_kinds_folders_favorites_and_managed_items(pool: PgPool) {
     let (repository, owner, record) = folder_fixture(pool.clone()).await;
     let team = record.metadata.team_id;
@@ -175,7 +175,7 @@ async fn filters_keep_kinds_folders_favorites_and_managed_items(pool: PgPool) {
 
     // A member sees the team-shared item but manages none of the owner's.
     let member = Actor {
-        user_id: MacroUserIdStr::parse_from_str("macro|member@example.test")
+        user_id: QuewdUserIdStr::parse_from_str("macro|member@example.test")
             .expect("fixture")
             .into_owned(),
     };

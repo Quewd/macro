@@ -1,4 +1,4 @@
-import { AskMacroButton } from '@app/features/chat/ChatWithAgentButton';
+import { AskQuewdButton } from '@app/features/chat/ChatWithAgentButton';
 import type { EmailThreadListNavigation } from '@app/features/email-thread/context/email-thread-context';
 import { useEmailThreadState } from '@app/features/email-thread/context/email-thread-state-context';
 import type { BlockTool } from '@components/app/block-tool';
@@ -26,7 +26,7 @@ export function emailThreadMenu(actions: EmailThreadMenuActions): BlockTool[] {
     actions.markNotDone,
     actions.markUnread,
     actions.markRead,
-    actions.askMacro,
+    actions.askQuewd,
     actions.draftReply,
     actions.createTask,
     actions.createEvent,
@@ -152,7 +152,7 @@ export function EmailThreadActions(props: {
       <HeaderActionGroup label="Actions" size="md">
         <Show when={context.thread()?.db_id}>
           {(id) => (
-            <AskMacroButton
+            <AskQuewdButton
               grouped
               size="icon-md"
               entity={{ type: 'email', id: id(), name: props.title }}

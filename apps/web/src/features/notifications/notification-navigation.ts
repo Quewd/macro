@@ -28,7 +28,7 @@ import {
   enablePasswords,
   enableWhatsappLinked,
   isFeatureEnabled,
-  USE_MACRO_PR_SUMMARY_BLOCK,
+  USE_QUEWD_PR_SUMMARY_BLOCK,
 } from '@core/constant/featureFlags';
 import { COMMENT_LINK_PARAM } from '@core/messages/comment-link';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -36,7 +36,7 @@ import type { NotificationType } from '@core/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
-import { Telemetry } from '@macro-inc/observability';
+import { Telemetry } from '@quewd/observability';
 import { getNotificationById } from '@queries/notification/user-notifications';
 import type { PushNotificationNavigation } from '@service-notification/generated/schemas/pushNotificationNavigation';
 import { errAsync, ResultAsync } from 'neverthrow';
@@ -717,7 +717,7 @@ function getSupportedHandler(
           return null;
         }
         return async (lm: SplitManager, newSplit: boolean = false) => {
-          if (USE_MACRO_PR_SUMMARY_BLOCK) {
+          if (USE_QUEWD_PR_SUMMARY_BLOCK) {
             openSplitIfNotOpen(lm, 'pr', notification.entity_id, {
               newSplit,
               sourceHandle,

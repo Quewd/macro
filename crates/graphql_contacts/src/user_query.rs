@@ -5,7 +5,7 @@ use contacts::domain::models::{
     people::{NamedPeopleQuery, PeopleSearchLimit},
     query::{ContactLookup, ContactSearch},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_pagination::Base64Str;
 
 use crate::ContactsGraphqlContext;
@@ -76,12 +76,12 @@ impl GraphqlContactMatching {
 
 /// Flattenable directory fields of an already-authenticated GraphQL viewer.
 pub struct GraphqlContactsQuery {
-    viewer: MacroUserIdStr<'static>,
+    viewer: QuewdUserIdStr<'static>,
 }
 
 impl GraphqlContactsQuery {
     /// Construct from the authenticated root's viewer, never a client-provided ID.
-    pub fn new(viewer: MacroUserIdStr<'static>) -> Self {
+    pub fn new(viewer: QuewdUserIdStr<'static>) -> Self {
         Self { viewer }
     }
 
@@ -128,7 +128,7 @@ impl GraphqlContactsQuery {
         }
         let ids = user_ids
             .into_iter()
-            .map(|id| MacroUserIdStr::try_from(id.to_string()).map_err(|_| bad_input()))
+            .map(|id| QuewdUserIdStr::try_from(id.to_string()).map_err(|_| bad_input()))
             .collect::<Result<Vec<_>, _>>()?;
         self.lookup(ctx, ContactLookup::new(ids).ok_or_else(bad_input)?)
             .await
@@ -149,7 +149,7 @@ impl GraphqlContactsQuery {
         }
         let ids = emails
             .into_iter()
-            .map(|email| MacroUserIdStr::try_from_email(&email).map_err(|_| bad_input()))
+            .map(|email| QuewdUserIdStr::try_from_email(&email).map_err(|_| bad_input()))
             .collect::<Result<Vec<_>, _>>()?;
         self.lookup(ctx, ContactLookup::new(ids).ok_or_else(bad_input)?)
             .await

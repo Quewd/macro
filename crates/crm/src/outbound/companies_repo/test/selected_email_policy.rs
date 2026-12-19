@@ -9,7 +9,7 @@ use crate::domain::email_rules::{
     EmailInclusionRule, EmailRuleDefinitionError, EmailRuleSet, MAX_EMAIL_RULE_BYTES,
 };
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -56,7 +56,7 @@ async fn selected_enabled(pool: &PgPool, team: Uuid) -> sqlx::Result<bool> {
     .await
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn crm_viewing_denial_preserves_private_policy_control(pool: PgPool) -> anyhow::Result<()> {
     let (team, link) = setup(&pool).await?;
     let version = seed_selected(&pool, team).await?;
@@ -121,7 +121,7 @@ async fn crm_viewing_denial_preserves_private_policy_control(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn address_targets_keep_the_existing_contact_byte_limit(pool: PgPool) -> anyhow::Result<()> {
     let (team, _) = setup(&pool).await?;
     let address = format!("{}@example.org", "x".repeat(308));
@@ -147,7 +147,7 @@ async fn address_targets_keep_the_existing_contact_byte_limit(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rule_size_validation_agrees_with_the_storage_boundary(pool: PgPool) -> anyhow::Result<()> {
     let (team, link) = setup(&pool).await?;
     // Valid address lengths: 64-byte local + @ + 189-byte domain = 254.
@@ -218,7 +218,7 @@ async fn foundation_preserves_existing_all_mail_consent(pool: PgPool) -> anyhow:
         .await?;
     let before = sqlx::migrate::Migrator {
         migrations: std::borrow::Cow::Owned(
-            MACRO_DB_MIGRATIONS
+            QUEWD_DB_MIGRATIONS
                 .iter()
                 .filter(|m| m.version < 20261116164513)
                 .cloned()
@@ -240,7 +240,7 @@ async fn foundation_preserves_existing_all_mail_consent(pool: PgPool) -> anyhow:
         "INSERT INTO crm_email_consent (team_id, user_id, link_id, enabled) VALUES ($1, $2, $3, TRUE)",
         team, OWNER, link
     ).execute(&pool).await?;
-    MACRO_DB_MIGRATIONS.run(&pool).await?;
+    QUEWD_DB_MIGRATIONS.run(&pool).await?;
     let state = sqlx::query!(
         "SELECT enabled, mode, selected_enabled, active_rule_revision, policy_version FROM crm_email_consent WHERE team_id = $1 AND user_id = $2",
         team, OWNER
@@ -259,7 +259,7 @@ async fn foundation_preserves_existing_all_mail_consent(pool: PgPool) -> anyhow:
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn compatible_readers_recognize_selected_and_old_writes_cannot_expand_it(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -320,7 +320,7 @@ async fn compatible_readers_recognize_selected_and_old_writes_cannot_expand_it(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn selected_grants_bind_revision_to_member_and_mailbox(pool: PgPool) -> anyhow::Result<()> {
     let (team, _link) = setup(&pool).await?;
     let other_link = insert_email_link(&pool, OWNER, "secondary@example.com").await?;
@@ -372,7 +372,7 @@ async fn selected_grants_bind_revision_to_member_and_mailbox(pool: PgPool) -> an
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn mailbox_changes_revoke_selected_without_reactivation(pool: PgPool) -> anyhow::Result<()> {
     let (team, link) = setup(&pool).await?;
     let version = seed_selected(&pool, team).await?;
@@ -440,7 +440,7 @@ async fn mailbox_changes_revoke_selected_without_reactivation(pool: PgPool) -> a
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn membership_and_mailbox_deletion_remove_private_policy_history(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -521,7 +521,7 @@ async fn membership_and_mailbox_deletion_remove_private_policy_history(
 
 /// The migration runs before all inline readers have been upgraded. A selected
 /// row at that point violates the rollout premise, even if its grant is off.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn eligibility_upgrade_refuses_preexisting_selected_mode(pool: PgPool) -> anyhow::Result<()> {
     let (team, _) = setup(&pool).await?;
     seed_selected(&pool, team).await?;

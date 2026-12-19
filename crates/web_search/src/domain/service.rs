@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use ai_billing::AiAdmissionService;
 use ai_usage::{AiFeature, UsageContext, UsageRecorder};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::models::{
@@ -22,14 +22,14 @@ mod test;
 #[derive(Debug, Clone)]
 pub struct WebCaller {
     /// The user whose allowance pays for the request.
-    pub user: MacroUserIdStr<'static>,
+    pub user: QuewdUserIdStr<'static>,
     /// The entity the request relates to (a chat or agent session), if any.
     pub entity: Option<Uuid>,
 }
 
 impl WebCaller {
     /// A request attributed only to `user`.
-    pub fn user(user: MacroUserIdStr<'static>) -> Self {
+    pub fn user(user: QuewdUserIdStr<'static>) -> Self {
         Self { user, entity: None }
     }
 }

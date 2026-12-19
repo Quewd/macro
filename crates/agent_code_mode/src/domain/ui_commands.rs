@@ -19,7 +19,7 @@ use agent_session::domain::model::{AgentSessionId, TurnPrompter, UiClientId};
 use ai_toolset::actor::ToolActor;
 use async_trait::async_trait;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -113,7 +113,7 @@ pub struct UiCommandFrame {
     /// Identifies this command.
     pub command_id: Uuid,
     /// The person it is for; a tab signed in as anybody else ignores it.
-    pub user_id: MacroUserIdStr<'static>,
+    pub user_id: QuewdUserIdStr<'static>,
     /// The tab it is for; every other tab ignores it.
     pub client_id: UiClientId,
     /// The session whose agent sent it.
@@ -148,7 +148,7 @@ impl UiCommandKind {
 #[derive(Clone, Debug)]
 pub struct UiTurn {
     /// The session owner, which an execution acting as the owner resolves to.
-    pub owner: MacroUserIdStr<'static>,
+    pub owner: QuewdUserIdStr<'static>,
     /// Who prompted the turn the session runs or last ran.
     pub prompter: Option<TurnPrompter>,
     /// The session agent's display name.
@@ -174,7 +174,7 @@ pub enum UiBudgetScope {
     /// New panes in one turn.
     TurnNewPanes(AgentActionId),
     /// Commands to one person.
-    Person(MacroUserIdStr<'static>),
+    Person(QuewdUserIdStr<'static>),
 }
 
 /// The session's turn, as the command channel needs it.
@@ -197,7 +197,7 @@ pub trait UiCommandDelivery: Send + Sync + 'static {
     /// Send `frame` to every connection `user` has open; how many took it.
     async fn send(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         frame: &UiCommandFrame,
     ) -> Result<u64, CodeModeError>;
 }
@@ -253,7 +253,7 @@ impl UiCommandService {
     async fn admit(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         execution: ExecutionId,
     ) -> Result<Admitted, CodeModeError> {
         let session =
@@ -306,7 +306,7 @@ impl UiCommandService {
     pub async fn open(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        caller: &MacroUserIdStr<'static>,
+        caller: &QuewdUserIdStr<'static>,
         input: OpenInApp,
     ) -> Result<UiCommandOutcome, CodeModeError> {
         let span = tracing::Span::current();
@@ -387,7 +387,7 @@ impl UiCommandService {
 /// The person and tab a turn may show things to: a person's own turn, typed
 /// in a tab. A system or program turn never has one, whatever its row holds:
 /// a program may have rewritten a prompt the person typed in that tab.
-fn prompting_tab(admitted: &Admitted) -> Option<(&MacroUserIdStr<'static>, UiClientId)> {
+fn prompting_tab(admitted: &Admitted) -> Option<(&QuewdUserIdStr<'static>, UiClientId)> {
     let prompter = admitted.turn_facts.prompter.as_ref()?;
     if prompter.action_id != admitted.turn || !prompter.kind.is_user() {
         return None;
@@ -400,9 +400,9 @@ fn prompting_tab(admitted: &Admitted) -> Option<(&MacroUserIdStr<'static>, UiCli
 
 fn resolve<'a>(
     acting_as: &ToolActor,
-    owner: &'a MacroUserIdStr<'static>,
-    requester: Option<&'a MacroUserIdStr<'static>>,
-) -> Result<&'a MacroUserIdStr<'static>, CodeModeError> {
+    owner: &'a QuewdUserIdStr<'static>,
+    requester: Option<&'a QuewdUserIdStr<'static>>,
+) -> Result<&'a QuewdUserIdStr<'static>, CodeModeError> {
     acting_as
         .resolve(owner, requester)
         .map_err(|_| CodeModeError::Forbidden)

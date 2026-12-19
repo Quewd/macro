@@ -11,7 +11,7 @@ fn made(imported: Imported) -> Uuid {
     imported.record().expect("the record is unavailable")
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn recorded_records_resolve_to_what_they_are_now(pool: PgPool) {
     let Fixture {
         pipelines,
@@ -203,7 +203,7 @@ async fn recorded_records_resolve_to_what_they_are_now(pool: PgPool) {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_resume_whose_pipeline_stays_locked_is_contended_and_retriable(pool: PgPool) {
     let Fixture {
         pipelines,

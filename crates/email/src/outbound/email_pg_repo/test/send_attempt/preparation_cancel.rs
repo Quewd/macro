@@ -32,7 +32,7 @@ async fn expire(pool: &Pool<Postgres>) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn active_backed_off_and_expired_preparation_can_be_cancelled(
@@ -87,7 +87,7 @@ async fn active_backed_off_and_expired_preparation_can_be_cancelled(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn schedule_cancellation_fences_managed_preparation_during_backoff(
@@ -131,7 +131,7 @@ async fn schedule_cancellation_fences_managed_preparation_during_backoff(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn submitted_delivery_remains_locked_after_lease_expiry(
@@ -163,7 +163,7 @@ async fn submitted_delivery_remains_locked_after_lease_expiry(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn expired_legacy_claim_cannot_be_mistaken_for_safe_preparation(
@@ -193,7 +193,7 @@ async fn expired_legacy_claim_cannot_be_mistaken_for_safe_preparation(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn cancellation_and_submission_race_has_exactly_one_winner(

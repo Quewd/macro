@@ -32,7 +32,7 @@ async fn listing(definitions: Vec<PropertyDefinition>) -> (MockServer, Propertie
         .respond_with(ResponseTemplate::new(200).set_body_json(definitions))
         .mount(&server)
         .await;
-    let api = MacroApi::new(&server.uri(), "mak_key").expect("a valid key");
+    let api = QuewdApi::new(&server.uri(), "mak_key").expect("a valid key");
     (server, Properties::new(api))
 }
 

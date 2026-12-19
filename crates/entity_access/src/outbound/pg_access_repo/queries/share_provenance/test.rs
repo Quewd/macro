@@ -3,8 +3,8 @@ use crate::domain::models::{AccessError, MAX_SHARE_PROVENANCE_ENTITIES};
 use crate::domain::ports::EntityShareProvenanceLookup;
 use crate::domain::service::EntityAccessServiceImpl;
 use crate::outbound::pg_access_repo::PgAccessRepository;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 const FIXTURE: &str = r#"
     INSERT INTO public."Organization" ("id", "name", "status")
@@ -89,12 +89,12 @@ fn team(n: u32) -> Option<Uuid> {
     Some(Uuid::parse_str(&format!("eeeeeeee-0000-4000-8000-{n:012}")).unwrap())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn resolves_the_most_direct_grant_through_the_viewers_own_sources(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     sqlx::raw_sql(FIXTURE).execute(&pool).await?;
-    let alice = MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap();
+    let alice = QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap();
     let service = EntityAccessServiceImpl::new(PgAccessRepository::new(pool.clone()));
 
     let results = service
@@ -210,9 +210,9 @@ async fn resolves_the_most_direct_grant_through_the_viewers_own_sources(
     Ok(())
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn rejects_a_batch_over_the_limit(pool: PgPool) -> anyhow::Result<()> {
-    let alice = MacroUserIdStr::parse_from_str("macro|alice@example.com").unwrap();
+    let alice = QuewdUserIdStr::parse_from_str("macro|alice@example.com").unwrap();
     let service = EntityAccessServiceImpl::new(PgAccessRepository::new(pool));
     let oversized: Vec<(Uuid, EntityType)> = (0..=MAX_SHARE_PROVENANCE_ENTITIES)
         .map(|_| (Uuid::now_v7(), EntityType::Document))

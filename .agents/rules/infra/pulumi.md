@@ -25,7 +25,7 @@ before changing a stack.
   gateway: the `openbao` stack's account vault sits in the `macro-openbao`
   account behind an NLB and PrivateLink, and dev's legacy vault behind its own
   internal ALB.
-- `MacroConfig` sees only `APP_SECRETS_JSON` in ECS: values infra produces go
+- `QuewdConfig` sees only `APP_SECRETS_JSON` in ECS: values infra produces go
   into Doppler, not container `environment:`.
 - Secrets live in the service's Doppler project, nowhere else. Don't create
   Secrets Manager secrets by hand or reference them from Pulumi config; that is

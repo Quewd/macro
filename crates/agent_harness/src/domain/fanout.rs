@@ -7,7 +7,7 @@ use std::num::NonZeroU16;
 
 use agent_session::domain::error::Result;
 use agent_session::domain::model::AgentSessionId;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 #[cfg(test)]
 mod test;
@@ -52,14 +52,14 @@ pub enum SlotClaim {
 pub trait FanoutSlots: Send + Sync + 'static {
     /// Whether `user` is an agent teammate's account, whose chains the cap
     /// holds.
-    async fn is_teammate(&self, user: &MacroUserIdStr<'static>) -> Result<bool>;
+    async fn is_teammate(&self, user: &QuewdUserIdStr<'static>) -> Result<bool>;
 
     /// Let the session run a turn when fewer than the cap of the teammate's
     /// held sessions are running and none waits ahead of it; otherwise put
     /// it in line. Repeating a claim keeps its place.
     async fn claim(
         &self,
-        teammate: &MacroUserIdStr<'static>,
+        teammate: &QuewdUserIdStr<'static>,
         session: AgentSessionId,
     ) -> Result<SlotClaim>;
 
@@ -76,11 +76,11 @@ pub trait FanoutSlots: Send + Sync + 'static {
     async fn give_back(&self, session: AgentSessionId) -> Result<()>;
 
     /// The teammate's oldest waiting sessions, as many as it has slots free.
-    async fn wakeable(&self, teammate: &MacroUserIdStr<'static>) -> Result<Vec<AgentSessionId>>;
+    async fn wakeable(&self, teammate: &QuewdUserIdStr<'static>) -> Result<Vec<AgentSessionId>>;
 
     /// Teammates with a session waiting, at most `limit`, longest waiting
     /// first.
-    async fn waiting_teammates(&self, limit: u16) -> Result<Vec<MacroUserIdStr<'static>>>;
+    async fn waiting_teammates(&self, limit: u16) -> Result<Vec<QuewdUserIdStr<'static>>>;
 
     /// The cap the slots are held to.
     fn max_live(&self) -> MaxLiveFanout;
@@ -99,11 +99,11 @@ impl UnconfiguredFanout {
 
 #[async_trait::async_trait]
 impl FanoutSlots for UnconfiguredFanout {
-    async fn is_teammate(&self, _: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn is_teammate(&self, _: &QuewdUserIdStr<'static>) -> Result<bool> {
         Err(Self::error())
     }
 
-    async fn claim(&self, _: &MacroUserIdStr<'static>, _: AgentSessionId) -> Result<SlotClaim> {
+    async fn claim(&self, _: &QuewdUserIdStr<'static>, _: AgentSessionId) -> Result<SlotClaim> {
         Err(Self::error())
     }
 
@@ -115,11 +115,11 @@ impl FanoutSlots for UnconfiguredFanout {
         Err(Self::error())
     }
 
-    async fn wakeable(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
+    async fn wakeable(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
         Err(Self::error())
     }
 
-    async fn waiting_teammates(&self, _: u16) -> Result<Vec<MacroUserIdStr<'static>>> {
+    async fn waiting_teammates(&self, _: u16) -> Result<Vec<QuewdUserIdStr<'static>>> {
         Err(Self::error())
     }
 
@@ -136,11 +136,11 @@ pub(crate) struct NoTeammates;
 #[cfg(test)]
 #[async_trait::async_trait]
 impl FanoutSlots for NoTeammates {
-    async fn is_teammate(&self, _: &MacroUserIdStr<'static>) -> Result<bool> {
+    async fn is_teammate(&self, _: &QuewdUserIdStr<'static>) -> Result<bool> {
         Ok(false)
     }
 
-    async fn claim(&self, _: &MacroUserIdStr<'static>, _: AgentSessionId) -> Result<SlotClaim> {
+    async fn claim(&self, _: &QuewdUserIdStr<'static>, _: AgentSessionId) -> Result<SlotClaim> {
         unreachable!("no session is in a teammate's chain")
     }
 
@@ -152,11 +152,11 @@ impl FanoutSlots for NoTeammates {
         unreachable!("no session is in a teammate's chain")
     }
 
-    async fn wakeable(&self, _: &MacroUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
+    async fn wakeable(&self, _: &QuewdUserIdStr<'static>) -> Result<Vec<AgentSessionId>> {
         Ok(Vec::new())
     }
 
-    async fn waiting_teammates(&self, _: u16) -> Result<Vec<MacroUserIdStr<'static>>> {
+    async fn waiting_teammates(&self, _: u16) -> Result<Vec<QuewdUserIdStr<'static>>> {
         Ok(Vec::new())
     }
 

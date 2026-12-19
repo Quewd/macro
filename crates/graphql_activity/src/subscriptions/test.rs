@@ -8,7 +8,7 @@ use activity::{
 };
 use async_graphql::{EmptyMutation, Object, Schema};
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 
@@ -28,7 +28,7 @@ struct TestSubscriptionService {
 }
 
 impl ActivitySubscriptionService for TestSubscriptionService {
-    fn subscribe(&self, _user_id: MacroUserIdStr<'static>) -> ActivitySubscription {
+    fn subscribe(&self, _user_id: QuewdUserIdStr<'static>) -> ActivitySubscription {
         self.subscriptions
             .lock()
             .expect("subscription lock")
@@ -52,7 +52,7 @@ fn subscription(
     )
 }
 
-fn record(user_id: &MacroUserIdStr<'static>) -> ActivityRecord {
+fn record(user_id: &QuewdUserIdStr<'static>) -> ActivityRecord {
     let activity = Activity::common(
         Uuid::from_u128(7),
         0,
@@ -78,7 +78,7 @@ fn record(user_id: &MacroUserIdStr<'static>) -> ActivityRecord {
 
 #[tokio::test]
 async fn activity_updates_streams_recorded_events() {
-    let user_id = MacroUserIdStr::parse_from_str("macro|user@example.com").unwrap();
+    let user_id = QuewdUserIdStr::parse_from_str("macro|user@example.com").unwrap();
     let (sender, subscription) = subscription(ActivitySubscriptionExit::Closed);
     let service = TestSubscriptionService {
         subscriptions: Mutex::new(VecDeque::from([subscription])),
@@ -131,7 +131,7 @@ async fn activity_updates_streams_recorded_events() {
 
 #[tokio::test]
 async fn activity_updates_streams_content_free_invalidation() {
-    let user_id = MacroUserIdStr::parse_from_str("macro|user@example.com").unwrap();
+    let user_id = QuewdUserIdStr::parse_from_str("macro|user@example.com").unwrap();
     let (sender, subscription) = subscription(ActivitySubscriptionExit::Closed);
     let service = TestSubscriptionService {
         subscriptions: Mutex::new(VecDeque::from([subscription])),
@@ -186,7 +186,7 @@ async fn activity_updates_streams_content_free_invalidation() {
 
 #[tokio::test]
 async fn activity_updates_reports_slow_consumers() {
-    let user_id = MacroUserIdStr::parse_from_str("macro|user@example.com").unwrap();
+    let user_id = QuewdUserIdStr::parse_from_str("macro|user@example.com").unwrap();
     let (sender, subscription) = subscription(ActivitySubscriptionExit::SlowConsumer);
     drop(sender);
     let service = TestSubscriptionService {
@@ -264,7 +264,7 @@ async fn activity_updates_requires_an_authenticated_user() {
 }
 
 struct MutableDefinitions {
-    owner: MacroUserIdStr<'static>,
+    owner: QuewdUserIdStr<'static>,
     readable: std::sync::atomic::AtomicBool,
 }
 impl ActivityPropertyVisibility for MutableDefinitions {
@@ -290,8 +290,8 @@ impl ActivityPropertyVisibility for MutableDefinitions {
 
 #[tokio::test]
 async fn queued_property_changes_recheck_definition_access() {
-    let owner = MacroUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
-    let teammate = MacroUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
+    let owner = QuewdUserIdStr::parse_from_str("macro|owner@example.com").unwrap();
+    let teammate = QuewdUserIdStr::parse_from_str("macro|teammate@example.com").unwrap();
     for viewer in [owner.clone(), teammate] {
         let definitions = Arc::new(MutableDefinitions {
             owner: owner.clone(),

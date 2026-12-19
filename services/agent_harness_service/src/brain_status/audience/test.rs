@@ -1,5 +1,5 @@
 use channels::outbound::pg_channels_repo::PgChannelsRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use quewd_user_id::cowlike::CowLike as _;
 use serde_json::json;
 use team_agents::domain::activity::{
@@ -126,7 +126,7 @@ async fn watched_computer(pool: &PgPool) {
     .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_changed_line_reaches_the_people_viewing_its_dm_and_never_the_agent(pool: PgPool) {
     agent_with_a_dm(&pool).await;
     let gateway = MockServer::start().await;
@@ -145,7 +145,7 @@ async fn a_changed_line_reaches_the_people_viewing_its_dm_and_never_the_agent(po
         .expect(1)
         .mount(&gateway)
         .await;
-    let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+    let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
     let reports = ActivityReports::new(
         PgActivityStore::new(pool.clone()),
         HarnessActivityAudience::new(
@@ -207,7 +207,7 @@ async fn a_changed_line_reaches_the_people_viewing_its_dm_and_never_the_agent(po
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_dm_only_the_agent_tracks_is_unwatched_and_a_fresh_socket_watches_the_screen(
     pool: PgPool,
 ) {
@@ -218,7 +218,7 @@ async fn a_dm_only_the_agent_tracks_is_unwatched_and_a_fresh_socket_watches_the_
         .respond_with(ResponseTemplate::new(200).set_body_json(json!([AGENT])))
         .mount(&gateway)
         .await;
-    let agent = MacroUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
+    let agent = QuewdUserIdStr::parse_from_str(AGENT).unwrap().into_owned();
     let audience = HarnessActivityAudience::new(
         pool.clone(),
         PgChannelsRepo::new(pool.clone()),

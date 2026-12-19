@@ -9,7 +9,7 @@ use databases::domain::ports::CreatorAccess;
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, EntityType, RequiredPermission,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use models_databases::{DatabaseId, TableId};
 use serde_json::Value;
 
@@ -167,7 +167,7 @@ where
             .await
             .map_err(DatabaseWebhookError::Repository)?
             .ok_or(DatabaseWebhookError::NotFound)?;
-        let creator = MacroUserIdStr::try_from(webhook.created_by.clone()).map_err(|error| {
+        let creator = QuewdUserIdStr::try_from(webhook.created_by.clone()).map_err(|error| {
             DatabaseWebhookError::Repository(rootcause::report!(
                 "stored webhook creator is not a user id: {error}"
             ))

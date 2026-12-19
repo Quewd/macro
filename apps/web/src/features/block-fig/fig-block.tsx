@@ -22,7 +22,7 @@ import {
   useGetPermissions,
   useIsDocumentOwner,
 } from '@core/signal/permissions';
-import { getDisplayName, tryMacroId } from '@core/user';
+import { getDisplayName, tryQuewdId } from '@core/user';
 import {
   useBlockDocumentDownloadName,
   useBlockDocumentName,
@@ -213,7 +213,7 @@ function FigHost(props: {
 }
 
 const displayName = (userId: string | undefined) =>
-  getDisplayName(tryMacroId(userId ?? ''), { emailFallback: 'local-part' }) ||
+  getDisplayName(tryQuewdId(userId ?? ''), { emailFallback: 'local-part' }) ||
   'Someone';
 
 /**

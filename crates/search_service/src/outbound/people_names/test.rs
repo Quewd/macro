@@ -3,14 +3,14 @@ use std::sync::{Arc, Mutex};
 use contacts::domain::models::contact::{Contact, ContactId};
 use contacts::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit, PersonMatch};
 use contacts::domain::ports::PeopleNamingService;
-use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{QuewdUserId, QuewdUserIdStr};
 use rootcause::Report;
 
 use super::ContactsPeopleNames;
 use crate::domain::operator_names::SearchPeopleNames;
 
-fn user(id: &'static str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr(MacroUserId::parse_from_str(id).unwrap().lowercase())
+fn user(id: &'static str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr(QuewdUserId::parse_from_str(id).unwrap().lowercase())
 }
 
 /// A directory that answers every read with the same people, and says what
@@ -24,7 +24,7 @@ struct Directory {
 impl PeopleNamingService for Directory {
     async fn people_named(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         query: &NamedPeopleQuery,
         limit: PeopleSearchLimit,
     ) -> Result<Vec<PersonMatch>, Report> {

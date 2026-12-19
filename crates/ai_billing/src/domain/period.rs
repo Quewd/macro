@@ -4,7 +4,7 @@
 
 use ai_usage::domain::financial::{FinancialError, FinancialResult};
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use super::models::{BillingPeriod, Result, UsagePolicy};
@@ -156,9 +156,9 @@ pub struct SubscriptionPeriod {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SeatPeriodObservation {
     /// Seat owns its allowance even after departure or rejoin.
-    pub seat: MacroUserIdStr<'static>,
+    pub seat: QuewdUserIdStr<'static>,
     /// Frozen payer, never recomputed when historical usage completes.
-    pub payer: MacroUserIdStr<'static>,
+    pub payer: QuewdUserIdStr<'static>,
     /// Verified subscription and item facts.
     pub subscription: SubscriptionPeriod,
 }
@@ -326,9 +326,9 @@ pub trait PeriodBindingSource: Send + Sync + 'static {
     /// price/product/recurrence; these candidates alone never prove eligibility.
     fn seats(
         &self,
-        payer: &MacroUserIdStr<'_>,
+        payer: &QuewdUserIdStr<'_>,
         observation: &SubscriptionPeriod,
-    ) -> impl Future<Output = Result<Option<Vec<MacroUserIdStr<'static>>>>> + Send;
+    ) -> impl Future<Output = Result<Option<Vec<QuewdUserIdStr<'static>>>>> + Send;
 }
 
 /// Atomic persistence of eligibility, exceptions, and immutable period publication.
@@ -369,7 +369,7 @@ impl<E: PeriodBindingSource, R: PeriodRepo> PeriodService<E, R> {
     /// a durable exception; it is never repaired by extrapolating an older anchor.
     pub async fn record_rollout_baseline(
         &self,
-        payer: MacroUserIdStr<'static>,
+        payer: QuewdUserIdStr<'static>,
         mut observation: SubscriptionPeriod,
     ) -> Result<()> {
         observation.evidence = PeriodEvidence::RolloutBaseline;
@@ -380,7 +380,7 @@ impl<E: PeriodBindingSource, R: PeriodRepo> PeriodService<E, R> {
 impl<E: PeriodBindingSource, R: PeriodRepo> PeriodSync for PeriodService<E, R> {
     fn sync<'a>(
         &'a self,
-        payer: MacroUserIdStr<'static>,
+        payer: QuewdUserIdStr<'static>,
         observation: SubscriptionPeriod,
     ) -> std::pin::Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
         Box::pin(async move {
@@ -417,7 +417,7 @@ pub trait PeriodSync: Send + Sync + 'static {
     /// Synchronize a verified subscription item without any base billing writes.
     fn sync<'a>(
         &'a self,
-        payer: MacroUserIdStr<'static>,
+        payer: QuewdUserIdStr<'static>,
         observation: SubscriptionPeriod,
     ) -> std::pin::Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>>;
 }

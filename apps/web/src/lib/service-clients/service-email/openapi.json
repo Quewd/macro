@@ -6239,7 +6239,7 @@
           },
           "isSnapshot": {
             "type": "boolean",
-            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nMacro added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
+            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nQuewd added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
           },
           "location": {
             "type": ["string", "null"],

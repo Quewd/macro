@@ -366,7 +366,7 @@ where
     }
 
     /// Whether `user` is Quewd staff. A failed lookup refuses.
-    async fn is_staff(&self, user: Option<&MacroUserIdStr<'_>>) -> bool {
+    async fn is_staff(&self, user: Option<&QuewdUserIdStr<'_>>) -> bool {
         let Some(user) = user else {
             return false;
         };
@@ -1289,7 +1289,7 @@ where
         &self,
         session_id: AgentSessionId,
         action_id: AgentActionId,
-        actor: Option<MacroUserIdStr<'static>>,
+        actor: Option<QuewdUserIdStr<'static>>,
     ) -> Result<CommandOutcome> {
         self.revalidate_queue(session_id).await?;
         queue_result(self.queues.move_to_front(session_id, action_id), session_id)?;
@@ -1335,7 +1335,7 @@ where
         session_id: AgentSessionId,
         action_id: AgentActionId,
         action: &AgentAction,
-        actor: Option<&MacroUserIdStr<'static>>,
+        actor: Option<&QuewdUserIdStr<'static>>,
         announce: Option<AnnounceOrigin>,
     ) -> Result<()> {
         self.revalidate_queue(session_id).await?;

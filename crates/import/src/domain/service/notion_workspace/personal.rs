@@ -9,7 +9,7 @@ use crate::domain::ports::{
 };
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 // Separate roles retain the existing ledger kind so older readers can parse them.
@@ -27,7 +27,7 @@ pub(super) struct FolderPlan<'a> {
 impl PersonalMirrorLocks {
     async fn for_user(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> std::sync::Arc<tokio::sync::Mutex<()>> {
         let mut users = self.users.lock().await;
         users.retain(|_, lock| lock.strong_count() != 0);
@@ -52,7 +52,7 @@ where
     #[tracing::instrument(skip_all, fields(import_id = %item.import_id), err)]
     pub(super) async fn planned_page_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         item: &WriteItem,
         plan: &FolderPlan<'_>,
         progress: &Progress<'_, R>,
@@ -163,7 +163,7 @@ where
     #[tracing::instrument(skip_all, fields(path_depth = i64::try_from(path.len()).unwrap_or(i64::MAX)), err)]
     pub async fn personal_mirror_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         path: &[String],
     ) -> Result<Uuid> {
         let lock = self.mirror_locks.for_user(user).await;
@@ -220,7 +220,7 @@ where
     #[tracing::instrument(skip_all, fields(import_id = %import_id, folder_id = %destination), err)]
     pub async fn personal_item_folder(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         import_id: Uuid,
         destination: Uuid,
         path: &[String],

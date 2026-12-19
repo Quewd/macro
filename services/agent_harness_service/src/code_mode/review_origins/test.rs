@@ -5,7 +5,7 @@ use agent_code_mode::domain::reviews::{CreateReview, ReviewDecisionContext, Revi
 use agent_runtime_protocol::domain::notification::DecisionVia;
 use agent_session::domain::notifications::PendingNotification;
 use async_trait::async_trait;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 
 use super::*;
 
@@ -49,8 +49,8 @@ impl ReviewStore for Store {
     }
 }
 
-fn owner() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("owner@example.com").unwrap()
+fn owner() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email("owner@example.com").unwrap()
 }
 
 fn record(session: AgentSessionId, turn: Option<AgentActionId>) -> ReviewRecord {

@@ -9,7 +9,7 @@
  * `quick` role), with no project and no tools, so the worst a message can do is get the
  * agent into a call in a channel it's already in. Unsure is no.
  */
-import type { Clock } from '@macro-inc/muppet/utilities/time';
+import type { Clock } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import type { ModelRole } from '../../agent/roles.ts';
 import type { SideOutcome } from '../../context/side.ts';

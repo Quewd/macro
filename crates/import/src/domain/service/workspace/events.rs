@@ -14,7 +14,7 @@ use agent_runtime_protocol::domain::notification::{
 use agent_session::domain::notifications::{PendingNotification, ProduceNotification};
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 use super::super::ImportServiceImpl;
@@ -49,7 +49,7 @@ where
     /// still holds it. Returns whether the run moved.
     pub(in crate::domain::service) async fn end_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         to: RunStatus,
         error: Option<&str>,
         error_kind: Option<RunErrorKind>,
@@ -72,7 +72,7 @@ where
     /// never waits for a job that may be gone. Returns the cancelled run.
     pub(in crate::domain::service) async fn cancel_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<Option<CancelledRun>> {
         // Read before the run moves, as a write's end reads it.
         let report = self.report_with_write_counts(user, true).await?;
@@ -97,7 +97,7 @@ where
 
     async fn settle_write(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         from: &[RunStatus],
         to: RunStatus,
         error: Option<&str>,
@@ -135,7 +135,7 @@ where
     /// run moved.
     pub(in crate::domain::service) async fn end_plan(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         to: RunStatus,
         error: Option<&str>,
         error_kind: Option<RunErrorKind>,
@@ -174,14 +174,14 @@ where
     /// without adopting or settling anything.
     pub(in crate::domain::service) async fn current_report(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
     ) -> Result<NotionImportReport> {
         self.report_with_write_counts(user, false).await
     }
 
     async fn report_with_write_counts(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         settling_write: bool,
     ) -> Result<NotionImportReport> {
         let run = self
@@ -256,7 +256,7 @@ where
     async fn confirmed_report_writes(
         &self,
         run: Option<&crate::domain::models::ImportRun>,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         rows: &[crate::domain::models::ImportEntity],
         settling_write: bool,
     ) -> Result<Option<crate::domain::models::ConfirmedNotionWrites>> {

@@ -12,18 +12,18 @@ import type {
   TopicName,
 } from '../../../generated/scheduled-action/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import { activityEntity } from '../activity/entity';
 import { AgentSession } from '../agent-sessions/agent-session';
 import { EmailDraft } from '../email/draft';
-import type { MacroEntityType } from '../entity';
+import type { QuewdEntityType } from '../entity';
 import type { EntityReference } from '../reference';
 
 /** An item a suggestion is about: any handle with an entity type, such as an `EmailThread`, and optionally a part of it, such as one message in a channel. */
 export interface SuggestionItem {
   readonly entity: {
     readonly id: string;
-    readonly entityType: MacroEntityType;
+    readonly entityType: QuewdEntityType;
   };
   readonly part?: { readonly id: string };
 }
@@ -71,7 +71,7 @@ export function targets(items: SuggestionItem[]): Target[] {
 
 /** A suggestions write's outcome, with its suggestion as a handle. */
 export function outcome(
-  client: MacroClient,
+  client: QuewdClient,
   record: SuggestionWriteRecord,
 ): SuggestionWriteOutcome {
   return {
@@ -92,12 +92,12 @@ export function outcome(
  */
 export class Suggestion {
   private constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     private readonly record: SuggestionRecord,
   ) {}
 
   /** Wrap a suggestion record already in hand. */
-  static from(client: MacroClient, record: SuggestionRecord): Suggestion {
+  static from(client: QuewdClient, record: SuggestionRecord): Suggestion {
     return new Suggestion(client, record);
   }
 

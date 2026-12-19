@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use chrono::{TimeDelta, TimeZone};
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 use crate::domain::{
@@ -9,8 +9,8 @@ use crate::domain::{
     ports::Clock,
 };
 
-fn user(id: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(id).unwrap().into_owned()
+fn user(id: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(id).unwrap().into_owned()
 }
 
 fn at(hour: u32) -> DateTime<Utc> {
@@ -42,7 +42,7 @@ const OTHER: &str = "macro|other@example.com";
 const OWNER: &str = "macro|owner@example.com";
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn one_pause_is_open_per_teammate_until_it_closes(pool: PgPool) {
@@ -83,7 +83,7 @@ async fn one_pause_is_open_per_teammate_until_it_closes(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn of_two_replicas_closing_a_pause_one_does(pool: PgPool) {
@@ -105,7 +105,7 @@ async fn of_two_replicas_closing_a_pause_one_does(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn a_wake_is_claimed_once_and_retried_after_its_backoff(pool: PgPool) {
@@ -143,7 +143,7 @@ async fn a_wake_is_claimed_once_and_retried_after_its_backoff(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn wakes_stop_after_the_last_attempt(pool: PgPool) {
@@ -164,7 +164,7 @@ async fn wakes_stop_after_the_last_attempt(pool: PgPool) {
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn the_runtime_reads_its_own_closed_pauses_after_its_cursor(pool: PgPool) {
@@ -228,8 +228,8 @@ struct OwnerPays;
 impl Payers for OwnerPays {
     async fn payer_of(
         &self,
-        _agent: &MacroUserIdStr<'_>,
-    ) -> Result<Option<MacroUserIdStr<'static>>, rootcause::Report> {
+        _agent: &QuewdUserIdStr<'_>,
+    ) -> Result<Option<QuewdUserIdStr<'static>>, rootcause::Report> {
         Ok(Some(user(OWNER)))
     }
 }
@@ -240,7 +240,7 @@ struct Admitted;
 impl PayerStandings for Admitted {
     async fn standing(
         &self,
-        _payer: &MacroUserIdStr<'_>,
+        _payer: &QuewdUserIdStr<'_>,
     ) -> Result<PayerStanding, rootcause::Report> {
         Ok(PayerStanding {
             admitted: true,
@@ -257,14 +257,14 @@ impl PayerStandings for Admitted {
 struct Woken(Mutex<Vec<String>>);
 
 impl RestoreWakes for Woken {
-    async fn wake(&self, agent: &MacroUserIdStr<'static>) -> Result<(), rootcause::Report> {
+    async fn wake(&self, agent: &QuewdUserIdStr<'static>) -> Result<(), rootcause::Report> {
         self.0.lock().unwrap().push(agent.as_ref().to_string());
         Ok(())
     }
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("team"))
 )]
 async fn a_sweep_over_the_table_restores_and_wakes_each_teammate_once(pool: PgPool) {

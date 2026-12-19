@@ -365,7 +365,7 @@ impl InboxLifecycleRepository for PgMailboxSync {
             .map(|row| {
                 Ok(DeletedUserBinding {
                     actor: InboxActor {
-                        macro_id: quewd_user_id::user_id::MacroUserIdStr::try_from(row.actor_id)
+                        macro_id: quewd_user_id::user_id::QuewdUserIdStr::try_from(row.actor_id)
                             .map_err(|_| InboxLifecycleError::Unavailable)?,
                         credential_owner: owner.into(),
                     },

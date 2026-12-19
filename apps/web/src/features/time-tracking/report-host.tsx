@@ -3,7 +3,7 @@ import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
 import { isMobile } from '@core/mobile/isMobile';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import { TaskPropertyControl } from '@entity/extractors-property/task-property-control';
 import { downloadFile } from '@filesystem/download';
 import { PropertyEntitySelector } from '@property/editors/selectors/PropertyEntitySelector';
@@ -20,7 +20,7 @@ import type { PickedTask } from './views/shared/tasks-time-props';
 
 /** A person in a report row: avatar and name, with no card of their own. */
 export function ReportPerson(props: { userId: string }): JSX.Element {
-  const name = () => getDisplayName(tryMacroId(props.userId));
+  const name = () => getDisplayName(tryQuewdId(props.userId));
   return (
     <span class="flex min-w-0 items-center gap-2">
       <UserIcon

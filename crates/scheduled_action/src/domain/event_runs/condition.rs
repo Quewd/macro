@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use ai_usage::{AiFeature, RoutineUsage, UsageContext};
 use jev::domain::{Probability, YesNoClassifier, YesNoQuestion};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 
@@ -26,7 +26,7 @@ pub const CONDITION_THRESHOLD: f32 = 0.5;
 pub trait EventContentReader: Send + Sync + 'static {
     fn read(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
     ) -> impl Future<Output = Result<Value, Report>> + Send;
 }
@@ -53,7 +53,7 @@ pub enum ConditionError {
 pub trait EventConditionCheck: Send + Sync + 'static {
     fn check(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
         conditions: &[YesNoQuestion],
         usage: RoutineUsage,
@@ -66,7 +66,7 @@ pub struct NoConditionCheck;
 impl EventConditionCheck for NoConditionCheck {
     async fn check(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: &AuthorizedEventRun,
         _: &[YesNoQuestion],
         _: RoutineUsage,
@@ -79,7 +79,7 @@ impl EventConditionCheck for NoConditionCheck {
 impl<T: EventConditionCheck> EventConditionCheck for Option<T> {
     async fn check(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
         conditions: &[YesNoQuestion],
         usage: RoutineUsage,
@@ -117,7 +117,7 @@ impl<R: EventContentReader, C: YesNoClassifier> EventConditionCheck for Conditio
     ))]
     async fn check(
         &self,
-        owner: &MacroUserIdStr<'static>,
+        owner: &QuewdUserIdStr<'static>,
         run: &AuthorizedEventRun,
         conditions: &[YesNoQuestion],
         usage: RoutineUsage,

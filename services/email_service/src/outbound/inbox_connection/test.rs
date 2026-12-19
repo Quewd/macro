@@ -1,5 +1,5 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 async fn account(db: &PgPool, email: &str) -> String {
@@ -47,7 +47,7 @@ async fn held_inbox(db: &PgPool, owner: &str) -> Link {
     .unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_link_departs_when_its_removal_starts_or_its_owner_account_is_gone(db: PgPool) {
     let links = PgConnectionLinks {
         db: db.clone(),
@@ -85,7 +85,7 @@ async fn a_link_departs_when_its_removal_starts_or_its_owner_account_is_gone(db:
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn promotion_refuses_a_departing_inbox_and_writes_nothing(db: PgPool) {
     let actor = account(&db, "actor@example.com").await;
     for (removal, owner_email) in [
@@ -167,7 +167,7 @@ fn is_busy<T>(result: &Result<T, ConnectionError>) -> bool {
     )
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_promotion_behind_a_population_is_busy_then_promotes(db: PgPool) {
     let actor = account(&db, "actor@example.com").await;
     let owner = account(&db, "owner@example.com").await;
@@ -197,7 +197,7 @@ async fn a_promotion_behind_a_population_is_busy_then_promotes(db: PgPool) {
         .unwrap();
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_gmail_reconnect_behind_a_population_is_busy_then_reconnects(db: PgPool) {
     let owner = account(&db, "owner@example.com").await;
     let inbox = held_inbox(&db, &owner).await;

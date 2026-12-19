@@ -2,7 +2,7 @@
 import {
   PORTRAIT_PALETTES,
   type PortraitColour,
-} from '@macro-inc/agent-portrait';
+} from '@quewd/agent-portrait';
 import { cn } from '@ui';
 import { For } from 'solid-js';
 

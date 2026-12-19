@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            WITH resolved AS (\n                UPDATE agent_session_tool_approval\n                SET status = $2, resolved_by = $3, resolved_at = now(), remembered = $5\n                WHERE id = $1 AND status = 'pending'\n                RETURNING *\n            )\n            SELECT\n                resolved.id AS \"id!\",\n                resolved.agent_session_id AS \"agent_session_id!\",\n                resolved.turn_action_id AS \"turn_action_id!\",\n                resolved.request_id AS \"request_id!\",\n                resolved.owner_id AS \"owner_id!: MacroUserIdStr<'static>\",\n                resolved.requested_by AS \"requested_by: MacroUserIdStr<'static>\",\n                resolved.server_slug AS \"server_slug!\",\n                resolved.server_name AS \"server_name!\",\n                resolved.tool_name AS \"tool_name!\",\n                resolved.arguments AS \"arguments!\",\n                resolved.status AS \"status!\",\n                resolved.resolved_by AS \"resolved_by: MacroUserIdStr<'static>\",\n                resolved.remembered AS \"remembered!\"\n            FROM resolved, pg_notify($4, resolved.id::text)\n            ",
+  "query": "\n            WITH resolved AS (\n                UPDATE agent_session_tool_approval\n                SET status = $2, resolved_by = $3, resolved_at = now(), remembered = $5\n                WHERE id = $1 AND status = 'pending'\n                RETURNING *\n            )\n            SELECT\n                resolved.id AS \"id!\",\n                resolved.agent_session_id AS \"agent_session_id!\",\n                resolved.turn_action_id AS \"turn_action_id!\",\n                resolved.request_id AS \"request_id!\",\n                resolved.owner_id AS \"owner_id!: QuewdUserIdStr<'static>\",\n                resolved.requested_by AS \"requested_by: QuewdUserIdStr<'static>\",\n                resolved.server_slug AS \"server_slug!\",\n                resolved.server_name AS \"server_name!\",\n                resolved.tool_name AS \"tool_name!\",\n                resolved.arguments AS \"arguments!\",\n                resolved.status AS \"status!\",\n                resolved.resolved_by AS \"resolved_by: QuewdUserIdStr<'static>\",\n                resolved.remembered AS \"remembered!\"\n            FROM resolved, pg_notify($4, resolved.id::text)\n            ",
   "describe": {
     "columns": [
       {
@@ -25,12 +25,12 @@
       },
       {
         "ordinal": 4,
-        "name": "owner_id!: MacroUserIdStr<'static>",
+        "name": "owner_id!: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "requested_by: MacroUserIdStr<'static>",
+        "name": "requested_by: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
@@ -60,7 +60,7 @@
       },
       {
         "ordinal": 11,
-        "name": "resolved_by: MacroUserIdStr<'static>",
+        "name": "resolved_by: QuewdUserIdStr<'static>",
         "type_info": "Text"
       },
       {
@@ -94,5 +94,5 @@
       false
     ]
   },
-  "hash": "0978b8f4414bcc135fc867075255ef541a9820a9902258f903edf20a064f8a6c"
+  "hash": "ff8f0ee7fbbf4b8e2126289db8eba7d9512b71a7093bc4660a8e7d680bc52ae5"
 }

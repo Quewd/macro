@@ -1,10 +1,10 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/quewdId';
+import { tryQuewdId } from '@core/user/quewdId';
 import type { EntryPerson } from './components/entry-list';
 
 function personName(userId: string): string {
-  return getDisplayName(tryMacroId(userId));
+  return getDisplayName(tryQuewdId(userId));
 }
 
 /** Who logged an entry, as entry rows show them, with no card of their own. */

@@ -3,27 +3,27 @@ import { createControlledOpenSignal } from '@core/util/createControlledOpenSigna
 import { Dialog, Surface } from '@ui';
 import { Show } from 'solid-js';
 
-const [macroMcpSetupOpen, setMacroMcpSetupOpen] = createControlledOpenSignal(
+const [quewdMcpSetupOpen, setQuewdMcpSetupOpen] = createControlledOpenSignal(
   false,
   {
     id: 'macro-mcp-setup',
   }
 );
 
-export const openMacroMcpSetupModal = () => {
-  setMacroMcpSetupOpen(true);
+export const openQuewdMcpSetupModal = () => {
+  setQuewdMcpSetupOpen(true);
 };
 
-const _closeMacroMcpSetupModal = () => {
-  setMacroMcpSetupOpen(false);
+const _closeQuewdMcpSetupModal = () => {
+  setQuewdMcpSetupOpen(false);
 };
 
 export function MacroMcpSetupModal() {
   return (
-    <Show when={macroMcpSetupOpen()}>
+    <Show when={quewdMcpSetupOpen()}>
       <Dialog
-        open={macroMcpSetupOpen()}
-        onOpenChange={setMacroMcpSetupOpen}
+        open={quewdMcpSetupOpen()}
+        onOpenChange={setQuewdMcpSetupOpen}
         class="w-190"
       >
         <Surface depth={2} class="rounded-xl">

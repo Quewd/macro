@@ -15,7 +15,7 @@ import {
 } from '@queries/computers/claude';
 import {
   useComputerUsageQuery,
-  useMacroComputersRollout,
+  useQuewdComputersRollout,
   useReleaseComputerMutation,
   useRetryComputerMutation,
   useSetComputerPowerMutation,
@@ -106,7 +106,7 @@ function ManagedComputerRow(props: {
   onSignIn: () => void;
   onRelease: () => void;
 }) {
-  const rollout = useMacroComputersRollout();
+  const rollout = useQuewdComputersRollout();
   const mode = useClaudeModeQuery(() =>
     rollout().enabled && props.canManageClaude
       ? (props.computer.harnessId ?? undefined)

@@ -191,7 +191,7 @@ fn bot_mention_renders_display_name() {
 }
 
 #[test]
-fn cursor_bot_mention_renders_cursor_not_macro() {
+fn cursor_bot_mention_renders_cursor_not_quewd() {
     let input = r#"<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000c5c5","email":"Cursor","displayName":"Cursor"}</m-user-mention> investigate this"#;
     let parsed = ParsedXmlText::parse(input).unwrap();
     let rendered = PlainTextFormatter::format_xml_text(parsed).0;

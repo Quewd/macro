@@ -1,14 +1,14 @@
 use super::*;
 use crate::domain::channel_agents::{ChannelAgent, ChannelAgentKind, ChannelAgentRepo};
 use crate::domain::ports::ChannelRepo;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 use sqlx::PgPool;
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from("macro|agent-dm@example.com".to_owned()).unwrap()
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from("macro|agent-dm@example.com".to_owned()).unwrap()
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn other_people_and_bots_cannot_be_added_to_a_persona_dm(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let dm = repo
@@ -31,14 +31,14 @@ async fn other_people_and_bots_cannot_be_added_to_a_persona_dm(pool: PgPool) {
     }
     assert_eq!(repo.for_user(user()).await.unwrap(), vec![dm]);
     assert!(
-        repo.for_user(MacroUserIdStr::try_from_email("teammate@example.com").unwrap())
+        repo.for_user(QuewdUserIdStr::try_from_email("teammate@example.com").unwrap())
             .await
             .unwrap()
             .is_empty()
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn concurrent_opens_create_one_channel_and_two_memberships(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let (left, right) = tokio::join!(
@@ -85,11 +85,11 @@ async fn concurrent_opens_create_one_channel_and_two_memberships(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn conversations_are_isolated_by_both_user_and_persona(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool);
     let first = repo.ensure(user(), bot_id::MACRO_NEW_BOT_ID).await.unwrap();
-    let other_user = MacroUserIdStr::try_from("macro|someone-else@example.com".to_owned()).unwrap();
+    let other_user = QuewdUserIdStr::try_from("macro|someone-else@example.com".to_owned()).unwrap();
     let second = repo
         .ensure(other_user, bot_id::MACRO_NEW_BOT_ID)
         .await
@@ -103,7 +103,7 @@ async fn conversations_are_isolated_by_both_user_and_persona(pool: PgPool) {
     assert_ne!(second.dm.channel_id, third.dm.channel_id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reopening_restores_membership_and_deletion_removes_the_pair(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let first = repo.ensure(user(), bot_id::MACRO_NEW_BOT_ID).await.unwrap();
@@ -151,7 +151,7 @@ async fn reopening_restores_membership_and_deletion_removes_the_pair(pool: PgPoo
     assert_ne!(recreated.dm.channel_id, first.dm.channel_id);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn only_a_persona_dm_is_a_direct_agent_conversation(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool);
     let dm = repo

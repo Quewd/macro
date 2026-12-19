@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use quewd_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::QuewdUserId;
 use roles_and_permissions::domain::model::PermissionId;
 
 use crate::api::{context::ApiContext, permissions_extractor::DbPermissionsExtractor};
@@ -61,7 +61,7 @@ pub enum GetLegacyUserPermissionsError {
     #[error("Internal error")]
     InternalError(#[from] anyhow::Error),
     #[error("Invalid macro user id")]
-    InvalidMacroUserId,
+    InvalidQuewdUserId,
 }
 
 impl IntoResponse for GetLegacyUserPermissionsError {
@@ -73,7 +73,7 @@ impl IntoResponse for GetLegacyUserPermissionsError {
                     message: "internal error".into(),
                 }),
             ),
-            GetLegacyUserPermissionsError::InvalidMacroUserId => (
+            GetLegacyUserPermissionsError::InvalidQuewdUserId => (
                 StatusCode::BAD_REQUEST,
                 Json(ErrorResponse {
                     message: "invalid user id".into(),
@@ -103,7 +103,7 @@ pub async fn handler(
     State(ctx): State<ApiContext>,
     db_permissions: DbPermissionsExtractor,
 ) -> Result<GetLegacyUserPermissionsResponse, GetLegacyUserPermissionsError> {
-    let user_id = MacroUserId::parse_from_str(
+    let user_id = QuewdUserId::parse_from_str(
         &db_permissions
             .authorization
             .authorization
@@ -111,7 +111,7 @@ pub async fn handler(
             .user_context
             .user_id,
     )
-    .map_err(|_| GetLegacyUserPermissionsError::InvalidMacroUserId)?
+    .map_err(|_| GetLegacyUserPermissionsError::InvalidQuewdUserId)?
     .lowercase();
 
     let email = user_id.email_part().lowercase();

@@ -50,8 +50,8 @@ const PUBLIC: &str = include_str!(
 );
 
 fn agent_token(scope: Option<&str>) -> String {
-    quewd_auth::quewd_api_token::encode_macro_api_token(
-        quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
+    quewd_auth::quewd_api_token::encode_quewd_api_token(
+        quewd_auth::quewd_api_token::EncodeQuewdApiTokenArgs {
             fusionauth_id: "fixture".into(),
             macro_user_id: "macro|owner@example.com".into(),
             organization_id: None,
@@ -87,7 +87,7 @@ async fn a_scoped_code_mode_credential_is_refused() {
 
     let registry = Arc::new(FakeClientRegistry::default());
     let auth = super::BearerAuth {
-        jwt_args: quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_macro_token(
+        jwt_args: quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_quewd_token(
             "fixture", PUBLIC,
         ),
         clients: AccessTokenClients::new(
@@ -143,7 +143,7 @@ async fn an_api_token_carries_the_callers_opaque_ids() {
 
     let registry = Arc::new(FakeClientRegistry::default());
     let auth = super::BearerAuth {
-        jwt_args: quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_macro_token(
+        jwt_args: quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_quewd_token(
             "fixture", PUBLIC,
         ),
         clients: AccessTokenClients::new(

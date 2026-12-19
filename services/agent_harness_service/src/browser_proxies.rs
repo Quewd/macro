@@ -12,7 +12,7 @@ use entity_access::domain::ports::EntityAccessService;
 use hosted_runtimes::domain::ports::{PaidPlan, PaidPlanError};
 use hosted_runtimes::domain::service::{ComputerService, SystemClock};
 use hosted_runtimes::outbound::pg::PgComputerRepo;
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{QuewdAuthorizationService, QuewdAuthorizationState};
 use sqlx::PgPool;
 use team_agents::domain::browser_proxies::{BrowserProxyService, BrowserProxyServiceImpl};
 use team_agents::inbound::browser_network_router::{
@@ -102,11 +102,11 @@ pub(crate) fn service(
 pub(crate) fn router<Access, Auth>(
     service: Arc<BrowserProxies>,
     entity_access_service: Arc<Access>,
-    authorization_state: MacroAuthorizationState<Auth>,
+    authorization_state: QuewdAuthorizationState<Auth>,
 ) -> Router
 where
     Access: EntityAccessService,
-    Auth: MacroAuthorizationService,
+    Auth: QuewdAuthorizationService,
 {
     Router::new()
         .merge(browser_proxies_router(BrowserProxiesRouterState {

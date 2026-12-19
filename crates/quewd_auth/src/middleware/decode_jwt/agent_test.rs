@@ -1,10 +1,10 @@
 use super::*;
-use crate::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use crate::quewd_api_token::{EncodeQuewdApiTokenArgs, encode_quewd_api_token};
 
 #[test]
 fn signed_execution_token_preserves_owner_agent_and_lifetime() {
     let agent = uuid::Uuid::from_u128(0xa2a2);
-    let token = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let token = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         agent_correlation_id: Some(uuid::Uuid::from_u128(123)),
         agent_session_id: Some(uuid::Uuid::from_u128(456)),
         fusionauth_id: "fusion-owner".into(),
@@ -25,11 +25,11 @@ fn signed_execution_token_preserves_owner_agent_and_lifetime() {
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
         macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("execution-test"),
-        macro_api_token_public_key: LocalOrRemoteSecret::Local(
+        quewd_api_token_public_key: LocalOrRemoteSecret::Local(
             QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
-    let JwtToken::MacroApiToken(claims) = handler(&args, &token).unwrap() else {
+    let JwtToken::QuewdApiToken(claims) = handler(&args, &token).unwrap() else {
         panic!("expected Quewd API token");
     };
     assert_eq!(claims.agent_id, Some(agent));
@@ -64,7 +64,7 @@ fn signed_execution_token_preserves_owner_agent_and_lifetime() {
 
 #[test]
 fn legacy_user_token_has_no_agent_attribution() {
-    let claims: MacroApiToken = serde_json::from_value(serde_json::json!({
+    let claims: QuewdApiToken = serde_json::from_value(serde_json::json!({
         "exp": 12345, "iss": "test", "fusion_user_id": "fusion-owner",
         "macro_user_id": "macro|owner@example.com", "macro_organization_id": null,
     }))
@@ -79,7 +79,7 @@ fn legacy_user_token_has_no_agent_attribution() {
 #[test]
 fn signed_routine_token_carries_its_routine_and_rejects_a_forged_one() {
     let routine = uuid::Uuid::from_u128(0x7001);
-    let token = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let token = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fusion-owner".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,
@@ -100,18 +100,18 @@ fn signed_routine_token_carries_its_routine_and_rejects_a_forged_one() {
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
         macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("routine-test"),
-        macro_api_token_public_key: LocalOrRemoteSecret::Local(
+        quewd_api_token_public_key: LocalOrRemoteSecret::Local(
             QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
-    let JwtToken::MacroApiToken(claims) = handler(&args, &token).unwrap() else {
+    let JwtToken::QuewdApiToken(claims) = handler(&args, &token).unwrap() else {
         panic!("expected Quewd API token");
     };
     assert_eq!(claims.routine_id, Some(routine));
     assert_eq!(claims.agent_id, None);
 
     // A payload without the routine cannot borrow the routine token's signature.
-    let plain_token = encode_macro_api_token(EncodeMacroApiTokenArgs {
+    let plain_token = encode_quewd_api_token(EncodeQuewdApiTokenArgs {
         fusionauth_id: "fusion-owner".into(),
         macro_user_id: "macro|owner@example.com".into(),
         organization_id: None,
@@ -150,7 +150,7 @@ fn signed_routine_token_carries_its_routine_and_rejects_a_forged_one() {
 #[test]
 fn a_signed_scope_survives_decoding_and_cannot_be_dropped() {
     let mint = |agent_scope: Option<&str>| {
-        encode_macro_api_token(EncodeMacroApiTokenArgs {
+        encode_quewd_api_token(EncodeQuewdApiTokenArgs {
             fusionauth_id: "fusion-owner".into(),
             macro_user_id: "macro|owner@example.com".into(),
             organization_id: None,
@@ -172,17 +172,17 @@ fn a_signed_scope_survives_decoding_and_cannot_be_dropped() {
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
         macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("scope-test"),
-        macro_api_token_public_key: LocalOrRemoteSecret::Local(
+        quewd_api_token_public_key: LocalOrRemoteSecret::Local(
             QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
     let scoped = mint(Some("generation"));
-    let JwtToken::MacroApiToken(claims) = handler(&args, &scoped).unwrap() else {
+    let JwtToken::QuewdApiToken(claims) = handler(&args, &scoped).unwrap() else {
         panic!("expected Quewd API token");
     };
     assert_eq!(claims.agent_scope.as_deref(), Some("generation"));
 
-    let JwtToken::MacroApiToken(unscoped) = handler(&args, &mint(None)).unwrap() else {
+    let JwtToken::QuewdApiToken(unscoped) = handler(&args, &mint(None)).unwrap() else {
         panic!("expected Quewd API token");
     };
     assert_eq!(unscoped.agent_scope, None);

@@ -12,7 +12,7 @@ use crate::domain::{
         DraftAttachmentRepo, EmailRepo, EmailUserRepo, LinkEmailSettings, RecipientsByMessageId,
     },
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -169,9 +169,9 @@ impl EmailUserRepo for EmailPgRepo {
     }
     async fn user_accessible_inboxes(
         &self,
-        macro_id: MacroUserIdStr<'static>,
+        macro_id: QuewdUserIdStr<'static>,
     ) -> Result<Vec<Link>, EmailErr> {
-        link::inboxes_for_macro_id(&self.pool, macro_id)
+        link::inboxes_for_quewd_id(&self.pool, macro_id)
             .await
             .map_err(|error| EmailErr::RepoErr(error.into()))
     }
@@ -184,9 +184,9 @@ impl EmailUserRepo for EmailPgRepo {
 
     async fn user_inbox_details(
         &self,
-        macro_id: MacroUserIdStr<'static>,
+        macro_id: QuewdUserIdStr<'static>,
     ) -> Result<Vec<EmailInboxDetails>, EmailErr> {
-        link::inbox_details_for_macro_id(&self.pool, &macro_id)
+        link::inbox_details_for_quewd_id(&self.pool, &macro_id)
             .await
             .map_err(|error| EmailErr::RepoErr(error.into()))
     }
@@ -203,7 +203,7 @@ impl EmailRepo for EmailPgRepo {
 
     async fn commit_sender_policy(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         link: Uuid,
         sender: &str,
         blocked: bool,
@@ -216,7 +216,7 @@ impl EmailRepo for EmailPgRepo {
 
     async fn commit_message_resolution(
         &self,
-        actor: &MacroUserIdStr<'_>,
+        actor: &QuewdUserIdStr<'_>,
         plan: crate::domain::models::mailbox_operation::MessageResolutionPlan,
     ) -> Result<Uuid, EmailErr> {
         draft_resolution::commit(&self.pool, actor, plan)
@@ -249,7 +249,7 @@ impl EmailRepo for EmailPgRepo {
     async fn enqueue_mailbox_action(
         &self,
         link_id: Uuid,
-        actor: MacroUserIdStr<'_>,
+        actor: QuewdUserIdStr<'_>,
         action: &crate::domain::models::mailbox_action::MailboxAction,
         targets: &[crate::domain::models::mailbox_action::MailboxActionTarget],
     ) -> Result<Uuid, EmailErr> {
@@ -268,7 +268,7 @@ impl EmailRepo for EmailPgRepo {
     async fn previews_for_view_cursor(
         &self,
         query: PreviewCursorQuery,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<Vec<EmailThreadPreview>, EmailErr> {
         self.previews_page_for_view_cursor(query, user_id)
             .await
@@ -278,7 +278,7 @@ impl EmailRepo for EmailPgRepo {
     async fn previews_page_for_view_cursor(
         &self,
         query: PreviewCursorQuery,
-        user_id: MacroUserIdStr<'static>,
+        user_id: QuewdUserIdStr<'static>,
     ) -> Result<crate::domain::models::PreviewCursorPage, EmailErr> {
         preview::previews_for_view_cursor(
             &self.pool,
@@ -304,39 +304,39 @@ impl EmailRepo for EmailPgRepo {
     async fn labels_by_thread_ids(
         &self,
         thread_ids: &[Uuid],
-        reader: Option<&MacroUserIdStr<'_>>,
+        reader: Option<&QuewdUserIdStr<'_>>,
     ) -> Result<Vec<Label>, Self::Err> {
         preview::labels_by_thread_ids(&self.pool, thread_ids, reader).await
     }
 
-    async fn link_by_fusionauth_and_macro_id(
+    async fn link_by_fusionauth_and_quewd_id(
         &self,
         fusionauth_user_id: &str,
-        macro_id: MacroUserIdStr<'_>,
+        macro_id: QuewdUserIdStr<'_>,
         provider: UserProvider,
     ) -> Result<Option<Link>, Self::Err> {
-        link::link_by_fusionauth_and_macro_id(&self.pool, fusionauth_user_id, macro_id, provider)
+        link::link_by_fusionauth_and_quewd_id(&self.pool, fusionauth_user_id, macro_id, provider)
             .await
     }
 
     async fn owned_link_for_thread(
         &self,
         thread_id: Uuid,
-        macro_id: MacroUserIdStr<'_>,
+        macro_id: QuewdUserIdStr<'_>,
     ) -> Result<Option<Link>, Self::Err> {
         link::owned_link_for_thread(&self.pool, thread_id, macro_id).await
     }
 
-    async fn inboxes_for_macro_id(
+    async fn inboxes_for_quewd_id(
         &self,
-        macro_id: MacroUserIdStr<'_>,
+        macro_id: QuewdUserIdStr<'_>,
     ) -> Result<Vec<Link>, Self::Err> {
-        link::inboxes_for_macro_id(&self.pool, macro_id).await
+        link::inboxes_for_quewd_id(&self.pool, macro_id).await
     }
 
     async fn inbox_ids_among(
         &self,
-        macro_id: MacroUserIdStr<'_>,
+        macro_id: QuewdUserIdStr<'_>,
         ids: &[Uuid],
     ) -> Result<Vec<Uuid>, Self::Err> {
         link::inbox_ids_among(&self.pool, macro_id, ids).await
@@ -355,7 +355,7 @@ impl EmailRepo for EmailPgRepo {
 
     async fn thread_mail_projections_by_ids(
         &self,
-        viewer: MacroUserIdStr<'_>,
+        viewer: QuewdUserIdStr<'_>,
         thread_ids: &[Uuid],
     ) -> Result<Vec<EmailThreadMailProjection>, Self::Err> {
         thread::thread_mail_projections_by_ids(&self.pool, viewer, thread_ids).await
@@ -404,7 +404,7 @@ impl EmailRepo for EmailPgRepo {
     async fn labels_by_message_ids(
         &self,
         message_ids: &[Uuid],
-        reader: Option<&MacroUserIdStr<'_>>,
+        reader: Option<&QuewdUserIdStr<'_>>,
     ) -> Result<HashMap<Uuid, Vec<MessageLabel>>, Self::Err> {
         message::labels_by_message_ids(&self.pool, message_ids, reader).await
     }
@@ -547,15 +547,15 @@ impl EmailRepo for EmailPgRepo {
             .map_err(contended)
     }
 
-    async fn insert_macro_reply_draft(
+    async fn insert_quewd_reply_draft(
         &self,
         input: &ResolvedDraftInput,
         contacts: &UpsertedContacts,
         link_id: Uuid,
         new_thread: Option<ThreadRow>,
-        origin: &crate::domain::draft_reply::MacroDraftOrigin,
-    ) -> Result<crate::domain::draft_reply::MacroDraftInsert, EmailErr> {
-        draft::insert_macro_reply_draft(&self.pool, input, contacts, link_id, new_thread, origin)
+        origin: &crate::domain::draft_reply::QuewdDraftOrigin,
+    ) -> Result<crate::domain::draft_reply::QuewdDraftInsert, EmailErr> {
+        draft::insert_quewd_reply_draft(&self.pool, input, contacts, link_id, new_thread, origin)
             .await
             .map_err(contended)
     }

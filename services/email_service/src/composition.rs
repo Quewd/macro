@@ -20,7 +20,7 @@ use email::{
     outbound::mailbox_pg::PgMailboxSync,
 };
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
-use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, QuewdEventBrokerService};
 use tokio_util::task::TaskTracker;
 
 /// The contacts queue every email path publishes through: legacy messages
@@ -71,7 +71,7 @@ pub type InboxHealth = InboxHealthService<
     PgInboxHealth,
     ProviderInboxHealth<
         MicrosoftTokens,
-        MacroEventBrokerService<KafkaEventPublisher, TaskTracker>,
+        QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>,
         ContactsProducer,
     >,
 >;
@@ -82,7 +82,7 @@ pub fn inbox_health(
     auth: authentication_service_client::AuthServiceClient,
     redis: crate::util::redis::RedisClient,
     queue: sqs_client::SQS,
-    broker: MacroEventBrokerService<KafkaEventPublisher, TaskTracker>,
+    broker: QuewdEventBrokerService<KafkaEventPublisher, TaskTracker>,
     contacts: std::sync::Arc<ContactsProducer>,
 ) -> InboxHealth {
     InboxHealthService::new(

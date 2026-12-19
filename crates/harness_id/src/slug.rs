@@ -22,7 +22,7 @@ pub enum HarnessSlug {
     InMemory,
     /// `macro-inmem`: Quewd's in-process agent, as the in-memory bot's
     /// sessions are stamped.
-    MacroInMemory,
+    QuewdInMemory,
     /// `macrod`: a registered harness; the agent's `harness_id` names it.
     Macrod,
     /// Any other slug: a runtime its operator hosts and dials in with.
@@ -54,7 +54,7 @@ impl HarnessSlug {
             "cursor" => Self::Cursor,
             "codex-cloud" => Self::CodexCloud,
             "in-memory" => Self::InMemory,
-            "macro-inmem" => Self::MacroInMemory,
+            "macro-inmem" => Self::QuewdInMemory,
             crate::MACROD_HARNESS_SLUG => Self::Macrod,
             blank if blank.trim().is_empty() => {
                 return Err(HarnessSlugParseError {
@@ -71,7 +71,7 @@ impl HarnessSlug {
             Self::Cursor => "cursor",
             Self::CodexCloud => "codex-cloud",
             Self::InMemory => "in-memory",
-            Self::MacroInMemory => "macro-inmem",
+            Self::QuewdInMemory => "macro-inmem",
             Self::Macrod => crate::MACROD_HARNESS_SLUG,
             Self::SelfHosted(name) => name.as_str(),
         }

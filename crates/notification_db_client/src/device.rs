@@ -1,4 +1,4 @@
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use model_notifications::DeviceType;
 use std::collections::HashMap;
 
@@ -57,12 +57,12 @@ pub async fn upsert_user_device(
 #[tracing::instrument(skip(db))]
 pub async fn get_users_device_endpoints(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_ids: &[MacroUserIdStr<'static>],
-) -> anyhow::Result<HashMap<MacroUserIdStr<'static>, Vec<(String, DeviceType)>>> {
+    user_ids: &[QuewdUserIdStr<'static>],
+) -> anyhow::Result<HashMap<QuewdUserIdStr<'static>, Vec<(String, DeviceType)>>> {
     // initialize hashmap
     // we need to initialize the hashmap here with *all* user ids so we can ensure we have empty
     // vectors for users that don't have any device endpoints
-    let mut result: HashMap<MacroUserIdStr<'static>, Vec<(String, DeviceType)>> =
+    let mut result: HashMap<QuewdUserIdStr<'static>, Vec<(String, DeviceType)>> =
         user_ids.iter().map(|id| (id.clone(), Vec::new())).collect();
 
     let ids: Vec<_> = user_ids.iter().map(|r| r.as_ref().to_string()).collect();
@@ -82,7 +82,7 @@ pub async fn get_users_device_endpoints(
     .await?;
 
     for (user_id, device_endpoint, device_type) in device_endpoints {
-        let Ok(res) = MacroUserIdStr::parse_from_str(&user_id) else {
+        let Ok(res) = QuewdUserIdStr::parse_from_str(&user_id) else {
             continue;
         };
         result
@@ -158,10 +158,10 @@ pub async fn delete_user_device_by_endpoint(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
-    #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
     async fn test_upsert_new_user_device(pool: Pool<Postgres>) -> anyhow::Result<()> {
         let user_id = "macro|tester@macro-test.com";
         let device_token = "test_token_47295";
@@ -189,7 +189,7 @@ mod tests {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../fixtures", scripts("user_devices"))
     )]
     async fn test_upsert_existing_user_device(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -235,7 +235,7 @@ mod tests {
     }
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../fixtures", scripts("user_devices"))
     )]
     async fn test_delete_user_device(pool: Pool<Postgres>) -> anyhow::Result<()> {

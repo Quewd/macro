@@ -149,7 +149,7 @@ async fn request_span_records_the_matched_route() {
     let _guard = set_default(subscriber);
     let app = Router::new()
         .route("/documents/{id}", get(|| async {}))
-        .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner());
+        .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner());
 
     app.oneshot(
         Request::builder()
@@ -508,7 +508,7 @@ async fn request_span_keeps_credential_and_personal_path_params_out_of_url_path(
         tracing::callsite::rebuild_interest_cache();
         let inner = Router::new()
             .route(route, get(|| async {}))
-            .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner());
+            .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner());
         // The gateway mounts every service under a prefix as well as at root.
         let app = Router::new().merge(inner.clone()).nest("/auth", inner);
 
@@ -571,7 +571,7 @@ async fn request_layer_hands_handlers_the_new_header_names() {
                     .to_owned()
             }),
         )
-        .layer(MacroRequestIdAndTracingLayer::new(Duration::from_secs(5)).into_inner());
+        .layer(QuewdRequestIdAndTracingLayer::new(Duration::from_secs(5)).into_inner());
     let response = app
         .oneshot(
             Request::builder()

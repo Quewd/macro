@@ -3,9 +3,9 @@
 #[cfg(test)]
 mod test;
 
-use quewd_event_broker::{MacroEvent, MacroEventBroker};
+use quewd_event_broker::{QuewdEvent, QuewdEventBroker};
 
-use crate::domain::events::{TimeEntryEventPublisher, TimeEntryMacroEvent};
+use crate::domain::events::{TimeEntryEventPublisher, TimeEntryQuewdEvent};
 
 /// Publishes time entry events through the host's broker.
 pub struct BrokerTimeEntryEventPublisher<B> {
@@ -19,12 +19,12 @@ impl<B> BrokerTimeEntryEventPublisher<B> {
     }
 }
 
-impl<B: MacroEventBroker + Send + Sync + 'static> TimeEntryEventPublisher
+impl<B: QuewdEventBroker + Send + Sync + 'static> TimeEntryEventPublisher
     for BrokerTimeEntryEventPublisher<B>
 {
     /// Delivery continues in the broker's own task, which logs failures, so a
     /// slow broker never delays the write that already committed.
-    fn publish(&self, event: TimeEntryMacroEvent) {
+    fn publish(&self, event: TimeEntryQuewdEvent) {
         drop(self.broker.send_event(&event).inspect_err(|error| {
             tracing::error!(error = ?error, task_id = %event.key(), "failed to schedule a time entry event");
         }));

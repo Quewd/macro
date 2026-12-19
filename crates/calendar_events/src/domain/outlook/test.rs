@@ -103,8 +103,8 @@ struct Broker {
     failing: Vec<Uuid>,
 }
 
-impl quewd_event_broker::MacroEventBroker for Broker {
-    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
+impl quewd_event_broker::QuewdEventBroker for Broker {
+    fn send_event<E: quewd_event_broker::QuewdEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<

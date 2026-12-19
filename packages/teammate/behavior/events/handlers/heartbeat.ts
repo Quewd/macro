@@ -1,7 +1,7 @@
-import { behavior } from '@macro-inc/muppet/core/behavior';
-import type { Source } from '@macro-inc/muppet/core/event';
-import type { Fired } from '@macro-inc/muppet/utilities/schedules';
-import { instant } from '@macro-inc/muppet/utilities/time';
+import { behavior } from '@quewd/muppet/core/behavior';
+import type { Source } from '@quewd/muppet/core/event';
+import type { Fired } from '@quewd/muppet/utilities/schedules';
+import { instant } from '@quewd/muppet/utilities/time';
 import { z } from 'zod';
 import { longestWakeMs } from '../../agent/profile.ts';
 import type { Wakes } from '../../agent/wakes.ts';

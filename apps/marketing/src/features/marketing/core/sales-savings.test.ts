@@ -20,7 +20,7 @@ describe('sales savings', () => {
   it('compares a five-seat team with Quewd', () => {
     expect(salesSavings(SALES_HEADLINE_TOOLS, 5, 'business')).toEqual({
       toolsCents: 504_000,
-      macroCents: 240_000,
+      quewdCents: 240_000,
       savedCents: 264_000,
     });
   });
@@ -34,7 +34,7 @@ describe('sales savings', () => {
 
   it('never reports negative savings', () => {
     const result = salesSavings(['notion'], 3, 'starter');
-    expect(result.toolsCents).toBeLessThan(result.macroCents);
+    expect(result.toolsCents).toBeLessThan(result.quewdCents);
     expect(result.savedCents).toBe(0);
   });
 

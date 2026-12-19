@@ -185,7 +185,7 @@ export * from './listAgentSessionNotificationSettingsResponse';
 export * from './listChannelNotificationSettingsResponse';
 export * from './listSectionNotificationSettingsResponse';
 export * from './listTypedNotificationsParams';
-export * from './macroUserIdStr';
+export * from './quewdUserIdStr';
 export * from './mentionedInDocumentCommentMetadata';
 export * from './mentionedInDocumentCommentMetadataFileType';
 export * from './mentionedInDocumentCommentMetadataSenderDisplayName';

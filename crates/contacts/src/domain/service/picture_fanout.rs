@@ -1,7 +1,7 @@
 use crate::domain::models::page::{ContactCursor, ContactPageSize};
 use crate::domain::ports::{ContactListReader, ContactsPageRepository, UserPictureNotifier};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::{Report, report};
 use std::collections::HashSet;
 use tracing::Instrument as _;
@@ -25,8 +25,8 @@ pub struct FanoutSummary {
 /// beyond the user id (clients refetch the current picture), so the latest
 /// event for a user needs no more than one fan-out.
 pub fn coalesce_users(
-    users: impl IntoIterator<Item = MacroUserIdStr<'static>>,
-) -> Vec<MacroUserIdStr<'static>> {
+    users: impl IntoIterator<Item = QuewdUserIdStr<'static>>,
+) -> Vec<QuewdUserIdStr<'static>> {
     let mut seen = HashSet::new();
     users
         .into_iter()
@@ -73,7 +73,7 @@ impl<R: ContactsPageRepository + ContactListReader, N: UserPictureNotifier>
     /// page, so memory and query cost stay constant however large the
     /// audience is. A failed page aborts with an error; the caller may retry,
     /// which re-notifies earlier pages harmlessly (clients just refetch).
-    pub async fn fan_out(&self, user_id: &MacroUserIdStr<'_>) -> Result<FanoutSummary, Report> {
+    pub async fn fan_out(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FanoutSummary, Report> {
         let span = tracing::info_span!(
             "contacts.user_picture_fanout",
             pages = tracing::field::Empty,
@@ -95,7 +95,7 @@ impl<R: ContactsPageRepository + ContactListReader, N: UserPictureNotifier>
         result
     }
 
-    async fn fan_out_both(&self, user_id: &MacroUserIdStr<'_>) -> Result<FanoutSummary, Report> {
+    async fn fan_out_both(&self, user_id: &QuewdUserIdStr<'_>) -> Result<FanoutSummary, Report> {
         let legacy = self.fan_out_pages(user_id, Audience::Legacy).await?;
         let lists = self.fan_out_pages(user_id, Audience::Lists).await?;
         Ok(FanoutSummary {
@@ -106,7 +106,7 @@ impl<R: ContactsPageRepository + ContactListReader, N: UserPictureNotifier>
 
     async fn fan_out_pages(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         audience: Audience,
     ) -> Result<FanoutSummary, Report> {
         let mut summary = FanoutSummary::default();

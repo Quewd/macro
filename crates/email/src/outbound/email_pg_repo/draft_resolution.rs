@@ -2,7 +2,7 @@ use crate::domain::models::{
     EmailErr,
     mailbox_operation::{MessageResolutionAction, MessageResolutionPlan},
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ use uuid::Uuid;
 /// version and operation phase still match the decision the user reviewed.
 pub(super) async fn commit(
     pool: &PgPool,
-    actor: &MacroUserIdStr<'_>,
+    actor: &QuewdUserIdStr<'_>,
     plan: MessageResolutionPlan,
 ) -> Result<Uuid, EmailErr> {
     let id = plan.message_id;

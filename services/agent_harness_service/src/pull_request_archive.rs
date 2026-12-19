@@ -7,10 +7,10 @@
 use std::time::Duration;
 
 use agent_session::domain::auto_archive::AutoArchive;
-use github_pull_requests::broker::{GithubPullRequestMacroEvent, GithubPullRequestTopicEvent};
+use github_pull_requests::broker::{GithubPullRequestQuewdEvent, GithubPullRequestTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use quewd_event_broker::{
-    KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
+    KafkaConsumerAdapter, QuewdEvent as _, QuewdEventCollection as _, QuewdEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::BorrowedMessage;
@@ -27,11 +27,11 @@ impl GroupName for PullRequestArchiveConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-quewd_event_broker::declare_topics!(DeclaredMacroEvent: GithubPullRequestMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredQuewdEvent: GithubPullRequestQuewdEvent);
 
 type ArchiveKafkaAdapter =
-    KafkaConsumerAdapter<PullRequestArchiveConsumerGroup, DeclaredMacroEvent>;
-type ArchiveConsumer = MacroEventConsumerService<DeclaredMacroEvent, ArchiveKafkaAdapter>;
+    KafkaConsumerAdapter<PullRequestArchiveConsumerGroup, DeclaredQuewdEvent>;
+type ArchiveConsumer = QuewdEventConsumerService<DeclaredQuewdEvent, ArchiveKafkaAdapter>;
 
 const LOOKUP_ATTEMPTS: usize = 3;
 
@@ -43,13 +43,13 @@ pub async fn run(
 ) -> anyhow::Result<()> {
     let consumer = KafkaEventConsumer::<PullRequestArchiveConsumerGroup>::from_env(brokers)?;
     let consumer = KafkaConsumerAdapter::<PullRequestArchiveConsumerGroup, ()>::new(consumer)
-        .subscribe::<DeclaredMacroEvent>()
+        .subscribe::<DeclaredQuewdEvent>()
         .map_err(|error| {
             anyhow::anyhow!("failed to subscribe to pull request events: {error:?}")
         })?;
     let consumer = ArchiveConsumer::new(consumer);
     tracing::info!(
-        topics = ?DeclaredMacroEvent::topics(),
+        topics = ?DeclaredQuewdEvent::topics(),
         group = PullRequestArchiveConsumerGroup::GROUP_NAME,
         "pull request auto-archive consumer listening"
     );
@@ -68,7 +68,7 @@ pub async fn run(
                 let span = consumer_span(kafka_message, PullRequestArchiveConsumerGroup::GROUP_NAME);
                 async {
                     match message.decode_payload() {
-                        Ok(DeclaredMacroEvent::GithubPullRequestMacroEvent(event)) => {
+                        Ok(DeclaredQuewdEvent::GithubPullRequestQuewdEvent(event)) => {
                             tracing::Span::current()
                                 .record("macro.event.id", tracing::field::display(event.event().event_id));
                             let GithubPullRequestTopicEvent::Updated(update) = &event.event().event;

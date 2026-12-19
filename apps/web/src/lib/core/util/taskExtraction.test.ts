@@ -124,7 +124,7 @@ Regular bullet point
 
   it('should extract user mentions as assignees', () => {
     const markdown =
-      '- [ ] Fix bug <m-user-mention>{"userId":"user-123","email":"alice@test.com"}</m-user-mention>';
+      '- [ ] Fix bug <m-user-mention>{"userId":"user-123","email":"alice@test.example.com"}</m-user-mention>';
     const result = extractCheckboxesFromMarkdown(markdown);
 
     expect(result).toHaveLength(1);
@@ -154,7 +154,7 @@ Regular bullet point
 
   it('should extract both user and date mentions', () => {
     const markdown =
-      '- [ ] Complete task <m-user-mention>{"userId":"u1","email":"alice@test.com"}</m-user-mention> by <m-date-mention>{"date":"2024-12-31","displayFormat":"Dec 31"}</m-date-mention>';
+      '- [ ] Complete task <m-user-mention>{"userId":"u1","email":"alice@test.example.com"}</m-user-mention> by <m-date-mention>{"date":"2024-12-31","displayFormat":"Dec 31"}</m-date-mention>';
     const result = extractCheckboxesFromMarkdown(markdown);
 
     expect(result).toHaveLength(1);
@@ -208,9 +208,9 @@ Some notes below.
 
 describe('trimEdgeUserMentions', () => {
   const aliceMention =
-    '<m-user-mention>{"userId":"u1","email":"alice@test.com"}</m-user-mention>';
+    '<m-user-mention>{"userId":"u1","email":"alice@test.example.com"}</m-user-mention>';
   const bobMention =
-    '<m-user-mention>{"userId":"u2","email":"bob@test.com"}</m-user-mention>';
+    '<m-user-mention>{"userId":"u2","email":"bob@test.example.com"}</m-user-mention>';
 
   it('trims a leading user mention', () => {
     expect(trimEdgeUserMentions(`${aliceMention} fix the search bug`)).toBe(

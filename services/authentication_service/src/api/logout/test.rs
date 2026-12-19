@@ -287,7 +287,7 @@ async fn sign_out_answers_when_fusionauth_stalls() {
 }
 
 #[tokio::test]
-async fn a_page_outside_macro_cannot_sign_anyone_out() {
+async fn a_page_outside_quewd_cannot_sign_anyone_out() {
     let fusionauth = fusionauth(1).await;
     let cookies = session_cookies(&expired_access_token());
 
@@ -304,7 +304,7 @@ async fn a_page_outside_macro_cannot_sign_anyone_out() {
 }
 
 #[tokio::test]
-async fn macro_apps_and_same_host_pages_can_sign_out() {
+async fn quewd_apps_and_same_host_pages_can_sign_out() {
     let fusionauth = fusionauth(0).await;
 
     // The native HTTP plugin sends each webview's origin: iOS and macOS

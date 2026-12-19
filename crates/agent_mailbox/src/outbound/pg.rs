@@ -8,7 +8,7 @@ mod test;
 
 use chrono::{DateTime, Duration, Utc};
 use quewd_user_id::cowlike::CowLike;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -47,7 +47,7 @@ pub enum PgAgentMailboxError {
     Corrupt(&'static str),
 }
 
-/// Agent mailboxes in MacroDB.
+/// Agent mailboxes in QuewdDB.
 #[derive(Clone)]
 pub struct PgAgentMailboxRepository {
     pool: PgPool,
@@ -72,7 +72,7 @@ impl TryFrom<MailboxRow> for AgentMailbox {
     type Error = PgAgentMailboxError;
 
     fn try_from(row: MailboxRow) -> Result<Self, Self::Error> {
-        let agent = MacroUserIdStr::parse_from_str(&row.user_id)
+        let agent = QuewdUserIdStr::parse_from_str(&row.user_id)
             .map_err(|_| PgAgentMailboxError::CorruptUserId)?
             .into_owned();
         let provider = row
@@ -216,7 +216,7 @@ impl TryFrom<DueRow> for DueSend {
             }),
         };
         Ok(Self {
-            agent: MacroUserIdStr::parse_from_str(&row.user_id)
+            agent: QuewdUserIdStr::parse_from_str(&row.user_id)
                 .map_err(|_| PgAgentMailboxError::CorruptUserId)?
                 .into_owned(),
             mailbox: ProviderMailboxId(row.provider_mailbox_id),
@@ -251,7 +251,7 @@ fn cap_use(counted: &[DateTime<Utc>], limit: u32, window: Duration) -> CapUse {
 /// them those in the hour before it.
 async fn counted_sends(
     executor: &mut sqlx::PgConnection,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
     now: DateTime<Utc>,
 ) -> Result<(Vec<DateTime<Utc>>, Vec<DateTime<Utc>>), sqlx::Error> {
     let day = sqlx::query_scalar!(
@@ -277,7 +277,7 @@ async fn counted_sends(
 /// The send a key names in the agent's mailbox, if any.
 async fn send_row(
     executor: &mut sqlx::PgConnection,
-    agent: &MacroUserIdStr<'_>,
+    agent: &QuewdUserIdStr<'_>,
     send_key: Uuid,
 ) -> Result<Option<SendRecord>, PgAgentMailboxError> {
     let row = sqlx::query_as!(
@@ -301,7 +301,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn reserve(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> Result<AgentMailbox, Self::Err> {
         sqlx::query!(
@@ -334,7 +334,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn record_created(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         mailbox: &ProvisionedMailbox,
     ) -> Result<bool, Self::Err> {
@@ -357,7 +357,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn mark_ready(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
     ) -> Result<bool, Self::Err> {
         let updated = sqlx::query!(
@@ -375,7 +375,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn mailbox(&self, agent: &MacroUserIdStr<'_>) -> Result<Option<AgentMailbox>, Self::Err> {
+    async fn mailbox(&self, agent: &QuewdUserIdStr<'_>) -> Result<Option<AgentMailbox>, Self::Err> {
         let row = sqlx::query_as!(
             MailboxRow,
             r#"
@@ -393,7 +393,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn delete_unchanged(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         create_key: Uuid,
         provider_mailbox: Option<&ProviderMailboxId>,
     ) -> Result<bool, Self::Err> {
@@ -442,7 +442,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
         .await?;
         row.map(|row| {
             Ok(MailboxWalk {
-                agent: MacroUserIdStr::parse_from_str(&row.user_id)
+                agent: QuewdUserIdStr::parse_from_str(&row.user_id)
                     .map_err(|_| PgAgentMailboxError::CorruptUserId)?
                     .into_owned(),
                 mailbox: ProviderMailboxId(row.provider_mailbox_id),
@@ -471,7 +471,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
         limit: u8,
     ) -> Result<Vec<WakeArrival>, Self::Err> {
@@ -508,7 +508,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn index_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         message: &IndexedMessage,
         send_key: Option<Uuid>,
@@ -557,7 +557,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&IndexCursor>,
         limit: u8,
     ) -> Result<Vec<IndexedMessage>, Self::Err> {
@@ -610,7 +610,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<Option<IndexedMessage>, Self::Err> {
         let row = sqlx::query_as!(
@@ -642,7 +642,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
         &self,
         limit: u8,
         lease: Duration,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let lease =
             sqlx::postgres::types::PgInterval::try_from(lease).map_err(sqlx::Error::Encode)?;
         let rows = sqlx::query_scalar!(
@@ -669,7 +669,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
         tracing::Span::current().record("claimed", rows.len());
         rows.iter()
             .map(|user_id| {
-                MacroUserIdStr::parse_from_str(user_id)
+                QuewdUserIdStr::parse_from_str(user_id)
                     .map(CowLike::into_owned)
                     .map_err(|_| PgAgentMailboxError::CorruptUserId)
             })
@@ -679,7 +679,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn record_provision_failure(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         failure: ProvisionFailure,
     ) -> Result<(), Self::Err> {
         sqlx::query!(
@@ -705,7 +705,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn clear_provisioning(&self, agent: &MacroUserIdStr<'_>) -> Result<(), Self::Err> {
+    async fn clear_provisioning(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), Self::Err> {
         sqlx::query!(
             "DELETE FROM agent_mailbox_provisioning WHERE user_id = $1",
             agent.as_ref(),
@@ -718,7 +718,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn provision_attempt(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<ProvisionAttempt>, Self::Err> {
         let row = sqlx::query!(
             r#"
@@ -745,7 +745,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     }
 
     #[tracing::instrument(skip_all, fields(found = tracing::field::Empty), err)]
-    async fn unseated(&self, limit: u8) -> Result<Vec<MacroUserIdStr<'static>>, Self::Err> {
+    async fn unseated(&self, limit: u8) -> Result<Vec<QuewdUserIdStr<'static>>, Self::Err> {
         let rows = sqlx::query_scalar!(
             r#"
             SELECT mailbox.user_id
@@ -766,7 +766,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
         tracing::Span::current().record("found", rows.len());
         rows.iter()
             .map(|user_id| {
-                MacroUserIdStr::parse_from_str(user_id)
+                QuewdUserIdStr::parse_from_str(user_id)
                     .map(CowLike::into_owned)
                     .map_err(|_| PgAgentMailboxError::CorruptUserId)
             })
@@ -776,7 +776,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn recorded_mailboxes(
         &self,
-    ) -> Result<Vec<(ProviderMailboxId, MacroUserIdStr<'static>)>, Self::Err> {
+    ) -> Result<Vec<(ProviderMailboxId, QuewdUserIdStr<'static>)>, Self::Err> {
         let rows = sqlx::query!(
             r#"
             SELECT provider_mailbox_id AS "provider_mailbox_id!", user_id
@@ -788,7 +788,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
         .await?;
         rows.into_iter()
             .map(|row| {
-                let agent = MacroUserIdStr::parse_from_str(&row.user_id)
+                let agent = QuewdUserIdStr::parse_from_str(&row.user_id)
                     .map(CowLike::into_owned)
                     .map_err(|_| PgAgentMailboxError::CorruptUserId)?;
                 Ok((ProviderMailboxId(row.provider_mailbox_id), agent))
@@ -801,7 +801,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, fields(outcome), err)]
     async fn reserve_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         idempotency_key: Uuid,
         limits: SendLimits,
         now: DateTime<Utc>,
@@ -877,7 +877,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn send_by_key(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         send_key: Uuid,
     ) -> Result<Option<SendRecord>, Self::Err> {
         let mut connection = self.pool.acquire().await?;
@@ -890,7 +890,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, fields(outcome), err)]
     async fn queue_send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         mailbox: &ProviderMailboxId,
         entry: &QueueEntry,
         queue_limit: u32,
@@ -1104,7 +1104,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> Result<CancelQueued, Self::Err> {
         let deleted = sqlx::query!(
@@ -1143,7 +1143,7 @@ impl AgentMailboxRepository for PgAgentMailboxRepository {
     #[tracing::instrument(skip_all, err)]
     async fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         limits: SendLimits,
         queue_limit: u32,
         now: DateTime<Utc>,
@@ -1188,7 +1188,7 @@ impl AgentDirectory for PgAgentDirectory {
     type Err = sqlx::Error;
 
     #[tracing::instrument(skip_all, err)]
-    async fn agent_name(&self, user: &MacroUserIdStr<'_>) -> Result<Option<String>, Self::Err> {
+    async fn agent_name(&self, user: &QuewdUserIdStr<'_>) -> Result<Option<String>, Self::Err> {
         let name = sqlx::query_scalar!(
             r#"
             SELECT COALESCE(account.name, '') AS "name!"

@@ -52,7 +52,7 @@ async fn sent_parent(pool: &Pool<Postgres>, handle: Uuid) -> anyhow::Result<(Uui
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_held_reply_sends_to_its_target_named_by_draft_handle(
@@ -83,7 +83,7 @@ async fn a_held_reply_sends_to_its_target_named_by_draft_handle(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn a_draft_saves_against_a_sent_message_named_by_draft_handle(
@@ -114,7 +114,7 @@ async fn a_draft_saves_against_a_sent_message_named_by_draft_handle(
 }
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../../../fixtures", scripts("email_draft"))
 )]
 async fn an_unknown_or_unshared_reply_target_is_still_not_found(
@@ -140,7 +140,7 @@ async fn an_unknown_or_unshared_reply_target_is_still_not_found(
         .await;
     assert!(matches!(result, Err(EmailErr::MessageNotFound(id)) if id == unknown));
 
-    let outsider = MacroUserIdStr::parse_from_str("macro|outsider@example.com")?;
+    let outsider = QuewdUserIdStr::parse_from_str("macro|outsider@example.com")?;
     let result = service
         .save_draft_for_user_impl(
             outsider,

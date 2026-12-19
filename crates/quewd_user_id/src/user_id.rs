@@ -1,4 +1,4 @@
-//! Module defines the [MacroUserId] and the methods to read the email
+//! Module defines the [QuewdUserId] and the methods to read the email
 use crate::{
     cowlike::{ArcCowStr, CowLike},
     email::{Email, email},
@@ -12,21 +12,21 @@ use std::ops::Deref;
 #[cfg(test)]
 mod tests;
 
-const MACRO_PREFIX: &str = "macro";
+const QUEWD_PREFIX: &str = "macro";
 
 /// Domain of the placeholder address an agent teammate's account gets. Agents
 /// have no mailbox; `.invalid` never resolves, so nothing is ever delivered.
 pub const AGENT_EMAIL_DOMAIN: &str = "agents.macro.invalid";
 
-fn macro_user_id(input: &str) -> IResult<&str, MacroUserId<ArcCowStr<'_>>> {
+fn macro_user_id(input: &str) -> IResult<&str, QuewdUserId<ArcCowStr<'_>>> {
     let (rest, ((prefix, pipe), email)) =
-        tag(MACRO_PREFIX).and(char('|')).and(email).parse(input)?;
+        tag(QUEWD_PREFIX).and(char('|')).and(email).parse(input)?;
     let email_part = email.map(|_| ());
     // add 1 for the length of char
     let email_part_offset = prefix.len() + pipe.len_utf8();
     Ok((
         rest,
-        MacroUserId {
+        QuewdUserId {
             email_part,
             email_part_offset,
             user_id: ArcCowStr::Borrowed(input),
@@ -36,13 +36,13 @@ fn macro_user_id(input: &str) -> IResult<&str, MacroUserId<ArcCowStr<'_>>> {
 
 /// A structure that encapsulates a quewd user id
 #[derive(Clone, Copy)]
-pub struct MacroUserId<T> {
+pub struct QuewdUserId<T> {
     email_part: Email<()>,
     email_part_offset: usize,
     user_id: T,
 }
 
-impl<T> std::fmt::Debug for MacroUserId<T>
+impl<T> std::fmt::Debug for QuewdUserId<T>
 where
     T: AsRef<str>,
 {
@@ -51,7 +51,7 @@ where
     }
 }
 
-impl<T> PartialEq for MacroUserId<T>
+impl<T> PartialEq for QuewdUserId<T>
 where
     T: PartialEq,
 {
@@ -62,9 +62,9 @@ where
     }
 }
 
-impl<T> Eq for MacroUserId<T> where T: Eq {}
+impl<T> Eq for QuewdUserId<T> where T: Eq {}
 
-impl<T> std::hash::Hash for MacroUserId<T>
+impl<T> std::hash::Hash for QuewdUserId<T>
 where
     T: std::hash::Hash,
 {
@@ -73,36 +73,36 @@ where
     }
 }
 
-/// The standard inner type for a [MacroUserId]
+/// The standard inner type for a [QuewdUserId]
 /// This is a value which is guaranteed to be unmodified from its original input
 #[derive(Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(try_from = "String", into = "String")]
-pub struct MacroUserIdStr<'a>(pub MacroUserId<Lowercase<'a>>);
+pub struct QuewdUserIdStr<'a>(pub QuewdUserId<Lowercase<'a>>);
 
 #[cfg(feature = "schema")]
-impl<'a> utoipa::ToSchema for MacroUserIdStr<'a> {
+impl<'a> utoipa::ToSchema for QuewdUserIdStr<'a> {
     fn name() -> std::borrow::Cow<'static, str> {
-        std::borrow::Cow::Borrowed("MacroUserIdStr")
+        std::borrow::Cow::Borrowed("QuewdUserIdStr")
     }
 }
 
 #[cfg(feature = "schema")]
-impl<'a> utoipa::PartialSchema for MacroUserIdStr<'a> {
+impl<'a> utoipa::PartialSchema for QuewdUserIdStr<'a> {
     fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
         String::schema()
     }
 }
 
-impl<'a> std::fmt::Debug for MacroUserIdStr<'a> {
+impl<'a> std::fmt::Debug for QuewdUserIdStr<'a> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.0.as_ref())
     }
 }
 
-/// Deserialize a MacroUserId to a guaranteed borrowed lifetime from the 'de argument
+/// Deserialize a QuewdUserId to a guaranteed borrowed lifetime from the 'de argument
 #[derive(Clone, Deserialize)]
 #[serde(try_from = "&str")]
-pub struct BorrowedUserIdStr<'a>(#[serde(borrow)] pub MacroUserId<ArcCowStr<'a>>);
+pub struct BorrowedUserIdStr<'a>(#[serde(borrow)] pub QuewdUserId<ArcCowStr<'a>>);
 
 impl<'a> std::fmt::Debug for BorrowedUserIdStr<'a> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -110,34 +110,34 @@ impl<'a> std::fmt::Debug for BorrowedUserIdStr<'a> {
     }
 }
 
-impl<'a> doppleganger::Primitive for MacroUserIdStr<'a> {}
+impl<'a> doppleganger::Primitive for QuewdUserIdStr<'a> {}
 
-impl<'a> std::fmt::Display for MacroUserIdStr<'a> {
+impl<'a> std::fmt::Display for QuewdUserIdStr<'a> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", self.0.as_ref())
     }
 }
 
-impl<'a> Deref for MacroUserIdStr<'a> {
-    type Target = MacroUserId<Lowercase<'a>>;
+impl<'a> Deref for QuewdUserIdStr<'a> {
+    type Target = QuewdUserId<Lowercase<'a>>;
 
     fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
 
-impl<'a> MacroUserIdStr<'a> {
+impl<'a> QuewdUserIdStr<'a> {
     /// parse the inner value from the input string
     pub fn parse_from_str(s: &'a str) -> Result<Self, ParseErr> {
-        MacroUserId::parse_from_str(s)
+        QuewdUserId::parse_from_str(s)
             .map(|id| id.lowercase())
-            .map(MacroUserIdStr)
+            .map(QuewdUserIdStr)
     }
 }
 
-impl<'a> From<MacroUserIdStr<'a>> for MacroUserId<String> {
-    fn from(value: MacroUserIdStr<'a>) -> Self {
-        MacroUserId {
+impl<'a> From<QuewdUserIdStr<'a>> for QuewdUserId<String> {
+    fn from(value: QuewdUserIdStr<'a>) -> Self {
+        QuewdUserId {
             email_part: value.email_part,
             email_part_offset: value.email_part_offset,
             user_id: value.0.user_id.as_ref().into(),
@@ -145,27 +145,27 @@ impl<'a> From<MacroUserIdStr<'a>> for MacroUserId<String> {
     }
 }
 
-impl MacroUserIdStr<'static> {
-    /// Create a MacroUserIdStr from an email address by prepending "macro|"
+impl QuewdUserIdStr<'static> {
+    /// Create a QuewdUserIdStr from an email address by prepending "macro|"
     pub fn try_from_email(email: &str) -> Result<Self, ParseErr> {
-        Self::try_from(format!("{}|{}", MACRO_PREFIX, email))
+        Self::try_from(format!("{}|{}", QUEWD_PREFIX, email))
     }
 }
 
-impl TryFrom<String> for MacroUserIdStr<'static> {
+impl TryFrom<String> for QuewdUserIdStr<'static> {
     type Error = ParseErr;
 
     fn try_from(value: String) -> Result<Self, Self::Error> {
         let s = value.as_str();
-        MacroUserIdStr::try_from(s).map(CowLike::into_owned)
+        QuewdUserIdStr::try_from(s).map(CowLike::into_owned)
     }
 }
 
-impl<'a> TryFrom<&'a str> for MacroUserIdStr<'a> {
+impl<'a> TryFrom<&'a str> for QuewdUserIdStr<'a> {
     type Error = ParseErr;
 
     fn try_from(value: &'a str) -> Result<Self, Self::Error> {
-        MacroUserIdStr::parse_from_str(value)
+        QuewdUserIdStr::parse_from_str(value)
     }
 }
 
@@ -173,18 +173,18 @@ impl<'a> TryFrom<&'a str> for BorrowedUserIdStr<'a> {
     type Error = ParseErr;
 
     fn try_from(value: &'a str) -> Result<Self, Self::Error> {
-        MacroUserId::parse_from_str(value).map(BorrowedUserIdStr)
+        QuewdUserId::parse_from_str(value).map(BorrowedUserIdStr)
     }
 }
 
-impl<'a> From<MacroUserIdStr<'a>> for String {
-    fn from(value: MacroUserIdStr<'a>) -> Self {
+impl<'a> From<QuewdUserIdStr<'a>> for String {
+    fn from(value: QuewdUserIdStr<'a>) -> Self {
         value.0.as_ref().to_string()
     }
 }
 
 #[cfg(feature = "sqlx")]
-impl<'a> sqlx::Type<sqlx::Postgres> for MacroUserIdStr<'a> {
+impl<'a> sqlx::Type<sqlx::Postgres> for QuewdUserIdStr<'a> {
     fn type_info() -> sqlx::postgres::PgTypeInfo {
         <String as sqlx::Type<sqlx::Postgres>>::type_info()
     }
@@ -195,14 +195,14 @@ impl<'a> sqlx::Type<sqlx::Postgres> for MacroUserIdStr<'a> {
 }
 
 #[cfg(feature = "sqlx")]
-impl<'a> sqlx::postgres::PgHasArrayType for MacroUserIdStr<'a> {
+impl<'a> sqlx::postgres::PgHasArrayType for QuewdUserIdStr<'a> {
     fn array_type_info() -> sqlx::postgres::PgTypeInfo {
         <String as sqlx::postgres::PgHasArrayType>::array_type_info()
     }
 }
 
 #[cfg(feature = "sqlx")]
-impl<'q> sqlx::Encode<'q, sqlx::Postgres> for MacroUserIdStr<'q> {
+impl<'q> sqlx::Encode<'q, sqlx::Postgres> for QuewdUserIdStr<'q> {
     fn encode_by_ref(
         &self,
         buf: &mut sqlx::postgres::PgArgumentBuffer,
@@ -216,31 +216,31 @@ impl<'q> sqlx::Encode<'q, sqlx::Postgres> for MacroUserIdStr<'q> {
 }
 
 #[cfg(feature = "sqlx")]
-impl<'r> sqlx::Decode<'r, sqlx::Postgres> for MacroUserIdStr<'static> {
+impl<'r> sqlx::Decode<'r, sqlx::Postgres> for QuewdUserIdStr<'static> {
     fn decode(value: sqlx::postgres::PgValueRef<'r>) -> Result<Self, sqlx::error::BoxDynError> {
         let value = <String as sqlx::Decode<sqlx::Postgres>>::decode(value)?;
-        MacroUserIdStr::try_from(value).map_err(Into::into)
+        QuewdUserIdStr::try_from(value).map_err(Into::into)
     }
 }
 
-impl<'a> CowLike<'a> for MacroUserIdStr<'a> {
-    type Owned<'b> = MacroUserIdStr<'b>;
+impl<'a> CowLike<'a> for QuewdUserIdStr<'a> {
+    type Owned<'b> = QuewdUserIdStr<'b>;
 
     fn into_owned(self) -> Self::Owned<'static> {
-        MacroUserIdStr(self.0.into_owned())
+        QuewdUserIdStr(self.0.into_owned())
     }
 
     fn copied(&'a self) -> Self {
-        MacroUserIdStr(self.0.copied())
+        QuewdUserIdStr(self.0.copied())
     }
 }
 
-impl<T> MacroUserId<T> {
-    fn map<F, U>(self, f: F) -> MacroUserId<U>
+impl<T> QuewdUserId<T> {
+    fn map<F, U>(self, f: F) -> QuewdUserId<U>
     where
         F: FnOnce(T) -> U,
     {
-        MacroUserId {
+        QuewdUserId {
             email_part: self.email_part,
             email_part_offset: self.email_part_offset,
             user_id: f(self.user_id),
@@ -248,7 +248,7 @@ impl<T> MacroUserId<T> {
     }
 }
 
-impl<T> AsRef<str> for MacroUserId<T>
+impl<T> AsRef<str> for QuewdUserId<T>
 where
     T: AsRef<str>,
 {
@@ -257,7 +257,7 @@ where
     }
 }
 
-impl<T> MacroUserId<T>
+impl<T> QuewdUserId<T>
 where
     T: AsRef<str>,
 {
@@ -274,18 +274,18 @@ where
     }
 }
 
-impl<'a, T> CowLike<'a> for MacroUserId<T>
+impl<'a, T> CowLike<'a> for QuewdUserId<T>
 where
     T: CowLike<'a>,
 {
-    type Owned<'b> = MacroUserId<T::Owned<'b>>;
+    type Owned<'b> = QuewdUserId<T::Owned<'b>>;
 
-    fn into_owned(self) -> MacroUserId<T::Owned<'static>> {
+    fn into_owned(self) -> QuewdUserId<T::Owned<'static>> {
         self.map(CowLike::into_owned)
     }
 
     fn copied(&'a self) -> Self {
-        MacroUserId {
+        QuewdUserId {
             email_part: self.email_part,
             email_part_offset: self.email_part_offset,
             user_id: self.user_id.copied(),
@@ -293,7 +293,7 @@ where
     }
 }
 
-impl<'a> MacroUserId<ArcCowStr<'a>> {
+impl<'a> QuewdUserId<ArcCowStr<'a>> {
     /// attempt to create a borrowed version of self from an input string
     pub fn parse_from_str(input: &'a str) -> Result<Self, ParseErr> {
         let (_, out) = macro_user_id(input).finish().map_err(|e| e.cloned())?;
@@ -302,7 +302,7 @@ impl<'a> MacroUserId<ArcCowStr<'a>> {
 
     /// convert the inner email to unicode lowercase characters.
     /// This will not allocate if the inner email is already lowercase
-    pub fn lowercase(self) -> MacroUserId<Lowercase<'a>> {
+    pub fn lowercase(self) -> QuewdUserId<Lowercase<'a>> {
         self.map(Lowercase::new)
     }
 }

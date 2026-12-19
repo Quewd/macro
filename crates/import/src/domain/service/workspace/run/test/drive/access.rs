@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_a_connection_the_user_is_asked_to_connect_and_no_import_fails(pool: PgPool) {
     let owner = teammate(&pool, "drive-unconnected", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -34,7 +34,7 @@ async fn without_a_connection_the_user_is_asked_to_connect_and_no_import_fails(p
     assert_eq!(report.status, None, "{report:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn without_the_rollout_flag_nothing_is_planned_or_read(pool: PgPool) {
     let owner = teammate(&pool, "drive-flag-off", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -71,7 +71,7 @@ async fn without_the_rollout_flag_nothing_is_planned_or_read(pool: PgPool) {
     assert_eq!(report.status, None, "{report:?}");
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_write_approved_after_the_flag_went_off_reads_nothing_from_drive(pool: PgPool) {
     let owner = teammate(&pool, "drive-flag-turned-off", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -124,7 +124,7 @@ async fn a_write_approved_after_the_flag_went_off_reads_nothing_from_drive(pool:
     assert!(writer.documents.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_grant_lost_during_the_write_stops_it_and_asks_to_reconnect(pool: PgPool) {
     let owner = teammate(&pool, "drive-grant-lost", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -149,7 +149,7 @@ async fn a_grant_lost_during_the_write_stops_it_and_asks_to_reconnect(pool: PgPo
     assert_eq!(writer.documents.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_grant_lost_before_an_adopted_write_resumes_stops_it_and_asks_to_reconnect(pool: PgPool) {
     let owner = teammate(&pool, "drive-grant-lost-adopt", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -170,7 +170,7 @@ async fn a_grant_lost_before_an_adopted_write_resumes_stops_it_and_asks_to_recon
     assert!(writer.made("Launch plan").ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_connection_removed_during_the_write_stops_it_and_asks_to_reconnect(pool: PgPool) {
     let owner = teammate(&pool, "drive-connection-removed", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -195,7 +195,7 @@ async fn a_connection_removed_during_the_write_stops_it_and_asks_to_reconnect(po
     assert_eq!(reader.fetched.lock().unwrap().len(), 1);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_connection_removed_before_an_adopted_write_resumes_asks_to_reconnect(pool: PgPool) {
     let owner = teammate(&pool, "drive-connection-removed-adopt", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -217,7 +217,7 @@ async fn a_connection_removed_before_an_adopted_write_resumes_asks_to_reconnect(
     assert!(writer.made("Launch plan").ready);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_lost_grant_stays_the_runs_reason_when_its_row_cannot_be_marked(pool: PgPool) {
     let owner = teammate(&pool, "drive-grant-lost-mark", Uuid::now_v7()).await;
     // Marking a row failed (back to staged with a reason) errors.
@@ -251,7 +251,7 @@ async fn a_lost_grant_stays_the_runs_reason_when_its_row_cannot_be_marked(pool: 
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_plan_stopped_by_the_daily_project_quota_says_so(pool: PgPool) {
     let owner = teammate(&pool, "drive-project-quota", Uuid::now_v7()).await;
     let mut reader = reader();
@@ -293,7 +293,7 @@ async fn a_plan_stopped_by_the_daily_project_quota_says_so(pool: PgPool) {
     assert_eq!(stored.as_deref(), Some("project_quota"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn with_the_flag_off_a_plan_still_reports_and_cancels_but_reads_as_unavailable(pool: PgPool) {
     let owner = teammate(&pool, "drive-flag-off-status", Uuid::now_v7()).await;
     let reader = Arc::new(reader());
@@ -351,7 +351,7 @@ async fn with_the_flag_off_a_plan_still_reports_and_cancels_but_reads_as_unavail
     assert!(reader.fetched.lock().unwrap().is_empty());
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_daily_quota_running_out_mid_write_stops_it_as_project_quota(pool: PgPool) {
     let owner = teammate(&pool, "drive-quota-mid-write", Uuid::now_v7()).await;
     let mut reader = reader();

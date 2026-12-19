@@ -1,7 +1,7 @@
 use super::models::*;
 use async_trait::async_trait;
 use call::domain::imports::ImportedCall;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
@@ -10,7 +10,7 @@ pub type Result<T> = std::result::Result<T, rootcause::Report>;
 /// Storage owns atomic registration, durable delivery deduplication, and leases.
 #[async_trait]
 pub trait SyncRepository: Send + Sync {
-    async fn by_user(&self, user: &MacroUserIdStr<'static>) -> Result<Option<Connection>>;
+    async fn by_user(&self, user: &QuewdUserIdStr<'static>) -> Result<Option<Connection>>;
     async fn by_id(&self, id: Uuid) -> Result<Option<Connection>>;
     /// Every user's sync state, without signing secrets.
     async fn states(&self) -> Result<Vec<SyncState>>;
@@ -65,9 +65,9 @@ pub trait Granola: Send + Sync {
 #[async_trait]
 pub trait Accounts: Send + Sync {
     /// Whether the user's Granola connection gives API access.
-    async fn connected(&self, user: &MacroUserIdStr<'static>) -> Result<bool>;
+    async fn connected(&self, user: &QuewdUserIdStr<'static>) -> Result<bool>;
     /// Every user whose Granola connection gives API access.
-    async fn holders(&self) -> Result<Vec<MacroUserIdStr<'static>>>;
+    async fn holders(&self) -> Result<Vec<QuewdUserIdStr<'static>>>;
 }
 
 /// Whether history backfill may run for a user. Off unless the user is
@@ -75,7 +75,7 @@ pub trait Accounts: Send + Sync {
 // async_trait keeps this port object-safe for the runtime and test adapters.
 #[async_trait]
 pub trait BackfillRollout: Send + Sync {
-    async fn enabled(&self, user: &MacroUserIdStr<'static>) -> Result<bool>;
+    async fn enabled(&self, user: &QuewdUserIdStr<'static>) -> Result<bool>;
 }
 
 pub trait DeliveryVerifier: Send + Sync {

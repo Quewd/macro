@@ -28,7 +28,7 @@ use connectors::inbound::toolset::{
     ConnectMcpServer, ConnectMcpServerResponse, ConnectorToolError, DiscoverConnectors,
     DiscoverConnectorsResponse, DiscoveryRequest,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rmcp::model::CallToolResult;
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -54,7 +54,7 @@ pub struct SessionConnectedApps<Egress, S, Sessions> {
 /// the apps its agent was given.
 struct Settled {
     grant: SessionGrant,
-    user: MacroUserIdStr<'static>,
+    user: QuewdUserIdStr<'static>,
     apps: Vec<ConnectedApp>,
 }
 

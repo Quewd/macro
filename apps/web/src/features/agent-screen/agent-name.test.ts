@@ -9,7 +9,7 @@ const names = vi.hoisted(
 );
 
 vi.mock('@core/user', () => ({
-  tryMacroId: (id: string) => id,
+  tryQuewdId: (id: string) => id,
   // Loading, or no name: the parts are empty (the full name would be the email).
   getDisplayNameParts: (id: string) => ({
     ...(names.get(id) ?? { firstName: '', lastName: '' }),

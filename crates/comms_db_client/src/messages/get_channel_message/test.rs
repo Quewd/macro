@@ -1,8 +1,8 @@
 use super::*;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 #[sqlx::test(
-    migrator = "MACRO_DB_MIGRATIONS",
+    migrator = "QUEWD_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("channels"))
 )]
 async fn search_projection_preserves_author_and_sender(pool: sqlx::PgPool) -> anyhow::Result<()> {
@@ -12,7 +12,7 @@ async fn search_projection_preserves_author_and_sender(pool: sqlx::PgPool) -> an
         sqlx::query!(
             r#"
             INSERT INTO comms_messages (id, parent_entity_type, parent_entity_id, sender_id, content, imported_author)
-            VALUES ($1, 'channel', $2::uuid::text, 'macro|user1@test.com', 'Historical content', $3)
+            VALUES ($1, 'channel', $2::uuid::text, 'macro|user1@test.example.com', 'Historical content', $3)
             ON CONFLICT (id) DO UPDATE SET imported_author = EXCLUDED.imported_author
             "#,
             message_id,
@@ -23,7 +23,7 @@ async fn search_projection_preserves_author_and_sender(pool: sqlx::PgPool) -> an
         .await?;
         let result = get_channel_message_by_id(&pool, &channel_id, &message_id).await?;
         assert_eq!(result.message.imported_author.as_deref(), author);
-        assert_eq!(result.message.sender_id, "macro|user1@test.com");
+        assert_eq!(result.message.sender_id, "macro|user1@test.example.com");
         assert_eq!(result.message.content, "Historical content");
         assert_eq!(result.message.message_id, message_id);
         assert!(result.mentions.is_empty());

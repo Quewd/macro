@@ -2,7 +2,7 @@
 import {
   type AgentPortrait,
   portraitBackgroundMarkup,
-} from '@macro-inc/agent-portrait';
+} from '@quewd/agent-portrait';
 import { createUniqueId } from 'solid-js';
 
 /** An agent's colour and background painted across a wide band. */

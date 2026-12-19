@@ -7,7 +7,7 @@ an entity from a project, and moving a project. Access checks live in
 
 ## Checks
 
-- `cargo test -p entity_access_management` (local MacroDB from
+- `cargo test -p entity_access_management` (local QuewdDB from
   `just setup_macrodb`).
 
 ## Gotchas

@@ -5,11 +5,11 @@ use axum::{
     extract::{Query, State},
 };
 use chrono::Utc;
-use quewd_authorization::MacroAuthorizationService;
+use quewd_authorization::QuewdAuthorizationService;
 
 use super::GtmInviteRouterState;
 use super::dto::{GtmInviteLink, GtmInviteLinkList, ListGtmInviteLinksQuery};
-use super::gtm_quewd_staff::GtmMacroStaffExtractor;
+use super::gtm_quewd_staff::GtmQuewdStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 
@@ -28,9 +28,9 @@ use crate::domain::ports::GtmInviteService;
     )
 )]
 #[tracing::instrument(skip_all, fields(mine = query.mine), err)]
-pub async fn handler<T: GtmInviteService, R, Auth: MacroAuthorizationService>(
+pub async fn handler<T: GtmInviteService, R, Auth: QuewdAuthorizationService>(
     State(state): State<GtmInviteRouterState<T, R, Auth>>,
-    staff: GtmMacroStaffExtractor<Auth>,
+    staff: GtmQuewdStaffExtractor<Auth>,
     Query(query): Query<ListGtmInviteLinksQuery>,
 ) -> Result<Json<GtmInviteLinkList>, GtmInviteError> {
     let caller = &staff.macro_user_id;

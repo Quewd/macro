@@ -6,18 +6,18 @@ use crate::domain::models::ConnectorId;
 use crate::domain::service::Connectors;
 use crate::fake::FakeConnectors;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
-    MacroAuthorizationState, ValidatedCredential,
+    InternalIdentityClaims, QuewdAuthorizationError, QuewdAuthorizationService,
+    QuewdAuthorizationState, ValidatedCredential,
 };
 use quewd_user_id::cowlike::CowLike as _;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::Arc;
 
 /// The user a token of `name` signs in as.
-pub(crate) fn user(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str(&user_id(name))
+pub(crate) fn user(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str(&user_id(name))
         .unwrap()
         .into_owned()
 }
@@ -40,17 +40,17 @@ pub(crate) const INTERNAL_KEY: &str = "internal-key";
 #[derive(Clone)]
 pub(crate) struct NameIsToken;
 
-impl MacroAuthorizationService for NameIsToken {
+impl QuewdAuthorizationService for NameIsToken {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<ValidatedCredential, Report<QuewdAuthorizationError>> {
         self.authorize(jwt).await.map(ValidatedCredential::session)
     }
 
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "invalid" {
-            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+            return Err(Report::new(QuewdAuthorizationError::InvalidCredentials));
         }
         Ok(UserContext {
             user_id: user_id(jwt),
@@ -64,17 +64,17 @@ impl MacroAuthorizationService for NameIsToken {
         &self,
         key: &str,
         _claims: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 /// The authorization state over [`NameIsToken`].
-pub(crate) fn authorization() -> MacroAuthorizationState<NameIsToken> {
-    MacroAuthorizationState::new(Arc::new(NameIsToken))
+pub(crate) fn authorization() -> QuewdAuthorizationState<NameIsToken> {
+    QuewdAuthorizationState::new(Arc::new(NameIsToken))
 }
 
 /// A directory of `linear` and `notion`, each advertising one tool.
@@ -94,7 +94,7 @@ fn entry(slug: &str, name: &str) -> CatalogApp {
 impl AppDirectory for TwoApps {
     async fn search(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _search: Option<&str>,
         _cursor: Option<&str>,
         _limit: u32,
@@ -107,7 +107,7 @@ impl AppDirectory for TwoApps {
 
     async fn retrieve(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Option<CatalogApp>, Report> {
         Ok(match app.as_str() {
@@ -119,7 +119,7 @@ impl AppDirectory for TwoApps {
 
     async fn tools(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         app: &ConnectorId,
     ) -> Result<Vec<AppTool>, Report> {
         Ok(vec![AppTool {

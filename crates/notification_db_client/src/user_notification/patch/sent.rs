@@ -49,11 +49,11 @@ pub async fn bulk_patch_sent_notification_event_item_ids(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(
-        migrator = "MACRO_DB_MIGRATIONS",
+        migrator = "QUEWD_DB_MIGRATIONS",
         fixtures(path = "../../../fixtures", scripts("user_notifications"))
     )]
     async fn test_bulk_patch_sent(pool: Pool<Postgres>) -> anyhow::Result<()> {
@@ -61,8 +61,8 @@ mod tests {
             &pool,
             "0193b1ea-a542-7589-893b-2b4a509c1e76".parse().unwrap(),
             &vec![
-                "macro|user2@user.com".to_string(),
-                "macro|user3@user.com".to_string(),
+                "macro|user2@user.example.com".to_string(),
+                "macro|user3@user.example.com".to_string(),
             ],
         )
         .await?;

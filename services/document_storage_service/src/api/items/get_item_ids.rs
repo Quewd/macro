@@ -1,9 +1,9 @@
-use crate::api::MACRO_INTERNAL_USER_ID;
+use crate::api::QUEWD_INTERNAL_USER_ID;
 use crate::api::context::{ApiContext, AuthorizationService};
 use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
-use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{QuewdAuthorizationExtractor, UserOrInternal};
 use model::document_storage_service_internal::GetItemIDsResponse;
 
 #[derive(serde::Deserialize)]
@@ -16,7 +16,7 @@ pub struct Params {
 #[tracing::instrument(skip(ctx, user), fields(user_id=?user.authorization.user.macro_user_id))]
 pub async fn get_item_ids_handler(
     State(ctx): State<ApiContext>,
-    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    user: QuewdAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(Params {
         item_type,
         exclude_owned,
@@ -26,7 +26,7 @@ pub async fn get_item_ids_handler(
 
     let user_id = user.authorization.user.user_context.user_id.clone();
 
-    if matches!(user_id.as_str(), "" | MACRO_INTERNAL_USER_ID) {
+    if matches!(user_id.as_str(), "" | QUEWD_INTERNAL_USER_ID) {
         return Err((
             StatusCode::UNAUTHORIZED,
             "No user id found in context".to_string(),

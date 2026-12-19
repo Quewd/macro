@@ -7,9 +7,9 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use model::response::ErrorResponse;
-use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, QuewdAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use serde_utils::urlencode::UrlEncoded;
 use url::Url;
 
@@ -122,7 +122,7 @@ pub async fn init_outlook_link_handler(
         reconnect_link_id,
     }): Query<InitOutlookLinkQueryParams>,
     ip_context: ClientIp,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<InitOutlookLinkResponse>, InitOutlookLinkError> {
     let service = ctx
         .microsoft_auth
@@ -156,7 +156,7 @@ pub async fn init_outlook_link_handler(
 async fn start_outlook_link(
     service: &dyn MicrosoftAuth,
     owner: uuid::Uuid,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
     redirect_uri: String,
     original_url: Option<String>,
     calendar_requested: bool,
@@ -231,7 +231,7 @@ pub async fn email_connection_providers(
     Query(EmailConnectionProvidersQueryParams { original_url }): Query<
         EmailConnectionProvidersQueryParams,
     >,
-    authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
+    authorization: QuewdAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<EmailConnectionProviders>, InitOutlookLinkError> {
     if original_url
         .as_ref()
@@ -257,7 +257,7 @@ pub async fn email_connection_providers(
 async fn connection_providers(
     microsoft_auth: Option<&dyn MicrosoftAuth>,
     gmail_access: &GmailAccess,
-    user: &MacroUserIdStr<'_>,
+    user: &QuewdUserIdStr<'_>,
     original_url: Option<Url>,
     calendar_scope_enabled: bool,
 ) -> EmailConnectionProviders {

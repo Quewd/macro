@@ -5,7 +5,7 @@ use std::pin::Pin;
 use bytes::Bytes;
 use chrono::{DateTime, Utc};
 use futures::Stream;
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use uuid::Uuid;
 
 pub use agent_credentials::{CloneToken, RepoToken, RepoTokenHash};
@@ -19,7 +19,7 @@ pub const CLONE_TOKEN_TTL: std::time::Duration = std::time::Duration::from_secs(
 #[derive(Debug, Clone)]
 pub struct AgentRepo {
     /// The agent's Quewd user; also the repo's identity.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The team whose admins may read the repo.
     pub team_id: Uuid,
     /// Hash of the repo token.
@@ -36,7 +36,7 @@ pub struct AgentRepo {
 #[derive(Debug, Clone)]
 pub struct CreatedRepo {
     /// The agent's Quewd user.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The new token; this is the only time it is readable.
     pub token: RepoToken,
 }
@@ -47,7 +47,7 @@ pub enum GitCredential {
     /// A repo token (HTTP Basic password).
     RepoToken(RepoToken),
     /// A Quewd user authenticated by session, JWT, or API key.
-    User(MacroUserIdStr<'static>),
+    User(QuewdUserIdStr<'static>),
     /// A clone token (HTTP Basic password): reads one repo, once.
     CloneToken(CloneToken),
 }
@@ -65,9 +65,9 @@ pub struct MintedCloneToken {
 #[derive(Debug, Clone)]
 pub struct StoredCloneToken {
     /// The repo it reads.
-    pub agent_user_id: MacroUserIdStr<'static>,
+    pub agent_user_id: QuewdUserIdStr<'static>,
     /// The admin who minted it; it works only while they still are one.
-    pub minted_by: MacroUserIdStr<'static>,
+    pub minted_by: QuewdUserIdStr<'static>,
     /// When it stops working.
     pub expires_at: DateTime<Utc>,
     /// When a clone spent it.
@@ -76,7 +76,7 @@ pub struct StoredCloneToken {
 
 impl StoredCloneToken {
     /// Whether it may still start a request against `agent_user_id` at `now`.
-    pub fn usable_for(&self, agent_user_id: &MacroUserIdStr<'_>, now: DateTime<Utc>) -> bool {
+    pub fn usable_for(&self, agent_user_id: &QuewdUserIdStr<'_>, now: DateTime<Utc>) -> bool {
         self.agent_user_id.as_ref() == agent_user_id.as_ref()
             && self.spent_at.is_none()
             && now < self.expires_at
@@ -197,14 +197,14 @@ impl GitHold {
 /// Only the domain service constructs it; backends take it as proof.
 #[derive(Debug, Clone)]
 pub struct AuthorizedRepo {
-    agent_user_id: MacroUserIdStr<'static>,
+    agent_user_id: QuewdUserIdStr<'static>,
     access: GitAccess,
     max_input_size: Option<u64>,
 }
 
 impl AuthorizedRepo {
     pub(crate) fn new(
-        agent_user_id: MacroUserIdStr<'static>,
+        agent_user_id: QuewdUserIdStr<'static>,
         access: GitAccess,
         max_input_size: Option<u64>,
     ) -> Self {
@@ -216,7 +216,7 @@ impl AuthorizedRepo {
     }
 
     /// The repo.
-    pub fn agent_user_id(&self) -> &MacroUserIdStr<'static> {
+    pub fn agent_user_id(&self) -> &QuewdUserIdStr<'static> {
         &self.agent_user_id
     }
 

@@ -15,7 +15,7 @@ where
     #[tracing::instrument(name = "notion.approve_review_dependencies", skip_all, fields(review_id = %review, sources = tracing::field::Empty), err)]
     pub(in crate::domain::service) async fn approve_review_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         excluded: &[Uuid],
     ) -> Result<()> {
@@ -36,7 +36,7 @@ where
     #[tracing::instrument(name = "notion.review_dependencies", skip_all, fields(review_id = %review, dependencies = tracing::field::Empty), err)]
     pub(in crate::domain::service) async fn review_dependencies(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         excluded: &[Uuid],
         saved: bool,
@@ -56,7 +56,7 @@ where
 
     async fn reconcile_dependency_ids(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         review: Uuid,
         ids: &[Uuid],
         excluded: &[Uuid],

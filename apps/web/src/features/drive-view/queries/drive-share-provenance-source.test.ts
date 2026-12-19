@@ -1,4 +1,4 @@
-import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { Telemetry, type TraceContext } from '@quewd/observability';
 import { DriveSoupShareProvenanceDocument } from '@service-storage/graphql/generated/graphql';
 import type { Client } from '@urql/core';
 import { createRoot, createSignal } from 'solid-js';

@@ -1,4 +1,4 @@
-use agent_session::domain::events::{AgentSessionLifecycleEvent, AgentSessionLifecycleMacroEvent};
+use agent_session::domain::events::{AgentSessionLifecycleEvent, AgentSessionLifecycleQuewdEvent};
 use model_entity::Entity;
 
 use super::*;
@@ -9,8 +9,8 @@ use crate::domain::{
 
 const SESSION_ID: &str = "019a0000-0000-7000-8000-000000000001";
 
-fn person(name: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from(format!("macro|{name}@example.com")).expect("valid user id")
+fn person(name: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from(format!("macro|{name}@example.com")).expect("valid user id")
 }
 
 fn session() -> Entity<'static> {
@@ -113,7 +113,7 @@ fn other_lifecycle_events_patch_nothing() {
 
 /// An audience lookup that finds `accessors`, as it would before a new
 /// session's grants are readable (none) or after.
-struct Accessors(Vec<MacroUserIdStr<'static>>);
+struct Accessors(Vec<QuewdUserIdStr<'static>>);
 
 impl UserAccessExpander for Accessors {
     async fn expand_user_access(
@@ -129,7 +129,7 @@ impl UserAccessExpander for Accessors {
     async fn current_accessors(
         &self,
         _entity: &Entity<'static>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(self.0.clone())
     }
 }
@@ -147,13 +147,13 @@ impl SoupRealtimePublisher for RecordingPublisher {
 /// user sent a patch, sorted, with what they were sent.
 async fn consume(
     event: AgentSessionLifecycleEvent,
-    accessors: Vec<MacroUserIdStr<'static>>,
+    accessors: Vec<QuewdUserIdStr<'static>>,
 ) -> Vec<(String, Patch<Entity<'static>>)> {
     let published = Arc::new(Mutex::new(Vec::new()));
     let service =
         SoupRealtimeServiceImpl::new(Accessors(accessors), RecordingPublisher(published.clone()));
-    let event = DeclaredMacroEvent::AgentSessionLifecycleMacroEvent(
-        AgentSessionLifecycleMacroEvent::new(event),
+    let event = DeclaredQuewdEvent::AgentSessionLifecycleQuewdEvent(
+        AgentSessionLifecycleQuewdEvent::new(event),
     );
     let commits = AtomicUsize::new(0);
 

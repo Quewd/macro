@@ -4,7 +4,7 @@
 use std::str::FromStr;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use rootcause::Report;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -25,7 +25,7 @@ const LEASE_SECONDS: f64 = 30.0;
 /// which it is marked failed.
 const MAX_ATTEMPTS: i16 = 5;
 
-/// Bulk actions in MacroDB.
+/// Bulk actions in QuewdDB.
 #[derive(Clone)]
 pub struct PgBulkActions {
     pool: PgPool,
@@ -57,7 +57,7 @@ impl ActionRow {
     fn into_domain(self) -> Result<BulkAction, Report> {
         Ok(BulkAction {
             id: self.id,
-            user_id: MacroUserIdStr::parse_from_str(&self.user_id)
+            user_id: QuewdUserIdStr::parse_from_str(&self.user_id)
                 .map(CowLike::into_owned)
                 .map_err(|error| rootcause::report!("invalid bulk action user id: {error}"))?,
             scope: self.scope,
@@ -224,7 +224,7 @@ impl BulkActionStore for PgBulkActions {
 
     async fn request_undo(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> Result<Option<UndoRequested>, Report> {
         let token = Uuid::now_v7();
@@ -446,7 +446,7 @@ impl BulkActionStore for PgBulkActions {
 
     async fn get(
         &self,
-        user_id: &MacroUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> Result<Option<BulkAction>, Report> {
         sqlx::query_as!(
@@ -466,7 +466,7 @@ impl BulkActionStore for PgBulkActions {
         .transpose()
     }
 
-    async fn running(&self, user_id: &MacroUserIdStr<'_>) -> Result<Vec<BulkAction>, Report> {
+    async fn running(&self, user_id: &QuewdUserIdStr<'_>) -> Result<Vec<BulkAction>, Report> {
         sqlx::query_as!(
             ActionRow,
             r#"

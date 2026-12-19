@@ -4,7 +4,7 @@ import type {
   SharingRulesChoice,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Company } from '../crm/company';
 import { Contact } from '../crm/contact';
 import { forgetCachedDetail } from '../entity';
@@ -136,7 +136,7 @@ function reviewKey(revision: string): string {
  * One person sometimes shows up as several contacts, one per address they mail from. Merge them the same way with `crm.merges.previewContacts` and `mergeContacts`. The contact that stays keeps its name, company, primary address and values; the others' addresses and mailboxes join it, and their pipeline entries, references, discussions and favorites move to it. A person filed under another company with a work address, or no address, blocks the merge (`merge_conflict` with `different_companies`): merge their companies first, or keep a contact filed under their company. A person under another company with only personal-provider addresses may join.
  */
 export class CrmMergeNamespace {
-  constructor(private readonly client: MacroClient) {}
+  constructor(private readonly client: QuewdClient) {}
 
   /**
    * Review merging companies into the one that stays, without changing

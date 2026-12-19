@@ -1,5 +1,5 @@
 use chrono::TimeZone;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 use super::*;
 use crate::service::marketplace_orders::FileKind;
@@ -79,7 +79,7 @@ fn order(id: u128) -> Order {
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn reads_listings_with_their_packages(pool: PgPool) {
     account(&pool, SELLER, 2).await;
     listing(&pool).await;
@@ -96,7 +96,7 @@ async fn reads_listings_with_their_packages(pool: PgPool) {
 
 /// Must not break (storage half): paid is one conditional write; a second
 /// mark changes nothing and records no second capture.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_order_is_marked_paid_once(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -119,7 +119,7 @@ async fn an_order_is_marked_paid_once(pool: PgPool) {
     assert_eq!(capture.as_deref(), Some("CAP1"));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -138,7 +138,7 @@ async fn a_capture_wins_over_a_cancel_that_raced_it(pool: PgPool) {
     assert_eq!(read.status, OrderStatus::InProgress);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -152,7 +152,7 @@ async fn the_database_refuses_a_paid_status_without_a_capture(pool: PgPool) {
     );
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn the_thread_and_steps_are_conditional_writes(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -271,7 +271,7 @@ const OTHER_DOC: &str = "0193b6f2-0000-7000-8000-000000000002";
 
 /// An imported order is listed for nobody until a verified account claims
 /// it; the claim goes by email, case-insensitively, once.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_imported_order_is_claimed_by_email(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -290,7 +290,7 @@ async fn an_imported_order_is_claimed_by_email(pool: PgPool) {
 
 /// A deleted buyer's orders never pass to whoever registers the same email
 /// next: deleting the account clears the order's email too.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_deleted_buyers_orders_are_detached_from_the_email(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -316,7 +316,7 @@ async fn a_deleted_buyers_orders_are_detached_from_the_email(pool: PgPool) {
 
 /// A delivery hands over only the seller's own documents, and the buyer can
 /// view them only once the delivery is stored.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;
@@ -371,7 +371,7 @@ async fn a_delivery_shares_only_the_sellers_documents_with_the_buyer(pool: PgPoo
 }
 
 /// A paid order is never cancelled, and only a paid order is refunded, once.
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_paid_order_refunds_once_and_never_cancels(pool: PgPool) {
     account(&pool, BUYER, 1).await;
     account(&pool, SELLER, 2).await;

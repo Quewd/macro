@@ -3,7 +3,7 @@
 #[cfg(not(test))]
 use cached::proc_macro::cached;
 
-use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::QuewdUserIdStr};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -24,7 +24,7 @@ const CHANNEL_ROSTER_PAGE_SIZE: usize = 500;
 pub async fn get_channel_users(
     pool: &PgPool,
     channel_id: &Uuid,
-) -> Result<Vec<MacroUserIdStr<'static>>, sqlx::Error> {
+) -> Result<Vec<QuewdUserIdStr<'static>>, sqlx::Error> {
     let users = sqlx::query_scalar!(
         r#"
         SELECT DISTINCT cp.user_id
@@ -47,7 +47,7 @@ pub async fn get_channel_users(
 pub async fn read_channel_users(
     pool: &PgPool,
     channel_id: &Uuid,
-) -> Result<Vec<MacroUserIdStr<'static>>, sqlx::Error> {
+) -> Result<Vec<QuewdUserIdStr<'static>>, sqlx::Error> {
     let mut tx = pool.begin().await?;
     sqlx::query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         .execute(&mut *tx)
@@ -83,8 +83,8 @@ LIMIT 500"#,
     Ok(users)
 }
 
-fn parse_channel_user(user_id: &str) -> Option<MacroUserIdStr<'static>> {
-    MacroUserIdStr::parse_from_str(user_id)
+fn parse_channel_user(user_id: &str) -> Option<QuewdUserIdStr<'static>> {
+    QuewdUserIdStr::parse_from_str(user_id)
         .ok()
         .map(|user| user.into_owned())
 }

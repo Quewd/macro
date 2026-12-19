@@ -17,8 +17,8 @@ fn id(hex: char) -> NotionId {
     NotionId::parse(&hex.to_string().repeat(32)).unwrap()
 }
 
-fn user() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|owner@acme.test")
+fn user() -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::parse_from_str("macro|owner@acme.test")
         .unwrap()
         .into_owned()
 }
@@ -190,7 +190,7 @@ impl crate::domain::ports::ImportedTargetReader for FakeWriter {
 impl WorkspaceWriter for FakeWriter {
     async fn create_tracker_project(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: &str,
@@ -200,7 +200,7 @@ impl WorkspaceWriter for FakeWriter {
     }
     async fn create_tracker_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &str,
         _: &str,
@@ -212,7 +212,7 @@ impl WorkspaceWriter for FakeWriter {
     }
     async fn link_tracker_task(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: &crate::domain::ports::TrackerTaskRelations,
     ) -> anyhow::Result<()> {
@@ -221,7 +221,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn create_folder(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         name: &str,
         parent: Option<Uuid>,
         visibility: crate::domain::ports::ImportVisibility,
@@ -234,7 +234,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn folder_has_explicit_grant(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(false)
@@ -242,7 +242,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn folder_has_team_edit_grant(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(false)
@@ -250,7 +250,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn folder_exists(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _folder: Uuid,
     ) -> anyhow::Result<bool> {
         Ok(true)
@@ -258,7 +258,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn share_with_team(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         entity: SharedEntity,
     ) -> anyhow::Result<()> {
         self.shares.lock().unwrap().push(entity);
@@ -267,7 +267,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn create_document(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         id: Uuid,
         name: &str,
         markdown: &str,
@@ -298,7 +298,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn owns_notion_link_target(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: crate::domain::ports::ImportedTarget,
     ) -> anyhow::Result<bool> {
         Ok(true)
@@ -306,7 +306,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn inspect_import_links(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: Uuid,
     ) -> anyhow::Result<Option<crate::domain::ports::ImportedLinkBody>> {
@@ -315,7 +315,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn rewrite_import_links(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: crate::domain::ports::ImportedLinkBody,
         _: &[(
@@ -328,7 +328,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn reapply_task_assignee(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         id: Uuid,
         email: &str,
         visibility: ImportVisibility,
@@ -343,7 +343,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn create_task(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         id: Uuid,
         _name: &str,
         _markdown: &str,
@@ -361,12 +361,12 @@ impl WorkspaceWriter for FakeWriter {
         })
     }
 
-    async fn database_access(&self, _: &MacroUserIdStr<'static>, _: Uuid) -> anyhow::Result<bool> {
+    async fn database_access(&self, _: &QuewdUserIdStr<'static>, _: Uuid) -> anyhow::Result<bool> {
         Ok(true)
     }
     async fn database(
         &self,
-        _: &MacroUserIdStr<'static>,
+        _: &QuewdUserIdStr<'static>,
         _: Uuid,
         _: TableId,
     ) -> anyhow::Result<crate::domain::ports::ImportedDatabase> {
@@ -374,7 +374,7 @@ impl WorkspaceWriter for FakeWriter {
     }
     async fn ensure_database_view(
         &self,
-        user: &MacroUserIdStr<'static>,
+        user: &QuewdUserIdStr<'static>,
         database: Uuid,
         table: TableId,
         id: models_databases::views::ViewId,
@@ -403,7 +403,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn create_database(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _id: Uuid,
         _name: &str,
         _folder: Option<Uuid>,
@@ -418,7 +418,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn apply_database_ops(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
         _database_id: Uuid,
         ops: Vec<DatabaseOp>,
     ) -> anyhow::Result<Vec<OpResult>> {
@@ -455,7 +455,7 @@ impl WorkspaceWriter for FakeWriter {
 
     async fn team_members(
         &self,
-        _user: &MacroUserIdStr<'static>,
+        _user: &QuewdUserIdStr<'static>,
     ) -> anyhow::Result<Vec<TeamMember>> {
         Ok(Vec::new())
     }

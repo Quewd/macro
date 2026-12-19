@@ -4,7 +4,7 @@ use std::{
 };
 
 use chrono::{DateTime, NaiveDate, TimeZone, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use uuid::Uuid;
@@ -32,7 +32,7 @@ struct FakeStore {
     /// Every connected inbox.
     syncing: Arc<Mutex<Vec<FocusInboxOwner>>>,
     /// The users other than its owner each inbox is linked to.
-    delegates: Arc<Mutex<HashMap<Uuid, Vec<MacroUserIdStr<'static>>>>>,
+    delegates: Arc<Mutex<HashMap<Uuid, Vec<QuewdUserIdStr<'static>>>>>,
     /// Inboxes whose stale-thread reads fail, as one that times out does.
     failing_reads: Arc<Mutex<HashSet<Uuid>>>,
     /// The inbox each stale-thread read was given.
@@ -46,7 +46,7 @@ struct FakeStore {
 }
 
 impl FakeStore {
-    fn delegates_of(&self, link_id: Uuid) -> Vec<MacroUserIdStr<'static>> {
+    fn delegates_of(&self, link_id: Uuid) -> Vec<QuewdUserIdStr<'static>> {
         self.delegates
             .lock()
             .unwrap()
@@ -152,7 +152,7 @@ impl FocusStore for FakeStore {
 
     async fn focus_thread_ids(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _since: DateTime<Utc>,
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,
@@ -165,7 +165,7 @@ impl FocusStore for FakeStore {
 
     async fn focus_for_threads(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _thread_ids: &[Uuid],
         waiting_before: DateTime<Utc>,
         now: DateTime<Utc>,
@@ -179,11 +179,11 @@ impl FocusStore for FakeStore {
 struct FakeProfiles(Option<String>, Option<String>);
 
 impl ProfileSource for FakeProfiles {
-    async fn profile(&self, _owner: &MacroUserIdStr<'static>) -> Result<Option<String>, Report> {
+    async fn profile(&self, _owner: &QuewdUserIdStr<'static>) -> Result<Option<String>, Report> {
         Ok(self.0.clone())
     }
 
-    async fn time_zone(&self, _owner: &MacroUserIdStr<'static>) -> Result<Option<String>, Report> {
+    async fn time_zone(&self, _owner: &QuewdUserIdStr<'static>) -> Result<Option<String>, Report> {
         Ok(self.1.clone())
     }
 }
@@ -214,7 +214,7 @@ impl FakeDueDates {
 impl DueDateExtractor for FakeDueDates {
     async fn dates(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _thread_id: Uuid,
         input: &DueDateInput,
     ) -> Result<ThreadDates, Report> {
@@ -229,11 +229,11 @@ impl DueDateExtractor for FakeDueDates {
 
 #[derive(Clone, Default)]
 struct FakeNotifier {
-    changed: Arc<Mutex<Vec<(MacroUserIdStr<'static>, Uuid)>>>,
+    changed: Arc<Mutex<Vec<(QuewdUserIdStr<'static>, Uuid)>>>,
 }
 
 impl FocusNotifier for FakeNotifier {
-    fn focus_changed(&self, owner: &MacroUserIdStr<'static>, link_id: Uuid) {
+    fn focus_changed(&self, owner: &QuewdUserIdStr<'static>, link_id: Uuid) {
         self.changed.lock().unwrap().push((owner.clone(), link_id));
     }
 }
@@ -258,7 +258,7 @@ impl FakeClassifier {
 impl FocusClassifier for FakeClassifier {
     async fn answer(
         &self,
-        _owner: &MacroUserIdStr<'static>,
+        _owner: &QuewdUserIdStr<'static>,
         _thread_id: Uuid,
         input: &Value,
         questions: &[&'static str],
@@ -278,13 +278,13 @@ impl FocusClassifier for FakeClassifier {
 /// Who is in the rollout.
 #[derive(Clone, Default)]
 struct FakeEnrollment {
-    enrolled: Arc<Mutex<HashSet<MacroUserIdStr<'static>>>>,
+    enrolled: Arc<Mutex<HashSet<QuewdUserIdStr<'static>>>>,
     /// Fail every check, as when the flag service is down.
     down: bool,
     /// Users whose checks fail while others' are read.
-    unreadable: Arc<Mutex<HashSet<MacroUserIdStr<'static>>>>,
+    unreadable: Arc<Mutex<HashSet<QuewdUserIdStr<'static>>>>,
     /// Each user checked, in order.
-    checks: Arc<Mutex<Vec<MacroUserIdStr<'static>>>>,
+    checks: Arc<Mutex<Vec<QuewdUserIdStr<'static>>>>,
 }
 
 impl FakeEnrollment {
@@ -306,7 +306,7 @@ impl FakeEnrollment {
 }
 
 impl FocusEnrollment for FakeEnrollment {
-    async fn is_enrolled(&self, owner: &MacroUserIdStr<'static>) -> Result<bool, Report> {
+    async fn is_enrolled(&self, owner: &QuewdUserIdStr<'static>) -> Result<bool, Report> {
         self.checks.lock().unwrap().push(owner.clone());
         if self.down || self.unreadable.lock().unwrap().contains(owner) {
             return Err(rootcause::report!("the flag service is down"));
@@ -320,8 +320,8 @@ fn enrolled() -> FakeEnrollment {
     FakeEnrollment::enrolling(&[OWNER])
 }
 
-fn owner(email: &str) -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email(email).unwrap()
+fn owner(email: &str) -> QuewdUserIdStr<'static> {
+    QuewdUserIdStr::try_from_email(email).unwrap()
 }
 
 /// Focus yes, reply needed, everything else no.
@@ -1365,7 +1365,7 @@ async fn a_thread_of_only_sent_mail_never_reaches_the_classifier() {
 async fn the_lists_apply_a_three_day_wait() {
     let store = FakeStore::default();
     let queries = FocusQueries::new(store.clone());
-    let owner = MacroUserIdStr::try_from_email("owner@acme.example").unwrap();
+    let owner = QuewdUserIdStr::try_from_email("owner@acme.example").unwrap();
 
     let before = Utc::now() - Duration::days(FOLLOW_UP_AFTER_DAYS);
     queries.focus_thread_ids(&owner, 30).await.unwrap();

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  attachCalendarMacroCall,
+  attachCalendarQuewdCall,
   calendarQuewdCallUrl,
   quewdCallUrl,
-  removeCalendarMacroCall,
+  removeCalendarQuewdCall,
 } from './quewd-call-link';
 
 const URL = 'https://quewd.com/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
@@ -64,7 +64,7 @@ describe('Quewd calendar call links', () => {
   });
 
   it('keeps notes and a physical room while adding a portable invitation link', () => {
-    const content = attachCalendarMacroCall(
+    const content = attachCalendarQuewdCall(
       {
         description: '<p>Bring the roadmap.</p>',
         location: 'Room 2',
@@ -78,26 +78,26 @@ describe('Quewd calendar call links', () => {
   });
 
   it('does not duplicate the generated link when saving an existing or recurring call', () => {
-    const initial = attachCalendarMacroCall(
+    const initial = attachCalendarQuewdCall(
       { description: '<p>Notes</p>' },
       URL
     );
-    expect(attachCalendarMacroCall(initial, URL)).toEqual(initial);
-    expect(removeCalendarMacroCall(initial, URL)).toEqual({
+    expect(attachCalendarQuewdCall(initial, URL)).toEqual(initial);
+    expect(removeCalendarQuewdCall(initial, URL)).toEqual({
       description: '<p>Notes</p>',
       location: '',
     });
   });
 
   it('replaces a generated legacy invitation with the setup link without losing notes', () => {
-    const legacy = attachCalendarMacroCall(
+    const legacy = attachCalendarQuewdCall(
       { description: '<p>Notes</p>' },
       URL
     );
-    const updated = attachCalendarMacroCall(legacy, SETUP_URL, URL);
+    const updated = attachCalendarQuewdCall(legacy, SETUP_URL, URL);
     expect(updated.location).toBe(SETUP_URL);
     expect(calendarQuewdCallUrl(updated)).toBe(SETUP_URL);
-    expect(removeCalendarMacroCall(updated, SETUP_URL)).toEqual({
+    expect(removeCalendarQuewdCall(updated, SETUP_URL)).toEqual({
       description: '<p>Notes</p>',
       location: '',
     });
@@ -106,7 +106,7 @@ describe('Quewd calendar call links', () => {
   it('hides a generated invitation with tracking parameters in its displayed URL', () => {
     const trackedUrl = `${URL}?join=true&amp;source=calendar`;
     expect(
-      removeCalendarMacroCall(
+      removeCalendarQuewdCall(
         {
           description: `<p>Agenda</p><p>Join Macro call: <a href="${trackedUrl}">${trackedUrl}</a></p>`,
           location: 'Room 2',
@@ -118,7 +118,7 @@ describe('Quewd calendar call links', () => {
 
   it('hides generated Quewd invitations even when the series URL differs', () => {
     expect(
-      removeCalendarMacroCall(
+      removeCalendarQuewdCall(
         {
           description: `<p>Join Quewd call: <a href="${SETUP_URL}">${SETUP_URL}</a></p>`,
           location: 'Room 2',
@@ -133,6 +133,6 @@ describe('Quewd calendar call links', () => {
       description: `<p>Related call: <a href="${URL}">prior discussion</a></p>`,
       location: 'Room 2',
     };
-    expect(removeCalendarMacroCall(content, URL)).toEqual(content);
+    expect(removeCalendarQuewdCall(content, URL)).toEqual(content);
   });
 });

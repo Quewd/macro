@@ -4,7 +4,7 @@ import type {
   PasswordCredentialRequestStatus,
 } from '../../../generated/storage/types.gen';
 import { unwrap } from '../../utils';
-import type { MacroClient } from '../../utils/client';
+import type { QuewdClient } from '../../utils/client';
 import type { Team } from '../teams/team';
 import { type AgentWake, PasswordItem } from './item';
 
@@ -27,7 +27,7 @@ export type CredentialRequestStatus = PasswordCredentialRequestStatus;
  */
 export class CredentialRequest {
   private constructor(
-    private readonly client: MacroClient,
+    private readonly client: QuewdClient,
     /** The team whose vault answers the request. */
     readonly team: Team,
     private readonly attribution: AgentWake,
@@ -38,7 +38,7 @@ export class CredentialRequest {
 
   /** A handle to a request from its state. */
   static fromState(
-    client: MacroClient,
+    client: QuewdClient,
     team: Team,
     attribution: AgentWake,
     state: PasswordAgentCredentialRequestState,
@@ -57,7 +57,7 @@ export class CredentialRequest {
    * event names it, without state until `refresh` reads it.
    */
   static byId(
-    client: MacroClient,
+    client: QuewdClient,
     team: Team,
     attribution: AgentWake,
     id: string,

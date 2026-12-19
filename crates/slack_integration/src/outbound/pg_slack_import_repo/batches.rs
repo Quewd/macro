@@ -18,7 +18,7 @@ pub struct WriteContext {
     /// Namespace owning the job.
     pub team: TeamId,
     /// Persisted administrator, never supplied by a queue message.
-    pub requester: MacroUserIdStr<'static>,
+    pub requester: QuewdUserIdStr<'static>,
     /// Persisted source kind.
     pub kind: ConversationKind,
     /// Previously authorized target, if bound.
@@ -45,7 +45,7 @@ pub async fn write_context(
     .map_err(internal)?;
     Ok(WriteContext {
         team,
-        requester: MacroUserIdStr::parse_from_str(&row.user_id)
+        requester: QuewdUserIdStr::parse_from_str(&row.user_id)
             .map_err(internal)?
             .into_owned(),
         kind: parse_enum(&row.kind)?,
@@ -459,7 +459,7 @@ impl PgSlackImportRepo {
         &self,
         team: TeamId,
         job: JobId,
-    ) -> PortResult<Option<(MacroUserIdStr<'static>, SourceIdentity)>> {
+    ) -> PortResult<Option<(QuewdUserIdStr<'static>, SourceIdentity)>> {
         let row = sqlx::query!(
             "SELECT user_id, source_workspace_id, confirmed_unknown FROM slack_import_job WHERE team_id = $1 AND id = $2",
             Uuid::from(team), Uuid::from(job),
@@ -473,7 +473,7 @@ impl PgSlackImportRepo {
                 None => return Err(ImportError::Unavailable.into()),
             };
             Ok((
-                MacroUserIdStr::parse_from_str(&row.user_id)
+                QuewdUserIdStr::parse_from_str(&row.user_id)
                     .map_err(internal)?
                     .into_owned(),
                 source,

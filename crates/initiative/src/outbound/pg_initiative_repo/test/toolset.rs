@@ -1,7 +1,7 @@
 use super::*;
 mod reads;
 use crate::domain::{
-    events::{InitiativeEventPublisher, InitiativeMacroEvent, InitiativeTopicEvent},
+    events::{InitiativeEventPublisher, InitiativeQuewdEvent, InitiativeTopicEvent},
     history::InitiativeHistory,
     ports::MockInitiativeDescriptionSurfaces,
     reads::InitiativePropertySnapshot,
@@ -18,7 +18,7 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use quewd_event_broker::MacroEvent;
+use quewd_event_broker::QuewdEvent;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},
@@ -30,7 +30,7 @@ struct UnusedProperties;
 impl InitiativeResources for UnusedProperties {
     fn initial_property_values(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<uuid::Uuid>,
     ) -> ResourceFuture<
@@ -44,7 +44,7 @@ impl InitiativeResources for UnusedProperties {
     }
     fn set_initial_properties(
         &self,
-        _: MacroUserIdStr<'static>,
+        _: QuewdUserIdStr<'static>,
         _: InitiativeId,
         _: Vec<crate::domain::models::InitialPropertyValue>,
     ) -> ResourceFuture<'_, ()> {
@@ -56,7 +56,7 @@ impl InitiativeResources for UnusedProperties {
     fn audience(
         &self,
         _id: InitiativeId,
-    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>> {
+    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::QuewdUserIdStr<'static>>> {
         Box::pin(async { Ok(Vec::new()) })
     }
     fn project_tasks(&self, _: InitiativeId) -> ResourceFuture<'_, Vec<String>> {
@@ -81,7 +81,7 @@ impl InitiativeResources for UnusedProperties {
 struct Events(Mutex<Vec<InitiativeTopicEvent>>);
 
 impl InitiativeEventPublisher for Events {
-    fn publish(&self, event: InitiativeMacroEvent) -> ResourceFuture<'_, ()> {
+    fn publish(&self, event: InitiativeQuewdEvent) -> ResourceFuture<'_, ()> {
         Box::pin(async move {
             self.0.lock().unwrap().push(event.event().event.clone());
             Ok(())
@@ -128,7 +128,7 @@ fn context_with_resources(
     }
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn sharing_tool_checks_actual_ownership_under_delegated_bot_receipt(
     pool: PgPool,
 ) -> anyhow::Result<()> {

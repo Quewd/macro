@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::MailboxState;
-use quewd_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::QUEWD_DB_MIGRATIONS;
 
 async fn queued_rechecks(db: &PgPool, link: Uuid) -> i64 {
     sqlx::query_scalar!(
@@ -91,7 +91,7 @@ async fn completed_with_recheck_due(db: &PgPool) -> (PgMailboxSync, MailboxKey) 
     (repo, read.mailbox)
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn an_imports_attachment_recheck_runs_on_one_worker_once(db: PgPool) {
     let (repo, mailbox) = completed_with_recheck_due(&db).await;
 
@@ -103,7 +103,7 @@ async fn an_imports_attachment_recheck_runs_on_one_worker_once(db: PgPool) {
     assert!(folders_rechecked(&db, mailbox.link_id).await);
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_recheck_for_a_mailbox_reconnected_since_queues_nothing(db: PgPool) {
     let (repo, mailbox) = completed_with_recheck_due(&db).await;
     sqlx::query!(

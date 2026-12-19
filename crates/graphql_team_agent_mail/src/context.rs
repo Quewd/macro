@@ -9,7 +9,7 @@ use entity_access::{
     },
     inbound::axum_extractors::user_team_receipt,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use team_agents::domain::{
     models::TeamAgentError,
     oversight::{
@@ -28,14 +28,14 @@ pub trait TeamAgentMailAuthorizer: Send + Sync + 'static {
     /// `None` for a member, or someone in no team.
     fn admin_receipt(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<EntityAccessReceipt<AdminTeamRole>>, TeamAgentError>> + Send;
 }
 
 impl<A: EntityAccessService> TeamAgentMailAuthorizer for A {
     async fn admin_receipt(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
     ) -> Result<Option<EntityAccessReceipt<AdminTeamRole>>, TeamAgentError> {
         user_team_receipt::<AdminTeamRole, A>(self, viewer.clone())
             .await
@@ -50,28 +50,28 @@ impl<A: EntityAccessService> TeamAgentMailAuthorizer for A {
 pub(crate) trait TeamAgentMailReads: Send + Sync {
     fn mailbox(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
     ) -> ReadFuture<'_, TeamAgentMailbox>;
 
     fn index(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         after: Option<TeamAgentMailCursor>,
     ) -> ReadFuture<'_, TeamAgentMailIndexPage>;
 
     fn entry(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         message_id: String,
     ) -> ReadFuture<'_, TeamAgentMailEntry>;
 
     fn html(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         message_id: String,
     ) -> ReadFuture<'_, TeamAgentMail>;
 }
@@ -99,7 +99,7 @@ struct OversightReads<O, A> {
 impl<O: TeamAgentOversight, A: TeamAgentMailAuthorizer> OversightReads<O, A> {
     async fn receipt(
         &self,
-        viewer: &MacroUserIdStr<'static>,
+        viewer: &QuewdUserIdStr<'static>,
     ) -> Result<EntityAccessReceipt<AdminTeamRole>, TeamAgentError> {
         self.access
             .admin_receipt(viewer)
@@ -113,8 +113,8 @@ impl<O: TeamAgentOversight, A: TeamAgentMailAuthorizer> TeamAgentMailReads
 {
     fn mailbox(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
     ) -> ReadFuture<'_, TeamAgentMailbox> {
         Box::pin(async move {
             let receipt = self.receipt(&viewer).await?;
@@ -124,8 +124,8 @@ impl<O: TeamAgentOversight, A: TeamAgentMailAuthorizer> TeamAgentMailReads
 
     fn index(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         after: Option<TeamAgentMailCursor>,
     ) -> ReadFuture<'_, TeamAgentMailIndexPage> {
         Box::pin(async move {
@@ -136,8 +136,8 @@ impl<O: TeamAgentOversight, A: TeamAgentMailAuthorizer> TeamAgentMailReads
 
     fn entry(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         message_id: String,
     ) -> ReadFuture<'_, TeamAgentMailEntry> {
         Box::pin(async move {
@@ -150,8 +150,8 @@ impl<O: TeamAgentOversight, A: TeamAgentMailAuthorizer> TeamAgentMailReads
 
     fn html(
         &self,
-        viewer: MacroUserIdStr<'static>,
-        agent: MacroUserIdStr<'static>,
+        viewer: QuewdUserIdStr<'static>,
+        agent: QuewdUserIdStr<'static>,
         message_id: String,
     ) -> ReadFuture<'_, TeamAgentMail> {
         Box::pin(async move {

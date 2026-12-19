@@ -2,7 +2,7 @@
 
 use super::*;
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn a_folder_left_out_earlier_is_written_before_a_new_subfolder_in_it(pool: PgPool) {
     let owner = teammate(&pool, "drive-replan-order", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());
@@ -56,7 +56,7 @@ async fn a_folder_left_out_earlier_is_written_before_a_new_subfolder_in_it(pool:
     assert_eq!(writer.made("Q3 plan").folder, Some(q3.id));
 }
 
-#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn items_in_a_folder_that_failed_wait_for_the_next_run(pool: PgPool) {
     let owner = teammate(&pool, "drive-parent-failed", Uuid::now_v7()).await;
     let writer = Arc::new(Macro::default());

@@ -12,9 +12,9 @@ struct Pages(ContactIdPage);
 impl ContactsPageService for Pages {
     async fn lookup_contact_ids(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Ok(lookup
             .ids()
             .iter()
@@ -24,7 +24,7 @@ impl ContactsPageService for Pages {
     }
     async fn contact_id_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -41,7 +41,7 @@ struct Lists {
 impl ContactListReader for Lists {
     async fn list_directory_page(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -51,16 +51,16 @@ impl ContactListReader for Lists {
     }
     async fn lookup_listed_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _lookup: &ContactLookup,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Err(rootcause::report!(
             "the directory service never looks up lists"
         ))
     }
     async fn contact_lists(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         lookup: &ContactLookup,
     ) -> Result<Vec<ListedContact>, Report> {
         self.requests
@@ -80,7 +80,7 @@ impl ContactListReader for Lists {
     }
     async fn audience_page(
         &self,
-        _subject: MacroUserIdStr<'_>,
+        _subject: QuewdUserIdStr<'_>,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
     ) -> Result<ContactIdPage, Report> {
@@ -90,7 +90,7 @@ impl ContactListReader for Lists {
     }
     async fn search_listed_people(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _needle: &str,
         _limit: crate::domain::models::people::PeopleSearchLimit,
     ) -> Result<Vec<crate::domain::models::people::PersonMatch>, Report> {
@@ -100,7 +100,7 @@ impl ContactListReader for Lists {
     }
     async fn name_listed_people(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _query: &crate::domain::models::people::NamedPeopleQuery,
         _limit: crate::domain::models::people::PeopleSearchLimit,
     ) -> Result<Vec<crate::domain::models::people::PersonMatch>, Report> {
@@ -110,8 +110,8 @@ impl ContactListReader for Lists {
     }
     async fn inbox_contacts(
         &self,
-        _viewer: MacroUserIdStr<'_>,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, Report> {
+        _viewer: QuewdUserIdStr<'_>,
+    ) -> Result<Vec<QuewdUserIdStr<'static>>, Report> {
         Err(rootcause::report!(
             "the directory service never reads inbox contacts"
         ))
@@ -119,7 +119,7 @@ impl ContactListReader for Lists {
 
     async fn list_members(
         &self,
-        _viewer: MacroUserIdStr<'_>,
+        _viewer: QuewdUserIdStr<'_>,
         _list: ContactList,
         _after: Option<&ContactCursor>,
         _limit: ContactPageSize,
@@ -137,8 +137,8 @@ struct Names {
 impl ContactNameReader for Arc<Names> {
     async fn contact_names(
         &self,
-        viewer: MacroUserIdStr<'_>,
-        contacts: &[MacroUserIdStr<'static>],
+        viewer: QuewdUserIdStr<'_>,
+        contacts: &[QuewdUserIdStr<'static>],
     ) -> Result<Vec<ContactName>, Report> {
         self.requests.lock().unwrap().push((
             viewer.to_string(),
@@ -146,7 +146,7 @@ impl ContactNameReader for Arc<Names> {
         ));
         Ok(vec![
             ContactName {
-                user_id: MacroUserIdStr::try_from_email("known@example.com").unwrap(),
+                user_id: QuewdUserIdStr::try_from_email("known@example.com").unwrap(),
                 first_name: Some(
                     if viewer.email_str() == "first@example.com" {
                         "First"
@@ -158,7 +158,7 @@ impl ContactNameReader for Arc<Names> {
                 last_name: Some("N/A".into()),
             },
             ContactName {
-                user_id: MacroUserIdStr::try_from_email("outside@example.com").unwrap(),
+                user_id: QuewdUserIdStr::try_from_email("outside@example.com").unwrap(),
                 first_name: Some("Not in the directory".into()),
                 last_name: None,
             },
@@ -169,8 +169,8 @@ impl ContactNameReader for Arc<Names> {
 #[tokio::test]
 async fn enriches_only_members_and_scopes_names_and_identity_to_the_viewer() {
     let names = Arc::new(Names::default());
-    let known = MacroUserIdStr::try_from_email("known@example.com").unwrap();
-    let unknown = MacroUserIdStr::try_from_email("unknown@example.com").unwrap();
+    let known = QuewdUserIdStr::try_from_email("known@example.com").unwrap();
+    let unknown = QuewdUserIdStr::try_from_email("unknown@example.com").unwrap();
     let cursor = ContactCursor::from_position("legacy-position".into()).unwrap();
     let service = ContactsDirectoryService::new(
         Arc::new(Pages(ContactIdPage {
@@ -182,7 +182,7 @@ async fn enriches_only_members_and_scopes_names_and_identity_to_the_viewer() {
         Arc::new(Lists::default()),
         names.clone(),
     );
-    let first_viewer = MacroUserIdStr::try_from_email("first@example.com").unwrap();
+    let first_viewer = QuewdUserIdStr::try_from_email("first@example.com").unwrap();
     let first = service
         .contact_page(first_viewer.clone(), None, ContactPageSize::DEFAULT)
         .await
@@ -193,7 +193,7 @@ async fn enriches_only_members_and_scopes_names_and_identity_to_the_viewer() {
         .unwrap();
     let second = service
         .contact_page(
-            MacroUserIdStr::try_from_email("second@example.com").unwrap(),
+            QuewdUserIdStr::try_from_email("second@example.com").unwrap(),
             None,
             ContactPageSize::DEFAULT,
         )
@@ -234,7 +234,7 @@ async fn empty_page_keeps_progress_and_does_not_request_names() {
     );
     let result = service
         .contact_page(
-            MacroUserIdStr::try_from_email("viewer@example.com").unwrap(),
+            QuewdUserIdStr::try_from_email("viewer@example.com").unwrap(),
             None,
             ContactPageSize::DEFAULT,
         )
@@ -261,7 +261,7 @@ async fn oversized_source_page_is_rejected_before_enrichment() {
     assert!(
         service
             .contact_page(
-                MacroUserIdStr::try_from_email("viewer@example.com").unwrap(),
+                QuewdUserIdStr::try_from_email("viewer@example.com").unwrap(),
                 None,
                 ContactPageSize::new(1).unwrap()
             )
@@ -274,8 +274,8 @@ async fn oversized_source_page_is_rejected_before_enrichment() {
 #[tokio::test]
 async fn pages_and_lookups_carry_lists_from_the_list_aware_directory() {
     let names = Arc::new(Names::default());
-    let known = MacroUserIdStr::try_from_email("known@example.com").unwrap();
-    let unknown = MacroUserIdStr::try_from_email("unknown@example.com").unwrap();
+    let known = QuewdUserIdStr::try_from_email("known@example.com").unwrap();
+    let unknown = QuewdUserIdStr::try_from_email("unknown@example.com").unwrap();
     let lists = Arc::new(Lists {
         by_contact: HashMap::from([(
             known.to_string(),
@@ -293,7 +293,7 @@ async fn pages_and_lookups_carry_lists_from_the_list_aware_directory() {
         lists.clone(),
         names,
     );
-    let viewer = MacroUserIdStr::try_from_email("viewer@example.com").unwrap();
+    let viewer = QuewdUserIdStr::try_from_email("viewer@example.com").unwrap();
     let page = service
         .contact_page(viewer.clone(), None, ContactPageSize::DEFAULT)
         .await
@@ -332,7 +332,7 @@ async fn an_empty_page_reads_no_lists() {
     );
     service
         .contact_page(
-            MacroUserIdStr::try_from_email("viewer@example.com").unwrap(),
+            QuewdUserIdStr::try_from_email("viewer@example.com").unwrap(),
             None,
             ContactPageSize::DEFAULT,
         )

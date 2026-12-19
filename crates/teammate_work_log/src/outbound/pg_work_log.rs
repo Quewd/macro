@@ -6,7 +6,7 @@ mod test;
 use std::collections::HashMap;
 
 use chrono::{DateTime, Utc};
-use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::QuewdUserIdStr;
 use model_entity::EntityType;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -113,7 +113,7 @@ impl WorkLogRepo for PgWorkLog {
     #[tracing::instrument(name = "teammate.work_log.page", skip(self, agent), err)]
     async fn page(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
         limit: u8,
     ) -> Result<Vec<WorkLogEntry>, Self::Err> {
@@ -184,7 +184,7 @@ impl WorkLogRepo for PgWorkLog {
     #[tracing::instrument(name = "teammate.work_log.revert_requests_read", skip_all, err)]
     async fn revert_requests(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         before: Option<WorkLogCursor>,
         limit: u8,
     ) -> Result<Vec<WorkLogEntry>, Self::Err> {
@@ -232,7 +232,7 @@ impl WorkLogRepo for PgWorkLog {
 
     async fn kind_of(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         id: Uuid,
     ) -> Result<Option<WorkLogKind>, Self::Err> {
         sqlx::query_scalar!(

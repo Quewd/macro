@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use axum::body::Body;
 use axum::http::{Request, header};
-use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, QuewdAuthorizationError};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -84,25 +84,25 @@ fn sent() -> SendOutcome {
 impl AgentMailboxUseCases for Recording {
     async fn address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<MailboxAddress, AgentMailboxError> {
         self.record(format!("address {agent}"));
         Ok(address())
     }
-    async fn release(&self, agent: &MacroUserIdStr<'_>) -> Result<(), AgentMailboxError> {
+    async fn release(&self, agent: &QuewdUserIdStr<'_>) -> Result<(), AgentMailboxError> {
         self.record(format!("release {agent}"));
         Ok(())
     }
     async fn provision(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<MailboxAddress, AgentMailboxError> {
         self.record(format!("provision {agent}"));
         Ok(address())
     }
     async fn setup(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<crate::domain::models::MailboxSetup, AgentMailboxError> {
         self.record(format!("setup {agent}"));
         Ok(crate::domain::models::MailboxSetup::Failed {
@@ -113,7 +113,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn wake_arrivals(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<Uuid>,
     ) -> Result<crate::domain::models::WakeArrivals, AgentMailboxError> {
         self.record(format!("arrivals {agent} {after:?}"));
@@ -121,7 +121,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn indexed_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         after: Option<&crate::domain::models::IndexCursor>,
     ) -> Result<crate::domain::models::IndexPage, AgentMailboxError> {
         self.record(match after {
@@ -135,7 +135,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn indexed_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<crate::domain::models::IndexedMessage, AgentMailboxError> {
         self.record(format!("indexed {agent} {}", message.0));
@@ -143,7 +143,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn list_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         _: MessagePage,
     ) -> Result<MessageList, AgentMailboxError> {
         self.record(format!("list {agent}"));
@@ -154,7 +154,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn read_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<MailMessage, AgentMailboxError> {
         self.record(format!("read {agent} {}", message.0));
@@ -165,14 +165,14 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn existing_address(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<Option<MailboxAddress>, AgentMailboxError> {
         self.record(format!("existing address {agent}"));
         Ok(None)
     }
     async fn existing_messages(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         _: MessagePage,
     ) -> Result<MessageList, AgentMailboxError> {
         self.record(format!("existing list {agent}"));
@@ -183,7 +183,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn existing_message(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
     ) -> Result<OverseenMailMessage, AgentMailboxError> {
         self.record(format!("existing read {agent} {}", message.0));
@@ -194,7 +194,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn send(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         key: Uuid,
         _: OutgoingMessage,
     ) -> Result<SendOutcome, AgentMailboxError> {
@@ -210,7 +210,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn cancel_queued(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         queued: &ProviderMessageId,
     ) -> Result<(), AgentMailboxError> {
         self.record(format!("cancel {agent} {}", queued.0));
@@ -222,7 +222,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn send_caps(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
     ) -> Result<crate::domain::models::SendCaps, AgentMailboxError> {
         use crate::domain::models::{CapUse, QueueUse, SendCaps};
         self.record(format!("caps {agent}"));
@@ -245,7 +245,7 @@ impl AgentMailboxUseCases for Recording {
     }
     async fn reply(
         &self,
-        agent: &MacroUserIdStr<'_>,
+        agent: &QuewdUserIdStr<'_>,
         message: &ProviderMessageId,
         _: Uuid,
         _: ReplyMessage,
@@ -258,8 +258,8 @@ impl AgentMailboxUseCases for Recording {
 #[derive(Clone, Default)]
 struct FakeAuthorization;
 
-impl MacroAuthorizationService for FakeAuthorization {
-    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+impl QuewdAuthorizationService for FakeAuthorization {
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<QuewdAuthorizationError>> {
         if jwt == "agent-key" {
             return Ok(UserContext {
                 user_id: AGENT.to_owned(),
@@ -268,16 +268,16 @@ impl MacroAuthorizationService for FakeAuthorization {
                 permissions: None,
             });
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<QuewdAuthorizationError>> {
         let context = self.authorize(jwt).await?;
         let mut credential = quewd_authorization::ValidatedCredential::session(context);
-        credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
+        credential.origin = quewd_authorization::CredentialOrigin::QuewdApiJwt;
         Ok(credential)
     }
 
@@ -285,18 +285,18 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         key: &str,
         _: InternalIdentityClaims,
-    ) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+    ) -> Result<Option<UserContext>, Report<QuewdAuthorizationError>> {
         if key == INTERNAL_KEY {
             return Ok(None);
         }
-        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+        Err(Report::new(QuewdAuthorizationError::InvalidCredentials))
     }
 }
 
 fn state(service: Arc<Recording>) -> AgentMailboxRouterState<Recording, FakeAuthorization> {
     AgentMailboxRouterState {
         service,
-        authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorization)),
+        authorization_state: QuewdAuthorizationState::new(Arc::new(FakeAuthorization)),
     }
 }
 
