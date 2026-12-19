@@ -383,8 +383,10 @@ function InterfaceThemeSelect(props: {
         <Dropdown.Content
           // Render as a plain div (not Surface) so the edge is a faint ink
           // hairline like the settings cards, rather than the heavier b4 border.
+          // `as="div"` drops the frame's z-action-menu, so set it here: on a
+          // phone, Settings is a sheet (z-modal) and the list opened behind it.
           as="div"
-          class="w-60 overflow-hidden"
+          class="z-action-menu w-60 overflow-hidden rounded-xl ring-1 ring-ink/8 shadow-menu"
           onMouseLeave={clearThemePreview}
           onOpenAutoFocus={(e: Event) => {
             // Focus the filter input instead of the first item.
@@ -447,7 +449,7 @@ function InterfaceThemeSelect(props: {
               </Show>
             </div>
 
-            <Dropdown.Group>
+            <Dropdown.Group class="bg-surface">
               <Dropdown.Item
                 class="touch:min-h-10"
                 onSelect={props.onNewTheme}
