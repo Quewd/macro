@@ -7,7 +7,7 @@ export default {
     'Once every linked pull request is closed and at least one merged',
   sessionCloses: 'When its terminal session closes',
   sessionClosesDescription:
-    'Once you close, on purpose, the terminal session the agent was running in',
+    'When you close the terminal the agent was running in.',
   archived: 'This session is archived',
   archivedWhenPullRequestsMerged:
     'Archived automatically when its pull requests merged',
