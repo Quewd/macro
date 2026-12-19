@@ -49,6 +49,7 @@ test('sections: show, show more, menu, sort, mark read, collapse dot, rename, ne
   // Ten rows, then Show more.
   await expect(client.locator('[data-section-row]')).toHaveCount(10);
   await client.getByText('Client Production').first().hover();
+  await page.waitForTimeout(400);
   await shot(page, 'sections');
   await client.locator('[data-section-show-more]').click();
   await expect(client.locator('[data-section-row]')).toHaveCount(13);
@@ -93,6 +94,7 @@ test('sections: show, show more, menu, sort, mark read, collapse dot, rename, ne
     .getByRole('button', { name: 'Collapse Production History' })
     .click();
   await expect(history.locator('[data-section-unread]')).toBeVisible();
+  await page.waitForTimeout(500);
   await shot(page, 'collapsed-with-unread-dot');
   await history
     .getByRole('button', { name: 'Expand Production History' })
