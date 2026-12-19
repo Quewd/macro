@@ -1,7 +1,8 @@
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
+import PlusIcon from '@icon/system/regular/plus.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import { cn } from '@ui';
-import { type JSX, Show } from 'solid-js';
+import { createContext, type JSX, Show, useContext } from 'solid-js';
 import { settingsTarget } from './core/settings-target';
 
 export function HarnessIcon(props: { children: JSX.Element }) {
@@ -20,6 +21,12 @@ export function HarnessIcon(props: { children: JSX.Element }) {
  * "Connect" action and the small connection-state label. The card chrome itself
  * comes from the settings primitives (SettingsCard / IntegrationRow).
  */
+
+/**
+ * When true, a plain Connect action shows as a round "+" (the directory's
+ * add button); its accessible name stays the same.
+ */
+export const AddButtonStyleContext = createContext(false);
 
 export type ConnectionState = 'connected' | 'attention' | 'disconnected';
 
@@ -43,25 +50,44 @@ export function ConnectAction(props: {
   variant?: 'connect' | 'neutral' | 'danger';
 }) {
   const variant = () => props.variant ?? 'connect';
+  const addStyle = useContext(AddButtonStyleContext);
+  const asPlus = () => addStyle && variant() === 'connect';
   const inert = () => Boolean(props.disabled || props.loading);
   const className = () =>
-    cn(
-      'inline-flex items-center gap-1.5 h-7 touch:min-h-11 px-2 rounded-md text-sm font-medium whitespace-nowrap',
-      'cursor-default transition-colors',
-      'outline-none focus-visible:bg-ink/6',
-      inert() && 'opacity-50 pointer-events-none',
-      variant() === 'danger'
-        ? 'text-ink-muted hover:bg-ink/4 hover:text-failure'
-        : 'text-ink-muted hover:bg-ink/4 hover:text-ink'
-    );
+    asPlus()
+      ? cn(
+          'inline-flex size-8 touch:size-11 items-center justify-center rounded-full text-ink-muted',
+          'cursor-default transition-colors hover:bg-ink/6 hover:text-ink outline-none focus-visible:bg-ink/6',
+          inert() && 'opacity-50 pointer-events-none'
+        )
+      : cn(
+          'inline-flex items-center gap-1.5 h-7 touch:min-h-11 px-2 rounded-md text-sm font-medium whitespace-nowrap',
+          'cursor-default transition-colors',
+          'outline-none focus-visible:bg-ink/6',
+          inert() && 'opacity-50 pointer-events-none',
+          variant() === 'danger'
+            ? 'text-ink-muted hover:bg-ink/4 hover:text-failure'
+            : 'text-ink-muted hover:bg-ink/4 hover:text-ink'
+        );
   const body = (
     <>
       <Show when={props.loading}>
         <SpinnerIcon class="size-4 animate-spin" />
       </Show>
-      {props.label}
-      <Show when={variant() === 'connect' && !props.loading}>
-        <ArrowUpRightIcon class="size-3.5 opacity-70" />
+      <Show
+        when={asPlus()}
+        fallback={
+          <>
+            {props.label}
+            <Show when={variant() === 'connect' && !props.loading}>
+              <ArrowUpRightIcon class="size-3.5 opacity-70" />
+            </Show>
+          </>
+        }
+      >
+        <Show when={!props.loading}>
+          <PlusIcon class="size-4" />
+        </Show>
       </Show>
     </>
   );

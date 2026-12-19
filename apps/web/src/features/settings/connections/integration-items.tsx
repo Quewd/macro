@@ -11,7 +11,7 @@ import { openExternalUrl } from '@core/util/url';
 import ClaudeIcon from '@icon/claude-color.svg';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
-import DesktopIcon from '@icon/system/regular/desktop.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import {
   useGmailAvailable,
   useOutlookAvailable,
@@ -471,6 +471,7 @@ export function useGranolaItem(): IntegrationItem {
       <ConnectorIcon
         appSlug={GRANOLA_APP_SLUG}
         iconUrl={GRANOLA_ICON_URL}
+        monogramOf="Granola"
         class="size-5"
       />
     ),
@@ -509,7 +510,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
       id: 'macro-mcp',
       name: 'Quewd MCP server',
       kind: 'mcp',
-      icon: <ClaudeIcon />,
+      icon: <QuewdLogo class="text-accent" />,
       description:
         'Optional. Lets Claude Code, Codex or ChatGPT use your Quewd work from inside those apps.',
       categories: ['AI apps'],
@@ -534,7 +535,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
     id: 'local-agents',
     name: 'Coding agents on your computer (Claude Code, Codex and more)',
     kind: 'native',
-    icon: <DesktopIcon />,
+    icon: <ClaudeIcon />,
     get description() {
       const paired = state().paired;
       if (paired.length > 0) return `Paired: ${paired.join(', ')}`;

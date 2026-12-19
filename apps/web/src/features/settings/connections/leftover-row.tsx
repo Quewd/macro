@@ -2,7 +2,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlugIcon from '@icon/system/regular/plug.svg';
 import {
   useRemoveConnectorMutation,
   useUpdateConnectorMutation,
@@ -259,7 +258,7 @@ export function LeftoverRow(props: {
     match(props.leftover)
       .with({ kind: 'server' }, (item) => (
         <IntegrationListRow
-          icon={props.look?.icon ?? <PlugIcon />}
+          icon={props.look?.icon}
           name={item.title}
           kind="mcp"
           description={props.look?.description ?? item.subtitle}
@@ -273,7 +272,13 @@ export function LeftoverRow(props: {
       ))
       .with({ kind: 'app' }, (item) => (
         <IntegrationListRow
-          icon={<ConnectedAppIcon appSlug={item.appSlug} class="size-5" />}
+          icon={
+            <ConnectedAppIcon
+              appSlug={item.appSlug}
+              monogramOf={item.title}
+              class="size-5"
+            />
+          }
           name={item.title}
           kind="mcp"
           description={AGENT_APP_DESCRIPTION}

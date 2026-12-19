@@ -1,11 +1,10 @@
-import { rowPillClasses } from '@app/features/entity/components/row-pill';
-import { TAG_COLORS } from '@app/features/property/tags/tagColors';
 import { COMING_SOON } from '@core/connectors/quewd-apps';
-import { Badge, cn, TagDot } from '@ui';
-import { type Component, For, type JSX, Show } from 'solid-js';
+import { cn } from '@ui';
+import { type Component, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { settingsTarget } from '../core/settings-target';
 import { type ConnectionState, StatusDot } from '../integration-ui';
+import { LogoTile } from './logo-tile';
 
 /** Whether an integration is in use; connected rows sort to the top. */
 export type IntegrationStatus = ConnectionState | 'available';
@@ -36,28 +35,6 @@ export type IntegrationItem = {
   Actions: Component;
 };
 
-const CATEGORY_COLORS: Record<string, string> = {
-  Email: TAG_COLORS[0],
-  Calendar: TAG_COLORS[7],
-  Chat: TAG_COLORS[9],
-  Tasks: TAG_COLORS[8],
-  Docs: TAG_COLORS[6],
-  Code: TAG_COLORS[11],
-  Meetings: TAG_COLORS[5],
-  'AI apps': TAG_COLORS[3],
-  'Agent tools': TAG_COLORS[2],
-  'Custom MCP': TAG_COLORS[11],
-};
-
-/** Known categories keep their color; catalog categories get a stable one. */
-function categoryColor(category: string): string {
-  const known = CATEGORY_COLORS[category];
-  if (known) return known;
-  let hash = 0;
-  for (const char of category) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return TAG_COLORS[hash % TAG_COLORS.length];
-}
-
 function statusWord(
   status: IntegrationStatus,
   label: string | undefined
@@ -84,63 +61,34 @@ export function matchesIntegration(
     .includes(needle);
 }
 
-export function CategoryTags(props: { categories: string[] }) {
-  return (
-    <div class="flex min-w-0 items-center gap-1 overflow-hidden">
-      <For each={props.categories}>
-        {(category) => (
-          <span title={category} class={rowPillClasses('max-w-full shrink')}>
-            <TagDot fill={categoryColor(category)} size="sm" />
-            <span class="min-w-0 truncate">{category}</span>
-          </span>
-        )}
-      </For>
-    </div>
-  );
-}
-
 /**
- * The list's columns. As the list narrows, category drops out first, so the
- * name keeps room in a split; then status, whose dot moves beside the name.
+ * The list: one narrow centered column of rows with hairline dividers. The
+ * header row stays for assistive tech only.
  */
-function Columns(props: {
-  class?: string;
-  children: JSX.Element;
-  role: 'row';
-  /** Label the settings search reveals this row by. */
-  target?: string;
-}) {
-  return (
-    <div
-      role={props.role}
-      data-settings-target={settingsTarget(props.target)}
-      class={cn(
-        'grid items-center gap-3 grid-cols-[minmax(0,1fr)_auto]',
-        '@[640px]/integrations:grid-cols-[minmax(0,1fr)_7rem_12.5rem]',
-        '@[860px]/integrations:grid-cols-[minmax(0,1fr)_15rem_7rem_12.5rem]',
-        props.class
-      )}
-    >
-      {props.children}
-    </div>
-  );
-}
-
-/** The list: its header, then the rows; `after` follows them (the empty state). */
 export function IntegrationsTable(props: {
   children: JSX.Element;
   after?: JSX.Element;
+  /** Two columns of rows (the directory) instead of one. */
+  grid?: boolean;
 }) {
   return (
     <div
       role="table"
       aria-label="Integrations"
-      class="@container/integrations -mx-3 flex min-w-0 flex-col"
+      class="@container/integrations flex min-w-0 flex-col"
     >
-      <IntegrationsListHeader />
+      <div role="row" class="sr-only">
+        <span role="columnheader">Name</span>
+        <span role="columnheader">Status</span>
+        <span role="columnheader">Actions</span>
+      </div>
       <div
         role="rowgroup"
-        class="flex flex-col [&>[role=row]:not(:first-child)]:border-t [&>[role=row]:not(:first-child)]:border-ink/5"
+        class={cn(
+          'flex flex-col [&>[role=row]:not(:first-child)]:border-t [&>[role=row]:not(:first-child)]:border-ink/6',
+          props.grid &&
+            '@[640px]/integrations:grid @[640px]/integrations:grid-cols-2 @[640px]/integrations:gap-x-8 @[640px]/integrations:[&>[role=row]]:border-t-0 @[640px]/integrations:[&>[role=row]]:border-b @[640px]/integrations:[&>[role=row]]:border-ink/6'
+        )}
       >
         {props.children}
       </div>
@@ -149,34 +97,14 @@ export function IntegrationsTable(props: {
   );
 }
 
-function IntegrationsListHeader() {
-  return (
-    <Columns
-      role="row"
-      class="h-8 border-b border-ink/5 px-3 text-xs font-medium text-ink-extra-muted"
-    >
-      <span role="columnheader">Name</span>
-      <span role="columnheader" class="hidden @[860px]/integrations:block">
-        Category
-      </span>
-      <span role="columnheader" class="hidden @[640px]/integrations:block">
-        Status
-      </span>
-      <span role="columnheader" class="sr-only">
-        Actions
-      </span>
-    </Columns>
-  );
-}
-
 export function IntegrationListRow(props: {
   icon: JSX.Element;
   name: string;
   /** Shown right after the name, e.g. a Beta badge. */
   badge?: JSX.Element;
-  kind: IntegrationKind;
+  kind?: IntegrationKind;
   description: string;
-  categories: string[];
+  categories?: string[];
   status: IntegrationStatus;
   statusLabel?: string;
   /** Soften the row when the integration is paused. */
@@ -187,79 +115,48 @@ export function IntegrationListRow(props: {
   const dotState = () =>
     props.status === 'available' ? undefined : props.status;
   return (
-    <Columns
+    <div
       role="row"
-      target={props.name}
-      class="min-h-14 rounded-lg px-3 py-2 text-sm not-touch:hover:bg-list-hover focus-within:bg-list-hover"
+      data-settings-target={settingsTarget(props.name)}
+      class="flex min-h-[60px] items-center gap-3 py-3 text-sm not-touch:hover:bg-list-hover/40 focus-within:bg-list-hover/40"
     >
-      <div role="cell" class="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden="true"
-          class={cn(
-            'flex size-5 shrink-0 items-center justify-center [&_img]:size-5 [&_svg]:size-5',
-            props.muted && 'opacity-50'
-          )}
-        >
+      <div role="cell" class="flex min-w-0 flex-1 items-center gap-3">
+        <LogoTile name={props.name} muted={props.muted}>
           {props.icon}
-        </span>
+        </LogoTile>
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          {/* The name lines up as 6rem at most (its own width if shorter), so
-              the badges wrap under it once it would show less than that, and
-              it then grows to its full width or the room left. */}
-          <div class="flex min-w-0 flex-wrap items-center gap-2 gap-y-1">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
             <span
+              data-integration-name
               class={cn(
-                'min-w-0 max-w-max grow basis-24 truncate font-medium',
+                'min-w-0 max-w-full truncate text-[15px] font-semibold',
                 props.muted ? 'text-ink-muted' : 'text-ink'
               )}
             >
               {props.name}
             </span>
             {props.badge}
-            <Badge
-              variant="outline"
-              size="xs"
-              class="shrink-0 text-ink-muted"
-              title={
-                props.kind === 'mcp'
-                  ? 'Agents use it through an MCP server'
-                  : 'Built into Quewd'
-              }
-            >
-              {props.kind}
-            </Badge>
             <Show when={dotState()}>
               {(state) => (
-                <span class="flex @[640px]/integrations:hidden">
-                  <StatusDot state={state()} label={word()} />
+                <span class="flex shrink-0 items-center gap-1.5 text-xs text-ink-muted">
+                  <StatusDot state={state()} />
+                  <span>{word()}</span>
                 </span>
               )}
             </Show>
           </div>
           <span
-            class="ph-no-capture min-w-0 truncate text-xs text-ink-extra-muted"
+            class="ph-no-capture min-w-0 truncate text-[13px] text-ink-extra-muted"
             title={props.description}
           >
             {props.description}
           </span>
         </div>
       </div>
-      <div role="cell" class="hidden min-w-0 @[860px]/integrations:block">
-        <CategoryTags categories={props.categories} />
-      </div>
-      <div
-        role="cell"
-        class="hidden items-center gap-1.5 text-xs text-ink-muted @[640px]/integrations:flex"
-      >
-        <Show when={dotState()}>
-          {(state) => <StatusDot state={state()} />}
-        </Show>
-        <span>{word() ?? '—'}</span>
-      </div>
       <div role="cell" class="flex shrink-0 items-center justify-end gap-1">
         {props.children}
       </div>
-    </Columns>
+    </div>
   );
 }
 
@@ -280,9 +177,7 @@ export function IntegrationItemRow(props: { item: IntegrationItem }) {
       <Show
         when={!props.item.comingSoon}
         fallback={
-          <span class="px-2 text-xs text-ink-muted @[640px]/integrations:hidden">
-            {COMING_SOON}
-          </span>
+          <span class="px-2 text-xs text-ink-muted">{COMING_SOON}</span>
         }
       >
         <props.item.Actions />

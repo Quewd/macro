@@ -12,6 +12,11 @@ export function ConnectorIcon(props: {
   iconUrl?: string | null;
   /** Sizing for both the bundled SVG and the directory image. */
   class?: string;
+  /**
+   * The app's name. With no logo to show, its first letter stands in for the
+   * generic plug.
+   */
+  monogramOf?: string;
 }) {
   const [failedUrl, setFailedUrl] = createSignal<string>();
   const iconUrl = () =>
@@ -23,7 +28,24 @@ export function ConnectorIcon(props: {
       keyed
       when={iconUrl()}
       fallback={
-        <Show when={BundledIcon()} fallback={<PlugIcon class={sizeClass()} />}>
+        <Show
+          when={BundledIcon()}
+          fallback={
+            <Show
+              when={props.monogramOf}
+              fallback={<PlugIcon class={sizeClass()} />}
+            >
+              {(name) => (
+                <span
+                  aria-hidden="true"
+                  class="text-base font-semibold text-accent"
+                >
+                  {(name().match(/[\p{L}\p{N}]/u)?.[0] ?? '?').toUpperCase()}
+                </span>
+              )}
+            </Show>
+          }
+        >
           {(Icon) => {
             const C = Icon();
             return <C class={sizeClass()} />;

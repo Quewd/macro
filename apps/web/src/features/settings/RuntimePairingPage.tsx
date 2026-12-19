@@ -131,7 +131,8 @@ export function RuntimePairingPage(props: {
           <Switch>
             <Match when={approved()}>
               <p class="text-sm leading-5 text-ink-muted">
-                Machine connected. Quewd Desktop will finish pairing automatically.
+                Machine connected. Quewd Desktop will finish pairing
+                automatically.
               </p>
             </Match>
 
@@ -280,8 +281,8 @@ export function RuntimePairingPage(props: {
                     id="harness-pairing-code-help"
                     class="text-xs text-ink-extra-muted"
                   >
-                    Already configured? Press <kbd>p</kbd> in Quewd Desktop to get a
-                    new code.
+                    Already configured? Press <kbd>p</kbd> in Quewd Desktop to
+                    get a new code.
                   </p>
                 </div>
               </RuntimeSetupSteps>
