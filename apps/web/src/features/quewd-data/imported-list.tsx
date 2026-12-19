@@ -131,7 +131,7 @@ function OwnerCell() {
   return (
     <OwnerLabel
       ownerId={userId()}
-      viewerLabel={t('drive.ownerMe')}
+      viewerLabel={t('drive.ownerYou')}
       iconClass="size-6"
       suppressClick
     />
@@ -681,6 +681,8 @@ export function ImportedCategoryRow(props: {
   name: string;
   icon?: JSX.Element;
   count?: number;
+  /** Folder's created_at (ISO); the dash shows when none is known. */
+  created?: string;
   onOpen: () => void;
 }) {
   return (
@@ -712,8 +714,13 @@ export function ImportedCategoryRow(props: {
       <span class={cn('flex text-xs text-ink-muted', LAYOUT.drive.owner)}>
         <OwnerCell />
       </span>
-      <span class={cn('text-xs text-ink-muted', LAYOUT.drive.date)}>
-        {EM_DASH}
+      <span
+        class={cn('text-xs tabular-nums text-ink-muted', LAYOUT.drive.date)}
+        data-column="date"
+      >
+        <Show when={props.created} fallback={EM_DASH}>
+          {(date) => formatRelativeTimestamp(new Date(date()))}
+        </Show>
       </span>
       <span class={cn('flex shrink-0 justify-end', LAYOUT.drive.actions)}>
         <Show when={(props.count ?? 0) > 0}>

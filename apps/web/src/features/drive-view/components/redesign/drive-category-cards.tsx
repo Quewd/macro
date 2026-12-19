@@ -36,6 +36,7 @@ export function DriveCategoryCards(props: {
                 testId={`drive-category-${card.id}`}
                 name={card.label}
                 count={card.count}
+                created={card.createdAt}
                 onOpen={card.onOpen}
               />
             )}
@@ -45,6 +46,7 @@ export function DriveCategoryCards(props: {
               <ImportedCategoryRow
                 testId={`drive-root-folder-${folder.id}`}
                 name={folder.label}
+                created={folder.createdAt}
                 onOpen={folder.onOpen}
               />
             )}

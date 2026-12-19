@@ -40,6 +40,8 @@ export type DriveCategoryCard = {
   label: string;
   /** Shown as a pill when greater than zero; omit for views without a count. */
   count?: number;
+  /** Account's first folder date: the stand-in for system folders. */
+  createdAt?: string;
   onOpen: () => void;
 };
 
@@ -169,11 +171,31 @@ export function useDriveCategoryCards() {
         onOpen: openMedia,
       },
     ];
-    return cards.sort((a, b) => a.label.localeCompare(b.label));
+    const accountCreated = earliestCreated(sidebar.folders());
+    return cards
+      .map((card) => ({ ...card, createdAt: accountCreated }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   });
 }
 
-export type DriveRootFolder = { id: string; label: string; onOpen: () => void };
+/** The oldest folder's created_at: system folders have none of their own. */
+function earliestCreated(
+  folders: readonly { createdAt?: string }[]
+): string | undefined {
+  let best: string | undefined;
+  for (const folder of folders) {
+    const at = folder.createdAt;
+    if (at && (!best || Date.parse(at) < Date.parse(best))) best = at;
+  }
+  return best;
+}
+
+export type DriveRootFolder = {
+  id: string;
+  label: string;
+  createdAt?: string;
+  onOpen: () => void;
+};
 
 /** The owner's own top-level folders, listed under the Assets root's categories. */
 export function useDriveRootFolders() {
@@ -189,6 +211,7 @@ export function useDriveRootFolders() {
     return rootProjectFolders(owned, userId, clientsId).map((folder) => ({
       id: folder.id,
       label: folder.name,
+      createdAt: folder.createdAt,
       onOpen: () => {
         setAssetsSideView(undefined);
         state.selectFolder(folder.id);
