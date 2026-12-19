@@ -24,7 +24,7 @@ use mcp_auth_proxy::inbound::middleware::McpAuthMethod;
 use serde::Serialize;
 
 /// Name the server advertises in `initialize`, recorded on every event.
-pub const SERVER_NAME: &str = "macro-tools";
+pub const SERVER_NAME: &str = "quewd";
 
 /// Longest header value recorded. User agents are the longest signal clients
 /// send; anything past this is noise.

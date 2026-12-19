@@ -14,10 +14,10 @@ fn empty_service() -> AuthenticatedToolService<()> {
 }
 
 #[tokio::test]
-async fn server_info_advertises_macro_tools() {
+async fn server_info_advertises_quewd() {
     let info = empty_service().get_info();
 
-    assert_eq!(info.server_info.name, "macro-tools");
+    assert_eq!(info.server_info.name, "quewd");
     assert_eq!(info.server_info.title.as_deref(), Some("Quewd"));
     assert_eq!(info.server_info.version, env!("CARGO_PKG_VERSION"));
     assert!(
