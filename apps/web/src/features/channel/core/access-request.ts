@@ -2,6 +2,7 @@ import type { ChannelAccessRequestState } from '@service-storage/generated/schem
 
 /** What someone outside a channel can do about joining it. */
 export type RequestToJoinView =
+  | { kind: 'join' }
   | { kind: 'ask' }
   | { kind: 'pending' }
   | { kind: 'denied'; retryAfter: string }
@@ -10,11 +11,12 @@ export type RequestToJoinView =
 /**
  * Public channels are already open and direct messages never gain members, so
  * they offer nothing. An approval from before the person left the channel
- * lets them ask again.
+ * lets them ask again. A teammate joins a team channel without asking.
  */
 export function requestToJoinView(
   state: ChannelAccessRequestState
 ): RequestToJoinView | undefined {
+  if (state.can_join) return { kind: 'join' };
   if (!state.can_request) return undefined;
   const status = state.request?.status;
   if (status === 'pending') return { kind: 'pending' };

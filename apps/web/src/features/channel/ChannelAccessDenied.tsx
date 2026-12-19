@@ -6,6 +6,7 @@ import {
   useCancelChannelAccessRequestMutation,
   useRequestChannelAccessMutation,
 } from '@queries/channel/access-requests';
+import { useJoinChannelMutation } from '@queries/channel/join-links';
 import type { ChannelAccessRequest } from '@service-storage/generated/schemas/channelAccessRequest';
 import { Button } from '@ui';
 import { createEffect, createMemo, Match, on, Show, Switch } from 'solid-js';
@@ -40,6 +41,9 @@ export function ChannelAccessDenied(props: {
     const loaded = current();
     return loaded && requestToJoinView(loaded);
   };
+  const join = useJoinChannelMutation({
+    onSuccess: () => props.onRefreshChannel(),
+  });
   const ask = useRequestChannelAccessMutation();
   const withdraw = useCancelChannelAccessRequestMutation();
   const retry = () => {
@@ -106,7 +110,8 @@ export function ChannelAccessDenied(props: {
               {(view) => (
                 <RequestToJoinPanel
                   view={view()}
-                  busy={ask.isPending || withdraw.isPending}
+                  busy={join.isPending || ask.isPending || withdraw.isPending}
+                  onJoin={() => join.mutate({ channelId: props.channelId })}
                   onAsk={() => ask.mutate({ channelId: props.channelId })}
                   onWithdraw={() =>
                     withdraw.mutate({ channelId: props.channelId })

@@ -5996,6 +5996,48 @@
         }
       }
     },
+    "/team/leave": {
+      "delete": {
+        "tags": ["teams::inbound::axum_router::leave_team"],
+        "summary": "The signed-in member leaves their team. Owners delete the team instead.",
+        "operationId": "leave_team",
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/team/members/{member_user_id}/plan": {
       "patch": {
         "tags": ["teams::inbound::axum_router::patch_team_member_plan"],

@@ -40986,6 +40986,10 @@
         "description": "A requester's view of their access to a channel they cannot read.",
         "required": ["can_request"],
         "properties": {
+          "can_join": {
+            "type": "boolean",
+            "description": "Whether the caller may join straight away, without asking."
+          },
           "can_request": {
             "type": "boolean",
             "description": "Whether this channel accepts requests."

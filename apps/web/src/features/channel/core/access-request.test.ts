@@ -40,3 +40,17 @@ it('offers nothing in channels that do not take requests', () => {
     requestToJoinView({ can_request: false, request: request('pending') })
   ).toBeUndefined();
 });
+
+it('lets a teammate join a team channel without asking', () => {
+  expect(requestToJoinView({ can_request: true, can_join: true })).toEqual({
+    kind: 'join',
+  });
+  // Joining beats an old request: there is nothing left to wait for.
+  expect(
+    requestToJoinView({
+      can_request: true,
+      can_join: true,
+      request: request('pending'),
+    })
+  ).toEqual({ kind: 'join' });
+});
