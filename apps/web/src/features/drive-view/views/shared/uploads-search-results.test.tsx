@@ -20,6 +20,21 @@ vi.mock('./use-drive-display-items', () => ({
     ],
   }),
 }));
+// Each upload row sits inside the item's own context menu, so a right-click
+// there opens that, not the create menu around the list.
+vi.mock('@app/features/soup', () => ({
+  SoupEntityContextMenu: (props: {
+    entity: { id: string };
+    children: unknown;
+  }) => <div data-item-menu={props.entity.id}>{props.children as never}</div>,
+}));
+vi.mock('@app/features/next-soup/actions', () => ({
+  toEntityActionListState: () => ({}),
+  resolveEntityActionViewContext: () => ({}),
+}));
+vi.mock('@app/components/list', () => ({
+  createListController: () => ({}),
+}));
 vi.mock('@ui', () => ({
   cn: (...p: unknown[]) => p.filter(Boolean).join(' '),
   Button: (p: { onClick?: () => void; children?: unknown }) => (
@@ -83,4 +98,14 @@ it('an item only uploaded in the app is found, and one click opens it', async ()
   fireEvent.click(row);
   expect(openEntity).toHaveBeenCalledTimes(1);
   expect(openEntity.mock.calls[0][0]).toBe(handbook);
+});
+
+it('a right-click on an uploaded item reaches the item menu, not the create menu', async () => {
+  render(() => (
+    <QueryClientProvider client={new QueryClient()}>
+      <UploadsSearchResults onLeave={() => undefined} />
+    </QueryClientProvider>
+  ));
+  const row = screen.getByTitle('Employee Handbook.pdf');
+  expect(row.closest('[data-item-menu="doc-handbook"]')).toBeTruthy();
 });

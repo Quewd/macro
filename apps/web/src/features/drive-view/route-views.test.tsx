@@ -22,7 +22,7 @@ vi.mock('@app/lib/analytics/analytics-context', () => ({
 vi.mock('./drive-view', () => ({
   DriveView: () => {
     mountPrivateDrive();
-    return <div>My Files</div>;
+    return <div>My Assets</div>;
   },
   SignedOutDriveView: () => <div>Shared document viewer</div>,
 }));
@@ -68,7 +68,7 @@ it('mounts shared details without mounting private Drive sources when signed out
   render(() => <DriveRouteView />);
 
   expect(screen.getByText('Shared document viewer')).toBeTruthy();
-  expect(screen.queryByText('My Files')).toBeNull();
+  expect(screen.queryByText('My Assets')).toBeNull();
   expect(mountPrivateDrive).not.toHaveBeenCalled();
 });
 
@@ -93,11 +93,11 @@ it('switches between shared details and private Drive as the session changes', (
   ));
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-  expect(screen.getByText('My Files')).toBeTruthy();
+  expect(screen.getByText('My Assets')).toBeTruthy();
   expect(screen.queryByText('Shared document viewer')).toBeNull();
   expect(mountPrivateDrive).toHaveBeenCalledTimes(1);
 
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   expect(screen.getByText('Shared document viewer')).toBeTruthy();
-  expect(screen.queryByText('My Files')).toBeNull();
+  expect(screen.queryByText('My Assets')).toBeNull();
 });

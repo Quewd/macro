@@ -64,3 +64,21 @@ it('offers only Cancel and Create folder, with tags: no Clear Draft, destination
   ).toBeNull();
   expect(view.queryByRole('button', { name: 'Close' })).toBeNull();
 });
+
+it('keeps the name field focused when a closing menu hands focus back to its trigger', async () => {
+  vi.useFakeTimers();
+  try {
+    const view = open();
+    const name = view.getByRole('textbox', { name: 'Folder name' });
+    // The New menu closes after mount and returns focus to its trigger.
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(document.activeElement).toBe(name);
+    trigger.remove();
+  } finally {
+    vi.useRealTimers();
+  }
+});

@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { handleFileFolderDrop } from '@core/util/upload';
 import { InlineTagsPill, useLocalDocTags } from '@property/tags';
-import { createSignal, onMount, Suspense } from 'solid-js';
+import { createSignal, onCleanup, onMount, Suspense } from 'solid-js';
 import { FolderComposer } from '../components/folder-composer';
 import type {
   FolderCreationCommands,
@@ -28,7 +28,20 @@ export function CreateFolder(props: {
     }
   );
   let form: HTMLDivElement | undefined;
-  onMount(() => form?.querySelector<HTMLInputElement>('input')?.focus());
+  onMount(() => {
+    const focusName = () =>
+      form?.querySelector<HTMLInputElement>('input')?.focus();
+    focusName();
+    // The New menu that opened this closes after we mount and returns focus
+    // to its trigger, so typing would hit global shortcuts. Reclaim focus
+    // for a moment unless the user has moved inside the composer.
+    const timers = [50, 150, 300].map((ms) =>
+      setTimeout(() => {
+        if (!form?.contains(document.activeElement)) focusName();
+      }, ms)
+    );
+    onCleanup(() => timers.forEach(clearTimeout));
+  });
 
   const prepare = async (action: () => Promise<void>) => {
     if (busy()) return;

@@ -28,7 +28,7 @@ vi.mock('@ui', async () => ({
 afterEach(cleanup);
 
 describe('breadcrumb outlet transitions', () => {
-  it.each(['My Files', 'Financial Models'])(
+  it.each(['My Assets', 'Financial Models'])(
     'keeps %s visible and clickable when the previous header unmounts',
     (label) => {
       const onChange = vi.fn();

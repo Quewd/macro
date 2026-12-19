@@ -94,7 +94,7 @@ describe('the Drive location a detail names', () => {
     expect(navigation.showsLocation()).toBe(true);
   });
 
-  it('names My Files for a document opened from it', () => {
+  it('names My Assets for a document opened from it', () => {
     const navigation = mountDrive();
 
     navigation.openRoot(pdf('report'));
@@ -128,7 +128,7 @@ describe('the Drive location a detail names', () => {
     expect(navigation.showsLocation()).toBe(false);
   });
 
-  it('keeps My Files through documents opened from its detail and back', () => {
+  it('keeps My Assets through documents opened from its detail and back', () => {
     const navigation = mountDrive();
     navigation.openRoot(pdf('report'));
     navigation.navigate(pdf('appendix'));
@@ -151,7 +151,7 @@ describe('the Drive location a detail names', () => {
     expect(navigation.showsLocation()).toBe(true);
   });
 
-  it('opens a sidebar shortcut at My Files with no location', () => {
+  it('opens a sidebar shortcut at My Assets with no location', () => {
     const navigation = mountDrive(FOLDER);
 
     navigation.openRoot(pdf('shared-favorite'), { shortcut: true });

@@ -12,7 +12,7 @@ describe('drive location labels', () => {
 
   it('labels tabs including starred and trash', () => {
     expect(driveLocationLabel({ kind: 'tab', tab: 'owned' }, folders)).toBe(
-      'My Files'
+      'My Assets'
     );
     expect(driveLocationLabel({ kind: 'tab', tab: 'recent' }, folders)).toBe(
       'Recent'

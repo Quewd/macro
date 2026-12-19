@@ -18,7 +18,9 @@ export function driveLocationLabel(
   }
   if (location.tab === 'starred') return 'Starred';
   if (location.tab === 'trash') return 'Trash';
-  return DRIVE_TABS.find((tab) => tab.id === location.tab)?.label ?? 'My Files';
+  return (
+    DRIVE_TABS.find((tab) => tab.id === location.tab)?.label ?? 'My Assets'
+  );
 }
 
 /** Where Drive's New menu creates items: the open folder, else the root. */

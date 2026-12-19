@@ -954,6 +954,8 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   };
 
   const startInlineFolder = () => {
+    // The category cards have no row to hold the name field: open the list.
+    if (display.showRootCategories()) state.setRootView('files');
     inlineEdit.startCreateFolder({
       parentId: activeFolderId() ?? null,
       surface: isGridMode() ? 'grid' : 'list',

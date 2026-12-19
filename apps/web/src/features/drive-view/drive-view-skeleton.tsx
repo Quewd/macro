@@ -7,7 +7,7 @@ export function DriveViewSkeleton() {
     <ViewSkeleton.Root asidePreferenceKey="documents">
       <ViewSkeleton.Sidebar title="Assets" createLabel="New" />
       <ViewSkeleton.Main
-        title="My Files"
+        title="My Assets"
         controls={[1, 1, '+ New ⌄', 1]}
         searchPlaceholder={t('drive.searchDrivePlaceholder')}
       />

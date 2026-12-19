@@ -43,7 +43,7 @@ export default {
   openFolder: 'Open {{folder}}',
   // Where a result at no folder lives, shown when another result of its name
   // lives elsewhere.
-  myFiles: 'My Files',
+  myFiles: 'My Assets',
   sharedWithMe: 'Shared with me',
   // A result's matching passages, folded under its name.
   showMatches: {

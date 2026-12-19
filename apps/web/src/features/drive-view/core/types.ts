@@ -39,7 +39,7 @@ export type DriveState = {
 };
 
 export const DRIVE_TABS = [
-  { id: 'owned', label: 'My Files' },
+  { id: 'owned', label: 'My Assets' },
   { id: 'recent', label: 'Recent' },
   { id: 'shared', label: 'Shared with me' },
 ] satisfies { id: DriveTab; label: string }[];

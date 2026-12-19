@@ -6,7 +6,10 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { type UploadInput, uploadFiles } from '@core/util/upload';
 import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
+import { Telemetry } from '@macro-inc/observability';
 import { refetchHistory } from '@queries/history/history';
+import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
+import { refreshActiveGraphqlFoldersQueries } from '@queries/storage/graphql-folders';
 
 export function useHandleFileUpload(options: { projectId?: string } = {}) {
   const { replaceOrInsertSplit, openWithSplit } = useSplitLayout();
@@ -22,6 +25,16 @@ export function useHandleFileUpload(options: { projectId?: string } = {}) {
     const successfulUploads = notFailedUploads.filter(
       (result) => !result.pending
     );
+
+    // Open Assets lists read before the upload: a folder that was empty would
+    // keep saying so until a reload. Read them again.
+    if (successfulUploads.length > 0) {
+      fireAndForget(
+        refreshActiveGraphqlSoupQueries({ trace: Telemetry.captureContext() }),
+        'file-upload'
+      );
+      fireAndForget(refreshActiveGraphqlFoldersQueries(), 'file-upload');
+    }
 
     const pendingUploads = notFailedUploads
       .filter((result) => result.pending)
