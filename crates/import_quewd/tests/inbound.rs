@@ -229,8 +229,13 @@ async fn files_can_be_asked_for_one_folder_at_a_time() {
 
     // Every field the app reads, and not where the bytes are stored.
     let (_, body) = get(&router, "/quewd/items?kind=file&folderId=d1", Some("gus")).await;
+    // `importedAt` is the day the row was imported: the date a row without a
+    // source date shows.
+    let mut metadata = body["items"][0]["metadata"].clone();
+    assert!(metadata["importedAt"].is_string());
+    metadata.as_object_mut().unwrap().remove("importedAt");
     assert_eq!(
-        body["items"][0]["metadata"],
+        metadata,
         serde_json::json!({"name":"a.mp4","type":"video","mime":"video/mp4","size":7,"folderId":"d1"})
     );
     // A row whose details are not an object does not take the whole list down.
