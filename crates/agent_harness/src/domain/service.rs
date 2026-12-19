@@ -675,12 +675,92 @@ where
         .into())
     }
 
-    /// Reconcile journaled work after process loss. Only undispatched prompts
+    /// Whether a lost turn may continue by itself: a message to an iQ
+    /// (in-process) agent, whose log shows no tool call that started and
+    /// never reported a result.
+    async fn resumable_turn(
+        &self,
+        record: &crate::domain::conversation_turns::ConversationTurn,
+    ) -> bool {
+        if !matches!(
+            record.command.origin,
+            crate::domain::model::SessionOrigin::Mention(_)
+        ) {
+            return false;
+        }
+        let Ok(session) = self.inner.sessions.get_session(record.session_id).await else {
+            return false;
+        };
+        if !matches!(
+            AgentKind::for_session(session.bot_id, &session.harness),
+            Ok(AgentKind::InMemory)
+        ) {
+            return false;
+        }
+        let Ok(log) = self
+            .inner
+            .sessions
+            .folded_session_log(record.session_id)
+            .await
+        else {
+            return false;
+        };
+        let unfinished = log
+            .messages
+            .iter()
+            .rev()
+            .find(|message| matches!(message.author, agent_fold::domain::model::Author::Agent))
+            .is_some_and(|message| {
+                message.stop.is_none()
+                    && message.parts.iter().any(|part| {
+                        matches!(
+                            part,
+                            agent_fold::domain::model::MessagePart::ToolUse {
+                                status: agent_fold::domain::model::ToolStatus::Pending
+                                    | agent_fold::domain::model::ToolStatus::Running,
+                                ..
+                            }
+                        )
+                    })
+            });
+        !unfinished
+    }
+
+    /// Reconcile journaled work after process loss.    /// Reconcile journaled work after process loss. Only undispatched prompts
     /// may run automatically; ambiguous attempts are marked interrupted.
     pub async fn recover_conversations(&self) -> Result<()> {
         let Some(store) = &self.inner.conversation_turns else {
             return Ok(());
         };
+        // An iQ turn whose replica was lost continues on its own, a bounded
+        // number of times, as soon as nothing is running it: its context is
+        // rebuilt from the session log, so finished steps are not asked for
+        // again, and its reply keeps showing "working" rather than a failure.
+        // A turn with an unfinished tool call (outcome unknown), a task
+        // assignment, or one out of resumes stays interrupted for the user's
+        // retry, as work outside this process may have been half done.
+        for record in store.stalled(100).await? {
+            let management = self.inner.sessions.management(record.session_id).await?;
+            if !(matches!(management, SessionManagement::Unmanaged)
+                || (matches!(management, SessionManagement::Ours)
+                    && !self.inner.busy.is_pending(record.session_id)))
+                || !self.resumable_turn(&record).await
+            {
+                continue;
+            }
+            let source = record.command.origin.announcement().message_id;
+            if store
+                .resume_running(source, record.bot_id, record.action_id)
+                .await?
+            {
+                tracing::warn!(session_id = %record.session_id, source_message_id = %source, attempt = record.resume_attempts + 1, "resuming a conversation turn its replica lost");
+                if let Some(turn) = &record.in_flight {
+                    self.inner
+                        .resolve_reply(record.session_id, Some(turn), ReplyOutcome::Resumed)
+                        .await;
+                }
+            }
+        }
         for record in store.running(100).await? {
             let management = self.inner.sessions.management(record.session_id).await?;
             if matches!(management, SessionManagement::Unmanaged)
@@ -707,30 +787,6 @@ where
                     .await;
             } else {
                 store.finalize_reply(record.action_id, &outcome).await?;
-            }
-        }
-        // A turn the lost replica was running already had its failure shown
-        // and settled above. An iQ turn continues on its own, a bounded
-        // number of times; its context is rebuilt from the session log, so
-        // finished steps are not asked for again. Anything else waits for the
-        // user's retry, as work outside this process may have been half done.
-        for record in store.resumable(50).await? {
-            let in_process = match self.inner.sessions.get_session(record.session_id).await {
-                Ok(session) => matches!(
-                    AgentKind::for_session(session.bot_id, &session.harness),
-                    Ok(AgentKind::InMemory)
-                ),
-                Err(_) => false,
-            };
-            if !in_process {
-                continue;
-            }
-            let source = record.command.origin.announcement().message_id;
-            if store
-                .resume(source, record.bot_id, record.action_id)
-                .await?
-            {
-                tracing::warn!(session_id = %record.session_id, source_message_id = %source, attempt = record.resume_attempts + 1, "resuming a conversation turn its replica lost");
             }
         }
         let pending = store.pending(50).await?;

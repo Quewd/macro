@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_jsonb(j) AS \"value!\" FROM agent_conversation_turns j WHERE state = 'running' AND resume_attempts < $1 AND updated_at < now() - interval '30 seconds' AND created_at > now() - interval '1 day' ORDER BY updated_at LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "value!",
+        "type_info": "Jsonb"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "8fff914d8af73835d20cc1f19e097225577f33cce85ddb18e335919450acb27a"
+}

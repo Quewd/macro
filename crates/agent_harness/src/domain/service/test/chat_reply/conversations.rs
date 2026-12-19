@@ -767,21 +767,21 @@ impl crate::domain::conversation_turns::ConversationTurnStore for FlakyJournal {
     > {
         self.inner.by_action(action).await
     }
-    async fn resume(
+    async fn resume_running(
         &self,
         source: quewd_uuid::Uuid,
         bot: BotId,
         expected: AgentActionId,
     ) -> agent_session::domain::error::Result<bool> {
-        self.inner.resume(source, bot, expected).await
+        self.inner.resume_running(source, bot, expected).await
     }
-    async fn resumable(
+    async fn stalled(
         &self,
         limit: u16,
     ) -> agent_session::domain::error::Result<
         Vec<crate::domain::conversation_turns::ConversationTurn>,
     > {
-        self.inner.resumable(limit).await
+        self.inner.stalled(limit).await
     }
     async fn retry(
         &self,
@@ -1206,19 +1206,56 @@ async fn recovery_posts_the_steps_a_lost_replica_left_running(pool: sqlx::PgPool
 }
 
 /// Lose the replica that runs `source`'s turn the way a restart does: it
-/// forgets the turn and the turn has been silent past the recovery window.
+/// forgets the turn and the turn has been silent past the stall window.
+/// Waits for the agent's streamed steps to be in the log and shown, so none
+/// arrives after the replica "forgot" the turn.
 async fn lose_the_replica(
     service: &TestHarness,
+    announcer: &AnnouncerMock,
     pool: &sqlx::PgPool,
     journal: &crate::outbound::conversation_turns::PgConversationTurnStore,
     source: quewd_uuid::Uuid,
     bot: bot_id::BotId,
+    shown_steps: usize,
 ) {
     use crate::domain::conversation_turns::ConversationTurnStore;
-    // Let the agent's streamed updates land first, so none arrives after the
-    // replica "forgot" the turn.
-    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     let turn = journal.get(source, bot).await.unwrap().unwrap();
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        loop {
+            let (started, finished) = service
+                .inner
+                .sessions
+                .folded_session_log(turn.session_id)
+                .await
+                .map(|log| {
+                    let calls = log
+                        .messages
+                        .iter()
+                        .flat_map(|message| message.parts.iter())
+                        .filter_map(|part| match part {
+                            agent_fold::domain::model::MessagePart::ToolUse { status, .. } => {
+                                Some(*status)
+                            }
+                            _ => None,
+                        })
+                        .collect::<Vec<_>>();
+                    let finished = calls
+                        .iter()
+                        .filter(|status| {
+                            **status == agent_fold::domain::model::ToolStatus::Completed
+                        })
+                        .count();
+                    (calls.len(), finished)
+                })
+                .unwrap_or((0, 0));
+            if started >= shown_steps && (finished == 0 || !announcer.presented().is_empty()) {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("the agent's steps reach the log");
     service.inner.busy.take(turn.session_id);
     service.inner.projections.clear();
     sqlx::query!(
@@ -1230,17 +1267,33 @@ async fn lose_the_replica(
     .unwrap();
 }
 
+/// Sweep recovery until the agent has received `count` prompts.
+async fn recover_until_prompts(service: &TestHarness, agent: &FakeAgent, count: usize) {
+    tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        loop {
+            service.recover_conversations().await.unwrap();
+            if prompts(agent).len() >= count {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap_or_else(|_| panic!("recovery never sent prompt {count}"));
+}
+
 /// Must not break: a restart in the middle of an iQ turn neither strands the
 /// turn nor runs it twice, and the work it already finished is not asked for
-/// again. The turn continues on its own, at most twice, then waits for the
-/// user's Retry as before.
+/// again. The turn continues on its own, at most twice, while its reply keeps
+/// showing it is working; only then does it fail and wait for the user's
+/// Retry, which sends the original message with no restart note.
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never_beyond_the_limit(
     pool: sqlx::PgPool,
 ) {
     use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
     let journal = pg_journal(&pool);
-    let (service, _announcer, _signals, container, command) =
+    let (service, announcer, _signals, container, command) =
         journaled_conversation(pool.clone(), journal.clone()).await;
     let source = mention_origin(&command).message_id;
     let original_text = mention_origin(&command).content.clone();
@@ -1253,30 +1306,32 @@ async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never
     })
     .await;
 
+    // A turn that just moved is alive: recovery leaves it alone.
+    for _ in 0..3 {
+        service.recover_conversations().await.unwrap();
+    }
+    assert_eq!(prompts(&agent).len(), 1, "a live turn is never resumed");
+
     for loss in 1..=2_usize {
-        lose_the_replica(&service, &pool, &journal, source, command.bot_id).await;
-        let resumed = tokio::time::timeout(std::time::Duration::from_secs(10), async {
-            loop {
-                service.recover_conversations().await.unwrap();
-                if prompts(&agent).len() == loss + 1 {
-                    break;
-                }
-                tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-            }
-        })
+        lose_the_replica(
+            &service,
+            &announcer,
+            &pool,
+            &journal,
+            source,
+            command.bot_id,
+            1,
+        )
         .await;
-        assert!(
-            resumed.is_ok(),
-            "loss {loss}: the interrupted turn is resumed without the user"
-        );
+        recover_until_prompts(&service, &agent, loss + 1).await;
         let text = prompt_text(&agent, loss);
         assert!(
-            text.contains(&original_text),
-            "the same message continues: {text}"
+            text.contains("restarted") && text.contains("do not run them again"),
+            "the agent is told it is continuing, so it does not redo finished steps: {text}"
         );
         assert!(
-            text.contains("restarted"),
-            "the agent is told it is continuing, so it does not redo finished steps: {text}"
+            !text.contains(&original_text),
+            "the message is not sent again: {text}"
         );
         // Sweeping again does not dispatch it a second time.
         for _ in 0..3 {
@@ -1285,15 +1340,98 @@ async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never
         assert_eq!(prompts(&agent).len(), loss + 1, "one dispatch per loss");
         let record = journal.get(source, command.bot_id).await.unwrap().unwrap();
         assert_eq!(record.state, ConversationTurnState::Running);
+        assert!(
+            record.outcome.is_none() && !record.reply_finalized,
+            "no failure is recorded while resumes remain"
+        );
+        // The stored message and its announcement carry no restart note.
+        assert_eq!(mention_origin(&record.command).content, original_text);
+        assert!(
+            announcer
+                .presented()
+                .iter()
+                .all(|reply| reply.outcome != Some(ReplyOutcome::Failed)),
+            "no failure reply is shown while resumes remain"
+        );
     }
+    let all_prompts: String = (0..3).map(|index| prompt_text(&agent, index)).collect();
+    assert_eq!(
+        all_prompts.matches(&original_text).count(),
+        1,
+        "the message is in the session log once, however often it resumed"
+    );
+    assert_eq!(
+        all_prompts.matches("do not run them again").count(),
+        2,
+        "one short continuation per resume, never stacked onto the message"
+    );
 
-    // The third loss is past the limit: it stays interrupted for the user.
-    lose_the_replica(&service, &pool, &journal, source, command.bot_id).await;
+    // The third loss is past the limit: it fails, and stays for the user.
+    lose_the_replica(
+        &service,
+        &announcer,
+        &pool,
+        &journal,
+        source,
+        command.bot_id,
+        1,
+    )
+    .await;
+    service.recover_conversations().await.unwrap();
+    service.recover_conversations().await.unwrap();
+    assert_eq!(prompts(&agent).len(), 3, "no third resume");
+    let record = journal.get(source, command.bot_id).await.unwrap().unwrap();
+    assert_eq!(record.state, ConversationTurnState::Interrupted);
+    eventually("the failure is shown only now", || {
+        announcer
+            .presented()
+            .iter()
+            .any(|reply| reply.outcome == Some(ReplyOutcome::Failed))
+    })
+    .await;
+
+    // The user's Retry sends the original message, with no restart note.
+    assert!(
+        journal
+            .retry(source, command.bot_id, record.action_id)
+            .await
+            .unwrap()
+    );
+    recover_until_prompts(&service, &agent, 4).await;
+    let retry = prompt_text(&agent, 3);
+    assert!(retry.contains(&original_text), "{retry}");
+    assert!(!retry.contains("restarted"), "{retry}");
+}
+
+/// A tool call that started and never reported a result has an unknown
+/// outcome: it is never re-run by itself, so the turn waits for the user.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_turn_lost_in_the_middle_of_a_tool_call_is_left_for_the_user(pool: sqlx::PgPool) {
+    use crate::domain::conversation_turns::{ConversationTurnState, ConversationTurnStore};
+    let journal = pg_journal(&pool);
+    let (service, announcer, _signals, container, command) =
+        journaled_conversation(pool.clone(), journal.clone()).await;
+    let source = mention_origin(&command).message_id;
+    let agent = container.agent();
+    runs(&agent, "t1", "in_progress", "send-the-invoice");
+    eventually("the first prompt reached the agent", || {
+        prompts(&agent).len() == 1
+    })
+    .await;
+    lose_the_replica(
+        &service,
+        &announcer,
+        &pool,
+        &journal,
+        source,
+        command.bot_id,
+        1,
+    )
+    .await;
     for _ in 0..5 {
         service.recover_conversations().await.unwrap();
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
     }
-    assert_eq!(prompts(&agent).len(), 3, "no third resume");
+    assert_eq!(prompts(&agent).len(), 1, "the unknown call is not re-run");
     let record = journal.get(source, command.bot_id).await.unwrap().unwrap();
     assert_eq!(record.state, ConversationTurnState::Interrupted);
 }

@@ -212,18 +212,23 @@ impl ConversationTurnStore for PgConversationTurnStore {
     // Retryable exactly when `for_conversation` reports the turn retryable.
     async fn retry(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool> {
         let action = AgentActionId::mint();
-        Ok(sqlx::query!("UPDATE agent_conversation_turns SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, updated_at = now() WHERE source_message_id = $1 AND bot_id = $2 AND action_id = $3 AND state IN ('failed', 'stopped', 'interrupted') AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL)", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid())
+        Ok(sqlx::query!("UPDATE agent_conversation_turns SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = 0, updated_at = now() WHERE source_message_id = $1 AND bot_id = $2 AND action_id = $3 AND state IN ('failed', 'stopped', 'interrupted') AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL)", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid())
             .execute(&self.pool).await.map_err(anyhow::Error::from)?.rows_affected() == 1)
     }
 
-    async fn resume(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool> {
+    async fn resume_running(
+        &self,
+        source: Uuid,
+        bot: BotId,
+        expected: AgentActionId,
+    ) -> Result<bool> {
         let action = AgentActionId::mint();
-        Ok(sqlx::query!("UPDATE agent_conversation_turns AS t SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = resume_attempts + 1, updated_at = now() WHERE t.source_message_id = $1 AND t.bot_id = $2 AND t.action_id = $3 AND t.state = 'interrupted' AND t.resume_attempts < $5 AND (t.reply_finalized OR t.in_flight->>'announcement_message_id' IS NULL) AND NOT EXISTS (SELECT 1 FROM agent_session s JOIN harness_replica r ON r.id = s.manager_replica_id WHERE s.id = t.session_id AND r.draining_at IS NOT NULL AND r.last_heartbeat_at > now() - interval '30 seconds')", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid(), MAX_AUTO_RESUMES)
+        Ok(sqlx::query!("UPDATE agent_conversation_turns AS t SET action_id = $4, state = 'queued', outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = resume_attempts + 1, updated_at = now() WHERE t.source_message_id = $1 AND t.bot_id = $2 AND t.action_id = $3 AND t.state = 'running' AND t.resume_attempts < $5 AND NOT EXISTS (SELECT 1 FROM agent_session s JOIN harness_replica r ON r.id = s.manager_replica_id WHERE s.id = t.session_id AND r.draining_at IS NOT NULL AND r.last_heartbeat_at > now() - interval '30 seconds')", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid(), MAX_AUTO_RESUMES)
             .execute(&self.pool).await.map_err(anyhow::Error::from)?.rows_affected() == 1)
     }
 
-    async fn resumable(&self, limit: u16) -> Result<Vec<ConversationTurn>> {
-        sqlx::query_scalar!(r#"SELECT to_jsonb(j) AS "value!" FROM agent_conversation_turns j WHERE state = 'interrupted' AND resume_attempts < $1 AND created_at > now() - interval '1 day' AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL) AND NOT EXISTS (SELECT 1 FROM agent_session s JOIN harness_replica r ON r.id = s.manager_replica_id WHERE s.id = j.session_id AND r.draining_at IS NOT NULL AND r.last_heartbeat_at > now() - interval '30 seconds') ORDER BY updated_at LIMIT $2"#, MAX_AUTO_RESUMES, i64::from(limit))
+    async fn stalled(&self, limit: u16) -> Result<Vec<ConversationTurn>> {
+        sqlx::query_scalar!(r#"SELECT to_jsonb(j) AS "value!" FROM agent_conversation_turns j WHERE state = 'running' AND resume_attempts < $1 AND updated_at < now() - interval '30 seconds' AND created_at > now() - interval '1 day' ORDER BY updated_at LIMIT $2"#, MAX_AUTO_RESUMES, i64::from(limit))
             .fetch_all(&self.pool).await.map_err(anyhow::Error::from)?.into_iter().map(decode).collect()
     }
 

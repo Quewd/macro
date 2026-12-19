@@ -971,51 +971,39 @@ async fn retry_racing_the_first_terminal_reservation_cannot_discard_a_postable_r
     );
 }
 
+/// Age the running turn as if its replica had been silent for `seconds`.
+async fn silent_for(pool: &PgPool, action: AgentActionId, seconds: i64) {
+    sqlx::query!(
+        "UPDATE agent_conversation_turns SET updated_at = now() - make_interval(secs => $2) WHERE action_id = $1",
+        action.as_uuid(),
+        seconds as f64
+    )
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn a_lost_turn_is_resumed_by_one_replica_after_its_reply_settles_and_only_twice(
+async fn a_lost_turn_goes_straight_back_to_queued_by_one_replica_only_twice_and_a_retry_starts_over(
     pool: PgPool,
 ) {
-    let (store, session, channel, command) = setup(pool).await;
+    let (store, session, channel, command) = setup(pool.clone()).await;
     let bot = bot_id::MACRO_NEW_BOT_ID;
     let first = store.admit(session, channel, command).await.unwrap();
-    store.claim(first.action_id, &flight(&first)).await.unwrap();
-    // Still running: nothing to resume, and a running turn cannot be resumed.
-    assert!(store.resumable(10).await.unwrap().is_empty());
-    assert!(
-        !store
-            .resume(first.source_message_id, bot, first.action_id)
-            .await
-            .unwrap()
-    );
+    let mut posted = flight(&first);
+    posted.announcement_message_id = Some(quewd_uuid::generate_uuid_v7());
+    store.claim(first.action_id, &posted).await.unwrap();
+    // A turn that just moved is alive: nothing to resume yet.
+    assert!(store.stalled(10).await.unwrap().is_empty());
 
     let mut action = first.action_id;
     for attempt in 1..=crate::domain::conversation_turns::MAX_AUTO_RESUMES {
-        store
-            .finish(
-                action,
-                ConversationTurnState::Interrupted,
-                ReplyOutcome::Failed,
-            )
-            .await
-            .unwrap();
-        // The failure reply is not settled yet, so the new attempt would
-        // leave the old reply open.
-        assert!(store.resumable(10).await.unwrap().is_empty());
-        assert!(
-            !store
-                .resume(first.source_message_id, bot, action)
-                .await
-                .unwrap()
-        );
-        store
-            .finalize_reply(action, &ReplyOutcome::Failed)
-            .await
-            .unwrap();
-        assert_eq!(store.resumable(10).await.unwrap().len(), 1);
+        silent_for(&pool, action, 45).await;
+        assert_eq!(store.stalled(10).await.unwrap().len(), 1);
         // Two replicas race: exactly one wins the new attempt.
         let (a, b) = tokio::join!(
-            store.resume(first.source_message_id, bot, action),
-            store.resume(first.source_message_id, bot, action)
+            store.resume_running(first.source_message_id, bot, action),
+            store.resume_running(first.source_message_id, bot, action)
         );
         assert_ne!(a.unwrap(), b.unwrap(), "attempt {attempt} has one winner");
         let next = store
@@ -1026,13 +1014,28 @@ async fn a_lost_turn_is_resumed_by_one_replica_after_its_reply_settles_and_only_
         assert_ne!(next.action_id, action);
         assert_eq!(next.state, ConversationTurnState::Queued);
         assert_eq!(next.resume_attempts, attempt);
-        assert!(next.in_flight.is_none());
+        assert!(next.outcome.is_none(), "no failure is recorded");
+        assert_eq!(
+            next.in_flight
+                .as_ref()
+                .and_then(|turn| turn.announcement_message_id),
+            posted.announcement_message_id,
+            "the posted reply is kept for the next attempt to carry on"
+        );
         assert_eq!(store.pending(10).await.unwrap().len(), 1);
-        store.claim(next.action_id, &flight(&next)).await.unwrap();
+        store.claim(next.action_id, &posted).await.unwrap();
         action = next.action_id;
     }
 
-    // Past the limit it stays interrupted for the user's Retry.
+    // Past the limit it is not a candidate and cannot be resumed.
+    silent_for(&pool, action, 45).await;
+    assert!(store.stalled(10).await.unwrap().is_empty());
+    assert!(
+        !store
+            .resume_running(first.source_message_id, bot, action)
+            .await
+            .unwrap()
+    );
     store
         .finish(
             action,
@@ -1045,19 +1048,21 @@ async fn a_lost_turn_is_resumed_by_one_replica_after_its_reply_settles_and_only_
         .finalize_reply(action, &ReplyOutcome::Failed)
         .await
         .unwrap();
-    assert!(store.resumable(10).await.unwrap().is_empty());
-    assert!(
-        !store
-            .resume(first.source_message_id, bot, action)
-            .await
-            .unwrap()
-    );
     assert!(
         store
             .retry(first.source_message_id, bot, action)
             .await
             .unwrap(),
         "the user's explicit retry still works"
+    );
+    let retried = store
+        .get(first.source_message_id, bot)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        retried.resume_attempts, 0,
+        "a retry is a fresh send of the original, not a resume"
     );
 }
 
@@ -1067,18 +1072,7 @@ async fn a_turn_whose_manager_is_draining_but_alive_is_not_resumed_until_it_is_g
     let bot = bot_id::MACRO_NEW_BOT_ID;
     let first = store.admit(session, channel, command).await.unwrap();
     store.claim(first.action_id, &flight(&first)).await.unwrap();
-    store
-        .finish(
-            first.action_id,
-            ConversationTurnState::Interrupted,
-            ReplyOutcome::Failed,
-        )
-        .await
-        .unwrap();
-    store
-        .finalize_reply(first.action_id, &ReplyOutcome::Failed)
-        .await
-        .unwrap();
+    silent_for(&pool, first.action_id, 45).await;
     let replica = Uuid::new_v4();
     sqlx::query!(
         "INSERT INTO harness_replica (id, draining_at) VALUES ($1, now())",
@@ -1096,27 +1090,14 @@ async fn a_turn_whose_manager_is_draining_but_alive_is_not_resumed_until_it_is_g
     .execute(&pool)
     .await
     .unwrap();
-    assert_eq!(
-        sqlx::query_scalar!(
-            r#"SELECT count(*) AS "n!" FROM agent_session WHERE id = $1 AND manager_replica_id = $2"#,
-            session.as_uuid(),
-            replica
-        )
-        .fetch_one(&pool)
-        .await
-        .unwrap(),
-        1,
-        "the draining replica holds the session"
-    );
     // The draining replica still heartbeats: it may be finishing the turn.
-    assert!(store.resumable(10).await.unwrap().is_empty());
     assert!(
         !store
-            .resume(first.source_message_id, bot, first.action_id)
+            .resume_running(first.source_message_id, bot, first.action_id)
             .await
             .unwrap()
     );
-    // Once it stops heartbeating, the turn is resumable.
+    // Once it stops heartbeating, the turn can be resumed.
     sqlx::query!(
         "UPDATE harness_replica SET last_heartbeat_at = now() - interval '5 minutes' WHERE id = $1",
         replica
@@ -1124,10 +1105,9 @@ async fn a_turn_whose_manager_is_draining_but_alive_is_not_resumed_until_it_is_g
     .execute(&pool)
     .await
     .unwrap();
-    assert_eq!(store.resumable(10).await.unwrap().len(), 1);
     assert!(
         store
-            .resume(first.source_message_id, bot, first.action_id)
+            .resume_running(first.source_message_id, bot, first.action_id)
             .await
             .unwrap()
     );

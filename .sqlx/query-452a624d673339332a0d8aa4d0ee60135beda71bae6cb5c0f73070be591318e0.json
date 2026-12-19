@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE agent_conversation_turns AS t SET action_id = $4, state = 'queued', outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = resume_attempts + 1, updated_at = now() WHERE t.source_message_id = $1 AND t.bot_id = $2 AND t.action_id = $3 AND t.state = 'running' AND t.resume_attempts < $5 AND NOT EXISTS (SELECT 1 FROM agent_session s JOIN harness_replica r ON r.id = s.manager_replica_id WHERE s.id = t.session_id AND r.draining_at IS NOT NULL AND r.last_heartbeat_at > now() - interval '30 seconds')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "452a624d673339332a0d8aa4d0ee60135beda71bae6cb5c0f73070be591318e0"
+}
