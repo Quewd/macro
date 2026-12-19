@@ -1,0 +1,61 @@
+import { runYapToEnd, type YapCache, type YapModelCalls } from '../core/engine';
+import type { VoiceMode } from '../mode';
+
+export interface ProcessedTranscript {
+  /** What goes into the composer. Always the speaker's words, never less. */
+  text: string;
+  /** The text was rewritten (false: raw transcript used). */
+  rewritten: boolean;
+  /** Words before and after, for the "Yapped 84 → 23 words" note. */
+  wordsBefore: number;
+  wordsAfter: number;
+  /** Why the raw transcript was kept instead, when it was. */
+  fallback?: 'failed' | 'lost-facts' | 'not-shorter';
+}
+
+const words = (text: string) => text.split(/\s+/u).filter(Boolean).length;
+
+/**
+ * Run a transcript through the chosen mode. The raw transcript is the floor:
+ * any failure, or a rewrite that still lacks a source fact after the repair
+ * retry, keeps the speaker's own words, so speech is never lost or distorted.
+ */
+export async function processTranscript(options: {
+  mode: VoiceMode;
+  text: string;
+  skills?: string[];
+  calls: YapModelCalls;
+  signal?: AbortSignal;
+  cache?: YapCache;
+}): Promise<ProcessedTranscript> {
+  const raw = options.text.trim();
+  const base = {
+    text: raw,
+    rewritten: false,
+    wordsBefore: words(raw),
+    wordsAfter: words(raw),
+  };
+  if (options.mode === 'plain' || !raw) return { ...base, text: options.text };
+  try {
+    const result = await runYapToEnd(
+      {
+        mode: options.mode === 'assist' ? 'assist' : 'terse',
+        text: raw,
+        skills: options.skills,
+      },
+      options.calls,
+      { signal: options.signal, cache: options.cache }
+    );
+    if (result.missing.length) return { ...base, fallback: 'lost-facts' };
+    if (result.model === 'none') return { ...base, fallback: 'not-shorter' };
+    return {
+      text: result.text,
+      rewritten: true,
+      wordsBefore: base.wordsBefore,
+      wordsAfter: words(result.text),
+    };
+  } catch (error) {
+    if (options.signal?.aborted) throw error;
+    return { ...base, fallback: 'failed' };
+  }
+}

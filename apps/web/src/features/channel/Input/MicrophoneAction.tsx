@@ -74,7 +74,7 @@ export function MicrophoneAction(props: {
         />
       </Match>
       <Match when={props.showDictation}>
-        <DictationButton dictation={props.dictation} />
+        <DictationButton dictation={props.dictation} modes />
       </Match>
     </Switch>
   );

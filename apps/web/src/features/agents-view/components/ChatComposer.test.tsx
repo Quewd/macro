@@ -551,7 +551,7 @@ describe('Chat session input', () => {
     ));
     expect(
       screen.getByRole('group', { name: 'Composer settings' }).textContent
-    ).toBe('Model');
+    ).toBe('ModelPlain');
     type('  Follow up  ');
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenCalledWith('Follow up', []);

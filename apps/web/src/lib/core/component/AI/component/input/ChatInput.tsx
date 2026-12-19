@@ -4,6 +4,8 @@ import {
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
+import { voiceMode } from '@app/features/yap/mode';
+import { loadSkillNames } from '@app/features/yap/skills';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { useHasPaidAccess } from '@core/auth/license';
@@ -147,7 +149,10 @@ export function ChatInput(props: ChatInputComponentProps) {
 
   const [markdownText, setMarkdownText] = createSignal('');
   const [isFocused, setIsFocused] = createSignal(false);
-  const dictation = createComposerDictation(() => props.editor.lexical);
+  const dictation = createComposerDictation(() => props.editor.lexical, {
+    mode: voiceMode,
+    skills: loadSkillNames,
+  });
 
   createEffect(() => {
     const uploaded = uploadQueue.popComplete();
@@ -339,7 +344,7 @@ export function ChatInput(props: ChatInputComponentProps) {
         value={speedForModel(model(), preferredSpeed())}
         onChange={setPreferredSpeed}
       />
-      <DictationButton dictation={dictation} />
+      <DictationButton dictation={dictation} modes assist />
       <Show when={generating() && props.onStop} fallback={<SendButton />}>
         <StopButton />
       </Show>

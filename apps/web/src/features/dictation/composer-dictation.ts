@@ -1,3 +1,8 @@
+import type { VoiceMode } from '@app/features/yap/mode';
+import {
+  type ProcessedTranscript,
+  processTranscript,
+} from '@app/features/yap/primitives/process-transcript';
 import { Telemetry } from '@macro-inc/observability';
 import { transcribeAudio } from '@queries/dictation/transcribe';
 import type { LexicalEditor } from 'lexical';
@@ -8,16 +13,43 @@ import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
 
 /** Append plain speech without reparsing or replacing the existing rich draft. */
-export function createComposerDictation(editor: () => LexicalEditor) {
+export function createComposerDictation(
+  editor: () => LexicalEditor,
+  options: {
+    /** What to do with the transcript; plain when omitted. */
+    mode?: () => VoiceMode;
+    /** Skills iQ can use, named in the Assist prompt. */
+    skills?: () => Promise<string[]> | string[];
+    /** After the text is in the box (Assist can send it on). */
+    onProcessed?: (result: ProcessedTranscript, mode: VoiceMode) => void;
+  } = {}
+) {
   const language = navigator.language || 'en-US';
+  let lastProcessed:
+    | { result: ProcessedTranscript; mode: VoiceMode }
+    | undefined;
   const dictation = createRecordedDictation({
     // Off means the recorder is never created: no microphone prompt, no audio
     // in memory, and no transcription request.
     supported: isDictationAvailable() && AudioRecorder.isSupported(),
     startTrace: () => Telemetry.span('dictation.session'),
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
-    transcribe: (audio, signal, trace) =>
-      transcribeAudio(audio, language, signal, trace),
+    transcribe: async (audio, signal, trace) => {
+      const raw = await transcribeAudio(audio, language, signal, trace);
+      const mode = options.mode?.() ?? 'plain';
+      if (mode === 'plain') return raw;
+      // Loaded on first use: the model client stays out of the composer's load path.
+      const { yapModelCalls } = await import('@app/features/yap/core/models');
+      const result = await processTranscript({
+        mode,
+        text: raw,
+        skills: mode === 'assist' ? await options.skills?.() : undefined,
+        calls: yapModelCalls,
+        signal,
+      });
+      lastProcessed = { result, mode };
+      return result.text;
+    },
     onConfirm: (text: string) => {
       editor().update(
         () => {
@@ -32,6 +64,9 @@ export function createComposerDictation(editor: () => LexicalEditor) {
         { discrete: true }
       );
       editor().focus();
+      const processed = lastProcessed;
+      lastProcessed = undefined;
+      if (processed) options.onProcessed?.(processed.result, processed.mode);
     },
     onCancel: () => editor().focus(),
   });

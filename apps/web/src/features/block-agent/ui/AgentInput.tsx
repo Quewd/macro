@@ -1,3 +1,5 @@
+import { voiceMode } from '@app/features/yap/mode';
+import { loadSkillNames } from '@app/features/yap/skills';
 import { t } from '@app/lib/i18n';
 import { getAttachmentKindFromFile } from '@channel/Input/utils/file-helpers';
 import { toast } from '@core/component/Toast/Toast';
@@ -174,7 +176,10 @@ export function AgentInput(props: AgentInputProps) {
     setHeight(element.getBoundingClientRect().height);
   });
   useTouchOutsideToDismissKeyboard(() => containerRef);
-  const dictation = createComposerDictation(() => editor.lexical);
+  const dictation = createComposerDictation(() => editor.lexical, {
+    mode: voiceMode,
+    skills: loadSkillNames,
+  });
 
   const attachments = () => props.attachments ?? [];
   const canAttach = () =>
@@ -489,6 +494,8 @@ export function AgentInput(props: AgentInputProps) {
                     <DictationButton
                       dictation={dictation}
                       disabled={props.disabled || props.readOnly}
+                      modes
+                      assist
                     />
                     <Show
                       when={props.busy && props.onStop && !canSend()}
