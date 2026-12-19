@@ -7,7 +7,7 @@ import {
   githubStars,
 } from '../../utils/utilGithubStars';
 
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 /** Full-bleed trust band: capital, open source, security. */
 export function HomeIntroProof() {

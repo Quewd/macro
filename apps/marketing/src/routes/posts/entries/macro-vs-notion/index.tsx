@@ -11,8 +11,6 @@ import { PostFaqItem } from '../../PostFaq';
 import type { PostMeta } from '../../registry';
 
 const NOTION_VIDEO_ID = 'hyU1XYmxkYM';
-const DOCS_DEMO_SRC =
-  'https://mintcdn.com/macro-a2d84caa/g-jFam3ihlnP-Mh7/videos/Macro-Markdown-Demo.mp4?fit=max&auto=format&n=g-jFam3ihlnP-Mh7&q=85&s=f88af808e21b06ae431cf5ce950277b6';
 const ARTICLE_PARAGRAPHS = [
   'Before Quewd, we used to run the company on Notion. I was so excited when I first discovered it… it was early on in our startup and I was looking for one place to run the company out of, instead of a bunch of different tools. I really liked its @mentioning system to link things together (though back in 2020 it was very slow) and the promise of Notion databases to organize things how I wanted.',
   `Notion held up for us for 2.5 years, until we hired a sales team and our VP of Sales requested a proper CRM, and our engineering team demanded Linear. We never used Notion Mail (now defunct) because we used Superhuman. Anyways, my point is Notion didn't really deliver on its promise of "all in one" and the core reason it didn't is that a database of markdown files isn't really competitive with well-built software built for a specific purpose. Salesforce, Attio and HubSpot are a better CRM than Notion will ever be. Linear is a better task tracker. And so on.`,
@@ -235,11 +233,11 @@ export default function MacroVsNotionPost() {
         <p>
           Quewd is open source, end to end:{' '}
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
           >
-            github.com/macro-inc/macro
+            github.com/Quewd/macro
           </a>
           . That matters for two reasons. Your data is yours, in the open and
           portable, not trapped in someone's proprietary format. And the thing
@@ -254,20 +252,6 @@ export default function MacroVsNotionPost() {
           opposite end of the spectrum: closed source, your data in their box.
           For technical teams that care about control and longevity, this is
           usually the line that decides it.
-        </p>
-
-        <div class="mvn-video">
-          <video
-            src={DOCS_DEMO_SRC}
-            controls
-            preload="metadata"
-            playsinline
-            aria-label="Quewd markdown editor demo"
-          />
-        </div>
-        <p class="mvn-figcaption">
-          Markdown-native docs with @mentions, real-time collaboration and the
-          same editor everywhere in Quewd.
         </p>
 
         <SectionGlyph route="/documents" />
@@ -389,11 +373,11 @@ export default function MacroVsNotionPost() {
             <p>
               Yes, end to end:{' '}
               <a
-                href="https://github.com/macro-inc/macro"
+                href="https://github.com/Quewd/macro"
                 target="_blank"
                 rel="noreferrer"
               >
-                github.com/macro-inc/macro
+                github.com/Quewd/macro
               </a>
               . Your data stays open and portable and the app is extensible.
               Notion is closed source.

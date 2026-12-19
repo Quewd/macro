@@ -6,7 +6,7 @@ function GithubBadge() {
   return (
     <a
       class="homepage-github-badge"
-      href="https://github.com/macro-inc/macro"
+      href="https://github.com/Quewd/macro"
       target="_blank"
       rel="noreferrer"
       aria-label="Quewd on GitHub"

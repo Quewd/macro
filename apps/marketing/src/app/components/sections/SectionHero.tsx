@@ -68,7 +68,7 @@ export function SectionHero() {
         >
           <ButtonLaunch tone="dark" />
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
             aria-label="View Quewd on GitHub"

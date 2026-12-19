@@ -1,7 +1,7 @@
 import { createSignal } from 'solid-js';
 
 /**
- * The star count stays empty: the public repository's stars are Macro's,
+ * The star count stays empty: the public repository's stars belong to the original upstream project,
  * and Quewd shows no figure that is not its own.
  */
 const [githubStars] = createSignal<number | null>(null);

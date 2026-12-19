@@ -77,7 +77,7 @@ export function OnboardingTrustDetails(props: {
             answer: (
               <>
                 Quewd is open source: you can inspect our{' '}
-                <EvidenceLink href="https://github.com/macro-inc/macro">
+                <EvidenceLink href="https://github.com/Quewd/macro">
                   code on GitHub
                 </EvidenceLink>
                 .

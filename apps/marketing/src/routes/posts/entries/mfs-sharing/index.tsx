@@ -281,11 +281,11 @@ export default function MfsSharingPost() {
         <p>
           Like the rest of Quewd, the implementation is open source at{' '}
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
           >
-            github.com/macro-inc/macro
+            github.com/Quewd/macro
           </a>
           .
         </p>

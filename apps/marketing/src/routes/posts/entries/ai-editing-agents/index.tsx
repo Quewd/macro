@@ -67,7 +67,7 @@ export default function AiEditingAgentsPost() {
         </p>
         <p>
           Quewd is open source, so you can also just read{' '}
-          <a href="https://github.com/macro-inc/macro/tree/main/js/ai-editing-worker">
+          <a href="https://github.com/Quewd/macro/tree/main/js/ai-editing-worker">
             the AI editing worker
           </a>
           .

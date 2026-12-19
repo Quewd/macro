@@ -36,7 +36,7 @@ import { PreviewWindow } from '../graphics/PreviewWindow';
 import { SsgDesktop, SsgMobile } from '../utils/SsgGate';
 
 const _HERO_DEMO_VIDEO_ID = '1gDOXUxHo0U'; // "What Quewd learned from Slack/Superhuman"
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / docs bento language)

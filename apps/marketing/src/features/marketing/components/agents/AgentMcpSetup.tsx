@@ -5,9 +5,9 @@ import { Button } from '@ui';
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import './agent-stories.css';
 
-const MCP_URL = 'https://mcp-server.macro.com/mcp';
+const MCP_URL = 'https://v2-api.quewd.com/mcp/mcp';
 const MCP_CONFIG = JSON.stringify(
-  { mcpServers: { macro: { type: 'http', url: MCP_URL } } },
+  { mcpServers: { quewd: { type: 'http', url: MCP_URL } } },
   null,
   2
 );
@@ -16,12 +16,12 @@ const MCP_CARDS = [
   {
     key: 'claude-cli',
     label: 'Claude Code',
-    value: `claude mcp add --transport http macro ${MCP_URL}`,
+    value: `claude mcp add --transport http quewd ${MCP_URL}`,
   },
   {
     key: 'codex-cli',
     label: 'Codex CLI',
-    value: `codex mcp add macro --url ${MCP_URL}`,
+    value: `codex mcp add quewd --url ${MCP_URL}`,
   },
   {
     key: 'claude-web',

@@ -41,7 +41,7 @@ import { breakpoint, viewportWidth } from '../utils/utilBreakpoint';
 import { CtaIcon, ctaHref, ctaLabel, handleCtaClick } from '../utils/utilCta';
 import { setPageSeo } from '../utils/utilSeo';
 
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / crm bento language)
@@ -2382,7 +2382,7 @@ function SyncedCommentsGraphic() {
               'margin-left': 'auto',
             }}
           >
-            macro-inc/macro #4109
+            Quewd/macro #4109
           </span>
         </div>
         <div
@@ -3566,7 +3566,7 @@ export const RouteGithub: Component = () => {
         />
       </div>
 
-      {/* 2x2 of concrete GitHub-in-Macro UI elements */}
+      {/* 2x2 of concrete GitHub-in-Quewd UI elements */}
       <GithubUiGrid />
 
       {/* Comparison */}

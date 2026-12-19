@@ -39,7 +39,7 @@ import { LiveDocEditor, TryMePointer } from '../utils/UtilLiveEditor';
 import { PhoneFrame, PhoneScreenContent } from '../utils/UtilPhoneFrame';
 
 const _HERO_DEMO_VIDEO_ID = 'hyU1XYmxkYM'; // "What We Learned from Notion"
-const MACRO_REPO_URL = 'https://github.com/macro-inc/macro';
+const MACRO_REPO_URL = 'https://github.com/Quewd/macro';
 
 // ---------------------------------------------------------------------------
 // Shared style fragments (matching the homepage / email / tasks bento language)

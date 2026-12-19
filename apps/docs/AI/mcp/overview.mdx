@@ -7,7 +7,7 @@ description: Connect AI clients to the Quewd MCP server.
 Quewd's MCP endpoint is:
 
 ```text
-https://mcp-server.macro.com/mcp
+https://v2-api.quewd.com/mcp/mcp
 ```
 
 The server is remote; no local process is required. Authentication happens through Quewd's OAuth flow when the client connects. Sign in with Google, a code sent to your email, or a password.
@@ -24,7 +24,7 @@ If your ChatGPT workspace supports [custom MCP apps](https://help.openai.com/en/
 ## Claude Code
 
 ```bash
-claude mcp add --transport http quewd https://mcp-server.macro.com/mcp
+claude mcp add --transport http quewd https://v2-api.quewd.com/mcp/mcp
 ```
 
 Start Claude Code, use the `quewd` MCP server, and complete the browser sign-in flow when prompted.
@@ -32,7 +32,7 @@ Start Claude Code, use the `quewd` MCP server, and complete the browser sign-in 
 ## Codex CLI
 
 ```bash
-codex mcp add quewd --url https://mcp-server.macro.com/mcp
+codex mcp add quewd --url https://v2-api.quewd.com/mcp/mcp
 ```
 
 Start Codex CLI, invoke the `quewd` MCP server, and complete the OAuth login flow in the browser.
@@ -54,7 +54,7 @@ For editors that accept JSON MCP server config, add this under `mcpServers`:
 {
   "quewd": {
     "type": "http",
-    "url": "https://mcp-server.macro.com/mcp"
+    "url": "https://v2-api.quewd.com/mcp/mcp"
   }
 }
 ```

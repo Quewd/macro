@@ -75,3 +75,48 @@ it('repeats none of Macro’s figures or customer quotes', () => {
     });
   expect(figures).toEqual([]);
 });
+
+/**
+ * Macro's repository, domains, social accounts, logo and name. Quewd's public
+ * pages, posts and docs link to Quewd only.
+ */
+const MACRO_NAMES = [
+  /macro-inc/,
+  /macro\.com/,
+  /\bMacro\b/,
+  /macrodotcom|linkedin\.com\/company\/macrocom/,
+  /UCcn-1WTGff0X_RscGVtwljQ/,
+  /M0\.121368 44\.5707/,
+];
+
+/** Text drawn in an SVG graphic, e.g. a `macro mcp` label. */
+const SVG_TEXT_MACRO = />[^<>]*\bmacro\b[^<>]*</i;
+
+function publicFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory())
+      return entry.name === 'node_modules' ? [] : publicFiles(path);
+    return /\.(tsx?|mdx?|json|svg|html|css)$/.test(entry.name) &&
+      !/\.test\./.test(entry.name)
+      ? [path]
+      : [];
+  });
+}
+
+it('names no Macro repository, domain, account, logo or name', () => {
+  const site = resolve(SRC, '..');
+  const pages = [join(site, 'index.html'), join(site, 'start.html')];
+  const found = [...publicFiles(SRC), ...publicFiles(DOCS), ...pages].flatMap(
+    (path) => {
+      const source = readFileSync(path, 'utf8');
+      const names = path.endsWith('.svg')
+        ? [...MACRO_NAMES, SVG_TEXT_MACRO]
+        : MACRO_NAMES;
+      return names
+        .filter((name) => name.test(source))
+        .map((name) => `${path}: ${name}`);
+    }
+  );
+  expect(found).toEqual([]);
+});

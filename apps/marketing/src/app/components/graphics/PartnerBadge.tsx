@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { MACRO_MARK_PATHS } from './QuewdMarkIcon';
+import quewdBadgeUrl from '../../../assets/app-icons/quewd-logo.svg?url';
 
 const CX = 120;
 const CY = 120;
@@ -120,9 +120,7 @@ export function PartnerBadge() {
         transform="translate(120, 112) scale(0.46) translate(-91, -59.5)"
         fill="var(--a0)"
       >
-        <path d={MACRO_MARK_PATHS[0]} />
-        <path d={MACRO_MARK_PATHS[1]} />
-        <path d={MACRO_MARK_PATHS[2]} />
+        <image href={quewdBadgeUrl} x="31.5" y="0" width="119" height="119" preserveAspectRatio="xMidYMid meet" />
       </g>
     </svg>
   );

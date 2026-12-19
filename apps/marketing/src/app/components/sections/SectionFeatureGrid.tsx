@@ -133,46 +133,6 @@ const teamMembers = [
   },
 ];
 
-export function MacroTextLogo() {
-  return (
-    <svg
-      aria-label="Quewd"
-      role="img"
-      viewBox="0 0 442 58"
-      style={{
-        color: 'var(--a0)',
-        display: 'inline-block',
-        height: '0.56em',
-        'margin-right': '0.08em',
-        overflow: 'visible',
-        'vertical-align': '-0.55px',
-        width: 'auto',
-      }}
-    >
-      <path
-        d="M375.543 0.000105085V13.1771H426.055C427.346 13.1771 428.251 14.0823 428.251 15.3732V43.9233H441.428V15.3732C441.428 6.96095 434.467 0.000105085 426.055 0.000105085H375.543ZM428.251 43.9233H377.739C376.448 43.9233 375.543 43.018 375.543 41.7271V13.1771H362.366V41.7271C362.366 50.1394 369.327 57.1002 377.739 57.1002H428.251V43.9233Z"
-        fill="currentColor"
-      />
-      <path
-        d="M287.697 0.00117743V13.1781H338.208C339.499 13.1781 340.405 14.0834 340.405 15.3743V24.1589C340.405 25.4498 339.499 26.3551 338.208 26.3551H287.697V13.1781H274.52V57.1013H287.697V39.532H328.645L337.43 57.1013H352.164L342.959 38.6913C349.074 36.6553 353.582 30.9073 353.582 24.1589V15.3743C353.582 6.96201 346.621 0.00117743 338.208 0.00117743H287.697Z"
-        fill="currentColor"
-      />
-      <path
-        d="M202.047 0.000105085C193.634 0.000105085 186.674 6.96095 186.674 15.3732V43.9233H199.823V57.096H265.735V43.919L199.85 43.9212V15.3733C199.85 14.0824 200.756 13.1771 202.047 13.1771H265.735V0.000155351L202.047 0.000105085Z"
-        fill="currentColor"
-      />
-      <path
-        d="M112.004 0.00117743V13.1781H162.516C163.807 13.1781 164.712 14.0834 164.712 15.3743V26.3551H112.004V13.1781H98.8271V57.1013H112.004V39.532H164.712V57.1013H177.889V15.3743C177.889 6.96201 170.928 0.00117743 162.516 0.00117743H112.004Z"
-        fill="currentColor"
-      />
-      <path
-        d="M13.177 0V13.177H21.4447C22.1205 13.1767 22.779 13.3903 23.326 13.7871C23.8731 14.1839 24.2806 14.7435 24.4902 15.386L38.0918 57.1001H51.9507L65.5931 15.2659C65.7908 14.6588 66.1755 14.1298 66.692 13.7546C67.2086 13.3794 67.8307 13.1772 68.4691 13.177H76.8656V57.1001H90.0425V0H58.9081C58.2697 0.000287922 57.6476 0.202507 57.1311 0.577708C56.6145 0.952909 56.2298 1.48188 56.0321 2.08894L45.0213 35.8506L34.0104 2.08894C33.8127 1.48188 33.428 0.952909 32.9115 0.577708C32.3949 0.202507 31.7729 0.000287922 31.1344 0H13.177ZM13.177 13.177H0V57.1001H13.177V13.177Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
-
 function _PlayablePreviewVideo(props: {
   src: string;
   objectPosition?: string;
@@ -739,7 +699,7 @@ function LauncherMenuAnimationStyles() {
 function GitHubButton(props: { mobile: boolean; showStars: boolean }) {
   return (
     <a
-      href="https://github.com/macro-inc/macro"
+      href="https://github.com/Quewd/macro"
       target="_blank"
       rel="noreferrer"
       class="hero-cta-button"
@@ -995,7 +955,7 @@ export function OpenSourceBento() {
             'max-width': '520px',
           }}
         >
-          Read the code, file issues, and help shape where <MacroTextLogo />{' '}
+          Read the code, file issues, and help shape where Quewd{' '}
           goes. Star us on GitHub.
         </p>
         <div style={{ 'margin-top': mobile() ? '4px' : '8px' }}>
@@ -1338,7 +1298,7 @@ export function SectionFeatureGrid(
               'text-align': 'left',
             }}
           >
-            <MacroTextLogo /> is not just software, it&apos;s an operating
+            Quewd is not just software, it&apos;s an operating
             philosophy for you to fork and modify.
           </h2>
         </div>
@@ -1698,7 +1658,7 @@ export function SectionFeatureGrid(
                 'text-align': 'center',
               }}
             >
-              <MacroTextLogo /> unifies your work into one app with shared
+              Quewd unifies your work into one app with shared
               memory. Email, messages, docs, tasks, code, agents, calls, and
               CRM.
             </p>

@@ -57,7 +57,7 @@ export default function GmailRateLimitsPost() {
         </p>
         <p>
           Our backfill process is a queue-driven bulk-sync job. Each{' '}
-          <a href="https://github.com/macro-inc/macro/blob/892c851c70ce12c0110151e30e635aae5fe9c6b2/rust/cloud-storage/models_email/src/email/service/backfill.rs#L55">
+          <a href="https://github.com/Quewd/macro/blob/892c851c70ce12c0110151e30e635aae5fe9c6b2/rust/cloud-storage/models_email/src/email/service/backfill.rs#L55">
             operation
           </a>{' '}
           in the backfill is represented by a single message on the queue, which
@@ -90,7 +90,7 @@ export default function GmailRateLimitsPost() {
         <h2>Building our own usage limiter</h2>
         <p>
           As seen in{' '}
-          <a href="https://github.com/macro-inc/macro/blob/main/rust/cloud-storage/email_service/src/util/redis/rate_limit.rs">
+          <a href="https://github.com/Quewd/macro/blob/main/rust/cloud-storage/email_service/src/util/redis/rate_limit.rs">
             <code>rate_limit.rs</code>
           </a>
           , the email backfill job uses a cost-based sliding window. Redis was

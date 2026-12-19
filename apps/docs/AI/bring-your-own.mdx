@@ -20,12 +20,12 @@ Using Quewd Desktop? Start with [Connect your machine](#connect-your-machine).
 
 Use these steps for a server or your own computer. You need macOS, Linux, or Windows and an installed, signed-in agent. Quewd Desktop detects Claude Code, Codex, OpenCode, OpenClaw, and Hermes. Choose **Custom command** for another Agent Client Protocol (ACP) agent.
 
-1. **Install Quewd Desktop.** Choose your operating system below, or download the archive for your system from [Quewd releases](https://github.com/macro-inc/macro/releases).
+1. **Install Quewd Desktop.** Choose your operating system below, or download the archive for your system from [Quewd releases](https://github.com/Quewd/macro/releases).
 
    <Accordion title="Install on macOS or Linux">
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install/install.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/Quewd/macro/main/crates/coding_agent_worker/install/install.sh | sh
    ```
 
    Open a new terminal after installation. The installer adds `~/.local/bin` to your `PATH`. Use `--no-modify-path` or set `MACROD_NO_MODIFY_PATH=1` to preserve your shell startup files.
@@ -35,7 +35,7 @@ Use these steps for a server or your own computer. You need macOS, Linux, or Win
    <Accordion title="Install on Windows">
 
    ```powershell
-   irm https://raw.githubusercontent.com/macro-inc/macro/main/crates/coding_agent_worker/install/install.ps1 | iex
+   irm https://raw.githubusercontent.com/Quewd/macro/main/crates/coding_agent_worker/install/install.ps1 | iex
    ```
 
    The installer adds `%LOCALAPPDATA%\Programs\macrod` to your user `PATH`. Open a new PowerShell window after installation.

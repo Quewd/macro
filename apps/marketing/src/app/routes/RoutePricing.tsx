@@ -573,7 +573,7 @@ export function RoutePricing() {
           <PlanComparison />
           <p class="pricing-open-source">
             Paid plans support Quewd’s{' '}
-            <a href="https://github.com/macro-inc/macro">
+            <a href="https://github.com/Quewd/macro">
               open-source development
             </a>
             .

@@ -42,7 +42,7 @@ const {
 )) as typeof import('./prerenderEntry');
 
 const DIST_DIR = path.resolve(import.meta.dirname, '../dist');
-const BASE_URL = (process.env.VITE_APP_BASE_URL || 'https://macro.com').replace(
+const BASE_URL = (process.env.VITE_APP_BASE_URL || 'https://quewd.com').replace(
   /\/$/,
   ''
 );
@@ -328,13 +328,7 @@ function buildJsonLd(route: string, seo: PageSeo, rootHtml: string): string[] {
       name: 'Quewd',
       url: `${BASE_URL}/`,
       logo: `${BASE_URL}/logo.png`,
-      sameAs: [
-        'https://x.com/macrodotcom',
-        'https://github.com/macro-inc/macro',
-        'https://www.linkedin.com/company/macrocom',
-        'https://www.instagram.com/macrodotcom/',
-        'https://www.youtube.com/channel/UCcn-1WTGff0X_RscGVtwljQ',
-      ],
+      sameAs: ['https://github.com/Quewd/macro'],
     });
     blocks.push({
       '@context': 'https://schema.org',
@@ -520,9 +514,9 @@ function writeSitemapAndRobots(
     path.join(DIST_DIR, 'sitemap.xml'),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
   );
-  // Keep non-production deployments (dev.macro.com) out of search indexes.
+  // Keep non-production deployments (dev.quewd.com) out of search indexes.
   const rules =
-    BASE_URL === 'https://macro.com'
+    BASE_URL === 'https://quewd.com'
       ? 'User-agent: *\nAllow: /\nDisallow: /test\nDisallow: /app'
       : 'User-agent: *\nDisallow: /';
   fs.writeFileSync(

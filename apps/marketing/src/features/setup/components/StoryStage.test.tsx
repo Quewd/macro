@@ -105,7 +105,7 @@ describe('opening story', () => {
     expect(view.queryByLabelText('Security certifications')).toBeNull();
     expect(
       view.getByRole('link', { name: /Open source/ }).getAttribute('href')
-    ).toBe('https://github.com/macro-inc/macro');
+    ).toBe('https://github.com/Quewd/macro');
     expect(view.queryByText(/\$30M/)).toBeNull();
     expect(view.getByRole('button', { name: 'Continue' })).toBeTruthy();
     expect(view.queryByRole('button', { name: 'How?' })).toBeNull();
