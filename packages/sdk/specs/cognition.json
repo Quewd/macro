@@ -3991,6 +3991,10 @@
         "description": "Adding a server by URL.",
         "required": ["url", "name"],
         "properties": {
+          "apiKey": {
+            "type": ["string", "null"],
+            "description": "An API key for a server that takes one instead of a sign-in, sent to\nit as a bearer credential. Stored encrypted; never returned."
+          },
           "name": {
             "type": "string",
             "description": "Its display name; its tools are listed under it."

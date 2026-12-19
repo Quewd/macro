@@ -3,7 +3,12 @@ import { createSkill } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { Button, Dialog, Panel } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
-import { readSkillFiles, type SkillDraft } from './skill-import';
+import {
+  readGithubRepo,
+  readSkillFiles,
+  type SkillDraft,
+  skillsFromFiles,
+} from './skill-import';
 
 /**
  * Bring skills in from a folder, a zip or markdown files (the `SKILL.md`
@@ -17,6 +22,7 @@ export function ImportSkillsDialog(props: {
   const [drafts, setDrafts] = createSignal<SkillDraft[]>([]);
   const [picked, setPicked] = createSignal(false);
   const [busy, setBusy] = createSignal(false);
+  const [repo, setRepo] = createSignal('');
 
   const close = () => {
     setDrafts([]);
@@ -42,6 +48,19 @@ export function ImportSkillsDialog(props: {
 
   const onPick = (input: HTMLInputElement) =>
     fireAndForget(pick(input), 'import-skills');
+
+  const readRepo = async () => {
+    setBusy(true);
+    try {
+      setDrafts(skillsFromFiles(await readGithubRepo(repo())));
+    } catch {
+      setDrafts([]);
+      toast.failure('Couldn’t read that repository. It must be public.');
+    } finally {
+      setPicked(true);
+      setBusy(false);
+    }
+  };
 
   const importAll = async () => {
     setBusy(true);
@@ -82,8 +101,8 @@ export function ImportSkillsDialog(props: {
         </Panel.Header>
         <Panel.Body class="flex flex-col gap-4 p-6">
           <p class="text-sm text-ink-muted">
-            Choose a skills folder, a zip, or markdown files. Each SKILL.md
-            becomes one of your skills.
+            Choose a skills folder, a zip, markdown files, or a public GitHub
+            repository. Each SKILL.md becomes one of your skills.
           </p>
           <div class="flex flex-wrap gap-2">
             <label class="contents">
@@ -128,6 +147,30 @@ export function ImportSkillsDialog(props: {
               </Button>
             </label>
           </div>
+          <form
+            class="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (repo().trim()) fireAndForget(readRepo(), 'import-skills');
+            }}
+          >
+            <input
+              type="text"
+              aria-label="GitHub repository"
+              placeholder="github.com/owner/repo"
+              class="settings-input min-w-0 flex-1"
+              value={repo()}
+              onInput={(event) => setRepo(event.currentTarget.value)}
+            />
+            <Button
+              type="submit"
+              variant="secondary"
+              size="md"
+              disabled={busy() || !repo().trim()}
+            >
+              Read repository
+            </Button>
+          </form>
           <Show when={picked()}>
             <Show
               when={drafts().length > 0}

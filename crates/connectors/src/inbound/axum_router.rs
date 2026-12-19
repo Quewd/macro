@@ -397,10 +397,25 @@ where
 {
     let url = ServerUrl::parse(&body.url)
         .map_err(|error| ConnectorsHttpError::InvalidRequest(error.to_string()))?;
-    let connector = state
+    let mut connector = state
         .connectors
-        .add_server(user, url, &body.name, added_by)
+        .add_server(user, url.clone(), &body.name, added_by)
         .await?;
+    // A server that takes a key instead of a sign-in: store it now, then
+    // answer with the row as it reads once it holds the key.
+    if let Some(api_key) = body.api_key.as_deref().filter(|key| !key.trim().is_empty()) {
+        state.connectors.set_api_key(user, url, api_key).await?;
+        let key = connector.key().clone();
+        if let Some(updated) = state
+            .connectors
+            .list(user)
+            .await?
+            .into_iter()
+            .find(|candidate| *candidate.key() == key)
+        {
+            connector = updated;
+        }
+    }
 
     Ok((
         StatusCode::CREATED,

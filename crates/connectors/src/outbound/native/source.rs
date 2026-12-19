@@ -94,6 +94,30 @@ where
         Ok(self.connection(url.clone(), added.record().clone()))
     }
 
+    /// Store `api_key` as the access token of the row at `url`, with no
+    /// expiry and no refresh token, so the proxy sends it as a bearer.
+    #[tracing::instrument(skip_all, err)]
+    pub(crate) async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: &ServerUrl,
+        api_key: &str,
+    ) -> Result<(), Report> {
+        let mut record = self.row(user, &ConnectorKey::Server(url.clone())).await?;
+        let token: rmcp::transport::auth::OAuthTokenResponse =
+            serde_json::from_value(serde_json::json!({
+                "access_token": api_key,
+                "token_type": "bearer",
+            }))?;
+        record.credentials = Some(StoredCredentials::new(
+            String::new(),
+            Some(token),
+            Vec::new(),
+            Some(now_epoch_secs()),
+        ));
+        self.save(&record).await
+    }
+
     /// The user's rows with their normalized address, leaving out rows whose
     /// URL does not parse and GitHub's, which the account link owns.
     async fn rows(
@@ -181,6 +205,15 @@ where
         added_by: AddedBy,
     ) -> Result<SourceConnection, Report> {
         NativeSource::add_server(self, user, url, name, added_by).await
+    }
+
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: &ServerUrl,
+        api_key: &str,
+    ) -> Result<(), Report> {
+        NativeSource::set_api_key(self, user, url, api_key).await
     }
 }
 

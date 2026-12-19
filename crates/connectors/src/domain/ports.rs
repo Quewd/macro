@@ -285,6 +285,17 @@ pub(crate) trait ServerDirectory: Send + Sync {
         name: &str,
         added_by: AddedBy,
     ) -> Result<SourceConnection, rootcause::Report>;
+
+    /// Store an API key as the server's access token, sent as a bearer
+    /// credential, for a server that takes a key instead of a sign-in. An
+    /// empty key is [`SourceRefusal::EmptyName`]-style invalid input: the
+    /// caller never passes one.
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: &ServerUrl,
+        api_key: &str,
+    ) -> Result<(), rootcause::Report>;
 }
 
 /// What this deployment lets users connect, read when the page asks.

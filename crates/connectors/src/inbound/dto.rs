@@ -366,6 +366,10 @@ pub struct AddServerRequest {
     pub url: String,
     /// Its display name; its tools are listed under it.
     pub name: String,
+    /// An API key for a server that takes one instead of a sign-in, sent to
+    /// it as a bearer credential. Stored encrypted; never returned.
+    #[serde(default)]
+    pub api_key: Option<String>,
 }
 
 /// Changing a connection. Each field present is applied.

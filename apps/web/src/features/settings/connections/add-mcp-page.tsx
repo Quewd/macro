@@ -11,6 +11,7 @@ import { pluginNameFromUrl, useAddPlugin } from './add-plugin';
 export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
   const [name, setName] = createSignal('');
   const [url, setUrl] = createSignal('');
+  const [apiKey, setApiKey] = createSignal('');
   const plugin = useAddPlugin();
 
   const submit = () => {
@@ -18,16 +19,18 @@ export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
     const address = url().trim();
     const label = name().trim() || pluginNameFromUrl(address);
     if (!label || !address) return;
-    void plugin.add({ name: label, url: address }).then((added) => {
-      if (added) props.onAdded();
-    });
+    void plugin
+      .add({ name: label, url: address, apiKey: apiKey().trim() || undefined })
+      .then((added) => {
+        if (added) props.onAdded();
+      });
   };
 
   return (
     <SettingsPage
       title="Connect to a custom MCP"
       showTitleInSheet
-      description="Paste the address of any MCP server, the plugins Claude and ChatGPT use. If it needs an account, its sign-in page opens next."
+      description="Paste the address of any MCP server, the plugins Claude and ChatGPT use. If it needs an account, its sign-in page opens next; if it takes an API key, add the key here."
       onBack={props.onBack}
       backLabel="Integrations"
       contentClass="max-w-[640px]"
@@ -73,6 +76,20 @@ export function AddMcpPage(props: { onBack: () => void; onAdded: () => void }) {
             value={url()}
             onInput={(event) => setUrl(event.currentTarget.value)}
           />
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="text-sm font-medium text-ink">API key (optional)</span>
+          <input
+            type="password"
+            autocomplete="off"
+            class="settings-input w-full"
+            placeholder="For servers that take a key instead of a sign-in"
+            value={apiKey()}
+            onInput={(event) => setApiKey(event.currentTarget.value)}
+          />
+          <span class="text-xs text-ink-extra-muted">
+            Sent to the server as a bearer token. Stored encrypted.
+          </span>
         </label>
         <div class="flex justify-end gap-2 pt-1">
           <Button variant="ghost" size="md" onClick={props.onBack}>

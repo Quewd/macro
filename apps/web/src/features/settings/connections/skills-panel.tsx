@@ -1,11 +1,19 @@
+import { deleteItem } from '@core/component/FileList/itemOperations';
+import { toast } from '@core/component/Toast/Toast';
+import { useUserId } from '@core/context/user';
+import { fireAndForget } from '@core/util/fireAndForget';
 import QuewdLogo from '@icon/quewd-logo.svg';
 import CheckIcon from '@icon/system/regular/check.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { useQuickAccessSkillsQuery } from '@queries/soup/quick-access-skills';
+import { fetchSnippetRaw } from '@queries/storage/snippets';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
+import { useQuery } from '@tanstack/solid-query';
 import { Button, Dialog, Panel } from '@ui';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import { LogoTile } from './logo-tile';
+import { openInComposer } from './open-in-composer';
+import { promptText } from './prompt-text';
 
 export type SkillRow = {
   id: string;
@@ -78,6 +86,24 @@ function SkillGroup(props: {
 /** Personal and system skills in two columns; a row opens its card. */
 export function SkillsPanel(props: { rows: Accessor<SkillRow[]> }) {
   const [open, setOpen] = createSignal<SkillRow>();
+  const userId = useUserId();
+  // A personal skill is a document: its text is what the card shows.
+  const text = useQuery(() => ({
+    queryKey: ['skills-panel', 'text', open()?.id],
+    queryFn: async () =>
+      promptText(await fetchSnippetRaw({ documentId: open()?.id ?? '' })),
+    enabled: open()?.scope === 'personal',
+    staleTime: 60_000,
+  }));
+  const uninstall = async (row: SkillRow) => {
+    const removed = await deleteItem({ itemType: 'document', id: row.id });
+    if (!removed) {
+      toast.failure('Couldn’t uninstall the skill');
+      return;
+    }
+    toast.success(`Uninstalled ${row.name}`);
+    setOpen(undefined);
+  };
   const personal = () => props.rows().filter((row) => row.scope === 'personal');
   const system = () => props.rows().filter((row) => row.scope === 'system');
   return (
@@ -125,10 +151,38 @@ export function SkillsPanel(props: { rows: Accessor<SkillRow[]> }) {
                 <XIcon class="size-4" />
               </Button>
             </div>
-            <div class="max-h-64 overflow-y-auto rounded-lg bg-ink/4 p-4 text-sm leading-relaxed text-ink-muted">
+            <div class="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg bg-ink/4 p-4 text-sm leading-relaxed text-ink-muted">
               {open()?.scope === 'system'
                 ? `Type /${open()?.name} in a chat to use this skill. It is part of Quewd and cannot be edited.`
-                : `Type /${open()?.name} in a chat to use this skill. Open it from your documents to edit it.`}
+                : text.isPending
+                  ? 'Loading…'
+                  : text.data ||
+                    `Type /${open()?.name} in a chat to use this skill.`}
+            </div>
+            <div class="flex justify-end gap-2">
+              <Show when={open()?.scope === 'personal'}>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  class="border-failure text-failure"
+                  onClick={() => {
+                    const row = open();
+                    if (row) fireAndForget(uninstall(row), 'skill-uninstall');
+                  }}
+                >
+                  Uninstall
+                </Button>
+              </Show>
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  openInComposer(`Use the ${open()?.name} skill to `, userId());
+                  setOpen(undefined);
+                }}
+              >
+                Try now
+              </Button>
             </div>
           </Panel.Body>
         </Panel>

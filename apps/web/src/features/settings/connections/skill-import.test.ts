@@ -1,6 +1,12 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { parseSkillMarkdown, readZip, skillsFromFiles } from './skill-import';
+import {
+  parseGithubRepo,
+  parseSkillMarkdown,
+  readGithubRepo,
+  readZip,
+  skillsFromFiles,
+} from './skill-import';
 
 describe('parseSkillMarkdown', () => {
   it('reads name and description from front matter', () => {
@@ -80,5 +86,59 @@ describe('readZip', () => {
     expect(readZip(bytes).map((file) => file.path)).toEqual([
       'vault/a/SKILL.md',
     ]);
+  });
+});
+
+describe('GitHub import', () => {
+  it('reads an owner, repo, branch and folder from any common address', () => {
+    expect(parseGithubRepo('https://github.com/acme/skills')).toEqual({
+      owner: 'acme',
+      repo: 'skills',
+      ref: 'HEAD',
+      folder: '',
+    });
+    expect(
+      parseGithubRepo('github.com/acme/skills/tree/main/writing/')?.folder
+    ).toBe('writing');
+    expect(
+      parseGithubRepo('https://github.com/acme/skills/tree/main/writing')
+    ).toEqual({
+      owner: 'acme',
+      repo: 'skills',
+      ref: 'main',
+      folder: 'writing',
+    });
+    expect(parseGithubRepo('acme/skills.git')?.repo).toBe('skills');
+    expect(parseGithubRepo('not a repo')).toBeUndefined();
+  });
+
+  it('fetches only the SKILL.md files under the chosen folder', async () => {
+    const seen: string[] = [];
+    const respond = (body: unknown, text = '') =>
+      ({
+        ok: true,
+        status: 200,
+        json: async () => body,
+        text: async () => text,
+      }) as Response;
+    const files = await readGithubRepo(
+      'https://github.com/acme/skills/tree/main/writing',
+      async (url) => {
+        seen.push(url);
+        if (url.includes('/git/trees/'))
+          return respond({
+            tree: [
+              { path: 'writing/notes/SKILL.md', type: 'blob', size: 10 },
+              { path: 'writing/README.md', type: 'blob', size: 10 },
+              { path: 'coding/SKILL.md', type: 'blob', size: 10 },
+            ],
+          });
+        return respond(null, 'body');
+      }
+    );
+    expect(files.map((file) => file.path)).toEqual(['writing/notes/SKILL.md']);
+    expect(seen[1]).toBe(
+      'https://raw.githubusercontent.com/acme/skills/main/writing/notes/SKILL.md'
+    );
   });
 });

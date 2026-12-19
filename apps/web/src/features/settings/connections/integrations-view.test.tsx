@@ -858,6 +858,40 @@ describe('plugins (MCP servers) by URL', () => {
     });
   });
 
+  it('adds a server that takes an API key with the key and no sign-in', async () => {
+    mocks.addServer.mockResolvedValue({ key: 'server/keyed' });
+    mocks.connect.mockClear();
+    viewList();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Add' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('menuitem', { name: 'Add MCP server' }),
+      { key: 'Enter' }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText('https://mcp.example.com/mcp'),
+      { target: { value: 'https://mcp.keyed.com/mcp' } }
+    );
+    fireEvent.input(
+      screen.getByPlaceholderText(
+        'For servers that take a key instead of a sign-in'
+      ),
+      {
+        target: { value: 'sk-test' },
+      }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Save', hidden: true }));
+    await vi.waitFor(() =>
+      expect(mocks.addServer).toHaveBeenCalledWith({
+        name: 'Keyed',
+        url: 'https://mcp.keyed.com/mcp',
+        apiKey: 'sk-test',
+      })
+    );
+    expect(mocks.connect).not.toHaveBeenCalled();
+  });
+
   it('offers Linear, Notion and Granola as plugins, not Coming soon, without Quewd apps', () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     view();

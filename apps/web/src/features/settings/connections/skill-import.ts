@@ -134,3 +134,65 @@ export async function readSkillFiles(files: File[]): Promise<SkillDraft[]> {
   }
   return skillsFromFiles(sources);
 }
+
+/** `owner`, `repo` and an optional branch and folder from a GitHub address. */
+export function parseGithubRepo(
+  input: string
+): { owner: string; repo: string; ref: string; folder: string } | undefined {
+  const match = input
+    .trim()
+    .match(
+      /^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/([^/]+)(?:\/(.*))?)?\/?$/
+    );
+  if (!match) return undefined;
+  return {
+    owner: match[1],
+    repo: match[2],
+    ref: match[3] ?? 'HEAD',
+    folder: (match[4] ?? '').replace(/\/$/, ''),
+  };
+}
+
+type Fetcher = (url: string) => Promise<Response>;
+
+/**
+ * The markdown files of a public GitHub repository (or one folder of it),
+ * read through the GitHub tree API and raw file host. Both allow browser
+ * requests; private repositories are not reachable this way.
+ */
+export async function readGithubRepo(
+  input: string,
+  fetcher: Fetcher = (url) => fetch(url)
+): Promise<SkillSourceFile[]> {
+  const repo = parseGithubRepo(input);
+  if (!repo) throw new Error('not a GitHub repository');
+  const tree = await fetcher(
+    `https://api.github.com/repos/${repo.owner}/${repo.repo}/git/trees/${repo.ref}?recursive=1`
+  );
+  if (!tree.ok) throw new Error(`GitHub answered ${tree.status}`);
+  const body = (await tree.json()) as {
+    tree?: { path: string; type: string; size?: number }[];
+  };
+  const prefix = repo.folder ? `${repo.folder}/` : '';
+  const paths = (body.tree ?? [])
+    .filter(
+      (entry) =>
+        entry.type === 'blob' &&
+        entry.path.startsWith(prefix) &&
+        MARKDOWN_FILE.test(entry.path) &&
+        (entry.size ?? 0) <= MAX_FILE_BYTES
+    )
+    .map((entry) => entry.path);
+  // Prefer SKILL.md files; fall back to every markdown file, bounded.
+  const skillPaths = paths.filter((path) => SKILL_FILE.test(path));
+  const chosen = (skillPaths.length > 0 ? skillPaths : paths).slice(0, 100);
+  const files = await Promise.all(
+    chosen.map(async (path) => {
+      const response = await fetcher(
+        `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/${repo.ref}/${path}`
+      );
+      return response.ok ? { path, text: await response.text() } : undefined;
+    })
+  );
+  return files.filter((file): file is SkillSourceFile => file !== undefined);
+}

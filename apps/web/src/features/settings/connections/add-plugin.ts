@@ -53,7 +53,12 @@ export function useAddPlugin() {
   const mutation = useAddConnectorServerMutation();
   // The address being added, so only its own row shows it working.
   const [adding, setAdding] = createSignal<string>();
-  const add = async (plugin: { name: string; url: string }) => {
+  const add = async (plugin: {
+    name: string;
+    url: string;
+    /** A key the server takes instead of a sign-in. */
+    apiKey?: string;
+  }) => {
     if (adding() !== undefined) return false;
     // Safari opens a sign-in tab only inside the click, and adding the server
     // comes first: reserve the tab now (it must not reach this tab), and hand
@@ -69,6 +74,11 @@ export function useAddPlugin() {
       return false;
     } finally {
       setAdding(undefined);
+    }
+    // A key stands in for the sign-in: nothing more to open.
+    if (plugin.apiKey) {
+      popup?.close();
+      return true;
     }
     // The sign-in runs on (it waits for the page to finish); the row shows
     // the result. A server with no sign-in at all is connected at once.

@@ -41,6 +41,7 @@ import { useAddPlugin } from './add-plugin';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
 import { ConnectBanner } from './connect-banner';
+import { DirectoryHeading, NEW_IN_DIRECTORY } from './directory-sections';
 import { ImportSkillsDialog } from './import-skills-dialog';
 import {
   type IntegrationItemHosts,
@@ -341,6 +342,12 @@ function IntegrationsOverview(
         !pluginAdded(item) &&
         matchesIntegration(item, query())
     );
+  // Directory sections: what Quewd added lately is "New", the rest of the
+  // featured rows are "Popular".
+  const fresh = () =>
+    available().filter((item) => NEW_IN_DIRECTORY.has(item.id));
+  const popular = () =>
+    available().filter((item) => !NEW_IN_DIRECTORY.has(item.id));
   const inUse = () => matching().filter((item) => item.status !== 'available');
   // Only what connects now, on every surface: nothing "Coming soon".
   const available = () =>
@@ -529,13 +536,26 @@ function IntegrationsOverview(
                       </Show>
                     }
                   >
+                    <Show when={inUse().length > 0}>
+                      <DirectoryHeading>Added</DirectoryHeading>
+                    </Show>
                     <For each={inUse()}>
                       {(item) => <IntegrationItemRow item={item} />}
                     </For>
-                    <For each={available()}>
+                    <Show when={popular().length > 0}>
+                      <DirectoryHeading>Popular</DirectoryHeading>
+                    </Show>
+                    <For each={popular()}>
+                      {(item) => <IntegrationItemRow item={item} />}
+                    </For>
+                    <Show when={fresh().length > 0}>
+                      <DirectoryHeading>New</DirectoryHeading>
+                    </Show>
+                    <For each={fresh()}>
                       {(item) => <IntegrationItemRow item={item} />}
                     </For>
                     <Show when={props.agentToolsAvailable && catalogReady()}>
+                      <DirectoryHeading>All apps</DirectoryHeading>
                       <CatalogRows catalog={catalog} entries={catalogEntries} />
                     </Show>
                   </IntegrationsTable>

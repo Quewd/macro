@@ -60,30 +60,34 @@ export function PluginDetailPage(props: {
         ),
     });
 
+  // A catalog app shows its mark; a server with no vendor look gets the tile's
+  // own monogram.
+  const appIcon = () => {
+    const leftover = props.leftover;
+    if (leftover.kind !== 'app') return undefined;
+    return (
+      <ConnectedAppIcon
+        appSlug={leftover.appSlug}
+        monogramOf={leftover.title}
+        class="size-7"
+      />
+    );
+  };
+
   const connected = () => props.leftover.status === 'connected';
 
   return (
     <SettingsPage
-      title={props.leftover.title}
+      title="Plugin settings"
       showTitleInSheet
       onBack={props.onBack}
-      backLabel="Plugin settings"
+      backLabel="Integrations"
       contentClass="max-w-[820px]"
     >
       <div class="flex flex-col gap-8">
         <header class="flex flex-wrap items-center gap-4">
           <LogoTile name={props.leftover.title} class="size-14 rounded-2xl">
-            {props.icon ?? (
-              <Show when={props.leftover.kind === 'app' && props.leftover}>
-                {(app) => (
-                  <ConnectedAppIcon
-                    appSlug={(app() as { appSlug: string }).appSlug}
-                    monogramOf={props.leftover.title}
-                    class="size-7"
-                  />
-                )}
-              </Show>
-            )}
+            {props.icon ?? appIcon()}
           </LogoTile>
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <h2 class="truncate text-lg font-semibold text-ink">

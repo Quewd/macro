@@ -128,6 +128,15 @@ pub trait ConnectionManagementService: Send + Sync + 'static {
         added_by: AddedBy,
     ) -> impl Future<Output = Result<Connector>> + Send;
 
+    /// Give a server added by URL an API key, sent as a bearer credential, in
+    /// place of a sign-in.
+    fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: ServerUrl,
+        api_key: &str,
+    ) -> impl Future<Output = Result<()>> + Send;
+
     /// Turn a connection on or off.
     fn set_enabled(
         &self,
@@ -862,6 +871,27 @@ impl ConnectionManagementService for Connectors {
             .into_iter()
             .find(|connector| keys.contains(connector.key()))
             .ok_or(ConnectorsError::NotFound(ConnectorKey::Server(url)))
+    }
+
+    #[tracing::instrument(name = "connectors.set_api_key", skip_all, err)]
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: ServerUrl,
+        api_key: &str,
+    ) -> Result<()> {
+        if api_key.trim().is_empty() {
+            return Err(ConnectorsError::EmptyName);
+        }
+        let servers = self
+            .inner
+            .servers
+            .as_ref()
+            .ok_or_else(|| ConnectorsError::NotFound(ConnectorKey::Server(url.clone())))?;
+        servers
+            .set_api_key(user, &url, api_key.trim())
+            .await
+            .map_err(refusal_error)
     }
 
     #[tracing::instrument(name = "connectors.set_enabled", skip(self, user), err)]

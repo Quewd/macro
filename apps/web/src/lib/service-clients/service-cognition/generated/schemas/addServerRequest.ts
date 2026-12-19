@@ -9,6 +9,9 @@
  * Adding a server by URL.
  */
 export interface AddServerRequest {
+  /** An API key for a server that takes one instead of a sign-in, sent to
+it as a bearer credential. Stored encrypted; never returned. */
+  apiKey?: string | null;
   /** Its display name; its tools are listed under it. */
   name: string;
   /** The server's streamable HTTP URL. */

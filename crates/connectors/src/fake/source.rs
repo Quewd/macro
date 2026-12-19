@@ -392,6 +392,25 @@ impl ServerDirectory for FakeSource {
 
         Ok(self.connection(&row))
     }
+
+    async fn set_api_key(
+        &self,
+        user: &MacroUserIdStr<'static>,
+        url: &ServerUrl,
+        _api_key: &str,
+    ) -> Result<(), rootcause::Report> {
+        let key = ConnectorKey::Server(url.clone());
+        let mut store = lock(&self.store);
+        let Some(row) = store
+            .rows
+            .iter_mut()
+            .find(|row| self.is_mine(row, user) && row.key == key)
+        else {
+            return Err(rootcause::Report::new(SourceRefusal::Unsupported(key)).into_dynamic());
+        };
+        row.grant = GrantState::Working;
+        Ok(())
+    }
 }
 
 /// An MCP connection that dials an in-process server listing its tools.
