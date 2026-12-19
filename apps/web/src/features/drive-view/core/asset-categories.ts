@@ -61,6 +61,31 @@ export function splitAssetCategories(
 }
 
 /**
+ * The owner's top-level folders other than Clients, by name: what the Assets
+ * root lists under its categories, so a folder made there is seen there.
+ */
+export function rootProjectFolders<F extends CategoryFolder>(
+  folders: readonly F[],
+  userId: string | undefined,
+  clientsRootId: string | undefined
+): F[] {
+  const known = new Set(folders.map((folder) => folder.id));
+  return folders
+    .filter(
+      (folder) =>
+        (!folder.parentId || !known.has(folder.parentId)) &&
+        (!userId || folder.userId === undefined || folder.userId === userId) &&
+        folder.id !== clientsRootId
+    )
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      })
+    );
+}
+
+/**
  * The Clients folder's id. The remembered id wins while that folder still
  * exists at the top level, so renaming it keeps it Clients; otherwise the
  * owner's top-level folder named "Clients" (oldest first).

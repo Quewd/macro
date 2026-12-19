@@ -3,7 +3,10 @@ import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { createMemo } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
-import { resolveClientsRootId } from '../../core/asset-categories';
+import {
+  resolveClientsRootId,
+  rootProjectFolders,
+} from '../../core/asset-categories';
 import {
   countDirectSubfolders,
   splitOwnedAndSharedFolders,
@@ -167,5 +170,29 @@ export function useDriveCategoryCards() {
       },
     ];
     return cards.sort((a, b) => a.label.localeCompare(b.label));
+  });
+}
+
+export type DriveRootFolder = { id: string; label: string; onOpen: () => void };
+
+/** The owner's own top-level folders, listed under the Assets root's categories. */
+export function useDriveRootFolders() {
+  const { state, sidebar, actions } = useDriveView();
+  return createMemo<DriveRootFolder[]>(() => {
+    const userId = actions.userId();
+    const owned = splitOwnedAndSharedFolders(sidebar.folders(), userId).owned;
+    const clientsId = resolveClientsRootId(
+      owned,
+      userId,
+      rememberedClientsRoot(userId)
+    );
+    return rootProjectFolders(owned, userId, clientsId).map((folder) => ({
+      id: folder.id,
+      label: folder.name,
+      onOpen: () => {
+        setAssetsSideView(undefined);
+        state.selectFolder(folder.id);
+      },
+    }));
   });
 }

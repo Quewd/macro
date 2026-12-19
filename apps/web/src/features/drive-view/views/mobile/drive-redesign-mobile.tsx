@@ -111,7 +111,10 @@ import {
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
-import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
+import {
+  useDriveCategoryCards,
+  useDriveRootFolders,
+} from '../shared/use-drive-category-cards';
 import {
   type DriveDisplayRow,
   folderToProjectEntity,
@@ -763,6 +766,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
   const importedFolders = useImportedFolders();
   const importedTrail = importedFolders.trail;
   const categoryCards = useDriveCategoryCards();
+  const rootFolders = useDriveRootFolders();
   const navigation = useOptionalDriveDetailNavigation();
 
   const [searchOpen, setSearchOpen] = createSignal(false);
@@ -1302,6 +1306,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           >
                             <DriveCategoryCards
                               cards={categoryCards()}
+                              folders={rootFolders()}
                               mode={preferences.viewMode()}
                             />
                           </div>

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { findClientsRoot, splitAssetCategories } from './asset-categories';
+import {
+  findClientsRoot,
+  rootProjectFolders,
+  splitAssetCategories,
+} from './asset-categories';
 import { buildFolderTree } from './folder-tree';
 
 const ME = 'me';
@@ -49,5 +53,20 @@ describe('asset categories', () => {
     const tree = buildFolderTree(FOLDERS.filter((f) => f.id === 'p'));
     expect(splitAssetCategories(tree, undefined).projects).toHaveLength(1);
     expect(splitAssetCategories(tree, undefined).clients).toHaveLength(0);
+  });
+
+  it('lists my top-level folders other than Clients for the Assets root, by name', () => {
+    expect(rootProjectFolders(FOLDERS, ME, 'c').map((f) => f.id)).toEqual([
+      'q',
+      'p',
+    ]);
+    // A folder made a moment ago is there before anything else is known.
+    expect(
+      rootProjectFolders(
+        [...FOLDERS, { id: 'n', name: 'New one', parentId: null, userId: ME }],
+        ME,
+        'c'
+      ).map((f) => f.name)
+    ).toEqual(['Ads', 'New one', 'Promo']);
   });
 });

@@ -7,7 +7,10 @@ import { EntityIcon } from '@core/component/EntityIcon';
 import { ComposerSurface } from '@ui';
 import { For, Show } from 'solid-js';
 import type { DriveViewMode } from '../../core/drive-view-mode';
-import type { DriveCategoryCard } from '../../views/shared/use-drive-category-cards';
+import type {
+  DriveCategoryCard,
+  DriveRootFolder,
+} from '../../views/shared/use-drive-category-cards';
 
 /**
  * The Assets-root landing: the sidebar's top-level entries, drawn as the same
@@ -17,6 +20,8 @@ import type { DriveCategoryCard } from '../../views/shared/use-drive-category-ca
  */
 export function DriveCategoryCards(props: {
   cards: DriveCategoryCard[];
+  /** The owner's own top-level folders, listed after the categories. */
+  folders?: DriveRootFolder[];
   mode: DriveViewMode;
 }) {
   return (
@@ -32,6 +37,15 @@ export function DriveCategoryCards(props: {
                 name={card.label}
                 count={card.count}
                 onOpen={card.onOpen}
+              />
+            )}
+          </For>
+          <For each={props.folders ?? []}>
+            {(folder) => (
+              <ImportedCategoryRow
+                testId={`drive-root-folder-${folder.id}`}
+                name={folder.label}
+                onOpen={folder.onOpen}
               />
             )}
           </For>
@@ -66,6 +80,28 @@ export function DriveCategoryCards(props: {
                   </span>
                 </span>
                 <CardCount count={card.count} />
+              </button>
+            </ComposerSurface>
+          )}
+        </For>
+        <For each={props.folders ?? []}>
+          {(folder) => (
+            <ComposerSurface
+              as="div"
+              class="h-16 min-w-0 rounded-xl transition-colors not-touch:hover:bg-hover"
+            >
+              <button
+                type="button"
+                data-testid={`drive-root-folder-${folder.id}`}
+                onClick={folder.onOpen}
+                class="flex size-full min-w-0 items-center gap-3 rounded-xl px-3.5 text-left outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-inset/70 text-ink">
+                  <EntityIcon targetType="project" class="size-4.5" />
+                </span>
+                <span class="min-w-0 flex-1 truncate text-sm leading-5 font-medium text-ink">
+                  {folder.label}
+                </span>
               </button>
             </ComposerSurface>
           )}

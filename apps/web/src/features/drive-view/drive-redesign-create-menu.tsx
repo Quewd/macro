@@ -73,12 +73,14 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
           </span>
         </Dropdown.GroupLabel>
         <CreateMenuItem
+          singleLine
           icon={FolderPlusIcon}
           title={t('drive.newFolderInline')}
           description={t('create.guideFolderProject')}
           onSelect={props.onStartInlineFolder}
         />
         <CreateMenuItem
+          singleLine
           icon={FolderIcon}
           title={t('drive.newFolderWithFiles')}
           description={t('create.guideUploadFolder')}
@@ -91,6 +93,7 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
         <For each={options()}>
           {(option) => (
             <CreateMenuItem
+              singleLine
               icon={option.icon ?? FileIcon}
               title={option.label}
               description={t(
@@ -104,12 +107,14 @@ function DriveCreateMenuItems(props: { onStartInlineFolder: () => void }) {
       </Dropdown.Group>
       <Dropdown.Group>
         <CreateMenuItem
+          singleLine
           icon={UploadIcon}
           title={t('drive.uploadFiles')}
           description={t('create.guideUploadFiles')}
           onSelect={actions.uploadFiles}
         />
         <CreateMenuItem
+          singleLine
           icon={FolderIcon}
           title={t('drive.uploadFolder')}
           description={t('create.guideUploadFolder')}
@@ -148,7 +153,7 @@ export function DriveRedesignCreateMenu(props: {
         menu
         aria-label={label()}
       />
-      <Dropdown.Content class="max-h-[75vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
+      <Dropdown.Content class="max-h-[75vh] w-[32rem] max-w-[calc(100vw-2rem)] overflow-y-auto">
         <DriveCreateMenuItems onStartInlineFolder={props.onStartInlineFolder} />
       </Dropdown.Content>
     </Dropdown>
@@ -178,7 +183,7 @@ export function DriveCreateContextMenu(
         <KeepTextFieldMenu>{props.children}</KeepTextFieldMenu>
       </ContextMenuTrigger>
       <ContextMenu.Portal>
-        <ContextMenuContent class="max-h-[75vh] w-80 max-w-[calc(100vw-2rem)]">
+        <ContextMenuContent class="max-h-[75vh] w-[32rem] max-w-[calc(100vw-2rem)]">
           <DriveCreateMenuItems
             onStartInlineFolder={props.onStartInlineFolder}
           />

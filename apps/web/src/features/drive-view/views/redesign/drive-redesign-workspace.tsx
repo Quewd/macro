@@ -26,7 +26,10 @@ import { DriveCreateContextMenu } from '../../drive-redesign-create-menu';
 import { DriveBreadcrumbs } from '../drive-breadcrumbs';
 import { DriveLoading } from '../drive-workspace';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
-import { useDriveCategoryCards } from '../shared/use-drive-category-cards';
+import {
+  useDriveCategoryCards,
+  useDriveRootFolders,
+} from '../shared/use-drive-category-cards';
 import { useDriveDisplayItems } from '../shared/use-drive-display-items';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
@@ -48,6 +51,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   const navigation = useDriveDetailNavigation();
   const display = useDriveDisplayItems();
   const categoryCards = useDriveCategoryCards();
+  const rootFolders = useDriveRootFolders();
 
   const breadcrumbs = createMemo(() =>
     navigation.showsLocation()
@@ -172,6 +176,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                     <Match when={display.showRootCategories()}>
                                       <DriveCategoryCards
                                         cards={categoryCards()}
+                                        folders={rootFolders()}
                                         mode={preferences.viewMode()}
                                       />
                                     </Match>
