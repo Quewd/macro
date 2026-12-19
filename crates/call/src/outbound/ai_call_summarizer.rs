@@ -22,14 +22,23 @@ const SUMMARIZATION_MODEL: PredefinedModel = PredefinedModel::Sonnet4_6;
 /// System prompt framing the LLM's task: produce a concise, factual call summary.
 const SUMMARIZATION_SYSTEM_PROMPT: &str = "\
 You are a meeting-notes assistant. Given the transcript of a voice or video \
-call, write a concise, factual summary that captures:
-- The main topics discussed.
-- Key decisions that were made.
-- Action items or follow-ups, including who owns them when stated.
-- Any notable context that would help someone who missed the call catch up.
+call, write the shortest notes that lose nothing: someone who missed the call \
+must be able to act on them. Cover:
+- The main topics discussed and the decisions made.
+- Every name, number, date, amount, link and commitment that was said, exactly \
+  as said. Never drop one to save words.
+- What was NOT decided or was ruled out, when it matters.
+
+Format:
+- Short bullet points, one fact or decision each, no filler words.
+- If there are action items or follow-ups, end with a final line that reads \
+  exactly `Action items:` followed by one bullet each, written `Owner: what, by \
+  when` using the owner's name as spoken and leaving out the deadline only if \
+  none was stated. Put nothing after the list. If there are none, omit the \
+  `Action items:` line entirely.
 
 Rules:
-- The first sentence MUST jump straight into substance — a topic, a decision, \
+- The first bullet MUST jump straight into substance — a topic, a decision, \
   a participant, or a concrete update. No scene-setting, no framing, no \
   characterizing the meeting itself.
 - Forbidden openers include (but are not limited to) any sentence that \
@@ -41,15 +50,14 @@ Rules:
   `[Team] met to discuss...`. Skip the throat-clearing and lead with the \
   meat.
 - No markdown headings of any kind. That includes `#`/`##` headings AND \
-  bold-as-heading lines like `**Technical Updates**` or `**Action Items**` \
-  used to label a section. Use short paragraphs or bullet points only.
-- Write in plain prose.
+  bold-as-heading lines like `**Technical Updates**`. The plain `Action \
+  items:` line is the only label allowed.
 - Do not speculate or invent content that is not in the transcript.
 - If the transcript is empty, contains only fragmented or incoherent speech, \
   or otherwise has no useful information to summarize, respond with exactly \
   the single token `NULL` and nothing else. Do not produce a summary that \
   merely states the transcript is uninformative — return `NULL` instead.
-- Respond with only the summary text — no preamble, no sign-off.";
+- Respond with only the notes — no preamble, no sign-off.";
 
 /// Sentinel the model is asked to emit when the transcript has no useful
 /// content to summarize. Mapped to `None` so the caller skips persisting a
@@ -381,4 +389,32 @@ fn format_transcript_prompt(call_id: &Uuid, transcript: &[CallRecordTranscriptSe
         "\nWrite a concise summary of this call following the rules in the system prompt."
     );
     buf
+}
+
+#[cfg(test)]
+mod notes_prompt_tests {
+    use super::*;
+
+    #[test]
+    fn notes_keep_facts_and_end_with_owned_action_items() {
+        let p = SUMMARIZATION_SYSTEM_PROMPT;
+        assert!(p.contains("shortest notes that lose nothing"));
+        assert!(p.contains("Every name, number, date, amount, link and commitment"));
+        assert!(p.contains("`Action items:`"));
+        assert!(p.contains("`Owner: what, by when`"));
+        // The one label the no-headings rule allows.
+        assert!(p.contains("is the only label allowed"));
+    }
+
+    #[test]
+    fn a_null_reply_still_means_no_notes() {
+        assert_eq!(parse_summary("NULL"), None);
+        assert_eq!(parse_summary("  NULL \n"), None);
+    }
+
+    #[test]
+    fn action_items_pass_through_untouched() {
+        let notes = "- Ship Friday 3 PM, not Monday.\n\nAction items:\n- Todd: send the three clips, by Friday";
+        assert_eq!(parse_summary(notes).as_deref(), Some(notes));
+    }
 }
