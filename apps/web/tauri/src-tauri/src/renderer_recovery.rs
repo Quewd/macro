@@ -73,7 +73,10 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
 /// Called from CEF's UI thread: returns at once and does the work on the
 /// async runtime.
 pub fn main_frame_failed(label: &str, url: &url::Url) {
-    if !is_app_webview(label) || !matches!(url.scheme(), "http" | "https") || is_offline_page(url) {
+    if !is_app_webview(label)
+        || !matches!(url.scheme(), "http" | "https")
+        || is_offline_page(url)
+    {
         return;
     }
     let Some(app) = APP.get() else {
@@ -108,12 +111,8 @@ const APP_ORIGIN: &str = "http://tauri.localhost";
 /// The bundled offline page (`apps/web/public/offline.html`, served under the
 /// app's `/app` base), carrying the failed address in `?return=`.
 fn offline_page_url(origin: &str, failed: &url::Url) -> Option<url::Url> {
-    let mut page = url::Url::parse(origin)
-        .ok()?
-        .join("/app/offline.html")
-        .ok()?;
-    page.query_pairs_mut()
-        .append_pair("return", failed.as_str());
+    let mut page = url::Url::parse(origin).ok()?.join("/app/offline.html").ok()?;
+    page.query_pairs_mut().append_pair("return", failed.as_str());
     Some(page)
 }
 
@@ -262,14 +261,8 @@ mod offline_tests {
 
     #[test]
     fn offline_page_is_recognised() {
-        let page = offline_page_url(
-            APP_ORIGIN,
-            &url::Url::parse("http://localhost:3000/").unwrap(),
-        )
-        .unwrap();
+        let page = offline_page_url(APP_ORIGIN, &url::Url::parse("http://localhost:3000/").unwrap()).unwrap();
         assert!(is_offline_page(&page));
-        assert!(!is_offline_page(
-            &url::Url::parse("http://tauri.localhost/app/home").unwrap()
-        ));
+        assert!(!is_offline_page(&url::Url::parse("http://tauri.localhost/app/home").unwrap()));
     }
 }
