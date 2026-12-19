@@ -7,6 +7,7 @@ export default {
   modelSelector: 'Choose an agent or model',
   models: 'Models',
   seeAll: 'See all',
+  upgradeToUse: 'Upgrade',
   moreModels: 'More models',
   builtInAgents: 'Built-in',
   needsConnection: 'Needs connection',

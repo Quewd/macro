@@ -36,6 +36,8 @@ export type UnifiedModelSelectorState = {
   suggestedHarness?: string;
   speedValue?: string;
   onModel: (model: string) => SelectorActionResult;
+  /** A locked model row was chosen: open the upgrade flow. */
+  onLocked?: () => void;
   onSuggestedModel?: (model: string) => SelectorActionResult;
   onAgent?: (agent: RosterAgent) => SelectorActionResult;
   onConnect?: (agent: RosterAgent) => void;

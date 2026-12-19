@@ -135,6 +135,10 @@ export function ModelSelectionList(props: {
       (override ? state.onModel : (state.onSuggestedModel ?? state.onModel))(id)
     );
   };
+  const openUpgrade = () => {
+    state.onLocked?.();
+    props.onPick();
+  };
   const pickAgent = (agent: RosterAgent) => {
     if (state.disabled) return;
     if (agent.unavailableReason) {
@@ -388,6 +392,7 @@ export function ModelSelectionList(props: {
                         }
                         disabled={state.disabled || state.suggestedDisabled}
                         onPick={pickModel}
+                        onLocked={openUpgrade}
                       />
                     </ModelSelectionSection>
                   )}
@@ -407,6 +412,7 @@ export function ModelSelectionList(props: {
                       }
                       disabled={state.disabled || state.suggestedDisabled}
                       onPick={pickModel}
+                      onLocked={openUpgrade}
                     />
                   </ModelSelectionSection>
                 </Show>
@@ -426,6 +432,7 @@ export function ModelSelectionList(props: {
                         }
                         disabled={state.disabled || state.suggestedDisabled}
                         onPick={pickModel}
+                        onLocked={openUpgrade}
                       />
                     </ModelSelectionSection>
                   </Show>
@@ -444,6 +451,7 @@ export function ModelSelectionList(props: {
                         }
                         disabled={state.disabled || state.suggestedDisabled}
                         onPick={pickModel}
+                        onLocked={openUpgrade}
                       />
                     </ModelSelectionSection>
                   </Show>
@@ -498,6 +506,7 @@ export function ModelSelectionList(props: {
                     }
                     disabled={state.disabled || state.suggestedDisabled}
                     onPick={pickModel}
+                    onLocked={openUpgrade}
                   />
                 </ModelSelectionSection>
               )}
@@ -518,6 +527,7 @@ export function ModelSelectionList(props: {
                     }
                     disabled={state.disabled || state.suggestedDisabled}
                     onPick={pickModel}
+                    onLocked={openUpgrade}
                   />
                 </ModelSelectionSection>
               )}

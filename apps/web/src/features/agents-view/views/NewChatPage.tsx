@@ -7,6 +7,7 @@ import {
   uploadInputAttachments,
 } from '@channel/Input';
 import { FloatRegionOrInline } from '@components/app/mobile/float-regions/FloatRegion';
+import { useHasPaidAccess } from '@core/auth/license';
 import {
   catalogModelLabel,
   modelLabel,
@@ -18,6 +19,7 @@ import {
 } from '@core/component/AI/signal/speed';
 import { chatAttachmentMentionToMarkdown } from '@core/component/AI/util/chatAttachmentMention';
 import { ComposerGreeting } from '@core/component/ComposerGreeting';
+import { usePaywallState } from '@core/constant/PaywallState';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -47,6 +49,7 @@ import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
 import { ComposerModeSwitch } from '../components/ComposerModeSwitch';
 import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
+import { withLockedModels } from '../core/locked-models';
 import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
@@ -642,13 +645,18 @@ export function NewChatPage(props: {
       group: option.group ?? undefined,
     }))
   );
+  const paid = useHasPaidAccess();
+  const { showPaywall } = usePaywallState();
   const suggestedModels = createMemo(() =>
-    (macro() ? macroCatalog.models() : selectedCatalog.models()).map(
-      (option) => ({
-        id: option.id,
-        label: modelLabel(option.id, option.name, option.description),
-        group: option.group ?? undefined,
-      })
+    withLockedModels(
+      (macro() ? macroCatalog.models() : selectedCatalog.models()).map(
+        (option) => ({
+          id: option.id,
+          label: modelLabel(option.id, option.name, option.description),
+          group: option.group ?? undefined,
+        })
+      ),
+      paid()
     )
   );
   const agentSelector = () => (
@@ -704,6 +712,7 @@ export function NewChatPage(props: {
           selectPickerModel(agent, model);
           return true;
         },
+        onLocked: () => showPaywall(),
         onAgent: (agent) => selectAgent(agent),
         onConnect: connect,
         onCreate: () => props.onOpenRoster(coding() ? 'coder' : 'agent'),

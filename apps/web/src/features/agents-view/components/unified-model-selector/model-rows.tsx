@@ -1,6 +1,8 @@
+import { t } from '@app/lib/i18n';
 import type { CatalogModelOption } from '@core/component/AI/component/input/modelCatalog';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
 import Check from '@icon/system/regular/check.svg';
+import LockIcon from '@icon/system/regular/lock.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button } from '@ui';
 import { cn } from '@ui/utils/classname';
@@ -15,6 +17,8 @@ export function ModelRows(props: {
   disabled?: boolean;
   showLogos?: boolean;
   onPick: (id: string) => void;
+  /** A locked row asks for an upgrade instead of picking the model. */
+  onLocked?: () => void;
 }) {
   return (
     <Key each={props.models} by="id">
@@ -31,7 +35,10 @@ export function ModelRows(props: {
             props.class
           )}
           disabled={props.disabled}
-          onClick={() => props.onPick(option().id)}
+          data-locked={option().locked ? '' : undefined}
+          onClick={() =>
+            option().locked ? props.onLocked?.() : props.onPick(option().id)
+          }
         >
           <Show when={props.showLogos !== false}>
             <ModelIcon
@@ -39,7 +46,18 @@ export function ModelRows(props: {
               class={props.mobile ? 'size-[18px] shrink-0' : 'size-4 shrink-0'}
             />
           </Show>
-          <span class="min-w-0 flex-1 truncate">{option().label}</span>
+          <span
+            class="min-w-0 flex-1 truncate"
+            classList={{ 'text-ink-muted': option().locked }}
+          >
+            {option().label}
+          </span>
+          <Show when={option().locked}>
+            <span class="flex shrink-0 items-center gap-1 rounded-full bg-hover px-2 py-0.5 text-xs text-ink-muted">
+              <LockIcon class="size-3" aria-hidden="true" />
+              {t('agentControls.upgradeToUse')}
+            </span>
+          </Show>
           <Show when={props.selected === option().id}>
             <Check
               class={
