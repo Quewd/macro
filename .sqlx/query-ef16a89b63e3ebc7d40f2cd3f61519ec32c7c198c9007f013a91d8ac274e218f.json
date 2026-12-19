@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n                    SELECT id, user_id, team_id, source, kind, foreign_id, parent_id, review_id, status,\n                           initiator, metadata, entity_id, entity_type, last_error, waiting_on, created_at,\n                           updated_at\n                    FROM import_entity\n                    WHERE source = 'jira'\n                      -- PG14 leading-key bound: 2,505 -> 11 buffers for two rows.\n                      -- Proof log: https://github.com/macro-inc/macro/pull/11172#issuecomment-6967226786\n                      AND source = ANY(ARRAY(SELECT 'jira'::text))\n                      AND foreign_id = ANY($2::text[])\n                      AND status IN ('importing', 'imported')\n                      AND user_id <> $1\n                      AND team_id IS NOT NULL\n                      AND team_id = (SELECT team_id FROM team_user WHERE user_id = $1)\n                ",
+  "query": "\n                    SELECT id, user_id, team_id, source, kind, foreign_id, parent_id, review_id, status,\n                           initiator, metadata, entity_id, entity_type, last_error, waiting_on, created_at,\n                           updated_at\n                    FROM import_entity\n                    WHERE source = 'jira'\n                      -- PG14 leading-key bound: 2,505 -> 11 buffers for two rows.\n                      -- Proof log: https://github.com/Quewd/macro/pull/11172#issuecomment-6967226786\n                      AND source = ANY(ARRAY(SELECT 'jira'::text))\n                      AND foreign_id = ANY($2::text[])\n                      AND status IN ('importing', 'imported')\n                      AND user_id <> $1\n                      AND team_id IS NOT NULL\n                      AND team_id = (SELECT team_id FROM team_user WHERE user_id = $1)\n                ",
   "describe": {
     "columns": [
       {
@@ -115,5 +115,5 @@
       false
     ]
   },
-  "hash": "a9634d7999af83d82e5630b8fbd747e6e2e195805881d82735e29dc35749bf43"
+  "hash": "ef16a89b63e3ebc7d40f2cd3f61519ec32c7c198c9007f013a91d8ac274e218f"
 }
