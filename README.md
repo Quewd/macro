@@ -13,8 +13,6 @@
     &nbsp;&nbsp;
     <a href="https://quewd.com/app"><img src=".github/readme/icons/sign-up.svg" width="14" height="14" alt="" />&nbsp;Sign up</a>
     &nbsp;&nbsp;
-    <a href="https://quewd.com/app/book/6de4003c-15e4-549f-b5a9-0e930bbf56e4/macro-demo"><img src=".github/readme/icons/calendar.svg" width="14" height="14" alt="" />&nbsp;Book a demo</a>
-    &nbsp;&nbsp;
     <a href="CONTRIBUTING.md"><img src=".github/readme/icons/contribute.svg" width="14" height="14" alt="" />&nbsp;Contribute</a>
     &nbsp;&nbsp;
     <a href="mailto:support@quewd.com"><img src=".github/readme/icons/hiring.svg" width="14" height="14" alt="" />&nbsp;Hiring</a>
@@ -131,7 +129,7 @@ We wanted everything in a single markdown editor without switching tools.
 - Offline editing and reconciliation.
 - @-linked to everything in your workspace: email, docs, tasks, messages, channels, companies, contacts, etc. Like Notion but multi-modal.
 - Embed a database view or live query result inside your docs.
-- Mobile-friendly, in our [iOS app](https://apps.apple.com/us/app/macro-app/id6743133649), [Android app](https://play.google.com/store/apps/details?id=com.macro.workspace.mobile&pcampaignid=web_share), or on the web.
+- Mobile-friendly, in our [iOS app](https://apps.apple.com/app/id6849313898), [Android app](https://play.google.com/store/apps/details?id=com.quewd.mobile), or on the web.
 - Agent native editing, powered by swarms of agents operating as peers in the CRDT collaboration system like human collaborators. See [Wolf's tech blog on this](https://404wolf.com/posts/AgentsAttackTheDocument/). Use via MCP or internal agent.
 
 ![High speed agentic documents: a pilot plan beside the agent that wrote its rollout plan](.github/readme/framed/docs.png)
@@ -245,7 +243,7 @@ Deeper reading: [mentions](https://docs.macro.com/concepts/mentions), [propertie
 
 # Using the hosted app
 
-[Sign up](https://quewd.com/app) and connect your Gmail or Outlook account. Quewd runs in any modern browser, with an [iOS app](https://apps.apple.com/us/app/macro-app/id6743133649) or [Android app](https://play.google.com/store/apps/details?id=com.macro.workspace.mobile&pcampaignid=web_share) for your phone. The [getting started guide](https://docs.macro.com/getting-started) takes you from a fresh account to a working setup in about 15 minutes. Coming from Notion, Slack, Superhuman, or Linear? See [Switch to Quewd](https://docs.macro.com/switch-to-macro).
+[Sign up](https://quewd.com/app) and connect your Gmail or Outlook account. Quewd runs in any modern browser, with an [iOS app](https://apps.apple.com/app/id6849313898) or [Android app](https://play.google.com/store/apps/details?id=com.quewd.mobile) for your phone. The [getting started guide](https://docs.macro.com/getting-started) takes you from a fresh account to a working setup in about 15 minutes. Coming from Notion, Slack, Superhuman, or Linear? See [Switch to Quewd](https://docs.macro.com/switch-to-macro).
 
 <br />
 
