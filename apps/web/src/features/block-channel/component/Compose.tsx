@@ -5,6 +5,7 @@ import { DraftComposer } from '@channel/Input/DraftComposer';
 import {
   createMessageRecipients,
   postToExistingChannel,
+  reuseCreatedChannel,
   SEND_FAILED_MESSAGE,
   sendToNewConversation,
 } from '@channel/message-recipients';
@@ -97,6 +98,13 @@ export function ChannelCompose() {
 
   const { sendToUsers, sendToChannel } = useSendMessageToPeople();
   const createChannelMutation = useCreateChannelMutation();
+  const createPrivateChannel = reuseCreatedChannel(({ name, participants }) =>
+    createChannelMutation.mutateAsync({
+      channel_type: 'private',
+      name,
+      participants,
+    })
+  );
   const createDm = useGetOrCreateDirectMessageMutation();
 
   async function handleSend(snapshot: InputSnapshot) {
@@ -137,24 +145,21 @@ export function ChannelCompose() {
         mentions,
         attachments,
         navigate: {
-          navigate: true,
+          navigate: false,
           mergeHistory: true,
           referredFrom: 'launcher',
         },
       });
       if (!sent) throw new Error(SEND_FAILED_MESSAGE);
+      // The message is in: a failed navigation must not put the draft back.
+      fireAndForget(sent.navigateToChannel(), 'channel-compose');
       return;
     }
     const sent = await sendToNewConversation(
       {
         sendToUsers,
         sendToChannel,
-        createPrivateChannel: ({ name, participants }) =>
-          createChannelMutation.mutateAsync({
-            channel_type: 'private',
-            name,
-            participants,
-          }),
+        createPrivateChannel,
       },
       {
         users: destination.users,

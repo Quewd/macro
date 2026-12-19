@@ -9,6 +9,7 @@ import { ChannelIcon } from '../channel-icon';
 import { DraftComposer } from '../Input/DraftComposer';
 import { buildPostMessageRequest } from '../Input/message-payload';
 import type { InputSnapshot } from '../Input/types';
+import { SEND_FAILED_MESSAGE } from '../message-recipients';
 import { settlePendingDirectMessage } from '../primitives/pending-direct-messages';
 
 type PendingDirectMessageProps = {
@@ -80,9 +81,7 @@ export function PendingDirectMessage(props: PendingDirectMessageProps) {
       });
       if (!sent) {
         span.setAttr('channels.send_first_direct_message.outcome', 'failed');
-        throw new Error(
-          'Could not send your message. Your draft has been kept.'
-        );
+        throw new Error(SEND_FAILED_MESSAGE);
       }
       span.setAttr('channel.id', sent.channelId);
       span.setAttr('channels.send_first_direct_message.outcome', 'sent');

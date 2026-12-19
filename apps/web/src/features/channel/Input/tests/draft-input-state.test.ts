@@ -57,4 +57,24 @@ describe('draft composer send', () => {
       dispose();
     });
   });
+
+  it('keeps a newer draft typed while the failed send was in flight', async () => {
+    await createRoot(async (dispose) => {
+      let fail!: () => void;
+      const { state, type, text, editor } = setup(
+        () =>
+          new Promise<void>((_resolve, reject) => {
+            fail = () => reject(new Error('down'));
+          })
+      );
+      type('first');
+      const sending = state.commands.send();
+      type('second');
+      fail();
+      await expect(sending).rejects.toThrow('down');
+      expect(text()).toBe('second');
+      expect(editor.setMarkdown).not.toHaveBeenCalled();
+      dispose();
+    });
+  });
 });

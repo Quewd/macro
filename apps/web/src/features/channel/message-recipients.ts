@@ -140,3 +140,25 @@ export async function sendToNewConversation(
   if (!sent) throw new Error(SEND_FAILED_MESSAGE);
   return sent;
 }
+
+/**
+ * Wraps a group-channel create so a retry after a failed first message posts
+ * into the channel the first try made, instead of making another empty one
+ * with the same name and people.
+ */
+export function reuseCreatedChannel(
+  create: (args: {
+    name: string;
+    participants: string[];
+  }) => Promise<{ id: string }>
+) {
+  const made = new Map<string, string>();
+  return async (args: { name: string; participants: string[] }) => {
+    const key = JSON.stringify([args.name, [...args.participants].sort()]);
+    const existing = made.get(key);
+    if (existing) return { id: existing };
+    const { id } = await create(args);
+    made.set(key, id);
+    return { id };
+  };
+}

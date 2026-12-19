@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createMessageRecipients,
   type MessageRecipient,
+  reuseCreatedChannel,
   SEND_FAILED_MESSAGE,
   sendToNewConversation,
 } from './message-recipients';
@@ -156,5 +157,39 @@ describe('sendToNewConversation', () => {
     });
     expect(d.sendToUsers).toHaveBeenCalled();
     expect(d.createPrivateChannel).not.toHaveBeenCalled();
+  });
+});
+
+describe('reuseCreatedChannel', () => {
+  it('reuses the channel a failed first try made, for the same name and people', async () => {
+    let n = 0;
+    const create = vi.fn(async () => ({ id: `group-${++n}` }));
+    const createOnce = reuseCreatedChannel(create);
+    const first = await createOnce({
+      name: 'Design',
+      participants: ['b', 'c'],
+    });
+    const retry = await createOnce({
+      name: 'Design',
+      participants: ['c', 'b'],
+    });
+    expect(retry.id).toBe(first.id);
+    expect(create).toHaveBeenCalledTimes(1);
+    const other = await createOnce({ name: 'Ops', participants: ['b', 'c'] });
+    expect(other.id).not.toBe(first.id);
+  });
+
+  it('tries again when the create itself failed', async () => {
+    const create = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce({ id: 'group-1' });
+    const createOnce = reuseCreatedChannel(create);
+    await expect(
+      createOnce({ name: 'Design', participants: ['b'] })
+    ).rejects.toThrow('down');
+    await expect(
+      createOnce({ name: 'Design', participants: ['b'] })
+    ).resolves.toEqual({ id: 'group-1' });
   });
 });
