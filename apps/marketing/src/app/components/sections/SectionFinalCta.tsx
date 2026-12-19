@@ -1,6 +1,3 @@
-import IconCasa from '../../../assets/designs/design-casa.svg';
-import IconIso from '../../../assets/designs/design-iso.svg';
-import IconSoc2 from '../../../assets/designs/design-soc2.svg';
 import {
   CtaIcon,
   ctaHref,
@@ -215,32 +212,6 @@ export function SectionFinalCta(props: SectionFinalCtaProps) {
             display: 'grid',
           }}
         >
-          <div
-            aria-label="Security certifications"
-            class="final-cta-badges"
-            style={{
-              'align-items': 'center',
-              color: 'color-mix(in srgb, var(--c2) 55%, var(--c4))',
-              display: 'flex',
-              opacity: 0.42,
-            }}
-          >
-            <IconIso
-              aria-label="ISO 27001"
-              class="final-cta-badge"
-              style={{ display: 'block' }}
-            />
-            <IconSoc2
-              aria-label="AICPA SOC 2"
-              class="final-cta-badge"
-              style={{ display: 'block' }}
-            />
-            <IconCasa
-              aria-label="CASA Tier 2"
-              class="final-cta-badge"
-              style={{ display: 'block', transform: 'scale(1.02)' }}
-            />
-          </div>
           <p
             class="final-cta-note"
             style={{
@@ -254,8 +225,6 @@ export function SectionFinalCta(props: SectionFinalCtaProps) {
             }}
           >
             Enterprise-grade security.
-            <br />
-            SOC 2 Type II certified.
           </p>
         </div>
       </section>

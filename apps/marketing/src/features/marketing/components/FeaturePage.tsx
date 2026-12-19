@@ -259,9 +259,9 @@ export function FeaturePageFaq(props: {
       </Show>
       {props.children}
       <p class="feature-page-reading-links">
-        Read our <a href="/privacy">Privacy Policy</a> or visit the{' '}
+        Read our <a href="/privacy">Privacy Policy</a> or our{' '}
         <a href="/docs/security" target="_blank" rel="noreferrer">
-          Trust Center
+          security page
         </a>
         .
       </p>

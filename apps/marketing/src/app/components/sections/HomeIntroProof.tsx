@@ -1,7 +1,4 @@
 import { onMount, Show } from 'solid-js';
-import IconCasa from '../../../assets/designs/design-casa.svg';
-import IconIso from '../../../assets/designs/design-iso.svg';
-import IconSoc2 from '../../../assets/designs/design-soc2.svg';
 import IconGithub from '../../../assets/icons/icon-github.svg';
 import LogoA16z from '../../../assets/logos/a16z.svg';
 import { analytics } from '../../utils/utilAnalytic';
@@ -176,29 +173,6 @@ export function HomeIntroProof() {
         <span class="home-proof-caption">Full open source</span>
       </a>
 
-      <span aria-hidden="true" class="home-proof-divider" />
-
-      <div class="home-proof-signal">
-        <div
-          aria-label="Security certifications"
-          class="home-proof-mark-row home-proof-badges"
-          style={{
-            'align-items': 'center',
-            color: 'color-mix(in srgb, var(--c2) 78%, var(--c4))',
-            display: 'flex',
-            opacity: 0.72,
-          }}
-        >
-          <IconIso aria-label="ISO 27001" class="home-proof-badge" />
-          <IconSoc2 aria-label="AICPA SOC 2" class="home-proof-badge" />
-          <IconCasa
-            aria-label="CASA Tier 2"
-            class="home-proof-badge"
-            style={{ transform: 'scale(1.02)' }}
-          />
-        </div>
-        <span class="home-proof-caption">Enterprise security</span>
-      </div>
     </section>
   );
 }
