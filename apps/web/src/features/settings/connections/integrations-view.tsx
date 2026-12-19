@@ -39,6 +39,7 @@ import { AddMcpPage } from './add-mcp-page';
 import { useAddPlugin } from './add-plugin';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
+import { ImportSkillsDialog } from './import-skills-dialog';
 import {
   type IntegrationItemHosts,
   useAgentProviderItem,
@@ -67,6 +68,7 @@ import {
 } from './model';
 import { pluginItem } from './plugin-rows';
 import { PluginsTabs } from './plugins-tabs';
+import { createPrompt, PromptsPanel } from './prompts-panel';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
 import { SkillsPanel, useSkillRows } from './skills-panel';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
@@ -240,6 +242,7 @@ function IntegrationsOverview(
   const { page, tab, setTab, browseTab, setBrowseTab } = view;
   const [query, setQuery] = createSignal('');
   const skills = useSkillRows();
+  const [importingSkills, setImportingSkills] = createSignal(false);
   // The search belongs to Browse: every other page starts without it, so the
   // tabs never filter by a query whose search bar is not on screen.
   const goTo = (next: 'list' | 'browse' | 'add-mcp') => {
@@ -403,6 +406,7 @@ function IntegrationsOverview(
     { value: 'apps' as const, label: 'Apps', count: otherLeftovers().length },
     { value: 'mcps' as const, label: 'MCPs', count: customLeftovers().length },
     { value: 'skills' as const, label: 'Skills', count: skills().length },
+    { value: 'prompts' as const, label: 'Prompts' },
   ]);
   const addMenu = () => (
     <Dropdown>
@@ -419,6 +423,16 @@ function IntegrationsOverview(
           <Dropdown.Item onSelect={() => openBrowse()}>
             <PlusIcon class="size-4" />
             Connect an app
+          </Dropdown.Item>
+          <Dropdown.Item
+            onSelect={() => fireAndForget(createPrompt(), 'create-prompt')}
+          >
+            <PlusIcon class="size-4" />
+            New prompt
+          </Dropdown.Item>
+          <Dropdown.Item onSelect={() => setImportingSkills(true)}>
+            <PlusIcon class="size-4" />
+            Import skills
           </Dropdown.Item>
         </Dropdown.Group>
       </Dropdown.Content>
@@ -587,7 +601,14 @@ function IntegrationsOverview(
               <PluginsTabs.Panel value="skills">
                 <SkillsPanel rows={skills} />
               </PluginsTabs.Panel>
+              <PluginsTabs.Panel value="prompts">
+                <PromptsPanel />
+              </PluginsTabs.Panel>
             </PluginsTabs>
+            <ImportSkillsDialog
+              open={importingSkills()}
+              onClose={() => setImportingSkills(false)}
+            />
           </div>
         </SettingsPage>
       </Match>
