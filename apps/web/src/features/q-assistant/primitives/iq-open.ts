@@ -19,3 +19,18 @@ export function litNavRow(state: {
   if (!state.homeShown) return undefined;
   return state.threadOpen ? 'iq' : 'home';
 }
+
+/**
+ * Whether a split's content is iQ's own thread. iQ also opens as its own page
+ * (`/agent/<id>`), where Home's view is not mounted to report it.
+ */
+export function isIqContent(
+  content: { type: string; id?: string } | undefined,
+  threadId: string | undefined
+): boolean {
+  return (
+    content?.type === 'agent' &&
+    threadId !== undefined &&
+    content.id === threadId
+  );
+}
