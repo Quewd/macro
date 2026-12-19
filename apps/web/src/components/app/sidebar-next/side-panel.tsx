@@ -3,8 +3,8 @@ import { navigationPanel } from '@app/components/view-shell/navigation-panel';
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
 import { APP_TOUR } from '@app/features/command/sidebar/tour';
-import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
+import { useIqOpen } from '@app/features/q-assistant/primitives/use-iq-open';
 import {
   assetsFoldersOpen,
   assetsPanel,
@@ -136,6 +136,7 @@ function panelRow(item: SidebarNextNavItem): SidebarNextNavItem {
 function IqRow() {
   const layout = useSplitLayout();
   const userId = useUserId();
+  const iqOpen = useIqOpen();
   const openIq = () => {
     const id = userId();
     if (!id) return;

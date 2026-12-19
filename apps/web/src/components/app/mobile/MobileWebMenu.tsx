@@ -2,11 +2,11 @@ import {
   SIDEBAR_NEW_BUTTON_CLASS,
   SidebarNewIcon,
 } from '@app/components/view-shell/ViewCreateButton';
-import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
 import {
   openQThread,
   syncQThread,
 } from '@app/features/q-assistant/primitives/q-thread';
+import { useIqOpen } from '@app/features/q-assistant/primitives/use-iq-open';
 import { useTeleprompterEntry } from '@app/features/teleprompter/primitives/use-teleprompter-entry';
 import { t } from '@app/lib/i18n';
 import { closeSheetsForNavigation } from '@app/lib/split-router/solid/use-history-sheet';
@@ -136,6 +136,7 @@ function MenuAccount(props: { onClick: () => void }) {
 export function MobileWebMenu() {
   const layout = useSplitLayout();
   const userId = useUserId();
+  const iqOpen = useIqOpen();
   const gates = useNavItemGates();
   const unread = useNavigationUnread();
   const teleprompter = useTeleprompterEntry();

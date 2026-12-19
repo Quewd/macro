@@ -1,5 +1,5 @@
 import { navigationPanel } from '@app/components/view-shell/navigation-panel';
-import { iqOpen } from '@app/features/q-assistant/primitives/iq-open';
+import { useIqOpen } from '@app/features/q-assistant/primitives/use-iq-open';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
@@ -26,6 +26,7 @@ function currentPage(): string | undefined {
 export function ViewSwitcher(props: { items: readonly SidebarNextNavItem[] }) {
   const analytics = useAnalytics();
   const layout = useSplitLayout();
+  const iqOpen = useIqOpen();
   const current = () => {
     const page = currentPage();
     if (!page) return undefined;
