@@ -3,7 +3,7 @@ import { useUserId } from '@core/context/user';
 import { thrownResultErrorHasCode, throwOnErr } from '@core/util/result';
 import { fetchWithAuth } from '@service-auth/fetch';
 import { useQuery } from '@tanstack/solid-query';
-import type { OrderScripts } from '../core/script-list';
+import { type OrderScripts, ownerAnswer } from '../core/script-list';
 import { teleprompterKeys } from './keys';
 
 const readScripts = () =>
@@ -42,8 +42,8 @@ const ENTRY = {
 
 /**
  * The scripts of the orders to film. The server answers only the
- * teleprompter's owner and refuses everyone else, so its answer is also what
- * shows or hides the teleprompter. `live` keeps the list up to date.
+ * teleprompter's owner; everyone else gets `owner: false` (older servers: a
+ * 404), so its answer is also what shows or hides the teleprompter. `live` keeps the list up to date.
  */
 export function useOrderScripts(options: { live?: boolean } = {}) {
   const userId = useUserId();
@@ -51,7 +51,7 @@ export function useOrderScripts(options: { live?: boolean } = {}) {
     ...scriptsQueryOptions(userId()),
     ...(options.live ? LIVE : ENTRY),
   }));
-  const answer = () => (query.isPending ? undefined : query.data);
+  const answer = () => (query.isPending ? undefined : ownerAnswer(query.data));
   return {
     scripts: () => answer()?.scripts,
     /** Only from an answer to this page: an old one can't tell what ended. */
@@ -60,7 +60,8 @@ export function useOrderScripts(options: { live?: boolean } = {}) {
         ? answer()?.delivered
         : undefined,
     loading: () => query.isPending,
-    refused: () => isRefused(query.error),
+    refused: () =>
+      isRefused(query.error) || query.data?.owner === false,
     retry: () => query.refetch(),
   };
 }

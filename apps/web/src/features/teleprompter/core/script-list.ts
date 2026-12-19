@@ -18,6 +18,15 @@ export interface OrderScripts {
   scripts: OrderScript[];
   /** Orders the client is reviewing: they come back when one wants changes. */
   delivered: string[];
+  /** False for every other account (always an empty list); older servers refused them with a 404 instead. */
+  owner?: boolean;
+}
+
+/** The owner's answer; nothing for an account that is not the owner. */
+export function ownerAnswer(
+  answer: OrderScripts | undefined
+): OrderScripts | undefined {
+  return answer?.owner === false ? undefined : answer;
 }
 
 /** One row of the script list. */

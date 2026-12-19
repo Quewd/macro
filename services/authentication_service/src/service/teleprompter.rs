@@ -57,6 +57,19 @@ pub struct OrderScripts {
     /// Orders the buyer is reviewing. One may come back as a revision, so the
     /// page keeps what the owner changed in its script.
     pub delivered: Vec<Uuid>,
+    /// False for every account but the owner's; their answer is always empty.
+    pub owner: bool,
+}
+
+impl OrderScripts {
+    /// The answer for an account that is not the teleprompter's owner.
+    pub fn not_owner() -> Self {
+        Self {
+            scripts: Vec::new(),
+            delivered: Vec::new(),
+            owner: false,
+        }
+    }
 }
 
 /// Reads the owner's scripts.
@@ -117,6 +130,7 @@ impl<S: OrderStore> Teleprompter<S> {
         Ok(OrderScripts {
             scripts: to_film.into_iter().map(OrderScript::from).collect(),
             delivered,
+            owner: true,
         })
     }
 }
