@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomInt, randomUUID } from 'node:crypto';
 import {
   chmodSync,
   existsSync,
@@ -61,8 +61,9 @@ if (cmd === 'init') {
     console.log(`REVIEWER_LOGIN_CODE_HASH=${sha256(code)}`);
   } else {
     if (!email) throw new Error('init needs --email');
-    // 16 URL-safe chars: ~95 bits, typeable, fits any code field.
-    const code = randomBytes(12).toString('base64url');
+    // 6 digits: the sign-in screen's code boxes take exactly six digits.
+    // The per-email code rate limit (5/min, 100/day) bounds guessing.
+    const code = String(randomInt(100000, 1000000));
     mkdirSync(dirname(envFile), { recursive: true });
     writeFileSync(
       envFile,
@@ -174,7 +175,7 @@ async function seed() {
       if (!id || !url) throw new Error(`create_document gave no id/url for ${d.name}`);
       m.documents.push(id);
       saveManifest(m);
-      const put = await fetch(url, { method: 'PUT', body: bytes, headers: { 'Content-Type': 'text/markdown' } });
+      const put = await fetch(url, { method: 'PUT', body: bytes, headers: { 'Content-Type': 'text/markdown', 'x-amz-checksum-sha256': createHash('sha256').update(bytes).digest('base64') } });
       if (!put.ok) throw new Error(`upload of ${d.name} -> ${put.status}`);
     } else console.log(`[dry-run] PUT <presigned> ${bytes.length} bytes (${d.name})`);
   }
@@ -190,8 +191,14 @@ async function seed() {
 async function undo() {
   const m = loadManifest();
   for (const id of m.quips) await send('DELETE', `/dss/quips/${id}`);
-  for (const id of m.documents) await send('DELETE', `/dss/documents/${id}/permanent`);
-  for (const id of m.projects.slice().reverse()) await send('DELETE', `/dss/projects/${id}/permanent`);
+  for (const id of m.documents) {
+    await send('DELETE', `/dss/documents/${id}`);
+    await send('DELETE', `/dss/documents/${id}/permanent`);
+  }
+  for (const id of m.projects.slice().reverse()) {
+    await send('DELETE', `/dss/projects/${id}`);
+    await send('DELETE', `/dss/projects/${id}/permanent`);
+  }
   saveManifest({ projects: [], documents: [], quips: [] });
   console.log(`removed: ${m.quips.length} quip, ${m.documents.length} files, ${m.projects.length} folders`);
 }
