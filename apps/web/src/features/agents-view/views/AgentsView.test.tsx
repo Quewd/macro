@@ -271,6 +271,16 @@ vi.mock('@entity', () => ({ ListEntityMetadataQueryProvider: state.pass }));
 vi.mock('@notifications/mark-row-seen', () => ({
   markRowNotificationsSeenOnOpen: () => {},
 }));
+vi.mock('../queries/conversation-sections', async () => {
+  const { EMPTY_SECTIONS } = await import('../core/conversation-sections');
+  return {
+    useConversationSections: () => ({
+      doc: () => EMPTY_SECTIONS,
+      loaded: () => false,
+      update: () => {},
+    }),
+  };
+});
 vi.mock('@queries/agent-session/warm', () => ({
   useWarmAgentSessionQuery: () => {},
 }));

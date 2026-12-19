@@ -64,6 +64,24 @@ vi.mock('@app/components/view-shell', async () => ({
   },
   ViewSidebar: { Toggle: () => <button aria-label="Show sidebar" /> },
 }));
+vi.mock('@core/context/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@core/context/user')>()),
+  useUserId: () => () => 'user',
+}));
+vi.mock('@components/app/GlobalAppState', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@components/app/GlobalAppState')>()),
+  useGlobalNotificationSource: () => ({}) as never,
+}));
+vi.mock('./queries/conversation-sections', async () => {
+  const { EMPTY_SECTIONS } = await import('./core/conversation-sections');
+  return {
+    useConversationSections: () => ({
+      doc: () => EMPTY_SECTIONS,
+      loaded: () => false,
+      update: () => {},
+    }),
+  };
+});
 vi.mock('@queries/favorites/favorites', () => ({
   useFavoritesData: () => () => ({ favorites: favoriteRows.items }),
 }));

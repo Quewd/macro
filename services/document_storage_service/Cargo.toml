@@ -113,6 +113,10 @@ connection = { path = "../../crates/connection", default-features = false, featu
 ] }
 connection_gateway_client = { path = "../../crates/connection_gateway_client" }
 contacts = { path = "../../crates/contacts", features = ["directory-names", "picture-fanout"] }
+conversation_sections = { path = "../../crates/conversation_sections", features = [
+  "inbound",
+  "postgres",
+] }
 channel_labels = { path = "../../crates/channel_labels", features = [
   "inbound",
   "postgres",

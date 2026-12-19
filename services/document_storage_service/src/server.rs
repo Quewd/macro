@@ -3028,6 +3028,12 @@ async fn run_server() -> anyhow::Result<()> {
         ),
         favorites_service,
         favorites_mutation_service,
+        conversation_sections_state: conversation_sections::inbound::SectionsRouterState::new(
+            Arc::new(conversation_sections::outbound::PgSectionsRepo::new(
+                db.clone(),
+            )),
+            authorization_state.clone(),
+        ),
         channel_labels_state: ChannelLabelsRouterState::new(
             Arc::new(ChannelLabelsServiceImpl::new(PgChannelLabelsRepo::new(
                 db.clone(),

@@ -1,0 +1,37 @@
+[package]
+edition = "2024"
+name = "conversation_sections"
+publish = false
+version = "0.1.0"
+
+[features]
+default = []
+inbound = [
+  "dep:axum",
+  "dep:quewd_authorization",
+  "dep:model-error-response",
+  "dep:utoipa",
+]
+postgres = ["dep:sqlx"]
+
+[dependencies]
+axum = { workspace = true, optional = true }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_user_id = { path = "../quewd_user_id" }
+model-error-response = { path = "../model-error-response", optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true, optional = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+utoipa = { workspace = true, optional = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+http-body-util = { workspace = true }
+model_user = { path = "../model_user" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+rootcause = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tower = { workspace = true }
+uuid = { workspace = true, features = ["v7"] }
