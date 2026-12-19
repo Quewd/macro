@@ -8,11 +8,12 @@ import {
   MenuSeparator,
   SubTrigger,
 } from '@core/component/ContextMenu';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import DotsIcon from '@icon/system/regular/dots-three.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { Dropdown, SingleSelectCheck } from '@ui';
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import type { SectionSort } from '../../core/conversation-sections';
 
 export type SectionMenuActions = {
@@ -32,6 +33,34 @@ const SORTS: { value: SectionSort; label: () => string }[] = [
   { value: 'created', label: () => t('conversationSections.sortDateCreated') },
   { value: 'name', label: () => t('conversationSections.sortName') },
 ];
+
+function SortRadios(props: {
+  sort: SectionSort;
+  onSort: (sort: SectionSort) => void;
+}) {
+  return (
+    <ContextMenu.RadioGroup
+      value={props.sort}
+      onChange={(value) => {
+        const option = SORTS.find((sort) => sort.value === value);
+        if (option) props.onSort(option.value);
+      }}
+    >
+      <For each={SORTS}>
+        {(option) => (
+          <ContextMenu.RadioItem
+            class={MENU_ITEM_CLASS}
+            value={option.value}
+            closeOnSelect
+          >
+            <span class="flex-1">{option.label()}</span>
+            <SingleSelectCheck active={props.sort === option.value} />
+          </ContextMenu.RadioItem>
+        )}
+      </For>
+    </ContextMenu.RadioGroup>
+  );
+}
 
 /** The section's "..." menu: rename, sort, mark read, archive, new, remove. */
 export function SectionMenu(
@@ -60,7 +89,7 @@ export function SectionMenu(
       <DropdownMenu.Portal>
         <ContextMenuContent
           contentComponent={DropdownMenu.Content}
-          class="min-w-48"
+          class="min-w-48 max-w-[calc(100vw-1rem)]"
           onCloseAutoFocus={(event) => {
             if (document.querySelector('[role="dialog"]'))
               event.preventDefault();
@@ -71,35 +100,26 @@ export function SectionMenu(
               text={t('conversationSections.rename')}
               onClick={props.onRename}
             />
-            <ContextMenu.Sub>
-              <SubTrigger text={t('conversationSections.sortBy')} />
-              <ContextMenuContent submenu class="min-w-44">
-                <MenuGroup>
-                  <ContextMenu.RadioGroup
-                    value={props.sort}
-                    onChange={(value) => {
-                      const option = SORTS.find((sort) => sort.value === value);
-                      if (option) props.onSort(option.value);
-                    }}
-                  >
-                    <For each={SORTS}>
-                      {(option) => (
-                        <ContextMenu.RadioItem
-                          class={MENU_ITEM_CLASS}
-                          value={option.value}
-                          closeOnSelect
-                        >
-                          <span class="flex-1">{option.label()}</span>
-                          <SingleSelectCheck
-                            active={props.sort === option.value}
-                          />
-                        </ContextMenu.RadioItem>
-                      )}
-                    </For>
-                  </ContextMenu.RadioGroup>
-                </MenuGroup>
-              </ContextMenuContent>
-            </ContextMenu.Sub>
+            <Show
+              when={!isTouchDevice()}
+              fallback={
+                <>
+                  <div class="px-2 pt-1.5 pb-0.5 text-xs font-medium text-ink-muted">
+                    {t('conversationSections.sortBy')}
+                  </div>
+                  <SortRadios sort={props.sort} onSort={props.onSort} />
+                </>
+              }
+            >
+              <ContextMenu.Sub>
+                <SubTrigger text={t('conversationSections.sortBy')} />
+                <ContextMenuContent submenu class="min-w-44">
+                  <MenuGroup>
+                    <SortRadios sort={props.sort} onSort={props.onSort} />
+                  </MenuGroup>
+                </ContextMenuContent>
+              </ContextMenu.Sub>
+            </Show>
           </MenuGroup>
           <MenuSeparator />
           <MenuGroup>

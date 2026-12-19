@@ -23,10 +23,10 @@ import {
 } from '@core/util/fetchWithToken';
 import { registerClient } from '@core/util/mockClient';
 import { isTauri } from '@core/util/platform';
-import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { platformFetch } from '@core/util/platformFetch';
 import type { ResultError } from '@core/util/result';
 import { type SafeFetchInit, statusError } from '@core/util/safeFetch';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import type { IDocumentStorageServiceFile } from '@filesystem/file';
 import type { SerializedEditorState } from 'lexical';
 import { err, ok, type Result } from 'neverthrow';

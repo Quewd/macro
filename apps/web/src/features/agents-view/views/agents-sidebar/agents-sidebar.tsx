@@ -12,7 +12,7 @@ import { unreadFilterFn } from '@entity/utils/filter';
 import FolderPlusIcon from '@icon/system/regular/folder-simple-plus.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, cn } from '@ui';
-import { children, createSignal, For, type JSX, Show } from 'solid-js';
+import { children, createSignal, type JSX, Show } from 'solid-js';
 import { AgentCreateMenu } from '../../components/AgentsSidebar';
 import { AgentsSidebarFooter } from '../../components/agents-sidebar/footer';
 import { AgentsSidebarHeader } from '../../components/agents-sidebar/header';
@@ -27,8 +27,7 @@ import {
   conversationDropTarget,
 } from '../../components/conversation-sections/drag';
 import { MoveToSectionItems } from '../../components/conversation-sections/move-menu';
-import { ConversationSectionBlock } from '../../components/conversation-sections/section-block';
-import { SectionMenu } from '../../components/conversation-sections/section-menu';
+import { ConversationSectionList } from '../../components/conversation-sections/section-list';
 import { ConversationSkeleton } from '../../components/conversation-skeleton/conversation-skeleton';
 import { ConversationSortControl } from '../../components/conversation-sort/conversation-sort';
 import { SessionStatusGlyph } from '../../components/session-status-glyph/session-status-glyph';
@@ -389,50 +388,12 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
                 aria-busy={props.loading || props.loadingNextPage}
                 onScroll={onScroll}
               >
-                <For each={sectionsCtl.sections()}>
-                  {(entry) => (
-                    <Show when={!filtering() || entry.items.length > 0}>
-                      <ConversationSectionBlock
-                        section={entry.section}
-                        items={entry.items}
-                        suggested={sectionsCtl.suggested()}
-                        hasUnread={unreadFilterFn}
-                        renderRow={(item) => renderRows([item])}
-                        onOpenChange={(open) =>
-                          sectionsCtl.setOpen(entry.section.id, open)
-                        }
-                        onNewChat={() => sectionsCtl.newChat(entry.section)}
-                        onDropConversation={(identity) =>
-                          sectionsCtl.moveByIdentity(identity, entry.section.id)
-                        }
-                        onKeep={sectionsCtl.keep}
-                        onUndo={sectionsCtl.undo}
-                        menu={
-                          <SectionMenu
-                            name={entry.section.name}
-                            sort={entry.section.sort}
-                            canMarkRead={sectionsCtl.canMarkRead(entry.section)}
-                            canArchive={sectionsCtl.canArchive(entry.section)}
-                            onRename={() => sectionsCtl.rename(entry.section)}
-                            onSort={(sort) =>
-                              sectionsCtl.setSort(entry.section.id, sort)
-                            }
-                            onMarkAllRead={() =>
-                              sectionsCtl.markAllRead(entry.section)
-                            }
-                            onArchive={() =>
-                              sectionsCtl.archiveAll(entry.section)
-                            }
-                            onNewSection={() => sectionsCtl.newSection()}
-                            onRemove={() =>
-                              sectionsCtl.remove(entry.section.id)
-                            }
-                          />
-                        }
-                      />
-                    </Show>
-                  )}
-                </For>
+                <ConversationSectionList
+                  controller={sectionsCtl}
+                  hasUnread={unreadFilterFn}
+                  renderRow={(item) => renderRows([item])}
+                  hideEmpty={filtering()}
+                />
                 <div
                   data-conversation-recent=""
                   class={cn(

@@ -23,8 +23,7 @@ import {
 } from 'solid-js';
 import { AgentBubble } from './components/agent-bubble/agent-bubble';
 import { MoveToSectionButton } from './components/conversation-sections/move-menu';
-import { ConversationSectionBlock } from './components/conversation-sections/section-block';
-import { SectionMenu } from './components/conversation-sections/section-menu';
+import { ConversationSectionList } from './components/conversation-sections/section-list';
 import { ConversationSkeleton } from './components/conversation-skeleton/conversation-skeleton';
 import { PhoneListSection } from './components/phone-list-section';
 import { SessionStatusGlyph } from './components/session-status-glyph/session-status-glyph';
@@ -375,60 +374,17 @@ export function PhoneAgentsList(props: {
                     class="flex flex-col gap-3 [--sidebar-action-inset:8px] [--sidebar-control-size:36px] [--sidebar-item-inset:12px] [--sidebar-row-height:44px]"
                     data-phone-sections=""
                   >
-                    <For each={sectionsCtl.sections()}>
-                      {(entry) => (
+                    <ConversationSectionList
+                      phone
+                      controller={sectionsCtl}
+                      hasUnread={unreadFilterFn}
+                      renderRow={(item) => renderRows([item])}
+                      frame={(block) => (
                         <div class="rounded-[20px] bg-surface-3 py-1">
-                          <ConversationSectionBlock
-                            phone
-                            section={entry.section}
-                            items={entry.items}
-                            suggested={sectionsCtl.suggested()}
-                            hasUnread={unreadFilterFn}
-                            renderRow={(item) => renderRows([item])}
-                            onOpenChange={(open) =>
-                              sectionsCtl.setOpen(entry.section.id, open)
-                            }
-                            onNewChat={() => sectionsCtl.newChat(entry.section)}
-                            onDropConversation={(identity) =>
-                              sectionsCtl.moveByIdentity(
-                                identity,
-                                entry.section.id
-                              )
-                            }
-                            onKeep={sectionsCtl.keep}
-                            onUndo={sectionsCtl.undo}
-                            menu={
-                              <SectionMenu
-                                name={entry.section.name}
-                                sort={entry.section.sort}
-                                canMarkRead={sectionsCtl.canMarkRead(
-                                  entry.section
-                                )}
-                                canArchive={sectionsCtl.canArchive(
-                                  entry.section
-                                )}
-                                onRename={() =>
-                                  sectionsCtl.rename(entry.section)
-                                }
-                                onSort={(sort) =>
-                                  sectionsCtl.setSort(entry.section.id, sort)
-                                }
-                                onMarkAllRead={() =>
-                                  sectionsCtl.markAllRead(entry.section)
-                                }
-                                onArchive={() =>
-                                  sectionsCtl.archiveAll(entry.section)
-                                }
-                                onNewSection={() => sectionsCtl.newSection()}
-                                onRemove={() =>
-                                  sectionsCtl.remove(entry.section.id)
-                                }
-                              />
-                            }
-                          />
+                          {block}
                         </div>
                       )}
-                    </For>
+                    />
                     <Button
                       variant="ghost"
                       size="sm"
