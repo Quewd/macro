@@ -143,6 +143,7 @@ import {
   recordLessonHandler,
 } from './Lessons';
 import { listEntitiesHandler } from './ListEntities';
+import { listLibraryItemsHandler, readLibraryFileHandler } from './Library';
 import { listInboxesHandler } from './ListInboxes';
 import { listLabelsHandler } from './ListLabels';
 import { listTagsHandler } from './ListTags';
@@ -378,6 +379,8 @@ const toolHandlers: ToolHandlerMap<RenderContext> = {
   GetLessons: getLessonsHandler,
   RateLesson: rateLessonHandler,
   RecordLesson: recordLessonHandler,
+  ListLibraryItems: listLibraryItemsHandler,
+  ReadLibraryFile: readLibraryFileHandler,
   ReadMemory: readMemoryHandler,
   UpdateMemory: updateMemoryHandler,
   GetUserActivity: getUserActivityHandler,

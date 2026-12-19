@@ -10982,6 +10982,91 @@ export interface LessonsForTask {
   lessons: Lesson[];
 }
 /**
+ * List what is in the person's Quewd Assets library: the folders and files directly inside one folder, or every folder and file whose name contains a word. With no arguments it lists the top level. Use it to look inside a folder, then ReadLibraryFile to open a file. Returns ids, names, types and sizes only; it never returns file contents.
+ */
+export interface ListLibraryItems {
+  /**
+   * The id of the folder to look inside, from an earlier ListLibraryItems result or from the user's request. Leave empty for the top level.
+   */
+  folderId?: string | null;
+  /**
+   * Only items whose name contains this text. Without folderId this searches the whole library.
+   */
+  nameContains?: string | null;
+}
+export interface ListLibraryItemsResponse {
+  /**
+   * The folder that was listed. Empty at the top level or for a name search.
+   */
+  folder?: LibraryFolder | null;
+  files: LibraryFileEntry[];
+  folders: LibraryFolder[];
+  /**
+   * Said when the library has nothing to list.
+   */
+  note?: string | null;
+  /**
+   * True when more items matched than are listed here: narrow with nameContains.
+   */
+  truncated: boolean;
+}
+export interface LibraryFolder {
+  id: string;
+  name: string;
+  path: string;
+}
+export interface LibraryFileEntry {
+  id: string;
+  /**
+   * video, image, audio or document.
+   */
+  kind: string;
+  mime?: string | null;
+  name: string;
+  sizeBytes?: number | null;
+}
+/**
+ * Read a file from the person's Quewd Assets library. Text files, Word documents and PDFs come back as text. Images, video and audio come back as details plus a short-lived link (the link works for about an hour); you cannot see inside them, so describe only what the details say. Use ListLibraryItems first to get the file id.
+ */
+export interface ReadLibraryFile {
+  /**
+   * The file id from ListLibraryItems.
+   */
+  fileId: string;
+  /**
+   * The most characters of text to return. Defaults to 20000, at most 60000. The answer says when the text was cut.
+   */
+  maxChars?: number | null;
+}
+export interface ReadLibraryFileResponse {
+  /**
+   * The folder path the file is in, when it has one.
+   */
+  folderPath?: string | null;
+  id: string;
+  kind: string;
+  mime?: string | null;
+  name: string;
+  /**
+   * Why there is no text, or what to do next.
+   */
+  note?: string | null;
+  sizeBytes?: number | null;
+  /**
+   * The file's text. Empty for images, video, audio and unreadable files.
+   */
+  text?: string | null;
+  /**
+   * Characters in the whole text, when it was cut short.
+   */
+  totalChars?: number | null;
+  truncated: boolean;
+  /**
+   * Short-lived signed link to the stored copy.
+   */
+  url?: string | null;
+}
+/**
  * One lesson, as stored.
  */
 export interface Lesson {
