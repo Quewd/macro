@@ -72,4 +72,11 @@ describe('workspace palette', () => {
     expect(mocks.save).toHaveBeenCalledOnce();
     expect(mocks.update).not.toHaveBeenCalled();
   });
+  it('pins Quewd blue when a saved sign-up draft carries the retired gold or violet', () => {
+    applyWorkspaceAccent('#f4c65c', 'person');
+    expect(mocks.token).toHaveBeenCalledWith('accent', '#089DEF');
+    vi.clearAllMocks();
+    applyWorkspaceAccent('#b8a1ed', 'person');
+    expect(mocks.token).toHaveBeenCalledWith('accent', '#089DEF');
+  });
 });

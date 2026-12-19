@@ -187,7 +187,7 @@ test('desktop sign-up: slides, Google, then onboarding resumes at the work inbox
   await openFixture(page, '/?page=signup', { ssoEmail: 'founder@acme.com' });
   await page
     .locator('label')
-    .filter({ has: page.getByRole('radio', { name: 'Lilac' }) })
+    .filter({ has: page.getByRole('radio', { name: 'Mint' }) })
     .click();
   await page.getByRole('button', { name: 'Get started' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
@@ -210,7 +210,7 @@ test('desktop sign-up: slides, Google, then onboarding resumes at the work inbox
         JSON.parse(sessionStorage.getItem('auth-fixture:onboarding') ?? '{}')
           .accent
     )
-  ).toBe('#b8a1ed');
+  ).toBe('#65d8ac');
 });
 
 for (const { name, path } of [
@@ -223,7 +223,7 @@ for (const { name, path } of [
     await openFixture(page, path);
     await page
       .locator('label')
-      .filter({ has: page.getByRole('radio', { name: 'Lilac' }) })
+      .filter({ has: page.getByRole('radio', { name: 'Mint' }) })
       .click();
     await page.getByRole('button', { name: 'Get started' }).click();
     await page.getByRole('button', { name: 'Continue' }).click();
@@ -252,7 +252,7 @@ for (const { name, path } of [
           JSON.parse(sessionStorage.getItem('auth-fixture:onboarding') ?? '{}')
             .accent
       )
-    ).toBe('#b8a1ed');
+    ).toBe('#65d8ac');
   });
 }
 

@@ -14,6 +14,7 @@ import type {
 } from '../types/themeTypes';
 import { convertOklchTo, tryGetOklch } from '../utils/colorUtil';
 import { resolveThemeColors } from '../utils/resolvedThemeColors';
+import { withoutRetiredAccent } from '../utils/retired-accents';
 import { normalizeThemeColorTokens } from '../utils/themeColorTokens';
 import {
   convertThemev0v1,
@@ -96,7 +97,9 @@ setUserThemes(
       return [
         {
           ...theme,
-          colorTokens: normalizeThemeColorTokens(theme.colorTokens, theme.mode),
+          colorTokens: withoutRetiredAccent(
+            normalizeThemeColorTokens(theme.colorTokens, theme.mode)
+          ),
         },
       ];
     }

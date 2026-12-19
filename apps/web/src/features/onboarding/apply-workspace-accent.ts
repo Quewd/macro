@@ -7,6 +7,7 @@ import {
   themeMode,
   userThemes,
 } from '@theme/signals/themeSignals';
+import { blueIfRetiredAccent } from '@theme/utils/retired-accents';
 import {
   applyTheme,
   saveTheme,
@@ -20,7 +21,7 @@ export function applyWorkspaceAccent(color: string, userId: string) {
   const storageKey = `onboarding-theme:${userId}:${mode}`;
   const existingId = sessionStorage.getItem(storageKey);
   applyTheme(mode === 'dark' ? DEFAULT_DARK_THEME : DEFAULT_LIGHT_THEME);
-  updateLiveThemeColorToken('accent', color);
+  updateLiveThemeColorToken('accent', blueIfRetiredAccent(color));
   const name = `My workspace ${mode}`;
   if (existingId && userThemes().some((theme) => theme.id === existingId)) {
     updateTheme(existingId, name);

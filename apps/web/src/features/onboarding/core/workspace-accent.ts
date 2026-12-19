@@ -1,9 +1,9 @@
+// No gold or violet: Quewd is blue and white (docs/BRAND.md). A saved
+// "Amber" or "Lilac" choice falls back to Quewd blue via workspaceAccentNamed.
 export const WORKSPACE_ACCENTS = [
   { name: 'Quewd', color: '#089DEF' },
   { name: 'Pearl', color: '#e8e2db' },
-  { name: 'Lilac', color: '#b8a1ed' },
   { name: 'Coral', color: '#f77d67' },
-  { name: 'Amber', color: '#f4c65c' },
   { name: 'Mint', color: '#65d8ac' },
   { name: 'Sky', color: '#7abde5' },
 ] as const;
