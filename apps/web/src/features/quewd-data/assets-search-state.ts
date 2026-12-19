@@ -26,6 +26,7 @@ const [searchOwnedByMe, setSearchOwnedByMe] = createSignal(false);
  * results take over the window. Before that, typing only offers suggestions.
  */
 const [searchSubmitted, setSearchSubmitted] = createSignal(false);
+
 export { searchSubmitted, setSearchSubmitted };
 
 /** Drops every filter: a new search starts unfiltered. */

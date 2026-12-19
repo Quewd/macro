@@ -1,12 +1,12 @@
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
+import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
   QuewdSearchView,
   searchesLibrary,
 } from '@app/features/quewd-data/imported-search';
-import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,

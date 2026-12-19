@@ -7,6 +7,7 @@ import { UploadsSearchResults } from '../views/shared/uploads-search-results';
 import '@fontsource-variable/inter';
 import '@app/index.css';
 
+import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { replaceQuewdDrive } from '@app/features/quewd-data/drive-api';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
@@ -15,7 +16,6 @@ import {
 } from '@app/features/quewd-data/imported-search';
 import type { QuewdItem } from '@app/features/quewd-data/model';
 import { QuewdFileViewer } from '@app/features/quewd-data/QuewdFileViewer';
-import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
