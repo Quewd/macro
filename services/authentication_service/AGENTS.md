@@ -31,6 +31,9 @@ FusionAuth `user.create` webhook, not the precheck routes. Docs:
   consumers are pure (`src/domain/stripe_consumers.rs`).
 - Computers are free: nothing here bills one. Set `COMPUTERS_AGENT_EFFECTS=true`
   wherever the rollout is on, or agent effects wait in the outbox.
+- `POST /link/gmail` (reconnects too) needs `GMAIL_CONNECTIONS_ALLOWED`: unset
+  is closed to everyone. Open it to `everyone` only once the published privacy
+  policy covers Google data.
 - New Outlook connections need `OUTLOOK_CONNECTIONS_ENABLED` and the user's
   `enable-outlook` flag; reconnects read neither.
 - Session codes redeem once; never record the code, a `token=` URL or a refresh

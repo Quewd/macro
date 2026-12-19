@@ -139,6 +139,7 @@ async fn run_server() -> anyhow::Result<()> {
             .signup_policy()
             .context("invalid signup policy configuration")?,
     );
+    let gmail_access = Arc::new(config.gmail_access()?);
     let gtm_invite_config = config
         .gtm_invite_config()
         .context("invalid GTM invite link configuration")?;
@@ -1192,6 +1193,7 @@ async fn run_server() -> anyhow::Result<()> {
             rate_limit_service: rate_limit,
             event_broker: macro_event_broker.clone(),
             calendar_scope_enabled: config.calendar_scope_enabled,
+            gmail_access,
             sign_in_providers: crate::api::context::SignInProviders::new(
                 &sign_in_url,
                 Some(&config.google_client_id.to_string()),

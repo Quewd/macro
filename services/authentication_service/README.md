@@ -22,6 +22,7 @@ FusionAuth-created users.
 | Setting | Format | Default |
 | --- | --- | --- |
 | `DEVELOPMENT_SIGNUP_ALLOWLIST_JSON` | JSON array of exact email-address strings | No default |
+| `GMAIL_CONNECTIONS_ALLOWED` | `everyone`, or a JSON array of the account email addresses that may connect a Google account | Nobody when absent or blank; malformed fails startup |
 | `DEVELOPMENT_BYPASS_SIGNUP_ALLOWLIST` | Exactly `true` or `false` | `false` when absent |
 
 Synthetic allowlist example only:

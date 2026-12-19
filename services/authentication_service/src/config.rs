@@ -1,6 +1,7 @@
 use std::sync::LazyLock;
 
 use crate::account_link_state::AccountLinkStateKey;
+use crate::service::gmail_access::GmailAccess;
 use crate::service::signup_policy::SignupPolicy;
 use anyhow::Context;
 use database_env_vars::{DatabaseUrl, RedisUri};
@@ -72,6 +73,8 @@ maybe_env_vars! {
     pub struct PosthogApiKey;
     pub struct PosthogHost;
     pub struct LoopsApiKey;
+    /// Who may connect a Google account (see [`GmailAccess`]).
+    pub struct GmailConnectionsAllowed;
     /// JSON array of exact email addresses allowed to sign up in Develop.
     pub struct DevelopmentSignupAllowlistJson;
     /// Stripe promotion code GTM invite links grant at checkout. Defaults to `1MF`.
@@ -319,6 +322,9 @@ pub struct Config {
     /// calendar feature isn't using yet.
     #[macro_config_default(false)]
     pub calendar_scope_enabled: bool,
+    /// Who may connect a Google account: `everyone`, or a JSON array of the
+    /// accounts' email addresses. Unset or blank, nobody may.
+    pub gmail_connections_allowed: GmailConnectionsAllowed,
 }
 
 /// Complete Microsoft OAuth credentials used to enable Outlook account linking.
@@ -517,6 +523,12 @@ impl Config {
             self.development_bypass_signup_allowlist,
             &self.development_signup_allowlist_json,
         )
+    }
+
+    /// Who may connect a Google account.
+    pub fn gmail_access(&self) -> anyhow::Result<GmailAccess> {
+        GmailAccess::parse(self.gmail_connections_allowed.value())
+            .context("GMAIL_CONNECTIONS_ALLOWED is invalid")
     }
 
     /// Resolves the offer GTM invite links carry.
