@@ -3,7 +3,7 @@
   "version": "2.0.22",
   "bundle": {
     "iOS": {
-      "bundleVersion": "205"
+      "bundleVersion": "206"
     }
   },
   "identifier": "com.quewd.mobile",

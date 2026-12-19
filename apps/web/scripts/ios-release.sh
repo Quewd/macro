@@ -45,7 +45,7 @@ APP_DIR="$(\cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source scripts/ios-native-env.sh
 
 IOS_CONF="tauri/src-tauri/tauri.ios.conf.json"
-TAURI_CONF="tauri/src-tauri/tauri.conf.json"
+TAURI_CONF="tauri/src-tauri/tauri.ios.conf.json"
 IPA_DIR="tauri/src-tauri/gen/apple/build/arm64"
 
 BUMP=1
