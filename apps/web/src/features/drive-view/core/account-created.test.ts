@@ -32,7 +32,11 @@ describe('systemFolderCreated', () => {
 
   it('is empty only when nothing is known', () => {
     expect(
-      systemFolderCreated({ folders: [undefined], items: [], account: undefined })
+      systemFolderCreated({
+        folders: [undefined],
+        items: [],
+        account: undefined,
+      })
     ).toBeUndefined();
   });
 

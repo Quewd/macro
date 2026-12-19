@@ -1,6 +1,8 @@
+type DateLike = string | number | Date | null | undefined;
+
 /** The oldest valid date of the list, as the original ISO string. */
 export function oldestDate(
-  dates: readonly (string | number | Date | null | undefined)[]
+  dates: readonly DateLike[]
 ): string | undefined {
   let best: { at: number; iso: string } | undefined;
   for (const raw of dates) {
@@ -18,9 +20,9 @@ export function oldestDate(
  * oldest item the account owns, else the account's own creation date.
  */
 export function systemFolderCreated(input: {
-  folders: readonly (string | undefined)[];
-  items: readonly (string | number | undefined)[];
-  account: string | undefined;
+  folders: readonly DateLike[];
+  items: readonly DateLike[];
+  account: DateLike;
 }): string | undefined {
   return (
     oldestDate(input.folders) ??
