@@ -1900,6 +1900,14 @@ export const authServiceClient = {
     ).map(() => undefined);
   },
 
+  async leaveTeam() {
+    return (
+      await fetchWithAuth<{}>(`${authHost}/team/leave`, {
+        method: 'DELETE',
+      })
+    ).map(() => undefined);
+  },
+
   async deleteTeam() {
     return (
       await fetchWithAuth<{}>(`${authHost}/team`, {

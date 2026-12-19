@@ -86,6 +86,8 @@ type Sources = {
   readJoinedChannels?: (
     signal: AbortSignal
   ) => Promise<readonly JoinedChannel[]>;
+  /** Whether the viewer is signed in; the app's user context by default. */
+  signedIn?: Accessor<boolean | undefined>;
 };
 
 type JoinedChannel = {
@@ -124,7 +126,7 @@ export type SectionNotificationView = {
  */
 export function createChannelNotificationSettings(sources: Sources) {
   const flag = useFeatureFlag(enableChannelNotificationSettings);
-  const isAuthenticated = useIsAuthenticated();
+  const isAuthenticated = sources.signedIn ?? useIsAuthenticated();
   const enabled = () =>
     notificationSettingsEnabled(flag().enabled, isAuthenticated());
   const channelQuery = useChannelNotificationSettingsQuery(enabled);

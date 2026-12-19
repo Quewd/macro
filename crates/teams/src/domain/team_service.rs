@@ -1852,6 +1852,31 @@ where
         self.remove_member(team_id, user_id, removed_by_id).await
     }
 
+    #[tracing::instrument(skip(self, entity_access_receipt), fields(team_id = %entity_access_receipt.entity().entity_id), err)]
+    async fn leave_team(
+        &self,
+        entity_access_receipt: EntityAccessReceipt<MemberTeamRole>,
+    ) -> Result<(), RemoveUserFromTeamError> {
+        let team_id =
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+        let user_id = entity_access_receipt
+            .get_authenticated_user()
+            .map_err(|e| RemoveUserFromTeamError::TeamError(TeamError::AccessError(e)))?
+            .clone()
+            .into_owned();
+
+        if self
+            .team_repository
+            .is_seat_included(&team_id, &user_id)
+            .await?
+        {
+            return Err(RemoveUserFromTeamError::AgentTeammate);
+        }
+
+        // The repository refuses the owner, who deletes the team instead.
+        self.remove_member(team_id, &user_id, user_id.clone()).await
+    }
+
     #[tracing::instrument(skip(self), err)]
     async fn remove_team_agent(
         &self,

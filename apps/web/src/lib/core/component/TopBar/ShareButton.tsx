@@ -441,6 +441,8 @@ interface TeamShareControls {
   setAccessLevel: (scope: TeamShareScope) => void;
   /** Noun for the copy, e.g. "document" or "chat". */
   itemNoun: string;
+  /** The owner's team, named on the Share tab's whole-team row. */
+  teamName: string;
   scopeOptions: ReadonlyArray<{ value: TeamShareScope; label: string }>;
 }
 
@@ -453,21 +455,44 @@ function teamShareOnOwnCard(
     : undefined;
 }
 
-function TeamAccessSection(props: { teamShare: TeamShareControls }) {
+function TeamAccessSection(props: {
+  teamShare: TeamShareControls;
+  /** The Share tab's row: the whole team as one recipient. */
+  wholeTeam?: boolean;
+}) {
   const teamShareScope = () => getTeamShareScope(props.teamShare.accessLevel);
 
   return (
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-col gap-1">
-        <span class="font-medium">Team access</span>
-        <p class="text-sm text-ink-muted">
-          Share this {props.teamShare.itemNoun} directly with the owner's team.
-        </p>
+        <Show
+          when={props.wholeTeam}
+          fallback={
+            <>
+              <span class="font-medium">Team access</span>
+              <p class="text-sm text-ink-muted">
+                Share this {props.teamShare.itemNoun} directly with the owner's
+                team.
+              </p>
+            </>
+          }
+        >
+          <span class="font-medium">
+            Everyone on {props.teamShare.teamName}
+          </span>
+          <p class="text-sm text-ink-muted">
+            The whole team gets access. Nobody is messaged.
+          </p>
+        </Show>
       </div>
       <Dropdown>
         <Dropdown.Trigger
           variant="secondary"
-          aria-label="Team access"
+          aria-label={
+            props.wholeTeam
+              ? `Access for everyone on ${props.teamShare.teamName}`
+              : 'Team access'
+          }
           class="min-w-16.75 py-1 pl-2 pr-1 flex items-center gap-1"
         >
           {getTeamShareScopeCopy(teamShareScope())}
@@ -475,7 +500,11 @@ function TeamAccessSection(props: { teamShare: TeamShareControls }) {
         </Dropdown.Trigger>
         <Dropdown.Content portalScope="local">
           <Dropdown.RadioGroup
-            aria-label="Team access level"
+            aria-label={
+              props.wholeTeam
+                ? `Access level for everyone on ${props.teamShare.teamName}`
+                : 'Team access level'
+            }
             value={teamShareScope()}
             onChange={(value) =>
               props.teamShare.setAccessLevel(value as TeamShareScope)
@@ -865,6 +894,13 @@ function MobileShareDrawer(props: MobileShareDrawerProps) {
                   )}
                 />
               </AfterFirstPaint>
+            </Show>
+            <Show when={props.canForward && props.teamShare}>
+              {(teamShare) => (
+                <div class="border-t border-edge-muted px-4 py-3">
+                  <TeamAccessSection teamShare={teamShare()} wholeTeam />
+                </div>
+              )}
             </Show>
             <Show when={!props.canForward}>
               <div class="px-4 py-3">
@@ -1534,6 +1570,7 @@ export function ShareModal(props: ShareModalProps) {
             props.blockAlias === 'snippet'
               ? 'snippet'
               : getShareItemNoun(props.itemType),
+          teamName: currentTeamQuery.data.team.name,
           scopeOptions: teamShareScopeOptionsForItem(props.itemType),
         }
       : undefined;
@@ -1720,6 +1757,13 @@ export function ShareModal(props: ShareModalProps) {
                         )}
                       />
                     </AfterFirstPaint>
+                  </Show>
+                  <Show when={canForward() && teamShareControls()}>
+                    {(teamShare) => (
+                      <div class="border-t border-edge-muted px-4 py-3">
+                        <TeamAccessSection teamShare={teamShare()} wholeTeam />
+                      </div>
+                    )}
                   </Show>
                   <Show when={!canForward()}>
                     <div class="flex justify-end px-4 py-3">

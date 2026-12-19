@@ -76,6 +76,16 @@ pub fn accepts_requests(channel_type: ChannelType) -> bool {
     }
 }
 
+/// Whether the caller may join without asking: a team channel takes anyone
+/// on its team, who finds it under "Not joined".
+pub fn joins_without_asking(
+    channel_type: ChannelType,
+    channel_team: Option<Uuid>,
+    caller_team: Option<Uuid>,
+) -> bool {
+    channel_type == ChannelType::Team && channel_team.is_some() && channel_team == caller_team
+}
+
 /// A requester's view of their access to a channel they cannot read.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
@@ -84,6 +94,9 @@ pub struct ChannelAccessRequestState {
     pub request: Option<ChannelAccessRequest>,
     /// Whether this channel accepts requests.
     pub can_request: bool,
+    /// Whether the caller may join straight away, without asking.
+    #[serde(default)]
+    pub can_join: bool,
     /// Earliest time the caller may ask again, while they must wait.
     pub retry_after: Option<DateTime<Utc>>,
 }
@@ -239,5 +252,38 @@ mod ports {
             request_id: Uuid,
             decision: ChannelAccessDecision,
         ) -> impl Future<Output = Result<ChannelAccessRequest, ChannelAccessRequestErr>> + Send;
+    }
+}
+
+#[cfg(test)]
+mod joins_without_asking_test {
+    use super::*;
+
+    const TEAM: Uuid = Uuid::from_u128(1);
+    const OTHER_TEAM: Uuid = Uuid::from_u128(2);
+
+    #[test]
+    fn a_teammate_joins_a_team_channel() {
+        assert!(joins_without_asking(
+            ChannelType::Team,
+            Some(TEAM),
+            Some(TEAM)
+        ));
+    }
+
+    #[test]
+    fn everyone_else_asks() {
+        assert!(!joins_without_asking(
+            ChannelType::Team,
+            Some(TEAM),
+            Some(OTHER_TEAM)
+        ));
+        assert!(!joins_without_asking(ChannelType::Team, Some(TEAM), None));
+        assert!(!joins_without_asking(ChannelType::Team, None, None));
+        assert!(!joins_without_asking(
+            ChannelType::Private,
+            Some(TEAM),
+            Some(TEAM)
+        ));
     }
 }

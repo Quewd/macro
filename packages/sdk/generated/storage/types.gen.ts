@@ -3761,6 +3761,10 @@ export type ChannelAccessRequest = {
  */
 export type ChannelAccessRequestState = {
     /**
+     * Whether the caller may join straight away, without asking.
+     */
+    can_join?: boolean;
+    /**
      * Whether this channel accepts requests.
      */
     can_request: boolean;

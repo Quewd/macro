@@ -29,6 +29,7 @@ import {
   pickVersion,
   reviewKind,
   shouldOfferDesktop,
+  signedOutRedirect,
   signInPath,
   type Version,
   versions,
@@ -241,9 +242,10 @@ export function ReviewPage(props: { id: string }) {
     if (desktop) openDesktop();
     // A browser that never signed in goes straight to sign-in: asking the
     // server first only earns a 401 and a failed token refresh.
-    if (!hasLoginCookie()) {
+    const signIn = signedOutRedirect(hasLoginCookie(), props.id, wanted);
+    if (signIn) {
       setState('signed-out');
-      navigate(signInPath(props.id, wanted));
+      navigate(signIn);
       return;
     }
     void load();

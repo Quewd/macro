@@ -3,16 +3,28 @@ import { Button } from '@ui';
 import { Match, Switch } from 'solid-js';
 import type { RequestToJoinView } from '../core/access-request';
 
-/** Ask to join a channel, or follow up on an earlier request. */
+/** Join or ask to join a channel, or follow up on an earlier request. */
 export function RequestToJoinPanel(props: {
   view: RequestToJoinView;
   busy: boolean;
+  onJoin: () => void;
   onAsk: () => void;
   onWithdraw: () => void;
 }) {
   return (
     <div class="mt-6 flex flex-col items-center gap-3 text-sm text-ink-muted">
       <Switch>
+        <Match when={props.view.kind === 'join'}>
+          <p>Anyone on your team can join this channel.</p>
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={props.busy}
+            onClick={props.onJoin}
+          >
+            Join
+          </Button>
+        </Match>
         <Match when={props.view.kind === 'ask'}>
           <p>Members of this channel will be asked to let you in.</p>
           <Button

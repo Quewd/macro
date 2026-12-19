@@ -6,6 +6,7 @@ import {
   pickVersion,
   reviewKind,
   shouldOfferDesktop,
+  signedOutRedirect,
   signInPath,
   versions,
   wantedVersion,
@@ -79,5 +80,15 @@ describe('comments', () => {
       [30, 2],
       [null, 1],
     ]);
+  });
+});
+
+describe('signedOutRedirect', () => {
+  it('sends a browser that never signed in to sign-in, keeping the draft', () => {
+    expect(signedOutRedirect(false, 'file-1', 2)).toBe(signInPath('file-1', 2));
+  });
+
+  it('lets a signed-in browser load the review', () => {
+    expect(signedOutRedirect(true, 'file-1')).toBeUndefined();
   });
 });

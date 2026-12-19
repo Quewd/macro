@@ -11,6 +11,8 @@ import type { ChannelAccessRequestStateRetryAfter } from './channelAccessRequest
  * A requester's view of their access to a channel they cannot read.
  */
 export interface ChannelAccessRequestState {
+  /** Whether the caller may join straight away, without asking. */
+  can_join?: boolean;
   /** Whether this channel accepts requests. */
   can_request: boolean;
   request?: ChannelAccessRequestStateRequest;

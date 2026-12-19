@@ -18,9 +18,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@app/lib/analytics/posthog', () => ({
   useFeatureFlag: () => () => ({ enabled: true }),
 }));
-vi.mock('@core/context/user', () => ({
-  useIsAuthenticated: () => () => true,
-}));
 vi.mock('@core/component/Toast/Toast', () => ({
   toast: { failure: (message: string) => mocks.failures.push(message) },
 }));
@@ -105,6 +102,7 @@ function setup(
       resolveConflictChannels: true,
       channelById: (): ChannelEntity | undefined => undefined,
       readJoinedChannels,
+      signedIn: () => true,
     });
     return { settings, menus: sectionNotificationMenus(settings) };
   });

@@ -463,6 +463,50 @@ export function useDeleteTeamMutation(callbacks?: DeleteTeamCallbacks) {
   }));
 }
 
+type LeaveTeamArgs = { teamId: string };
+type LeaveTeamContext = { previousTeams: Team[] | undefined };
+
+export function useLeaveTeamMutation() {
+  return useMutation(() => ({
+    mutationFn: async (_args: LeaveTeamArgs) => {
+      await throwOnErr(() => authServiceClient.leaveTeam());
+    },
+
+    onMutate: async ({ teamId }: LeaveTeamArgs): Promise<LeaveTeamContext> => {
+      await queryClient.cancelQueries({
+        queryKey: teamKeys.userTeams.queryKey,
+      });
+      const previousTeams = queryClient.getQueryData<Team[]>(
+        teamKeys.userTeams.queryKey
+      );
+      queryClient.setQueryData<Team[]>(teamKeys.userTeams.queryKey, (old) =>
+        old?.filter((team) => team.id !== teamId)
+      );
+      return { previousTeams };
+    },
+
+    onSuccess: () => {
+      invalidateUserTeams();
+      toast.success('You left the team');
+    },
+
+    onError: (
+      error: Error,
+      _args: LeaveTeamArgs,
+      context: LeaveTeamContext | undefined
+    ) => {
+      console.error('Failed to leave team', error);
+      toast.failure('Couldn’t leave the team');
+      if (context?.previousTeams) {
+        queryClient.setQueryData(
+          teamKeys.userTeams.queryKey,
+          context.previousTeams
+        );
+      }
+    },
+  }));
+}
+
 type CreateTeamWithInvitesArgs = {
   name: string;
   invites?: { email: string }[];

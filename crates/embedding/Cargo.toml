@@ -8,7 +8,12 @@ publish = false
 anyhow = { workspace = true }
 async-openai = { workspace = true }
 genai_telemetry = { path = "../genai_telemetry" }
+reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+wiremock = { workspace = true }

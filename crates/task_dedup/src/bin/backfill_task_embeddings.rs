@@ -6,13 +6,13 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use anyhow::Context as _;
 use anyhow::{Result, anyhow, bail};
 use clap::Parser;
-use embedding::embedding_provider::openai::TextEmbedding3Small;
+use embedding::embedding_provider::select::{Provider, TaskEmbedder};
 use embedding::entity::Task;
 use embedding::{EmbeddingModel, VectorStore};
 use futures::StreamExt;
 use lexical_client::LexicalClient;
-use quewd_env_var::env_var;
-use quewd_service_urls::LexicalServiceUrl;
+use quewd_env_var::{env_var, maybe_env_var};
+use quewd_service_urls::{GoogleGenerativeAiApiUrl, LexicalServiceUrl};
 use secretsmanager_client::{SecretManager, SecretsManager};
 use task_dedup::outbound::postgres::PgTaskVectorDb;
 
@@ -140,6 +140,12 @@ env_var! {
     }
 }
 
+maybe_env_var! {
+    /// Gemini API key, read from the environment in every mode; required only
+    /// when `OPENAI_API_KEY` is not a usable key.
+    struct GoogleGenerativeAiApiKey;
+}
+
 /// The fully-resolved config the backfill needs, regardless of where each value
 /// came from (local env vars vs. AWS Secrets Manager).
 struct ResolvedConfig {
@@ -265,7 +271,7 @@ fn fetch_database_url(env: Env) -> Result<String> {
 struct Context {
     pg: sqlx::PgPool,
     lexical: LexicalClient,
-    embedder: TextEmbedding3Small,
+    embedder: TaskEmbedder,
     vector_db: PgTaskVectorDb,
 }
 
@@ -276,7 +282,18 @@ impl Context {
             .map_err(anyhow::Error::from)?;
         let lexical =
             LexicalClient::new(config.internal_api_secret_key, config.lexical_service_url);
-        let embedder = TextEmbedding3Small::new(config.openai_api_key);
+        let google_api_key = GoogleGenerativeAiApiKey::new()
+            .and_then(|key| key.value().map(str::to_owned))
+            .unwrap_or_default();
+        let embedder = TaskEmbedder::from_keys(
+            &config.openai_api_key,
+            &google_api_key,
+            GoogleGenerativeAiApiUrl::new()?.as_str(),
+        );
+        if embedder.provider() == Provider::Gemini && google_api_key.trim().is_empty() {
+            bail!("OPENAI_API_KEY is not usable and GOOGLE_GENERATIVE_AI_API_KEY is not set");
+        }
+        println!("embedding provider: {:?}", embedder.provider());
         let vector_db = PgTaskVectorDb::new(pg.clone());
         Ok(Self {
             pg,
@@ -381,7 +398,7 @@ async fn fetch_task_set(ctx: &Context, args: &Args) -> Result<Vec<String>> {
 
 /// Embeds a single task and upserts its field embeddings into the vector db.
 ///
-/// Builds the embeddable [`Task`], runs it through the OpenAI embedder, and
+/// Builds the embeddable [`Task`], runs it through the task embedder, and
 /// hands the resulting per-field embeddings to the [`PgTaskVectorDb`] vector
 /// store — the same insert path the live duplicate-detection service uses. A
 /// task with no embeddable text (empty title and body) is a no-op.

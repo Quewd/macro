@@ -7081,6 +7081,10 @@ export const getMyChannelAccessRequestParams = zod.object({
 
 export const getMyChannelAccessRequestResponse = zod
   .object({
+    can_join: zod
+      .boolean()
+      .optional()
+      .describe('Whether the caller may join straight away, without asking.'),
     can_request: zod
       .boolean()
       .describe('Whether this channel accepts requests.'),

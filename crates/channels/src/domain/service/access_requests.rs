@@ -5,7 +5,7 @@ use crate::domain::{
     access_requests::{
         ChannelAccessDecision, ChannelAccessRequest, ChannelAccessRequestErr,
         ChannelAccessRequestRepo, ChannelAccessRequestService, ChannelAccessRequestState,
-        ChannelAccessRequestStatus, accepts_requests,
+        ChannelAccessRequestStatus, accepts_requests, joins_without_asking,
     },
     events::ChannelEvent,
     models::Sender,
@@ -61,9 +61,16 @@ where
             .as_ref()
             .and_then(ChannelAccessRequest::retry_after)
             .filter(|until| *until > now);
+        let can_join = if info.team_id.is_some() {
+            let caller_team = self.repo.get_user_team_id(&user).await.map_err(repo_err)?;
+            joins_without_asking(info.channel_type, info.team_id, caller_team)
+        } else {
+            false
+        };
         Ok(ChannelAccessRequestState {
             request,
             can_request: accepts_requests(info.channel_type),
+            can_join,
             retry_after,
         })
     }

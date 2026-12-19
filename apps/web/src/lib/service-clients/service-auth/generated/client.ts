@@ -6915,6 +6915,66 @@ export const rejectInvitation = async (
 };
 
 /**
+ * @summary The signed-in member leaves their team. Owners delete the team instead.
+ */
+export type leaveTeamResponse200 = {
+  data: void;
+  status: 200;
+};
+
+export type leaveTeamResponse400 = {
+  data: ErrorResponse;
+  status: 400;
+};
+
+export type leaveTeamResponse401 = {
+  data: ErrorResponse;
+  status: 401;
+};
+
+export type leaveTeamResponse500 = {
+  data: ErrorResponse;
+  status: 500;
+};
+
+export type leaveTeamResponseSuccess = leaveTeamResponse200 & {
+  headers: Headers;
+};
+export type leaveTeamResponseError = (
+  | leaveTeamResponse400
+  | leaveTeamResponse401
+  | leaveTeamResponse500
+) & {
+  headers: Headers;
+};
+
+export type leaveTeamResponse =
+  | leaveTeamResponseSuccess
+  | leaveTeamResponseError;
+
+export const getLeaveTeamUrl = () => {
+  return `/team/leave`;
+};
+
+export const leaveTeam = async (
+  options?: RequestInit
+): Promise<leaveTeamResponse> => {
+  const res = await fetch(getLeaveTeamUrl(), {
+    ...options,
+    method: 'DELETE',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: leaveTeamResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as leaveTeamResponse;
+};
+
+/**
  * Team admins and owners only. The team's subscription is re-billed for
 the seat at once (prorated); the member's tier role and individual AI
 allowance follow immediately.
