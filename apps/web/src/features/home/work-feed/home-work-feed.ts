@@ -13,6 +13,7 @@ import { revalidateNotificationReaders } from '@queries/notification/revalidatio
 import {
   getGraphqlCacheHost,
   getGraphqlSoupClient,
+  graphqlSoupSessionActive,
   subscribeGraphqlSoupReconnected,
 } from '@service-storage/graphql-soup';
 import {
@@ -73,7 +74,10 @@ export function useWorkFeedHomeDataSource(
     })
   );
   const hasScope = () => scope() !== undefined;
-  const enabled = () => options.enabled() && hasScope();
+  // Signed out (the login screen mounts Home too) the feed would fail and keep
+  // that error after sign-in.
+  const enabled = () =>
+    options.enabled() && hasScope() && graphqlSoupSessionActive();
 
   const feed = createWorkFeed({
     client: () => getGraphqlSoupClient(),

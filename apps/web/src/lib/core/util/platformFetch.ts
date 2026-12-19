@@ -61,6 +61,24 @@ function stringBodyBytes(body: string): number {
   return new TextEncoder().encode(body).byteLength;
 }
 
+let lastConnectionReset = 0;
+
+/**
+ * Asks the native HTTP client to drop its pooled connections. One opened or
+ * left idle before sign-in can be dead, and the requests sent on it fail
+ * without a status ("error sending request"). Calls within two seconds share
+ * one reset; it does nothing outside the native app.
+ */
+export function resetNativeHttpConnections(): void {
+  if (!isTauri()) return;
+  const now = Date.now();
+  if (now - lastConnectionReset < 2000) return;
+  lastConnectionReset = now;
+  void import('@tauri-apps/api/core')
+    .then(({ invoke }) => invoke('reset_http_connections'))
+    .catch(() => {});
+}
+
 /**
  * Called once by the entry point: routes Tauri's global fetch through
  * `createPlatformFetch`, the only place that chooses a transport.
@@ -149,8 +167,11 @@ export function createPlatformFetch(
         typeof error === 'string' &&
         !signal?.aborted &&
         !error.startsWith(SCOPE_DENIAL)
-      )
+      ) {
+        // The next attempt must not reuse the connection that just failed.
+        resetNativeHttpConnections();
         throw new TypeError(error);
+      }
       throw error;
     }
   };

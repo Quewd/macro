@@ -3,6 +3,7 @@ import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
 import { usePending } from '@app/observability/flow';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
+import { useAutoRetryHome } from './auto-retry-home';
 import '@entity/composed/ListEntity.css';
 import {
   createListController,
@@ -201,6 +202,7 @@ export function HomeList(props: HomeListProps) {
   );
 
   usePending('home.items', source.isLoading);
+  useAutoRetryHome(source.error, source.refresh);
 
   const list = withSplitPanelOwner(listOwnedSlotName('controller'), () =>
     createListController<HomeDataSourceItem, HomeListActivationMetadata>({

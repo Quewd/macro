@@ -11,6 +11,7 @@ import { fetchToken } from '@core/util/fetchWithToken';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { contentHash } from '@core/util/hash';
 import { isTauri } from '@core/util/platform';
+import { resetNativeHttpConnections } from '@core/util/platformFetch';
 import { reloadForSupersededCache } from '@core/util/reloadForNewerBuild';
 import { timeResponseBody } from '@core/util/responseBodyTiming';
 import { isAuthorityRecovery } from '@graphql-cache/authority';
@@ -721,6 +722,9 @@ export function setGraphqlSoupSessionActive(active: boolean): void {
     disposeSessionClients();
     return;
   }
+  // Connections opened or left idle while signed out (the login screen) can be
+  // dead by now; the first requests after sign-in would fail on them.
+  resetNativeHttpConnections();
   // Build before readers wake: getGraphqlCacheHost() only reports an existing
   // host, so a reader that ran while signed out would otherwise stay uncached.
   batch(() => {

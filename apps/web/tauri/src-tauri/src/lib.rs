@@ -538,6 +538,7 @@ pub fn run_with_extensions(
             let app_commands: Box<dyn Fn(tauri::ipc::Invoke<AppRuntime>) -> bool + Send + Sync> =
                 Box::new(tauri::generate_handler![
                     whatsapp_passkey::whatsapp_passkey_authenticate,
+                    reset_http_connections,
                     desktop_update::get_native_update_status,
                     desktop_update::restart_native_update,
                     desktop_update::take_native_update_reports,
@@ -836,6 +837,17 @@ fn install_cache_sync_opener<R: Runtime>(handle: &AppHandle<R>) {
     cache.install_sync_opener(std::sync::Arc::new(sync_stream::CookieSyncOpener::new(
         http.cookies_jar.clone(),
     )));
+}
+
+/// Drops the HTTP plugin's pooled connections so the next request to each host
+/// opens a new one. The page calls it when sign-in completes and when a request
+/// fails to send, since a connection opened (or idle) before then may be dead.
+#[tauri::command]
+fn reset_http_connections(app: AppHandle) -> Result<(), String> {
+    let http = app
+        .try_state::<tauri_plugin_http::Http>()
+        .ok_or_else(|| "http plugin state missing".to_string())?;
+    http.reset_connections().map_err(|error| error.to_string())
 }
 
 /// fn to merge the headers from the http cookie store into the initial

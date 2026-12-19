@@ -216,7 +216,7 @@ export function ExploreView() {
       <div
         ref={page}
         tabindex="-1"
-        class="explore-page @container h-full min-h-0 overflow-y-auto outline-none"
+        class="explore-page @container h-full min-h-0 overflow-y-auto pb-[var(--mobile-content-inset-bottom,0px)] outline-none"
         data-explore-scroll=""
       >
         <Show when={searching()}>

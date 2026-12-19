@@ -224,6 +224,7 @@ vi.mock('@queries/email/local-drafts', () => ({
 }));
 vi.mock('@core/util/platformFetch', () => ({
   platformFetch: mocks.platformFetch,
+  resetNativeHttpConnections: vi.fn(),
 }));
 vi.mock('./crm-access-cache', () => ({
   installCrmCacheHost: vi.fn(),

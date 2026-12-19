@@ -29,6 +29,7 @@ vi.mock('@queries/notification/revalidation', () => ({
 vi.mock('@service-storage/graphql-soup', () => ({
   getGraphqlCacheHost: () => undefined,
   getGraphqlSoupClient: vi.fn(),
+  graphqlSoupSessionActive: () => true,
   subscribeGraphqlSoupReconnected: vi.fn(),
 }));
 const feed = vi.hoisted(() => ({

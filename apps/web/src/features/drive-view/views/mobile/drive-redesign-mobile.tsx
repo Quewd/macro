@@ -1712,17 +1712,19 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                 >
                   <div
                     class={cn(
-                      'absolute right-4 bottom-[calc(var(--safe-bottom,0px)+1rem)] z-split-panel-chrome transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+                      'absolute right-4 bottom-[calc(var(--mobile-content-inset-bottom,var(--safe-bottom,0px))+1rem)] z-split-panel-chrome transition-opacity duration-200 ease-out motion-reduce:transition-none',
                       newButtonVisible()
-                        ? 'translate-y-0 scale-100 opacity-100'
-                        : 'pointer-events-none translate-y-3 scale-90 opacity-0'
+                        ? 'opacity-100'
+                        : 'pointer-events-none opacity-0'
                     )}
                   >
                     <Button
                       variant="primary"
                       finish="brand"
                       size="lg"
-                      class="rounded-full shadow-lg"
+                      // The glass reflection (::before) painted as a grey blob offset behind
+                      // this button on iOS.
+                      class="rounded-full shadow-lg before:hidden"
                       onClick={() => setCreateSheetOpen(true)}
                     >
                       <PlusIcon class="size-5 shrink-0" aria-hidden="true" />
