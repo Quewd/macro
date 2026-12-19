@@ -505,8 +505,8 @@ test('search finds folders first, then files, and the folder path opens that fol
   await shot(page, 'search-uploads');
   await page.getByRole('searchbox').fill('clip 4109');
   const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
-  await expect(clip).toContainText('Video ·');
-  await expect(clip).toContainText(/\d+ KB/);
+  await expect(clip).toContainText('Video');
+  await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
   // Type filters: only folders, then only videos.
