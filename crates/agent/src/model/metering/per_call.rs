@@ -6,6 +6,24 @@ use ai_usage::{UsageAmount, UsageContext, UsageRecorder};
 use serde_json::Value;
 use std::sync::Arc;
 
+/// The `provider/model` id a provider call is priced under. A gateway spells
+/// the model on the wire as `maker/name` (`x-ai/grok-4.7`,
+/// `anthropic/claude-opus-5.5`); this maps it back to our id so a gateway turn
+/// is priced like a direct one.
+fn canonical_model(provider: &str, wire_model: &str) -> String {
+    let Some((maker, name)) = wire_model.split_once('/') else {
+        return format!("{provider}/{wire_model}");
+    };
+    let maker = if maker == "x-ai" { "xai" } else { maker };
+    // Anthropic ids use dashes where the gateway uses dots in the version.
+    let name = if maker == "anthropic" {
+        name.replace('.', "-")
+    } else {
+        name.to_owned()
+    };
+    format!("{maker}/{name}")
+}
+
 #[derive(Clone)]
 pub(super) struct PerCallUsage {
     recorder: Arc<dyn UsageRecorder>,
@@ -30,7 +48,7 @@ impl PerCallUsage {
     }
 
     pub(super) fn matches(&self, model: &ProviderModel, body: &Value) -> bool {
-        self.model == format!("{}/{}", model.provider(), model.model())
+        self.model == canonical_model(model.provider(), model.model())
             && match self.requested {
                 ModelSpeed::Standard => {
                     body.get("speed").is_none()

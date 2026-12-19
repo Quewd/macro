@@ -135,6 +135,24 @@ fn haiku_5_5_prices_prompts_over_100k_at_its_long_rate() {
 }
 
 #[test]
+fn a_model_served_through_the_gateway_matches_its_own_priced_model() {
+    let body = serde_json::json!({});
+    for (priced, wire) in [
+        ("openai/gpt-6.2-sol", "openai/gpt-6.2-sol"),
+        ("anthropic/claude-opus-5-5", "anthropic/claude-opus-5.5"),
+        ("anthropic/claude-haiku-5-5", "anthropic/claude-haiku-5.5"),
+        ("xai/grok-4.7", "x-ai/grok-4.7"),
+    ] {
+        let (pricing, _) = setup(priced, ModelSpeed::Standard);
+        let routed = ProviderModel::new("openrouter", wire).unwrap();
+        assert!(pricing.matches(&routed, &body), "{priced} via {wire}");
+    }
+    let (pricing, _) = setup("openai/gpt-6.2-sol", ModelSpeed::Standard);
+    let other = ProviderModel::new("openrouter", "openai/gpt-6-luna").unwrap();
+    assert!(!pricing.matches(&other, &body));
+}
+
+#[test]
 fn grok_4_7_prices_prompts_over_200k_at_its_long_rate() {
     let (pricing, recorder) = setup("xai/grok-4.7", ModelSpeed::Standard);
     for (input, cached) in [(150_000, 50_000), (150_000, 50_001), (100, 0)] {
