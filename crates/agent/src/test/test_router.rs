@@ -409,6 +409,26 @@ fn grok_with_its_own_key_goes_straight_to_xai() {
 }
 
 #[test]
+fn a_placeholder_xai_key_is_not_registered_so_grok_stays_on_the_gateway() {
+    let keys = OptionalProviderKeys::new(Some("changeme"), Some("sk-or-0123456789abcdefghij"));
+    assert_eq!(keys.xai, None);
+    assert_eq!(keys.gateway, Some("sk-or-0123456789abcdefghij"));
+    // With no xai provider registered, Grok routes through the gateway.
+    let routed = openrouter_router().route("xai/grok-4.7").unwrap();
+    assert_eq!(routed.provider(), "openrouter");
+    assert_eq!(routed.model_name(), "x-ai/grok-4.7");
+}
+
+#[test]
+fn a_real_xai_key_is_registered() {
+    let keys = OptionalProviderKeys::new(
+        Some(" xai-0123456789abcdefghij "),
+        Some("sk-or-0123456789abcdefghij"),
+    );
+    assert_eq!(keys.xai, Some("xai-0123456789abcdefghij"));
+}
+
+#[test]
 fn grok_without_xai_or_openrouter_is_unknown() {
     assert!(test_router().route("xai/grok-4.7").is_err());
 }

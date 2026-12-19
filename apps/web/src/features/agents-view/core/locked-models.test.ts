@@ -1,4 +1,4 @@
-import { Model } from '@core/component/AI/constant/model';
+import { Model, PAID_MODELS } from '@core/component/AI/constant/model';
 import { describe, expect, it } from 'vitest';
 import { withLockedModels } from './locked-models';
 
@@ -9,14 +9,10 @@ describe('withLockedModels', () => {
     const out = withLockedModels(free, false);
     expect(out[0]).toEqual(free[0]);
     const locked = out.filter((option) => option.locked);
-    expect(locked.map((option) => option.id)).toEqual([
-      Model.sonnet55,
-      Model.opus55,
-      Model.haiku55,
-      Model.gpt6Astra,
-      Model.gpt62Sol,
-      Model.gpt6Luna,
-    ]);
+    expect(locked.map((option) => option.id)).toEqual(
+      PAID_MODELS.filter((id) => id !== Model.gemini4Hydrogen)
+    );
+    expect(locked.map((option) => option.id)).toContain(Model.grok47);
     expect(locked[0].label).toBe('Sonnet 5.5');
     expect(
       out.find((o) => o.id === Model.gemini4Hydrogen)?.locked

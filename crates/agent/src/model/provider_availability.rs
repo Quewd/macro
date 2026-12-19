@@ -20,8 +20,12 @@ pub fn looks_like_a_key(value: Option<&str>) -> bool {
 /// and the picker both use, so a placeholder is neither registered nor offered.
 #[must_use]
 pub fn usable_key(value: Option<&str>) -> Option<&str> {
-    looks_like_a_key(value).then(|| value.map(str::trim)).flatten()
+    looks_like_a_key(value)
+        .then(|| value.map(str::trim))
+        .flatten()
 }
+
+use super::router::{OPENROUTER_API_KEY, XAI_API_KEY};
 
 /// Which model providers the deployment can serve.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,8 +60,8 @@ impl ProviderAvailability {
         Self::from_keys(
             read("ANTHROPIC_API_KEY").as_deref(),
             read("OPENAI_API_KEY").as_deref(),
-            read("XAI_API_KEY").as_deref(),
-            read("OPENROUTER_API_KEY").as_deref(),
+            read(XAI_API_KEY).as_deref(),
+            read(OPENROUTER_API_KEY).as_deref(),
         )
     }
 
@@ -109,7 +113,10 @@ mod test {
     fn a_placeholder_is_not_a_usable_key_for_the_router_either() {
         assert_eq!(usable_key(Some("  short  ")), None);
         assert_eq!(usable_key(None), None);
-        assert_eq!(usable_key(Some(" sk-0123456789abcdefghij ")), Some("sk-0123456789abcdefghij"));
+        assert_eq!(
+            usable_key(Some(" sk-0123456789abcdefghij ")),
+            Some("sk-0123456789abcdefghij")
+        );
     }
 
     #[test]

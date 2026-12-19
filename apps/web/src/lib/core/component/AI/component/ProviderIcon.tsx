@@ -7,6 +7,7 @@ import DeepSeekIcon from '../assets/deepseek.svg';
 import KimiIcon from '../assets/kimi.svg';
 import MuseIcon from '../assets/muse.svg';
 import OpenAiIcon from '../assets/openai.svg';
+import XaiIcon from '../assets/xai.svg';
 
 type Provider =
   | 'anthropic'
@@ -14,7 +15,8 @@ type Provider =
   | 'google'
   | 'kimi'
   | 'deepseek'
-  | 'muse';
+  | 'muse'
+  | 'xai';
 
 /** Accept both routed model ids and the bare ids reported by agent runtimes. */
 export function modelProvider(
@@ -27,6 +29,7 @@ export function modelProvider(
   if (slug.startsWith('deepseek') || slug.includes('deepseek'))
     return 'deepseek';
   if (slug.startsWith('muse')) return 'muse';
+  if (id.startsWith('xai/') || slug.startsWith('grok')) return 'xai';
   if (
     id.startsWith('anthropic/') ||
     /^(claude|sonnet|opus|haiku)(-|$)/.test(slug)
@@ -51,6 +54,7 @@ const icons: Record<
   kimi: KimiIcon,
   deepseek: DeepSeekIcon,
   muse: MuseIcon,
+  xai: XaiIcon,
 };
 
 /** Unknown/loading providers reserve space instead of showing a misleading logo. */

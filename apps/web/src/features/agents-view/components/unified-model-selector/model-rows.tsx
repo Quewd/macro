@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import type { CatalogModelOption } from '@core/component/AI/component/input/modelCatalog';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
+import { usePaywallState } from '@core/constant/PaywallState';
 import Check from '@icon/system/regular/check.svg';
 import LockIcon from '@icon/system/regular/lock.svg';
 import { Key } from '@solid-primitives/keyed';
@@ -20,6 +21,7 @@ export function ModelRows(props: {
   /** A locked row asks for an upgrade instead of picking the model. */
   onLocked?: () => void;
 }) {
+  const { showPaywall } = usePaywallState();
   return (
     <Key each={props.models} by="id">
       {(option) => (
@@ -37,7 +39,9 @@ export function ModelRows(props: {
           disabled={props.disabled}
           data-locked={option().locked ? '' : undefined}
           onClick={() =>
-            option().locked ? props.onLocked?.() : props.onPick(option().id)
+            option().locked
+              ? (props.onLocked ?? showPaywall)()
+              : props.onPick(option().id)
           }
         >
           <Show when={props.showLogos !== false}>

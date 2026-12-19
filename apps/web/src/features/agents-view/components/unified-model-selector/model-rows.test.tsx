@@ -1,5 +1,11 @@
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { describe, expect, it, vi } from 'vitest';
+
+const showPaywall = vi.fn();
+vi.mock('@core/constant/PaywallState', () => ({
+  usePaywallState: () => ({ showPaywall }),
+}));
+
 import { ModelRows } from './model-rows';
 
 describe('ModelRows', () => {
@@ -25,5 +31,16 @@ describe('ModelRows', () => {
     expect(onPick).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('Gemini 4 Hydrogen'));
     expect(onPick).toHaveBeenCalledWith('google/gemini-4-hydrogen');
+  });
+
+  it('a locked row opens the paywall itself when no handler is given', () => {
+    render(() => (
+      <ModelRows
+        models={[{ id: 'xai/grok-4.7', label: 'Grok 4.7', locked: true }]}
+        onPick={vi.fn()}
+      />
+    ));
+    fireEvent.click(screen.getByText('Grok 4.7'));
+    expect(showPaywall).toHaveBeenCalledTimes(1);
   });
 });

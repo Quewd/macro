@@ -30,18 +30,18 @@ export function AgentModelPicker(props: {
       group: option.group ?? undefined,
     }))
   );
-  const suggestedModels = createMemo(() =>
-    withLockedModels(
-      (macro() ? macroCatalog.models() : selectedCatalog.models()).map(
-        (option) => ({
-          id: option.id,
-          label: modelLabel(option.id, option.name, option.description),
-          group: option.group ?? undefined,
-        })
-      ),
-      paid()
-    )
-  );
+  const suggestedModels = createMemo(() => {
+    const options = (
+      macro() ? macroCatalog.models() : selectedCatalog.models()
+    ).map((option) => ({
+      id: option.id,
+      label: modelLabel(option.id, option.name, option.description),
+      group: option.group ?? undefined,
+    }));
+    // Locked rows belong to the iQ (macro) catalog only; another agent's
+    // models are not ours to upsell.
+    return macro() ? withLockedModels(options, paid()) : options;
+  });
 
   return (
     <UnifiedModelSelector

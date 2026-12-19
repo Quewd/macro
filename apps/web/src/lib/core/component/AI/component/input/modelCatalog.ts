@@ -106,6 +106,7 @@ export function modelProviderLabel(option: CatalogModelOption): string {
       kimi: 'Moonshot AI',
       deepseek: 'DeepSeek',
       muse: 'Muse',
+      xai: 'xAI',
     }[known];
   }
   return (

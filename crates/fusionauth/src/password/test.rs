@@ -283,3 +283,22 @@ async fn fusionauth_answers_are_logged_by_status_only() {
     assert!(logged.contains("418"), "the status is still logged: {logged}");
     assert!(!logged.contains(ANSWER), "a response body was logged: {logged}");
 }
+
+/// The full-access allowlist trusts the email on a session. A password
+/// account whose mailbox was never verified answers 212 and must not sign in.
+#[tokio::test]
+async fn an_unverified_email_cannot_sign_in_with_a_password() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/login"))
+        .respond_with(ResponseTemplate::new(212))
+        .mount(&server)
+        .await;
+    let result = client(server.uri())
+        .password_login("someone@example.com", "password")
+        .await;
+    assert!(
+        matches!(result, Err(FusionAuthClientError::UserNotVerified)),
+        "unexpected: {result:?}"
+    );
+}

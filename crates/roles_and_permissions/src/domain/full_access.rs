@@ -15,6 +15,8 @@ quewd_env_var::maybe_env_var! {
 pub fn is_listed(raw: Option<&str>, email: &str) -> bool {
     let Some(raw) = raw else { return false };
     let Ok(list) = serde_json::from_str::<Vec<String>>(raw) else {
+        // Never log the value: it is a list of email addresses.
+        tracing::warn!("QUEWD_FULL_ACCESS_EMAILS is not a JSON list of strings; nobody is listed");
         return false;
     };
     let email = email.trim();
