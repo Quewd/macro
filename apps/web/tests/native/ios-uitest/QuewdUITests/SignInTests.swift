@@ -223,6 +223,7 @@ final class SignInTests: XCTestCase {
         open("Assets", expect: "Recent")
         sleep(12)
         shot("\(prefix)-2-assets")
+        dump("store-tree-assets")
         open("Explore", expect: "Explore")
         sleep(8)
         shot("\(prefix)-3-explore")

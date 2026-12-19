@@ -19,6 +19,8 @@ it('shows a create control only where the page creates something', () => {
   // Tasks, Email and the rest get their own New button.
   expect(pageCreateControl('tasks', true)).toBe('button');
   expect(pageCreateControl('mail', true)).toBe('button');
+  // Assets has its own floating New, so the page row adds none.
+  expect(pageCreateControl('documents', true)).toBeUndefined();
   // Notifications, Explore, Search and Settings create nothing: no generic New.
   for (const view of ['notifications', 'explore', 'search', 'settings'])
     expect(pageCreateControl(view as MobileNavViewId, false)).toBeUndefined();

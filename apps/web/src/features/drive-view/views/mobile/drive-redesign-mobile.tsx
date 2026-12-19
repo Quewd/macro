@@ -1707,7 +1707,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                 >
                   <div
                     class={cn(
-                      'absolute right-4 bottom-[calc(var(--safe-bottom,0px)+1rem)] z-split-panel-chrome transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+                      'absolute right-4 bottom-[calc(var(--mobile-content-inset-bottom,var(--safe-bottom,0px))+1rem)] z-split-panel-chrome transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
                       newButtonVisible()
                         ? 'translate-y-0 scale-100 opacity-100'
                         : 'pointer-events-none translate-y-3 scale-90 opacity-0'

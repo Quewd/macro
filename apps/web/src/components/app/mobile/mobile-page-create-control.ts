@@ -15,6 +15,9 @@ export function pageCreateControl(
   // Notifications reports itself as Home (the dock's bell) but creates nothing.
   if (isNotifications) return undefined;
   if (view === 'agents') return undefined;
+  // Assets floats its own New (folder, document, database, upload) above the
+  // dock, so a second one here would stack on it.
+  if (view === 'documents') return undefined;
   if (view === 'home' || view === 'calendar') return 'menu';
   return hasViewAction ? 'button' : undefined;
 }
