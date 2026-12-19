@@ -62,7 +62,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         CFBundleShortVersionString: 2.0.22
-        CFBundleVersion: "207"
+        CFBundleVersion: "208"
         # Exempt encryption only (HTTPS / OS crypto): answers App Store
         # Connect's export-compliance questionnaire for every build. Keep in
         # sync with src-tauri/Info.ios.plist.
@@ -143,7 +143,7 @@ targets:
       properties:
         CFBundleDisplayName: Share to Quewd
         CFBundleShortVersionString: 2.0.22
-        CFBundleVersion: "207"
+        CFBundleVersion: "208"
         LSApplicationQueriesSchemes:
           - quewd
         NSExtension:
@@ -178,7 +178,7 @@ targets:
       properties:
         CFBundleDisplayName: NotificationServiceExtension
         CFBundleShortVersionString: 2.0.22
-        CFBundleVersion: "207"
+        CFBundleVersion: "208"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.usernotifications.service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService

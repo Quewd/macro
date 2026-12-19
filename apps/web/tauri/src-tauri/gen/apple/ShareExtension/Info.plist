@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>2.0.22</string>
 	<key>CFBundleVersion</key>
-	<string>207</string>
+	<string>208</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>quewd</string>
