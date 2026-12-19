@@ -1620,6 +1620,7 @@ function DriveRedesignFixture() {
                                     </ChannelDirectoryProvider>
                                   </MobileSettingsProvider>
                                 </Show>
+                                <ChannelDirectoryProvider directory={staticChannelDirectory(() => [])}>
                                 <div
                                   id="fixture-main"
                                   ref={attachSplit}
@@ -1861,6 +1862,7 @@ function DriveRedesignFixture() {
                                     <DriveRedesignMobileWorkspace />
                                   </Show>
                                 </div>
+                                </ChannelDirectoryProvider>
                                 <div data-testid="opened-log" class="sr-only">
                                   {openedLog().join('|')}
                                 </div>
