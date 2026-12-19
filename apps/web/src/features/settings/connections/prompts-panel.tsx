@@ -68,7 +68,10 @@ export function PromptsPanel() {
 
   return (
     <div class="flex flex-col gap-3">
-      <PromptBuilder seed={seed()} />
+      <PromptBuilder
+        seed={seed()}
+        onSaved={() => fireAndForget(query.refetch(), 'refetch-prompts')}
+      />
       <Show
         when={snippets().length > 0}
         fallback={

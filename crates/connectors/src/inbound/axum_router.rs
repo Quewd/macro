@@ -408,12 +408,12 @@ where
         .await?
         .into_iter()
         .find(|candidate| *candidate.key() == key);
-    // A key replaces whatever grant the row holds, so a server already
-    // signed in to is never given one this way.
+    // A key replaces whatever grant the row holds, so a server that holds a
+    // working one (even switched off) is never given a key this way.
     if api_key.is_some()
         && held
             .as_ref()
-            .is_some_and(|c| c.status() == Status::Connected)
+            .is_some_and(|c| matches!(c.status(), Status::Connected | Status::Disabled))
     {
         return Err(ConnectorsError::AlreadyConnected(url).into());
     }

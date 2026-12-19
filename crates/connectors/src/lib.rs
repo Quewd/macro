@@ -18,17 +18,17 @@ pub mod fake;
 pub mod inbound;
 mod outbound;
 
-/// The crate's exported service: the three traits and [`Connectors`], their
-/// one implementation. Also re-exported at the crate root.
-/// Routines' `app` trigger: listing an app's items through a user's
-/// connection, and vendor webhooks registered through it.
-pub use domain::app_webhooks;
 pub use domain::models::{
     AddedBy, AgentAccount, ApiBytesResponse, ApiHandle, ApiRequest, ApiResponse, ClosedConnections,
     ConnectStep, ConnectingFor, Connector, ConnectorId, ConnectorKey, ConnectorsError,
     InvalidConnectorId, InvalidServerUrl, McpConnections, McpHandle, PermitRefused, Permitted,
     Result, Selection, ServerUrl, Sought, Status, Upstream, UserMcpTools,
 };
+/// The crate's exported service: the three traits and [`Connectors`], their
+/// one implementation. Also re-exported at the crate root.
+/// Routines' `app` trigger: listing an app's items through a user's
+/// connection, and vendor webhooks registered through it.
+pub use domain::app_webhooks;
 pub use domain::service;
 pub use domain::service::{
     ApiConnectionsService, ConnectionManagementService, Connectors, McpConnectionsService,

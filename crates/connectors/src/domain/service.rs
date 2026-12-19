@@ -587,6 +587,29 @@ impl Connectors {
 
 /// A source's refusal as the service error it means; anything else is
 /// internal.
+/// Headers the transport or the MCP protocol owns; a key sent under one of
+/// these would break every call to the server.
+const RESERVED_KEY_HEADERS: [&str; 9] = [
+    "accept",
+    "host",
+    "content-length",
+    "transfer-encoding",
+    "connection",
+    "te",
+    "upgrade",
+    "content-type",
+    "last-event-id",
+];
+
+/// Whether `name` is a header an API key may be sent under.
+fn usable_key_header(name: &str) -> bool {
+    let Ok(parsed) = http::HeaderName::from_bytes(name.as_bytes()) else {
+        return false;
+    };
+    let lower = parsed.as_str();
+    !RESERVED_KEY_HEADERS.contains(&lower) && !lower.starts_with("mcp-")
+}
+
 fn refusal_error(report: rootcause::Report) -> ConnectorsError {
     let Some(refusal) = report.downcast_current_context::<SourceRefusal>() else {
         return ConnectorsError::Internal(report);
@@ -888,7 +911,7 @@ impl ConnectionManagementService for Connectors {
         }
         let header = header.map(str::trim).filter(|name| !name.is_empty());
         if let Some(name) = header
-            && http::HeaderName::from_bytes(name.as_bytes()).is_err()
+            && !usable_key_header(name)
         {
             return Err(ConnectorsError::InvalidHeaderName(name.to_owned()));
         }

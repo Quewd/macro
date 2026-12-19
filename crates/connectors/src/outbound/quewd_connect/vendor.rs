@@ -4,8 +4,8 @@
 use crate::domain::models::{ApiRequest, ApiResponse, Upstream};
 use crate::outbound::hosted_connections::RevokeGrant;
 use connect_client::{ConnectClient, wire};
-use mcp_toolset::{McpServer, client_info};
 use quewd_user_id::user_id::MacroUserIdStr;
+use mcp_toolset::{McpServer, client_info};
 use reqwest::header::{HeaderMap, HeaderValue};
 use rmcp::service::ServiceExt;
 use rmcp::transport::StreamableHttpClientTransport;

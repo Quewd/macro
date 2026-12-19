@@ -12,8 +12,8 @@ use crate::outbound::hosted_connections::{
 };
 use crate::outbound::quewd_connect::vendor::ConnectVendor;
 use connect_client::wire;
-use mcp_toolset::McpServer;
 use quewd_user_id::user_id::MacroUserIdStr;
+use mcp_toolset::McpServer;
 use rootcause::Report;
 use std::collections::HashMap;
 use std::sync::Arc;

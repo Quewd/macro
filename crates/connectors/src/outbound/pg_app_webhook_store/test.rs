@@ -44,10 +44,7 @@ async fn secrets_are_sealed_and_deliveries_kept_once_until_admitted(pool: PgPool
     assert!(store.registered(&owner, "stripe").await.unwrap());
     assert!(!store.reserve(&self::endpoint(None)).await.unwrap());
     store.complete(&endpoint, Some("we_1")).await.unwrap();
-    assert_eq!(
-        store.find(endpoint.id).await.unwrap(),
-        Some(endpoint.clone())
-    );
+    assert_eq!(store.find(endpoint.id).await.unwrap(), Some(endpoint.clone()));
     assert_eq!(
         store.endpoints().await.unwrap(),
         vec![(endpoint.clone(), Some("we_1".to_owned()))]
