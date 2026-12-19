@@ -1,11 +1,12 @@
 /** @vitest-environment node */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 
-const SRC = fileURLToPath(new URL('./', import.meta.url));
-const DOCS = fileURLToPath(new URL('../../docs/', import.meta.url));
+const SRC = `${dirname(fileURLToPath(import.meta.url))}/`;
+// The documentation site beside this one.
+const DOCS = `${resolve(SRC, '..', '..', 'docs')}/`;
 
 /**
  * Certifications and audits Quewd does not have. Mock product screens may
