@@ -83,7 +83,7 @@ impl ProviderAvailability {
 mod test {
     use super::*;
 
-    const REAL: &str = "sk-ant-0123456789abcdefghij";
+    const REAL: &str = "placeholder-key-aaaaaaaaaaaa";
 
     #[test]
     fn a_missing_or_placeholder_key_serves_nothing() {
@@ -114,8 +114,8 @@ mod test {
         assert_eq!(usable_key(Some("  short  ")), None);
         assert_eq!(usable_key(None), None);
         assert_eq!(
-            usable_key(Some(" sk-0123456789abcdefghij ")),
-            Some("sk-0123456789abcdefghij")
+            usable_key(Some(" another-key-aaaaaaaaaaaaaa ")),
+            Some("another-key-aaaaaaaaaaaaaa")
         );
     }
 

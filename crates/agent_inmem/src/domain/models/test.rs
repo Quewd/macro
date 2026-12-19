@@ -133,7 +133,7 @@ fn a_provider_without_a_usable_key_is_not_offered() {
         None,
         None,
         None,
-        Some("sk-or-0123456789abcdefghij"),
+        Some("gateway-key-aaaaaaaaaaaaaaa"),
     );
     let offered = super::served_models(&[], &gateway);
     assert_eq!(offered, advertised_models(&[]));
