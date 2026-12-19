@@ -4,7 +4,6 @@ import {
   clearPendingConnectApp,
   pendingConnectApp,
 } from '@core/connectors/pendingConnect';
-import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import {
@@ -325,15 +324,11 @@ function IntegrationsOverview(
         matchesIntegration(item, query())
     );
   const inUse = () => matching().filter((item) => item.status !== 'available');
-  // Rows that can connect now come before the ones coming soon.
-  const available = () => {
-    const rest = matching().filter((item) => item.status === 'available');
-    // The store apps list only what connects now.
-    return [
-      ...rest.filter((item) => !item.comingSoon),
-      ...(isNativeStore() ? [] : rest.filter((item) => item.comingSoon)),
-    ];
-  };
+  // Only what connects now, on every surface: nothing "Coming soon".
+  const available = () =>
+    matching().filter(
+      (item) => item.status === 'available' && !item.comingSoon
+    );
   const leftovers = () =>
     props.model().leftovers.filter((row) => leftoverMatches(row, query()));
   // Servers the user added themselves lead the list.
