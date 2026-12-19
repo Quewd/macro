@@ -28,6 +28,20 @@ describe('individual settings search', () => {
     expect(search('working hours')).toEqual([]);
     expect(search('reschedule')).toEqual([]);
   });
+  it('finds the Voice section by voice, dictation, yap, dictionary and snippets', () => {
+    for (const query of [
+      'voice',
+      'dictation',
+      'yap',
+      'dictionary',
+      'snippets',
+    ]) {
+      expect(
+        search(query).find((result) => result.target === 'voice'),
+        query
+      ).toMatchObject({ tab: 'Agents', target: 'voice' });
+    }
+  });
   it('finds and targets a signature without knowing its page', () => {
     expect(search('signatre')[0]).toMatchObject({
       tab: 'Email',

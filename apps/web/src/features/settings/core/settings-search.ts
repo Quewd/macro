@@ -119,6 +119,20 @@ const SETTINGS: Setting[] = [
   },
   {
     tab: 'Agents',
+    title: 'Voice',
+    target: 'Voice',
+    keywords:
+      'dictation yap assist microphone speak speech talk hold to talk hotkey spoken language transcription tone translate paste other apps',
+  },
+  {
+    tab: 'Agents',
+    title: 'Dictionary and snippets',
+    target: 'Voice',
+    keywords:
+      'voice dictation yap custom words names vocabulary snippets shortcuts expand trigger',
+  },
+  {
+    tab: 'Agents',
     title: 'Private agents',
     target: 'Private agents',
     keywords: 'personal ai assistant configure',

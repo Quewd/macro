@@ -253,7 +253,16 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
       tabItem('tabAgents', {
         tab: 'Agents',
         icon: AgentIcon,
-        keywords: ['ai', 'assistant', 'bot'],
+        keywords: [
+          'ai',
+          'assistant',
+          'bot',
+          'voice',
+          'dictation',
+          'yap',
+          'dictionary',
+          'snippets',
+        ],
       }),
       tabItem('tabRoutines', {
         tab: 'Routines',
