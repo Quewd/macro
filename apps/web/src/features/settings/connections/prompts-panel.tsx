@@ -12,6 +12,7 @@ import { For, Show } from 'solid-js';
 import { ConnectAction } from '../integration-ui';
 import { IntegrationListRow, IntegrationsTable } from './integrations-list';
 import { openInComposer } from './open-in-composer';
+import { PromptBuilder } from './prompt-builder';
 import { promptText } from './prompt-text';
 
 const NEW_PROMPT_TITLE = 'New prompt';
@@ -57,6 +58,7 @@ export function PromptsPanel() {
 
   return (
     <div class="flex flex-col gap-3">
+      <PromptBuilder />
       <Show
         when={snippets().length > 0}
         fallback={

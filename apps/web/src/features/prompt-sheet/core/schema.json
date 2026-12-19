@@ -1,0 +1,6856 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://quewd.com/schemas/prompt-sheet/1.1.0.json",
+	"title": "Quewd Prompt Sheet",
+	"description": "One sheet for every generation tool. Stages: shot, rig (decided on set), post (decided afterwards). Every field is optional; the compiler drops empties and defaults. Values are the option LABELS in the spec; the compiler maps them to wording.",
+	"version": "1.1.0",
+	"type": "object",
+	"required": ["sheetVersion", "intent"],
+	"additionalProperties": false,
+	"properties": {
+		"sheetVersion": {
+			"enum": ["1.0.0", "1.1.0"]
+		},
+		"intent": {
+			"type": "string",
+			"enum": [
+				"create",
+				"edit",
+				"put_in_shot",
+				"reperform",
+				"camera_only",
+				"extend",
+				"frames",
+				"swap",
+				"speak",
+				"img_edit",
+				"img_create",
+				"tts"
+			]
+		},
+		"tool": {
+			"type": "string",
+			"enum": [
+				"video",
+				"edit-video",
+				"dejavu",
+				"shorts",
+				"tonality",
+				"image",
+				"marketing",
+				"ads",
+				"audio",
+				"cinema-studio"
+			]
+		},
+		"model": {
+			"type": "string",
+			"description": "Quewd model token, e.g. hf-seedance-25, hf-kling-4, hf-dop-turbo, gpt-image-2, nano-banana-2, studio-voice"
+		},
+		"family": {
+			"type": "string",
+			"enum": [
+				"seedance",
+				"kling",
+				"dop",
+				"generic-video",
+				"image-gpt",
+				"image-gemini",
+				"image-flux",
+				"image-soul",
+				"speech"
+			]
+		},
+		"references": {
+			"type": "array",
+			"items": {
+				"$ref": "#/$defs/reference"
+			},
+			"maxItems": 30
+		},
+		"locks": {
+			"type": "object",
+			"description": "Per field: keep | change | auto. 'keep' means the value comes from a reference and must not change.",
+			"additionalProperties": {
+				"enum": ["keep", "change", "auto"]
+			}
+		},
+		"rigPreset": {
+			"type": "object",
+			"description": "Saved Rig preset applied to the Virtual Rig stage (fills rig.* only)",
+			"properties": {
+				"presetId": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				}
+			}
+		},
+		"postLookPreset": {
+			"type": "object",
+			"description": "Saved Post look preset applied to Virtual Post (fills post.* only)",
+			"properties": {
+				"presetId": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				}
+			}
+		},
+		"variantId": {
+			"type": "string"
+		},
+		"brandKitId": {
+			"type": "string"
+		},
+		"compiled": {
+			"type": "object",
+			"description": "Stored with the generation",
+			"properties": {
+				"prompt": {
+					"type": "string"
+				},
+				"promptEditedByHand": {
+					"type": "boolean"
+				},
+				"compilerVersion": {
+					"type": "string"
+				},
+				"lint": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/lintFinding"
+					}
+				}
+			}
+		},
+		"shot": {
+			"type": "object",
+			"title": "1. The Shot",
+			"additionalProperties": false,
+			"properties": {
+				"intent": {
+					"type": "object",
+					"title": "0. Intent (the recipe)",
+					"additionalProperties": false,
+					"properties": {
+						"intent": {
+							"type": "string",
+							"enum": [
+								"Make something new",
+								"Change my footage",
+								"Put me into this shot",
+								"New words / new performance on my take",
+								"New camera on my take",
+								"Continue this clip",
+								"Start to end frames",
+								"Swap the person or object",
+								"Make a person talk",
+								"Edit a picture",
+								"Make a picture",
+								"Speak this text"
+							],
+							"title": "Recipe",
+							"default": "create",
+							"x-quewd": {
+								"question": "What do you want to do?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": null
+							}
+						}
+					}
+				},
+				"subject": {
+					"type": "object",
+					"title": "1. Subject (who or what)",
+					"additionalProperties": false,
+					"properties": {
+						"subj_kind": {
+							"type": "string",
+							"enum": [
+								"A person",
+								"Two people",
+								"A small group",
+								"An animal",
+								"A product",
+								"An object or prop",
+								"A vehicle",
+								"A place only (no one in it)",
+								"A cartoon or illustrated character"
+							],
+							"title": "Subject type",
+							"default": "A person",
+							"x-quewd": {
+								"question": "Who or what is the shot about?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": null
+							}
+						},
+						"subj_source": {
+							"type": "string",
+							"enum": [
+								"My Variant",
+								"A photo I upload",
+								"My own video take",
+								"Describe them in words",
+								"A stock person"
+							],
+							"title": "Where the person comes from",
+							"default": "My Variant",
+							"x-quewd": {
+								"question": "Who is in it?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["variant", "image", "video"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": null
+							}
+						},
+						"subj_variant": {
+							"type": "string",
+							"description": "id of an entry in references[] (or a Variant, brand kit or product id)",
+							"title": "Variant",
+							"x-quewd": {
+								"question": "Which Variant?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": ["variant"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": null
+							}
+						},
+						"subj_name": {
+							"type": "string",
+							"title": "Name the subject",
+							"default": "the presenter",
+							"x-quewd": {
+								"question": "What do we call them in this prompt?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"subj_count": {
+							"type": "number",
+							"title": "How many people",
+							"default": 1,
+							"x-quewd": {
+								"question": "How many people are in frame?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} people in frame"
+							}
+						},
+						"subj_blocking": {
+							"type": "string",
+							"enum": [
+								"Centred, facing camera",
+								"Left third, facing right",
+								"Right third, facing left",
+								"Seated at a desk",
+								"Standing",
+								"Walking toward camera",
+								"Walking away from camera",
+								"Side by side",
+								"One in front, one behind",
+								"Over-the-shoulder pair",
+								"Leaning on something"
+							],
+							"title": "Blocking",
+							"default": "Centred, facing camera",
+							"x-quewd": {
+								"question": "Where do they stand or sit?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"subj_desc": {
+							"type": "string",
+							"title": "Describe them",
+							"x-quewd": {
+								"question": "Anything about how they look (age range, hair, one distinguishing feature)?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"subj_age": {
+							"type": "string",
+							"enum": [
+								"As in the reference",
+								"Twenties",
+								"Thirties",
+								"Forties",
+								"Fifties",
+								"Sixties",
+								"Seventies"
+							],
+							"title": "Age range",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "Roughly how old?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "in their {v}"
+							}
+						},
+						"subj_hair": {
+							"type": "string",
+							"enum": [
+								"As in the reference",
+								"Short and neat",
+								"Short and curly",
+								"Long and straight",
+								"Long and wavy",
+								"Shaved or bald",
+								"Tied back",
+								"Covered"
+							],
+							"title": "Hair",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "Hair?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} hair"
+							}
+						},
+						"subj_facial": {
+							"type": "string",
+							"enum": [
+								"As in the reference",
+								"Clean-shaven",
+								"Light stubble",
+								"Short beard",
+								"Full beard",
+								"Moustache"
+							],
+							"title": "Facial hair",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "Facial hair?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_skin": {
+							"type": "string",
+							"enum": [
+								"Natural texture, pores and fine lines",
+								"Smooth but real",
+								"As in the reference"
+							],
+							"title": "Skin realism",
+							"default": "Natural texture, pores and fine lines",
+							"x-quewd": {
+								"question": "How real should skin look?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_top": {
+							"type": "string",
+							"enum": [
+								"As in the reference",
+								"White crew-neck tee",
+								"Black crew-neck tee",
+								"White long-sleeve crewneck",
+								"Black henley",
+								"Cream henley",
+								"Button-down shirt",
+								"Hoodie",
+								"Blazer over a tee",
+								"Polo",
+								"Turtleneck",
+								"Branded tee (brand colour)",
+								"Suit and tie"
+							],
+							"title": "Top",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "What are they wearing on top?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "wearing {v}"
+							}
+						},
+						"subj_sleeve": {
+							"type": "string",
+							"enum": [
+								"As in the reference",
+								"Cuffs to the wrists",
+								"Sleeves pushed to the forearms",
+								"Short sleeves",
+								"Sleeveless"
+							],
+							"title": "Sleeves",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "Sleeve length?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_outer": {
+							"type": "string",
+							"enum": [
+								"None",
+								"As in the reference",
+								"Denim jacket",
+								"Leather jacket",
+								"Puffer jacket",
+								"Cardigan",
+								"Overshirt"
+							],
+							"title": "Outerwear",
+							"default": "None",
+							"x-quewd": {
+								"question": "A jacket or layer?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_head": {
+							"type": "string",
+							"enum": [
+								"None",
+								"As in the reference",
+								"Navy baseball cap",
+								"Black cap",
+								"Beanie",
+								"Wide-brim hat"
+							],
+							"title": "Headwear",
+							"default": "None",
+							"x-quewd": {
+								"question": "A hat?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_eyewear": {
+							"type": "string",
+							"enum": [
+								"None (no glasses)",
+								"As in the reference",
+								"Clear glasses",
+								"Sunglasses (stay on)"
+							],
+							"title": "Glasses",
+							"default": "None (no glasses)",
+							"x-quewd": {
+								"question": "Glasses or sunglasses?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_jewel": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"None",
+									"Watch",
+									"Rings",
+									"Chain",
+									"Earrings",
+									"Headphones around neck",
+									"Lanyard"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Accessories",
+							"default": ["None"],
+							"x-quewd": {
+								"question": "Watch, rings or other accessories?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"subj_prop": {
+							"type": "string",
+							"title": "Held object / prop",
+							"x-quewd": {
+								"question": "Are they holding or using anything?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "holding {t}"
+							}
+						},
+						"subj_makeup": {
+							"type": "string",
+							"enum": ["As in the reference", "None", "Natural", "Polished", "Bold"],
+							"title": "Makeup",
+							"default": "As in the reference",
+							"x-quewd": {
+								"question": "Makeup?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} makeup"
+							}
+						}
+					}
+				},
+				"action": {
+					"type": "object",
+					"title": "2. Action and performance",
+					"additionalProperties": false,
+					"properties": {
+						"act_main": {
+							"type": "string",
+							"title": "Main action",
+							"x-quewd": {
+								"question": "What happens in the shot?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"act_type": {
+							"type": "string",
+							"enum": [
+								"Talking to camera",
+								"Working at a desk",
+								"Typing",
+								"Reading a screen",
+								"Holding up a phone",
+								"Walking",
+								"Reacting",
+								"Showing a product",
+								"Pointing at a screen",
+								"Listening",
+								"Standing still",
+								"Laughing",
+								"Sitting back, relaxed",
+								"Presenting to a room"
+							],
+							"title": "Kind of action",
+							"default": "Talking to camera",
+							"x-quewd": {
+								"question": "Pick the closest kind.",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"act_gestures": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Hands at rest",
+									"Open palms",
+									"Counting on fingers",
+									"Pointing at camera",
+									"Pointing off-screen",
+									"Hand to chest",
+									"Chopping beat gesture",
+									"Shrug",
+									"Thumbs up",
+									"Holding a phone",
+									"Typing",
+									"Scrolling",
+									"Gesturing at a screen",
+									"Framing with both hands",
+									"Fist pump"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Hand gestures",
+							"default": ["Open palms"],
+							"x-quewd": {
+								"question": "What do the hands do?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "hand gestures: {v}"
+							}
+						},
+						"act_gest_level": {
+							"type": "string",
+							"enum": ["Minimal", "Natural", "Expressive"],
+							"title": "Gesture amount",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How much do they use their hands?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} hand gestures"
+							}
+						},
+						"act_head": {
+							"type": "string",
+							"enum": [
+								"Still",
+								"Small natural nods and tilts",
+								"Active, leaning in and out",
+								"Turns toward and away"
+							],
+							"title": "Head and body",
+							"default": "Small natural nods and tilts",
+							"x-quewd": {
+								"question": "How much do the head and body move?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"act_expr": {
+							"type": "string",
+							"enum": [
+								"Neutral, relaxed",
+								"Warm smile",
+								"Half-smile",
+								"Serious",
+								"Curious",
+								"Surprised",
+								"Concerned",
+								"Excited",
+								"Sceptical",
+								"Confident",
+								"Thoughtful",
+								"Laughing",
+								"Proud",
+								"Tired"
+							],
+							"title": "Facial expression",
+							"default": "Warm smile",
+							"x-quewd": {
+								"question": "What does the face do?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} expression"
+							}
+						},
+						"act_arc": {
+							"type": "string",
+							"enum": ["Stays the same", "Builds", "Turns from one to another"],
+							"title": "Emotion over the clip",
+							"default": "Stays the same",
+							"x-quewd": {
+								"question": "Does the feeling change during the clip?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"act_arc_from": {
+							"type": "string",
+							"enum": ["Neutral", "Serious", "Concerned", "Curious", "Tired"],
+							"title": "Starts as",
+							"default": "Neutral",
+							"x-quewd": {
+								"question": "Starts as",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "starts {v}"
+							}
+						},
+						"act_arc_to": {
+							"type": "string",
+							"enum": ["Warm smile", "Confident", "Excited", "Relieved", "Proud"],
+							"title": "Ends as",
+							"default": "Warm smile",
+							"x-quewd": {
+								"question": "Ends as",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "ends {v}"
+							}
+						},
+						"act_eye": {
+							"type": "string",
+							"enum": [
+								"Straight into the lens",
+								"Just off camera left",
+								"Just off camera right",
+								"Down at a device",
+								"At a screen",
+								"At another person",
+								"Up and away, thinking",
+								"Closed or lowered"
+							],
+							"title": "Eye-line",
+							"default": "Straight into the lens",
+							"x-quewd": {
+								"question": "Where are they looking?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"act_energy": {
+							"type": "string",
+							"enum": [
+								"1 Very calm",
+								"2 Calm",
+								"3 Natural conversation",
+								"4 Lively",
+								"5 High energy"
+							],
+							"title": "Performance energy",
+							"default": "3 Natural conversation",
+							"x-quewd": {
+								"question": "How much energy?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"act_motion": {
+							"type": "string",
+							"enum": ["Almost still", "Subtle", "Moderate", "Energetic"],
+							"title": "Motion intensity",
+							"default": "Subtle",
+							"x-quewd": {
+								"question": "How much movement in the picture overall?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} movement"
+							}
+						},
+						"act_pace": {
+							"type": "string",
+							"enum": ["Slow and deliberate", "Natural", "Brisk", "Rushed"],
+							"title": "Action pace",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How fast do they move?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} pace"
+							}
+						},
+						"act_blink": {
+							"type": "boolean",
+							"title": "Natural blinking and breathing",
+							"default": true,
+							"x-quewd": {
+								"question": "Add natural blinking and breathing?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "natural blinking and breathing"
+							}
+						},
+						"act_hands_vis": {
+							"type": "string",
+							"enum": ["Yes, in frame", "Mostly out of frame", "Resting in lap or on the desk"],
+							"title": "Hands in frame",
+							"default": "Yes, in frame",
+							"x-quewd": {
+								"question": "Are the hands in frame?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"act_interact": {
+							"type": "string",
+							"title": "Interaction with objects",
+							"x-quewd": {
+								"question": "Anything they touch or use? Describe it.",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"act_start": {
+							"type": "string",
+							"title": "Starting position",
+							"x-quewd": {
+								"question": "Where does the action start?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "starts {t}"
+							}
+						},
+						"act_end": {
+							"type": "string",
+							"title": "End state",
+							"x-quewd": {
+								"question": "Where does it end?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "ends {t}"
+							}
+						}
+					}
+				},
+				"environment": {
+					"type": "object",
+					"title": "3. Environment and set",
+					"additionalProperties": false,
+					"properties": {
+						"env_lock": {
+							"type": "string",
+							"enum": ["Keep the place from the reference", "Make a new place"],
+							"title": "Place from reference",
+							"default": "Make a new place",
+							"x-quewd": {
+								"question": "Keep the place from the reference or make a new one?",
+								"stage": "shot",
+								"lock": "locked",
+								"referenceKinds": ["image", "video"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"env_type": {
+							"type": "string",
+							"enum": [
+								"Home office",
+								"Modern office",
+								"Dark studio room with monitors",
+								"Seamless studio backdrop",
+								"Living room",
+								"Kitchen",
+								"Cafe",
+								"Car interior",
+								"City street",
+								"Rooftop",
+								"Gym",
+								"Warehouse",
+								"Retail store",
+								"Beach",
+								"Forest",
+								"Hotel room",
+								"Conference room",
+								"Workshop",
+								"Brutalist building exterior",
+								"Driveway and gate"
+							],
+							"title": "Place",
+							"default": "Home office",
+							"x-quewd": {
+								"question": "What kind of place?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "in {v}"
+							}
+						},
+						"env_desc": {
+							"type": "string",
+							"title": "Describe the place",
+							"x-quewd": {
+								"question": "Anything specific about it?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"env_dress": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Bookshelf",
+									"Plants",
+									"Curved monitor",
+									"Shelf of collectibles",
+									"LED strip",
+									"Neon sign",
+									"Whiteboard",
+									"Posters",
+									"Window with blinds",
+									"Wooden desk",
+									"Black desk mat",
+									"Mechanical keyboard",
+									"Coffee cup",
+									"Laptop",
+									"Sofa",
+									"Brick wall",
+									"Concrete wall",
+									"Curtains"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Set dressing",
+							"x-quewd": {
+								"question": "What is in the background?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "with {v} behind"
+							}
+						},
+						"env_busy": {
+							"type": "string",
+							"enum": ["Clean and minimal", "Lived-in", "Busy"],
+							"title": "Background busyness",
+							"default": "Lived-in",
+							"x-quewd": {
+								"question": "How busy is the background?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "a {v} background"
+							}
+						},
+						"env_screens": {
+							"type": "string",
+							"enum": ["No screens", "Soft glow, nothing readable", "Abstract interface, no text"],
+							"title": "Screens in shot",
+							"default": "Soft glow, nothing readable=screens show only abstract glow, no readable text",
+							"x-quewd": {
+								"question": "What do screens show?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"env_atmos": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Clear air",
+									"Haze",
+									"Dust in the light",
+									"Steam",
+									"Smoke",
+									"Rain on the window",
+									"Fog",
+									"Falling snow",
+									"Floating particles"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Atmosphere",
+							"default": ["Clear air"],
+							"x-quewd": {
+								"question": "Anything in the air?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"env_people": {
+							"type": "string",
+							"enum": ["No one else", "A few people far in the background", "A crowd"],
+							"title": "Other people",
+							"default": "No one else",
+							"x-quewd": {
+								"question": "Anyone else around?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"env_era": {
+							"type": "string",
+							"enum": ["Today", "2010s", "2000s", "1990s", "1980s", "1970s", "1960s"],
+							"title": "Era of the set",
+							"default": "Today",
+							"x-quewd": {
+								"question": "What era does it feel like?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} setting and props"
+							}
+						}
+					}
+				},
+				"constraints": {
+					"type": "object",
+					"title": "Constraints (keep and avoid)",
+					"additionalProperties": false,
+					"properties": {
+						"ct_mode": {
+							"type": "string",
+							"enum": [
+								"Nothing is locked",
+								"Change ONLY the things I tick",
+								"Keep everything EXCEPT the things I tick"
+							],
+							"title": "Mode",
+							"default": "Nothing is locked",
+							"x-quewd": {
+								"question": "What may change?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"ct_change": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Mouth and lip-sync",
+									"Facial expression",
+									"Hand gestures",
+									"Camera and angle",
+									"Background / place",
+									"Wardrobe",
+									"Lighting",
+									"Colour grade",
+									"Voice",
+									"An object (swap)",
+									"The person (swap)",
+									"Time of day",
+									"Style",
+									"Speed"
+								]
+							},
+							"uniqueItems": true,
+							"title": "What changes",
+							"x-quewd": {
+								"question": "What do you want changed?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"ct_keep": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Face and identity",
+									"Hair",
+									"Body and proportions",
+									"Wardrobe",
+									"Background",
+									"Lighting",
+									"Camera and framing",
+									"Body position",
+									"Props",
+									"Speech timing",
+									"Pace",
+									"Audio",
+									"Aspect and length"
+								]
+							},
+							"uniqueItems": true,
+							"title": "What stays exactly the same",
+							"default": ["Face and identity"],
+							"x-quewd": {
+								"question": "What must stay the same?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"ct_keep_text": {
+							"type": "string",
+							"title": "Other things to keep",
+							"x-quewd": {
+								"question": "Anything else that must not change?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"ct_avoid": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Captions or subtitles",
+									"On-screen text",
+									"Logos and watermarks",
+									"Added glasses or tattoos",
+									"Extra people",
+									"Extra fingers or limbs",
+									"Morphing",
+									"Beautification or face averaging",
+									"Cuts",
+									"Zoom or reframing",
+									"Background music",
+									"Speech",
+									"A visible camera or phone",
+									"Flicker",
+									"Lens flare",
+									"Bokeh",
+									"Artificial grain"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Keep out of the shot",
+							"default": ["Captions or subtitles"],
+							"x-quewd": {
+								"question": "Anything to keep out?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W"
+							}
+						},
+						"ct_avoid_text": {
+							"type": "string",
+							"title": "Other things to avoid",
+							"x-quewd": {
+								"question": "Anything else?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{t}"
+							}
+						},
+						"ct_critical": {
+							"type": "string",
+							"title": "The ONE rule that must not break",
+							"x-quewd": {
+								"question": "What is the single most important constraint?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						}
+					}
+				},
+				"audio": {
+					"type": "object",
+					"title": "Sound: voice and performance",
+					"additionalProperties": false,
+					"properties": {
+						"au_mode": {
+							"type": "string",
+							"enum": ["Model makes the sound", "Silent", "Silent, I will add my own voice track"],
+							"title": "Sound on or off",
+							"default": "Model makes the sound",
+							"x-quewd": {
+								"question": "Should the clip have sound?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"au_dialogue": {
+							"type": "string",
+							"title": "What is said (exact words)",
+							"x-quewd": {
+								"question": "What are you saying?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"wording": "Character says: \"{t}\""
+							}
+						},
+						"au_lang": {
+							"type": "string",
+							"enum": [
+								"English",
+								"Spanish",
+								"French",
+								"German",
+								"Portuguese",
+								"Italian",
+								"Japanese",
+								"Korean",
+								"Chinese",
+								"Hindi",
+								"Arabic",
+								"Other"
+							],
+							"title": "Language",
+							"default": "English",
+							"x-quewd": {
+								"question": "Which language?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"wording": "in {v}"
+							}
+						},
+						"au_accent": {
+							"type": "string",
+							"enum": [
+								"Neutral",
+								"American",
+								"British",
+								"Australian",
+								"Irish",
+								"Indian English",
+								"Southern US",
+								"New York",
+								"Latin American Spanish",
+								"Castilian Spanish"
+							],
+							"title": "Accent",
+							"default": "American",
+							"x-quewd": {
+								"question": "Which accent?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "{v} accent"
+							}
+						},
+						"au_speaker": {
+							"type": "string",
+							"title": "Speaker label",
+							"default": "the presenter",
+							"x-quewd": {
+								"question": "Who speaks?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"au_delivery": {
+							"type": "string",
+							"enum": [
+								"Conversational",
+								"Direct-to-camera authority",
+								"Warm and friendly",
+								"Excited",
+								"Calm and measured",
+								"Whisper, confidential",
+								"Deadpan",
+								"Storytelling",
+								"Urgent",
+								"Playful",
+								"Serious",
+								"Sad",
+								"Interview style"
+							],
+							"title": "Delivery",
+							"default": "Conversational",
+							"x-quewd": {
+								"question": "How do you say it?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "{v} delivery"
+							}
+						},
+						"au_pace": {
+							"type": "string",
+							"enum": ["Slow", "Natural", "Brisk", "Fast"],
+							"title": "Pace",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How fast?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "a {v} pace with natural pauses"
+							}
+						},
+						"au_gender": {
+							"type": "string",
+							"enum": ["Male", "Female", "Neutral", "As in the voice reference"],
+							"title": "Voice",
+							"default": "As in the voice reference",
+							"x-quewd": {
+								"question": "What kind of voice?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "a {v} voice"
+							}
+						},
+						"au_timbre": {
+							"type": "string",
+							"enum": ["Warm mid-range", "Deep", "Bright", "Raspy", "Soft", "Clear and clean"],
+							"title": "Voice timbre",
+							"default": "Warm mid-range",
+							"x-quewd": {
+								"question": "Voice character?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "{v} timbre"
+							}
+						},
+						"au_voice_src": {
+							"type": "string",
+							"enum": [
+								"Model voice",
+								"My voice recording (audio reference)",
+								"A saved custom voice",
+								"A voice sample for timbre only"
+							],
+							"title": "Voice source",
+							"default": "Model voice",
+							"x-quewd": {
+								"question": "Whose voice?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["audio"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"au_lip": {
+							"type": "string",
+							"enum": ["On camera, lips match", "Voice-over, mouth closed"],
+							"title": "On camera or voice-over",
+							"default": "On camera, lips match",
+							"x-quewd": {
+								"question": "Is the speaker seen talking?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"au_closed": {
+							"type": "boolean",
+							"title": "Closed-mouth beat",
+							"default": true,
+							"x-quewd": {
+								"question": "One natural pause with the mouth closed?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "once, at a natural pause, a brief breath with the mouth closed"
+							}
+						},
+						"au_mic": {
+							"type": "string",
+							"enum": [
+								"Close-miked, clean",
+								"Lav mic",
+								"Boom overhead",
+								"Phone mic, natural room",
+								"Distant, in the room"
+							],
+							"title": "Mic perspective",
+							"default": "Close-miked, clean",
+							"x-quewd": {
+								"question": "How does the voice sound in the room?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"wording": "{v} voice"
+							}
+						},
+						"au_room": {
+							"type": "string",
+							"enum": [
+								"Dry, treated",
+								"Small room",
+								"Large room, echo",
+								"Outdoors",
+								"Car interior"
+							],
+							"title": "Room sound",
+							"default": "Small room",
+							"x-quewd": {
+								"question": "What does the room sound like?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} acoustics"
+							}
+						},
+						"au_ambient": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Silence (clean voice only)",
+									"Room tone",
+									"Office hum",
+									"Street traffic",
+									"Cafe chatter",
+									"Birds",
+									"Wind",
+									"Rain",
+									"Keyboard clicks",
+									"Distant city"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Ambient sound",
+							"default": ["Room tone"],
+							"x-quewd": {
+								"question": "Background sound?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"au_no_subs": {
+							"type": "boolean",
+							"title": "No subtitles",
+							"default": true,
+							"x-quewd": {
+								"question": "Keep subtitles out?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "no subtitles or on-screen text"
+							}
+						}
+					}
+				},
+				"brand": {
+					"type": "object",
+					"title": "Brand and safety",
+					"additionalProperties": false,
+					"properties": {
+						"br_kit": {
+							"type": "string",
+							"description": "id of an entry in references[] (or a Variant, brand kit or product id)",
+							"title": "Brand kit",
+							"x-quewd": {
+								"question": "Which brand?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"br_product": {
+							"type": "string",
+							"description": "id of an entry in references[] (or a Variant, brand kit or product id)",
+							"title": "Product",
+							"x-quewd": {
+								"question": "Which product?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"br_rules": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Exactly one product in the shot",
+									"Keep the angle of the product",
+									"Keep the label and logo from the reference only",
+									"Product scale relative to the hand",
+									"No other brands",
+									"One product action per beat"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Product rules",
+							"default": ["Exactly one product in the shot"],
+							"x-quewd": {
+								"question": "Product rules",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"br_logo": {
+							"type": "string",
+							"enum": ["None", "Only from the reference", "Added afterwards"],
+							"title": "Logos",
+							"default": "None",
+							"x-quewd": {
+								"question": "Logos?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"sf_consent": {
+							"type": "boolean",
+							"title": "Likeness consent",
+							"default": false,
+							"x-quewd": {
+								"question": "Do you have the right to use this person's likeness?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"sf_ip": {
+							"type": "boolean",
+							"title": "Names and IP check",
+							"default": true,
+							"x-quewd": {
+								"question": "Remove celebrity, franchise and brand names?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						}
+					}
+				},
+				"image": {
+					"type": "object",
+					"title": "Picture-specific",
+					"additionalProperties": false,
+					"properties": {
+						"img_frame": {
+							"type": "string",
+							"enum": [
+								"Head and shoulders",
+								"Waist-up",
+								"Three-quarter",
+								"Full body, feet included",
+								"Hands close-up"
+							],
+							"title": "Body framing",
+							"default": "Waist-up",
+							"x-quewd": {
+								"question": "How much of the person?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"img_pose": {
+							"type": "string",
+							"enum": [
+								"Standing relaxed",
+								"Seated at a desk",
+								"Leaning",
+								"Walking",
+								"Arms crossed",
+								"Hand on chin",
+								"Pointing",
+								"Candid mid-laugh"
+							],
+							"title": "Pose",
+							"default": "Standing relaxed",
+							"x-quewd": {
+								"question": "Pose?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"img_bg": {
+							"type": "string",
+							"enum": ["Scene", "Plain studio", "Transparent", "Blurred"],
+							"title": "Background",
+							"default": "Scene",
+							"x-quewd": {
+								"question": "Background?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"img_region": {
+							"type": "string",
+							"title": "What to change (edit)",
+							"x-quewd": {
+								"question": "What exactly should change?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "Change only {t}"
+							}
+						},
+						"img_text": {
+							"type": "string",
+							"title": "Text in the picture",
+							"x-quewd": {
+								"question": "Words in the picture?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "the exact text \"{t}\", clean and legible"
+							}
+						}
+					}
+				},
+				"notes": {
+					"type": "object",
+					"title": "Notes",
+					"additionalProperties": false,
+					"properties": {
+						"notes": {
+							"type": "string",
+							"title": "Your notes",
+							"x-quewd": {
+								"question": "Anything else?",
+								"stage": "shot",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						}
+					}
+				}
+			}
+		},
+		"rig": {
+			"type": "object",
+			"title": "2. Virtual Rig",
+			"additionalProperties": false,
+			"properties": {
+				"camera": {
+					"type": "object",
+					"title": "4. Camera",
+					"additionalProperties": false,
+					"properties": {
+						"cam_body": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"ARRI Alexa 35 (clean, natural skin, rich highlight roll-off)",
+								"ARRI Alexa Mini LF (large format, soft and natural)",
+								"RED V-Raptor (crisp, high detail)",
+								"Sony Venice 2 (clean, wide latitude, cool-neutral)",
+								"Sony FX6 (documentary-clean, slightly cool)",
+								"Sony FX3 (compact, clean, run-and-gun)",
+								"Sony A7C II (hybrid mirrorless, natural)",
+								"Blackmagic URSA / Pocket Cinema (filmic, a little contrasty)",
+								"Canon C300 / C70 (warm, pleasing skin)",
+								"Canon R5 C (hybrid, natural)",
+								"Panavision Millennium XL2 35mm film",
+								"35mm film camera (grain, halation, warm)",
+								"16mm film camera (visible grain, soft, textured)",
+								"Super 8 / 8mm film (heavy grain, soft, nostalgic)",
+								"IMAX 70mm (grand format, huge detail)",
+								"iPhone (UGC phone video, deep focus)",
+								"Phone front camera selfie",
+								"GoPro (ultra-wide, POV, sharp)",
+								"DSLR / mirrorless photo (shallow depth, clean)",
+								"DV camcorder (2000s home video look)",
+								"VHS camcorder (soft, smeared, tracking noise)",
+								"CCTV / security camera (high angle, low quality)",
+								"Drone (aerial, stabilised wide)",
+								"Webcam / laptop camera (flat, low resolution)",
+								"Cinema Studio-style generic: modular 8K digital cinema camera",
+								"Phantom Hi-Speed (ultra slow-motion clarity)",
+								"Panavision large-format (classic Hollywood texture)"
+							],
+							"title": "Camera body (shot on)",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "What camera should it look like it was shot on?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_format": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Full frame",
+								"Super 35",
+								"Large format",
+								"Micro four thirds (deeper focus)",
+								"1-inch / phone sensor (deep focus)",
+								"16mm",
+								"Anamorphic 2x",
+								"Anamorphic 1.33x",
+								"IMAX"
+							],
+							"title": "Sensor / format",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "Which format?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_lens": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Clean and sharp modern prime",
+								"Cooke-style warm prime",
+								"Zeiss-style crisp prime",
+								"Leica-style (rich, smooth)",
+								"Vintage prime (soft, low contrast)",
+								"70s cinema prime",
+								"Classic anamorphic (oval bokeh, blue streak flares)",
+								"Compact anamorphic",
+								"Swirl-bokeh portrait lens",
+								"Macro lens",
+								"Tilt-shift",
+								"Fisheye",
+								"Probe lens (deep macro)",
+								"Halation / diffusion filter look",
+								"Phone lens",
+								"Cooke S4 (creamy, warm skin)",
+								"Zeiss Master Prime (clinically sharp)",
+								"Lomo anamorphic (characterful flares)",
+								"Helios 58 (swirly bokeh)",
+								"Canon K-35 (warm vintage)"
+							],
+							"title": "Lens character",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "What lens character?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_focal": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"8 mm (fisheye)",
+								"14 mm ultra-wide",
+								"18 mm",
+								"24 mm wide",
+								"28 mm",
+								"35 mm natural",
+								"40 mm",
+								"50 mm standard",
+								"65 mm",
+								"85 mm portrait",
+								"100 mm",
+								"135 mm telephoto",
+								"200 mm+ long lens",
+								"Phone main (about 26 mm)"
+							],
+							"title": "Focal length",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "Which focal length?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_aperture": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"f/1.2 (razor-thin focus)",
+								"f/1.4",
+								"f/2",
+								"f/2.8",
+								"f/4 (balanced)",
+								"f/5.6",
+								"f/8",
+								"f/11 (deep focus)",
+								"f/16+ (everything sharp)"
+							],
+							"title": "Aperture (f-stop / T-stop)",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "How much of the frame in focus?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_dof": {
+							"type": "string",
+							"enum": [
+								"Deep focus, everything sharp",
+								"Moderate, background slightly soft",
+								"Shallow, background soft",
+								"Very shallow, creamy",
+								"Focus pull / rack focus"
+							],
+							"title": "Depth of field (in words)",
+							"default": "Moderate, background slightly soft",
+							"x-quewd": {
+								"question": "Background sharp or soft?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_focus": {
+							"type": "string",
+							"enum": [
+								"The eyes",
+								"The face",
+								"The hands",
+								"The product",
+								"A foreground object",
+								"The background"
+							],
+							"title": "Focus on",
+							"default": "The eyes",
+							"x-quewd": {
+								"question": "What is in focus?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "sharp focus on {v}"
+							}
+						},
+						"cam_shutter": {
+							"type": "string",
+							"enum": [
+								"Natural 180 degrees",
+								"Crisp, little blur (90 degrees)",
+								"Streaky, extra blur (360 degrees)",
+								"Stutter (45 degrees, action look)"
+							],
+							"title": "Shutter / motion blur",
+							"default": "Natural 180 degrees",
+							"x-quewd": {
+								"question": "How much motion blur?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_fps": {
+							"type": "string",
+							"enum": [
+								"24 fps cinematic (fixed output)",
+								"30 fps video feel",
+								"60 fps smooth",
+								"120 fps slow motion"
+							],
+							"title": "Frame rate look",
+							"default": "24 fps cinematic (fixed output)",
+							"x-quewd": {
+								"question": "Which frame-rate feel?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"wording": "{v}"
+							}
+						},
+						"cam_iso": {
+							"type": "string",
+							"enum": [
+								"Clean, low noise",
+								"Slight sensor noise (ISO 1600 look)",
+								"Noisy low-light (ISO 6400 look)"
+							],
+							"title": "ISO / noise",
+							"default": "Clean, low noise",
+							"x-quewd": {
+								"question": "How clean is the picture?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"wording": "{v}"
+							}
+						},
+						"cam_filter": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"None",
+									"Black Pro-Mist (soft glow)",
+									"Hollywood Black Magic",
+									"ND filter (motion-blur control)",
+									"Circular polariser (cuts glare)",
+									"Streak / anamorphic flare filter",
+									"Soft-focus filter",
+									"Vignette"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Filters",
+							"default": ["None"],
+							"x-quewd": {
+								"question": "Any lens filter?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_artifacts": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"None",
+									"Halation on highlights",
+									"Subtle lens flare",
+									"Chromatic aberration (edge fringing)",
+									"Light vignette",
+									"Breathing on focus",
+									"Oval anamorphic bokeh"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Lens artefacts",
+							"default": ["None"],
+							"x-quewd": {
+								"question": "Lens quirks?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_size": {
+							"type": "string",
+							"enum": [
+								"Extreme wide",
+								"Wide / establishing",
+								"Full body",
+								"Medium full (cowboy)",
+								"Medium",
+								"Medium close-up",
+								"Close-up",
+								"Extreme close-up",
+								"Insert / detail",
+								"Macro"
+							],
+							"title": "Shot size",
+							"default": "Medium close-up",
+							"x-quewd": {
+								"question": "How close?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_angle": {
+							"type": "string",
+							"enum": [
+								"Eye level",
+								"Slightly high",
+								"High angle",
+								"Top-down (overhead)",
+								"Slightly low",
+								"Low angle",
+								"Ground level",
+								"Dutch tilt",
+								"Over-the-shoulder",
+								"Point of view",
+								"Profile (side)",
+								"Three-quarter",
+								"Front-on",
+								"From behind",
+								"Selfie angle"
+							],
+							"title": "Camera angle",
+							"default": "Eye level",
+							"x-quewd": {
+								"question": "From which angle?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_height": {
+							"type": "string",
+							"enum": [
+								"Ground",
+								"Knee",
+								"Hip",
+								"Chest",
+								"Eye level",
+								"Above head",
+								"Overhead",
+								"Aerial (high above)"
+							],
+							"title": "Camera height",
+							"default": "Eye level",
+							"x-quewd": {
+								"question": "How high is the camera?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "camera at {v} height"
+							}
+						},
+						"cam_height_cm": {
+							"type": "number",
+							"title": "Camera height (cm)",
+							"x-quewd": {
+								"question": "Exact camera height?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "camera elevated {v} cm"
+							}
+						},
+						"cam_azimuth": {
+							"type": "string",
+							"enum": [
+								"Front",
+								"Front, 30 degrees left",
+								"Front, 30 degrees right",
+								"Three-quarter left (45 degrees)",
+								"Three-quarter right (45 degrees)",
+								"Side left (90 degrees)",
+								"Side right (90 degrees)",
+								"Behind-left",
+								"Behind-right",
+								"Directly behind"
+							],
+							"title": "Camera position around the subject",
+							"default": "Front",
+							"x-quewd": {
+								"question": "Where is the camera around them?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "camera {v}"
+							}
+						},
+						"cam_azimuth_deg": {
+							"type": "number",
+							"title": "Camera angle in degrees",
+							"x-quewd": {
+								"question": "Exact degrees off the lens axis?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} degrees off the original lens axis"
+							}
+						},
+						"cam_distance": {
+							"type": "string",
+							"enum": [
+								"Very close (arm's length)",
+								"Close (1 m)",
+								"Conversational (2 m)",
+								"Far (4 m)",
+								"Very far (10 m+)"
+							],
+							"title": "Distance to subject",
+							"default": "Conversational (2 m)",
+							"x-quewd": {
+								"question": "How far is the camera?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_match": {
+							"type": "string",
+							"enum": [
+								"Write my own move",
+								"Match the reference video's camera exactly",
+								"Same move, different framing",
+								"Use the reference only for timing",
+								"Locked-off, no movement"
+							],
+							"title": "Camera source",
+							"default": "Write my own move",
+							"x-quewd": {
+								"question": "Where does the camera come from?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": ["video"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_move": {
+							"type": "string",
+							"enum": [
+								"Static, locked-off",
+								"Push-in (dolly in)",
+								"Pull-back (dolly out)",
+								"Dolly left or right (truck)",
+								"Pan",
+								"Tilt",
+								"Pedestal (rise or lower)",
+								"Crane / jib",
+								"Orbit / arc around subject",
+								"Follow / tracking",
+								"Backpedal ahead of subject",
+								"Handheld",
+								"Whip pan",
+								"Zoom in",
+								"Zoom out",
+								"Crash zoom",
+								"Dolly zoom (vertigo)",
+								"Rack focus",
+								"Macro pull-back reveal",
+								"Aerial / drone fly-over",
+								"Parallax reveal (sideways slide)",
+								"Gimbal glide",
+								"Roll (camera rotation)",
+								"FPV swoop",
+								"Robot arm",
+								"Helicopter shot",
+								"Slow drift",
+								"Reveal from behind an object",
+								"Whip tilt",
+								"Steadicam glide",
+								"Through-shot (camera passes through a gap)",
+								"Bullet time (frozen action, camera arcs)",
+								"Snorricam (camera locked to the subject)",
+								"POV / first person"
+							],
+							"title": "Camera movement",
+							"default": "Static, locked-off",
+							"x-quewd": {
+								"question": "What does the camera do?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_dir": {
+							"type": "string",
+							"enum": [
+								"Left",
+								"Right",
+								"Up",
+								"Down",
+								"Forward (toward subject)",
+								"Backward (away)",
+								"Clockwise",
+								"Counter-clockwise",
+								"Diagonal up-left",
+								"Diagonal up-right",
+								"Diagonal down-left",
+								"Diagonal down-right"
+							],
+							"title": "Direction",
+							"default": "Forward (toward subject)",
+							"x-quewd": {
+								"question": "Which way?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_speed": {
+							"type": "string",
+							"enum": [
+								"Barely perceptible",
+								"Very slow",
+								"Slow",
+								"Medium",
+								"Fast",
+								"Snap (very fast)"
+							],
+							"title": "Move speed",
+							"default": "Slow",
+							"x-quewd": {
+								"question": "How fast?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_ease": {
+							"type": "string",
+							"enum": [
+								"Constant speed",
+								"Eases in (starts slow)",
+								"Eases out (settles at the end)",
+								"Eases in and out",
+								"Accelerates through the move",
+								"Holds, then moves",
+								"Moves, then holds"
+							],
+							"title": "Easing",
+							"default": "Constant speed",
+							"x-quewd": {
+								"question": "How does it start and stop?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_amount": {
+							"type": "string",
+							"enum": [
+								"Tiny (a few centimetres or degrees)",
+								"Small",
+								"Moderate",
+								"Large",
+								"Full reveal (empty to full framing)"
+							],
+							"title": "How far it moves",
+							"default": "Moderate",
+							"x-quewd": {
+								"question": "How big is the move?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} move"
+							}
+						},
+						"cam_arc_deg": {
+							"type": "number",
+							"title": "Arc / pan angle (degrees)",
+							"x-quewd": {
+								"question": "How many degrees?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}-degree arc"
+							}
+						},
+						"cam_start": {
+							"type": "string",
+							"title": "Starting framing",
+							"x-quewd": {
+								"question": "What is in frame at the start?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "starting on {t}"
+							}
+						},
+						"cam_end": {
+							"type": "string",
+							"title": "Ending framing",
+							"x-quewd": {
+								"question": "What is in frame at the end?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "ending on {t}"
+							}
+						},
+						"cam_cause": {
+							"type": "string",
+							"enum": [
+								"The camera moves, the subject holds still in the world",
+								"The subject moves through a static frame",
+								"Both move",
+								"Nothing moves except the subject's performance"
+							],
+							"title": "What causes the movement",
+							"default": "The camera moves, the subject holds still in the world",
+							"x-quewd": {
+								"question": "Who is moving?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_motive": {
+							"type": "string",
+							"enum": [
+								"No reason, just style",
+								"Follows a hand",
+								"Reveals the subject",
+								"Reveals the place",
+								"Follows the action",
+								"Follows their gaze",
+								"Emphasises a line",
+								"Builds tension",
+								"Shows scale"
+							],
+							"title": "Why it moves",
+							"default": "Reveals the subject",
+							"x-quewd": {
+								"question": "What is the move for?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "motivated by it {v}"
+							}
+						},
+						"cam_shake": {
+							"type": "string",
+							"enum": ["None", "Micro", "Medium", "Heavy"],
+							"title": "Shake amount",
+							"default": "None",
+							"x-quewd": {
+								"question": "How much shake?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} camera shake"
+							}
+						},
+						"cam_comp": {
+							"type": "string",
+							"enum": [
+								"Centred",
+								"Rule of thirds, subject left",
+								"Rule of thirds, subject right",
+								"Negative space left",
+								"Negative space right",
+								"Tight headroom",
+								"Lots of headroom",
+								"Lead room in front",
+								"Symmetrical",
+								"Diagonal leading lines",
+								"Frame within a frame",
+								"Title-safe space above and below"
+							],
+							"title": "Composition",
+							"default": "Centred",
+							"x-quewd": {
+								"question": "How is it composed?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_cuts": {
+							"type": "string",
+							"enum": [
+								"One continuous take, no cuts",
+								"Hard cuts allowed (multi-shot)",
+								"Match cut"
+							],
+							"title": "Cuts",
+							"default": "One continuous take, no cuts",
+							"x-quewd": {
+								"question": "One take or cuts?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_hidden": {
+							"type": "boolean",
+							"title": "Camera visible?",
+							"default": true,
+							"x-quewd": {
+								"question": "Hide the camera and phone?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "the camera itself is never visible: no phone, tripod or screen in the foreground"
+							}
+						},
+						"cam_preset": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Front (locked, eye level)",
+								"Aerial (high, slow descend)",
+								"Shadow-side pan",
+								"Lower-right",
+								"Slow push-in",
+								"Handheld selfie",
+								"Orbit reveal",
+								"Over-the-shoulder follow",
+								"Macro pull-back reveal",
+								"Whip reveal"
+							],
+							"title": "Camera preset (named set-up)",
+							"default": "None",
+							"x-quewd": {
+								"question": "Or pick a ready-made set-up.",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"cam_support": {
+							"type": "string",
+							"enum": [
+								"Tripod, locked",
+								"Monopod",
+								"Handheld, steady",
+								"Handheld, documentary",
+								"Shoulder rig",
+								"Gimbal",
+								"Steadicam",
+								"Slider",
+								"Dolly on track",
+								"Jib / crane",
+								"Cable cam",
+								"Drone",
+								"Car mount",
+								"Chest / body mount",
+								"Selfie arm",
+								"Robotic arm",
+								"Tabletop macro rail"
+							],
+							"title": "Support (what holds the camera)",
+							"default": "Tripod, locked",
+							"x-quewd": {
+								"question": "How is the camera held or moved?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "-",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"cam_nd": {
+							"type": "string",
+							"enum": [
+								"None",
+								"ND 0.3 (1 stop)",
+								"ND 0.6 (2 stops)",
+								"ND 0.9 (3 stops)",
+								"ND 1.2 (4 stops)",
+								"ND 1.8 (6 stops)",
+								"Variable ND (about 2 to 5 stops)"
+							],
+							"title": "ND filter (neutral density)",
+							"default": "None",
+							"x-quewd": {
+								"question": "Shooting bright and wanting shallow focus and natural blur?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "in bright light, shot wide open with a natural 180-degree shutter: shallow depth of field, soft background, natural motion blur"
+							}
+						},
+						"cam_pol": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"None",
+									"Circular polariser (less glare, richer sky)",
+									"Black Pro-Mist 1/4 (soft glow)",
+									"Black Pro-Mist 1/2 (heavier glow)",
+									"Diffusion (Hollywood Black Magic)",
+									"Streak filter (blue anamorphic streak)",
+									"Soft-focus",
+									"Graduated ND (darker sky)"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Polariser / other filters",
+							"default": ["None"],
+							"x-quewd": {
+								"question": "Anything else on the lens?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_fov": {
+							"type": "string",
+							"enum": [
+								"180 degrees",
+								"107 degrees",
+								"84 degrees",
+								"63 degrees",
+								"47 degrees",
+								"29 degrees",
+								"18 degrees",
+								"12 degrees",
+								"8 degrees"
+							],
+							"title": "Field of view (degrees)",
+							"description": "Alternative to focal length. Wins over cam_focal when both are set.",
+							"x-quewd": {
+								"question": "Pick a field of view instead of a focal length?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "field of view about {v}"
+							}
+						},
+						"cam_fov_lock": {
+							"type": "boolean",
+							"title": "No field-of-view drift",
+							"default": false,
+							"x-quewd": {
+								"question": "Keep the field of view steady for the whole shot?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "no drift in the field of view within the shot"
+							}
+						},
+						"cam_lens_family_lock": {
+							"type": "boolean",
+							"title": "One lens family",
+							"default": false,
+							"x-quewd": {
+								"question": "Keep one lens family through every shot and the seam?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "one lens family throughout, the same lens character through every cut"
+							}
+						},
+						"cam_defect_pack": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Hand shake",
+									"Focus hunting",
+									"Exposure breathing",
+									"Drifting framing",
+									"Uneven zoom",
+									"Face cropping",
+									"Rolling shutter",
+									"Lens breathing",
+									"Compression noise",
+									"Interlacing",
+									"Timestamp overlay"
+								]
+							},
+							"title": "Camera defect pack (realism)",
+							"x-quewd": {
+								"question": "Add real-camera flaws for a found-footage feel?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"cam_switch_off_pack": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"No stabiliser",
+									"No gimbal",
+									"No drone",
+									"No cinematic moves",
+									"No beauty filter"
+								]
+							},
+							"title": "Switch-off pack (realism)",
+							"x-quewd": {
+								"question": "Switch off polish for a raw look?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W"
+							}
+						},
+						"loop_close": {
+							"type": "boolean",
+							"title": "Loop: last frame matches first",
+							"default": false,
+							"x-quewd": {
+								"question": "Should the last frame match the first so it loops?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "the final frame matches the first frame in camera position, lens, placement, exposure and motion direction"
+							}
+						}
+					}
+				},
+				"light": {
+					"type": "object",
+					"title": "5. Light and colour",
+					"additionalProperties": false,
+					"properties": {
+						"lt_time": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Pre-dawn",
+								"Sunrise",
+								"Morning",
+								"Midday",
+								"Afternoon",
+								"Golden hour",
+								"Sunset",
+								"Blue hour",
+								"Dusk",
+								"Night",
+								"Late night, only lamps",
+								"Indoor, time not visible"
+							],
+							"title": "Time of day",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "What time of day is it?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"lt_weather": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Clear sky",
+								"Overcast, flat and soft",
+								"Partly cloudy, drifting shadows",
+								"Fog",
+								"Light rain",
+								"Heavy rain",
+								"Snow",
+								"Storm light",
+								"Haze"
+							],
+							"title": "Weather and sky",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "What is the sky doing?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"lt_source": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"Window daylight",
+									"Softbox",
+									"Hard direct sun",
+									"LED panel",
+									"Tungsten practical lamp",
+									"Neon sign",
+									"Monitor glow",
+									"Candle / firelight",
+									"Ring light",
+									"Overhead fluorescent",
+									"Street lamp",
+									"Car headlights",
+									"Fairy lights",
+									"Bounce card",
+									"Skylight",
+									"Practical LED strip"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Light sources",
+							"default": ["Window daylight"],
+							"x-quewd": {
+								"question": "What lights the scene?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "lit by {v}"
+							}
+						},
+						"lt_style": {
+							"type": "string",
+							"enum": [
+								"Natural and unforced",
+								"Three-point (key, fill, back)",
+								"Rembrandt (triangle of light)",
+								"Butterfly / clamshell",
+								"Split (half the face in shadow)",
+								"Loop",
+								"Broad light",
+								"Short light",
+								"Rim / back light",
+								"Silhouette",
+								"High-key (bright, few shadows)",
+								"Low-key (dark, dramatic)",
+								"Flat and even",
+								"Practical-lit (lamps and screens)",
+								"Chiaroscuro",
+								"Soft top light",
+								"Underlight (horror)",
+								"Hard side light"
+							],
+							"title": "Lighting style",
+							"default": "Natural and unforced",
+							"x-quewd": {
+								"question": "Which lighting style?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v} lighting"
+							}
+						},
+						"lt_dir": {
+							"type": "string",
+							"enum": [
+								"From the front",
+								"From camera left (9 o'clock)",
+								"From camera right (3 o'clock)",
+								"From front-left, 45 degrees",
+								"From front-right, 45 degrees",
+								"From above (12 o'clock)",
+								"From below",
+								"From behind (back-lit)",
+								"From behind-left",
+								"From behind-right",
+								"Direct side (90 degrees)"
+							],
+							"title": "Key light direction",
+							"default": "From front-left, 45 degrees",
+							"x-quewd": {
+								"question": "Where does the main light come from?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "key light {v}"
+							}
+						},
+						"lt_height": {
+							"type": "string",
+							"enum": ["Low (below the face)", "Eye level", "High (45 degrees up)", "Overhead"],
+							"title": "Key light height",
+							"default": "High (45 degrees up)",
+							"x-quewd": {
+								"question": "How high is the key?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "key {v}"
+							}
+						},
+						"lt_quality": {
+							"type": "string",
+							"enum": ["Soft, diffused", "Medium", "Hard, crisp shadows", "Mixed hard and soft"],
+							"title": "Light quality",
+							"default": "Soft, diffused",
+							"x-quewd": {
+								"question": "Hard or soft?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v} light"
+							}
+						},
+						"lt_diffuse": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Light diffusion",
+								"Large softbox",
+								"Bounce off a wall",
+								"Sheer curtain",
+								"Heavy diffusion"
+							],
+							"title": "Diffusion",
+							"default": "Light diffusion",
+							"x-quewd": {
+								"question": "How diffused?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_fill": {
+							"type": "string",
+							"enum": [
+								"No fill (deep shadows)",
+								"A little fill",
+								"Open shadows",
+								"Equal fill (flat)"
+							],
+							"title": "Fill",
+							"default": "A little fill",
+							"x-quewd": {
+								"question": "How much fill?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_back": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Subtle rim",
+								"Strong rim",
+								"Magenta rim on the shoulder",
+								"Cyan rim",
+								"Warm kicker from behind",
+								"Cool rim"
+							],
+							"title": "Back / rim light",
+							"default": "None",
+							"x-quewd": {
+								"question": "A rim light?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_practicals": {
+							"type": "string",
+							"title": "Practicals / accents",
+							"x-quewd": {
+								"question": "Any visible lamps, screens or signs? Describe them.",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"lt_ratio": {
+							"type": "string",
+							"enum": ["1:1 flat", "2:1 soft", "4:1 natural", "8:1 dramatic", "16:1 low-key"],
+							"title": "Contrast ratio (key : fill)",
+							"default": "4:1 natural",
+							"x-quewd": {
+								"question": "How contrasty is the light?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} key-to-fill contrast"
+							}
+						},
+						"lt_kelvin": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"1900 K candle",
+								"2700 K warm bulb",
+								"3200 K tungsten",
+								"4000 K neutral warm",
+								"4500 K soft morning",
+								"5000 K neutral",
+								"5600 K daylight",
+								"6500 K overcast",
+								"7500 K shade",
+								"9000 K blue hour",
+								"Mixed: warm lamps, cool window",
+								"Mixed: cyan screen, amber accents"
+							],
+							"title": "Colour temperature",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "How warm or cool is the light?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_kelvin_num": {
+							"type": "number",
+							"title": "Kelvin (exact)",
+							"x-quewd": {
+								"question": "Exact Kelvin?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D"
+							}
+						},
+						"lt_tint": {
+							"type": "string",
+							"enum": [
+								"Neutral",
+								"Slight magenta",
+								"Slight green",
+								"Teal shadows",
+								"Amber highlights"
+							],
+							"title": "Tint",
+							"default": "Neutral",
+							"x-quewd": {
+								"question": "Any colour tint?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_level": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Candlelit, about 10 lux",
+								"Dim lamp, about 450 lm bulb (about 50 lux)",
+								"Evening living room, about 100 lux",
+								"Bright office, about 500 lux",
+								"Overcast daylight, about 10,000 lux",
+								"Window light, about 3,000 lux",
+								"Direct sun, about 100,000 lux",
+								"TV studio, about 1,000 lux"
+							],
+							"title": "Scene brightness (real-world level)",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "How bright is the room?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"wording": "{v}"
+							}
+						},
+						"lt_lux": {
+							"type": "number",
+							"title": "Scene lux (exact)",
+							"x-quewd": {
+								"question": "Exact lux?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D"
+							}
+						},
+						"lt_lumens": {
+							"type": "number",
+							"title": "Practical lamp (lumens)",
+							"x-quewd": {
+								"question": "How strong is the lamp in frame? (lumens)",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D"
+							}
+						},
+						"lt_stops": {
+							"type": "string",
+							"enum": [
+								"-2 stops (dark, moody)",
+								"-1 stop (low exposure)",
+								"0 (normal)",
+								"+1 stop (bright)",
+								"+2 stops (airy high-key)"
+							],
+							"title": "Exposure (stops over / under)",
+							"default": "0 (normal)",
+							"x-quewd": {
+								"question": "Brighter or darker than normal?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_highlights": {
+							"type": "string",
+							"enum": ["Soft roll-off, nothing clipped", "Crisp", "Glowing bloom"],
+							"title": "Highlights",
+							"default": "Soft roll-off, nothing clipped",
+							"x-quewd": {
+								"question": "How do bright areas behave?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_shadows": {
+							"type": "string",
+							"enum": [
+								"Retain shadow depth, no milky blacks",
+								"Lifted, faded blacks",
+								"Crushed blacks"
+							],
+							"title": "Shadows",
+							"default": "Retain shadow depth, no milky blacks",
+							"x-quewd": {
+								"question": "How do shadows behave?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"lt_keep": {
+							"type": "boolean",
+							"title": "Light from reference",
+							"default": false,
+							"x-quewd": {
+								"question": "Keep the light from the reference?",
+								"stage": "rig",
+								"lock": "locked",
+								"referenceKinds": ["image", "video"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "preserve the light of the reference"
+							}
+						}
+					}
+				},
+				"movement": {
+					"type": "object",
+					"title": "4b. Camera movement technique",
+					"additionalProperties": false,
+					"properties": {
+						"mv_target": {
+							"type": "string",
+							"title": "Move target",
+							"x-quewd": {
+								"question": "Who or what does the camera follow, approach or circle?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"mv_start_size": {
+							"type": "string",
+							"enum": [
+								"Extreme wide",
+								"Wide / establishing",
+								"Full body",
+								"Medium full (cowboy)",
+								"Medium",
+								"Medium close-up",
+								"Close-up",
+								"Extreme close-up",
+								"Insert / detail",
+								"Macro"
+							],
+							"title": "Move starts at (shot size)",
+							"x-quewd": {
+								"question": "What size does the move start on?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_end_size": {
+							"type": "string",
+							"enum": [
+								"Extreme wide",
+								"Wide / establishing",
+								"Full body",
+								"Medium full (cowboy)",
+								"Medium",
+								"Medium close-up",
+								"Close-up",
+								"Extreme close-up",
+								"Insert / detail",
+								"Macro"
+							],
+							"title": "Move ends at (shot size)",
+							"x-quewd": {
+								"question": "What size does the move end on?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_distance_cm": {
+							"type": "number",
+							"title": "Move distance (cm)",
+							"x-quewd": {
+								"question": "How far does the camera travel (centimetres)?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "travelling about {v} cm"
+							}
+						},
+						"mv_speed_kmh": {
+							"type": "number",
+							"title": "Move speed (km/h)",
+							"x-quewd": {
+								"question": "How fast, in km/h?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "at about {v} km/h"
+							}
+						},
+						"mv_texture": {
+							"type": "string",
+							"enum": ["None", "Micro handheld", "Handheld drift", "Stabilised", "Locked"],
+							"default": "None",
+							"title": "Move texture",
+							"x-quewd": {
+								"question": "Camera texture on top of the move?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"mv_first_end_s": {
+							"type": "number",
+							"title": "First move ends at (s)",
+							"x-quewd": {
+								"question": "When does the first move end (seconds)?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_hold": {
+							"type": "boolean",
+							"title": "Hold between the moves",
+							"default": false,
+							"x-quewd": {
+								"question": "Hold still between the two moves?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "holds"
+							}
+						},
+						"mv_second": {
+							"type": "string",
+							"enum": [
+								"Static, locked-off",
+								"Push-in (dolly in)",
+								"Pull-back (dolly out)",
+								"Dolly left or right (truck)",
+								"Pan",
+								"Tilt",
+								"Pedestal (rise or lower)",
+								"Crane / jib",
+								"Orbit / arc around subject",
+								"Follow / tracking",
+								"Backpedal ahead of subject",
+								"Handheld",
+								"Whip pan",
+								"Zoom in",
+								"Zoom out",
+								"Crash zoom",
+								"Dolly zoom (vertigo)",
+								"Rack focus",
+								"Macro pull-back reveal",
+								"Aerial / drone fly-over",
+								"Parallax reveal (sideways slide)",
+								"Gimbal glide",
+								"Roll (camera rotation)",
+								"FPV swoop",
+								"Robot arm",
+								"Helicopter shot",
+								"Slow drift",
+								"Reveal from behind an object",
+								"Whip tilt",
+								"Steadicam glide",
+								"Through-shot (camera passes through a gap)",
+								"Bullet time (frozen action, camera arcs)",
+								"Snorricam (camera locked to the subject)",
+								"POV / first person"
+							],
+							"title": "Second move (then...)",
+							"x-quewd": {
+								"question": "Add a second move after the first?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_second_dir": {
+							"type": "string",
+							"enum": [
+								"Left",
+								"Right",
+								"Up",
+								"Down",
+								"Forward (toward subject)",
+								"Backward (away)",
+								"Clockwise",
+								"Counter-clockwise",
+								"Diagonal up-left",
+								"Diagonal up-right",
+								"Diagonal down-left",
+								"Diagonal down-right"
+							],
+							"title": "Second move direction",
+							"x-quewd": {
+								"question": "Which way is the second move?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_second_start_s": {
+							"type": "number",
+							"title": "Second move starts at (s)",
+							"x-quewd": {
+								"question": "When does the second move start (seconds)?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_second_end_s": {
+							"type": "number",
+							"title": "Second move ends at (s)",
+							"x-quewd": {
+								"question": "When does the second move end (seconds)?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"mv_native": {
+							"type": "string",
+							"enum": ["Auto", "Platform built-in", "Written in the prompt"],
+							"default": "Auto",
+							"title": "Move delivery",
+							"x-quewd": {
+								"question": "Is this move a platform built-in or written in the prompt?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W"
+							}
+						},
+						"cam_side": {
+							"type": "string",
+							"enum": ["Left of the action line", "Right of the action line"],
+							"title": "Camera side of the action line",
+							"x-quewd": {
+								"question": "Which side of the action line is the camera on?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "camera on the {v}"
+							}
+						},
+						"cam_axis_lock": {
+							"type": "boolean",
+							"title": "Do not cross the axis",
+							"default": false,
+							"x-quewd": {
+								"question": "Keep the camera on one side of the action line across the cuts?",
+								"stage": "rig",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "F",
+									"SH": "F",
+									"TN": "F",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "stay on one side of the action line, never cross the axis"
+							}
+						}
+					}
+				}
+			}
+		},
+		"post": {
+			"type": "object",
+			"title": "3. Virtual Post",
+			"additionalProperties": false,
+			"properties": {
+				"style": {
+					"type": "object",
+					"title": "Look and style",
+					"additionalProperties": false,
+					"properties": {
+						"st_look": {
+							"type": "string",
+							"enum": [
+								"Photoreal live action",
+								"iPhone UGC",
+								"Documentary",
+								"Commercial polish",
+								"Cinematic film",
+								"16mm film",
+								"Early-2000s DV home video",
+								"VHS",
+								"Black and white",
+								"Anime",
+								"3D cartoon",
+								"Claymation / stop motion",
+								"2D illustration",
+								"Comic book",
+								"Painterly",
+								"Clay / white-model render",
+								"Music video",
+								"Product macro"
+							],
+							"title": "Visual style",
+							"default": "Photoreal live action",
+							"x-quewd": {
+								"question": "What should it look like overall?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{v}"
+							}
+						},
+						"st_genre": {
+							"type": "string",
+							"enum": [
+								"Auto",
+								"Action",
+								"Drama",
+								"Thriller",
+								"Horror",
+								"Noir",
+								"Sci-fi",
+								"Fantasy",
+								"Romance",
+								"Comedy",
+								"Documentary",
+								"Commercial",
+								"Music video",
+								"Western",
+								"Suspense",
+								"Intimate",
+								"Epic"
+							],
+							"title": "Genre",
+							"default": "Auto",
+							"x-quewd": {
+								"question": "What genre feel?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} tone"
+							}
+						},
+						"st_stock": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Kodak Vision3 500T (tungsten, grainy)",
+								"Kodak Vision3 250D (daylight)",
+								"Kodak Portra (warm portrait)",
+								"Fuji Eterna (muted)",
+								"Fuji Velvia (saturated)",
+								"Ilford B&W (monochrome)",
+								"CineStill 800T (halation)",
+								"Polaroid",
+								"Faded 70s print"
+							],
+							"title": "Film stock / emulation",
+							"default": "None",
+							"x-quewd": {
+								"question": "A film stock feel?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v} film emulation"
+							}
+						},
+						"st_real": {
+							"type": "boolean",
+							"title": "Realism layer (anti-AI look)",
+							"default": true,
+							"x-quewd": {
+								"question": "Add the realism safeguards?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "natural skin texture and pores, uneven skin colour, flyaway hair strands, no beautification"
+							}
+						},
+						"st_ugc": {
+							"type": "boolean",
+							"title": "UGC bans",
+							"default": false,
+							"x-quewd": {
+								"question": "Keep UGC looks honest?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "no cinematic grade, no lens flare, no bokeh, no fisheye, shot on iPhone, natural lighting"
+							}
+						},
+						"st_text": {
+							"type": "string",
+							"title": "Style words",
+							"x-quewd": {
+								"question": "Any style words of your own?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{t}"
+							}
+						}
+					}
+				},
+				"post_colour": {
+					"type": "object",
+					"title": "Virtual Post: colour and texture",
+					"additionalProperties": false,
+					"properties": {
+						"col_workflow": {
+							"type": "string",
+							"enum": [
+								"Natural (as generated)",
+								"Graded look (named below)",
+								"Flat / log-style (grade later)"
+							],
+							"title": "Colour pipeline",
+							"default": "Natural (as generated)",
+							"x-quewd": {
+								"question": "How is colour handled?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "prompt",
+									"tool": ""
+								},
+								"wording": "{v}"
+							}
+						},
+						"col_lut": {
+							"type": "string",
+							"enum": [
+								"Not specified",
+								"Kodak 2383 print emulation",
+								"Kodak Vision3 500T",
+								"Kodak Portra warmth",
+								"Fuji Eterna",
+								"Teal and orange",
+								"Bleach bypass",
+								"Muted pastel",
+								"Warm golden",
+								"Cool steel blue",
+								"Cobalt and magenta",
+								"Deep blue-violet and amber",
+								"Desaturated cool teal-grey",
+								"Punchy high-contrast",
+								"Black and white",
+								"Vintage faded",
+								"Neon night",
+								"Natural and neutral",
+								"My looks: EG FX6 (base)",
+								"My looks: EG FX North",
+								"My looks: EG FX Ohara",
+								"My looks: EG FX Louise",
+								"My looks: EG FX Elemental",
+								"My looks: EG FX Ember",
+								"My looks: EG FX Moraine",
+								"My looks: EG FX Whiteout",
+								"My looks: EG FX Overload",
+								"My looks: EG FX Dawn",
+								"My looks: EG FX Red October",
+								"My looks: EG FX Wolfswood",
+								"My looks: EG FX Dusk",
+								"My looks: EG FX Skyfall",
+								"My looks: EG FX Six Side",
+								"My looks: EG FX Genesis BW",
+								"Cold steel (desaturated blue, crushed blacks)",
+								"Cyberpunk neon (magenta and cyan)",
+								"Vintage Kodak (halation, soft grain)",
+								"High-key clean"
+							],
+							"title": "LUT / colour look",
+							"default": "Not specified",
+							"x-quewd": {
+								"question": "Which colour look?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Studio grade (real LUT)"
+								},
+								"wording": "{v}"
+							}
+						},
+						"col_lut_strength": {
+							"type": "string",
+							"enum": ["Subtle", "Medium", "Full"],
+							"title": "Look strength",
+							"default": "Medium",
+							"x-quewd": {
+								"question": "How strong is the look?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Studio grade"
+								},
+								"wording": "{v} colour grade"
+							}
+						},
+						"col_palette": {
+							"type": "string",
+							"title": "Colour palette",
+							"x-quewd": {
+								"question": "Which colours dominate?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "prompt",
+									"tool": ""
+								},
+								"wording": "palette: {t}"
+							}
+						},
+						"col_sat": {
+							"type": "string",
+							"enum": ["Muted", "Natural", "Rich", "Very saturated"],
+							"title": "Saturation",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How colourful?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Studio grade"
+								},
+								"wording": "{v} saturation"
+							}
+						},
+						"col_contrast": {
+							"type": "string",
+							"enum": ["Low", "Natural", "High"],
+							"title": "Contrast",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How much contrast?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Studio grade"
+								},
+								"wording": "{v} contrast"
+							}
+						},
+						"col_skin": {
+							"type": "boolean",
+							"title": "Protect skin tones",
+							"default": true,
+							"x-quewd": {
+								"question": "Keep skin natural?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "prompt",
+									"tool": ""
+								},
+								"wording": "natural skin tones, no gray or oversaturated skin"
+							}
+						},
+						"pst_grade_where": {
+							"type": "string",
+							"enum": [
+								"Prompted look (approximate, inside the generation)",
+								"Real LUT applied afterwards (exact)",
+								"Both (light prompt, real LUT after)"
+							],
+							"title": "Where the grade happens",
+							"default": "Real LUT applied afterwards (exact)",
+							"x-quewd": {
+								"question": "Prompted look, or a real grade afterwards?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "meta",
+									"tool": ""
+								}
+							}
+						},
+						"pst_lut": {
+							"type": "string",
+							"enum": [
+								"None",
+								"My looks: EG FX6 (base)",
+								"My looks: EG FX North",
+								"My looks: EG FX Ohara",
+								"My looks: EG FX Louise",
+								"My looks: EG FX Elemental",
+								"My looks: EG FX Ember",
+								"My looks: EG FX Moraine",
+								"My looks: EG FX Whiteout",
+								"My looks: EG FX Overload",
+								"My looks: EG FX Dawn",
+								"My looks: EG FX Red October",
+								"My looks: EG FX Wolfswood",
+								"My looks: EG FX Dusk",
+								"My looks: EG FX Skyfall",
+								"My looks: EG FX Six Side",
+								"My looks: EG FX Genesis BW",
+								"Brand LUT (from brand kit)",
+								"Upload a .cube"
+							],
+							"title": "Real LUT to apply afterwards",
+							"default": "None",
+							"x-quewd": {
+								"question": "Which of your LUTs?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "post",
+									"tool": "Studio grade (real LUT)"
+								}
+							}
+						},
+						"pst_grain": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Light 35mm grain, added afterwards",
+								"Medium 35mm grain, added afterwards",
+								"16mm grain, added afterwards",
+								"Super 8 grain, added afterwards",
+								"Let the model render grain (not recommended)"
+							],
+							"title": "Film grain",
+							"default": "None",
+							"x-quewd": {
+								"question": "Add grain?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"post": {
+									"where": "post",
+									"tool": "Studio finishing (film grain)"
+								}
+							}
+						},
+						"pst_halation": {
+							"type": "string",
+							"enum": ["None", "Subtle halation", "Strong halation", "Soft bloom"],
+							"title": "Halation / bloom",
+							"default": "None",
+							"x-quewd": {
+								"question": "Highlight glow?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Studio finishing"
+								}
+							}
+						},
+						"pst_sharp": {
+							"type": "string",
+							"enum": ["Natural", "Soft", "Crisp"],
+							"title": "Sharpness",
+							"default": "Natural",
+							"x-quewd": {
+								"question": "How sharp?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Upscale / enhance"
+								}
+							}
+						}
+					}
+				},
+				"post_time": {
+					"type": "object",
+					"title": "Virtual Post: speed and finishing",
+					"additionalProperties": false,
+					"properties": {
+						"pst_speed": {
+							"type": "string",
+							"enum": [
+								"Real time",
+								"Slow motion (generate slow, play faster later)",
+								"Slow motion (kept slow)",
+								"Time-lapse",
+								"Speed ramp"
+							],
+							"title": "Speed",
+							"default": "Real time",
+							"x-quewd": {
+								"question": "Real time, slow motion or fast?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Retime (clip-retime)"
+								},
+								"wording": "{v}"
+							}
+						},
+						"pst_playback": {
+							"type": "number",
+							"title": "Generate N seconds for M seconds of playback",
+							"x-quewd": {
+								"question": "How long will it play in the final edit?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "both",
+									"tool": "Retime (clip-retime)"
+								},
+								"wording": "over {n} seconds in slow motion for later {m}-second playback"
+							}
+						},
+						"pst_ramp": {
+							"type": "string",
+							"enum": [
+								"Linear",
+								"Auto",
+								"Flash in",
+								"Flash out",
+								"Slow-mo",
+								"Bullet time",
+								"Impact",
+								"Ramp up",
+								"Hero beat at 0.2x"
+							],
+							"title": "Speed-ramp style",
+							"default": "Auto",
+							"x-quewd": {
+								"question": "Which ramp?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "post",
+									"tool": "Retime (speed ramp)"
+								},
+								"wording": "{v} speed ramp"
+							}
+						},
+						"pst_stab": {
+							"type": "string",
+							"enum": ["No", "Light", "Full"],
+							"title": "Stabilise afterwards",
+							"default": "No",
+							"x-quewd": {
+								"question": "Smooth out shake afterwards?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"post": {
+									"where": "post",
+									"tool": "Stabilise (not built)"
+								}
+							}
+						},
+						"pst_reframe": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": ["None", "9:16", "16:9", "1:1", "4:5", "21:9"]
+							},
+							"uniqueItems": true,
+							"title": "Reframe to other shapes afterwards",
+							"default": ["None"],
+							"x-quewd": {
+								"question": "Also make other aspect ratios?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"post": {
+									"where": "post",
+									"tool": "Reframe clip (clip-reframe)"
+								}
+							}
+						},
+						"pst_upscale": {
+							"type": "string",
+							"enum": ["No", "2x to 4K (Topaz-style)", "Enhance to 1080p"],
+							"title": "Upscale afterwards",
+							"default": "No",
+							"x-quewd": {
+								"question": "Upscale?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D",
+								"post": {
+									"where": "post",
+									"tool": "Upscale clip (clip-enhance)"
+								}
+							}
+						},
+						"pst_safe": {
+							"type": "string",
+							"enum": [
+								"None",
+								"Clear lower third",
+								"Clear top and bottom (title-safe)",
+								"Vertical reel safe area (top 12 percent, bottom 20 percent)",
+								"Subject high in frame, space below"
+							],
+							"title": "Caption safe zones",
+							"default": "None",
+							"x-quewd": {
+								"question": "Leave room for captions?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "prompt",
+									"tool": "Framing words; captions added in Studio"
+								},
+								"wording": "{v}: keep faces and key action out of the caption area"
+							}
+						},
+						"pst_caps": {
+							"type": "string",
+							"enum": ["None in the video (added later)", "Added afterwards in Studio"],
+							"title": "Captions",
+							"default": "None in the video (added later)",
+							"x-quewd": {
+								"question": "Captions?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "post",
+									"tool": "Studio captions"
+								}
+							}
+						}
+					}
+				},
+				"post_sound": {
+					"type": "object",
+					"title": "Virtual Post: music, effects and mix",
+					"additionalProperties": false,
+					"properties": {
+						"pst_music_mode": {
+							"type": "string",
+							"enum": [
+								"None in the generation (add in Studio)",
+								"Reference track (audio reference)",
+								"Describe it"
+							],
+							"title": "Music",
+							"default": "None in the generation (add in Studio)",
+							"x-quewd": {
+								"question": "Music?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": ["audio"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "post",
+									"tool": "Studio music"
+								},
+								"wording": "{v}"
+							}
+						},
+						"pst_music_desc": {
+							"type": "string",
+							"title": "Music description",
+							"x-quewd": {
+								"question": "Describe the music",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "post",
+									"tool": "Studio music"
+								},
+								"wording": "music: {t}"
+							}
+						},
+						"pst_music_tempo": {
+							"type": "string",
+							"enum": [
+								"Slow (60 to 80 bpm)",
+								"Medium (90 to 110 bpm)",
+								"Upbeat (120 to 130 bpm)",
+								"Fast (140+ bpm)"
+							],
+							"title": "Tempo",
+							"default": "Medium (90 to 110 bpm)",
+							"x-quewd": {
+								"question": "Tempo?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "post",
+									"tool": "Studio music"
+								},
+								"wording": "{v}"
+							}
+						},
+						"pst_music_level": {
+							"type": "string",
+							"enum": ["Static bed under the voice (no ducking)", "Forward", "Off"],
+							"title": "Music level under voice",
+							"default": "Static bed under the voice (no ducking)",
+							"x-quewd": {
+								"question": "How loud?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "post",
+									"tool": "Studio mix"
+								}
+							}
+						},
+						"pst_sfx": {
+							"type": "string",
+							"title": "Sound effects",
+							"x-quewd": {
+								"question": "Specific sounds?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "-",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "post",
+									"tool": "Studio sound library"
+								},
+								"wording": "sound effects: {t}"
+							}
+						},
+						"pst_sfx_where": {
+							"type": "string",
+							"enum": ["Model-made", "Added later in Studio from the sound library"],
+							"title": "Effects from the model or added later",
+							"default": "Added later in Studio from the sound library",
+							"x-quewd": {
+								"question": "Where do effects come from?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H",
+								"post": {
+									"where": "meta",
+									"tool": ""
+								}
+							}
+						},
+						"pst_lead": {
+							"type": "boolean",
+							"title": "Silence before music",
+							"default": false,
+							"x-quewd": {
+								"question": "Leave a quiet lead-in?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "W",
+								"post": {
+									"where": "post",
+									"tool": "Studio mix"
+								},
+								"wording": "2 to 3 seconds of silence before the music"
+							}
+						}
+					}
+				},
+				"timing": {
+					"type": "object",
+					"title": "Timing and structure",
+					"additionalProperties": false,
+					"properties": {
+						"tm_duration": {
+							"type": "string",
+							"enum": ["4", "5", "6", "8", "10", "12", "15"],
+							"title": "Length (seconds)",
+							"default": "5",
+							"x-quewd": {
+								"question": "How long?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"tm_beats": {
+							"type": "array",
+							"items": {
+								"$ref": "#/$defs/beat"
+							},
+							"title": "Beats (timestamped)",
+							"x-quewd": {
+								"question": "Break it into beats?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "{t}"
+							}
+						},
+						"tm_hook": {
+							"type": "string",
+							"enum": [
+								"Opens mid-motion",
+								"Opens on a held look",
+								"Opens on the first word",
+								"Opens on a reveal"
+							],
+							"title": "Opening hook",
+							"default": "Opens mid-motion",
+							"x-quewd": {
+								"question": "What happens in the first half second?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W",
+								"wording": "{v}"
+							}
+						},
+						"tm_start": {
+							"type": "string",
+							"title": "Start state",
+							"x-quewd": {
+								"question": "How does the clip start?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "starts {t}"
+							}
+						},
+						"tm_end": {
+							"type": "string",
+							"title": "End state",
+							"x-quewd": {
+								"question": "How does the clip end?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "ends {t}"
+							}
+						},
+						"tm_handle": {
+							"type": "string",
+							"enum": ["None", "0.5 s tail", "0.75 s tail", "0.5 s head and tail"],
+							"title": "Lead and tail handles",
+							"default": "None",
+							"x-quewd": {
+								"question": "Add spare time at each end?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W"
+							}
+						},
+						"tm_join": {
+							"type": "string",
+							"enum": [
+								"Standalone",
+								"Continues the previous clip",
+								"The next clip continues from this one"
+							],
+							"title": "Joins to other clips",
+							"default": "Standalone",
+							"x-quewd": {
+								"question": "Will this join the previous or next clip?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "F",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "W"
+							}
+						},
+						"tm_ends": {
+							"type": "string",
+							"description": "id of an entry in references[] (or a Variant, brand kit or product id)",
+							"title": "Start / last frame",
+							"x-quewd": {
+								"question": "Use pictures for the first and last frame?",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": ["image"],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"tm_fps": {
+							"type": "string",
+							"enum": ["24 (fixed by the model)"],
+							"title": "Frame rate",
+							"default": "24 (fixed by the model)",
+							"x-quewd": {
+								"question": "Frame rate",
+								"stage": "post",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "D"
+							}
+						}
+					}
+				}
+			}
+		},
+		"out": {
+			"type": "object",
+			"title": "Output and speech",
+			"additionalProperties": false,
+			"properties": {
+				"output": {
+					"type": "object",
+					"title": "Output and delivery",
+					"additionalProperties": false,
+					"properties": {
+						"out_aspect": {
+							"type": "string",
+							"enum": ["Match source", "16:9", "9:16", "1:1", "4:3", "3:4", "4:5", "21:9", "9:21"],
+							"title": "Aspect ratio",
+							"default": "9:16",
+							"x-quewd": {
+								"question": "What shape?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_res": {
+							"type": "string",
+							"enum": ["480p (draft)", "720p", "1080p"],
+							"title": "Resolution",
+							"default": "1080p",
+							"x-quewd": {
+								"question": "How sharp?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_bitrate": {
+							"type": "string",
+							"enum": ["Standard", "High"],
+							"title": "Bitrate",
+							"default": "High",
+							"x-quewd": {
+								"question": "Quality",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_seed": {
+							"type": "number",
+							"title": "Seed",
+							"x-quewd": {
+								"question": "Repeat a look exactly? (seed)",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_draft": {
+							"type": "boolean",
+							"title": "Draft first",
+							"default": false,
+							"x-quewd": {
+								"question": "Make a cheap draft first?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_text": {
+							"type": "string",
+							"enum": ["None", "Exact short text, in quotes", "Added afterwards in post"],
+							"title": "Text on screen",
+							"default": "None",
+							"x-quewd": {
+								"question": "Any text in the picture?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						},
+						"out_text_exact": {
+							"type": "string",
+							"title": "The exact text",
+							"x-quewd": {
+								"question": "The exact words",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H",
+								"wording": "the text \"{t}\" appears, short and legible"
+							}
+						},
+						"out_count": {
+							"type": "string",
+							"enum": ["1"],
+							"title": "How many results",
+							"default": "1",
+							"x-quewd": {
+								"question": "How many results?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "A",
+									"EV": "A",
+									"DJ": "A",
+									"SH": "A",
+									"TN": "A",
+									"IM": "A",
+									"MA": "A",
+									"AU": "-"
+								},
+								"honoured": "H"
+							}
+						}
+					}
+				},
+				"speech": {
+					"type": "object",
+					"title": "Speech (text to speech)",
+					"additionalProperties": false,
+					"properties": {
+						"tts_text": {
+							"type": "string",
+							"title": "Text to speak",
+							"x-quewd": {
+								"question": "What should it say?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"tts_model": {
+							"type": "string",
+							"enum": [
+								"Eleven v4 (recommended)",
+								"Eleven v3",
+								"Multilingual v2",
+								"Flash v2.5 (fast)"
+							],
+							"title": "Model",
+							"default": "Eleven v4 (recommended)",
+							"x-quewd": {
+								"question": "Which voice model?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"tts_speed": {
+							"type": "number",
+							"title": "Speed (0.7 to 1.2)",
+							"default": 1,
+							"x-quewd": {
+								"question": "How fast?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"tts_tags": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"[whispers]",
+									"[sighs]",
+									"[laughs]",
+									"[excited]",
+									"[calm]",
+									"[low, gravelly voice]",
+									"[serious]",
+									"[curious]",
+									"[shouts]"
+								]
+							},
+							"uniqueItems": true,
+							"title": "Delivery tags (v3/v4)",
+							"x-quewd": {
+								"question": "Delivery cues inline?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"tts_pron": {
+							"type": "string",
+							"title": "Pronunciation",
+							"x-quewd": {
+								"question": "Words said wrong?",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						},
+						"tts_stab": {
+							"type": "string",
+							"title": "Stability / similarity / style",
+							"x-quewd": {
+								"question": "Voice settings",
+								"stage": "out",
+								"lock": "change",
+								"referenceKinds": [],
+								"tools": {
+									"VC": "-",
+									"EV": "-",
+									"DJ": "-",
+									"SH": "-",
+									"TN": "-",
+									"IM": "-",
+									"MA": "-",
+									"AU": "A"
+								},
+								"honoured": "H"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"$defs": {
+		"reference": {
+			"type": "object",
+			"required": ["id", "kind", "role"],
+			"additionalProperties": false,
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Stable token used in the prompt: Image1, Video1, Audio1 (assigned in upload order, one per file)"
+				},
+				"kind": {
+					"enum": ["image", "video", "audio", "variant"]
+				},
+				"assetId": {
+					"type": "string"
+				},
+				"label": {
+					"type": "string"
+				},
+				"role": {
+					"enum": [
+						"identity",
+						"wardrobe",
+						"product",
+						"scene",
+						"style",
+						"first_frame",
+						"last_frame",
+						"composition",
+						"camera_motion",
+						"performance",
+						"pacing",
+						"edit_master",
+						"continuation",
+						"voice",
+						"dialogue_timing",
+						"music",
+						"ambience",
+						"storyboard",
+						"clay_blockout"
+					]
+				},
+				"inherit": {
+					"type": "array",
+					"items": {
+						"enum": [
+							"face",
+							"hair",
+							"age_build",
+							"wardrobe",
+							"props",
+							"place",
+							"layout",
+							"lighting",
+							"colour_grade",
+							"lens_feel",
+							"framing",
+							"camera_path",
+							"camera_angle",
+							"motion",
+							"gestures",
+							"expression",
+							"mouth_timing",
+							"voice_timbre",
+							"accent",
+							"words",
+							"music",
+							"ambience",
+							"brand_marks"
+						]
+					}
+				},
+				"doNotInherit": {
+					"type": "array",
+					"items": {
+						"enum": [
+							"face",
+							"hair",
+							"age_build",
+							"wardrobe",
+							"props",
+							"place",
+							"layout",
+							"lighting",
+							"colour_grade",
+							"lens_feel",
+							"framing",
+							"camera_path",
+							"camera_angle",
+							"motion",
+							"gestures",
+							"expression",
+							"mouth_timing",
+							"voice_timbre",
+							"accent",
+							"words",
+							"music",
+							"ambience",
+							"brand_marks",
+							"people",
+							"text"
+						]
+					}
+				},
+				"interval": {
+					"type": "object",
+					"properties": {
+						"startS": {
+							"type": "number"
+						},
+						"endS": {
+							"type": "number"
+						}
+					}
+				},
+				"priority": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Lower wins when two references touch the same element"
+				}
+			}
+		},
+		"beat": {
+			"type": "object",
+			"required": ["t0", "t1"],
+			"additionalProperties": false,
+			"properties": {
+				"t0": {
+					"type": "number"
+				},
+				"t1": {
+					"type": "number"
+				},
+				"shotSize": {
+					"type": "string"
+				},
+				"action": {
+					"type": "string"
+				},
+				"camera": {
+					"type": "string"
+				},
+				"sound": {
+					"type": "string"
+				},
+				"endState": {
+					"type": "string"
+				},
+				"azimuthDeg": {
+					"type": "number",
+					"description": "Camera azimuth off the subject's front, in degrees (for cross-shot checks)"
+				},
+				"side": {
+					"enum": ["left", "right"],
+					"description": "Camera side of the action line (for the axis check)"
+				}
+			}
+		},
+		"lintFinding": {
+			"type": "object",
+			"required": ["id", "severity", "message"],
+			"properties": {
+				"id": {
+					"type": "string"
+				},
+				"severity": {
+					"enum": ["error", "warn", "info"]
+				},
+				"message": {
+					"type": "string"
+				},
+				"fieldIds": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"fix": {
+					"type": "string"
+				}
+			}
+		}
+	}
+}
