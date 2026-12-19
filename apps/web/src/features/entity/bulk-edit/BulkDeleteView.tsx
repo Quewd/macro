@@ -6,6 +6,14 @@ import { createBulkDeleteDssItemsMutation } from '../queries/dss';
 import type { EntityData } from '../types/entity';
 import { EntityActionSelection } from './components/EntityActionSelection';
 
+/** Types whose delete moves them to Trash, where they can be restored. */
+const TRASHED_TYPES = new Set<EntityData['type']>([
+  'document',
+  'project',
+  'chat',
+  'database',
+]);
+
 /** Confirmed progress without closing a partially failed deletion dialog. */
 export type PartialDeleteHandler = (
   deleted: EntityData[],
@@ -29,6 +37,17 @@ export const BulkDeleteView = (props: {
   const [partialMessage, setPartialMessage] = createSignal<string>();
   const entities = () => remainingEntities() ?? props.entities;
   const multi = () => entities().length > 1;
+  const toTrash = () =>
+    entities().every((entity) => TRASHED_TYPES.has(entity.type));
+  const description = () => {
+    if (toTrash())
+      return multi()
+        ? 'These items will move to Trash. You can restore them from Trash.'
+        : 'This item will move to Trash. You can restore it from Trash.';
+    return multi()
+      ? 'These items will be permanently deleted. This cannot be undone.'
+      : 'This item will be permanently deleted. This cannot be undone.';
+  };
   // A large folder can take a while; the button shows it is working and
   // ignores presses until the attempt settles, so nothing is deleted twice.
   const [deleting, setDeleting] = createSignal(false);
@@ -81,9 +100,7 @@ export const BulkDeleteView = (props: {
             {multi() ? `Delete ${entities().length} items?` : 'Delete item?'}
           </ActionDialogShell.Title>
           <ActionDialogShell.Description>
-            {multi()
-              ? 'These items will be permanently deleted. This cannot be undone.'
-              : 'This item will be permanently deleted. This cannot be undone.'}
+            {description()}
           </ActionDialogShell.Description>
         </ActionDialogShell.Header>
         <EntityActionSelection entities={entities()} />
