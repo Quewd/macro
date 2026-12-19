@@ -39,6 +39,7 @@ export function AddInboxDialog() {
   // Undefined until the providers read settles. The dialog waits for it, so
   // Outlook never flashes in for a user it isn't offered to, or pops in late.
   const [outlookAvailable, setOutlookAvailable] = createSignal<boolean>();
+  const [gmailAvailable, setGmailAvailable] = createSignal(false);
   const [icloudAvailable, setIcloudAvailable] = createSignal(false);
   createEffect(() => {
     if (!isAddInboxDialogOpen()) return;
@@ -47,6 +48,7 @@ export function AddInboxDialog() {
     void fetchEmailConnectionProviders()
       .then((providers) => {
         if (!current) return;
+        setGmailAvailable(providers.gmail === true);
         setIcloudAvailable(providers.icloud === true);
         setOutlookAvailable(providers.outlook);
       })
@@ -81,6 +83,7 @@ export function AddInboxDialog() {
       }}
       onSelect={handleConfirm}
       disabled={pending()}
+      gmailAvailable={gmailAvailable()}
       outlookAvailable={outlookAvailable() === true}
       icloudAvailable={
         icloudAvailable() &&

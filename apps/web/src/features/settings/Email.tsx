@@ -32,6 +32,7 @@ import CalendarSlashIcon from '@icon/system/regular/calendar-slash.svg?component
 import { Telemetry } from '@macro-inc/observability';
 import {
   fetchEmailConnectionProviders,
+  useGmailAvailable,
   useIcloudAvailable,
   useOutlookAvailable,
 } from '@queries/auth/outlook-link';
@@ -139,6 +140,7 @@ export function EmailCard(props: { class?: string } = {}) {
 
   const onConnectEmail = useConnectInbox();
   const owner = getOwner();
+  const gmailOffered = useGmailAvailable();
   const outlookOffered = useOutlookAvailable();
   const icloudOffered = useIcloudAvailable();
   const hasInbox = () =>
@@ -272,30 +274,32 @@ export function EmailCard(props: { class?: string } = {}) {
             )}
           </For>
         </Show>
-        <SettingsSurface>
-          <IntegrationRow
-            icon={<GmailIcon />}
-            title={
-              hasInbox()
-                ? 'Connect another Google Workspace account'
-                : 'Connect a Google Workspace account'
-            }
-            description="Sync a Gmail or Google Workspace inbox into Quewd Email."
-          >
-            <Show
-              when={isIntegrationReady('gmail')}
-              fallback={
-                <span class="text-xs text-ink-muted">{COMING_SOON}</span>
+        <Show when={gmailOffered()}>
+          <SettingsSurface>
+            <IntegrationRow
+              icon={<GmailIcon />}
+              title={
+                hasInbox()
+                  ? 'Connect another Google Workspace account'
+                  : 'Connect a Google Workspace account'
               }
+              description="Sync a Gmail or Google Workspace inbox into Quewd Email."
             >
-              <ConnectAction
-                label="Connect"
-                ariaLabel="Connect a Google Workspace account"
-                onClick={() => onConnectEmail('GMAIL')}
-              />
-            </Show>
-          </IntegrationRow>
-        </SettingsSurface>
+              <Show
+                when={isIntegrationReady('gmail')}
+                fallback={
+                  <span class="text-xs text-ink-muted">{COMING_SOON}</span>
+                }
+              >
+                <ConnectAction
+                  label="Connect"
+                  ariaLabel="Connect a Google Workspace account"
+                  onClick={() => onConnectEmail('GMAIL')}
+                />
+              </Show>
+            </IntegrationRow>
+          </SettingsSurface>
+        </Show>
         <Show when={outlookOffered()}>
           <SettingsSurface>
             <IntegrationRow

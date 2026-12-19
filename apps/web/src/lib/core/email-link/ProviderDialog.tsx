@@ -1,3 +1,4 @@
+import { toast } from '@core/component/Toast/Toast';
 import { openExternalUrl } from '@core/util/url';
 import QuewdMark from '@icon/quewd-logo.svg';
 import MailIcon from '@icon/system/regular/envelope-simple.svg';
@@ -25,6 +26,7 @@ import {
   APPLE_ACCOUNT_URL,
   type ConnectProviderRow,
   connectProviderRows,
+  GMAIL_BY_INVITATION_MESSAGE,
   rowAction,
 } from './connect-providers';
 import { OutlookBetaBadge } from './OutlookBetaBadge';
@@ -46,6 +48,7 @@ export function EmailProviderDialog(
   props: ManagedDialogProps & {
     onSelect: (provider: EmailProvider) => void;
     disabled?: boolean;
+    gmailAvailable: boolean;
     outlookAvailable: boolean;
     icloudAvailable?: boolean;
     purpose?: ConnectPurpose;
@@ -112,6 +115,7 @@ export function EmailProviderDialog(
             <div class="flex flex-col">
               <For
                 each={connectProviderRows({
+                  gmailAvailable: props.gmailAvailable,
                   outlookAvailable: props.outlookAvailable,
                   icloudAvailable: props.icloudAvailable,
                 })}
@@ -290,7 +294,8 @@ export function openIcloudNotice(owner: Owner | null) {
 
 /**
  * Cancellation and owner disposal resolve without starting an OAuth attempt.
- * With Gmail the only provider on offer, there is nothing to choose.
+ * With Gmail the only provider on offer, there is nothing to choose. Gmail is
+ * offered only when the server says this user may connect it.
  */
 export async function selectEmailProvider(
   owner: Owner | null,
@@ -305,22 +310,29 @@ export async function selectEmailProvider(
         disposed = true;
       })
     );
+  let gmailAvailable = false;
   let outlookAvailable = false;
   let icloudAvailable = false;
   try {
     const providers = await fetchEmailConnectionProviders();
+    gmailAvailable = providers.gmail === true;
     outlookAvailable = providers.outlook;
     // iCloud connects mail only so far: a calendar entry point explains it.
     icloudAvailable = providers.icloud === true && purpose !== 'calendar';
   } catch {
-    /* Gmail remains available when the availability read fails. */
+    /* Offer nothing the server has not confirmed. */
   }
   if (disposed) return undefined;
-  if (!outlookAvailable && !icloudAvailable) return 'GMAIL';
+  if (!outlookAvailable && !icloudAvailable) {
+    if (gmailAvailable) return 'GMAIL';
+    toast.failure(GMAIL_BY_INVITATION_MESSAGE);
+    return undefined;
+  }
   let selected: EmailProvider | undefined;
   const handle = openDialog(
     EmailProviderDialog,
     {
+      gmailAvailable,
       outlookAvailable,
       icloudAvailable,
       purpose,

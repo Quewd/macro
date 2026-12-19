@@ -20,6 +20,7 @@ const host = vi.hoisted(() => ({
   bump: () => {},
   startAddInbox: vi.fn(),
   outlookOffered: false,
+  gmailOffered: true,
 }));
 vi.mock('@core/context/user', () => ({ useUserId: () => () => 'user' }));
 vi.mock('@app/lib/analytics/posthog', () => ({
@@ -49,6 +50,8 @@ vi.mock('@core/email-link', () => ({
 vi.mock('@queries/auth/outlook-link', () => ({
   useOutlookAvailable: (enabled: () => boolean) => () =>
     enabled() && host.outlookOffered,
+  useGmailAvailable: (enabled: () => boolean) => () =>
+    enabled() && host.gmailOffered,
 }));
 
 const account = (
@@ -72,6 +75,7 @@ afterEach(() => {
   host.dismissalsLoaded = true;
   host.startAddInbox.mockReset();
   host.outlookOffered = false;
+  host.gmailOffered = true;
   localStorage.clear();
 });
 
@@ -84,6 +88,15 @@ describe('ConnectCalendarsPromotion', () => {
       scopes: 'gmail_and_calendar',
       purpose: 'calendar',
     });
+  });
+
+  it('offers no new account to someone who may connect none', () => {
+    host.accounts = [account('me@example.com', 'turnOff')];
+    host.gmailOffered = false;
+    render(() => <ConnectCalendarsPromotion />);
+    expect(
+      screen.queryByRole('button', { name: 'Connect a calendar' })
+    ).toBeNull();
   });
 
   it('invites another account without naming a provider', () => {

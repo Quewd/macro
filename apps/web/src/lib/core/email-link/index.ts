@@ -13,7 +13,10 @@ import { isPlatform } from '@core/util/platform';
 import { getLegacyAppOrigin } from '@core/util/webOrigin';
 import { Telemetry } from '@macro-inc/observability';
 import { useInitGmailLink } from '@queries/auth';
-import { useInitOutlookLink } from '@queries/auth/outlook-link';
+import {
+  fetchEmailConnectionProviders,
+  useInitOutlookLink,
+} from '@queries/auth/outlook-link';
 import { invalidateUserInfo } from '@queries/auth/user-info';
 import { invalidateEmailLinks, useEmailLinksQuery } from '@queries/email/link';
 import { queryReadyGate } from '@queries/gate';
@@ -36,6 +39,7 @@ import type { UseQueryResult } from '@tanstack/solid-query';
 import { isToday, isTomorrow } from 'date-fns';
 import { err, okAsync, ResultAsync } from 'neverthrow';
 import { createMemo, createSignal, getOwner } from 'solid-js';
+import { GMAIL_BY_INVITATION_MESSAGE } from './connect-providers';
 import { inboxAuthorizationUrl } from './consent';
 import { DESKTOP_INBOX_LINK_RETURN_PATH } from './desktop-return-page';
 import { confirmGoogleAccess } from './GoogleAccessNotice';
@@ -294,6 +298,15 @@ type AddInboxOptions = {
  * already connected, so a chooser that returns one of them is reported as
  * already connected instead of as a new account.
  */
+/** Whether the server lets this user start a new Gmail connection. */
+async function gmailOffered(): Promise<boolean> {
+  try {
+    return (await fetchEmailConnectionProviders()).gmail === true;
+  } catch {
+    return false;
+  }
+}
+
 export function useAddInboxFlow() {
   const owner = getOwner();
   const initGmailLink = useInitGmailLink();
@@ -449,6 +462,15 @@ export function useAddInboxFlow() {
       return;
     }
     // Here, past every entry point, so none can reach Google without it.
+    // A new Google connection is by invitation; the server refuses others.
+    if (
+      provider === 'GMAIL' &&
+      !options?.reconnectLinkId &&
+      !(await gmailOffered())
+    ) {
+      toast.failure(GMAIL_BY_INVITATION_MESSAGE);
+      return;
+    }
     if (provider === 'GMAIL' && !(await confirmGoogleAccess(owner, scopes)))
       return;
     const addition = await plainAddition(provider, scopes, options);

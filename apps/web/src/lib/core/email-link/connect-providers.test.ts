@@ -6,7 +6,10 @@ describe('iCloud in the provider chooser', () => {
   it('only explains iCloud while the server does not offer it', () => {
     expect(rowAction('ICLOUD', {})).toBe('explain');
     expect(rowAction('ICLOUD', { icloudAvailable: false })).toBe('explain');
-    const row = connectProviderRows({ outlookAvailable: false }).at(-1);
+    const row = connectProviderRows({
+      gmailAvailable: true,
+      outlookAvailable: false,
+    }).at(-1);
     expect(row?.id).toBe('ICLOUD');
     expect(row?.detail).toContain('Not available yet');
   });
@@ -14,6 +17,7 @@ describe('iCloud in the provider chooser', () => {
   it('connects iCloud once the server offers it', () => {
     expect(rowAction('ICLOUD', { icloudAvailable: true })).toBe('select');
     const rows = connectProviderRows({
+      gmailAvailable: true,
       outlookAvailable: true,
       icloudAvailable: true,
     });
@@ -24,6 +28,22 @@ describe('iCloud in the provider chooser', () => {
   it('never gates Gmail or Outlook on iCloud', () => {
     expect(rowAction('GMAIL', {})).toBe('select');
     expect(rowAction('OUTLOOK', {})).toBe('select');
+  });
+});
+
+describe('Gmail in the provider chooser', () => {
+  it('offers Gmail only to the people the server lets connect it', () => {
+    const closed = connectProviderRows({
+      gmailAvailable: false,
+      outlookAvailable: true,
+      icloudAvailable: true,
+    });
+    expect(closed.map((row) => row.id)).toEqual(['OUTLOOK', 'ICLOUD']);
+    const invited = connectProviderRows({
+      gmailAvailable: true,
+      outlookAvailable: false,
+    });
+    expect(invited.map((row) => row.id)).toEqual(['GMAIL', 'ICLOUD']);
   });
 });
 
