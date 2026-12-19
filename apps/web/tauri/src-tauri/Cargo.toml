@@ -94,6 +94,8 @@ tauri-plugin-os = "2"
 clap = { version = "4", features = ["derive"] }
 tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-updater = "=2.10.1"
+# Hold-to-talk dictation from any app (src/desktop/hold_to_talk.rs).
+tauri-plugin-global-shortcut = { git = "https://github.com/macro-inc/plugins-workspace", rev = "e5a5706b001c7adfc500a7674be2aaae808d0fb4" }
 # The updater's own signature library, to verify the download it keeps on disk.
 minisign-verify = "0.2"
 # 2.5 requires tauri 2.12; the pinned fork is 2.11.
@@ -131,6 +133,8 @@ gtk = "0.18"
 zbus = "5"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# On-device dictation (src/desktop/local_dictation.rs): transcribe.cpp, Handy's engine.
+local_dictation = { path = "../local_dictation" }
 block2 = "0.6"
 libc = "0.2"
 objc2 = "0.6"

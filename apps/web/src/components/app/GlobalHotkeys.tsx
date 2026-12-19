@@ -12,6 +12,7 @@ import {
   setCreateMenuOpen,
   useCreateCommands,
 } from '@app/features/command/Launcher';
+import { useHoldToTalk } from '@app/features/dictation/hold-to-talk';
 import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { inEnglish, t } from '@app/lib/i18n';
@@ -451,6 +452,9 @@ export default function GlobalShortcuts() {
     }
     openSettings(tab);
   };
+
+  // Control+Option+Space anywhere: dictate into the last composer.
+  useHoldToTalk();
 
   // The Quewd items of the macOS menu bar.
   useDesktopMenuActions({

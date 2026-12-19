@@ -9,6 +9,8 @@
 
 #[cfg(target_os = "macos")]
 pub(crate) mod app_menu;
+pub(crate) mod hold_to_talk;
+pub(crate) mod local_dictation;
 pub(crate) mod macrod;
 pub(crate) mod main_window;
 pub(crate) mod pasteboard;

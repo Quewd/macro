@@ -126,7 +126,8 @@ fn toast(
 /// pass the right on before the hand-over, as Chromium does for its own
 /// single-instance hand-off. Harmless when this Quewd is the first one.
 pub fn allow_activated_instance_to_take_foreground() {
-    let link_prefixes = [crate::APP_SCHEME, crate::LEGACY_APP_SCHEME].map(|scheme| format!("{scheme}:"));
+    let link_prefixes =
+        [crate::APP_SCHEME, crate::LEGACY_APP_SCHEME].map(|scheme| format!("{scheme}:"));
     let opened_with_link = std::env::args()
         .skip(1)
         .any(|arg| link_prefixes.iter().any(|prefix| arg.starts_with(prefix)));

@@ -1,5 +1,7 @@
 use device::{IsIpad, detect_is_ipad, is_ipad};
 use logger::Logger;
+use navigation_plugin::scheme::MacroScheme;
+use navigation_plugin::{MacroNavigationPlugin, NavigatePayload};
 use quewd_bundle_updater_plugin::domain::{
     asset_service::BundleAssetResolver, bundle_routes::BundleRoutes,
 };
@@ -10,8 +12,6 @@ use quewd_bundle_updater_plugin::inbound::plugin::retry_waiting_for_wifi;
 #[cfg(all(mobile, feature = "auto_apply_update"))]
 use quewd_bundle_updater_plugin::inbound::plugin::{allow_update_reload_retry, start_update_check};
 use quewd_bundle_updater_plugin::outbound::fs::FileSystem;
-use navigation_plugin::scheme::MacroScheme;
-use navigation_plugin::{MacroNavigationPlugin, NavigatePayload};
 use reqwest::cookie::CookieStore;
 use reqwest::header::{COOKIE, ORIGIN};
 use rootcause::{Report, report};
@@ -302,10 +302,7 @@ pub fn run_with_extensions(
     let registry = tracing_subscriber::registry().with(filter).with(fmt_layer);
 
     #[cfg(target_os = "ios")]
-    let registry = registry.with(tracing_oslog::OsLogger::new(
-        "com.quewd.mobile",
-        "default",
-    ));
+    let registry = registry.with(tracing_oslog::OsLogger::new("com.quewd.mobile", "default"));
 
     registry.init();
 
@@ -380,8 +377,10 @@ pub fn run_with_extensions(
                 desktop::main_window::reveal(app);
             }))
             .plugin(window_state::plugin())
+            .plugin(desktop::hold_to_talk::plugin())
             // Paths of files dropped on a window, for uploads from disk.
             .manage(desktop::upload_files::DesktopUploadFiles::default())
+            .manage(desktop::local_dictation::LocalDictationState::default())
             .on_window_event(|window, event| {
                 if let tauri::WindowEvent::DragDrop(event) = event {
                     desktop::upload_files::record_drag_drop(window.app_handle(), event);
@@ -627,6 +626,12 @@ pub fn run_with_extensions(
                     staged_upload::upload_staged_file_to_presigned_url,
                     staged_upload::cancel_staged_upload,
                     #[cfg(desktop)]
+                    desktop::local_dictation::local_dictation_status,
+                    #[cfg(desktop)]
+                    desktop::local_dictation::local_dictation_prepare,
+                    #[cfg(desktop)]
+                    desktop::local_dictation::local_dictation_transcribe,
+                    #[cfg(desktop)]
                     desktop::macrod::macrod_support,
                     #[cfg(desktop)]
                     desktop::macrod::macrod_detect_agents,
@@ -676,6 +681,8 @@ pub fn run_with_extensions(
                 desktop::main_window::create_all(app.handle(), &windows)?;
                 app.manage(windows);
             }
+            #[cfg(desktop)]
+            desktop::hold_to_talk::register(app.handle());
             #[cfg(desktop)]
             desktop_update::setup(app, recording)?;
             diagnostics::setup(app, diagnostics);
