@@ -81,3 +81,22 @@ describe('missingFacts', () => {
     expect(missingFacts('Send 2 clips.', 'Send two clips.')).toEqual([]);
   });
 });
+
+describe('decision guard', () => {
+  it('does not flag a decision whose words were only inflected (sign off / signs off)', () => {
+    expect(
+      missingFacts(
+        "The budget is $1,500 and I won't approve anything over that. Also don't add music unless I sign off first.",
+        "Budget $1,500; he won't approve more. No music unless Todd signs off."
+      ).filter((fact) => fact.kind === 'decision')
+    ).toEqual([]);
+  });
+
+  it('flags a flipped decision', () => {
+    const missing = missingFacts(
+      'We decided we are not shipping the mobile release this week.',
+      'Shipping the mobile release this week.'
+    );
+    expect(missing.map((fact) => fact.kind)).toContain('decision');
+  });
+});

@@ -150,6 +150,7 @@ export function ChatInput(props: ChatInputComponentProps) {
   const [markdownText, setMarkdownText] = createSignal('');
   const [isFocused, setIsFocused] = createSignal(false);
   const dictation = createComposerDictation(() => props.editor.lexical, {
+    allowTouch: true,
     mode: voiceMode,
     skills: loadSkillNames,
   });

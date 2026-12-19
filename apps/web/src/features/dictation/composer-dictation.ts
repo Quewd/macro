@@ -16,6 +16,8 @@ import { createRecordedDictation } from './primitives/create-recorded-dictation'
 export function createComposerDictation(
   editor: () => LexicalEditor,
   options: {
+    /** Offer the mic on touch devices too (iQ's composers). */
+    allowTouch?: boolean;
     /** What to do with the transcript; plain when omitted. */
     mode?: () => VoiceMode;
     /** Skills iQ can use, named in the Assist prompt. */
@@ -31,7 +33,9 @@ export function createComposerDictation(
   const dictation = createRecordedDictation({
     // Off means the recorder is never created: no microphone prompt, no audio
     // in memory, and no transcription request.
-    supported: isDictationAvailable() && AudioRecorder.isSupported(),
+    supported:
+      isDictationAvailable({ allowTouch: options.allowTouch }) &&
+      AudioRecorder.isSupported(),
     startTrace: () => Telemetry.span('dictation.session'),
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
     transcribe: async (audio, signal, trace) => {

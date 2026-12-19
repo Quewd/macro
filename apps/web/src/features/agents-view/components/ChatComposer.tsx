@@ -221,6 +221,7 @@ export function ChatComposer(props: {
   const userId = useUserId();
   const aiConsent = createAiConsentGate(() => userId() ?? '');
   const baseDictation = createComposerDictation(() => editor.lexical, {
+    allowTouch: true,
     mode: voiceMode,
     skills: loadSkillNames,
     onProcessed: (result, mode) => {

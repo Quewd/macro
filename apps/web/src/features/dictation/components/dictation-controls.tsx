@@ -63,7 +63,7 @@ export function DictationButton(props: {
   assist?: boolean;
 }) {
   return (
-    <Show when={isDictationAvailable()}>
+    <Show when={isDictationAvailable({ allowTouch: props.assist })}>
       <Show when={props.modes}>
         <VoiceModeButton assist={props.assist} disabled={props.disabled} />
       </Show>

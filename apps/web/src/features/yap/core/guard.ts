@@ -395,9 +395,9 @@ const STOP = new Set(
   )
 );
 
-const stem = (word: string) => word.slice(0, 5).toLowerCase();
+const stem = (word: string) => word.slice(0, 4).toLowerCase();
 
-/** Content words of a sentence, as 5-letter stems. */
+/** Content words of a sentence, as 4-letter stems (sign, signs, signed). */
 function contentStems(sentence: string): string[] {
   return [
     ...new Set(
