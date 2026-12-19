@@ -23,8 +23,7 @@ const PILL_CLASS =
   'h-10 mobile-web:h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-medium island';
 
 /** Square variant for icon-only pills (the label is the icon). */
-const ICON_PILL_CLASS =
-  'flex w-10 mobile-web:w-11 items-center justify-center px-0';
+const ICON_PILL_CLASS = 'flex w-10 mobile-web:w-11 items-center justify-center px-0';
 
 const MENU_STRIP_CLASS =
   // The vertical padding gives the pills' shadow room inside the clipping
