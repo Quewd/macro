@@ -138,7 +138,9 @@ export function MobilePageCreateButton() {
   const channelsActions = (): MobileCreateMenuItem[] => {
     const message = viewAction();
     return [
-      ...(message ? [{ ...message, icon: MessageIcon }] : []),
+      ...(message
+        ? [{ ...message, label: t('mobile.newMessage'), icon: MessageIcon }]
+        : []),
       {
         label: t('channelSections.newChannel'),
         icon: HashIcon,
