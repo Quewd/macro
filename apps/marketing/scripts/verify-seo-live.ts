@@ -11,7 +11,7 @@ assert(
 );
 const origin = new URL(target).origin;
 const canonicalOrigin = (
-  process.env.VITE_APP_BASE_URL || 'https://macro.com'
+  process.env.VITE_APP_BASE_URL || 'https://quewd.com'
 ).replace(/\/$/, '');
 const window = new Window();
 const failures: string[] = [];

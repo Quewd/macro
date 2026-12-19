@@ -1,6 +1,6 @@
 import AppStoreQr from '@assets/mobile-qr/app-store.svg';
 import PlayStoreQr from '@assets/mobile-qr/play-store.svg';
-import MacroLogo from '@icon/quewd-logo.svg';
+import QuewdLogo from '@icon/quewd-logo.svg';
 import ArrowUpRight from '@phosphor/arrow-up-right.svg';
 import { Tabs } from '@ui/components/Tabs';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
@@ -78,7 +78,7 @@ export function RouteDownload() {
       <div class="downloads-page">
         <header class="downloads-header">
           <div class="downloads-app-icon" aria-hidden="true">
-            <MacroLogo />
+            <QuewdLogo />
           </div>
           {/* Phones get the mobile apps, never the desktop installers. */}
           <h1>

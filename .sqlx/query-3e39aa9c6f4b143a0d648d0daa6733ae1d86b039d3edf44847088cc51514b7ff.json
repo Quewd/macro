@@ -1,22 +1,22 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT DISTINCT document_id FROM document_email WHERE document_id = ANY($1)",
+  "query": "SELECT macro_id FROM email_links WHERE id = $1 AND deleting_at IS NOT NULL",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "document_id",
+        "name": "macro_id",
         "type_info": "Text"
       }
     ],
     "parameters": {
       "Left": [
-        "TextArray"
+        "Uuid"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "c765c0e592373e3c2fab34f8710d8a55c3b062abcc2578c88ceeae9340e5007d"
+  "hash": "3e39aa9c6f4b143a0d648d0daa6733ae1d86b039d3edf44847088cc51514b7ff"
 }

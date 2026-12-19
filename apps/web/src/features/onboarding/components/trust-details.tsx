@@ -57,7 +57,7 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
         account. Revoking access and deleting data already stored in Quewd are
         separate actions. You can request account and data deletion as described
         in our{' '}
-        <EvidenceLink href="https://quewd.com/privacy/">
+        <EvidenceLink href="https://quewd.com/app/privacy">
           Privacy Policy
         </EvidenceLink>
         .
@@ -107,31 +107,21 @@ const MICROSOFT_QUESTIONS: TrustQuestion[] = [
 
 const SECURITY_QUESTIONS: TrustQuestion[] = [
   {
-    title: 'Who can access production data?',
+    title: 'Where can I read what Quewd does with my data?',
     answer: () => (
       <>
-        Production access is restricted to authorized engineering staff, and
-        development runs in a separate environment. Personnel who process
-        customer data are bound by confidentiality obligations.
-      </>
-    ),
-  },
-  {
-    title: 'Can my team review the security evidence?',
-    answer: () => (
-      <>
-        Yes. Ask us about how we protect your data. Our{' '}
-        <EvidenceLink href="https://quewd.com/dpa">
-          Data Processing Agreement
+        Our{' '}
+        <EvidenceLink href="https://quewd.com/app/privacy">
+          Privacy Policy
         </EvidenceLink>{' '}
-        describes confidentiality, safeguards, subprocessors, and data return or
-        deletion.
+        describes what we collect, who processes it for us, and how to have it
+        deleted.
       </>
     ),
   },
 ];
 
-/** Optional reading, grounded in Quewd's privacy policy, DPA, and security material. */
+/** Optional reading, grounded in Quewd's privacy policy. */
 export function OnboardingTrustDetails(props: {
   topic: 'security' | 'google';
   /**
@@ -178,14 +168,10 @@ export function OnboardingTrustDetails(props: {
                 do not sell your data.
               </p>
               <p>
-                Your data is encrypted in transit and at rest. Production access
-                is restricted to authorized engineering staff. Development runs
-                in a separate environment.
+                Your connection to Quewd is encrypted, and Quewd checks your
+                access to each item.
               </p>
-              <p>
-                The FAQs below link to our security information and data
-                policies.
-              </p>
+              <p>The question below links to our Privacy Policy.</p>
             </>
           }
         >
@@ -195,8 +181,8 @@ export function OnboardingTrustDetails(props: {
             before you approve the connection.
           </p>
           <p>
-            Quewd’s email agents show you the draft and ask for your approval
-            before sending.
+            Quewd’s email agents are built to show you the draft and ask for
+            your approval before sending.
           </p>
           <p>
             You sign in through Google. Quewd does not receive your Google
@@ -249,7 +235,7 @@ export function OnboardingTrustDetails(props: {
       </div>
       <p class="mt-8 text-xs leading-6 text-ink-extra-muted">
         More detail in our{' '}
-        <EvidenceLink href="https://quewd.com/privacy/">
+        <EvidenceLink href="https://quewd.com/app/privacy">
           Privacy Policy
         </EvidenceLink>
         .

@@ -1,7 +1,7 @@
 import downloadRedirects from '../../../../seo/download-redirects.json';
 
 export const DESKTOP_RELEASE_URL =
-  'https://github.com/macro-inc/macro/releases';
+  'https://github.com/Quewd/macro/releases';
 
 export const IOS_APP_STORE_URL =
   'https://apps.apple.com/us/app/macro-app/id6743133649';

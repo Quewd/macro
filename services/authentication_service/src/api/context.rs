@@ -78,6 +78,7 @@ use user_language::{
 
 use crate::account_link_state::AccountLinkStateKey;
 use crate::domain::microsoft::MicrosoftAuth;
+use crate::service::gmail_access::GmailAccess;
 use crate::service::signup_policy::SignupPolicy;
 use cursor_api_key::cipher::CursorApiKeyCipher;
 
@@ -395,6 +396,8 @@ pub(crate) struct ApiContext {
     pub ai_payment_gateway: Arc<ai_billing::outbound::StripePaymentGateway>,
     /// Whether Gmail link consent requests the Google Calendar scope.
     pub calendar_scope_enabled: bool,
+    /// Who may connect a Google account.
+    pub gmail_access: Arc<GmailAccess>,
     /// Which provider buttons the sign-in page offers.
     pub sign_in_providers: SignInProviders,
     /// Google's OAuth authorization endpoint, where a Gmail link sends the browser.

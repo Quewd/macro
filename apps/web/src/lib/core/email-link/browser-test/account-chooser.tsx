@@ -47,6 +47,21 @@ function Fixture() {
         From the composer
       </Button>
       <Button onClick={() => start(undefined)}>Add an inbox</Button>
+      <Button onClick={() => start({ provider: 'GMAIL' })}>
+        From onboarding
+      </Button>
+      <Button
+        onClick={() =>
+          start({
+            provider: 'GMAIL',
+            scopes: 'calendar',
+            reconnectLinkId: '0193a0b0-0000-7000-8000-000000000002',
+            emailAddress: 'chooser@example.test',
+          })
+        }
+      >
+        Turn on calendar
+      </Button>
       <output data-testid="ended">{ended()}</output>
       <ImperativeDialogHost />
     </div>

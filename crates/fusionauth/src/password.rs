@@ -73,9 +73,7 @@ async fn login(
             })
         }
         reqwest::StatusCode::ACCEPTED => {
-            let body = res.text().await.map_err(FusionAuthClientError::transport)?;
-
-            tracing::warn!(body=%body, "user not registered to application");
+            tracing::warn!(status=%status, "user not registered to application");
             Err(FusionAuthClientError::UserNotRegistered)
         }
         // 404: no such login, or the wrong password. 423: FusionAuth has locked
@@ -98,7 +96,7 @@ async fn login(
 
             if status.as_u16() == 212 {
                 // Email not verified
-                tracing::warn!(status=%status, body=%body, "user not verified");
+                tracing::warn!(status=%status, "user not verified");
                 return Err(FusionAuthClientError::UserNotVerified);
             }
 

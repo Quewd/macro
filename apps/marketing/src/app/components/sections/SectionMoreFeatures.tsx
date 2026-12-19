@@ -1,9 +1,6 @@
 import { A } from '@solidjs/router';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import IconGithub from '../../../assets/icons/icon-github.svg';
-import IconInstagram from '../../../assets/icons/icon-instagram.svg';
-import IconLinkedin from '../../../assets/icons/icon-linkedin.svg';
-import IconTwitter from '../../../assets/icons/icon-twitter.svg';
 import { featurePages } from '../../data/featurePages';
 import { demoHref, handleDemoClick } from '../../utils/utilCta';
 import { featureNavGlyphs } from '../graphics/FeatureNavGlyphs';
@@ -35,21 +32,10 @@ const secondaryLinks: {
 ];
 
 const socials: { title: string; Icon: IconComponent; href: string }[] = [
-  { title: 'X', Icon: IconTwitter, href: 'https://x.com/macrodotcom' },
   {
     title: 'GitHub',
     Icon: IconGithub,
-    href: 'https://github.com/macro-inc/macro',
-  },
-  {
-    title: 'LinkedIn',
-    Icon: IconLinkedin,
-    href: 'https://www.linkedin.com/company/macrocom',
-  },
-  {
-    title: 'Instagram',
-    Icon: IconInstagram,
-    href: 'https://www.instagram.com/macrodotcom/',
+    href: 'https://github.com/Quewd/macro',
   },
 ];
 

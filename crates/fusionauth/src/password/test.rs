@@ -236,3 +236,50 @@ async fn statuses_that_follow_a_right_password_get_the_wrong_password_refusal() 
         );
     }
 }
+
+/// Collects what the client logs while a test runs.
+#[derive(Clone, Default)]
+struct Logs(std::sync::Arc<std::sync::Mutex<Vec<u8>>>);
+
+impl std::io::Write for Logs {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(bytes);
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl Logs {
+    fn text(&self) -> String {
+        String::from_utf8_lossy(&self.0.lock().unwrap()).into_owned()
+    }
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn fusionauth_answers_are_logged_by_status_only() {
+    const ANSWER: &str = "answer-naming-person@example.com";
+    let logs = Logs::default();
+    let writer = logs.clone();
+    let _guard = tracing::subscriber::set_default(
+        tracing_subscriber::fmt()
+            .with_writer(move || writer.clone())
+            .with_max_level(tracing::Level::TRACE)
+            .finish(),
+    );
+    for status in [202, 212, 418, 503] {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/api/login"))
+            .respond_with(ResponseTemplate::new(status).set_body_string(ANSWER))
+            .mount(&server)
+            .await;
+        let _ = client(server.uri())
+            .password_login("user@example.com", "password")
+            .await;
+    }
+    let logged = logs.text();
+    assert!(logged.contains("418"), "the status is still logged: {logged}");
+    assert!(!logged.contains(ANSWER), "a response body was logged: {logged}");
+}

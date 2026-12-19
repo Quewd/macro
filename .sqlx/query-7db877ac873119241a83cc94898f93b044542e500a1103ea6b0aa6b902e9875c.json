@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM memory_refresh_piece WHERE user_id = $1 AND may_hold_mail",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7db877ac873119241a83cc94898f93b044542e500a1103ea6b0aa6b902e9875c"
+}

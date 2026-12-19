@@ -31,6 +31,8 @@ export interface GoogleAccountsStepProps {
   appleConnecting?: boolean;
   /** Offered when the server connects iCloud Mail. */
   onConnectApple?: () => void;
+  /** False when this user may not connect a Google account; it is by invitation. */
+  withGoogle?: boolean;
   onContinue?: () => void;
   onSkip?: () => void;
 }
@@ -131,30 +133,32 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
         <Show
           when={connected()}
           fallback={
-            <button
-              type="button"
-              disabled={blocked()}
-              onClick={() =>
-                personal() ? props.onConnectPersonal() : props.onConnectWork()
-              }
-              class="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-transparent bg-ink px-6 py-4 text-base font-medium text-surface transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-40"
-            >
-              <Show
-                when={googleConnecting() || props.loading}
-                fallback={
-                  <GoogleIcon
-                    viewBox="0 0 24 24"
-                    class="size-5 shrink-0"
-                    fill="currentColor"
-                    stroke="none"
-                    aria-hidden="true"
-                  />
+            <Show when={props.withGoogle !== false}>
+              <button
+                type="button"
+                disabled={blocked()}
+                onClick={() =>
+                  personal() ? props.onConnectPersonal() : props.onConnectWork()
                 }
+                class="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-transparent bg-ink px-6 py-4 text-base font-medium text-surface transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink disabled:opacity-40"
               >
-                <SpinnerIcon class="size-5 animate-spin" />
-              </Show>
-              {googleLabel()}
-            </button>
+                <Show
+                  when={googleConnecting() || props.loading}
+                  fallback={
+                    <GoogleIcon
+                      viewBox="0 0 24 24"
+                      class="size-5 shrink-0"
+                      fill="currentColor"
+                      stroke="none"
+                      aria-hidden="true"
+                    />
+                  }
+                >
+                  <SpinnerIcon class="size-5 animate-spin" />
+                </Show>
+                {googleLabel()}
+              </button>
+            </Show>
           }
         >
           <p
@@ -245,9 +249,9 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
           <LockIcon class="size-5 text-ink-muted" aria-hidden="true" />
           <h2 class="mt-3 text-xs font-medium leading-5 text-ink">Encrypted</h2>
           <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            In transit
+            On the way
             <br />
-            and at rest
+            to Quewd.
           </p>
         </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">

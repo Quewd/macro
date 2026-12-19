@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH RECURSIVE line (asked, id) AS (\n                SELECT asked, asked FROM unnest($1::text[]) AS asked\n                UNION\n                SELECT line.asked, document.\"branchedFromId\"\n                FROM line JOIN \"Document\" document ON document.id = line.id\n                WHERE document.\"branchedFromId\" IS NOT NULL\n            )\n            SELECT DISTINCT asked AS \"asked!\" FROM line\n            WHERE EXISTS (SELECT 1 FROM document_from_mail saved WHERE saved.document_id = line.id)\n               OR EXISTS (SELECT 1 FROM document_email linked WHERE linked.document_id = line.id)\n               OR EXISTS (\n                    SELECT 1 FROM activity_events event\n                    WHERE event.entity_type = 'document' AND event.entity_id = line.id\n                      AND event.action NOT IN ('opened', 'deleted')\n                      AND (event.agent_correlation_id IS NOT NULL OR event.actor_id LIKE 'bot|%')\n               )\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "asked!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f07e68ad753509dd8c67715b8b7a959da499541b7eeae36fc20a0b245a76f522"
+}

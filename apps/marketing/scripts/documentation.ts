@@ -31,9 +31,6 @@ export function docsHref(href: string, slug = ''): string {
   if (href.startsWith('https://quewd.com/video/tutorials/'))
     return href.slice('https://quewd.com'.length);
   if (href.startsWith('/video/tutorials/')) return href;
-  if (/^https:\/\/docs\.macro\.com(?:\/|$)/.test(href)) {
-    href = href.slice('https://docs.macro.com'.length) || '/';
-  }
   const isFeature = FEATURE_PAGES.some(
     (page) => page.guide === `/docs/${slug}`
   );

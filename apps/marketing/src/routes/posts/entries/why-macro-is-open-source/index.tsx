@@ -180,8 +180,8 @@ export default function WhyMacroIsOpenSourcePost() {
 
         <p class="wos-repo">
           Check out our repo and consider contributing at{' '}
-          <a href="https://github.com/macro-inc/macro">
-            github.com/macro-inc/macro
+          <a href="https://github.com/Quewd/macro">
+            github.com/Quewd/macro
           </a>
           .
         </p>

@@ -8,6 +8,16 @@ use quewd_uuid::Uuid;
 /// The `memory_refresh_piece.piece` of a staged profile; activity pieces use their granularity.
 const PROFILE_PIECE: &str = "profile";
 
+/// Says, for this transaction, that the research behind its writes could not
+/// read mail. Without it the database marks changed memory as `may_hold_mail`,
+/// as it does for the release that does not know the mark.
+async fn declare_without_mail(tx: &mut sqlx::PgConnection) -> Result<()> {
+    sqlx::query!("SELECT set_config('quewd.memory_without_mail', 'on', true) AS set")
+        .fetch_one(tx)
+        .await?;
+    Ok(())
+}
+
 impl ComposedMemoryRepo for PgMemoryRepo {
     #[tracing::instrument(skip_all, err)]
     async fn enroll(&self, user: &MacroUserIdStr<'_>) -> Result<()> {
@@ -72,7 +82,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
     #[tracing::instrument(skip_all, err)]
     async fn staged(&self, user: &MacroUserIdStr<'_>, date: NaiveDate) -> Result<StagedPieces> {
         let rows = sqlx::query!(
-            "SELECT piece, period_start, period_end, content FROM memory_refresh_piece WHERE user_id = $1 AND date = $2",
+            "SELECT piece, period_start, period_end, content FROM memory_refresh_piece WHERE user_id = $1 AND date = $2 AND NOT may_hold_mail",
             user.as_ref(),
             date
         )
@@ -108,13 +118,16 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             ),
             Piece::Profile(content) => (PROFILE_PIECE, date, date, content.as_str()),
         };
+        let mut tx = self.inner.begin().await?;
+        declare_without_mail(&mut tx).await?;
         sqlx::query!(
             r#"
-            INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content)
-            VALUES ($1, $2, $3, $4, $5, $6)
+            INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content, may_hold_mail)
+            VALUES ($1, $2, $3, $4, $5, $6, FALSE)
             ON CONFLICT (user_id, piece) DO UPDATE
             SET date = EXCLUDED.date, period_start = EXCLUDED.period_start,
-                period_end = EXCLUDED.period_end, content = EXCLUDED.content, created_at = NOW()
+                period_end = EXCLUDED.period_end, content = EXCLUDED.content, may_hold_mail = FALSE,
+                created_at = NOW()
         "#,
             user.as_ref(),
             kind,
@@ -123,8 +136,9 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             end,
             content
         )
-        .execute(&self.inner)
+        .execute(&mut *tx)
         .await?;
+        tx.commit().await?;
         Ok(())
     }
 
@@ -190,7 +204,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             .execute(&mut *tx)
             .await?;
         let profile = sqlx::query!(
-            "SELECT revision, through_date, content FROM memory_profile WHERE user_id = $1",
+            "SELECT revision, through_date, CASE WHEN may_hold_mail THEN '' ELSE content END AS \"content!\" FROM memory_profile WHERE user_id = $1",
             user.as_ref()
         )
         .fetch_optional(&mut *tx)
@@ -202,6 +216,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
         let rows = sqlx::query_as!(Activity, r#"
             SELECT granularity AS "granularity: Granularity", period_start, period_end, content
             FROM memory_activity WHERE user_id = $1 AND (period_end >= $2 OR granularity = 'summary')
+              AND NOT may_hold_mail
             ORDER BY period_start, granularity
         "#, user.as_ref(), since).fetch_all(&mut *tx).await?;
         tx.commit().await?;
@@ -225,13 +240,15 @@ impl ComposedMemoryRepo for PgMemoryRepo {
         teams: &[Uuid],
     ) -> Result<()> {
         let mut tx = self.inner.begin().await?;
+        declare_without_mail(&mut tx).await?;
         // Insert only for the initial revision; updates compare the snapshot revision.
         // The row lock serializes the whole bundle. Failure rolls back all components.
-        sqlx::query!("INSERT INTO memory_profile (user_id, content, through_date, revision) VALUES ($1, '', $2, 0) ON CONFLICT DO NOTHING", user.as_ref(), date)
+        sqlx::query!("INSERT INTO memory_profile (user_id, content, through_date, revision, may_hold_mail) VALUES ($1, '', $2, 0, FALSE) ON CONFLICT DO NOTHING", user.as_ref(), date)
             .execute(&mut *tx).await?;
         let updated = sqlx::query!(
             r#"
             UPDATE memory_profile SET content = COALESCE($3, content), through_date = $4,
+                may_hold_mail = may_hold_mail AND $3 IS NULL,
                 revision = revision + 1, updated_at = NOW()
             WHERE user_id = $1 AND revision = $2
         "#,
@@ -248,10 +265,11 @@ impl ComposedMemoryRepo for PgMemoryRepo {
         for row in activity {
             let kind = row.granularity.as_ref();
             sqlx::query!(r#"
-                INSERT INTO memory_activity (user_id, granularity, period_start, period_end, content)
-                VALUES ($1, $2, $3, $4, $5)
+                INSERT INTO memory_activity (user_id, granularity, period_start, period_end, content, may_hold_mail)
+                VALUES ($1, $2, $3, $4, $5, FALSE)
                 ON CONFLICT (user_id, granularity, period_start) DO UPDATE
-                SET content = EXCLUDED.content, period_end = EXCLUDED.period_end, updated_at = NOW()
+                SET content = EXCLUDED.content, period_end = EXCLUDED.period_end,
+                    may_hold_mail = FALSE, updated_at = NOW()
                 WHERE memory_activity.granularity <> 'day'
             "#, user.as_ref(), kind, row.period_start, row.period_end, row.content).execute(&mut *tx).await?;
             sqlx::query!(
@@ -278,10 +296,15 @@ impl ComposedMemoryRepo for PgMemoryRepo {
     }
 
     #[tracing::instrument(skip_all, err)]
-    async fn profiles(&self, users: &[String]) -> Result<Vec<(String, String)>> {
+    async fn profiles(
+        &self,
+        reader: &MacroUserIdStr<'_>,
+        users: &[String],
+    ) -> Result<Vec<(String, String)>> {
         Ok(sqlx::query!(
-            "SELECT user_id, content FROM memory_profile WHERE user_id = ANY($1) AND content <> '' ORDER BY user_id",
-            users
+            "SELECT user_id, content FROM memory_profile WHERE user_id = ANY($1) AND content <> '' AND (NOT may_hold_mail OR user_id = $2) ORDER BY user_id",
+            users,
+            reader.as_ref()
         )
         .fetch_all(&self.inner)
         .await?
@@ -293,6 +316,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
     #[tracing::instrument(skip_all, err)]
     async fn activity(
         &self,
+        reader: &MacroUserIdStr<'_>,
         user: &MacroUserIdStr<'_>,
         start: NaiveDate,
         end: NaiveDate,
@@ -302,11 +326,13 @@ impl ComposedMemoryRepo for PgMemoryRepo {
             r#"
             SELECT granularity AS "granularity: Granularity", period_start, period_end, content
             FROM memory_activity WHERE user_id = $1 AND period_start <= $3 AND period_end >= $2
+              AND (NOT may_hold_mail OR user_id = $4)
             ORDER BY period_start, granularity LIMIT 1500
         "#,
             user.as_ref(),
             start,
-            end
+            end,
+            reader.as_ref()
         )
         .fetch_all(&self.inner)
         .await?)

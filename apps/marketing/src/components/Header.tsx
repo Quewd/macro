@@ -87,7 +87,7 @@ export function Header() {
           }}
         >
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
             style={navItemStyle}
@@ -97,15 +97,6 @@ export function Header() {
           </a>
           <a href="/#pricing" style={navItemStyle} class="hover-color">
             Pricing
-          </a>
-          <a
-            href="https://www.youtube.com/channel/UCcn-1WTGff0X_RscGVtwljQ"
-            target="_blank"
-            rel="noreferrer"
-            style={navItemStyle}
-            class="hover-color"
-          >
-            Videos
           </a>
           <a href="/jobs" style={navItemStyle} class="hover-color">
             Careers

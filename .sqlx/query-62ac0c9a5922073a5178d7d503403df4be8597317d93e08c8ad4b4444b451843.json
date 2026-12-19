@@ -1,11 +1,11 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT granularity AS \"granularity: Granularity\", period_start, period_end, content\n            FROM memory_activity WHERE user_id = $1 AND (period_end >= $2 OR granularity = 'summary')\n            ORDER BY period_start, granularity\n        ",
+  "query": "SELECT piece, period_start, period_end, content FROM memory_refresh_piece WHERE user_id = $1 AND date = $2 AND NOT may_hold_mail",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "granularity: Granularity",
+        "name": "piece",
         "type_info": "Text"
       },
       {
@@ -37,5 +37,5 @@
       false
     ]
   },
-  "hash": "53626cce65be4db5ff3a253f0ce692ecec69f648f4f97e857fd8ce4d233e5082"
+  "hash": "62ac0c9a5922073a5178d7d503403df4be8597317d93e08c8ad4b4444b451843"
 }

@@ -1,5 +1,5 @@
 /**
- * Pulls releases from macro-inc/macro matching the vYYYY.M.D.N format
+ * Pulls releases from Quewd/macro matching the vYYYY.M.D.N format
  * and generates changelog MDX pages using <Update> components: one
  * landing page (introduction.mdx) with the latest month's releases, plus
  * one archive page per month so no single route carries every release.
@@ -12,7 +12,7 @@
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "fs";
 import { join } from "path";
 
-const REPO = "macro-inc/macro";
+const REPO = "Quewd/macro";
 const CHANGELOG_DIR = join(import.meta.dirname, "../changelog");
 const DOCS_JSON_PATH = join(import.meta.dirname, "../docs.json");
 const TAG_PATTERN = /^v\d{4}\.\d{1,2}\.\d{1,2}\.\d+$/;

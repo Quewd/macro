@@ -14,7 +14,7 @@ import SwitchFromSuperhuman from '../../assets/switch/switch-from-superhuman.svg
 
 /**
  * Card / hero artwork, keyed by brand: the "switch to Quewd" graphics from
- * docs.macro.com/switch-to-quewd (competitor app icon → Quewd), plus
+ * the switch-to-quewd docs page (competitor app icon → Quewd), plus
  * per-post covers drawn in the same tile style.
  */
 const SWITCH_GRAPHICS: Record<

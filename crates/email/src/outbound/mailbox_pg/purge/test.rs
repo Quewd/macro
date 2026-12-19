@@ -5,10 +5,10 @@ use crate::domain::mailbox::link_manager::purge::{
 use email_db_client::links::delete::mark_link_deleting;
 use email_db_client::links::insert::upsert_link;
 use email_db_client::links::update::update_link_sync_status;
+use models_email::email::service::link::{Link, UserProvider};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_user_id::email::EmailStr;
 use quewd_user_id::user_id::MacroUserIdStr;
-use models_email::email::service::link::{Link, UserProvider};
 use sqlx::{Pool, Postgres};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -543,6 +543,130 @@ async fn purge_queues_its_attachment_documents_for_the_trash(
             .await?;
     assert_eq!(queued, vec![document_id]);
 
+    Ok(())
+}
+
+/// Memory and suggestions of one person: some made from the inbox a001, some not.
+async fn made_from_mail(pool: &Pool<Postgres>, owner: &str) -> anyhow::Result<()> {
+    let mut tx = pool.begin().await?;
+    sqlx::query(
+        r#"WITH created AS (
+            INSERT INTO macro_user (id, username, email, stripe_customer_id)
+            VALUES (gen_random_uuid(), $1, $1, $1) RETURNING id
+        ) INSERT INTO "User" (id, email, macro_user_id) SELECT $1, $1, id FROM created"#,
+    )
+    .bind(owner)
+    .execute(&mut *tx)
+    .await?;
+    for statement in [
+        "INSERT INTO memory (id, user_id, memory) VALUES (gen_random_uuid(), $1, 'from a letter')",
+        "INSERT INTO memory_explicit (user_id, content) VALUES ($1, 'asked to remember')",
+        "INSERT INTO memory_profile (user_id, content, through_date, may_hold_mail) VALUES ($1, 'from a letter', '2026-06-17', TRUE)",
+        "INSERT INTO memory_activity (user_id, granularity, period_start, period_end, content, may_hold_mail)
+         VALUES ($1, 'day', '2026-06-16', '2026-06-16', 'from a letter', TRUE),
+                ($1, 'day', '2026-06-17', '2026-06-17', 'from documents', FALSE)",
+        "INSERT INTO memory_refresh_piece (user_id, piece, date, period_start, period_end, content, may_hold_mail)
+         VALUES ($1, 'day', '2026-06-18', '2026-06-18', '2026-06-18', 'from a letter', TRUE)",
+        "INSERT INTO suggestion_generation (id, user_id, trigger, status, started_at)
+         VALUES ('00000000-0000-0000-0000-000000000901', $1, 'nightly', 'ready', now())",
+        "INSERT INTO suggestion_topic (user_id, key, name, reason, reason_entity_type, reason_entity_id, session_id, generation_id, created_at, updated_at)
+         SELECT $1, key, key, 'from a letter', 'email_thread', md5('a-thread-1')::uuid::text, gen_random_uuid(),
+                '00000000-0000-0000-0000-000000000901', now(), now()
+         FROM unnest(ARRAY['only-mail', 'shared']) key",
+        "INSERT INTO suggestion (id, user_id, kind, dedup_key, title, summary, importance, state, session_id, created_at, updated_at, state_changed_at, topic_key)
+         SELECT id::uuid, $1, 'entity', id, title, title, 1, 'proposed', gen_random_uuid(), now(), now(), now(), topic
+         FROM (VALUES ('00000000-0000-0000-0000-000000000911', 'about a letter', 'only-mail'),
+                      ('00000000-0000-0000-0000-000000000912', 'about a document', 'shared')) s(id, title, topic)
+         WHERE $1 <> ''",
+        "INSERT INTO suggestion_entity (suggestion_id, kind, action) SELECT id, 'entity', 'reply' FROM suggestion WHERE user_id = $1",
+        "INSERT INTO suggestion_target (suggestion_id, role, position, entity_type, entity_id)
+         SELECT t.id::uuid, 'about', 0, t.kind, t.entity
+         FROM (VALUES ('00000000-0000-0000-0000-000000000911', 'email_thread', md5('a-thread-1')::uuid::text),
+                      ('00000000-0000-0000-0000-000000000912', 'document', md5('a-thread-1')::uuid::text)) t(id, kind, entity)
+         WHERE $1 <> ''",
+        "INSERT INTO suggestion_change (id, user_id, generation_id, session_id, subject, subject_id, action, new_value, created_at)
+         SELECT gen_random_uuid(), $1, '00000000-0000-0000-0000-000000000901', gen_random_uuid(), 'suggestion', id, 'created', to_jsonb(title), now()
+         FROM suggestion WHERE user_id = $1",
+    ] {
+        sqlx::query(statement).bind(owner).execute(&mut *tx).await?;
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Everything stored for the person that could have come from mail or not.
+async fn kept_text(pool: &Pool<Postgres>, owner: &str) -> anyhow::Result<Vec<String>> {
+    Ok(sqlx::query_scalar(
+        "SELECT 'memory: ' || memory FROM memory WHERE user_id = $1
+         UNION ALL SELECT 'explicit: ' || content FROM memory_explicit WHERE user_id = $1
+         UNION ALL SELECT 'profile through ' || through_date || ': ' || content FROM memory_profile WHERE user_id = $1
+         UNION ALL SELECT 'activity: ' || content FROM memory_activity WHERE user_id = $1
+         UNION ALL SELECT 'piece: ' || content FROM memory_refresh_piece WHERE user_id = $1
+         UNION ALL SELECT 'suggestion: ' || title FROM suggestion WHERE user_id = $1
+         UNION ALL SELECT 'change: ' || new_value::text FROM suggestion_change WHERE user_id = $1
+         UNION ALL SELECT 'topic: ' || key || ' ' || COALESCE(reason, '-') FROM suggestion_topic WHERE user_id = $1
+         ORDER BY 1",
+    )
+    .bind(owner)
+    .fetch_all(pool)
+    .await?)
+}
+
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(
+        path = "../../../../../email_db_client/fixtures",
+        scripts("purge_link")
+    )
+)]
+async fn purge_removes_memory_and_suggestions_made_from_the_mail(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let owner = "macro|purge_a@example.com";
+    made_from_mail(&pool, owner).await?;
+
+    purge_link(&pool, PURGED, tiny_batches()).await?;
+
+    assert_eq!(
+        kept_text(&pool, owner).await?,
+        [
+            "activity: from documents",
+            "change: \"about a document\"",
+            "explicit: asked to remember",
+            // The day it reached stays, so no past day is made again.
+            "profile through 2026-06-17: ",
+            "suggestion: about a document",
+            "topic: shared -",
+        ]
+    );
+    Ok(())
+}
+
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(
+        path = "../../../../../email_db_client/fixtures",
+        scripts("purge_link")
+    )
+)]
+async fn purge_leaves_the_memory_of_other_people_and_only_removes_their_suggestions_about_it(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    // This person owns the other inbox and was given access to a001, so a
+    // suggestion of theirs is about its thread.
+    let owner = "macro|purge_b@example.com";
+    made_from_mail(&pool, owner).await?;
+    let mut expected = kept_text(&pool, owner).await?;
+    expected.retain(|text| !text.contains("about a letter") && !text.contains("only-mail"));
+    for text in &mut expected {
+        if text.starts_with("topic: ") {
+            *text = "topic: shared -".into();
+        }
+    }
+
+    purge_link(&pool, PURGED, tiny_batches()).await?;
+
+    assert_eq!(kept_text(&pool, owner).await?, expected);
     Ok(())
 }
 

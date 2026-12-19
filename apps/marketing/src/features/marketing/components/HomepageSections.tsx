@@ -45,7 +45,6 @@ import {
   HomepageFeatureDetails,
   type ProductPagePath,
 } from './HomepageFeatureDetails';
-import { HomepageTestimonials } from './HomepageTestimonials';
 import { HomepageScreen } from './homepage/HomepageScreen';
 import './homepage/homepage-sections.css';
 
@@ -305,7 +304,6 @@ export function HomepageSections() {
           </For>
         </ul>
       </FeaturePageSection>
-      <HomepageTestimonials />
       <HomepageBlog />
       <HomepageClosing />
     </>

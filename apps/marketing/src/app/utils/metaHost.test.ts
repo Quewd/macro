@@ -14,8 +14,7 @@ describe('production Meta pixel host', () => {
       'dev.quewd.com',
       'staging.quewd.com',
       'app.quewd.com',
-      'macro.com',
-      'www.macro.com',
+      'preview.example.com',
       'localhost',
       '127.0.0.1',
     ]) {

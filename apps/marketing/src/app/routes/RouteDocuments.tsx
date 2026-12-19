@@ -222,7 +222,7 @@ const docsFaq: FaqItem[] = [
       <>
         Yes. Quewd is open source under the AGPLv3. The code is on{' '}
         <a
-          href="https://github.com/macro-inc/macro"
+          href="https://github.com/Quewd/macro"
           target="_blank"
           rel="noreferrer"
         >

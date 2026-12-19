@@ -337,11 +337,11 @@ export default function MacroVsSlackPost() {
             <p>
               Yes, end to end:{' '}
               <a
-                href="https://github.com/macro-inc/macro"
+                href="https://github.com/Quewd/macro"
                 target="_blank"
                 rel="noreferrer"
               >
-                github.com/macro-inc/macro
+                github.com/Quewd/macro
               </a>
               . Your data stays open and portable and the app is extensible.
               Slack is closed source.

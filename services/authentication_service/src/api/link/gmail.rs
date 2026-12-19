@@ -6,9 +6,9 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use calendar_events::domain::models::google_calendar_scope_parameter;
+use model::response::ErrorResponse;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
-use model::response::ErrorResponse;
 use roles_and_permissions::domain::model::PermissionId;
 use serde_utils::urlencode::UrlEncoded;
 use tracing::Level;
@@ -24,8 +24,10 @@ use crate::{
         },
         permissions_extractor::DbPermissionsExtractor,
     },
+    service::gmail_access::GmailAccess,
 };
 use quewd_db_client::in_progress_user_link::BeginInboxLinkError;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;
@@ -84,6 +86,9 @@ pub enum InitGmailLinkError {
     /// The user lacks the subscription required to link an additional inbox
     #[error("a professional subscription is required to link an additional inbox")]
     PaymentRequired,
+    /// Google connections are not open to this account
+    #[error("connecting a Google account is by invitation for now")]
+    NotInvited,
     /// Internal error
     #[error("internal error occurred")]
     InternalError(#[from] anyhow::Error),
@@ -100,6 +105,7 @@ impl IntoResponse for InitGmailLinkError {
                 return too_many_pending_links(message, *retry_at);
             }
             InitGmailLinkError::PaymentRequired => StatusCode::PAYMENT_REQUIRED,
+            InitGmailLinkError::NotInvited => StatusCode::FORBIDDEN,
             InitGmailLinkError::InternalError(_) | InitGmailLinkError::IdentityProviderNotFound => {
                 tracing::error!(error = ?self, "gmail link initiation failed");
                 StatusCode::INTERNAL_SERVER_ERROR
@@ -140,6 +146,7 @@ pub(crate) struct InitGmailLinkQueryParams {
             (status = 200, body=InitGmailLinkResponse),
             (status = 400, body=ErrorResponse),
             (status = 402, body=ErrorResponse),
+            (status = 403, body=ErrorResponse),
             (status = 429, body=TooManyPendingLinksResponse),
             (status = 401, body=ErrorResponse),
             (status = 500, body=ErrorResponse),
@@ -159,6 +166,10 @@ pub async fn init_gmail_link_handler(
     }) = query;
     let authorization = &db_permissions.authorization;
     let fusion_user_id = &authorization.authorization.user.user_context.fusion_user_id;
+    require_invitation(
+        &ctx.gmail_access,
+        &authorization.authorization.user.macro_user_id,
+    )?;
     let initiator =
         quewd_uuid::string_to_uuid(fusion_user_id).context("fusion user id must be a uuid")?;
 
@@ -229,6 +240,18 @@ pub async fn init_gmail_link_handler(
         authorization_url: authorization_url.to_string(),
         link_id,
     }))
+}
+
+/// Refuses an account Google connections are not open to, reconnects included.
+fn require_invitation(
+    access: &GmailAccess,
+    user: &MacroUserIdStr<'_>,
+) -> Result<(), InitGmailLinkError> {
+    if access.allows(user) {
+        Ok(())
+    } else {
+        Err(InitGmailLinkError::NotInvited)
+    }
 }
 
 /// The calendar scopes must never ride along on plain Gmail connects: they are

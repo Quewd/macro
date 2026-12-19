@@ -3,7 +3,7 @@ use upstream_error::{UpstreamError, UpstreamFailure};
 use wiremock::matchers::method;
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-use super::{GOOGLE, refresh_google_token};
+use super::{GOOGLE, exchange_code_for_tokens, refresh_google_token};
 use crate::{
     UnauthedClient,
     error::{FusionAuthClientError, GrantBlockReason},
@@ -92,4 +92,36 @@ async fn a_broken_macro_client_is_not_a_blocked_grant() {
     .await;
 
     assert!(matches!(error, FusionAuthClientError::Generic(_)));
+}
+
+/// Google may echo what it was sent, and the message is logged and returned.
+#[tokio::test]
+async fn a_refused_code_is_reported_without_googles_answer() {
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ResponseTemplate::new(400).set_body_json(json!({
+            "error": "invalid_grant",
+            "error_description": "Bad code for ada@example.com",
+        })))
+        .mount(&server)
+        .await;
+
+    let error = exchange_code_for_tokens(
+        &UnauthedClient::new(),
+        &format!("{}/token", server.uri()),
+        "client-id",
+        "client-secret",
+        "https://example.com/callback",
+        "code",
+    )
+    .await
+    .expect_err("a refused code is an error");
+
+    let FusionAuthClientError::Generic(error) = error else {
+        panic!("unexpected error {error:?}");
+    };
+    assert_eq!(
+        error.message,
+        "Google token exchange failed with status 400 Bad Request"
+    );
 }

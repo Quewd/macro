@@ -1,6 +1,7 @@
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { enableMicrosoftSignup } from '@core/constant/featureFlags';
 import {
+  useGmailAvailable,
   useIcloudAvailable,
   useOutlookAvailable,
 } from '@queries/auth/outlook-link';
@@ -15,6 +16,11 @@ export function createAppOutlookAvailability(): Accessor<boolean> {
   const microsoft = useFeatureFlag(enableMicrosoftSignup);
   const outlook = useOutlookAvailable(() => microsoft().enabled);
   return () => microsoft().enabled && outlook();
+}
+
+/** Whether onboarding offers Google: connecting one is by invitation for now. */
+export function createAppGmailAvailability(): Accessor<boolean> {
+  return useGmailAvailable();
 }
 
 /** Whether onboarding's work step offers Apple: the server connects iCloud Mail. */

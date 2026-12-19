@@ -60,3 +60,23 @@ pub async fn delete_calendar_event_by_id(
         operation: OpensearchOperation::DeleteCalendarEventById,
     })
 }
+
+/// Deletes every calendar event doc that came from the inbox `link_id`. The
+/// rows go with the inbox in one cascade, which announces no event, so nothing
+/// else removes these docs.
+#[tracing::instrument(skip(client))]
+pub async fn delete_calendar_events_by_link_id(
+    client: &opensearch::OpenSearch,
+    link_id: &str,
+) -> Result<()> {
+    super::by_query::delete_matching(
+        client,
+        SearchIndex::CalendarEvents.as_ref(),
+        serde_json::json!({ "term": { "source_link_id": link_id } }),
+        OpensearchOperation::DeleteCalendarEventsByLinkId,
+    )
+    .await
+}
+
+#[cfg(test)]
+mod test;

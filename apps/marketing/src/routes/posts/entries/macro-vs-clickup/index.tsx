@@ -343,11 +343,11 @@ export default function MacroVsClickUpPost() {
         <p>
           Quewd is fully open source under the AGPLv3 license:{' '}
           <a
-            href="https://github.com/macro-inc/macro"
+            href="https://github.com/Quewd/macro"
             target="_blank"
             rel="noreferrer"
           >
-            github.com/macro-inc/macro
+            github.com/Quewd/macro
           </a>
           . You can audit exactly how it handles your data, extend it to fit
           your own workflows, or self-host it on your own infrastructure.
@@ -561,11 +561,11 @@ export default function MacroVsClickUpPost() {
             <p>
               Yes, end to end:{' '}
               <a
-                href="https://github.com/macro-inc/macro"
+                href="https://github.com/Quewd/macro"
                 target="_blank"
                 rel="noreferrer"
               >
-                github.com/macro-inc/macro
+                github.com/Quewd/macro
               </a>
               . Your data stays open and portable and the app is extensible.
               ClickUp is closed source.

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE memory_profile SET content = COALESCE($3, content), through_date = $4,\n                may_hold_mail = may_hold_mail AND $3 IS NULL,\n                revision = revision + 1, updated_at = NOW()\n            WHERE user_id = $1 AND revision = $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8",
+        "Text",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c59d34bcac02e5cf0ab9d7b55ff3798f8ce7ea0b8c8acabc49e8de8df10b1b65"
+}

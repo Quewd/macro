@@ -194,12 +194,15 @@ pub async fn delete_thread_history(
     .rows_affected())
 }
 
-/// Delete the selected threads of this link and return the affected count.
+/// Delete the selected threads of this link, with the suggestions made from
+/// them, and return the affected count.
 pub async fn delete_thread_rows(
     tx: &mut Transaction<'static, Postgres>,
     link_id: Uuid,
     thread_ids: &[Uuid],
 ) -> anyhow::Result<u64> {
+    let ids: Vec<String> = thread_ids.iter().map(Uuid::to_string).collect();
+    delete_suggestions_about(tx, "email_thread", &ids).await?;
     Ok(sqlx::query!(
         "DELETE FROM email_threads WHERE link_id = $1 AND id = ANY($2)",
         link_id,
@@ -268,11 +271,128 @@ pub async fn delete_contact_rows(
     .rows_affected())
 }
 
-/// Delete only the requested, marked link and return the affected count.
+/// Delete the suggestions made about the given items, what was recorded about
+/// them, and the reasons of topics that quote one of the items. Suggestions
+/// hold titles, summaries and drafts written from the item, whoever they were
+/// made for.
+pub async fn delete_suggestions_about(
+    tx: &mut Transaction<'static, Postgres>,
+    entity_type: &str,
+    entity_ids: &[String],
+) -> anyhow::Result<()> {
+    let suggestions = sqlx::query_scalar!(
+        r#"
+        SELECT DISTINCT suggestion_id FROM suggestion_target
+        WHERE entity_type = $1 AND entity_id = ANY($2) AND role IN ('about', 'draft')
+        "#,
+        entity_type,
+        entity_ids
+    )
+    .fetch_all(&mut **tx)
+    .await?;
+    if !suggestions.is_empty() {
+        sqlx::query!(
+            "DELETE FROM suggestion_change WHERE subject = 'suggestion' AND subject_id = ANY($1)",
+            &suggestions
+        )
+        .execute(&mut **tx)
+        .await?;
+        sqlx::query!("DELETE FROM suggestion WHERE id = ANY($1)", &suggestions)
+            .execute(&mut **tx)
+            .await?;
+    }
+    sqlx::query!(
+        r#"
+        DELETE FROM suggestion_topic t
+        WHERE t.reason_entity_type = $1 AND t.reason_entity_id = ANY($2)
+          AND NOT EXISTS (
+              SELECT 1 FROM suggestion s WHERE s.user_id = t.user_id AND s.topic_key = t.key
+          )
+        "#,
+        entity_type,
+        entity_ids
+    )
+    .execute(&mut **tx)
+    .await?;
+    sqlx::query!(
+        r#"
+        UPDATE suggestion_topic
+        SET reason = NULL, reason_entity_type = NULL, reason_entity_id = NULL, reason_part_id = NULL
+        WHERE reason_entity_type = $1 AND reason_entity_id = ANY($2)
+        "#,
+        entity_type,
+        entity_ids
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
+}
+
+/// Delete the link owner's memory that may hold mail: everything written
+/// before memory stopped reading mail and calendars, which does not say which
+/// inbox it came from. What they asked to remember and memory made without
+/// mail stay. The profile row stays, emptied, because it records the last day
+/// done; its new revision makes a generation already running start over.
+async fn delete_memory_from_mail(
+    tx: &mut Transaction<'static, Postgres>,
+    link_id: Uuid,
+) -> anyhow::Result<()> {
+    let Some(owner) = sqlx::query_scalar!(
+        "SELECT macro_id FROM email_links WHERE id = $1 AND deleting_at IS NOT NULL",
+        link_id
+    )
+    .fetch_optional(&mut **tx)
+    .await?
+    else {
+        return Ok(());
+    };
+    sqlx::query!(
+        r#"
+        UPDATE memory_profile
+        SET content = '', may_hold_mail = FALSE, revision = revision + 1, updated_at = NOW()
+        WHERE user_id = $1 AND may_hold_mail
+        "#,
+        owner
+    )
+    .execute(&mut **tx)
+    .await?;
+    sqlx::query!(
+        "DELETE FROM memory_activity WHERE user_id = $1 AND may_hold_mail",
+        owner
+    )
+    .execute(&mut **tx)
+    .await?;
+    sqlx::query!(
+        "DELETE FROM memory_refresh_piece WHERE user_id = $1 AND may_hold_mail",
+        owner
+    )
+    .execute(&mut **tx)
+    .await?;
+    // The first version of memory, which nothing writes any more.
+    sqlx::query!("DELETE FROM memory WHERE user_id = $1", owner)
+        .execute(&mut **tx)
+        .await?;
+    Ok(())
+}
+
+/// Delete only the requested, marked link and return the affected count. What
+/// was made from its calendar and mail goes in the same transaction.
 pub async fn delete_marked_link(
     tx: &mut Transaction<'static, Postgres>,
     link_id: Uuid,
 ) -> anyhow::Result<u64> {
+    delete_memory_from_mail(tx, link_id).await?;
+    let events = sqlx::query_scalar!(
+        r#"
+        SELECT e.id::text AS "id!" FROM calendar_events e
+        JOIN email_links l ON l.id = e.source_link_id
+        WHERE l.id = $1 AND l.deleting_at IS NOT NULL
+        "#,
+        link_id
+    )
+    .fetch_all(&mut **tx)
+    .await?;
+    delete_suggestions_about(tx, "calendar_event", &events).await?;
     Ok(sqlx::query!(
         "DELETE FROM email_links WHERE id = $1 AND deleting_at IS NOT NULL",
         link_id
