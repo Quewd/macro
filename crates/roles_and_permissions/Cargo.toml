@@ -12,6 +12,8 @@ ports = []
 [dependencies]
 anyhow = { workspace = true }
 quewd_user_id = { path = "../quewd_user_id" }
+quewd_env_var = { path = "../quewd_env_var" }
+serde_json = { workspace = true }
 non_empty = { path = "../non_empty" }
 sqlx = { workspace = true, optional = true }
 thiserror = { workspace = true }
