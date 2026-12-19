@@ -2,6 +2,7 @@ import { GlobalAppStateProvider } from '@components/app/GlobalAppState';
 import type { BlockOrchestrator } from '@core/orchestrator';
 import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
+import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { UploadsSearchResults } from '../views/shared/uploads-search-results';
 import '@fontsource-variable/inter';
 import '@app/index.css';
@@ -19,6 +20,7 @@ import {
   assetsSideView,
   mediaOpen,
   openQuewdFolder,
+  quewdFolderId,
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
@@ -1425,6 +1427,12 @@ function DriveRedesignFixture() {
     );
   };
   const startInlineFolder = () => {
+    // As in the app: an imported folder on screen takes the new folder itself.
+    const imported = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (imported) {
+      startNewFolder(imported);
+      return;
+    }
     inlineEdit.startCreateFolder({
       parentId: state.projectId() ?? null,
       surface: preferences.viewMode(),
