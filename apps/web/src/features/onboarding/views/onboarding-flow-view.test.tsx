@@ -840,7 +840,7 @@ describe('onboarding flow', () => {
     click('Continue');
 
     const opening = await screen.findByRole('button', {
-      name: 'Opening your workspace…',
+      name: 'Opening Quewd…',
     });
     expect(opening.hasAttribute('disabled')).toBe(true);
     expect(
@@ -1082,7 +1082,7 @@ describe('onboarding flow', () => {
       expect(screen.queryByText('Share updates')).toBeNull();
       expect(screen.queryByText('Triage new tasks')).toBeNull();
       expect(
-        screen.getByText(/Studying your workspace to suggest routines/)
+        screen.getByText(/Studying your Quewd to suggest routines/)
       ).toBeTruthy();
 
       fake.update(answer('generating', sort, emailTemplate, tasksTemplate));

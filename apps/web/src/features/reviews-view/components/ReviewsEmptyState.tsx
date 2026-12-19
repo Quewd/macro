@@ -137,7 +137,7 @@ export function ReviewsEmptyState(props: {
           centered
           graphic={GitPullRequestIcon}
           title="No pull requests yet"
-          description="GitHub pull requests accessible in your workspace will appear here."
+          description="GitHub pull requests you can access will appear here."
         />
       </Match>
     </Switch>

@@ -318,7 +318,7 @@ function TeamForm(props: {
       <ContinueButton
         label={
           props.finishing
-            ? 'Opening your workspace…'
+            ? 'Opening Quewd…'
             : form.pending()
               ? 'Creating workspace…'
               : form.invites().length > 0
@@ -367,7 +367,7 @@ function ReferralForm(props: {
       <ContinueButton
         label={
           props.finishing
-            ? 'Opening your workspace…'
+            ? 'Opening Quewd…'
             : form.sending()
               ? 'Sending invites…'
               : count() === 0
