@@ -767,6 +767,22 @@ impl crate::domain::conversation_turns::ConversationTurnStore for FlakyJournal {
     > {
         self.inner.by_action(action).await
     }
+    async fn resume(
+        &self,
+        source: quewd_uuid::Uuid,
+        bot: BotId,
+        expected: AgentActionId,
+    ) -> agent_session::domain::error::Result<bool> {
+        self.inner.resume(source, bot, expected).await
+    }
+    async fn resumable(
+        &self,
+        limit: u16,
+    ) -> agent_session::domain::error::Result<
+        Vec<crate::domain::conversation_turns::ConversationTurn>,
+    > {
+        self.inner.resumable(limit).await
+    }
     async fn retry(
         &self,
         source: quewd_uuid::Uuid,
@@ -1199,6 +1215,9 @@ async fn lose_the_replica(
     bot: bot_id::BotId,
 ) {
     use crate::domain::conversation_turns::ConversationTurnStore;
+    // Let the agent's streamed updates land first, so none arrives after the
+    // replica "forgot" the turn.
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     let turn = journal.get(source, bot).await.unwrap().unwrap();
     service.inner.busy.take(turn.session_id);
     service.inner.projections.clear();
@@ -1249,7 +1268,10 @@ async fn a_turn_running_when_the_replica_is_lost_resumes_once_per_loss_and_never
             "loss {loss}: the interrupted turn is resumed without the user"
         );
         let text = prompt_text(&agent, loss);
-        assert!(text.contains(&original_text), "the same message continues: {text}");
+        assert!(
+            text.contains(&original_text),
+            "the same message continues: {text}"
+        );
         assert!(
             text.contains("restarted"),
             "the agent is told it is continuing, so it does not redo finished steps: {text}"

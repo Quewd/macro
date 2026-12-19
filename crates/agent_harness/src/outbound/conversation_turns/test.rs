@@ -970,3 +970,93 @@ async fn retry_racing_the_first_terminal_reservation_cannot_discard_a_postable_r
         "either retry takes ownership or reservation blocks retry, never both"
     );
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_lost_turn_is_resumed_by_one_replica_after_its_reply_settles_and_only_twice(
+    pool: PgPool,
+) {
+    let (store, session, channel, command) = setup(pool).await;
+    let bot = bot_id::MACRO_NEW_BOT_ID;
+    let first = store.admit(session, channel, command).await.unwrap();
+    store.claim(first.action_id, &flight(&first)).await.unwrap();
+    // Still running: nothing to resume, and a running turn cannot be resumed.
+    assert!(store.resumable(10).await.unwrap().is_empty());
+    assert!(
+        !store
+            .resume(first.source_message_id, bot, first.action_id)
+            .await
+            .unwrap()
+    );
+
+    let mut action = first.action_id;
+    for attempt in 1..=crate::domain::conversation_turns::MAX_AUTO_RESUMES {
+        store
+            .finish(
+                action,
+                ConversationTurnState::Interrupted,
+                ReplyOutcome::Failed,
+            )
+            .await
+            .unwrap();
+        // The failure reply is not settled yet, so the new attempt would
+        // leave the old reply open.
+        assert!(store.resumable(10).await.unwrap().is_empty());
+        assert!(
+            !store
+                .resume(first.source_message_id, bot, action)
+                .await
+                .unwrap()
+        );
+        store
+            .finalize_reply(action, &ReplyOutcome::Failed)
+            .await
+            .unwrap();
+        assert_eq!(store.resumable(10).await.unwrap().len(), 1);
+        // Two replicas race: exactly one wins the new attempt.
+        let (a, b) = tokio::join!(
+            store.resume(first.source_message_id, bot, action),
+            store.resume(first.source_message_id, bot, action)
+        );
+        assert_ne!(a.unwrap(), b.unwrap(), "attempt {attempt} has one winner");
+        let next = store
+            .get(first.source_message_id, bot)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_ne!(next.action_id, action);
+        assert_eq!(next.state, ConversationTurnState::Queued);
+        assert_eq!(next.resume_attempts, attempt);
+        assert!(next.in_flight.is_none());
+        assert_eq!(store.pending(10).await.unwrap().len(), 1);
+        store.claim(next.action_id, &flight(&next)).await.unwrap();
+        action = next.action_id;
+    }
+
+    // Past the limit it stays interrupted for the user's Retry.
+    store
+        .finish(
+            action,
+            ConversationTurnState::Interrupted,
+            ReplyOutcome::Failed,
+        )
+        .await
+        .unwrap();
+    store
+        .finalize_reply(action, &ReplyOutcome::Failed)
+        .await
+        .unwrap();
+    assert!(store.resumable(10).await.unwrap().is_empty());
+    assert!(
+        !store
+            .resume(first.source_message_id, bot, action)
+            .await
+            .unwrap()
+    );
+    assert!(
+        store
+            .retry(first.source_message_id, bot, action)
+            .await
+            .unwrap(),
+        "the user's explicit retry still works"
+    );
+}

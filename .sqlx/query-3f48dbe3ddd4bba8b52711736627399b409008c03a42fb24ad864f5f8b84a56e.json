@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE agent_conversation_turns SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = resume_attempts + 1, updated_at = now() WHERE source_message_id = $1 AND bot_id = $2 AND action_id = $3 AND state = 'interrupted' AND resume_attempts < $5 AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3f48dbe3ddd4bba8b52711736627399b409008c03a42fb24ad864f5f8b84a56e"
+}

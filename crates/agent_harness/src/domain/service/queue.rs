@@ -412,6 +412,16 @@ where
                         return Ok(CommandOutcome::Completed);
                     }
                     open = record.command;
+                    if record.resume_attempts > 0
+                        && let crate::domain::model::SessionOrigin::Mention(mention) =
+                            &mut open.origin
+                    {
+                        mention.content = format!(
+                            "{}{}",
+                            crate::domain::conversation_turns::RESUME_NOTE,
+                            mention.content
+                        );
+                    }
                     origin = open.origin.announcement();
                     action_id = record.action_id;
                 }

@@ -11,6 +11,14 @@ use super::{
     queue::InFlightTurn,
 };
 
+/// How many times recovery resumes a turn by itself after its replica was
+/// lost; past it the turn waits for the user's explicit retry.
+pub const MAX_AUTO_RESUMES: i16 = 2;
+
+/// Prefix of a resumed turn's prompt. The conversation above it already holds
+/// every step the lost replica finished, with its result.
+pub const RESUME_NOTE: &str = "[The service restarted while you were answering the message below. Steps you already finished, and their results, are in the conversation above: do not run them again. Carry on from where you stopped and finish the answer.]\n\n";
+
 /// The state of one source message, retained after completion for deduplication.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
@@ -54,6 +62,9 @@ pub struct ConversationTurn {
     pub outcome: Option<ReplyOutcome>,
     /// Whether the channel reply has been reconciled with the saved outcome.
     pub reply_finalized: bool,
+    /// Automatic resumes after a lost replica; see [`MAX_AUTO_RESUMES`].
+    #[serde(default)]
+    pub resume_attempts: i16,
     /// What the reply shows, saved by the replica that watched the turn
     /// before it showed any of it, and once more, finished, before its
     /// outcome.
@@ -148,6 +159,13 @@ pub trait ConversationTurnStore: Send + Sync + 'static {
     async fn by_action(&self, action: AgentActionId) -> Result<Option<ConversationTurn>>;
     /// Compare-and-swap an explicitly retried failed attempt to a fresh action id.
     async fn retry(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool>;
+    /// Compare-and-swap an attempt that was interrupted by a lost replica,
+    /// whose reply is already settled, back to queued under a fresh action id
+    /// and count the resume. Refused once [`MAX_AUTO_RESUMES`] is reached.
+    async fn resume(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool>;
+    /// Interrupted attempts whose reply is settled and that recovery may
+    /// still resume by itself, oldest first.
+    async fn resumable(&self, limit: u16) -> Result<Vec<ConversationTurn>>;
     /// At most one replica can move a queued attempt onto a runtime.
     async fn claim(&self, action: AgentActionId, turn: &InFlightTurn) -> Result<bool>;
     /// Save the posted reply before the model can begin producing output.

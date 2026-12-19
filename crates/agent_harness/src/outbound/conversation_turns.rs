@@ -12,7 +12,7 @@ mod test;
 use crate::domain::{
     conversation_turns::{
         ConversationLease, ConversationSettings, ConversationTurn, ConversationTurnState,
-        ConversationTurnStatus, ConversationTurnStore,
+        ConversationTurnStatus, ConversationTurnStore, MAX_AUTO_RESUMES,
     },
     model::{OpenSession, ReplyOutcome},
     queue::InFlightTurn,
@@ -214,6 +214,17 @@ impl ConversationTurnStore for PgConversationTurnStore {
         let action = AgentActionId::mint();
         Ok(sqlx::query!("UPDATE agent_conversation_turns SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, updated_at = now() WHERE source_message_id = $1 AND bot_id = $2 AND action_id = $3 AND state IN ('failed', 'stopped', 'interrupted') AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL)", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid())
             .execute(&self.pool).await.map_err(anyhow::Error::from)?.rows_affected() == 1)
+    }
+
+    async fn resume(&self, source: Uuid, bot: BotId, expected: AgentActionId) -> Result<bool> {
+        let action = AgentActionId::mint();
+        Ok(sqlx::query!("UPDATE agent_conversation_turns SET action_id = $4, state = 'queued', in_flight = NULL, outcome = NULL, reply_segments = NULL, reply_finalized = FALSE, resume_attempts = resume_attempts + 1, updated_at = now() WHERE source_message_id = $1 AND bot_id = $2 AND action_id = $3 AND state = 'interrupted' AND resume_attempts < $5 AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL)", source, bot.as_uuid(), expected.as_uuid(), action.as_uuid(), MAX_AUTO_RESUMES)
+            .execute(&self.pool).await.map_err(anyhow::Error::from)?.rows_affected() == 1)
+    }
+
+    async fn resumable(&self, limit: u16) -> Result<Vec<ConversationTurn>> {
+        sqlx::query_scalar!(r#"SELECT to_jsonb(j) AS "value!" FROM agent_conversation_turns j WHERE state = 'interrupted' AND resume_attempts < $1 AND created_at > now() - interval '1 day' AND (reply_finalized OR in_flight->>'announcement_message_id' IS NULL) ORDER BY updated_at LIMIT $2"#, MAX_AUTO_RESUMES, i64::from(limit))
+            .fetch_all(&self.pool).await.map_err(anyhow::Error::from)?.into_iter().map(decode).collect()
     }
 
     async fn by_action(&self, action: AgentActionId) -> Result<Option<ConversationTurn>> {

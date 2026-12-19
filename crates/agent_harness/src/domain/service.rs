@@ -709,6 +709,30 @@ where
                 store.finalize_reply(record.action_id, &outcome).await?;
             }
         }
+        // A turn the lost replica was running already had its failure shown
+        // and settled above. An iQ turn continues on its own, a bounded
+        // number of times; its context is rebuilt from the session log, so
+        // finished steps are not asked for again. Anything else waits for the
+        // user's retry, as work outside this process may have been half done.
+        for record in store.resumable(50).await? {
+            let in_process = match self.inner.sessions.get_session(record.session_id).await {
+                Ok(session) => matches!(
+                    AgentKind::for_session(session.bot_id, &session.harness),
+                    Ok(AgentKind::InMemory)
+                ),
+                Err(_) => false,
+            };
+            if !in_process {
+                continue;
+            }
+            let source = record.command.origin.announcement().message_id;
+            if store
+                .resume(source, record.bot_id, record.action_id)
+                .await?
+            {
+                tracing::warn!(session_id = %record.session_id, source_message_id = %source, attempt = record.resume_attempts + 1, "resuming a conversation turn its replica lost");
+            }
+        }
         let pending = store.pending(50).await?;
         let work: Vec<_> = pending
             .into_iter()
