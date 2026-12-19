@@ -15,6 +15,8 @@ mod budget;
 mod metrics;
 mod open_streams;
 pub(crate) mod switch;
+#[cfg(test)]
+mod test;
 
 use super::{graphql_query_context_data, opaque_viewer_id, telemetry};
 use crate::api::context::{ApiContext, AuthorizationService};
@@ -54,6 +56,10 @@ const PAGE_SLOTS: usize = 8;
 const MAX_STREAMS_PER_TASK: usize = 128;
 /// What a client told to come back later waits, in seconds.
 const RETRY_AFTER_SECONDS: &str = "30";
+/// What a client waits when its own account already has a stream open (in
+/// another tab, on another device, or the one its last page left): a pass
+/// takes seconds, so it asks again soon instead of the busy default of 30 s.
+const ALREADY_OPEN_RETRY_AFTER_SECONDS: &str = "5";
 /// The longest a stream start waits for the replica's replay position. Past
 /// it the pass starts are stamped at the server's clock, as without the
 /// fence.
@@ -65,6 +71,36 @@ static OPEN_STREAMS: LazyLock<OpenStreams<MacroUserIdStr<'static>>> =
 /// Page slots on this server task.
 static PAGE_TURNS: LazyLock<PageTurns<MacroUserIdStr<'static>>> =
     LazyLock::new(|| PageTurns::new(PAGE_SLOTS));
+
+/// The answer to a stream that may not open, with when to ask again.
+fn refused(refusal: Refusal) -> Response {
+    match refusal {
+        Refusal::AlreadyOpen => {
+            METRICS.refused(RefusalReason::AlreadyOpen);
+            (
+                StatusCode::CONFLICT,
+                [(header::RETRY_AFTER, ALREADY_OPEN_RETRY_AFTER_SECONDS)],
+                "a Soup sync stream is already open for this user",
+            )
+                .into_response()
+        }
+        Refusal::Full => {
+            METRICS.refused(RefusalReason::Full);
+            tracing::warn!(
+                sync.max_streams = MAX_STREAMS_PER_TASK,
+                "soup sync stream refused: every stream slot is taken"
+            );
+            // 429, not 503: the server is rationing streams, not failing, and
+            // a 5xx would count against the service's error monitors.
+            (
+                StatusCode::TOO_MANY_REQUESTS,
+                [(header::RETRY_AFTER, RETRY_AFTER_SECONDS)],
+                "the server holds its most open Soup sync streams; retry later",
+            )
+                .into_response()
+        }
+    }
+}
 
 pub(super) async fn sync_stream_handler(
     State(state): State<ApiContext>,
@@ -140,29 +176,7 @@ pub(super) async fn sync_stream_handler(
     };
     let open = match OPEN_STREAMS.try_open(acting_user.macro_user_id.clone()) {
         Ok(open) => open,
-        Err(Refusal::AlreadyOpen) => {
-            METRICS.refused(RefusalReason::AlreadyOpen);
-            return (
-                StatusCode::CONFLICT,
-                "a Soup sync stream is already open for this user",
-            )
-                .into_response();
-        }
-        Err(Refusal::Full) => {
-            METRICS.refused(RefusalReason::Full);
-            tracing::warn!(
-                sync.max_streams = MAX_STREAMS_PER_TASK,
-                "soup sync stream refused: every stream slot is taken"
-            );
-            // 429, not 503: the server is rationing streams, not failing, and
-            // a 5xx would count against the service's error monitors.
-            return (
-                StatusCode::TOO_MANY_REQUESTS,
-                [(header::RETRY_AFTER, RETRY_AFTER_SECONDS)],
-                "the server holds its most open Soup sync streams; retry later",
-            )
-                .into_response();
-        }
+        Err(refusal) => return refused(refusal),
     };
     // Only a stream that can run spends the budget: a refusal above costs
     // nothing.
