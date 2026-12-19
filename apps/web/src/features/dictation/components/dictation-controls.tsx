@@ -37,7 +37,7 @@ export function VoiceModeButton(props: {
   disabled?: boolean;
 }) {
   const mode = () =>
-    !props.assist && voiceMode() === 'assist' ? 'plain' : voiceMode();
+    !props.assist && voiceMode() === 'assist' ? 'yap' : voiceMode();
   return (
     <Button
       aria-label={t('dictation.modeLabel', { mode: MODE_LABEL[mode()]() })}

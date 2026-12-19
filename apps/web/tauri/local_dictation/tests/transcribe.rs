@@ -1,15 +1,16 @@
-//! Runs the real model on a spoken sentence. The model is 135 MB, so this runs
-//! when `LOCAL_DICTATION_MODELS` names a directory that holds (or may receive)
-//! it: `LOCAL_DICTATION_MODELS=/tmp/models cargo test -p local_dictation -- --nocapture`.
+//! Runs the real model on a spoken sentence. The model is 135 MB, so the test is
+//! `#[ignore]`d and run on purpose, with a directory that holds (or may
+//! receive) it:
+//! `LOCAL_DICTATION_MODELS=/tmp/models cargo test -p local_dictation -- --ignored --nocapture`
+//! The last real run is saved in 08_DOCS/proof/voice-yap/local-dictation-test.txt.
 
 use local_dictation::{DEFAULT_MODEL, Transcriber, ensure_model};
 
 #[tokio::test]
+#[ignore = "downloads a 135 MB model; run with --ignored"]
 async fn transcribes_a_spoken_sentence_with_every_fact() {
-    let Ok(dir) = std::env::var("LOCAL_DICTATION_MODELS") else {
-        eprintln!("LOCAL_DICTATION_MODELS not set: skipping the real-model test");
-        return;
-    };
+    let dir = std::env::var("LOCAL_DICTATION_MODELS")
+        .expect("set LOCAL_DICTATION_MODELS to a directory for the model");
     let path = ensure_model(std::path::Path::new(&dir), &DEFAULT_MODEL, |_, _| {})
         .await
         .expect("model");

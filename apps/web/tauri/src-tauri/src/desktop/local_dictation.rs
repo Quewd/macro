@@ -2,9 +2,11 @@
 //!
 //! The page records, decodes to 16 kHz mono and hands the samples here as
 //! little-endian f32 bytes; a pinned Parakeet model run by transcribe.cpp (the
-//! engine under Handy, MIT) answers with text. Nothing leaves the machine. The
-//! model (about 135 MB) downloads once, checked against its SHA-256, and loads
-//! on first use. macOS only for now; other desktops answer "unsupported" and
+//! engine under Handy, MIT) answers with text. Audio sent here stays on the
+//! machine; the page sends it to the cloud instead when this is off or not
+//! ready. The model (about 135 MB) downloads only when the user turns on-device
+//! dictation on (`local_dictation_prepare`), checked against its SHA-256, and
+//! loads on first use. macOS only for now; other desktops answer "unsupported" and
 //! the page keeps using cloud dictation.
 
 use serde::Serialize;
@@ -83,7 +85,9 @@ mod imp {
         let transcriber = match existing {
             Some(t) => t,
             None => {
-                prepare(app).await?;
+                if !matches!(status(app).await.readiness, Readiness::Ready) {
+                    return Err("the on-device speech model is not downloaded".into());
+                }
                 let path = model_path(&models_dir(app)?, &DEFAULT_MODEL);
                 let t = tokio::task::spawn_blocking(move || Transcriber::load(&path))
                     .await
@@ -112,17 +116,31 @@ pub(crate) struct LocalDictationState {
     loaded: std::sync::Mutex<Option<std::sync::Arc<local_dictation::Transcriber>>>,
 }
 
+/// These commands serve the app's own page only: any other window (a browser
+/// tab's webview, a popup) is refused.
+fn require_main_window(
+    app: &tauri::AppHandle,
+    window: &tauri::WebviewWindow,
+) -> Result<(), String> {
+    match super::main_window::main_label(app) {
+        Some(label) if label == window.label() => Ok(()),
+        _ => Err("on-device dictation is only available to the main window".into()),
+    }
+}
+
 #[tauri::command]
 pub(crate) async fn local_dictation_status(
     #[allow(unused)] app: tauri::AppHandle,
-) -> LocalDictationStatus {
+    window: tauri::WebviewWindow,
+) -> Result<LocalDictationStatus, String> {
+    require_main_window(&app, &window)?;
     #[cfg(target_os = "macos")]
-    return imp::status(&app).await;
+    return Ok(imp::status(&app).await);
     #[cfg(not(target_os = "macos"))]
-    LocalDictationStatus {
+    Ok(LocalDictationStatus {
         readiness: Readiness::Unsupported,
         model: None,
-    }
+    })
 }
 
 /// Downloads and verifies the model, reporting `local-dictation-download`
@@ -130,7 +148,9 @@ pub(crate) async fn local_dictation_status(
 #[tauri::command]
 pub(crate) async fn local_dictation_prepare(
     #[allow(unused)] app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
 ) -> Result<(), String> {
+    require_main_window(&app, &window)?;
     #[cfg(target_os = "macos")]
     return imp::prepare(&app).await;
     #[cfg(not(target_os = "macos"))]
@@ -142,8 +162,10 @@ pub(crate) async fn local_dictation_prepare(
 #[tauri::command]
 pub(crate) async fn local_dictation_transcribe(
     #[allow(unused)] app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
     request: Request<'_>,
 ) -> Result<String, String> {
+    require_main_window(&app, &window)?;
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected raw audio bytes".into());
     };

@@ -85,6 +85,7 @@ vi.mock('./components/instructions-editor', () => ({
 vi.mock('./components/coding-preferences-setting', () => ({
   CodingPreferencesSetting: () => null,
 }));
+vi.mock('./components/voice-setting', () => ({ VoiceSetting: () => null }));
 vi.mock('./components/auto-archive-setting', () => ({
   AutoArchiveSetting: () => null,
 }));

@@ -381,6 +381,7 @@ pub fn run_with_extensions(
             // Paths of files dropped on a window, for uploads from disk.
             .manage(desktop::upload_files::DesktopUploadFiles::default())
             .manage(desktop::local_dictation::LocalDictationState::default())
+            .manage(desktop::hold_to_talk::HoldToTalkKey::default())
             .on_window_event(|window, event| {
                 if let tauri::WindowEvent::DragDrop(event) = event {
                     desktop::upload_files::record_drag_drop(window.app_handle(), event);
@@ -626,6 +627,8 @@ pub fn run_with_extensions(
                     staged_upload::upload_staged_file_to_presigned_url,
                     staged_upload::cancel_staged_upload,
                     #[cfg(desktop)]
+                    desktop::hold_to_talk::hold_to_talk_set,
+                    #[cfg(desktop)]
                     desktop::local_dictation::local_dictation_status,
                     #[cfg(desktop)]
                     desktop::local_dictation::local_dictation_prepare,
@@ -681,8 +684,6 @@ pub fn run_with_extensions(
                 desktop::main_window::create_all(app.handle(), &windows)?;
                 app.manage(windows);
             }
-            #[cfg(desktop)]
-            desktop::hold_to_talk::register(app.handle());
             #[cfg(desktop)]
             desktop_update::setup(app, recording)?;
             diagnostics::setup(app, diagnostics);

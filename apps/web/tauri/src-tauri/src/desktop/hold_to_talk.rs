@@ -1,6 +1,6 @@
 //! A global hold-to-talk key for dictation, Voice Yap and Assist.
 //!
-//! Hold Control+Option+Space anywhere on the machine: the app comes forward
+//! Off until the user picks a key in Settings. Hold it anywhere on the machine: the app comes forward
 //! and the page records into the composer you were last in; let go and the
 //! words land there (as plain text, a Yap or an Assist, per the composer's
 //! mode). The page does the recording; this only reports key down and up as
@@ -9,13 +9,9 @@
 use crate::AppRuntime;
 use tauri::plugin::TauriPlugin;
 use tauri::{Emitter, Manager};
-use tauri_plugin_global_shortcut::{Builder, Code, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{Builder, Shortcut, ShortcutState};
 
 const EVENT: &str = "hold-to-talk";
-
-pub(crate) fn shortcut() -> Shortcut {
-    Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::Space)
-}
 
 pub(crate) fn plugin() -> TauriPlugin<AppRuntime> {
     Builder::new()
@@ -33,11 +29,37 @@ pub(crate) fn plugin() -> TauriPlugin<AppRuntime> {
         .build()
 }
 
-/// Claims the key. A key another app already holds is logged and skipped: the
-/// composer's mic button still works.
-pub(crate) fn register(app: &tauri::AppHandle<AppRuntime>) {
+/// The key in use, so changing it lets go of the old one.
+#[derive(Default)]
+pub(crate) struct HoldToTalkKey(std::sync::Mutex<Option<Shortcut>>);
+
+/// Turns the hold-to-talk key on (`Some("Control+Alt+Space")`) or off
+/// (`None`). It is off until the user picks a key in Settings, and a key
+/// another app or macOS already holds is reported, not swallowed.
+#[tauri::command]
+pub(crate) fn hold_to_talk_set(
+    app: tauri::AppHandle<AppRuntime>,
+    window: tauri::WebviewWindow<AppRuntime>,
+    state: tauri::State<'_, HoldToTalkKey>,
+    accelerator: Option<String>,
+) -> Result<(), String> {
     use tauri_plugin_global_shortcut::GlobalShortcutExt;
-    if let Err(error) = app.global_shortcut().register(shortcut()) {
-        tracing::warn!("hold-to-talk key unavailable: {error}");
+    if super::main_window::main_label(&app).as_deref() != Some(window.label()) {
+        return Err("only the main window can set the hold-to-talk key".into());
     }
+    let next = match accelerator.as_deref().map(str::trim) {
+        None | Some("") => None,
+        Some(text) => Some(text.parse::<Shortcut>().map_err(|e| e.to_string())?),
+    };
+    let mut current = state.0.lock().map_err(|e| e.to_string())?;
+    if let Some(old) = current.take() {
+        let _ = app.global_shortcut().unregister(old);
+    }
+    if let Some(shortcut) = next {
+        app.global_shortcut()
+            .register(shortcut)
+            .map_err(|e| format!("that key is already in use: {e}"))?;
+        *current = Some(shortcut);
+    }
+    Ok(())
 }

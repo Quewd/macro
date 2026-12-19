@@ -8,7 +8,7 @@ description = "On-device speech to text for the desktop app: a pinned Parakeet m
 reqwest = { workspace = true, features = ["stream", "rustls"] }
 sha2 = "0.10"
 thiserror = { workspace = true }
-tokio = { workspace = true, features = ["fs", "io-util"] }
+tokio = { workspace = true, features = ["fs", "io-util", "sync", "time", "rt"] }
 futures-util = "0.3"
 tracing = { workspace = true }
 transcribe-cpp = { version = "0.6.0", default-features = false }

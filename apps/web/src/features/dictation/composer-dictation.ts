@@ -23,6 +23,13 @@ export function createComposerDictation(
     allowTouch?: boolean;
     /** What to do with the transcript; plain when omitted. */
     mode?: () => VoiceMode;
+    /**
+     * Assist writes a prompt for iQ, so only iQ's composers allow it. Elsewhere
+     * (a DM, a channel) it falls back to Yap and never posts a prompt to people.
+     */
+    allowAssist?: boolean;
+    /** Runs before recording starts, e.g. the AI-provider consent gate. */
+    gate?: (run: () => void, cancel: () => void) => void;
     /** Skills iQ can use, named in the Assist prompt. */
     skills?: () => Promise<string[]> | string[];
     /** After the text is in the box (Assist can send it on). */
@@ -42,17 +49,23 @@ export function createComposerDictation(
     startTrace: () => Telemetry.span('dictation.session'),
     createRecorder: (callbacks) => audioRecorder.createSession(callbacks),
     transcribe: async (audio, signal, trace) => {
+      lastProcessed = undefined;
       const raw =
         (await transcribeLocally(audio, language, signal)) ??
         (await transcribeAudio(audio, language, signal, trace));
-      const mode = options.mode?.() ?? 'plain';
+      const chosen = options.mode?.() ?? 'plain';
+      const mode: VoiceMode =
+        chosen === 'assist' && !options.allowAssist ? 'yap' : chosen;
       if (mode === 'plain') return raw;
       // Loaded on first use: the model client stays out of the composer's load path.
       const { yapModelCalls } = await import('@app/features/yap/core/models');
       const result = await processTranscript({
         mode,
         text: raw,
-        skills: mode === 'assist' ? await options.skills?.() : undefined,
+        skills:
+          mode === 'assist'
+            ? await Promise.resolve(options.skills?.()).catch(() => [])
+            : undefined,
         calls: yapModelCalls,
         signal,
       });
@@ -77,8 +90,25 @@ export function createComposerDictation(
       lastProcessed = undefined;
       if (processed) options.onProcessed?.(processed.result, processed.mode);
     },
-    onCancel: () => editor().focus(),
+    onCancel: () => {
+      lastProcessed = undefined;
+      editor().focus();
+    },
   });
+  // The consent gate (and any other) wraps the controller itself, so the mic
+  // button and the hold-to-talk key take the same path.
+  const gated: typeof dictation = options.gate
+    ? {
+        ...dictation,
+        start: () =>
+          new Promise<void>((resolve) =>
+            options.gate?.(
+              () => resolve(dictation.start()),
+              () => resolve()
+            )
+          ),
+      }
+    : dictation;
   // The hold-to-talk key records into the composer last focused. The editor
   // exists only once mounted, so the focus hook waits for it.
   onMount(() => {
@@ -87,7 +117,7 @@ export function createComposerDictation(
       unregister = editor().registerCommand(
         FOCUS_COMMAND,
         () => {
-          setHoldToTalkTarget(dictation);
+          setHoldToTalkTarget(gated);
           return false;
         },
         COMMAND_PRIORITY_LOW
@@ -97,8 +127,8 @@ export function createComposerDictation(
     }
     onCleanup(() => {
       unregister?.();
-      clearHoldToTalkTarget(dictation);
+      clearHoldToTalkTarget(gated);
     });
   });
-  return clearNotesOnDraftChange(dictation, editor);
+  return clearNotesOnDraftChange(gated, editor);
 }

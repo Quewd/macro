@@ -178,6 +178,7 @@ export function AgentInput(props: AgentInputProps) {
   useTouchOutsideToDismissKeyboard(() => containerRef);
   const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
+    allowAssist: true,
     mode: voiceMode,
     skills: loadSkillNames,
   });

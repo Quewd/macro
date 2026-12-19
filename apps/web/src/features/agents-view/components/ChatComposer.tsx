@@ -220,8 +220,10 @@ export function ChatComposer(props: {
   // account has agreed once (privacy policy, "AI providers").
   const userId = useUserId();
   const aiConsent = createAiConsentGate(() => userId() ?? '');
-  const baseDictation = createComposerDictation(() => editor.lexical, {
+  const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
+    allowAssist: true,
+    gate: aiConsent.guard,
     mode: voiceMode,
     skills: loadSkillNames,
     onProcessed: (result, mode) => {
@@ -241,16 +243,6 @@ export function ChatComposer(props: {
       if (mode === 'assist' && assistAutoSend()) send();
     },
   });
-  const dictation: typeof baseDictation = {
-    ...baseDictation,
-    start: () =>
-      new Promise<void>((resolve) =>
-        aiConsent.guard(
-          () => resolve(baseDictation.start()),
-          () => resolve()
-        )
-      ),
-  };
   // Voice mode: spoken words fill the box live and a pause sends them.
   const voice = createVoiceMode({
     onTranscript: (text) => editor.controls.setMarkdown(text),

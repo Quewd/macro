@@ -99,6 +99,7 @@ import { AutoArchiveSetting } from './components/auto-archive-setting';
 import { CodingPreferencesSetting } from './components/coding-preferences-setting';
 import { AgentInstructionsEditor } from './components/instructions-editor';
 import { SettingsSelect } from './components/settings-select';
+import { VoiceSetting } from './components/voice-setting';
 import { WhereItRunsOption } from './components/where-it-runs-option';
 import {
   ComputerWhereItRuns,
@@ -502,6 +503,7 @@ export function Agents(props: {
 
           <CodingPreferencesSetting />
           <AutoArchiveSetting />
+          <VoiceSetting />
         </SettingsPage>
       </Show>
 
