@@ -46,11 +46,11 @@ describe('SidebarPromotion', () => {
         headline="Set up"
         pitch="Do the thing."
         action={{ label: 'Connect tools', onClick: action }}
-        secondaryAction={{ label: 'Invite team', onClick: secondary }}
+        secondaryAction={{ label: 'Open settings', onClick: secondary }}
       />
     ));
     fireEvent.click(screen.getByRole('button', { name: 'Connect tools' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Invite team' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open settings' }));
     expect(action).toHaveBeenCalledWith(expect.any(HTMLButtonElement));
     expect(secondary).toHaveBeenCalled();
     fireEvent.click(

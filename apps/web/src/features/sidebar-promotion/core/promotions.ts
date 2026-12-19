@@ -36,10 +36,8 @@ export const HOME_SETUP_PROMOTION = {
     logo('Jira', IconJira),
   ],
   headline: 'Make Quewd your home base',
-  pitch:
-    'Connect the tools you use every day and invite teammates to work in Quewd.',
+  pitch: 'Connect the tools you use every day and bring their work into Quewd.',
   action: 'Connect tools',
-  secondaryAction: 'Invite team',
 } satisfies PromotionCopy;
 
 const CALENDAR_ACCOUNTS_ID = 'calendar-accounts';
