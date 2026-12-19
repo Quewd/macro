@@ -1,4 +1,4 @@
-// Adapted from macro-inc/tauri-plugins 6ddd6600 (MIT); see LICENSE-MIT.
+// Adapted from Quewd/tauri-plugins 6ddd6600 (MIT); see LICENSE-MIT.
 import Foundation
 import PendingPushStore
 import SwiftRs

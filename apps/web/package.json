@@ -88,7 +88,7 @@
     "@fullcalendar/daygrid": "^6.1.21",
     "@fullcalendar/interaction": "^6.1.21",
     "@fullcalendar/timegrid": "^6.1.21",
-    "@inkibra/tauri-plugins": "git+https://github.com/macro-inc/tauri-plugins.git#6ddd6600e20436388f169e936b610fe93944b7b0",
+    "@inkibra/tauri-plugins": "git+https://github.com/Quewd/tauri-plugins.git#6ddd6600e20436388f169e936b610fe93944b7b0",
     "@ironcalc/wasm": "workspace:*",
     "@kobalte/core": "^0.13.11",
     "@leeoniya/ufuzzy": "^1.0.19",
