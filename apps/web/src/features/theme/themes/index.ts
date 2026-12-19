@@ -1,6 +1,4 @@
 import type { ThemeV3 } from '../types/themeTypes';
-import { decepticonTheme } from './decepticon';
-import { emberTheme } from './ember';
 import { floraTheme } from './flora';
 import { lapisTheme } from './lapis';
 import { moonTheme } from './moon';
@@ -9,8 +7,6 @@ import { macroDarkTheme } from './quewd-dark';
 import { macroGruvboxTheme } from './quewd-gruvbox';
 import { macroLightTheme } from './quewd-light';
 import { rainTheme } from './rain';
-import { satsumaTheme } from './satsuma';
-import { spiritTheme } from './spirit';
 import { voidTheme } from './void';
 
 // Ordered for the theme picker: dark themes first (led by Quewd Dark), then
@@ -19,14 +15,10 @@ export const DEFAULT_THEMES = [
   macroDarkTheme,
   macroGruvboxTheme,
   voidTheme,
-  emberTheme,
-  spiritTheme,
   moonTheme,
   rainTheme,
   macroLightTheme,
-  satsumaTheme,
   lapisTheme,
   floraTheme,
   paperTheme,
-  decepticonTheme,
 ] satisfies ThemeV3[];
