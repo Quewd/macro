@@ -35,7 +35,7 @@ impl PairingClient {
     /// A client for the deployment the config names.
     pub fn new(config: &Config) -> Self {
         Self {
-            http: reqwest::Client::new(),
+            http: crate::outbound::http::client(),
             base: config
                 .macro_api
                 .storage_url

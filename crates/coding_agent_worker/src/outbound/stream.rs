@@ -99,7 +99,7 @@ impl EventStreamClient {
     /// Build a client from the daemon's config and paired credentials.
     pub fn new(config: &MacroApi, credentials: &HarnessCredentials) -> Self {
         Self {
-            http: reqwest::Client::new(),
+            http: crate::outbound::http::client(),
             base: config.storage_url.trim_end_matches('/').to_owned(),
             token: credentials.token.clone(),
         }

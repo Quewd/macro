@@ -41,6 +41,10 @@ describe('harnessDisplayName', () => {
     expect(harnessDisplayName('sandbox')).toBe('iQ');
   });
 
+  it('names an agent on the user\'s own machine Quewd Desktop, never the macrod slug', () => {
+    expect(harnessDisplayName('macrod')).toBe('Quewd Desktop');
+  });
+
   it('names the Cursor runtime', () => {
     expect(harnessDisplayName('cursor')).toBe('Cursor');
   });

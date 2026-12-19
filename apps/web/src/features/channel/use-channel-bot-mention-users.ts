@@ -9,16 +9,7 @@ import type { Agent } from '@service-storage/generated/schemas/agent';
 import type { Bot } from '@service-storage/generated/schemas/bot';
 import type { MessageParent } from '@service-storage/messages';
 import { type Accessor, createMemo } from 'solid-js';
-
-function mentionUser(bot: Bot, offline: boolean): IUser {
-  return {
-    id: `bot|${bot.id}`,
-    name: bot.name,
-    email: bot.name,
-    photoUrl: bot.avatar_url ?? undefined,
-    offline: offline || undefined,
-  };
-}
+import { botMentionUser } from './bot-mention-user';
 
 /**
  * Build mention entries from installed channel bots and virtual global
@@ -46,7 +37,7 @@ export function availableBotMentionUsers(
 
   return [...channelBots, ...globalAgents.map((agent) => agent.bot)]
     .filter((bot) => cursorEnabled || !isCursorBotId(bot.id))
-    .map((bot) => mentionUser(bot, offlineBotIds.has(bot.id)))
+    .map((bot) => botMentionUser(bot, offlineBotIds.has(bot.id)))
     .filter((user) => {
       if (seen.has(user.id)) return false;
       seen.add(user.id);
