@@ -70,6 +70,7 @@ import {
 import { Telemetry } from '@macro-inc/observability';
 import { MessageNotificationIndexContext } from '@notifications/components/MarkMessageNotifications';
 import { recordChannelViewWhenIdle } from '@queries/channel/activity';
+import { useChannelParticipantsQuery } from '@queries/channel/channel-participants';
 import { queryClient } from '@queries/client';
 import { queryReadyGate } from '@queries/gate';
 import {
@@ -116,6 +117,7 @@ import { CallRootLine } from '../Call/discussion/CallRootLine';
 import { OutsideMessagesPopup } from '../Call/discussion/OutsideMessagesPopup';
 import { outsideMessages } from '../Call/discussion/outside-messages';
 import { ChannelAccessDenied } from '../ChannelAccessDenied';
+import { mustJoinFirst } from '../core/access-request';
 import {
   createInputAttachmentTracker,
   type InputHandle,
@@ -124,6 +126,7 @@ import {
 import { ChannelInputContainer } from '../Input/ChannelInputContainer';
 import { hasStoredDraft } from '../Input/stored-draft';
 import { hasSendableInputContent } from '../Input/utils/sendable-content';
+import { useMyChannelAccessRequestState } from '../queries/my-access-request';
 import {
   decodeSystemActivityRow,
   mergesSystemActivity,
@@ -317,17 +320,51 @@ export function Channel(props: ChannelProps) {
   const isTargetMessageMissing = () =>
     targetMessageController.loadAroundMessageId() !== undefined &&
     isMissingMessageError(messagesQuery.error);
+  // A teammate may read a team channel they have not joined, so its messages
+  // load; they see Join (the access view) until they are in it.
+  const participantsQuery = useChannelParticipantsQuery(() => props.channelId);
+  const participantIds = () =>
+    participantsQuery.isSuccess
+      ? (participantsQuery.data ?? []).map((participant) => participant.user_id)
+      : undefined;
+  const outsideChannel = () => {
+    const ids = participantIds();
+    const me = userId();
+    return !!ids && !!me && !ids.includes(me);
+  };
+  const joinState = useMyChannelAccessRequestState(
+    () => props.channelId,
+    outsideChannel
+  );
+  const mustJoin = () => {
+    const loaded = joinState.read();
+    return mustJoinFirst({
+      participantIds: participantIds(),
+      userId: userId(),
+      canJoin: loaded.status === 'ready' ? loaded.state.can_join : undefined,
+    });
+  };
+  const refreshAfterJoin = () => {
+    fireAndForget(participantsQuery.refetch(), 'channel');
+    fireAndForget(messagesQuery.refetch(), 'channel');
+  };
   const messagesLoadResult = {
     data: () => messagesQuery.data,
     // Pagination and background-refresh errors should not replace content that
     // has already loaded. Only initial-loading errors belong to the gate.
-    error: () =>
-      messagesQuery.isLoadingError && !isTargetMessageMissing()
+    error: () => {
+      if (mustJoin()) return 'FORBIDDEN' as const;
+      return messagesQuery.isLoadingError && !isTargetMessageMissing()
         ? toEntityLoadError(messagesQuery.error)
-        : undefined,
+        : undefined;
+    },
     // Keep the loading view mounted while the missing-target handler switches
-    // the query back to the latest page.
-    isPending: () => messagesQuery.isPending || isTargetMessageMissing(),
+    // the query back to the latest page, and while an outsider's join state
+    // loads (so the composer never flashes before Join).
+    isPending: () =>
+      messagesQuery.isPending ||
+      isTargetMessageMissing() ||
+      (outsideChannel() && joinState.read().status === 'loading'),
   };
 
   createEffect(
@@ -997,9 +1034,7 @@ export function Channel(props: ChannelProps) {
         unauthorized={
           <ChannelAccessDenied
             channelId={props.channelId}
-            onRefreshChannel={() =>
-              fireAndForget(messagesQuery.refetch(), 'channel')
-            }
+            onRefreshChannel={refreshAfterJoin}
           />
         }
       >
