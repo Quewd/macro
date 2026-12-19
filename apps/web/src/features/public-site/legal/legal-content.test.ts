@@ -76,6 +76,13 @@ describe('legal pages', () => {
 });
 
 describe('store-facing disclosures', () => {
+  it('states the community rules for user content, with report and block', () => {
+    const body = legalPage('terms')?.body ?? '';
+    expect(body).toContain('objectionable content');
+    expect(body).toContain('report it or block its author');
+    expect(body).toContain('within 24 hours');
+  });
+
   it('names every AI provider the first-use notice names', () => {
     const body = legalPage('privacy')?.body ?? '';
     expect(body).toContain('## AI providers');
