@@ -19,7 +19,8 @@ export function pageCreateControl(
   // dock, so a second one here would stack on it.
   if (view === 'documents') return undefined;
   if (view === 'home' || view === 'calendar') return 'menu';
-  // Chat starts a message or a channel, like the desktop Chat menu.
-  if (view === 'channels') return hasViewAction ? 'menu' : undefined;
+  // Chat starts a message or a channel, like the desktop Chat menu; New
+  // channel is always there, so the menu shows even without a message action.
+  if (view === 'channels') return 'menu';
   return hasViewAction ? 'button' : undefined;
 }

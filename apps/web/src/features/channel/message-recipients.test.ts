@@ -6,6 +6,7 @@ import {
   createMessageRecipients,
   type MessageRecipient,
   reuseCreatedChannel,
+  asSendFailure,
   SEND_FAILED_MESSAGE,
   sendToNewConversation,
 } from './message-recipients';
@@ -191,5 +192,19 @@ describe('reuseCreatedChannel', () => {
     await expect(
       createOnce({ name: 'Design', participants: ['b'] })
     ).resolves.toEqual({ id: 'group-1' });
+  });
+});
+
+describe('asSendFailure', () => {
+  it('shows the composer failure text instead of a raw server error', async () => {
+    await expect(
+      asSendFailure(async () => {
+        throw new Error('HTTP 502: upstream connect error');
+      })
+    ).rejects.toThrow(SEND_FAILED_MESSAGE);
+  });
+
+  it('passes the result through when the send goes out', async () => {
+    await expect(asSendFailure(async () => 'ok')).resolves.toBe('ok');
   });
 });

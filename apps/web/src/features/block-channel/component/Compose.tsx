@@ -4,6 +4,7 @@ import { buildPostMessageRequest, type InputSnapshot } from '@channel/Input';
 import { DraftComposer } from '@channel/Input/DraftComposer';
 import {
   createMessageRecipients,
+  asSendFailure,
   postToExistingChannel,
   reuseCreatedChannel,
   SEND_FAILED_MESSAGE,
@@ -114,6 +115,13 @@ export function ChannelCompose() {
       throw new Error('Please select at least one recipient');
     }
 
+    await asSendFailure(() => deliver(recipients, snapshot));
+  }
+
+  async function deliver(
+    recipients: ReturnType<typeof selectedRecipients>,
+    snapshot: InputSnapshot
+  ) {
     const destination = getDestinationFromOptions(recipients);
     const { content, mentions, attachments } = buildPostMessageRequest({
       snapshot,

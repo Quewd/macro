@@ -162,3 +162,18 @@ export function reuseCreatedChannel(
     return { id };
   };
 }
+
+/**
+ * Runs a new-message send and turns any failure into the composer's one
+ * failure text, so a raw server or network error never shows above the box.
+ * The original error is logged and kept as the cause.
+ */
+export async function asSendFailure<T>(send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (error) {
+    if (!(error instanceof Error && error.message === SEND_FAILED_MESSAGE))
+      console.error('new message send failed', error);
+    throw new Error(SEND_FAILED_MESSAGE, { cause: error });
+  }
+}
