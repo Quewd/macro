@@ -99,3 +99,9 @@ async fn silence_yields_empty_text() {
     let transcript = transcriber(&server).transcribe(recording()).await.unwrap();
     assert_eq!(transcript.text, "");
 }
+
+#[test]
+fn usage_is_metered_under_its_own_audio_priced_id() {
+    let server_less = GeminiTranscriber::with_api_base("test-google-key-0123456789", None).unwrap();
+    assert_eq!(server_less.model_id(), "gemini-3.8-flash-transcribe");
+}
