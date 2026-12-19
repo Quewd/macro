@@ -44,7 +44,7 @@ export const SoupViewFileDropzone: FlowComponent<{ projectId?: string }> = (
           <Show when={!isValidDrag()}>
             <div class="text-failure">[!] Invalid file type</div>
           </Show>
-          <div>Drop any file here to add it to your workspace</div>
+          <div>Drop any file here to add it to Quewd</div>
         </FileDropOverlay>
       </Show>
       {props.children}

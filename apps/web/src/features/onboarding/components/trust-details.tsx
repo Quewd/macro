@@ -164,8 +164,8 @@ export function OnboardingTrustDetails(props: {
           fallback={
             <>
               <p>
-                Quewd stores your workspace content to provide the service. We
-                do not sell your data.
+                Quewd stores your content to provide the service. We do not sell
+                your data.
               </p>
               <p>
                 Your connection to Quewd is encrypted, and Quewd checks your

@@ -43,7 +43,7 @@ export default {
   findingMore: 'Finding more for you…',
   allRoutines: 'All routines',
   listLabel: 'Suggested routines',
-  loading: 'Studying your workspace to suggest routines that fit how you work…',
+  loading: 'Studying your Quewd to suggest routines that fit how you work…',
   loadingLabel: 'Finding routines for you',
   failed: 'Couldn’t load suggestions.',
   retry: 'Try again',

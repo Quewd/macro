@@ -72,7 +72,7 @@ function StepBody(props: { finishing: boolean; onFinish(): void }) {
   const count = () => step.selectedCount();
   const busy = () => step.enabling() || props.finishing;
   const continueLabel = () => {
-    if (props.finishing) return 'Opening your workspace…';
+    if (props.finishing) return 'Opening Quewd…';
     if (step.enabling()) return 'Turning on routines…';
     if (count() === 0) return 'Continue to workspace';
     return `Turn on ${count()} ${count() === 1 ? 'routine' : 'routines'}`;
@@ -156,8 +156,7 @@ function StepBody(props: { finishing: boolean; onFinish(): void }) {
           <Match when={step.view().kind === 'loading'}>
             <div class="flex flex-col gap-3">
               <p class="px-3 text-xs text-ink-muted" aria-live="polite">
-                Studying your workspace to suggest routines that fit how you
-                work…
+                Studying your Quewd to suggest routines that fit how you work…
               </p>
               <SuggestionSkeleton rows={3} label="Finding routines for you" />
             </div>

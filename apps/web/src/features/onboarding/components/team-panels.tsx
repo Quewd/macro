@@ -43,7 +43,7 @@ export function OnTeamPanel(props: {
         </Show>
       </div>
       <ContinueButton
-        label={props.finishing ? 'Opening your workspace…' : 'Continue'}
+        label={props.finishing ? 'Opening Quewd…' : 'Continue'}
         disabled={props.finishing}
         onClick={props.onContinue}
         secondary={

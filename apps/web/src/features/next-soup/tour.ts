@@ -52,8 +52,7 @@ export const foldersTour = defineViewTour({
     {
       target: VIEW_SHELL_TOUR.topBar,
       title: 'Find what you need',
-      description:
-        'Use search and filters to narrow down the items in your workspace.',
+      description: 'Use search and filters to narrow down your items.',
     },
   ],
 });

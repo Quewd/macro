@@ -61,7 +61,7 @@ test('the last step streams AI’s suggestions in, fills empty surfaces after th
   });
   await expect(heading(page, 'Put your busywork on autopilot.')).toBeVisible();
   await expect(
-    page.getByText(/Studying your workspace to suggest routines/)
+    page.getByText(/Studying your Quewd to suggest routines/)
   ).toBeVisible();
   // Templates wait while AI is suggesting.
   await expect(page.getByText('Share updates', { exact: true })).toHaveCount(0);
