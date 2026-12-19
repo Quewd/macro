@@ -321,7 +321,12 @@ function SheetAction(props: {
   onSelect: () => void;
 }) {
   return (
-    <MobileDrawer.Close as={MobileDrawer.Item} onClick={props.onSelect}>
+    <MobileDrawer.Close
+      as={MobileDrawer.Item}
+      // The close primitive names itself "close"; name the row for what it does.
+      aria-label={props.label}
+      onClick={props.onSelect}
+    >
       <Dynamic component={props.icon} class="size-4 shrink-0" />
       <span>{props.label}</span>
     </MobileDrawer.Close>
