@@ -82,10 +82,19 @@ async function advertisedLocalMcpUrl(): Promise<string | undefined> {
   }
 }
 
+/**
+ * Only a stack started on this machine has its own certificate authority and
+ * signs clients in for its own address. A release build (quewd.com, the desktop
+ * app) talks to a hosted backend with a public certificate and a fixed address.
+ */
+function isLocalDevStack(): boolean {
+  return import.meta.env.VITE_LOCAL_STACK === 'true' && usesLocalStackProxy();
+}
+
 /** The setup shown on the MCP server page, for this app's own backend. */
 export function createMcpSetup(): Accessor<McpSetup> {
   const [url, setUrl] = createSignal(mcpServerUrl());
-  if (usesLocalStackProxy()) {
+  if (isLocalDevStack()) {
     fireAndForget(
       (async () => {
         const advertised = await advertisedLocalMcpUrl();
@@ -94,7 +103,7 @@ export function createMcpSetup(): Accessor<McpSetup> {
       'mcp-setup-url'
     );
   }
-  return createMemo(() => mcpSetup(url(), usesLocalStackProxy()));
+  return createMemo(() => mcpSetup(url(), isLocalDevStack()));
 }
 
 export const WEB_CLIENTS = [
