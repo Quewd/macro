@@ -1,8 +1,10 @@
 import { importedOnly } from '@app/features/quewd-data/folder-twins';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
+import { useUserInfo } from '@core/context/user';
 import { createMemo } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
+import { systemFolderCreated } from '../../core/account-created';
 import {
   resolveClientsRootId,
   rootProjectFolders,
@@ -65,7 +67,8 @@ export function useOpenMedia() {
  * into the one Media card here and stay reachable in the filter drawer.
  */
 export function useDriveCategoryCards() {
-  const { state, sidebar, actions } = useDriveView();
+  const { state, source, sidebar, actions } = useDriveView();
+  const userInfo = useUserInfo();
   const openMedia = useOpenMedia();
   const imported = useImportedFolders();
 
@@ -171,23 +174,15 @@ export function useDriveCategoryCards() {
         onOpen: openMedia,
       },
     ];
-    const accountCreated = earliestCreated(sidebar.folders());
+    const accountCreated = systemFolderCreated({
+      folders: sidebar.folders().map((folder) => folder.createdAt),
+      items: source.items().map((row) => row.entity.createdAt),
+      account: userInfo()?.createdAt,
+    });
     return cards
       .map((card) => ({ ...card, createdAt: accountCreated }))
       .sort((a, b) => a.label.localeCompare(b.label));
   });
-}
-
-/** The oldest folder's created_at: system folders have none of their own. */
-function earliestCreated(
-  folders: readonly { createdAt?: string }[]
-): string | undefined {
-  let best: string | undefined;
-  for (const folder of folders) {
-    const at = folder.createdAt;
-    if (at && (!best || Date.parse(at) < Date.parse(best))) best = at;
-  }
-  return best;
 }
 
 export type DriveRootFolder = {
