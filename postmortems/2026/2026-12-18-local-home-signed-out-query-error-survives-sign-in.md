@@ -49,3 +49,11 @@ active (fails without the fix). Verified on a fresh-install simulator sign-in.
 ## Prior art
 
 None found.
+
+## Addendum: first requests after sign-in
+
+Console logs showed a second cause: about half a second after sign-in, the
+first soup GraphQL requests fail at the transport on iOS ("error sending
+request"), and nothing asked Home to load again. Home now retries a failed
+load up to three times (1.5 s, 4 s, 10 s) through `useAutoRetryHome`, tested in
+`auto-retry-home.test.ts`. The transport failure itself is not diagnosed.
