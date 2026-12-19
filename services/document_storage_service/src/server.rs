@@ -1638,7 +1638,7 @@ async fn run_server() -> anyhow::Result<()> {
     // the same 1536-dimension vectors.
     let task_embedder = TaskEmbedder::from_keys(
         &openai_api_key,
-        config.google_generative_ai_api_key.as_ref(),
+        config.google_generative_ai_api_key.value().unwrap_or_default(),
         quewd_service_urls::GoogleGenerativeAiApiUrl::new()?.as_str(),
     );
     tracing::info!(provider = ?task_embedder.provider(), "task dedup embeddings");
