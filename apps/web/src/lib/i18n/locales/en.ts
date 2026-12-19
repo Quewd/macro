@@ -25,6 +25,7 @@ import commandMenu from './en/command-menu';
 import commands from './en/commands';
 import common from './en/common';
 import computers from './en/computers';
+import conversationSections from './en/conversation-sections';
 import create from './en/create';
 import crm from './en/crm';
 import crmRecord from './en/crm-record';
@@ -114,6 +115,7 @@ export default {
   channelLabels,
   channelNotificationStacks,
   channelSections,
+  conversationSections,
   commandMenu,
   crmRecord,
   commands,

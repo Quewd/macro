@@ -23,14 +23,15 @@ import {
 } from '@core/util/fetchWithToken';
 import { registerClient } from '@core/util/mockClient';
 import { isTauri } from '@core/util/platform';
-import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import { platformFetch } from '@core/util/platformFetch';
 import type { ResultError } from '@core/util/result';
 import { type SafeFetchInit, statusError } from '@core/util/safeFetch';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import type { IDocumentStorageServiceFile } from '@filesystem/file';
 import type { SerializedEditorState } from 'lexical';
 import { err, ok, type Result } from 'neverthrow';
 import { createChannelLabelsClient } from './channel-labels';
+import { createConversationSectionsClient } from './conversation-sections';
 import { crmValidationError } from './crm-errors';
 import { fetchDatabaseOps } from './databases';
 import type { AccessiblePipeline as PipelineResponse } from './generated/schemas/accessiblePipeline';
@@ -2691,6 +2692,7 @@ export const storageServiceClient = {
     },
   },
 
+  conversationSections: createConversationSectionsClient(dssFetch),
   channelLabels: createChannelLabelsClient(dssFetch, '/channel-labels'),
   channelSections: createChannelLabelsClient(dssFetch, '/channel-sections'),
   reminders: {

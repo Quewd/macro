@@ -6,6 +6,7 @@ import EmptyStateAi from '@app/lib/design/empty-state-ai.svg';
 import { t } from '@app/lib/i18n';
 import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { unreadFilterFn } from '@entity/utils/filter';
+import FolderPlusIcon from '@icon/system/regular/folder-simple-plus.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
@@ -21,6 +22,8 @@ import {
   Show,
 } from 'solid-js';
 import { AgentBubble } from './components/agent-bubble/agent-bubble';
+import { MoveToSectionButton } from './components/conversation-sections/move-menu';
+import { ConversationSectionList } from './components/conversation-sections/section-list';
 import { ConversationSkeleton } from './components/conversation-skeleton/conversation-skeleton';
 import { PhoneListSection } from './components/phone-list-section';
 import { SessionStatusGlyph } from './components/session-status-glyph/session-status-glyph';
@@ -38,11 +41,13 @@ import {
 import type { AgentConversationEntity } from './core/recent-conversations';
 import type { RosterAgent } from './core/roster';
 import { createConversationList } from './primitives/conversation-list';
+import { createConversationSectionsController } from './primitives/conversation-sections-controller';
 import { useFavoriteConversationIdentities } from './primitives/favorite-conversations';
 import {
   createWaitingOnYouClock,
   useLocalNotificationRead,
 } from './primitives/session-nudges';
+import { useConversationSections } from './queries/conversation-sections';
 import { PhoneListHeader } from './views/mobile/phone-list-header';
 import { ConversationContextMenu } from './views/shared/conversation-context-menu/conversation-context-menu';
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
@@ -154,6 +159,14 @@ export function PhoneAgentsList(props: {
       facts
     )
   );
+  const userSections = useConversationSections();
+  const sectionsCtl = createConversationSectionsController({
+    sections: userSections,
+    conversations: () => sections().conversations,
+    allConversations: () => props.conversations,
+    startNewChat: props.onFocusComposer,
+  });
+  const sectionsShown = () => !props.archived && !props.search;
   const [waitingExpanded, setWaitingExpanded] = createSignal(false);
   const [favoritesExpanded, setFavoritesExpanded] = createSignal(false);
   const showAll = (count: number, onClick: () => void) => (
@@ -193,21 +206,33 @@ export function PhoneAgentsList(props: {
   const renderRows = (rows: AgentConversationEntity[], waiting = false) => (
     <For each={rows}>
       {(row) => (
-        <ConversationContextMenu conversation={row} list={list}>
-          <PhoneConversationRow
-            archived={
-              Boolean(props.search) &&
-              row.type === 'agent_session' &&
-              isSessionArchived(row)
-            }
-            conversation={row}
-            search={props.search}
-            mode={props.modeForConversation(row)}
-            waiting={waiting}
-            actions={props.actions}
-            onOpen={(event) => props.onOpenConversation(row, event)}
-          />
-        </ConversationContextMenu>
+        <div class="flex min-w-0 items-center">
+          <div class="min-w-0 flex-1">
+            <ConversationContextMenu conversation={row} list={list}>
+              <PhoneConversationRow
+                archived={
+                  Boolean(props.search) &&
+                  row.type === 'agent_session' &&
+                  isSessionArchived(row)
+                }
+                conversation={row}
+                search={props.search}
+                mode={props.modeForConversation(row)}
+                waiting={waiting}
+                actions={props.actions}
+                onOpen={(event) => props.onOpenConversation(row, event)}
+              />
+            </ConversationContextMenu>
+          </div>
+          <Show when={sectionsShown() && sectionsCtl.hasSections()}>
+            <MoveToSectionButton
+              name={row.name ?? ''}
+              sections={sectionsCtl.sectionRecords()}
+              current={sectionsCtl.sectionIdOf(row)}
+              onMove={(section) => sectionsCtl.move(row, section)}
+            />
+          </Show>
+        </div>
       )}
     </For>
   );
@@ -222,7 +247,7 @@ export function PhoneAgentsList(props: {
   const collectionRows = () => {
     if (props.archived) return listState.archived();
     if (props.search) return sortConversations(visible(), 'updated');
-    return sections().conversations;
+    return sectionsCtl.recent();
   };
   return (
     <div class="flex size-full min-h-0 flex-col">
@@ -343,6 +368,34 @@ export function PhoneAgentsList(props: {
                       </Show>
                     </PhoneListSection.Body>
                   </PhoneListSection.Root>
+                </Show>
+                <Show when={sectionsShown()}>
+                  <div
+                    class="flex flex-col gap-3 [--sidebar-action-inset:8px] [--sidebar-control-size:36px] [--sidebar-item-inset:12px] [--sidebar-row-height:44px]"
+                    data-phone-sections=""
+                  >
+                    <ConversationSectionList
+                      phone
+                      controller={sectionsCtl}
+                      hasUnread={unreadFilterFn}
+                      renderRow={(item) => renderRows([item])}
+                      frame={(block) => (
+                        <div class="rounded-[20px] bg-surface-3 py-1">
+                          {block}
+                        </div>
+                      )}
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      class="self-start"
+                      data-new-section=""
+                      onClick={() => sectionsCtl.newSection()}
+                    >
+                      <FolderPlusIcon class="mr-1.5 size-4" />
+                      {t('conversationSections.newSection')}
+                    </Button>
+                  </div>
                 </Show>
                 <PhoneListSection.Root title={collectionTitle()}>
                   <PhoneListSection.Heading

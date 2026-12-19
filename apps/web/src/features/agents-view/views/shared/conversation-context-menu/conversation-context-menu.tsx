@@ -10,6 +10,8 @@ export function ConversationContextMenu(props: {
   list: EntityActionListState;
   children: JSX.Element;
   onOpenChange?: (open: boolean) => void;
+  /** View-specific items after the entity actions (desktop menu only). */
+  extraItems?: JSX.Element;
 }) {
   return (
     <SoupEntityContextMenu
@@ -18,6 +20,7 @@ export function ConversationContextMenu(props: {
       selectedEntities={() => []}
       viewContext={AGENTS_ACTION_VIEW_CONTEXT}
       as="div"
+      extraItems={props.extraItems}
       class="block h-auto w-full shrink-0"
       onOpenChange={(open) => {
         props.onOpenChange?.(open);

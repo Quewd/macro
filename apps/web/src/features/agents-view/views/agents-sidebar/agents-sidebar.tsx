@@ -9,6 +9,7 @@ import { MaybeSoupEntityActionDrawerManager } from '@app/features/soup';
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { unreadFilterFn } from '@entity/utils/filter';
+import FolderPlusIcon from '@icon/system/regular/folder-simple-plus.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, cn } from '@ui';
 import { children, createSignal, type JSX, Show } from 'solid-js';
@@ -21,6 +22,12 @@ import {
   type ConversationFiltersProps,
 } from '../../components/conversation-filters/conversation-filters';
 import { ConversationSectionHeading } from '../../components/conversation-section/heading';
+import {
+  conversationDragSource,
+  conversationDropTarget,
+} from '../../components/conversation-sections/drag';
+import { MoveToSectionItems } from '../../components/conversation-sections/move-menu';
+import { ConversationSectionList } from '../../components/conversation-sections/section-list';
 import { ConversationSkeleton } from '../../components/conversation-skeleton/conversation-skeleton';
 import { ConversationSortControl } from '../../components/conversation-sort/conversation-sort';
 import { SessionStatusGlyph } from '../../components/session-status-glyph/session-status-glyph';
@@ -31,15 +38,18 @@ import {
   conversationFactsAt,
 } from '../../core/conversation-filters';
 import type { ConversationSort } from '../../core/conversation-list';
+import { conversationIdentity } from '../../core/conversation-sections';
 import type { AgentsMode } from '../../core/mode';
 import type { AgentsPage } from '../../core/pages';
 import type { AgentConversationEntity } from '../../core/recent-conversations';
 import { createConversationList } from '../../primitives/conversation-list';
+import { createConversationSectionsController } from '../../primitives/conversation-sections-controller';
 import { useFavoriteConversationIdentities } from '../../primitives/favorite-conversations';
 import {
   createWaitingOnYouClock,
   useLocalNotificationRead,
 } from '../../primitives/session-nudges';
+import { useConversationSections } from '../../queries/conversation-sections';
 import { ConversationContextMenu } from '../shared/conversation-context-menu/conversation-context-menu';
 import { ConversationRow } from '../shared/conversation-row/conversation-row';
 import { focusConversationRow } from '../shared/conversation-row/focus-conversation-row';
@@ -84,6 +94,8 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
   const [favoritesOpen, setFavoritesOpen] = createSignal(true);
   const [openPullRequestsOpen, setOpenPullRequestsOpen] = createSignal(true);
   const favoriteIdentities = useFavoriteConversationIdentities();
+  const userSections = useConversationSections();
+  const [recentOver, setRecentOver] = createSignal(false);
   let searchInput: HTMLInputElement | undefined;
   const waitingClock = createWaitingOnYouClock(() => props.ownerId);
   const isRead = useLocalNotificationRead();
@@ -112,6 +124,14 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
     openPullRequestOwnerId: () =>
       props.showOpenPullRequests ? props.ownerId : undefined,
   });
+  const sectionsCtl = createConversationSectionsController({
+    sections: userSections,
+    conversations: listState.conversations,
+    allConversations: () => props.conversations,
+    startNewChat: () => props.onOpenPage('new'),
+  });
+  const filtering = () =>
+    Boolean(props.search.trim()) || activeFilterCount(props.filters) > 0;
   const visibleCount = () =>
     listState.waiting().length +
     listState.favorites().length +
@@ -174,16 +194,28 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
   const renderRows = (rows: AgentConversationEntity[], waiting = false) => (
     <Key each={rows} by="id">
       {(row) => (
-        <ConversationContextMenu conversation={row()} list={list}>
-          <ConversationRow
+        <div {...conversationDragSource(() => conversationIdentity(row()))}>
+          <ConversationContextMenu
             conversation={row()}
-            mode={props.modeForConversation(row())}
-            waiting={waiting}
-            active={props.activeConversationId === row().id}
-            actions={props.actions}
-            onOpen={(event) => props.onOpenConversation(row(), event)}
-          />
-        </ConversationContextMenu>
+            list={list}
+            extraItems={
+              <MoveToSectionItems
+                sections={sectionsCtl.sectionRecords()}
+                current={sectionsCtl.sectionIdOf(row())}
+                onMove={(section) => sectionsCtl.move(row(), section)}
+              />
+            }
+          >
+            <ConversationRow
+              conversation={row()}
+              mode={props.modeForConversation(row())}
+              waiting={waiting}
+              active={props.activeConversationId === row().id}
+              actions={props.actions}
+              onOpen={(event) => props.onOpenConversation(row(), event)}
+            />
+          </ConversationContextMenu>
+        </div>
       )}
     </Key>
   );
@@ -325,6 +357,17 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
                 <CollapsibleSection.Indicator />
               </CollapsibleSection.Trigger>
               <div class="flex shrink-0 items-center gap-0.5 pr-1">
+                <ViewSidebar.Control
+                  variant="ghost"
+                  size="icon-xs"
+                  class="size-(--sidebar-control-size)"
+                  aria-label={t('conversationSections.newSection')}
+                  tooltip={t('conversationSections.newSection')}
+                  data-new-section=""
+                  onClick={() => sectionsCtl.newSection()}
+                >
+                  <FolderPlusIcon class="size-3.5" />
+                </ViewSidebar.Control>
                 <ConversationSortControl
                   value={props.sort}
                   onChange={props.onSortChange}
@@ -345,7 +388,35 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
                 aria-busy={props.loading || props.loadingNextPage}
                 onScroll={onScroll}
               >
-                {renderRows(listState.conversations())}
+                <ConversationSectionList
+                  controller={sectionsCtl}
+                  hasUnread={unreadFilterFn}
+                  renderRow={(item) => renderRows([item])}
+                  hideEmpty={filtering()}
+                />
+                <div
+                  data-conversation-recent=""
+                  class={cn(
+                    'rounded-lg',
+                    recentOver() && 'bg-accent/10 ring-1 ring-accent/40'
+                  )}
+                  {...conversationDropTarget(
+                    (identity) => sectionsCtl.moveByIdentity(identity, null),
+                    setRecentOver
+                  )}
+                >
+                  <Show
+                    when={
+                      sectionsCtl.hasSections() &&
+                      sectionsCtl.recent().length > 0
+                    }
+                  >
+                    <ConversationSectionHeading
+                      title={t('conversationSections.recent')}
+                    />
+                  </Show>
+                  {renderRows(sectionsCtl.recent())}
+                </div>
                 <Show when={props.loading && visibleCount() === 0}>
                   <ConversationSkeleton />
                 </Show>

@@ -742,6 +742,12 @@ pub(crate) type DssTimeReportState = time_tracking::inbound::report_router::Time
 pub(crate) type DssFavoritesState =
     FavoritesRouterState<FavoritesServiceType, EntityAccessService, AuthorizationService>;
 
+/// Type alias for the conversation sections router state.
+pub(crate) type DssConversationSectionsState = conversation_sections::inbound::SectionsRouterState<
+    conversation_sections::outbound::PgSectionsRepo,
+    AuthorizationService,
+>;
+
 /// Type alias for the quips router state.
 pub(crate) type DssQuipsState = quips::inbound::axum_router::QuipsRouterState<
     quips::outbound::pg_quips_repo::PgQuipsRepo,
@@ -1084,6 +1090,7 @@ pub(crate) struct ApiContext {
     pub favorites_service: Arc<FavoritesServiceType>,
     pub favorites_mutation_service: Arc<FavoritesMutationServiceType>,
     pub channel_labels_state: DssChannelLabelsState,
+    pub conversation_sections_state: DssConversationSectionsState,
     #[from_ref(skip)]
     pub channel_sections_state: DssChannelLabelsState,
     pub time_tracking_state: DssTimeTrackingState,
