@@ -113,21 +113,6 @@ section.band.band {
 	color: #c3c7cd;
 }
 
-.actions {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 12px;
-	margin-top: 28px;
-}
-
-/* The two actions are the shared Button (primary, secondary): no button CSS here. */
-
-.tileLink:focus-visible,
-.seeAll:focus-visible {
-	outline: 2px solid var(--ab-cyan);
-	outline-offset: 3px;
-}
 
 /* ---------- Tiles ---------- */
 .tiles {
@@ -298,20 +283,9 @@ section.band.band {
 	-webkit-backdrop-filter: blur(8px);
 }
 
-@media (hover: hover) and (pointer: fine) {
-	.tileLink:hover .media {
-		transform: scale(1.04);
-	}
-	.tileLink:hover {
-		box-shadow:
-			inset 0 0 0 1px rgb(255 255 255 / 0.22),
-			0 18px 40px -20px rgb(0 0 0 / 0.9);
-	}
-}
 
 /* Over the cut row only: the gap above it and its visible quarter (never the
-   first row). It darkens toward the band's bottom edge, and "See all" is
-   centred in the quarter (>= 40px tall, the pill is 36px). */
+   first row). It darkens toward the band's bottom edge. */
 .fade {
 	position: absolute;
 	right: 0;
@@ -324,71 +298,19 @@ section.band.band {
 	box-sizing: border-box;
 	height: calc(var(--ab-tile-h) * 0.25 + var(--ab-gap));
 	padding-top: var(--ab-gap);
-	/* Strong enough that the cut row's content never shows around the pill. */
 	pointer-events: none;
 }
 
-/* A solid pill: never reads as part of the tile content under it. */
-.seeAll {
-	display: inline-flex;
-	align-items: center;
-	gap: 2px;
-	min-height: 36px;
-	padding: 0 16px;
-	border: 1px solid rgb(255 255 255 / 0.14);
-	border-radius: 999px;
-	background: var(--ab-ground);
-	font-size: 15px;
-	font-weight: 650;
-	color: #fff;
-	text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
-	pointer-events: auto;
-	transition:
-		background-color 200ms var(--ab-ease),
-		color 200ms var(--ab-ease);
-}
-
-.seeAllIcon {
-	width: 18px;
-	height: 18px;
-	transition: transform 200ms var(--ab-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.seeAll:hover {
-		background: #1a1c20;
-	}
-	.seeAll:hover .seeAllIcon {
-		transform: translateX(2px);
-	}
-}
-
 /* Phones: the same 1.25-row grid, with the head a step tighter (the band's
-   neighbours use 12/20px under the headline) and the two actions stacked at
-   one width instead of two different widths wrapping. */
+   neighbours use 12/20px under the headline). */
 @container explore (max-width: 639px) {
 	.band .head p.kicker {
 		margin-top: 12px;
 		font-size: 14px;
 	}
 
-	/* The two buttons stacked at one width, centred. */
-	.actions {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 10px;
-		width: min(100%, 280px);
-		margin-top: 20px;
-	}
-
-	.actions > * {
-		width: 100%;
-		justify-content: center;
-	}
-
-	/* The band's cards are 308 wide
-	   (25px band insets), ALL of them stacked 20px apart, with "See all" as a
-	   plain pill under the last one: no cut row and no fade on a phone. */
+	/* The band's cards are 308 wide (25px band insets), ALL of them stacked
+	   20px apart: no cut row and no fade on a phone. */
 	.band {
 		padding-inline: 25px;
 	}
@@ -416,13 +338,8 @@ section.band.band {
 	.fade {
 		position: static;
 		height: auto;
-		padding-block: 32px 25px;
+		padding-block: 0 25px;
 		background: none;
-	}
-
-	/* A 44px touch target. */
-	.seeAll {
-		min-height: 44px;
 	}
 }
 
@@ -456,12 +373,8 @@ section.band.band {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.media,
-	.seeAllIcon {
+	.media {
 		transition: none;
-	}
-	.tileLink:hover .media {
-		transform: none;
 	}
 }
 
