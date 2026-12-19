@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const openYap = vi.fn();
+const { openYap } = vi.hoisted(() => ({ openYap: vi.fn() }));
 vi.mock('../primitives/yap-store', () => ({ openYap }));
 
 import { yapMessage, yapThread } from './actions';

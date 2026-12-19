@@ -2,8 +2,8 @@ import { openYap } from '../primitives/yap-store';
 import { rowLine, threadToYap, YAP_ROW } from './dom';
 
 const rowOf = (messageId: string) =>
-  document.querySelector(
-    `[data-message-id="${CSS.escape(messageId)}"]${YAP_ROW}`
+  [...document.querySelectorAll<HTMLElement>(YAP_ROW)].find(
+    (row) => row.dataset.messageId === messageId
   );
 
 /** Yap one message, from its action menu (also the phone path, where text selection is off). */
