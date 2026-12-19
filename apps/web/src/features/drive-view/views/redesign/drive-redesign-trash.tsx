@@ -1,3 +1,7 @@
+import {
+  ImportedShelfRows,
+  useImportedShelf,
+} from '@app/features/quewd-data/imported-shelf-view';
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
@@ -21,10 +25,6 @@ import { driveKindLabel } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { driveItemKind } from '../../core/drive-items';
-import {
-  ImportedShelfRows,
-  useImportedShelf,
-} from '@app/features/quewd-data/imported-shelf-view';
 import {
   type DriveTrashItem,
   filterTrashItems,

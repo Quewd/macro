@@ -11,8 +11,7 @@ import type { QuewdItem } from './model';
 export function useQuewdStarred() {
   const query = useQuery(() => ({
     queryKey: ['quewd', 'starred'],
-    queryFn: async () =>
-      (await quewdDrive().starred()).items,
+    queryFn: async () => (await quewdDrive().starred()).items,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   }));
@@ -26,8 +25,7 @@ export function useQuewdStarred() {
 export function useQuewdTrash() {
   const query = useQuery(() => ({
     queryKey: ['quewd', 'trash'],
-    queryFn: async () =>
-      (await quewdDrive().trash()).items,
+    queryFn: async () => (await quewdDrive().trash()).items,
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   }));

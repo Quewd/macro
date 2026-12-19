@@ -1,4 +1,8 @@
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
+import {
+  ImportedShelfRows,
+  useImportedShelf,
+} from '@app/features/quewd-data/imported-shelf-view';
 import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { createScrollTopFade } from '@core/util/createScrollTopFade';
@@ -19,10 +23,6 @@ import { driveKindLabel } from '../../components/redesign/kind-label';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { driveItemKind } from '../../core/drive-items';
-import {
-  ImportedShelfRows,
-  useImportedShelf,
-} from '@app/features/quewd-data/imported-shelf-view';
 
 type ResolvedFavorite = {
   favorite: Favorite;

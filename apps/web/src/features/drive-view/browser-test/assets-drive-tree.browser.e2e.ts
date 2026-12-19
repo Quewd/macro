@@ -443,8 +443,12 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   await main.getByRole('button', { name: 'Sort by Name' }).click();
   // Sort menu still offers date modified and date created.
   await main.getByRole('button', { name: 'Sort', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Date modified' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Date created' })).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date modified' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date created' })
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await shot(page, 'list-columns');
   // Hover shows Share, Download, Rename and Star quick icons.

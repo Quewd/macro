@@ -5,6 +5,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
+import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import TaskIcon from '@icon/system/regular/check-square.svg';
 import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
@@ -15,13 +16,12 @@ import InfoIcon from '@icon/system/regular/info.svg';
 import LinkIcon from '@icon/system/regular/link.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SortIcon from '@icon/system/regular/sort-ascending.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import ShareIcon from '@icon/system/regular/user-plus.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
-import { Button, cn, Dropdown } from '@ui';
 import { useQueryClient } from '@tanstack/solid-query';
+import { Button, cn, Dropdown } from '@ui';
 import { For, type JSX, Show } from 'solid-js';
 import {
   askIq,
@@ -33,11 +33,6 @@ import {
   startShare,
 } from './imported-actions';
 import { startMove, startRename } from './imported-edit-ui';
-import {
-  isImportedStarred,
-  setImportedStar,
-  setImportedTrashed,
-} from './imported-shelf';
 import type { EditTarget } from './imported-edits';
 import {
   clearImportedSelection,
@@ -46,6 +41,11 @@ import {
   selectAllImported,
   selectImported,
 } from './imported-selection';
+import {
+  isImportedStarred,
+  setImportedStar,
+  setImportedTrashed,
+} from './imported-shelf';
 import { type ImportedSort, importedSort, sortBy } from './imported-sort';
 
 /**
@@ -330,69 +330,66 @@ export function ImportedRow(props: {
                     <IQOutlineIcon class="size-3.5 shrink-0" />
                     <span>{t('drive.itemAskIq')}</span>
                   </Dropdown.Item>
-                    <Dropdown.Sub gutter={4}>
-                      <Dropdown.SubTrigger class="gap-2">
-                        <ShareIcon
+                  <Dropdown.Sub gutter={4}>
+                    <Dropdown.SubTrigger class="gap-2">
+                      <ShareIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                      <span class="flex-1">{t('drive.itemShare')}</span>
+                    </Dropdown.SubTrigger>
+                    <Dropdown.SubContent class="min-w-48">
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            copyReviewLink(source()()),
+                            'quewd-copy-link'
+                          )
+                        }
+                      >
+                        <LinkIcon
                           class="size-3.5 shrink-0"
                           aria-hidden="true"
                         />
-                        <span class="flex-1">{t('drive.itemShare')}</span>
-                      </Dropdown.SubTrigger>
-                      <Dropdown.SubContent class="min-w-48">
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              copyReviewLink(source()()),
-                              'quewd-copy-link'
-                            )
-                          }
-                        >
-                          <LinkIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareCopyLink')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'chat')}
-                        >
-                          <ChatIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareChatSend')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'task')}
-                        >
-                          <TaskIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareTaskCreate')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              makeReviewLink(source()()).then((link) => {
-                                window.location.href = mailtoLink(
-                                  source()().name,
-                                  link
-                                );
-                              }),
-                              'quewd-email-link'
-                            )
-                          }
-                        >
-                          <MailIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareEmailLink')}</span>
-                        </Dropdown.Item>
-                      </Dropdown.SubContent>
-                    </Dropdown.Sub>
-                  </>
+                        <span>{t('drive.shareCopyLink')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'chat')}
+                      >
+                        <ChatIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareChatSend')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'task')}
+                      >
+                        <TaskIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareTaskCreate')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            makeReviewLink(source()()).then((link) => {
+                              window.location.href = mailtoLink(
+                                source()().name,
+                                link
+                              );
+                            }),
+                            'quewd-email-link'
+                          )
+                        }
+                      >
+                        <MailIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareEmailLink')}</span>
+                      </Dropdown.Item>
+                    </Dropdown.SubContent>
+                  </Dropdown.Sub>
+                </>
               )}
             </Show>
             <Dropdown.Sub gutter={4}>

@@ -413,7 +413,8 @@ export default {
   importedTrashFailed: 'Could not move to Trash. Nothing was changed.',
   importedRestoreFailed: 'Could not restore. Nothing was changed.',
   importedTrashTitle: 'In Trash',
-  importedTrashNote: 'Nothing is deleted. Restore brings it back with what was in it.',
+  importedTrashNote:
+    'Nothing is deleted. Restore brings it back with what was in it.',
   importedRestore: 'Restore',
   folderZipPreparing: 'Preparing {{name}}.zip',
   folderZipTooBig:
