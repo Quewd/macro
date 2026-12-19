@@ -1,8 +1,8 @@
+import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { GlobalAppStateProvider } from '@components/app/GlobalAppState';
 import type { BlockOrchestrator } from '@core/orchestrator';
 import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
-import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { UploadsSearchResults } from '../views/shared/uploads-search-results';
 import '@fontsource-variable/inter';
 import '@app/index.css';

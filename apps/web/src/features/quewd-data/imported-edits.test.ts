@@ -193,9 +193,7 @@ it('an edited row keeps its date: the answer has none', async () => {
   };
   client.setQueryData(['quewd', 'items', 'file'], [dated]);
   edit.mockResolvedValue({
-    items: [
-      { quewdId: 'a', kind: 'file', metadata: { name: 'final.mp4' } },
-    ],
+    items: [{ quewdId: 'a', kind: 'file', metadata: { name: 'final.mp4' } }],
     descendants: 0,
   });
 
