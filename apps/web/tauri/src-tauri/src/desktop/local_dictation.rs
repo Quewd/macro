@@ -147,6 +147,11 @@ pub(crate) async fn local_dictation_transcribe(
     let InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected raw audio bytes".into());
     };
+    // Refuse before decoding: five minutes of 16 kHz f32 is the longest take.
+    const MAX_BYTES: usize = 16_000 * 300 * 4;
+    if bytes.len() > MAX_BYTES {
+        return Err("the recording is too long".into());
+    }
     #[cfg(target_os = "macos")]
     {
         let pcm = imp::pcm_from_le_bytes(bytes).ok_or("audio is not a whole number of samples")?;
