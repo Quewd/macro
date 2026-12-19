@@ -167,6 +167,17 @@ export async function openChatWithInputReplacingSplit(
   await createAndOpenAgent({ input: initialInput, replaceSplit: splitHandle });
 }
 
+/**
+ * Open a new agent session that sends `message` once it is ready and is told
+ * `instructions` privately (kept out of the transcript).
+ */
+export async function openChatWithMessageAndContext(
+  message: string,
+  instructions: string
+) {
+  return createAndOpenAgent({ message, instructions });
+}
+
 /** Open a new agent session and send `message` once it is ready. */
 export async function openChatWithMessage(message: string) {
   await createAndOpenAgent({ message });

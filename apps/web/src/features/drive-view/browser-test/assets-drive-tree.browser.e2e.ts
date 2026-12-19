@@ -415,7 +415,7 @@ for (const width of [1440, 1024, 760]) {
   });
 }
 
-test('imported files show type and size, and sort by a column like Drive', async ({
+test('imported rows have no size column, show date created, and open a Drive-style menu', async ({
   page,
 }) => {
   await openFixture(page);
@@ -428,41 +428,59 @@ test('imported files show type and size, and sort by a column like Drive', async
   await page.keyboard.press('Escape');
   const rows = main.locator('[data-quewd-file-row]');
   await expect(rows.first()).toBeVisible();
-  const order = async () =>
-    rows.evaluateAll((all) =>
-      all.map((row) => ({
-        name: row.getAttribute('title') ?? '',
-        size: row.lastElementChild?.textContent ?? '',
-      }))
-    );
-  const toBytes = (shown: string) => {
-    const [value, unit] = shown.split(' ');
-    const power = ['KB', 'MB', 'GB', 'TB'].indexOf(unit ?? '') + 1;
-    return Number(value) * 1024 ** power;
-  };
-  const before = await order();
-  expect(
-    before.every((row) => /^\d+(\.\d)? (KB|MB|GB|TB)$/.test(row.size))
-  ).toBe(true);
-  await main.getByRole('button', { name: 'Sort by Size' }).click();
-  const bySize = await order();
-  const sizes = bySize.map((row) => toBytes(row.size));
-  expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+  // No size column, in the header or in any row.
+  await expect(main.locator('[data-column="size"]')).toHaveCount(0);
   await expect(
-    main.getByRole('button', { name: 'Sort by Size' })
-  ).toHaveAttribute('aria-sort', 'descending');
-  await shot(page, 'list-sorted-by-size');
-  // Again turns it round; Name goes back to A to Z.
-  await main.getByRole('button', { name: 'Sort by Size' }).click();
-  const smallFirst = (await order()).map((row) => toBytes(row.size));
-  expect(smallFirst).toEqual([...smallFirst].sort((a, b) => a - b));
-  await expect(
-    main.getByRole('button', { name: 'Sort by Size' })
-  ).toHaveAttribute('aria-sort', 'ascending');
+    main.getByRole('button', { name: 'Sort by File size' })
+  ).toHaveCount(0);
+  // Date created is the date column and sorts.
+  const created = main.getByRole('button', { name: 'Sort by Date created' });
+  await expect(created).toBeVisible();
+  await created.click();
+  await expect(created).toHaveAttribute('aria-sort', 'descending');
+  await created.click();
+  await expect(created).toHaveAttribute('aria-sort', 'ascending');
   await main.getByRole('button', { name: 'Sort by Name' }).click();
-  expect((await order()).map((row) => row.name)).toEqual(
-    before.map((row) => row.name)
-  );
+  // Sort menu still offers date modified and date created.
+  await main.getByRole('button', { name: 'Sort', exact: true }).click();
+  await expect(page.getByRole('menuitem', { name: 'Date modified' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Date created' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await shot(page, 'list-columns');
+  // Hover shows Share, Download and Rename quick icons.
+  const row = rows.first();
+  await row.hover();
+  for (const quick of ['share', 'download', 'rename'])
+    await expect(row.locator(`[data-quick="${quick}"]`)).toBeVisible();
+  await shot(page, 'row-hover-icons');
+  // The three dots hold the full menu.
+  await row.locator('[data-imported-more]').click();
+  const menu = page.locator('[data-imported-menu]');
+  for (const name of [
+    'Open',
+    'Download',
+    'Rename',
+    'Ask iQ',
+    'Share',
+    'Organize',
+    'File information',
+  ])
+    await expect(menu.getByRole('menuitem', { name })).toBeVisible();
+  await shot(page, 'row-menu-full');
+  await menu.getByRole('menuitem', { name: 'Share' }).hover();
+  for (const name of ['Copy link', 'Send in chat', 'Create task', 'Email link'])
+    await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  await shot(page, 'row-menu-share');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  // File information opens with created and modified lines.
+  await row.locator('[data-imported-more]').click();
+  await page
+    .locator('[data-imported-menu]')
+    .getByRole('menuitem', { name: 'File information' })
+    .click();
+  await expect(page.locator('[data-quewd-info]')).toContainText('Created');
+  await shot(page, 'file-information');
 });
 
 test('search finds folders first, then files, and the folder path opens that folder', async ({

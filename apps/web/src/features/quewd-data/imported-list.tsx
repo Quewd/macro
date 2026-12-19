@@ -6,11 +6,20 @@ import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
 import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
+import InfoIcon from '@icon/system/regular/info.svg';
+import LinkIcon from '@icon/system/regular/link.svg';
+import MailIcon from '@icon/system/regular/envelope-simple.svg';
+import ChatIcon from '@icon/system/regular/chat-circle.svg';
+import TaskIcon from '@icon/system/regular/check-square.svg';
+import ShareIcon from '@icon/system/regular/user-plus.svg';
+import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SortIcon from '@icon/system/regular/sort-ascending.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { Button, cn, Dropdown } from '@ui';
 import { For, type JSX, Show } from 'solid-js';
+import { copyReviewLink, type ItemSource, startInfo, startShare, askIq, makeReviewLink, mailtoLink } from './imported-actions';
 import { startMove, startRename } from './imported-edit-ui';
 import type { EditTarget } from './imported-edits';
 import {
@@ -21,7 +30,6 @@ import {
   selectImported,
 } from './imported-selection';
 import {
-  formatFileSize,
   type ImportedSort,
   importedSort,
   sortBy,
@@ -90,15 +98,13 @@ const LAYOUT = {
     kind: undefined,
     owner: 'w-36 shrink-0 items-center max-md:hidden',
     date: 'w-32 shrink-0 max-sm:hidden',
-    size: 'w-24 shrink-0 max-md:hidden',
-    actions: 'w-24',
+    actions: 'w-32',
   },
   owned: {
     kind: 'hidden w-24 shrink-0 truncate @min-[640px]/drive-list:block',
     owner: 'hidden w-28 shrink-0 items-center @min-[880px]/drive-list:flex',
     date: 'hidden w-24 shrink-0 @min-[520px]/drive-list:block',
-    size: undefined,
-    actions: 'w-20',
+    actions: 'w-28',
   },
 } as const;
 
@@ -119,7 +125,7 @@ function OwnerCell() {
 
 /**
  * One row of a folder's list, as in Drive: icon and name, owner, date
- * modified, file size, with a hairline under it. Hover lightens the row and
+ * created, with a hairline under it. Hover lightens the row and
  * shows its quick actions; a click turns it blue with a bright outline and
  * fills the folder icon.
  */
@@ -129,8 +135,7 @@ export function ImportedRow(props: {
   folder?: boolean;
   /** A file's own icon; a folder draws the folder. */
   icon?: JSX.Element;
-  modified?: string;
-  size?: number;
+  created?: string;
   typeLabel?: string;
   layout?: ImportedLayout;
   target: () => EditTarget;
@@ -138,6 +143,8 @@ export function ImportedRow(props: {
   preview?: () => void;
   /** Saves the file to the device; folders have none. */
   download?: () => void;
+  /** What Share, Ask iQ and Information work on. */
+  source?: () => ItemSource;
   /** Marks the row for tests and for the code that finds it. */
   mark: string;
 }) {
@@ -202,20 +209,10 @@ export function ImportedRow(props: {
         class={cn('text-xs tabular-nums text-ink-muted', columns().date)}
         data-column="date"
       >
-        <Show when={props.modified} fallback={EM_DASH}>
+        <Show when={props.created} fallback={EM_DASH}>
           {(date) => formatRelativeTimestamp(new Date(date()))}
         </Show>
       </span>
-      <Show when={columns().size}>
-        {(size) => (
-          <span
-            class={cn('text-xs tabular-nums text-ink-muted', size())}
-            data-column="size"
-          >
-            {props.folder ? EM_DASH : formatFileSize(props.size ?? 0)}
-          </span>
-        )}
-      </Show>
       <div
         class={cn(
           'flex shrink-0 items-center justify-end gap-0.5',
@@ -226,12 +223,24 @@ export function ImportedRow(props: {
         onKeyDown={(event) => event.stopPropagation()}
       >
         <span class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 touch:hidden">
+          <Show when={props.source && !props.folder}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={t('drive.itemShare')}
+              data-quick="share"
+              onClick={() => startShare(props.source!())}
+            >
+              <ShareIcon class="size-3.5" aria-hidden="true" />
+            </Button>
+          </Show>
           <Show when={props.download}>
             {(download) => (
               <Button
                 variant="ghost"
                 size="icon-xs"
                 aria-label={t('drive.importedDownload')}
+                data-quick="download"
                 onClick={download()}
               >
                 <DownloadIcon class="size-3.5" aria-hidden="true" />
@@ -242,6 +251,7 @@ export function ImportedRow(props: {
             variant="ghost"
             size="icon-xs"
             aria-label={t('drive.rename')}
+            data-quick="rename"
             onClick={() => startRename(props.target())}
           >
             <PencilIcon class="size-3.5" aria-hidden="true" />
@@ -257,7 +267,7 @@ export function ImportedRow(props: {
           >
             <DotsIcon class="size-3.5" aria-hidden="true" />
           </Dropdown.Trigger>
-          <Dropdown.Content class="min-w-44">
+          <Dropdown.Content class="min-w-52" data-imported-menu="">
             <Dropdown.Item onSelect={props.open}>
               <span>{t('drive.importedOpen')}</span>
             </Dropdown.Item>
@@ -273,10 +283,73 @@ export function ImportedRow(props: {
               <PencilIcon class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{t('drive.rename')}</span>
             </Dropdown.Item>
-            <Dropdown.Item onSelect={() => startMove(props.target())}>
-              <FolderIcon class="size-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('drive.move')}</span>
-            </Dropdown.Item>
+            <Show when={props.source}>
+              {(source) => (
+                <>
+                  <Dropdown.Item onSelect={() => fireAndForget(askIq(source()()), 'quewd-ask-iq')}>
+                    <IQOutlineIcon class="size-3.5 shrink-0" />
+                    <span>{t('drive.itemAskIq')}</span>
+                  </Dropdown.Item>
+                  <Show when={!props.folder}>
+                    <Dropdown.Sub gutter={4}>
+                      <Dropdown.SubTrigger class="gap-2">
+                        <ShareIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                        <span class="flex-1">{t('drive.itemShare')}</span>
+                      </Dropdown.SubTrigger>
+                      <Dropdown.SubContent class="min-w-48">
+                        <Dropdown.Item onSelect={() => fireAndForget(copyReviewLink(source()().id), 'quewd-copy-link')}>
+                          <LinkIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t('drive.shareCopyLink')}</span>
+                        </Dropdown.Item>
+                        <Dropdown.Item onSelect={() => startShare(source()(), 'chat')}>
+                          <ChatIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t('drive.shareChatSend')}</span>
+                        </Dropdown.Item>
+                        <Dropdown.Item onSelect={() => startShare(source()(), 'task')}>
+                          <TaskIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t('drive.shareTaskCreate')}</span>
+                        </Dropdown.Item>
+                        <Dropdown.Item
+                          onSelect={() =>
+                            fireAndForget(
+                              makeReviewLink(source()().id).then((link) => {
+                                window.location.href = mailtoLink(source()().name, link);
+                              }),
+                              'quewd-email-link'
+                            )
+                          }
+                        >
+                          <MailIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t('drive.shareEmailLink')}</span>
+                        </Dropdown.Item>
+                      </Dropdown.SubContent>
+                    </Dropdown.Sub>
+                  </Show>
+                </>
+              )}
+            </Show>
+            <Dropdown.Sub gutter={4}>
+              <Dropdown.SubTrigger class="gap-2">
+                <FolderIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                <span class="flex-1">{t('drive.itemOrganize')}</span>
+              </Dropdown.SubTrigger>
+              <Dropdown.SubContent class="min-w-44">
+                <Dropdown.Item onSelect={() => startMove(props.target())}>
+                  <FolderIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>{t('drive.move')}</span>
+                </Dropdown.Item>
+              </Dropdown.SubContent>
+            </Dropdown.Sub>
+            <Show when={props.source}>
+              {(source) => (
+                <Dropdown.Item onSelect={() => startInfo(source()())}>
+                  <InfoIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {props.folder ? t('drive.folderInfo') : t('drive.itemInfo')}
+                  </span>
+                </Dropdown.Item>
+              )}
+            </Show>
           </Dropdown.Content>
         </Dropdown>
       </div>
@@ -287,14 +360,14 @@ export function ImportedRow(props: {
 const SORTS: { by: ImportedSort['by']; label: () => string }[] = [
   { by: 'name', label: () => t('drive.columnName') },
   { by: 'owner', label: () => t('drive.columnOwner') },
+  { by: 'created', label: () => t('drive.columnDateCreated') },
   { by: 'date', label: () => t('drive.columnDateModified') },
-  { by: 'size', label: () => t('drive.columnFileSize') },
   { by: 'type', label: () => t('drive.columnType') },
 ];
 
 /**
  * The column titles every folder's list opens with: Name, Owner, Date
- * modified, File size, and Sort at the right. A click on a title sorts by it;
+ * created, and Sort at the right. A click on a title sorts by it;
  * a second click turns the order round.
  */
 export function ImportedColumns(props: {
@@ -364,15 +437,10 @@ export function ImportedColumns(props: {
       </Show>
       {column('owner', t('drive.columnOwner'), cn('flex', columns().owner))}
       {column(
-        'date',
-        t('drive.columnDateModified'),
+        'created',
+        t('drive.columnDateCreated'),
         cn('flex', columns().date)
       )}
-      <Show when={columns().size}>
-        {(size) =>
-          column('size', t('drive.columnFileSize'), cn('flex', size()))
-        }
-      </Show>
       <div class={cn('flex shrink-0 justify-end', columns().actions)}>
         <Show when={sortable()}>
           <Dropdown placement="bottom-end">
@@ -529,9 +597,6 @@ export function ImportedCategoryRow(props: {
         <OwnerCell />
       </span>
       <span class={cn('text-xs text-ink-muted', LAYOUT.drive.date)}>
-        {EM_DASH}
-      </span>
-      <span class={cn('text-xs text-ink-muted', LAYOUT.drive.size)}>
         {EM_DASH}
       </span>
       <span class={cn('flex shrink-0 justify-end', LAYOUT.drive.actions)}>

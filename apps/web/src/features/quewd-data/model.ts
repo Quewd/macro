@@ -26,6 +26,8 @@ export type QuewdFile = {
   folderId?: string;
   /** When the file last changed, if the library said. */
   modified?: string;
+  /** When the file was made, if the library said. */
+  created?: string;
 };
 
 export type QuewdClient = { id: string; name: string };
@@ -51,6 +53,7 @@ export function toFile(item: QuewdItem): QuewdFile {
     size: typeof m.size === 'number' ? m.size : 0,
     folderId: str(m.folderId),
     modified: str(m.modifiedAt) ?? str(m.updatedAt) ?? str(m.createdAt),
+    created: str(m.createdAt),
   };
 }
 

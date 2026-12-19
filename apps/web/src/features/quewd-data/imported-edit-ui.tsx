@@ -10,6 +10,9 @@ import { thrownResultErrorHasCode } from '@core/util/result';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import MoveIcon from '@icon/system/regular/arrows-out-cardinal.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
+import InfoIcon from '@icon/system/regular/info.svg';
+import ShareIcon from '@icon/system/regular/user-plus.svg';
+import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
@@ -23,6 +26,13 @@ import {
   Show,
   Switch,
 } from 'solid-js';
+import {
+  askIq,
+  ImportedActionDialogs,
+  type ItemSource,
+  startInfo,
+  startShare,
+} from './imported-actions';
 import { FOLDER_TAKEN, type QuewdChange } from './drive-api';
 import {
   applyChanges,
@@ -81,6 +91,8 @@ export const startMove = (target: EditTarget) =>
  */
 export function ImportedItemMenu(props: {
   target: () => EditTarget;
+  /** Ask iQ, Share and Information work on this; none leaves them out. */
+  source?: () => ItemSource;
   children: JSX.Element;
 }) {
   return (
@@ -100,6 +112,35 @@ export function ImportedItemMenu(props: {
             text={t('entityActions.moveToFolder')}
             onClick={() => setEditing({ kind: 'move', target: props.target() })}
           />
+          <Show when={props.source}>
+            {(source) => (
+              <>
+                <MenuItem
+                  icon={IQOutlineIcon}
+                  text={t('drive.itemAskIq')}
+                  onClick={() =>
+                    fireAndForget(askIq(source()()), 'quewd-ask-iq')
+                  }
+                />
+                <Show when={source()().kind === 'file'}>
+                  <MenuItem
+                    icon={ShareIcon}
+                    text={t('drive.itemShare')}
+                    onClick={() => startShare(source()())}
+                  />
+                </Show>
+                <MenuItem
+                  icon={InfoIcon}
+                  text={
+                    source()().kind === 'file'
+                      ? t('drive.itemInfo')
+                      : t('drive.folderInfo')
+                  }
+                  onClick={() => startInfo(source()())}
+                />
+              </>
+            )}
+          </Show>
         </ContextMenuContent>
       </ContextMenu.Portal>
     </ContextMenu>
@@ -153,6 +194,8 @@ export function ImportedEditDialogs() {
   const client = useQueryClient();
   const close = () => setEditing(undefined);
   return (
+    <>
+    <ImportedActionDialogs />
     <Dialog
       open={Boolean(editing())}
       onOpenChange={(open) => !open && close()}
@@ -246,6 +289,7 @@ export function ImportedEditDialogs() {
         </Match>
       </Switch>
     </Dialog>
+    </>
   );
 }
 

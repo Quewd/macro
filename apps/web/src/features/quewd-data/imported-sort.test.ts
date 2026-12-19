@@ -1,6 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
 import {
-  formatFileSize,
   importedSort,
   setImportedSort,
   sortBy,
@@ -40,15 +39,21 @@ it('sorts by name with numbers by value, either way round', () => {
   ]);
 });
 
-it('sorts by size biggest first, ties by name', () => {
-  sortBy('size');
-  expect(importedSort()).toEqual({ by: 'size', dir: 'desc' });
-  expect(names(sortQuewdFiles(files, importedSort(), typeOf))).toEqual([
-    'a 10.png',
-    'b 10.mov',
-    'a 2.png',
-    'c.pdf',
-  ]);
+it('sorts by date created newest first, ties by name', () => {
+  sortBy('created');
+  expect(importedSort()).toEqual({ by: 'created', dir: 'desc' });
+  const dated = files.map((file, i) => ({
+    ...file,
+    created: `2026-01-0${i + 1}`,
+    modified: `2026-02-0${4 - i}`,
+  }));
+  expect(names(sortQuewdFiles(dated, importedSort(), typeOf))).toEqual(
+    [...dated].reverse().map((file) => file.name)
+  );
+  sortBy('date');
+  expect(names(sortQuewdFiles(dated, importedSort(), typeOf))).toEqual(
+    dated.map((file) => file.name)
+  );
 });
 
 it('sorts by type, ties by name', () => {
@@ -62,18 +67,9 @@ it('sorts by type, ties by name', () => {
 });
 
 it('keeps the choice for the next visit', () => {
-  sortBy('size');
+  sortBy('created');
   expect(JSON.parse(localStorage.getItem('quewd:assets-sort') ?? '')).toEqual({
-    by: 'size',
+    by: 'created',
     dir: 'desc',
   });
-});
-
-it('shows sizes the way Drive does', () => {
-  expect(formatFileSize(0)).toBe('—');
-  expect(formatFileSize(500)).toBe('1 KB');
-  expect(formatFileSize(512 * 1024)).toBe('512 KB');
-  expect(formatFileSize(3.4 * 1024 * 1024)).toBe('3.4 MB');
-  expect(formatFileSize(1.25 * 1024 ** 3)).toBe('1.3 GB');
-  expect(formatFileSize(40 * 1024 ** 3)).toBe('40 GB');
 });

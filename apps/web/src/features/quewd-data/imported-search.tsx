@@ -26,7 +26,6 @@ import { ImportedEditDialogs, ImportedItemMenu } from './imported-edit-ui';
 import type { EditTarget } from './imported-edits';
 import { quewdTypeLabel } from './imported-files';
 import { quewdFileAsEntity } from './imported-media';
-import { formatFileSize } from './imported-sort';
 import { type QuewdFile, type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
@@ -283,7 +282,7 @@ function SearchRow(props: {
             <span class="truncate text-sm text-ink">{name()}</span>
             <span class="truncate text-xs text-ink-muted">
               {file()
-                ? `${quewdTypeLabel(file()!)} · ${formatFileSize(file()!.size)}`
+                ? quewdTypeLabel(file()!)
                 : t('drive.importedFolderKind')}
             </span>
           </span>

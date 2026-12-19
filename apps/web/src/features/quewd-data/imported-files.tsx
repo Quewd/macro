@@ -4,7 +4,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import { useQueryClient } from '@tanstack/solid-query';
+import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
@@ -30,6 +30,7 @@ import {
 import { driveItemKind } from '../drive-view/core/drive-items';
 import type { DriveMediaAlbum } from '../drive-view/core/drive-media-albums';
 import { DriveThumbnail } from '../drive-view/thumbnails/drive-thumbnail';
+import type { ItemSource } from './imported-actions';
 import {
   folderTarget,
   ImportedEditDialogs,
@@ -200,7 +201,10 @@ export function QuewdFileCard(props: {
   const entity = () => quewdFileAsEntity(props.file);
   const kind = () => driveItemKind(entity());
   return (
-    <ImportedItemMenu target={() => fileTarget(props.file)}>
+    <ImportedItemMenu
+      target={() => fileTarget(props.file)}
+      source={() => fileSource(props.file)}
+    >
       <div
         role="gridcell"
         tabIndex={0}
@@ -253,7 +257,10 @@ export function QuewdFolderCard(props: {
   const open = () => (props.onOpen ?? openQuewdFolder)(props.id);
   const client = useQueryClient();
   return (
-    <ImportedItemMenu target={() => folderTarget(client, props.id, props.name)}>
+    <ImportedItemMenu
+      target={() => folderTarget(client, props.id, props.name)}
+      source={() => folderSource(client, props.id, props.name)}
+    >
       <div
         role="gridcell"
         tabIndex={0}
@@ -297,7 +304,10 @@ export function QuewdFolderRow(props: {
 }) {
   const client = useQueryClient();
   return (
-    <ImportedItemMenu target={() => folderTarget(client, props.id, props.name)}>
+    <ImportedItemMenu
+      target={() => folderTarget(client, props.id, props.name)}
+      source={() => folderSource(client, props.id, props.name)}
+    >
       <ImportedRow
         mark="data-quewd-folder-row"
         id={props.id}
@@ -306,6 +316,7 @@ export function QuewdFolderRow(props: {
         layout={props.layout}
         typeLabel={t('drive.importedFolderKind')}
         target={() => folderTarget(client, props.id, props.name)}
+        source={() => folderSource(client, props.id, props.name)}
         open={() => props.onOpen(props.id)}
       />
     </ImportedItemMenu>
@@ -319,14 +330,17 @@ export function QuewdFileRow(props: {
   layout?: ImportedLayout;
 }) {
   return (
-    <ImportedItemMenu target={() => fileTarget(props.file)}>
+    <ImportedItemMenu
+      target={() => fileTarget(props.file)}
+      source={() => fileSource(props.file)}
+    >
       <ImportedRow
         mark="data-quewd-file-row"
         id={props.file.id}
         name={props.file.name}
         icon={glyph(props.file, 'size-6 shrink-0')}
-        modified={props.file.modified}
-        size={props.file.size}
+        created={props.file.created}
+        source={() => fileSource(props.file)}
         typeLabel={quewdTypeLabel(props.file)}
         layout={props.layout}
         target={() => fileTarget(props.file)}
@@ -337,6 +351,25 @@ export function QuewdFileRow(props: {
     </ImportedItemMenu>
   );
 }
+
+/** An imported file as Ask iQ, Share and Information see it. */
+const fileSource = (file: QuewdFile): ItemSource => ({
+  kind: 'file',
+  id: file.id,
+  name: file.name,
+  file,
+  typeLabel: quewdTypeLabel(file),
+});
+
+/** An imported folder as Ask iQ and Information see it. */
+const folderSource = (
+  client: QueryClient,
+  id: string,
+  name: string
+): ItemSource => {
+  const target = folderTarget(client, id, name);
+  return { kind: 'folder', id, name: target.name, path: target.path };
+};
 
 /** An imported file as Rename and Move see it. */
 const fileTarget = (file: QuewdFile): EditTarget => ({
