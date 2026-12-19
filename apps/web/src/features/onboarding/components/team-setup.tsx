@@ -1,3 +1,4 @@
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { Index, type JSX, Show } from 'solid-js';
@@ -21,7 +22,9 @@ export function TeamSetup(props: {
         </h1>
         <h2 class="mt-6 max-w-[440px] text-sm font-normal leading-6 text-ink-muted text-balance sm:text-[15px]">
           {props.subtitle ??
-            'Bring your team into one workspace. Choose Free or upgrade for more AI and storage.'}
+            (isNativeStore()
+              ? 'Bring your team into one workspace.'
+              : 'Bring your team into one workspace. Choose Free or upgrade for more AI and storage.')}
         </h2>
       </header>
       <div class="mt-9 w-full">{props.children}</div>

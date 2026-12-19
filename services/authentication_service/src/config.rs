@@ -47,6 +47,9 @@ maybe_env_vars! {
     /// Browser-reachable FusionAuth origin used for OAuth authorization redirects.
     pub struct FusionAuthPublicUrl;
     pub struct MicrosoftClientId;
+    /// Apple Sign in services ID. Set only once Apple sign-in is configured
+    /// in FusionAuth; until then the sign-in page does not offer Apple.
+    pub struct AppleSignInClientId;
     pub struct MicrosoftClientSecret;
     pub struct MicrosoftTenantId;
     pub struct MicrosoftTokenKmsKeyId;
@@ -197,6 +200,8 @@ pub struct Config {
     pub google_client_secret_key: GoogleClientSecretKey,
     /// Microsoft OAuth client ID.
     pub microsoft_client_id: MicrosoftClientId,
+    /// Apple Sign in services ID (`APPLE_SIGN_IN_CLIENT_ID`).
+    pub apple_sign_in_client_id: AppleSignInClientId,
     /// Microsoft OAuth client secret.
     pub microsoft_client_secret: MicrosoftClientSecret,
     /// Microsoft Entra tenant ID.

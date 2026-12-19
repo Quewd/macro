@@ -13,6 +13,7 @@ import {
 import type { TileMedia } from '../core/explore-model';
 import {
   cardPose,
+  clipTitle,
   HERO_CATEGORIES,
   type HeroClip,
   ringOffset,
@@ -390,7 +391,7 @@ function HeroStage(props: {
                 class="stage-card"
                 data-front={isFront() || undefined}
                 data-testid="explore-hero-card"
-                aria-label={clip().title}
+                aria-label={clipTitle(clip())}
                 style={{
                   transform: `translateX(${pose().x}px) translateZ(${pose().z}px) rotateY(${pose().rotateY}deg) scale(${pose().scale})`,
                   opacity: pose().opacity,
@@ -438,7 +439,7 @@ function HeroStage(props: {
                   {t('explore.hero_recreate')}
                 </Button>
                 <span class="card-caption">
-                  <b>{clip().title}</b>
+                  <b>{clipTitle(clip())}</b>
                 </span>
               </div>
             );

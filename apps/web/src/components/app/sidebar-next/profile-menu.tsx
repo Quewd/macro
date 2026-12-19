@@ -18,6 +18,7 @@ import { UserIcon } from '@core/component/UserIcon';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { openExternalUrl } from '@core/util/url';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import EmailIcon from '@icon/system/regular/envelope-simple.svg';
@@ -243,7 +244,7 @@ export function ProfileMenuButton() {
                 </Dropdown.Item>
               )}
             </Show>
-            <Show when={tier() === 'free'}>
+            <Show when={tier() === 'free' && !isNativeStore()}>
               <Dropdown.Item
                 class="gap-2"
                 onSelect={actions.billing}
@@ -253,14 +254,16 @@ export function ProfileMenuButton() {
                 <span class="flex-1">{t('settingsNav.upgradePlan')}</span>
               </Dropdown.Item>
             </Show>
-            <Dropdown.Item
-              class="gap-2"
-              onSelect={actions.orders}
-              data-profile-orders=""
-            >
-              <TagIcon class="size-4 shrink-0 text-ink-muted" />
-              <span class="flex-1">{t('orders.title')}</span>
-            </Dropdown.Item>
+            <Show when={!isNativeStore()}>
+              <Dropdown.Item
+                class="gap-2"
+                onSelect={actions.orders}
+                data-profile-orders=""
+              >
+                <TagIcon class="size-4 shrink-0 text-ink-muted" />
+                <span class="flex-1">{t('orders.title')}</span>
+              </Dropdown.Item>
+            </Show>
             <Dropdown.Item class="gap-2" onSelect={actions.settings}>
               <GearIcon class="size-4 shrink-0 text-ink-muted" />
               <span class="flex-1">{t('nav.settings')}</span>

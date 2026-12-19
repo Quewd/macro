@@ -70,7 +70,7 @@ export function Login(props: { signupMode?: boolean }) {
       <DesktopDragStrip />
       <AuthView
         intent={props.signupMode ? 'signup' : 'login'}
-        showApple={getNativeMobilePlatform() === 'ios'}
+        showApple={getNativeMobilePlatform() === 'ios' && providers().apple}
         showGoogle={providers().google}
         showMicrosoft={microsoftSignup().enabled && providers().microsoft}
         compact={virtualKeyboardVisible()}

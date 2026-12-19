@@ -13,10 +13,19 @@ describe('fetchSignInProviders', () => {
     const fetchFn = json({ google: true, microsoft: false });
     await expect(
       fetchSignInProviders('https://auth.example', fetchFn)
-    ).resolves.toEqual({ google: true, microsoft: false });
+    ).resolves.toEqual({ google: true, microsoft: false, apple: false });
     expect(fetchFn).toHaveBeenCalledWith(
       'https://auth.example/login/sso/providers'
     );
+  });
+
+  it('reads Apple when the auth service reports it, and treats a missing key as off', async () => {
+    await expect(
+      fetchSignInProviders(
+        'https://auth.example',
+        json({ google: false, microsoft: false, apple: true })
+      )
+    ).resolves.toEqual({ google: false, microsoft: false, apple: true });
   });
 
   it('offers no provider when the answer is missing or malformed', async () => {
@@ -41,13 +50,16 @@ describe('offeredSignInProviders', () => {
   it('follows the auth service on a public host', () => {
     expect(
       offeredSignInProviders(
-        { google: false, microsoft: false },
+        { google: false, microsoft: false, apple: false },
         'v2.quewd.com'
       )
-    ).toEqual({ google: false, microsoft: false });
+    ).toEqual({ google: false, microsoft: false, apple: false });
     expect(
-      offeredSignInProviders({ google: true, microsoft: true }, 'v2.quewd.com')
-    ).toEqual({ google: true, microsoft: true });
+      offeredSignInProviders(
+        { google: true, microsoft: true, apple: true },
+        'v2.quewd.com'
+      )
+    ).toEqual({ google: true, microsoft: true, apple: true });
   });
 
   it("keeps both on the stack's own machine, where its emulators answer", () => {
@@ -55,6 +67,7 @@ describe('offeredSignInProviders', () => {
       expect(offeredSignInProviders(NO_SIGN_IN_PROVIDERS, host)).toEqual({
         google: true,
         microsoft: true,
+        apple: false,
       });
   });
 

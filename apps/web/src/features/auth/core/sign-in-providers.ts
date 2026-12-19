@@ -3,11 +3,17 @@
  * provider as set up once it has a real OAuth client (`/login/sso/providers`),
  * so a button appears by itself when its provider is configured.
  */
-export type SignInProviders = { google: boolean; microsoft: boolean };
+export type SignInProviders = {
+  google: boolean;
+  microsoft: boolean;
+  /** Apple sign-in is set up; an older auth service omits it, which counts as off. */
+  apple: boolean;
+};
 
 export const NO_SIGN_IN_PROVIDERS: SignInProviders = {
   google: false,
   microsoft: false,
+  apple: false,
 };
 
 /** Until the auth service answers, or if it cannot, only email is offered. */
@@ -28,7 +34,11 @@ export async function fetchSignInProviders(
       typeof body.microsoft !== 'boolean'
     )
       return NO_SIGN_IN_PROVIDERS;
-    return { google: body.google, microsoft: body.microsoft };
+    return {
+      google: body.google,
+      microsoft: body.microsoft,
+      apple: 'apple' in body && body.apple === true,
+    };
   } catch {
     return NO_SIGN_IN_PROVIDERS;
   }
@@ -51,5 +61,7 @@ export function offeredSignInProviders(
     hostname === '127.0.0.1' ||
     hostname === '[::1]' ||
     hostname.endsWith('.localhost');
-  return sameMachine ? { google: true, microsoft: true } : configured;
+  return sameMachine
+    ? { google: true, microsoft: true, apple: configured.apple }
+    : configured;
 }

@@ -78,9 +78,9 @@ if (cmd === 'init') {
   process.exit(0);
 }
 
-if (!['create', 'seed', 'undo', 'delete-account'].includes(cmd ?? '') || !values.origin) {
+if (!['create', 'seed', 'onboard', 'undo', 'delete-account'].includes(cmd ?? '') || !values.origin) {
   console.log(
-    'Usage: bun reviewer-account.ts <init --email a@b | create|seed|undo|delete-account --origin https://host> [--dry-run]'
+    'Usage: bun reviewer-account.ts <init --email a@b | create|seed|onboard|undo|delete-account --origin https://host> [--dry-run]'
   );
   process.exit(1);
 }
@@ -146,6 +146,12 @@ const DEMO = {
   quip: 'Hello from the Quewd review account. Testing Quips.',
 };
 
+/** The reviewer lands in the app, not the onboarding flow. Safe to repeat. */
+async function markOnboardingDone() {
+  await send('POST', '/cognition/onboarding/complete', { skipped: true });
+  console.log('onboarding marked done');
+}
+
 async function seed() {
   const m = loadManifest();
   if (m.projects.length || m.documents.length || m.quips.length)
@@ -185,6 +191,7 @@ async function seed() {
     m.quips.push(q.id);
     saveManifest(m);
   }
+  await markOnboardingDone();
   console.log(`seeded: ${m.projects.length} folders, ${m.documents.length} files, ${m.quips.length} quip`);
 }
 
@@ -206,6 +213,7 @@ async function undo() {
 await signIn();
 if (cmd === 'create') console.log(dry ? 'dry-run: sign-in sequence shown' : 'reviewer account signed in (account exists)');
 if (cmd === 'seed') await seed();
+if (cmd === 'onboard') await markOnboardingDone();
 if (cmd === 'undo') await undo();
 if (cmd === 'delete-account') {
   await send('DELETE', '/auth/user/me');

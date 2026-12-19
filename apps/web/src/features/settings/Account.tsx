@@ -14,6 +14,7 @@ import { useSettingsState } from '@core/constant/SettingsState';
 import { staticFileIdEndpoint } from '@core/constant/servers';
 import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
 import { useEmail, useUserId } from '@core/context/user';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import {
   type ProfilePictureItem,
   useProfilePictureUrl,
@@ -295,7 +296,9 @@ function AccountPlanCard() {
         );
 
   return (
-    <CurrentPlanCard tier={tier()} onOpen={() => openSettings('Billing')} />
+    <Show when={!isNativeStore()}>
+      <CurrentPlanCard tier={tier()} onOpen={() => openSettings('Billing')} />
+    </Show>
   );
 }
 

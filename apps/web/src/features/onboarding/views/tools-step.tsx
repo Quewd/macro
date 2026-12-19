@@ -1,3 +1,4 @@
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { createEffect, createSignal, For, Show } from 'solid-js';
@@ -43,7 +44,11 @@ export function ToolsStep(props: {
     const read = availability();
     return read.t === 'ready' && read.value.apps;
   };
-  const entries = () => orderOnboardingTools(catalog.entries());
+  // The store apps show only what can be connected today: no "coming soon".
+  const entries = () =>
+    orderOnboardingTools(catalog.entries()).filter(
+      (tool) => !isNativeStore() || offer(tool.slug) !== 'comingSoon'
+    );
   const [busy, setBusy] = createSignal<string>();
   // Hosted OAuth finishes out of band, so a connection counts once polling
   // reports a tool this step started connecting. Kept in session storage

@@ -1196,6 +1196,7 @@ async fn run_server() -> anyhow::Result<()> {
                 &sign_in_url,
                 Some(&config.google_client_id.to_string()),
                 config.microsoft_client_id.value(),
+                config.apple_sign_in_client_id.value(),
             ),
             google_authorization_url,
             account_link_state_key,

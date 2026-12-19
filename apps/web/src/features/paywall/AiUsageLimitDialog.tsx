@@ -1,6 +1,7 @@
 import { toast } from '@core/component/Toast/Toast';
 import { useAiUsageLimitState } from '@core/constant/AiUsageLimitState';
 import { useSettingsState } from '@core/constant/SettingsState';
+import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isTauri } from '@core/util/platform';
 import { ThrownResultError } from '@core/util/result';
@@ -26,6 +27,7 @@ import {
   AiUsageLimitDialogView,
   type PurchaseMode,
 } from './components/ai-usage-limit-dialog';
+import { StoreLimitNotice } from './components/store-limit-notice';
 
 /** The server's reason for a refused purchase, as a sentence. */
 function purchaseRejection(error: unknown) {
@@ -275,6 +277,15 @@ export function AiUsageLimitDialog() {
       error: offerError(),
     };
   };
+
+  if (isNativeStore())
+    return (
+      <StoreLimitNotice
+        open={usageLimitOpen() && available()}
+        resetsAt={usageSnapshot()?.period_end}
+        onClose={close}
+      />
+    );
 
   return (
     <Suspense fallback={null}>

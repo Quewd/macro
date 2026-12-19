@@ -1,5 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
+import { useUserId } from '@core/context/user';
 import { createStaticFile } from '@core/util/create';
 import { openFilePicker } from '@core/util/filePicker';
 import ImageIcon from '@icon/system/regular/image.svg';
@@ -14,6 +15,8 @@ import { createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js';
 import { failureKey } from '../core/errors';
 import { MAX_QUIP, quipLength } from '../core/format';
 import { authorPicture } from '../core/media';
+import { createCommunityRulesGate } from '../primitives/create-community-rules-gate';
+import { CommunityRulesDialog } from './community-rules-dialog';
 import { QuipAvatar } from './quip-avatar';
 import { QuoteEmbed } from './quote-embed';
 
@@ -37,6 +40,8 @@ export function QuipComposer(props: {
   onPosted?: () => void;
 }) {
   const post = usePostQuipMutation();
+  const userId = useUserId();
+  const rules = createCommunityRulesGate(() => userId() ?? '');
   const me = useQuipsProfileQuery(() => 'me');
   const [body, setBody] = createSignal('');
   const [attachments, setAttachments] = createSignal<Attachment[]>([]);
@@ -107,6 +112,11 @@ export function QuipComposer(props: {
 
   const submit = () => {
     if (!ready()) return;
+    rules.guard(send);
+  };
+
+  const send = () => {
+    if (!ready()) return;
     const sent = body();
     const sentMedia = media();
     post.mutate(
@@ -131,6 +141,7 @@ export function QuipComposer(props: {
 
   return (
     <div class="flex gap-3 border-edge-muted border-b px-4 py-3">
+      <CommunityRulesDialog gate={rules} />
       <QuipAvatar
         name={me.isSuccess ? me.data.name : ''}
         url={me.isSuccess ? authorPicture(me.data) : null}
