@@ -42,6 +42,7 @@ use super::gemini_replay::GeminiReplaySession;
 use super::metering::{MeteringContext, WireProtocol};
 use super::metering_http::MeteredHttpClient;
 use super::openai::{CompatibleCompletionModel, OpenAiChatCompletionsModel, OpenAiResponsesModel};
+use super::provider_availability::usable_key;
 use super::types::Model;
 use super::usage_amount::usage_amount;
 use super::{ModelSpeed, PredefinedModel, ReasoningEffort};
@@ -567,20 +568,25 @@ impl ModelRouter {
                 &env.firework_api_key,
             )?;
         // Optional: Grok on xAI's own API.
-        let router = match quewd_env_var::optional_read_env_var(XAI_API_KEY) {
-            Ok(Some(key)) if !key.trim().is_empty() => {
-                router.with_openai_provider(XAI_PROVIDER, XAI_BASE_URL, key.trim())?
-            }
-            _ => router,
+        // A placeholder is not registered, so Grok falls back to the gateway.
+        let xai = quewd_env_var::optional_read_env_var(XAI_API_KEY)
+            .ok()
+            .flatten();
+        let router = match usable_key(xai.as_deref()) {
+            Some(key) => router.with_openai_provider(XAI_PROVIDER, XAI_BASE_URL, key)?,
+            None => router,
         };
         // Optional: with an OpenRouter key, Claude and GPT turns go through
         // OpenRouter, and so does Grok without an xAI key; Gemini and the
         // other providers keep their own clients.
-        match quewd_env_var::optional_read_env_var(OPENROUTER_API_KEY) {
-            Ok(Some(key)) if !key.trim().is_empty() => Ok(router
-                .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key.trim())?
+        let gateway = quewd_env_var::optional_read_env_var(OPENROUTER_API_KEY)
+            .ok()
+            .flatten();
+        match usable_key(gateway.as_deref()) {
+            Some(key) => Ok(router
+                .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key)?
                 .with_native_models_via(OPENROUTER_PROVIDER)),
-            _ => Ok(router),
+            None => Ok(router),
         }
     }
 

@@ -16,6 +16,13 @@ pub fn looks_like_a_key(value: Option<&str>) -> bool {
     })
 }
 
+/// The trimmed key when it could work, else nothing: the one test the router
+/// and the picker both use, so a placeholder is neither registered nor offered.
+#[must_use]
+pub fn usable_key(value: Option<&str>) -> Option<&str> {
+    looks_like_a_key(value).then(|| value.map(str::trim)).flatten()
+}
+
 /// Which model providers the deployment can serve.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ProviderAvailability {
@@ -96,6 +103,13 @@ mod test {
         let xai = ProviderAvailability::from_keys(None, None, Some(REAL), None);
         assert!(xai.serves("xai/grok-4.7"));
         assert!(!xai.serves("anthropic/claude-opus-5-5"));
+    }
+
+    #[test]
+    fn a_placeholder_is_not_a_usable_key_for_the_router_either() {
+        assert_eq!(usable_key(Some("  short  ")), None);
+        assert_eq!(usable_key(None), None);
+        assert_eq!(usable_key(Some(" sk-0123456789abcdefghij ")), Some("sk-0123456789abcdefghij"));
     }
 
     #[test]
