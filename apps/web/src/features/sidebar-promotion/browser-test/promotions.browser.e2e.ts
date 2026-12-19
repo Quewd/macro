@@ -9,15 +9,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto(fixture, { waitUntil: 'domcontentloaded' });
 });
 
-test('runs either Home action and dismisses a card', async ({ page }) => {
+test('runs the Home action and dismisses a card', async ({ page }) => {
   const home = page.getByRole('complementary', { name: 'Home sidebar' });
   const result = page.getByRole('status', { name: 'Last action' });
   await home
     .getByRole('button', { name: 'Connect tools', exact: true })
     .click();
   await expect(result).toHaveText('Connect tools');
-  await home.getByRole('button', { name: 'Invite team' }).click();
-  await expect(result).toHaveText('Invite team');
+  // Quewd uses no team wording: the Home card has only its connect action.
+  await expect(home.getByRole('button', { name: /team/i })).toHaveCount(0);
   await home.getByRole('button', { name: 'Dismiss connect tools' }).click();
   await expect(
     home.getByRole('button', { name: 'Connect tools', exact: true })
