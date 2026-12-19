@@ -1221,11 +1221,13 @@ async fn lose_the_replica(
     let turn = journal.get(source, bot).await.unwrap().unwrap();
     service.inner.busy.take(turn.session_id);
     service.inner.projections.clear();
-    sqlx::query("UPDATE agent_conversation_turns SET updated_at = now() - interval '3 minutes' WHERE action_id = $1")
-        .bind(turn.action_id.as_uuid())
-        .execute(pool)
-        .await
-        .unwrap();
+    sqlx::query!(
+        "UPDATE agent_conversation_turns SET updated_at = now() - interval '3 minutes' WHERE action_id = $1",
+        turn.action_id.as_uuid()
+    )
+    .execute(pool)
+    .await
+    .unwrap();
 }
 
 /// Must not break: a restart in the middle of an iQ turn neither strands the
