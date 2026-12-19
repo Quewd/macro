@@ -42,7 +42,8 @@ pub trait InFlightTurnStore: Send + Sync + 'static {
     async fn get(&self, action: AgentActionId) -> Result<Option<InFlightRecord>>;
     /// Forget a turn that ended.
     async fn delete(&self, action: AgentActionId) -> Result<()>;
-    /// Dispatched turns nothing has touched for 30 seconds, oldest first.
+    /// Dispatched turns nothing has touched for 30 seconds, and resumes still
+    /// undispatched after 5 minutes, oldest first.
     async fn stalled(&self, limit: u16) -> Result<Vec<InFlightRecord>>;
     /// Remove and return a record, once, for the one replica that recovers
     /// it. Refused while a draining replica that still heartbeats manages

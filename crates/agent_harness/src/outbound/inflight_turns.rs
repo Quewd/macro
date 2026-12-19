@@ -59,7 +59,7 @@ impl InFlightTurnStore for PgInFlightTurnStore {
     }
 
     async fn stalled(&self, limit: u16) -> Result<Vec<InFlightRecord>> {
-        sqlx::query_scalar!(r#"SELECT to_jsonb(j) AS "value!" FROM agent_inflight_turns j WHERE dispatched AND updated_at < now() - interval '30 seconds' AND created_at > now() - interval '1 day' ORDER BY updated_at LIMIT $1"#, i64::from(limit))
+        sqlx::query_scalar!(r#"SELECT to_jsonb(j) AS "value!" FROM agent_inflight_turns j WHERE ((dispatched AND updated_at < now() - interval '30 seconds') OR (NOT dispatched AND updated_at < now() - interval '5 minutes')) AND created_at > now() - interval '1 day' ORDER BY updated_at LIMIT $1"#, i64::from(limit))
             .fetch_all(&self.pool).await.map_err(anyhow::Error::from)?.into_iter().map(decode).collect()
     }
 
@@ -126,6 +126,16 @@ mod test {
             .await
             .unwrap();
         assert_eq!(store.stalled(10).await.unwrap().len(), 1);
+        // A resume that was never dispatched is given 5 minutes, not 30 s.
+        let mut waiting = record.clone();
+        waiting.action_id = AgentActionId::mint();
+        waiting.dispatched = false;
+        store.put(&waiting).await.unwrap();
+        sqlx::query!("UPDATE agent_inflight_turns SET updated_at = now() - interval '45 seconds' WHERE action_id = $1", waiting.action_id.as_uuid()).execute(&pool).await.unwrap();
+        assert_eq!(store.stalled(10).await.unwrap().len(), 1, "not yet");
+        sqlx::query!("UPDATE agent_inflight_turns SET updated_at = now() - interval '6 minutes' WHERE action_id = $1", waiting.action_id.as_uuid()).execute(&pool).await.unwrap();
+        assert_eq!(store.stalled(10).await.unwrap().len(), 2, "now stuck");
+        store.delete(waiting.action_id).await.unwrap();
         let (a, b) = tokio::join!(store.take(record.action_id), store.take(record.action_id));
         assert_ne!(a.unwrap().is_some(), b.unwrap().is_some(), "one winner");
         assert!(store.get(record.action_id).await.unwrap().is_none());

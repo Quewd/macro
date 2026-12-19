@@ -755,8 +755,9 @@ where
             {
                 continue;
             }
-            let eligible = record.resume_attempts
-                < crate::domain::conversation_turns::MAX_AUTO_RESUMES
+            // A resume that never reached dispatch is not trusted to run.
+            let eligible = record.dispatched
+                && record.resume_attempts < crate::domain::conversation_turns::MAX_AUTO_RESUMES
                 && self.resumable_session(record.session_id).await;
             // One replica takes the record; the others find it gone.
             let Some(lost) = store.take(record.action_id).await? else {

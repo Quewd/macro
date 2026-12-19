@@ -162,3 +162,49 @@ async fn a_mention_turn_lost_in_a_tool_call_is_settled_not_rerun(pool: sqlx::PgP
     })
     .await;
 }
+
+/// A resume recorded but never dispatched (the replica died in between) is
+/// not left holding the reply: after 5 minutes it is settled with a failure.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_resume_that_never_dispatched_settles_the_reply(pool: sqlx::PgPool) {
+    let store = staged(&pool);
+    let (service, _repo, containers, announcer, _) = harness();
+    let id = AgentSessionId::new();
+    let container =
+        session_with_a_running_turn(&service, &containers, id, chat_open_command()).await;
+    let agent = container.agent();
+    let action = service.inner.busy.turn(id).expect("running").action_id;
+    let mut record = store.get(action).await.unwrap().expect("recorded");
+    service.inner.busy.take(id);
+    service.inner.projections.clear();
+    record.dispatched = false;
+    record.resume_attempts = 1;
+    store.put(&record).await.unwrap();
+    sqlx::query!(
+        "UPDATE agent_inflight_turns SET updated_at = now() - interval '45 seconds' WHERE session_id = $1",
+        id.as_uuid()
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    service.recover_conversations().await.unwrap();
+    assert_eq!(
+        failed_replies(&announcer),
+        0,
+        "still within the dispatch grace"
+    );
+    sqlx::query!(
+        "UPDATE agent_inflight_turns SET updated_at = now() - interval '6 minutes' WHERE session_id = $1",
+        id.as_uuid()
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    service.recover_conversations().await.unwrap();
+    eventually("the reply is settled with a failure", || {
+        failed_replies(&announcer) >= 1
+    })
+    .await;
+    assert_eq!(prompts(&agent).len(), 1, "nothing is sent");
+    assert!(store.get(action).await.unwrap().is_none());
+}
