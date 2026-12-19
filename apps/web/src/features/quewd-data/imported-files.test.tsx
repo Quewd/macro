@@ -278,7 +278,7 @@ it('Escape lets go of the selection and Cmd+A selects every row', () => {
 const rowOf = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-quewd-file-row="${id}"]`) as HTMLElement;
 
-it('the list opens with Name, Owner, Date modified and File size, even in an empty folder', () => {
+it('the list opens with Name, Owner and Date created, with no File size, even in an empty folder', () => {
   setFoldersReady(true);
   setFilesReady(true);
   setFolderItems([
@@ -288,8 +288,8 @@ it('the list opens with Name, Owner, Date modified and File size, even in an emp
   const header = container.querySelector('[data-imported-columns]');
   expect(header?.textContent).toContain('Name');
   expect(header?.textContent).toContain('Owner');
-  expect(header?.textContent).toContain('Date modified');
-  expect(header?.textContent).toContain('File size');
+  expect(header?.textContent).toContain('Date created');
+  expect(header?.textContent).not.toContain('File size');
   expect(container.querySelector('[data-imported-empty]')).not.toBeNull();
 });
 

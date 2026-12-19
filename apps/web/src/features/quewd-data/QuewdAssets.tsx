@@ -15,7 +15,11 @@ function Folder(props: { node: QuewdFolderNode }) {
   const [open, setOpen] = createSignal(false);
   return (
     <li>
-      <button type="button" onClick={() => setOpen(!open())} data-quewd-folder="">
+      <button
+        type="button"
+        onClick={() => setOpen(!open())}
+        data-quewd-folder=""
+      >
         {open() ? '▾' : '▸'} {props.node.name}
       </button>
       <Show when={open()}>
@@ -24,10 +28,16 @@ function Folder(props: { node: QuewdFolderNode }) {
           <For each={props.node.files}>
             {(f) => (
               <li>
-                <button type="button" onClick={() => void openFile(f.id)} data-quewd-file="">
+                <button
+                  type="button"
+                  onClick={() => void openFile(f.id)}
+                  data-quewd-file=""
+                >
                   {f.name}
                 </button>
-                <span class="ml-2 opacity-60">{Math.max(1, Math.round(f.size / MB))} MB</span>
+                <span class="ml-2 opacity-60">
+                  {Math.max(1, Math.round(f.size / MB))} MB
+                </span>
               </li>
             )}
           </For>
@@ -49,13 +59,26 @@ export function QuewdAssets() {
     <section data-quewd-assets="">
       <header class="flex items-center gap-2">
         <h2>Quewd</h2>
-        <button type="button" onClick={() => void syncQuewd().then(() => { folders.retry(); files.retry(); })}>
+        <button
+          type="button"
+          onClick={() =>
+            void syncQuewd().then(() => {
+              folders.retry();
+              files.retry();
+            })
+          }
+        >
           Refresh
         </button>
       </header>
       <Show when={folders.ready()} fallback={<p>Loading</p>}>
-        <Show when={tree().length > 0} fallback={<p>Connect Quewd, then Refresh.</p>}>
-          <ul><For each={tree()}>{(n) => <Folder node={n} />}</For></ul>
+        <Show
+          when={tree().length > 0}
+          fallback={<p>Connect Quewd, then Refresh.</p>}
+        >
+          <ul>
+            <For each={tree()}>{(n) => <Folder node={n} />}</For>
+          </ul>
         </Show>
       </Show>
     </section>

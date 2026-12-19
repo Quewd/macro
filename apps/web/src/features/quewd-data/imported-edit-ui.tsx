@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
 import {
   ContextMenuContent,
   ContextMenuTrigger,
@@ -11,9 +12,8 @@ import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockw
 import MoveIcon from '@icon/system/regular/arrows-out-cardinal.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import InfoIcon from '@icon/system/regular/info.svg';
-import ShareIcon from '@icon/system/regular/user-plus.svg';
-import { IQOutlineIcon } from '@components/app/sidebar-next/quewd-icons';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
+import ShareIcon from '@icon/system/regular/user-plus.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
 import { ActionDialogShell, Button, Dialog, Input } from '@ui';
@@ -26,6 +26,7 @@ import {
   Show,
   Switch,
 } from 'solid-js';
+import { FOLDER_TAKEN, type QuewdChange } from './drive-api';
 import {
   askIq,
   ImportedActionDialogs,
@@ -33,7 +34,6 @@ import {
   startInfo,
   startShare,
 } from './imported-actions';
-import { FOLDER_TAKEN, type QuewdChange } from './drive-api';
 import {
   applyChanges,
   type EditPlan,
@@ -195,100 +195,100 @@ export function ImportedEditDialogs() {
   const close = () => setEditing(undefined);
   return (
     <>
-    <ImportedActionDialogs />
-    <Dialog
-      open={Boolean(editing())}
-      onOpenChange={(open) => !open && close()}
-      position="center"
-      class="w-120"
-      visibleScrim
-    >
-      <Switch>
-        <Match
-          when={(() => {
-            const e = editing();
-            return e?.kind === 'rename' ? e : undefined;
-          })()}
-        >
-          {(e) => (
-            <NameDialog
-              title={t('drive.rename')}
-              initial={e().target.name}
-              onSave={(name) => {
-                const plan = renamePlan(e().target, name);
-                close();
-                if (plan)
-                  fireAndForget(
-                    run(
-                      client,
-                      plan,
-                      t('drive.importedRenamed', { name: name.trim() })
-                    ),
-                    'quewd-rename'
-                  );
-              }}
-            />
-          )}
-        </Match>
-        <Match
-          when={(() => {
-            const e = editing();
-            return e?.kind === 'new-folder' ? e : undefined;
-          })()}
-        >
-          {(e) => (
-            <NameDialog
-              title={t('drive.newFolderInline')}
-              initial=""
-              onSave={(name) => {
-                const parentId = e().parentId;
-                close();
-                fireAndForget(
-                  makeFolder(client, name, parentId).then(
-                    (made) =>
-                      made &&
-                      // Undo hides the new, empty folder; nothing is deleted.
-                      offerUndo(
+      <ImportedActionDialogs />
+      <Dialog
+        open={Boolean(editing())}
+        onOpenChange={(open) => !open && close()}
+        position="center"
+        class="w-120"
+        visibleScrim
+      >
+        <Switch>
+          <Match
+            when={(() => {
+              const e = editing();
+              return e?.kind === 'rename' ? e : undefined;
+            })()}
+          >
+            {(e) => (
+              <NameDialog
+                title={t('drive.rename')}
+                initial={e().target.name}
+                onSave={(name) => {
+                  const plan = renamePlan(e().target, name);
+                  close();
+                  if (plan)
+                    fireAndForget(
+                      run(
                         client,
-                        t('drive.importedFolderMade', { name: name.trim() }),
-                        [{ quewdId: made.quewdId, hidden: true }]
+                        plan,
+                        t('drive.importedRenamed', { name: name.trim() })
                       ),
-                    (error) => toast.failure(failedMessage(error))
-                  ),
-                  'quewd-new-folder'
-                );
-              }}
-            />
-          )}
-        </Match>
-        <Match
-          when={(() => {
-            const e = editing();
-            return e?.kind === 'move' ? e : undefined;
-          })()}
-        >
-          {(e) => (
-            <MoveDialog
-              target={e().target}
-              folders={foldersIn(client)}
-              onPick={(to, label) => {
-                const plan = movePlan([e().target], to);
-                close();
-                if (plan)
+                      'quewd-rename'
+                    );
+                }}
+              />
+            )}
+          </Match>
+          <Match
+            when={(() => {
+              const e = editing();
+              return e?.kind === 'new-folder' ? e : undefined;
+            })()}
+          >
+            {(e) => (
+              <NameDialog
+                title={t('drive.newFolderInline')}
+                initial=""
+                onSave={(name) => {
+                  const parentId = e().parentId;
+                  close();
                   fireAndForget(
-                    run(
-                      client,
-                      plan,
-                      t('drive.importedMoved', { name: label })
+                    makeFolder(client, name, parentId).then(
+                      (made) =>
+                        made &&
+                        // Undo hides the new, empty folder; nothing is deleted.
+                        offerUndo(
+                          client,
+                          t('drive.importedFolderMade', { name: name.trim() }),
+                          [{ quewdId: made.quewdId, hidden: true }]
+                        ),
+                      (error) => toast.failure(failedMessage(error))
                     ),
-                    'quewd-move'
+                    'quewd-new-folder'
                   );
-              }}
-            />
-          )}
-        </Match>
-      </Switch>
-    </Dialog>
+                }}
+              />
+            )}
+          </Match>
+          <Match
+            when={(() => {
+              const e = editing();
+              return e?.kind === 'move' ? e : undefined;
+            })()}
+          >
+            {(e) => (
+              <MoveDialog
+                target={e().target}
+                folders={foldersIn(client)}
+                onPick={(to, label) => {
+                  const plan = movePlan([e().target], to);
+                  close();
+                  if (plan)
+                    fireAndForget(
+                      run(
+                        client,
+                        plan,
+                        t('drive.importedMoved', { name: label })
+                      ),
+                      'quewd-move'
+                    );
+                }}
+              />
+            )}
+          </Match>
+        </Switch>
+      </Dialog>
     </>
   );
 }

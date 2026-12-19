@@ -399,7 +399,8 @@ export default {
   shareTaskCreated: 'Task created',
   shareTaskFailed: 'Could not create the task. Try again.',
   shareTaskPrefix: 'Review {{name}}',
-  askIqMessage: 'Give me a short overview of the {{kind}} "{{name}}" in my Assets{{where}}, then suggest three questions I could ask about it.',
+  askIqMessage:
+    'Give me a short overview of the {{kind}} "{{name}}" in my Assets{{where}}, then suggest three questions I could ask about it.',
   askIqWhere: ' (in {{path}})',
   askIqFailed: 'Could not open iQ.',
   ownerMe: 'me',

@@ -281,9 +281,7 @@ function SearchRow(props: {
           <span class="flex min-w-0 flex-col">
             <span class="truncate text-sm text-ink">{name()}</span>
             <span class="truncate text-xs text-ink-muted">
-              {file()
-                ? quewdTypeLabel(file()!)
-                : t('drive.importedFolderKind')}
+              {file() ? quewdTypeLabel(file()!) : t('drive.importedFolderKind')}
             </span>
           </span>
         </button>

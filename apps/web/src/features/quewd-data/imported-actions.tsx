@@ -1,14 +1,14 @@
-import { t } from '@app/lib/i18n';
 import { openChatWithMessageAndContext } from '@app/features/chat/ChatWithAgentButton';
 import { SharePanel } from '@app/features/sharing/share-panel/SharePanel';
-import { toast } from '@core/component/Toast/Toast';
+import { t } from '@app/lib/i18n';
 import { RecipientSelector } from '@core/component/RecipientSelector';
+import { toast } from '@core/component/Toast/Toast';
 import type { WithCustomUserInput } from '@core/user';
 import { useSendMessageToPeople } from '@core/util/channels';
 import { createTask } from '@core/util/create';
+import { formatFullDateTime } from '@core/util/date';
 import { getDestinationFromOptions } from '@core/util/destination';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { formatFullDateTime } from '@core/util/date';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import { ActionDialogShell, Button, Dialog, Input } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
@@ -50,9 +50,7 @@ export async function askIq(source: ItemSource) {
     `Use your Quewd library tools to look inside it (list its files, check types and dates, read documents) before you answer.`,
     `Reply with a short overview (three to five sentences) of what is in it, then exactly three suggested follow-up questions as a bulleted list. If you cannot read it, say so plainly and say what you can do instead.`,
   ].join('\n');
-  const where = source.path
-    ? t('drive.askIqWhere', { path: source.path })
-    : '';
+  const where = source.path ? t('drive.askIqWhere', { path: source.path }) : '';
   try {
     const opened = await openChatWithMessageAndContext(
       t('drive.askIqMessage', { kind, name: source.name, where }),
@@ -152,7 +150,10 @@ function InfoBody(props: { source: ItemSource; close: () => void }) {
               : t('drive.folderInfo')}
           </ActionDialogShell.Title>
         </ActionDialogShell.Header>
-        <dl data-quewd-info="" class="grid grid-cols-[7rem_1fr] gap-y-2 text-sm">
+        <dl
+          data-quewd-info=""
+          class="grid grid-cols-[7rem_1fr] gap-y-2 text-sm"
+        >
           <For each={rows()}>
             {([label, value]) => (
               <>
