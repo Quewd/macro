@@ -32,6 +32,7 @@ import {
   Suspense,
   Switch,
 } from 'solid-js';
+import { SETTINGS_SEARCH_MISS } from '../components/settings-search-target';
 import { AddButtonStyleContext } from '../integration-ui';
 import { SettingsPage } from '../primitives';
 import { AddMcpPage } from './add-mcp-page';
@@ -82,8 +83,6 @@ import {
 } from './view-state';
 
 const ADD_MCP_LABEL = 'Add MCP server';
-
-type ListTab = 'plugins' | 'apps' | 'mcps' | 'skills';
 
 type IntegrationsViewProps = IntegrationItemHosts & {
   initialProvider?: ProviderId;
@@ -237,19 +236,23 @@ function IntegrationsOverview(
     retry: () => void;
   }
 ) {
+  const view = useConnectionsView();
+  const { page, tab, setTab, browseTab, setBrowseTab } = view;
   const [query, setQuery] = createSignal('');
-  const [page, setPage] = createSignal<'list' | 'browse' | 'add-mcp'>('list');
-  const [tab, setTab] = createSignal<ListTab>('plugins');
-  const [browseTab, setBrowseTab] = createSignal<'plugins' | 'skills'>(
-    'plugins'
-  );
   const skills = useSkillRows();
-  const openBrowse = () => {
-    setQuery('');
-    catalog.onSearchInput('');
-    setBrowseTab('plugins');
-    setPage('browse');
+  // The search belongs to Browse: every other page starts without it, so the
+  // tabs never filter by a query whose search bar is not on screen.
+  const goTo = (next: 'list' | 'browse' | 'add-mcp') => {
+    search('');
+    view.setPage(next);
   };
+  const openBrowse = (searchFor = '') => {
+    search(searchFor);
+    setBrowseTab('plugins');
+    view.setPage('browse');
+  };
+  // A settings search hit for an integration that is not on the list yet
+  // (not connected) opens the directory at it.
   // The catalog is Pipedream's app directory; without Quewd's own Pipedream
   // project every request fails, so it is neither fetched nor shown.
   const integrations = useIntegrationGate();
@@ -334,6 +337,14 @@ function IntegrationsOverview(
     matching().filter(
       (item) => item.status === 'available' && !item.comingSoon
     );
+  makeEventListener(window, SETTINGS_SEARCH_MISS, (event) => {
+    const target = (event as CustomEvent<string>).detail.toLowerCase();
+    if (page() !== 'list') return;
+    const known = [...gatedEmail(), ...otherItems].some(
+      (item) => item.name.toLowerCase() === target
+    );
+    if (known) openBrowse(target);
+  });
   const leftovers = () =>
     props.model().leftovers.filter((row) => leftoverMatches(row, query()));
   // Servers the user added themselves lead the list.
@@ -387,6 +398,12 @@ function IntegrationsOverview(
         query()
       )
     );
+  const tabDefs = createMemo(() => [
+    { value: 'plugins' as const, label: 'Plugins', count: inUse().length },
+    { value: 'apps' as const, label: 'Apps', count: otherLeftovers().length },
+    { value: 'mcps' as const, label: 'MCPs', count: customLeftovers().length },
+    { value: 'skills' as const, label: 'Skills', count: skills().length },
+  ]);
   const addMenu = () => (
     <Dropdown>
       <Dropdown.Trigger variant="secondary" size="md" aria-label="Add">
@@ -395,11 +412,11 @@ function IntegrationsOverview(
       </Dropdown.Trigger>
       <Dropdown.Content class="w-56">
         <Dropdown.Group>
-          <Dropdown.Item onSelect={() => setPage('add-mcp')}>
+          <Dropdown.Item onSelect={() => goTo('add-mcp')}>
             <PlugsIcon class="size-4" />
             {ADD_MCP_LABEL}
           </Dropdown.Item>
-          <Dropdown.Item onSelect={openBrowse}>
+          <Dropdown.Item onSelect={() => openBrowse()}>
             <PlusIcon class="size-4" />
             Connect an app
           </Dropdown.Item>
@@ -428,9 +445,9 @@ function IntegrationsOverview(
     <Switch>
       <Match when={page() === 'add-mcp'}>
         <AddMcpPage
-          onBack={() => setPage('list')}
+          onBack={() => goTo('list')}
           onAdded={() => {
-            setPage('list');
+            goTo('list');
             setTab('mcps');
           }}
         />
@@ -439,7 +456,7 @@ function IntegrationsOverview(
         <SettingsPage
           title="Browse directory"
           showTitleInSheet
-          onBack={() => setPage('list')}
+          onBack={() => goTo('list')}
           backLabel="Integrations"
           contentClass="max-w-[960px]"
           actions={addMenu()}
@@ -462,34 +479,35 @@ function IntegrationsOverview(
                 { value: 'plugins', label: 'Plugins' },
                 { value: 'skills', label: 'Skills' },
               ]}
-            />
-            <Show
-              when={browseTab() === 'plugins'}
-              fallback={<SkillsPanel rows={skillsMatching} />}
             >
-              <AddButtonStyleContext.Provider value={true}>
-                <IntegrationsTable
-                  grid
-                  after={
-                    <Show when={nothingMatches()}>
-                      <p class="px-3 py-6 text-sm text-ink-muted">
-                        No integrations match “{query().trim()}”.
-                      </p>
+              <PluginsTabs.Panel value="plugins">
+                <AddButtonStyleContext.Provider value={true}>
+                  <IntegrationsTable
+                    grid
+                    after={
+                      <Show when={nothingMatches()}>
+                        <p class="px-3 py-6 text-sm text-ink-muted">
+                          No integrations match “{query().trim()}”.
+                        </p>
+                      </Show>
+                    }
+                  >
+                    <For each={inUse()}>
+                      {(item) => <IntegrationItemRow item={item} />}
+                    </For>
+                    <For each={available()}>
+                      {(item) => <IntegrationItemRow item={item} />}
+                    </For>
+                    <Show when={props.agentToolsAvailable && catalogReady()}>
+                      <CatalogRows catalog={catalog} entries={catalogEntries} />
                     </Show>
-                  }
-                >
-                  <For each={inUse()}>
-                    {(item) => <IntegrationItemRow item={item} />}
-                  </For>
-                  <For each={available()}>
-                    {(item) => <IntegrationItemRow item={item} />}
-                  </For>
-                  <Show when={props.agentToolsAvailable && catalogReady()}>
-                    <CatalogRows catalog={catalog} entries={catalogEntries} />
-                  </Show>
-                </IntegrationsTable>
-              </AddButtonStyleContext.Provider>
-            </Show>
+                  </IntegrationsTable>
+                </AddButtonStyleContext.Provider>
+              </PluginsTabs.Panel>
+              <PluginsTabs.Panel value="skills">
+                <SkillsPanel rows={skillsMatching} />
+              </PluginsTabs.Panel>
+            </PluginsTabs>
           </div>
         </SettingsPage>
       </Match>
@@ -501,7 +519,11 @@ function IntegrationsOverview(
           bodyClass="mt-5"
           actions={
             <div class="flex items-center gap-2">
-              <Button variant="secondary" size="md" onClick={openBrowse}>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => openBrowse()}
+              >
                 Browse directory
               </Button>
               <Show when={props.agentToolsAvailable}>{addMenu()}</Show>
@@ -514,23 +536,9 @@ function IntegrationsOverview(
               label="Integrations"
               value={tab()}
               onChange={setTab}
-              tabs={[
-                { value: 'plugins', label: 'Plugins', count: inUse().length },
-                {
-                  value: 'apps',
-                  label: 'Apps',
-                  count: otherLeftovers().length,
-                },
-                {
-                  value: 'mcps',
-                  label: 'MCPs',
-                  count: customLeftovers().length,
-                },
-                { value: 'skills', label: 'Skills', count: skills().length },
-              ]}
-            />
-            <Switch>
-              <Match when={tab() === 'plugins'}>
+              tabs={tabDefs()}
+            >
+              <PluginsTabs.Panel value="plugins">
                 <IntegrationsTable
                   after={
                     <Show when={inUse().length === 0}>
@@ -544,8 +552,8 @@ function IntegrationsOverview(
                     {(item) => <IntegrationItemRow item={item} />}
                   </For>
                 </IntegrationsTable>
-              </Match>
-              <Match when={tab() === 'apps'}>
+              </PluginsTabs.Panel>
+              <PluginsTabs.Panel value="apps">
                 <IntegrationsTable
                   after={
                     <Show when={otherLeftovers().length === 0}>
@@ -557,8 +565,8 @@ function IntegrationsOverview(
                     {(leftover) => <LeftoverRow leftover={leftover} />}
                   </For>
                 </IntegrationsTable>
-              </Match>
-              <Match when={tab() === 'mcps'}>
+              </PluginsTabs.Panel>
+              <PluginsTabs.Panel value="mcps">
                 <IntegrationsTable
                   after={
                     <Show when={customLeftovers().length === 0}>
@@ -575,11 +583,11 @@ function IntegrationsOverview(
                     )}
                   </For>
                 </IntegrationsTable>
-              </Match>
-              <Match when={tab() === 'skills'}>
+              </PluginsTabs.Panel>
+              <PluginsTabs.Panel value="skills">
                 <SkillsPanel rows={skills} />
-              </Match>
-            </Switch>
+              </PluginsTabs.Panel>
+            </PluginsTabs>
           </div>
         </SettingsPage>
       </Match>

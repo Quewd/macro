@@ -13,7 +13,8 @@ export function ConnectorIcon(props: {
   /** Sizing for both the bundled SVG and the directory image. */
   class?: string;
   /**
-   * The app's name. With no logo to show, its first letter stands in for the
+   * The app name. With no logo to show, its first letter (of this, else of the
+   * slug) stands in for the
    * generic plug.
    */
   monogramOf?: string;
@@ -35,7 +36,7 @@ export function ConnectorIcon(props: {
               when={bundledAppLogoUrl(props.appSlug)}
               fallback={
                 <Show
-                  when={props.monogramOf}
+                  when={props.monogramOf ?? props.appSlug}
                   fallback={<PlugIcon class={sizeClass()} />}
                 >
                   {(name) => (

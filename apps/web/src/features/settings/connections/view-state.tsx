@@ -6,6 +6,9 @@ import {
 } from 'solid-js';
 import type { ProviderId } from './model';
 
+export type ListTab = 'plugins' | 'apps' | 'mcps' | 'skills' | 'prompts';
+export type OverviewPage = 'list' | 'browse' | 'add-mcp';
+
 /** Scope provider navigation to each mounted Integrations page. */
 export function createConnectionsViewState(initial?: {
   provider?: ProviderId;
@@ -13,7 +16,20 @@ export function createConnectionsViewState(initial?: {
   const [provider, setProvider] = createSignal<ProviderId | null>(
     initial?.provider ?? null
   );
+  // The overview's page and tabs live here, not in the overview, so Back from
+  // a provider page returns to the tab the user left.
+  const [page, setPage] = createSignal<OverviewPage>('list');
+  const [tab, setTab] = createSignal<ListTab>('plugins');
+  const [browseTab, setBrowseTab] = createSignal<'plugins' | 'skills'>(
+    'plugins'
+  );
   return {
+    page,
+    setPage,
+    tab,
+    setTab,
+    browseTab,
+    setBrowseTab,
     provider,
     showOverview: () => {
       setProvider(null);

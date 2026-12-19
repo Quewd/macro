@@ -53,6 +53,10 @@ export function ConnectAction(props: {
   const addStyle = useContext(AddButtonStyleContext);
   const asPlus = () => addStyle && variant() === 'connect';
   const inert = () => Boolean(props.disabled || props.loading);
+  // A round "+" has no text, so it is named by its label.
+  const name = () =>
+    props.ariaLabel ??
+    (typeof props.label === 'string' ? props.label : undefined);
   const className = () =>
     asPlus()
       ? cn(
@@ -97,7 +101,7 @@ export function ConnectAction(props: {
         href={props.href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={props.ariaLabel}
+        aria-label={name()}
         aria-disabled={inert() || undefined}
         onClick={(event) => {
           if (inert()) event.preventDefault();
@@ -119,7 +123,7 @@ export function ConnectAction(props: {
     <button
       type="button"
       disabled={inert()}
-      aria-label={props.ariaLabel}
+      aria-label={name()}
       onClick={() => props.onClick?.()}
       class={className()}
     >
@@ -136,7 +140,8 @@ export function ConnectAction(props: {
 export function StatusDot(props: { state: ConnectionState; label?: string }) {
   return (
     <span
-      role="img"
+      role={props.label ? 'img' : undefined}
+      aria-hidden={props.label ? undefined : true}
       title={props.label}
       aria-label={props.label}
       class={cn(

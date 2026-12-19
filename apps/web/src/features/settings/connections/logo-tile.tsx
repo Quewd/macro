@@ -24,9 +24,7 @@ export function LogoTile(props: {
       aria-hidden="true"
       data-logo-tile
       class={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden text-[rgb(11_26_46)]',
-        'bg-[linear-gradient(180deg,white,rgb(236_240_246))]',
-        'shadow-[inset_0_1px_0_rgb(255_255_255),inset_0_-1px_1px_rgb(15_40_80/0.14),0_0_0_1px_rgb(15_40_80/0.11),0_1px_2px_rgb(15_40_80/0.2)]',
+        'logo-tile relative flex shrink-0 items-center justify-center overflow-hidden',
         small()
           ? 'size-7 rounded-[8px] [&_img]:size-4 [&_svg]:size-4'
           : 'size-9 rounded-[10px] [&_img]:size-5 [&_svg]:size-5',
@@ -34,7 +32,7 @@ export function LogoTile(props: {
         props.class
       )}
     >
-      <span class="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-[linear-gradient(180deg,rgb(255_255_255/0.95),rgb(255_255_255/0.15))]" />
+      <span class="logo-tile-gloss pointer-events-none absolute inset-x-0 top-0 h-1/2" />
       <span class="relative flex items-center justify-center">
         <Show
           when={props.children}

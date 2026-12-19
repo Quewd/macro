@@ -20,6 +20,7 @@ vi.mock('@core/auth/authorize-github', () => ({
 }));
 vi.mock('@core/util/platform', () => ({
   isDesktopPlatform: () => mocks.desktop,
+  getNativeMobilePlatform: () => undefined,
 }));
 vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
   isNativeMobilePlatform: () => false,

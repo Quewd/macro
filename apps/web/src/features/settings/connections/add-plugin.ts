@@ -8,7 +8,6 @@ import {
 import { createSignal } from 'solid-js';
 
 /** Words for the entry point, shared by every surface that offers it. */
-export const ADD_PLUGIN_LABEL = 'Add plugin (MCP)';
 export const ADD_PLUGIN_DESCRIPTION = 'Add any plugin (MCP) by URL';
 
 /**

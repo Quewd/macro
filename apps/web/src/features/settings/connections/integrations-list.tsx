@@ -1,9 +1,13 @@
 import { COMING_SOON } from '@core/connectors/quewd-apps';
 import { cn } from '@ui';
-import { type Component, type JSX, Show } from 'solid-js';
+import { type Component, type JSX, Show, useContext } from 'solid-js';
 import { match } from 'ts-pattern';
 import { settingsTarget } from '../core/settings-target';
-import { type ConnectionState, StatusDot } from '../integration-ui';
+import {
+  AddButtonStyleContext,
+  type ConnectionState,
+  StatusDot,
+} from '../integration-ui';
 import { LogoTile } from './logo-tile';
 
 /** Whether an integration is in use; connected rows sort to the top. */
@@ -163,27 +167,34 @@ export function IntegrationListRow(props: {
 
 /** Renders an item from the integration sources. */
 export function IntegrationItemRow(props: { item: IntegrationItem }) {
+  // The round "+" is only for rows that are not added yet; Resume, Reconnect
+  // and Add account on an added row keep their words.
+  const plusStyle = useContext(AddButtonStyleContext);
   return (
-    <IntegrationListRow
-      icon={props.item.icon}
-      name={props.item.name}
-      badge={props.item.badge}
-      kind={props.item.kind}
-      description={props.item.description}
-      categories={props.item.categories}
-      status={props.item.status}
-      statusLabel={props.item.statusLabel}
-      muted={props.item.status === 'disconnected' || props.item.comingSoon}
+    <AddButtonStyleContext.Provider
+      value={plusStyle && props.item.status === 'available'}
     >
-      <Show
-        when={!props.item.comingSoon}
-        fallback={
-          <span class="px-2 text-xs text-ink-muted">{COMING_SOON}</span>
-        }
+      <IntegrationListRow
+        icon={props.item.icon}
+        name={props.item.name}
+        badge={props.item.badge}
+        kind={props.item.kind}
+        description={props.item.description}
+        categories={props.item.categories}
+        status={props.item.status}
+        statusLabel={props.item.statusLabel}
+        muted={props.item.status === 'disconnected' || props.item.comingSoon}
       >
-        <props.item.Actions />
-      </Show>
-    </IntegrationListRow>
+        <Show
+          when={!props.item.comingSoon}
+          fallback={
+            <span class="px-2 text-xs text-ink-muted">{COMING_SOON}</span>
+          }
+        >
+          <props.item.Actions />
+        </Show>
+      </IntegrationListRow>
+    </AddButtonStyleContext.Provider>
   );
 }
 

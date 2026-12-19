@@ -1,6 +1,9 @@
 import { createEffect, type JSX, onCleanup } from 'solid-js';
 import type { SettingsSearchResult } from '../core/settings-search';
 
+/** Sent when a search hit's control is not on the page after a moment. */
+export const SETTINGS_SEARCH_MISS = 'settings-search-miss';
+
 /** Waits for a routed/lazy settings page, then reveals its matching control. */
 export function SettingsSearchTarget(props: {
   /** A settings search hit, or any control to point out by its target. */
@@ -12,6 +15,7 @@ export function SettingsSearchTarget(props: {
     const result = props.result;
     if (!result) return;
     let highlighted: HTMLElement | undefined;
+    let missTimer: ReturnType<typeof setTimeout> | undefined;
     const reveal = () => {
       const candidates = root.querySelectorAll<HTMLElement>(
         '[data-settings-target]'
@@ -41,13 +45,26 @@ export function SettingsSearchTarget(props: {
     const observer = new MutationObserver(() => {
       if (reveal()) observer.disconnect();
     });
-    if (!reveal()) observer.observe(root, { childList: true, subtree: true });
+    if (!reveal()) {
+      observer.observe(root, { childList: true, subtree: true });
+      // A page may know where the control is (a directory entry that is not
+      // connected yet) and open it.
+      const target = result.target;
+      if (target)
+        missTimer = setTimeout(() => {
+          if (!highlighted)
+            window.dispatchEvent(
+              new CustomEvent(SETTINGS_SEARCH_MISS, { detail: target })
+            );
+        }, 600);
+    }
     const timeout = setTimeout(() => {
       observer.disconnect();
       highlighted?.classList.remove('ring-2', 'ring-accent', 'ring-offset-2');
     }, 4000);
     onCleanup(() => {
       clearTimeout(timeout);
+      clearTimeout(missTimer);
       observer.disconnect();
       highlighted?.classList.remove('ring-2', 'ring-accent', 'ring-offset-2');
     });
