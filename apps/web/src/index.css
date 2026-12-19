@@ -337,9 +337,9 @@ body.tauri-ios {
 
   --color-calendar:    var(--color-yellow);
   --color-contact:     var(--color-yellow);
-  --color-canvas:      var(--color-amber);
+  --color-canvas:      var(--color-blue);
   --color-folder:      var(--color-blue);
-  --color-image:       var(--color-yellow);
+  --color-image:       var(--color-blue);
   --color-video:       var(--color-blue);
   --color-write:       var(--color-blue);
   --color-code:        var(--color-lime);
@@ -464,7 +464,7 @@ body.tauri-ios {
   --color-priority-urgent: var(--color-orange);
   --color-task-status-not-started: var(--color-content-1);
   --color-task-status-in-progress: color-mix(in srgb, var(--color-amber) 80%, var(--color-content-0));
-  --color-task-status-in-review: var(--color-violet);
+  --color-task-status-in-review: var(--color-blue);
   --color-task-status-completed: var(--color-accent);
   --color-task-status-canceled: var(--color-content-1);
   --color-chrome: color-mix(in oklch, var(--color-surface-3) 98%, var(--color-content-0));
@@ -555,9 +555,9 @@ body.tauri-ios {
 
   --color-calendar:    var(--color-yellow);
   --color-contact:     var(--color-yellow);
-  --color-canvas:      var(--color-amber);
+  --color-canvas:      var(--color-blue);
   --color-folder:      var(--color-blue);
-  --color-image:       var(--color-yellow);
+  --color-image:       var(--color-blue);
   --color-video:       var(--color-blue);
   --color-write:       var(--color-blue);
   --color-code:        var(--color-lime);
@@ -751,7 +751,7 @@ body.tauri-ios {
   --color-priority-urgent: var(--color-orange);
   --color-task-status-not-started: var(--color-content-1);
   --color-task-status-in-progress: color-mix(in srgb, var(--color-amber) 80%, var(--color-content-0));
-  --color-task-status-in-review: var(--color-violet);
+  --color-task-status-in-review: var(--color-blue);
   --color-task-status-completed: var(--color-accent);
   --color-task-status-canceled: var(--color-content-1);
   /* Neutral borders. Focus, status, and glass edges stay independent. */

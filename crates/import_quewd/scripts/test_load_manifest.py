@@ -20,7 +20,8 @@ def manifest(path, n_folders, n_files, org=ORG, pid="p1"):
         rows.append({"kind": "folder", "id": f"{pre}f{i}", "org": org, "projectId": pid, "parentId": None, "name": f"F{i}"})
     for i in range(n_files):
         rows.append({"kind": "file", "id": f"{pre}x{i}", "org": org, "projectId": pid, "folderId": f"{pre}f0", "parentId": None,
-                     "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}"})
+                     "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}",
+                     "createdAt": "2026-10-05T12:00:00.000Z"})
     with gzip.open(path, "wt") as fh:
         fh.write("\n".join(json.dumps(r) for r in rows) + "\n")
 
@@ -107,6 +108,16 @@ class LoadManifest(unittest.TestCase):
         self.load()
         manifest(self.path, 1, 1)  # 4 gone of 8, but within the floor of 5
         self.assertEqual(self.load().returncode, 0)
+
+    def test_files_carry_their_created_date_and_a_rerun_keeps_local_edits(self):
+        manifest(self.path, 1, 1)
+        self.load()
+        got = self.psql(["-d", "lm", "-c", "SELECT metadata->>'createdAt' FROM foreign_entity WHERE foreign_entity_id = 'file:x0'"]).stdout.strip()
+        self.assertEqual(got, "2026-10-05T12:00:00.000Z")
+        self.psql(["-d", "lm", "-c", """UPDATE foreign_entity SET metadata = metadata || '{"local": {"starred": true, "name": "Mine"}}' WHERE foreign_entity_id = 'file:x0'"""])
+        self.assertEqual(self.load().returncode, 0)
+        kept = self.psql(["-d", "lm", "-c", "SELECT (metadata->'local'->>'name') || (metadata->>'createdAt') FROM foreign_entity WHERE foreign_entity_id = 'file:x0'"]).stdout.strip()
+        self.assertEqual(kept, "Mine2026-10-05T12:00:00.000Z")
 
     def test_first_load_and_rerun_remove_nothing(self):
         manifest(self.path, 5, 5)
