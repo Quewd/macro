@@ -27,7 +27,7 @@ use tracing::Instrument as _;
 
 mod install;
 pub mod log;
-mod release;
+pub(crate) mod release;
 #[cfg(any(windows, test))]
 pub mod versions;
 

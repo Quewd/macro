@@ -249,3 +249,28 @@ fn native_sessions_open_in_the_background_by_default() {
     let config: Config = toml::from_str(EXAMPLE).expect("example config parses");
     assert!(!config.herdr.focus);
 }
+
+/// If a user's install, update or pairing path names Macro, Eric stops using it.
+#[test]
+fn nothing_a_user_hits_names_macro_hosts() {
+    let defaults = MacroApi::default();
+    let user_path = [
+        defaults.api_url.as_str(),
+        defaults.storage_url.as_str(),
+        defaults.web_url.as_str(),
+        crate::update::release::DEFAULT_RELEASE_BASE,
+        include_str!("../../install/install.sh"),
+        include_str!("../../install/install.ps1"),
+        include_str!("../../../../apps/web/src/features/settings/components/runtime-setup-steps.tsx"),
+    ];
+    for text in user_path {
+        for banned in ["macro.com", "macro-inc", "githubusercontent", "api.github.com"] {
+            assert!(!text.contains(banned), "{banned} found in: {}", &text[..text.len().min(80)]);
+        }
+    }
+    assert!(defaults.api_url.starts_with("https://v2-api.quewd.com/"));
+    assert_eq!(defaults.web_url, "https://quewd.com/app");
+    // Daemons paired before the rename keep a `[macro]` table in their config.
+    let old: Config = toml::from_str(&format!("{DEFAULT}\n[macro]\nweb_url = \"http://localhost:3000/app\"\n")).unwrap();
+    assert_eq!(old.macro_api.web_url, "http://localhost:3000/app");
+}
