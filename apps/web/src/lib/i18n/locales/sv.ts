@@ -160,7 +160,7 @@ export default {
     messageHint: 'Skicka ett snabbt meddelande',
     channelLabel: 'Kanal',
     channelDescription: 'Skapa kanal',
-    channelHint: 'Teamövergripande eller gruppchatt',
+    channelHint: 'Löpande gruppchatt',
     canvasLabel: 'Canvas',
     canvasDescription: 'Skapa canvas',
     photoshopLabel: 'Photoshop-fil',
@@ -228,7 +228,7 @@ export default {
       'Skriv anteckningar, specifikationer och idéer tillsammans på ett ställe.\nLägg till tabeller, inbäddningar, kommentarer och AI-redigeringar.',
     documentExample1: 'Mötesanteckningar',
     documentExample2: 'Produktspecifikation',
-    documentExample3: 'Teamwiki',
+    documentExample3: 'Projektwiki',
     documentShortTagline: 'Skriv tillsammans',
     snippetTagline: 'Återanvändbar mall för dina texter',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Samla relaterade dokument och filer på ett ställe.\nOrganisera mappar och dela dem tillsammans.',
     folderExample1: 'Kundfiler',
     folderExample2: 'Arkiv',
-    folderExample3: 'Teamenhet',
+    folderExample3: 'Delad mapp',
     folderShortTagline: 'Håll ihop filer',
     canvasTagline: 'Whiteboard för diagram och skisser',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Skriv från inkorgen',
     messageTagline: 'Snabbt DM till en person eller grupp',
     messageDetails:
-      'Starta en direkt konversation med dina kollegor.\nSkicka ett snabbt meddelande till en person eller en grupp.',
+      'Starta en direkt konversation med dem du arbetar med.\nSkicka ett snabbt meddelande till en person eller en grupp.',
     messageExample1: 'Snabb fråga',
     messageExample2: 'Förvarning',
     messageExample3: 'Grupp-DM',
     messageShortTagline: 'Snabbt DM',
-    channelTagline: 'Löpande yta för ett team eller ämne',
+    channelTagline: 'Löpande yta för en grupp eller ett ämne',
     channelDetails:
-      'Ge ditt team eller projekt en gemensam konversation.\nHåll trådar och filer samlade på ett ställe.',
+      'Ge en grupp eller ett projekt en gemensam konversation.\nHåll trådar och filer samlade på ett ställe.',
     channelExample1: '#design',
     channelExample2: '#lansering',
     channelExample3: '#support',
-    channelShortTagline: 'Teamdiskussion',
+    channelShortTagline: 'Gruppdiskussion',
     callTagline: 'Starta ett ljud- eller videosamtal',
     callDetails:
-      'Samla människor för ett ljud- eller videosamtal.\nBjud in kollegor och gäster att delta live.',
+      'Samla människor för ett ljud- eller videosamtal.\nBjud in personer att delta live.',
     callExample1: 'Snabb avstämning',
     callExample2: 'Parprogrammering',
     callExample3: 'Kundsamtal',
@@ -420,7 +420,7 @@ export default {
     guideTag: 'Tagga arbete så att du kan ordna och filtrera det över projekt.',
     guideConversation: 'Starta en konversation med en befintlig agent.',
     guideWorkAgent:
-      'Skapa en assistent med instruktioner och åtkomst till din Quewd-arbetsyta.',
+      'Skapa en assistent med instruktioner och åtkomst till det du har i Quewd.',
     guideCodingAgent: 'Skapa en agent som arbetar i en ansluten kodmiljö.',
     guideRoutine: 'Låt en agent köras enligt ett återkommande schema.',
     guideCompany:

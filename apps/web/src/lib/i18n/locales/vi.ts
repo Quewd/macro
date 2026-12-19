@@ -159,7 +159,7 @@ export default {
     messageHint: 'Gửi tin nhắn nhanh',
     channelLabel: 'Kênh',
     channelDescription: 'Tạo kênh',
-    channelHint: 'Trò chuyện toàn nhóm hoặc theo nhóm nhỏ',
+    channelHint: 'Trò chuyện nhóm liên tục',
     canvasLabel: 'Canvas',
     canvasDescription: 'Tạo canvas',
     photoshopLabel: 'Tệp Photoshop',
@@ -227,7 +227,7 @@ export default {
       'Cùng viết ghi chú, đặc tả và ý tưởng ở một nơi.\nThêm bảng, nội dung nhúng, nhận xét và chỉnh sửa bằng AI.',
     documentExample1: 'Biên bản họp',
     documentExample2: 'Đặc tả sản phẩm',
-    documentExample3: 'Wiki nhóm',
+    documentExample3: 'Wiki dự án',
     documentShortTagline: 'Cùng nhau viết',
     snippetTagline: 'Mẫu dùng lại được cho bài viết',
     snippetDetails:
@@ -248,7 +248,7 @@ export default {
       'Giữ tài liệu và tệp liên quan ở một nơi.\nSắp xếp thư mục và chia sẻ chúng cùng nhau.',
     folderExample1: 'Tệp khách hàng',
     folderExample2: 'Lưu trữ',
-    folderExample3: 'Drive nhóm',
+    folderExample3: 'Thư mục được chia sẻ',
     folderShortTagline: 'Gom tệp vào một chỗ',
     canvasTagline: 'Bảng trắng cho sơ đồ và phác thảo',
     canvasDetails:
@@ -305,21 +305,21 @@ export default {
     emailShortTagline: 'Soạn từ hộp thư',
     messageTagline: 'Nhắn tin nhanh cho một người hoặc nhóm',
     messageDetails:
-      'Bắt đầu cuộc trò chuyện trực tiếp với đồng đội.\nGửi nhanh lời nhắn cho một người hoặc một nhóm.',
+      'Bắt đầu cuộc trò chuyện trực tiếp với những người bạn làm việc cùng.\nGửi nhanh lời nhắn cho một người hoặc một nhóm.',
     messageExample1: 'Câu hỏi nhanh',
     messageExample2: 'Báo trước',
     messageExample3: 'Tin nhắn nhóm',
     messageShortTagline: 'Nhắn tin nhanh',
     channelTagline: 'Không gian lâu dài cho một nhóm hoặc chủ đề',
     channelDetails:
-      'Tạo cuộc trò chuyện chung cho nhóm hoặc dự án của bạn.\nGiữ các luồng thảo luận và tệp ở cùng một nơi.',
+      'Tạo cuộc trò chuyện chung cho một nhóm hoặc dự án.\nGiữ các luồng thảo luận và tệp ở cùng một nơi.',
     channelExample1: '#thiet-ke',
     channelExample2: '#ra-mat',
     channelExample3: '#ho-tro',
     channelShortTagline: 'Thảo luận nhóm',
     callTagline: 'Bắt đầu cuộc gọi thoại hoặc video',
     callDetails:
-      'Tập hợp mọi người cho cuộc gọi thoại hoặc video.\nMời đồng đội và khách tham gia trực tiếp.',
+      'Tập hợp mọi người cho cuộc gọi thoại hoặc video.\nMời mọi người tham gia trực tiếp.',
     callExample1: 'Trao đổi nhanh',
     callExample2: 'Làm việc cặp',
     callExample3: 'Gọi khách hàng',
@@ -418,7 +418,7 @@ export default {
     guideTag: 'Gắn thẻ công việc để sắp xếp và lọc trên mọi dự án.',
     guideConversation: 'Bắt đầu trò chuyện với một tác nhân có sẵn.',
     guideWorkAgent:
-      'Tạo trợ lý có hướng dẫn và quyền truy cập không gian làm việc Quewd của bạn.',
+      'Tạo trợ lý có hướng dẫn và quyền truy cập những gì bạn lưu trong Quewd.',
     guideCodingAgent:
       'Tạo tác nhân làm việc trong môi trường lập trình đã kết nối.',
     guideRoutine: 'Thiết lập tác nhân chạy theo lịch định kỳ.',

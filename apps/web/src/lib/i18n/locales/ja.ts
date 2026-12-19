@@ -159,7 +159,7 @@ export default {
     messageHint: 'メッセージをすばやく送信',
     channelLabel: 'チャンネル',
     channelDescription: 'チャンネルを作成',
-    channelHint: 'チーム全体またはグループのチャット',
+    channelHint: '継続的なグループチャット',
     canvasLabel: 'キャンバス',
     canvasDescription: 'キャンバスを作成',
     photoshopLabel: 'Photoshopファイル',
@@ -227,7 +227,7 @@ export default {
       'メモ、仕様書、アイデアを1か所で一緒に書けます。\n表、埋め込み、コメント、AI編集を追加できます。',
     documentExample1: '議事録',
     documentExample2: '製品仕様書',
-    documentExample3: 'チームWiki',
+    documentExample3: 'プロジェクトWiki',
     documentShortTagline: '共同で執筆',
     snippetTagline: '文章用の再利用できるテンプレート',
     snippetDetails:
@@ -248,7 +248,7 @@ export default {
       '関連するドキュメントやファイルを1か所にまとめます。\nフォルダを整理して、まとめて共有できます。',
     folderExample1: 'クライアントのファイル',
     folderExample2: 'アーカイブ',
-    folderExample3: 'チームドライブ',
+    folderExample3: '共有フォルダ',
     folderShortTagline: 'ファイルをまとめる',
     canvasTagline: '図やスケッチ用のホワイトボード',
     canvasDetails:
@@ -305,21 +305,21 @@ export default {
     emailShortTagline: '受信トレイから作成',
     messageTagline: '個人やグループへのクイックDM',
     messageDetails:
-      'チームメンバーとの直接の会話を始められます。\n1人またはグループに手短なメッセージを送れます。',
+      '一緒に仕事をする人との直接の会話を始められます。\n1人またはグループに手短なメッセージを送れます。',
     messageExample1: 'ちょっとした質問',
     messageExample2: '事前のお知らせ',
     messageExample3: 'グループDM',
     messageShortTagline: 'クイックDM',
-    channelTagline: 'チームやトピックのための継続的なスペース',
+    channelTagline: 'グループやトピックのための継続的なスペース',
     channelDetails:
-      'チームやプロジェクトで共有の会話を持てます。\nスレッドとファイルを1か所にまとめられます。',
+      'グループやプロジェクトで共有の会話を持てます。\nスレッドとファイルを1か所にまとめられます。',
     channelExample1: '#デザイン',
     channelExample2: '#ローンチ',
     channelExample3: '#サポート',
-    channelShortTagline: 'チームのディスカッション',
+    channelShortTagline: 'グループのディスカッション',
     callTagline: '音声通話またはビデオ通話を開始',
     callDetails:
-      '音声通話やビデオ通話でメンバーを集められます。\nチームメンバーやゲストをライブで招待できます。',
+      '音声通話やビデオ通話でメンバーを集められます。\nライブで参加するよう招待できます。',
     callExample1: '簡単な打ち合わせ',
     callExample2: 'ペア作業',
     callExample3: '顧客との通話',
@@ -419,7 +419,7 @@ export default {
       '作業にタグを付けて、プロジェクトをまたいで整理・絞り込みできます。',
     guideConversation: '既存のエージェントとの会話を始めます。',
     guideWorkAgent:
-      '指示とQuewdワークスペースへのアクセス権を持つアシスタントを作成します。',
+      '指示とQuewdに保存した内容へのアクセス権を持つアシスタントを作成します。',
     guideCodingAgent:
       '連携したコーディング環境で動作するエージェントを作成します。',
     guideRoutine: '定期的なスケジュールで実行するエージェントを設定します。',

@@ -159,7 +159,7 @@ export default {
     messageHint: 'Kirim pesan cepat',
     channelLabel: 'Saluran',
     channelDescription: 'Buat saluran',
-    channelHint: 'Chat untuk seluruh tim atau grup',
+    channelHint: 'Chat grup berkelanjutan',
     canvasLabel: 'Kanvas',
     canvasDescription: 'Buat kanvas',
     photoshopLabel: 'File Photoshop',
@@ -227,7 +227,7 @@ export default {
       'Tulis catatan, spesifikasi, dan ide bersama di satu tempat.\nTambahkan tabel, sematan, komentar, dan editan AI.',
     documentExample1: 'Notulen rapat',
     documentExample2: 'Spesifikasi produk',
-    documentExample3: 'Wiki tim',
+    documentExample3: 'Wiki proyek',
     documentShortTagline: 'Menulis bersama',
     snippetTagline: 'Template tulisan yang dapat dipakai ulang',
     snippetDetails:
@@ -248,7 +248,7 @@ export default {
       'Simpan dokumen dan file terkait di satu tempat.\nAtur folder dan bagikan semuanya sekaligus.',
     folderExample1: 'File klien',
     folderExample2: 'Arsip',
-    folderExample3: 'Drive tim',
+    folderExample3: 'Folder bersama',
     folderShortTagline: 'Satukan file',
     canvasTagline: 'Papan tulis untuk diagram dan sketsa',
     canvasDetails:
@@ -305,21 +305,21 @@ export default {
     emailShortTagline: 'Tulis dari kotak masuk',
     messageTagline: 'DM cepat ke seseorang atau grup',
     messageDetails:
-      'Mulai percakapan langsung dengan rekan tim Anda.\nKirim pesan singkat ke satu orang atau grup.',
+      'Mulai percakapan langsung dengan orang-orang yang bekerja dengan Anda.\nKirim pesan singkat ke satu orang atau grup.',
     messageExample1: 'Pertanyaan singkat',
     messageExample2: 'Pemberitahuan',
     messageExample3: 'DM grup',
     messageShortTagline: 'DM cepat',
-    channelTagline: 'Ruang tetap untuk tim atau topik',
+    channelTagline: 'Ruang tetap untuk grup atau topik',
     channelDetails:
-      'Beri tim atau proyek Anda ruang percakapan bersama.\nSimpan utas dan file bersama di satu tempat.',
+      'Beri grup atau proyek ruang percakapan bersama.\nSimpan utas dan file bersama di satu tempat.',
     channelExample1: '#desain',
     channelExample2: '#peluncuran',
     channelExample3: '#dukungan',
-    channelShortTagline: 'Diskusi tim',
+    channelShortTagline: 'Diskusi grup',
     callTagline: 'Mulai panggilan audio atau video',
     callDetails:
-      'Kumpulkan orang untuk panggilan audio atau video.\nUndang rekan tim dan tamu untuk bergabung secara langsung.',
+      'Kumpulkan orang untuk panggilan audio atau video.\nUndang orang untuk bergabung secara langsung.',
     callExample1: 'Sinkronisasi singkat',
     callExample2: 'Pairing',
     callExample3: 'Panggilan pelanggan',
@@ -422,7 +422,7 @@ export default {
       'Beri label pada pekerjaan agar dapat diatur dan difilter di semua proyek.',
     guideConversation: 'Mulai percakapan dengan agen yang sudah ada.',
     guideWorkAgent:
-      'Buat asisten dengan petunjuk dan akses ke ruang kerja Quewd Anda.',
+      'Buat asisten dengan petunjuk dan akses ke apa yang Anda simpan di Quewd.',
     guideCodingAgent:
       'Buat agen yang bekerja di harness coding yang terhubung.',
     guideRoutine: 'Siapkan agen untuk berjalan sesuai jadwal berulang.',

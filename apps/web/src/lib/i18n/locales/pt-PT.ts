@@ -160,7 +160,7 @@ export default {
     messageHint: 'Enviar mensagem rápida',
     channelLabel: 'Canal',
     channelDescription: 'Criar canal',
-    channelHint: 'Chat de equipa ou de grupo',
+    channelHint: 'Chat de grupo contínuo',
     canvasLabel: 'Tela',
     canvasDescription: 'Criar tela',
     photoshopLabel: 'Ficheiro Photoshop',
@@ -228,7 +228,7 @@ export default {
       'Escreva notas, especificações e ideias em conjunto num só lugar.\nAdicione tabelas, incorporações, comentários e edições com IA.',
     documentExample1: 'Notas de reunião',
     documentExample2: 'Especificação de produto',
-    documentExample3: 'Wiki da equipa',
+    documentExample3: 'Wiki do projeto',
     documentShortTagline: 'Escrita colaborativa',
     snippetTagline: 'Modelo reutilizável para a sua escrita',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Mantenha documentos e ficheiros relacionados num só lugar.\nOrganize pastas e partilhe-as em conjunto.',
     folderExample1: 'Ficheiros de clientes',
     folderExample2: 'Arquivo',
-    folderExample3: 'Drive da equipa',
+    folderExample3: 'Pasta partilhada',
     folderShortTagline: 'Ficheiros juntos',
     canvasTagline: 'Quadro branco para diagramas e esboços',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Escrever da caixa de entrada',
     messageTagline: 'Mensagem direta rápida a uma pessoa ou grupo',
     messageDetails:
-      'Inicie uma conversa direta com os seus colegas.\nEnvie uma nota rápida a uma pessoa ou a um grupo.',
+      'Inicie uma conversa direta com as pessoas com quem trabalha.\nEnvie uma nota rápida a uma pessoa ou a um grupo.',
     messageExample1: 'Pergunta rápida',
     messageExample2: 'Aviso',
     messageExample3: 'Mensagem de grupo',
     messageShortTagline: 'Mensagem direta rápida',
-    channelTagline: 'Espaço contínuo para uma equipa ou tema',
+    channelTagline: 'Espaço contínuo para um grupo ou tema',
     channelDetails:
-      'Dê à sua equipa ou projeto uma conversa partilhada.\nMantenha tópicos e ficheiros juntos num só lugar.',
+      'Dê a um grupo ou projeto uma conversa partilhada.\nMantenha tópicos e ficheiros juntos num só lugar.',
     channelExample1: '#design',
     channelExample2: '#lancamento',
     channelExample3: '#suporte',
-    channelShortTagline: 'Discussão de equipa',
+    channelShortTagline: 'Discussão de grupo',
     callTagline: 'Iniciar uma chamada de áudio ou vídeo',
     callDetails:
-      'Reúna pessoas numa chamada de áudio ou vídeo.\nConvide colegas e convidados a participar em direto.',
+      'Reúna pessoas numa chamada de áudio ou vídeo.\nConvide pessoas a participar em direto.',
     callExample1: 'Ponto de situação',
     callExample2: 'Programação em par',
     callExample3: 'Chamada com cliente',
@@ -422,7 +422,7 @@ export default {
     guideTag: 'Etiquete o trabalho para o organizar e filtrar entre projetos.',
     guideConversation: 'Inicie uma conversa com um agente existente.',
     guideWorkAgent:
-      'Crie um assistente com instruções e acesso ao seu espaço de trabalho Quewd.',
+      'Crie um assistente com instruções e acesso ao que guarda no Quewd.',
     guideCodingAgent:
       'Crie um agente que trabalha num ambiente de programação ligado.',
     guideRoutine:

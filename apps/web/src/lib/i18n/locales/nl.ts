@@ -160,7 +160,7 @@ export default {
     messageHint: 'Snel een bericht sturen',
     channelLabel: 'Kanaal',
     channelDescription: 'Kanaal maken',
-    channelHint: 'Teambrede of groepschat',
+    channelHint: 'Doorlopende groepschat',
     canvasLabel: 'Canvas',
     canvasDescription: 'Canvas maken',
     photoshopLabel: 'Photoshop-bestand',
@@ -228,7 +228,7 @@ export default {
       'Schrijf samen notities, specificaties en ideeën op één plek.\nVoeg tabellen, insluitingen, opmerkingen en AI-bewerkingen toe.',
     documentExample1: 'Vergadernotities',
     documentExample2: 'Productspecificatie',
-    documentExample3: 'Teamwiki',
+    documentExample3: 'Projectwiki',
     documentShortTagline: 'Samen schrijven',
     snippetTagline: 'Herbruikbare sjabloon voor je teksten',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Bewaar gerelateerde documenten en bestanden op één plek.\nOrden mappen en deel ze samen.',
     folderExample1: 'Klantbestanden',
     folderExample2: 'Archief',
-    folderExample3: 'Teamdrive',
+    folderExample3: 'Gedeelde map',
     folderShortTagline: 'Bestanden bij elkaar',
     canvasTagline: 'Whiteboard voor diagrammen en schetsen',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Opstellen vanuit inbox',
     messageTagline: 'Snel privébericht aan een persoon of groep',
     messageDetails:
-      'Begin een direct gesprek met je teamgenoten.\nStuur een kort bericht naar één persoon of een groep.',
+      'Begin een direct gesprek met de mensen met wie je werkt.\nStuur een kort bericht naar één persoon of een groep.',
     messageExample1: 'Snelle vraag',
     messageExample2: 'Ter info',
     messageExample3: 'Groepsbericht',
     messageShortTagline: 'Snel privébericht',
-    channelTagline: 'Vaste ruimte voor een team of onderwerp',
+    channelTagline: 'Vaste ruimte voor een groep of onderwerp',
     channelDetails:
-      'Geef je team of project een gedeeld gesprek.\nHoud threads en bestanden samen op één plek.',
+      'Geef een groep of project een gedeeld gesprek.\nHoud threads en bestanden samen op één plek.',
     channelExample1: '#design',
     channelExample2: '#lancering',
     channelExample3: '#support',
-    channelShortTagline: 'Teamdiscussie',
+    channelShortTagline: 'Groepsdiscussie',
     callTagline: 'Audio- of videogesprek starten',
     callDetails:
-      'Breng mensen samen voor een audio- of videogesprek.\nNodig teamgenoten en gasten uit om live mee te doen.',
+      'Breng mensen samen voor een audio- of videogesprek.\nNodig mensen uit om live mee te doen.',
     callExample1: 'Kort overleg',
     callExample2: 'Samen programmeren',
     callExample3: 'Klantgesprek',
@@ -422,7 +422,7 @@ export default {
       'Tag werk zodat je het over projecten heen kunt ordenen en filteren.',
     guideConversation: 'Begin een conversatie met een bestaande agent.',
     guideWorkAgent:
-      'Maak een assistent met instructies en toegang tot je Quewd-werkruimte.',
+      'Maak een assistent met instructies en toegang tot wat je in Quewd bewaart.',
     guideCodingAgent:
       'Maak een agent die werkt in een gekoppelde codeeromgeving.',
     guideRoutine: 'Laat een agent volgens een terugkerend schema draaien.',

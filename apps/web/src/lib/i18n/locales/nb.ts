@@ -159,7 +159,7 @@ export default {
     messageHint: 'Send en rask melding',
     channelLabel: 'Kanal',
     channelDescription: 'Opprett kanal',
-    channelHint: 'Chat for hele teamet eller en gruppe',
+    channelHint: 'Løpende gruppechat',
     canvasLabel: 'Lerret',
     canvasDescription: 'Opprett lerret',
     photoshopLabel: 'Photoshop-fil',
@@ -227,7 +227,7 @@ export default {
       'Skriv notater, spesifikasjoner og ideer sammen på ett sted.\nLegg til tabeller, innbygginger, kommentarer og KI-redigering.',
     documentExample1: 'Møtenotater',
     documentExample2: 'Produktspesifikasjon',
-    documentExample3: 'Team-wiki',
+    documentExample3: 'Prosjektwiki',
     documentShortTagline: 'Skriving i samarbeid',
     snippetTagline: 'Gjenbrukbar mal for skrivingen din',
     snippetDetails:
@@ -248,7 +248,7 @@ export default {
       'Samle relaterte dokumenter og filer på ett sted.\nOrganiser mapper og del dem samlet.',
     folderExample1: 'Kundefiler',
     folderExample2: 'Arkiv',
-    folderExample3: 'Teamdisk',
+    folderExample3: 'Delt mappe',
     folderShortTagline: 'Hold filer samlet',
     canvasTagline: 'Tavle for diagrammer og skisser',
     canvasDetails:
@@ -305,21 +305,21 @@ export default {
     emailShortTagline: 'Skriv fra innboksen',
     messageTagline: 'Rask direktemelding til en person eller gruppe',
     messageDetails:
-      'Start en direkte samtale med kollegene dine.\nSend en rask melding til én person eller en gruppe.',
+      'Start en direkte samtale med dem du jobber med.\nSend en rask melding til én person eller en gruppe.',
     messageExample1: 'Raskt spørsmål',
     messageExample2: 'Kort beskjed',
     messageExample3: 'Gruppemelding',
     messageShortTagline: 'Rask direktemelding',
-    channelTagline: 'Fast sted for et team eller tema',
+    channelTagline: 'Fast sted for en gruppe eller et tema',
     channelDetails:
-      'Gi teamet eller prosjektet ditt en delt samtale.\nHold tråder og filer samlet på ett sted.',
+      'Gi en gruppe eller et prosjekt en delt samtale.\nHold tråder og filer samlet på ett sted.',
     channelExample1: '#design',
     channelExample2: '#lansering',
     channelExample3: '#kundestøtte',
-    channelShortTagline: 'Teamdiskusjon',
+    channelShortTagline: 'Gruppediskusjon',
     callTagline: 'Start en lyd- eller videosamtale',
     callDetails:
-      'Samle folk til en lyd- eller videosamtale.\nInviter kolleger og gjester til å bli med direkte.',
+      'Samle folk til en lyd- eller videosamtale.\nInviter folk til å bli med direkte.',
     callExample1: 'Rask avstemming',
     callExample2: 'Parprogrammering',
     callExample3: 'Kundesamtale',
@@ -420,7 +420,7 @@ export default {
       'Merk arbeid med etiketter så du kan organisere og filtrere det på tvers av prosjekter.',
     guideConversation: 'Start en chat med en eksisterende agent.',
     guideWorkAgent:
-      'Opprett en assistent med instruksjoner og tilgang til Quewd-arbeidsområdet ditt.',
+      'Opprett en assistent med instruksjoner og tilgang til det du har i Quewd.',
     guideCodingAgent: 'Opprett en agent som jobber i et tilkoblet kodemiljø.',
     guideRoutine: 'La en agent kjøre etter en gjentakende tidsplan.',
     guideCompany:

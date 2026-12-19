@@ -160,7 +160,7 @@ export default {
     messageHint: 'Szybka wiadomość',
     channelLabel: 'Kanał',
     channelDescription: 'Utwórz kanał',
-    channelHint: 'Czat zespołu lub grupy',
+    channelHint: 'Stały czat grupowy',
     canvasLabel: 'Kanwa',
     canvasDescription: 'Utwórz kanwę',
     photoshopLabel: 'Plik Photoshop',
@@ -228,7 +228,7 @@ export default {
       'Wspólnie twórz notatki, specyfikacje i pomysły w jednym miejscu.\nDodawaj tabele, osadzenia, komentarze i edycje AI.',
     documentExample1: 'Notatki ze spotkania',
     documentExample2: 'Specyfikacja produktu',
-    documentExample3: 'Wiki zespołu',
+    documentExample3: 'Wiki projektu',
     documentShortTagline: 'Wspólne pisanie',
     snippetTagline: 'Szablon do wielokrotnego użytku',
     snippetDetails:
@@ -249,7 +249,7 @@ export default {
       'Trzymaj powiązane dokumenty i pliki w jednym miejscu.\nPorządkuj foldery i udostępniaj je razem.',
     folderExample1: 'Pliki klienta',
     folderExample2: 'Archiwum',
-    folderExample3: 'Dysk zespołu',
+    folderExample3: 'Udostępniony folder',
     folderShortTagline: 'Pliki w jednym miejscu',
     canvasTagline: 'Tablica na diagramy i szkice',
     canvasDetails:
@@ -306,21 +306,21 @@ export default {
     emailShortTagline: 'Pisz ze skrzynki',
     messageTagline: 'Szybka wiadomość do osoby lub grupy',
     messageDetails:
-      'Rozpocznij bezpośrednią rozmowę z osobami z zespołu.\nWyślij krótką wiadomość do jednej osoby lub grupy.',
+      'Rozpocznij bezpośrednią rozmowę z osobami, z którymi pracujesz.\nWyślij krótką wiadomość do jednej osoby lub grupy.',
     messageExample1: 'Szybkie pytanie',
     messageExample2: 'Do wiadomości',
     messageExample3: 'Wiadomość grupowa',
     messageShortTagline: 'Szybka wiadomość',
-    channelTagline: 'Stałe miejsce dla zespołu lub tematu',
+    channelTagline: 'Stałe miejsce dla grupy lub tematu',
     channelDetails:
-      'Daj zespołowi lub projektowi wspólne miejsce do rozmów.\nTrzymaj wątki i pliki razem w jednym miejscu.',
+      'Daj grupie lub projektowi wspólne miejsce do rozmów.\nTrzymaj wątki i pliki razem w jednym miejscu.',
     channelExample1: '#design',
     channelExample2: '#premiera',
     channelExample3: '#wsparcie',
-    channelShortTagline: 'Dyskusja zespołu',
+    channelShortTagline: 'Dyskusja grupowa',
     callTagline: 'Rozpocznij rozmowę audio lub wideo',
     callDetails:
-      'Zbierz ludzi na rozmowę audio lub wideo.\nZaproś osoby z zespołu i gości, aby dołączyli na żywo.',
+      'Zbierz ludzi na rozmowę audio lub wideo.\nZaproś osoby, aby dołączyły na żywo.',
     callExample1: 'Szybkie spotkanie',
     callExample2: 'Programowanie w parze',
     callExample3: 'Rozmowa z klientem',
@@ -421,7 +421,7 @@ export default {
       'Oznaczaj pracę, aby porządkować i filtrować ją we wszystkich projektach.',
     guideConversation: 'Rozpocznij rozmowę z istniejącym agentem.',
     guideWorkAgent:
-      'Utwórz asystenta z instrukcjami i dostępem do Twojego obszaru roboczego Quewd.',
+      'Utwórz asystenta z instrukcjami i dostępem do tego, co przechowujesz w Quewd.',
     guideCodingAgent:
       'Utwórz agenta działającego w połączonym środowisku programistycznym.',
     guideRoutine:
