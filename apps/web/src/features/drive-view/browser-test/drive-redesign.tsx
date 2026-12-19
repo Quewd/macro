@@ -1,3 +1,4 @@
+import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { GlobalAppStateProvider } from '@components/app/GlobalAppState';
 import type { BlockOrchestrator } from '@core/orchestrator';
 import type { NotificationSource } from '@notifications';
@@ -6,6 +7,7 @@ import { UploadsSearchResults } from '../views/shared/uploads-search-results';
 import '@fontsource-variable/inter';
 import '@app/index.css';
 
+import { searchSubmitted } from '@app/features/quewd-data/assets-search-state';
 import { replaceQuewdDrive } from '@app/features/quewd-data/drive-api';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
@@ -19,6 +21,7 @@ import {
   assetsSideView,
   mediaOpen,
   openQuewdFolder,
+  quewdFolderId,
   quewdFolderOpen,
   soundsOpen,
 } from '@app/features/quewd-data/sounds-open';
@@ -1410,7 +1413,10 @@ function DriveRedesignFixture() {
   };
   // As the real Assets: typed words search the whole library.
   const searchingLibrary = () =>
-    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
+    !isTrash() &&
+    !isStarred() &&
+    searchSubmitted() &&
+    searchesLibrary(state.value().search);
   const showRootCategories = () => {
     const current = state.value();
     const loc = current.location;
@@ -1425,6 +1431,12 @@ function DriveRedesignFixture() {
     );
   };
   const startInlineFolder = () => {
+    // As in the app: an imported folder on screen takes the new folder itself.
+    const imported = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (imported) {
+      startNewFolder(imported);
+      return;
+    }
     inlineEdit.startCreateFolder({
       parentId: state.projectId() ?? null,
       surface: preferences.viewMode(),
@@ -1620,247 +1632,254 @@ function DriveRedesignFixture() {
                                     </ChannelDirectoryProvider>
                                   </MobileSettingsProvider>
                                 </Show>
-                                <div
-                                  id="fixture-main"
-                                  ref={attachSplit}
-                                  class="flex size-full min-h-0 min-w-0 flex-1 overflow-hidden"
+                                <ChannelDirectoryProvider
+                                  directory={staticChannelDirectory(() => [])}
                                 >
-                                  <Show
-                                    when={isMobileFixture}
-                                    fallback={
-                                      <ViewShell.Root
-                                        contentLayout="collection"
-                                        asidePreferenceKey="documents"
-                                        aside={{ preserveDuringResize: false }}
-                                        main={{ preferredWidth: 680 }}
-                                      >
-                                        <ViewShell.Aside>
-                                          <Show
-                                            when={!realSidebar && !realPanel}
-                                            fallback={
-                                              realPanel ? (
-                                                <DriveRedesignSidebar
+                                  <div
+                                    id="fixture-main"
+                                    ref={attachSplit}
+                                    class="flex size-full min-h-0 min-w-0 flex-1 overflow-hidden"
+                                  >
+                                    <Show
+                                      when={isMobileFixture}
+                                      fallback={
+                                        <ViewShell.Root
+                                          contentLayout="collection"
+                                          asidePreferenceKey="documents"
+                                          aside={{
+                                            preserveDuringResize: false,
+                                          }}
+                                          main={{ preferredWidth: 680 }}
+                                        >
+                                          <ViewShell.Aside>
+                                            <Show
+                                              when={!realSidebar && !realPanel}
+                                              fallback={
+                                                realPanel ? (
+                                                  <DriveRedesignSidebar
+                                                    onStartInlineFolder={
+                                                      startInlineFolder
+                                                    }
+                                                  />
+                                                ) : (
+                                                  <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
+                                                    <div class="mb-2">
+                                                      <DriveRedesignCreateMenu
+                                                        presentation="sidebar"
+                                                        onStartInlineFolder={() =>
+                                                          undefined
+                                                        }
+                                                      />
+                                                    </div>
+                                                    <DriveRedesignSidebarContent />
+                                                    <DriveSidebarFooter />
+                                                  </div>
+                                                )
+                                              }
+                                            >
+                                              <nav
+                                                aria-label="Drive views"
+                                                class="flex h-full flex-col gap-1 border-r border-edge-muted bg-panel p-3 text-sm"
+                                              >
+                                                <button
+                                                  type="button"
+                                                  class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                  onClick={() =>
+                                                    state.selectTab('owned')
+                                                  }
+                                                >
+                                                  My Drive
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                  onClick={() =>
+                                                    state.selectTab('recent')
+                                                  }
+                                                >
+                                                  Recent
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                  onClick={() =>
+                                                    state.selectTab('shared')
+                                                  }
+                                                >
+                                                  Shared with me
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                  onClick={() =>
+                                                    state.selectTab('starred')
+                                                  }
+                                                >
+                                                  Starred
+                                                </button>
+                                                <button
+                                                  type="button"
+                                                  class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                  onClick={() =>
+                                                    state.selectTab('trash')
+                                                  }
+                                                >
+                                                  Trash
+                                                </button>
+                                                <div class="mt-3 px-2.5 text-xs font-semibold text-ink-muted">
+                                                  Folders
+                                                </div>
+                                                <For
+                                                  each={folders().filter(
+                                                    (f) =>
+                                                      !f.parentId &&
+                                                      f.userId === ALICE_ID
+                                                  )}
+                                                >
+                                                  {(folder) => (
+                                                    <button
+                                                      type="button"
+                                                      class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
+                                                      onClick={() =>
+                                                        state.selectFolder(
+                                                          folder.id
+                                                        )
+                                                      }
+                                                    >
+                                                      {folder.name}
+                                                    </button>
+                                                  )}
+                                                </For>
+                                              </nav>
+                                            </Show>
+                                          </ViewShell.Aside>
+                                          <CollectionPanes
+                                            hasDetail={false}
+                                            list={
+                                              <div class="flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
+                                                <DriveRedesignHeader
                                                   onStartInlineFolder={
                                                     startInlineFolder
                                                   }
                                                 />
-                                              ) : (
-                                                <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
-                                                  <div class="mb-2">
-                                                    <DriveRedesignCreateMenu
-                                                      presentation="sidebar"
-                                                      onStartInlineFolder={() =>
-                                                        undefined
-                                                      }
-                                                    />
+                                                <ViewShell.Content>
+                                                  <div class="flex size-full min-h-0 min-w-0 flex-row overflow-hidden">
+                                                    <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                                                      <DriveCreateContextMenu
+                                                        disabled={
+                                                          isTrash() ||
+                                                          isStarred()
+                                                        }
+                                                        onStartInlineFolder={
+                                                          startInlineFolder
+                                                        }
+                                                      >
+                                                        <TypeAlbumFrame
+                                                          album={fixtureFrameAlbum()}
+                                                        >
+                                                          <Switch>
+                                                            <Match
+                                                              when={soundsOpen()}
+                                                            >
+                                                              <QuewdSounds />
+                                                            </Match>
+                                                            <Match
+                                                              when={searchingLibrary()}
+                                                            >
+                                                              <QuewdSearchView
+                                                                query={
+                                                                  state.value()
+                                                                    .search
+                                                                }
+                                                                onLeave={() =>
+                                                                  state.setSearch(
+                                                                    ''
+                                                                  )
+                                                                }
+                                                                uploads={
+                                                                  <UploadsSearchResults
+                                                                    onLeave={() =>
+                                                                      state.setSearch(
+                                                                        ''
+                                                                      )
+                                                                    }
+                                                                  />
+                                                                }
+                                                              />
+                                                            </Match>
+                                                            <Match
+                                                              when={mediaOpen()}
+                                                            >
+                                                              <DriveRedesignMedia />
+                                                            </Match>
+                                                            <Match
+                                                              when={quewdFolderOpen()}
+                                                            >
+                                                              <QuewdFolderView
+                                                                mode={preferences.viewMode()}
+                                                              />
+                                                            </Match>
+                                                            <Match
+                                                              when={fixtureEmptySideView()}
+                                                            >
+                                                              {(view) => (
+                                                                <DriveRedesignSideEmpty
+                                                                  view={view()}
+                                                                />
+                                                              )}
+                                                            </Match>
+                                                            <Match
+                                                              when={isTrash()}
+                                                            >
+                                                              <DriveRedesignTrash />
+                                                            </Match>
+                                                            <Match
+                                                              when={isStarred()}
+                                                            >
+                                                              <DriveRedesignStarred />
+                                                            </Match>
+                                                            <Match
+                                                              when={showRootCategories()}
+                                                            >
+                                                              <FixtureRootCategories />
+                                                            </Match>
+                                                            <Match
+                                                              when={
+                                                                preferences.viewMode() ===
+                                                                'grid'
+                                                              }
+                                                            >
+                                                              <DriveRedesignGrid
+                                                                onStartInlineFolder={
+                                                                  startInlineFolder
+                                                                }
+                                                              />
+                                                            </Match>
+                                                            <Match when={true}>
+                                                              <DriveRedesignList
+                                                                onStartInlineFolder={
+                                                                  startInlineFolder
+                                                                }
+                                                              />
+                                                            </Match>
+                                                          </Switch>
+                                                        </TypeAlbumFrame>
+                                                      </DriveCreateContextMenu>
+                                                    </div>
                                                   </div>
-                                                  <DriveRedesignSidebarContent />
-                                                  <DriveSidebarFooter />
-                                                </div>
-                                              )
+                                                </ViewShell.Content>
+                                              </div>
                                             }
                                           >
-                                            <nav
-                                              aria-label="Drive views"
-                                              class="flex h-full flex-col gap-1 border-r border-edge-muted bg-panel p-3 text-sm"
-                                            >
-                                              <button
-                                                type="button"
-                                                class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                onClick={() =>
-                                                  state.selectTab('owned')
-                                                }
-                                              >
-                                                My Drive
-                                              </button>
-                                              <button
-                                                type="button"
-                                                class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                onClick={() =>
-                                                  state.selectTab('recent')
-                                                }
-                                              >
-                                                Recent
-                                              </button>
-                                              <button
-                                                type="button"
-                                                class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                onClick={() =>
-                                                  state.selectTab('shared')
-                                                }
-                                              >
-                                                Shared with me
-                                              </button>
-                                              <button
-                                                type="button"
-                                                class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                onClick={() =>
-                                                  state.selectTab('starred')
-                                                }
-                                              >
-                                                Starred
-                                              </button>
-                                              <button
-                                                type="button"
-                                                class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                onClick={() =>
-                                                  state.selectTab('trash')
-                                                }
-                                              >
-                                                Trash
-                                              </button>
-                                              <div class="mt-3 px-2.5 text-xs font-semibold text-ink-muted">
-                                                Folders
-                                              </div>
-                                              <For
-                                                each={folders().filter(
-                                                  (f) =>
-                                                    !f.parentId &&
-                                                    f.userId === ALICE_ID
-                                                )}
-                                              >
-                                                {(folder) => (
-                                                  <button
-                                                    type="button"
-                                                    class="rounded-lg px-2.5 py-1.5 text-left hover:bg-hover"
-                                                    onClick={() =>
-                                                      state.selectFolder(
-                                                        folder.id
-                                                      )
-                                                    }
-                                                  >
-                                                    {folder.name}
-                                                  </button>
-                                                )}
-                                              </For>
-                                            </nav>
-                                          </Show>
-                                        </ViewShell.Aside>
-                                        <CollectionPanes
-                                          hasDetail={false}
-                                          list={
-                                            <div class="flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
-                                              <DriveRedesignHeader
-                                                onStartInlineFolder={
-                                                  startInlineFolder
-                                                }
-                                              />
-                                              <ViewShell.Content>
-                                                <div class="flex size-full min-h-0 min-w-0 flex-row overflow-hidden">
-                                                  <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                                                    <DriveCreateContextMenu
-                                                      disabled={
-                                                        isTrash() || isStarred()
-                                                      }
-                                                      onStartInlineFolder={
-                                                        startInlineFolder
-                                                      }
-                                                    >
-                                                      <TypeAlbumFrame
-                                                        album={fixtureFrameAlbum()}
-                                                      >
-                                                        <Switch>
-                                                          <Match
-                                                            when={soundsOpen()}
-                                                          >
-                                                            <QuewdSounds />
-                                                          </Match>
-                                                          <Match
-                                                            when={searchingLibrary()}
-                                                          >
-                                                            <QuewdSearchView
-                                                              query={
-                                                                state.value()
-                                                                  .search
-                                                              }
-                                                              onLeave={() =>
-                                                                state.setSearch(
-                                                                  ''
-                                                                )
-                                                              }
-                                                              uploads={
-                                                                <UploadsSearchResults
-                                                                  onLeave={() =>
-                                                                    state.setSearch(
-                                                                      ''
-                                                                    )
-                                                                  }
-                                                                />
-                                                              }
-                                                            />
-                                                          </Match>
-                                                          <Match
-                                                            when={mediaOpen()}
-                                                          >
-                                                            <DriveRedesignMedia />
-                                                          </Match>
-                                                          <Match
-                                                            when={quewdFolderOpen()}
-                                                          >
-                                                            <QuewdFolderView
-                                                              mode={preferences.viewMode()}
-                                                            />
-                                                          </Match>
-                                                          <Match
-                                                            when={fixtureEmptySideView()}
-                                                          >
-                                                            {(view) => (
-                                                              <DriveRedesignSideEmpty
-                                                                view={view()}
-                                                              />
-                                                            )}
-                                                          </Match>
-                                                          <Match
-                                                            when={isTrash()}
-                                                          >
-                                                            <DriveRedesignTrash />
-                                                          </Match>
-                                                          <Match
-                                                            when={isStarred()}
-                                                          >
-                                                            <DriveRedesignStarred />
-                                                          </Match>
-                                                          <Match
-                                                            when={showRootCategories()}
-                                                          >
-                                                            <FixtureRootCategories />
-                                                          </Match>
-                                                          <Match
-                                                            when={
-                                                              preferences.viewMode() ===
-                                                              'grid'
-                                                            }
-                                                          >
-                                                            <DriveRedesignGrid
-                                                              onStartInlineFolder={
-                                                                startInlineFolder
-                                                              }
-                                                            />
-                                                          </Match>
-                                                          <Match when={true}>
-                                                            <DriveRedesignList
-                                                              onStartInlineFolder={
-                                                                startInlineFolder
-                                                              }
-                                                            />
-                                                          </Match>
-                                                        </Switch>
-                                                      </TypeAlbumFrame>
-                                                    </DriveCreateContextMenu>
-                                                  </div>
-                                                </div>
-                                              </ViewShell.Content>
-                                            </div>
-                                          }
-                                        >
-                                          {null}
-                                        </CollectionPanes>
-                                      </ViewShell.Root>
-                                    }
-                                  >
-                                    <DriveRedesignMobileWorkspace />
-                                  </Show>
-                                </div>
+                                            {null}
+                                          </CollectionPanes>
+                                        </ViewShell.Root>
+                                      }
+                                    >
+                                      <DriveRedesignMobileWorkspace />
+                                    </Show>
+                                  </div>
+                                </ChannelDirectoryProvider>
                                 <div data-testid="opened-log" class="sr-only">
                                   {openedLog().join('|')}
                                 </div>

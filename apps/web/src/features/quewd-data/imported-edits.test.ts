@@ -89,7 +89,13 @@ beforeEach(() => {
   client = new QueryClient();
   edit.mockReset();
   createFolder.mockReset();
-  replaceQuewdDrive({ search: vi.fn(), edit, createFolder });
+  replaceQuewdDrive({
+    search: vi.fn(),
+    edit,
+    createFolder,
+    starred: vi.fn(),
+    trash: vi.fn(),
+  });
 });
 
 it('an answer updates every loaded list and reads the changed ones again', async () => {
@@ -142,4 +148,62 @@ it('a new folder is listed at once', async () => {
   expect(createFolder).toHaveBeenCalledWith('Raw', 'd');
   expect(client.getQueryData(['quewd', 'items', 'folder'])).toEqual([made]);
   expect(await makeFolder(client, '  ')).toBeNull();
+});
+
+it('moving to Trash takes the row off every list and reads Starred and Trash again', async () => {
+  client.setQueryData(
+    ['quewd', 'items', 'file'],
+    [row('a', 'f1'), row('b', 'f1')]
+  );
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  edit.mockResolvedValue({
+    items: [{ ...row('a', 'f1'), metadata: { hidden: true, trashed: true } }],
+    descendants: 0,
+  });
+
+  await applyChanges(client, [{ quewdId: 'a', trashed: true }]);
+
+  expect(client.getQueryData(['quewd', 'items', 'file'])).toEqual([
+    row('b', 'f1'),
+  ]);
+  const keys = invalidate.mock.calls.map(([f]) => f?.queryKey?.join());
+  expect(keys).toContain('quewd,starred');
+  expect(keys).toContain('quewd,trash');
+});
+
+it('restoring reads every list again, since the row is not in any of them', async () => {
+  client.setQueryData(['quewd', 'items', 'file'], [row('b', 'f1')]);
+  const invalidate = vi.spyOn(client, 'invalidateQueries');
+  edit.mockResolvedValue({ items: [row('a', 'f1')], descendants: 0 });
+
+  await applyChanges(client, [{ quewdId: 'a', trashed: false }]);
+
+  expect(
+    invalidate.mock.calls.some(
+      ([filters]) => filters?.queryKey?.join() === 'quewd,items'
+    )
+  ).toBe(true);
+});
+
+it('an edited row keeps its date: the answer has none', async () => {
+  const dated: QuewdItem = {
+    quewdId: 'a',
+    kind: 'file',
+    metadata: { name: 'cut.mp4', importedAt: '2026-10-05T12:00:00Z' },
+  };
+  client.setQueryData(['quewd', 'items', 'file'], [dated]);
+  edit.mockResolvedValue({
+    items: [{ quewdId: 'a', kind: 'file', metadata: { name: 'final.mp4' } }],
+    descendants: 0,
+  });
+
+  await applyChanges(client, [{ quewdId: 'a', name: 'final.mp4' }]);
+
+  expect(client.getQueryData(['quewd', 'items', 'file'])).toEqual([
+    {
+      quewdId: 'a',
+      kind: 'file',
+      metadata: { name: 'final.mp4', importedAt: '2026-10-05T12:00:00Z' },
+    },
+  ]);
 });

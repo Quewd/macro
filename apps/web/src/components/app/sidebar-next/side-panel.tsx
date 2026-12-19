@@ -4,6 +4,7 @@ import { useCalendarPreferences } from '@app/features/calendar/utils/preferences
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
 import { APP_TOUR } from '@app/features/command/sidebar/tour';
 import { openQThread } from '@app/features/q-assistant/primitives/q-thread';
+import { useIqOpen } from '@app/features/q-assistant/primitives/use-iq-open';
 import {
   assetsFoldersOpen,
   assetsPanel,
@@ -135,6 +136,7 @@ function panelRow(item: SidebarNextNavItem): SidebarNextNavItem {
 function IqRow() {
   const layout = useSplitLayout();
   const userId = useUserId();
+  const iqOpen = useIqOpen();
   const openIq = () => {
     const id = userId();
     if (!id) return;
@@ -153,7 +155,13 @@ function IqRow() {
       variant="ghost"
       size="md"
       fullWidth
-      class="h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal hover:row-plate!"
+      class={cn(
+        'h-(--sidebar-row-height) min-w-0 cursor-default justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-sm font-normal',
+        // As a ListNav row: the open page sits on the raised plate.
+        iqOpen() ? 'row-plate! text-ink!' : 'hover:row-plate!'
+      )}
+      aria-current={iqOpen() ? 'page' : undefined}
+      data-active={iqOpen() ? '' : undefined}
       draggable={false}
       data-sidebar-next-item="q-assistant"
       onClick={openIq}
@@ -208,18 +216,20 @@ function SearchControl() {
       ? { content: label() }
       : { content: label(), hotkey: TOKENS.global.commandMenu };
   return (
-    <ViewSidebar.Control
-      aria-label={label()}
-      tooltip={tooltip()}
-      data-view-sidebar-search=""
-      onClick={() => {
-        const own = search();
-        if (own) own.open();
-        else fireAndForget(openSearchPalette(), 'side-panel-search');
-      }}
-    >
-      <QuewdSearchIcon class="size-4" />
-    </ViewSidebar.Control>
+    <Show when={!search()?.hidden}>
+      <ViewSidebar.Control
+        aria-label={label()}
+        tooltip={tooltip()}
+        data-view-sidebar-search=""
+        onClick={() => {
+          const own = search();
+          if (own) own.open();
+          else fireAndForget(openSearchPalette(), 'side-panel-search');
+        }}
+      >
+        <QuewdSearchIcon class="size-4" />
+      </ViewSidebar.Control>
+    </Show>
   );
 }
 

@@ -54,7 +54,11 @@ vi.mock('@app/features/quewd-data/imported-edit-ui', () => ({
   ImportedItemMenu: (props: { children: unknown }) => props.children,
 }));
 vi.mock('@app/features/quewd-data/imported-files', () => ({
-  quewdTypeLabel: () => 'Document',
+  QuewdFileRow: () => null,
+  QuewdFolderRow: () => null,
+}));
+vi.mock('@app/features/quewd-data/imported-list', () => ({
+  ImportedColumns: () => null,
 }));
 vi.mock('@app/features/quewd-data/imported-media', () => ({
   quewdFileAsEntity: () => ({}),
@@ -80,6 +84,8 @@ it('an item only uploaded in the app is found, and one click opens it', async ()
     createFolder: async () => {
       throw new Error('not used');
     },
+    starred: async () => ({ items: [] }),
+    trash: async () => ({ items: [] }),
   });
   render(() => (
     <QueryClientProvider client={new QueryClient()}>

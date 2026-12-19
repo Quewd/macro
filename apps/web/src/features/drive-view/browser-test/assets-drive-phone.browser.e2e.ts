@@ -44,7 +44,7 @@ test('phone: search the library, open a folder from it, long press for Rename an
   await shot(page, 'phone-search');
 
   // One tap on a folder opens it.
-  await hits.first().getByRole('button').first().tap();
+  await hits.first().getByRole('row').tap();
   const clip = page.locator('[data-quewd-card], [data-quewd-file-row]', {
     hasText: 'Clip 4109.mp4',
   });
@@ -81,4 +81,14 @@ test('phone: search the library, open a folder from it, long press for Rename an
     )
     .toBe(1);
   await shot(page, 'phone-item-menu');
+  // The same menu carries Ask iQ, Share and File information.
+  for (const name of ['Ask iQ', 'Share', 'File information'])
+    await expect(page.getByRole('menuitem', { name })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Share' }).tap();
+  const dialog = page.locator('[data-share-panel]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Link' })).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Chat' })).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Task' })).toBeVisible();
+  await shot(page, 'phone-share-dialog');
 });

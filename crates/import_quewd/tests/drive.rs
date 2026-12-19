@@ -1013,3 +1013,134 @@ async fn undo_of_new_folder_hides_it_and_deletes_nothing() {
     listed.sort();
     assert_eq!(listed, ["Raw", "Synced"]);
 }
+
+fn ids_of(v: &Value, key: &str) -> Vec<String> {
+    let mut out: Vec<String> = v[key]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["quewdId"].as_str().unwrap_or_default().to_owned())
+        .collect();
+    out.sort();
+    out
+}
+
+/// Star marks a row for its owner only; Trash hides a folder with what is in
+/// it and Restore brings all of it back. Nothing is deleted either way.
+#[tokio::test]
+async fn star_and_trash_hide_and_restore_without_deleting() {
+    let (router, db) = app().await;
+    clear(&db, &["sh-ann", "sh-bob"]).await;
+    link(&db, "sh-ann", "folder", "sf1", json!({"name": "Brand", "path": "Brand"})).await;
+    link(&db, "sh-ann", "folder", "sf2", json!({"name": "Raw", "path": "Brand/Raw"})).await;
+    link(&db, "sh-ann", "file", "sa", json!({"name": "a.mp4", "type": "video", "folderId": "sf1"})).await;
+    link(&db, "sh-ann", "file", "sb", json!({"name": "b.mp4", "type": "video", "folderId": "sf2"})).await;
+    link(&db, "sh-ann", "file", "sc", json!({"name": "c.mp4", "type": "video", "folderId": "sf1"})).await;
+
+    // Star: listed for Ann, invisible to Bob, and it is only a mark.
+    let (status, _) = edit(&router, "sh-ann", json!([{"quewdId": "sc", "starred": true}, {"quewdId": "sf1", "starred": true}])).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, starred) = get(&router, "/quewd/starred", "sh-ann").await;
+    assert_eq!(ids_of(&starred, "items"), ["sc", "sf1"]);
+    let (_, none) = get(&router, "/quewd/starred", "sh-bob").await;
+    assert!(ids_of(&none, "items").is_empty());
+    let (status, _) = edit(&router, "sh-bob", json!([{"quewdId": "sc", "starred": true}])).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    // Items carry a date: the import's own, when the source gave none.
+    let (_, files) = get(&router, "/quewd/items?kind=file", "sh-ann").await;
+    assert!(files["items"][0]["metadata"]["importedAt"].is_string());
+
+    // Trash the folder: it and everything under it leave every list.
+    let (status, body) = edit(&router, "sh-ann", json!([{"quewdId": "sf1", "trashed": true}])).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["descendants"], 4);
+    let (_, shown) = get(&router, "/quewd/items?kind=file", "sh-ann").await;
+    assert!(ids_of(&shown, "items").is_empty());
+    let (_, shown) = get(&router, "/quewd/items?kind=folder", "sh-ann").await;
+    assert!(ids_of(&shown, "items").is_empty());
+    let (_, found) = get(&router, "/quewd/search?q=a.mp4", "sh-ann").await;
+    assert!(found["results"].as_array().unwrap().is_empty());
+    let (_, starred) = get(&router, "/quewd/starred", "sh-ann").await;
+    assert!(ids_of(&starred, "items").is_empty());
+    // Trash lists what was chosen, not what came along; every row is still there.
+    let (_, trash) = get(&router, "/quewd/trash", "sh-ann").await;
+    assert_eq!(ids_of(&trash, "items"), ["sf1"]);
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = $1")
+        .bind(uid("sh-ann"))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(rows, 5);
+
+    // Restore: all of it is back, with its star.
+    let (status, _) = edit(&router, "sh-ann", json!([{"quewdId": "sf1", "trashed": false}])).await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, shown) = get(&router, "/quewd/items?kind=file", "sh-ann").await;
+    assert_eq!(ids_of(&shown, "items"), ["sa", "sb", "sc"]);
+    let (_, trash) = get(&router, "/quewd/trash", "sh-ann").await;
+    assert!(ids_of(&trash, "items").is_empty());
+    let (_, starred) = get(&router, "/quewd/starred", "sh-ann").await;
+    assert_eq!(ids_of(&starred, "items"), ["sc", "sf1"]);
+
+    // Unstar.
+    edit(&router, "sh-ann", json!([{"quewdId": "sc", "starred": false}])).await;
+    let (_, starred) = get(&router, "/quewd/starred", "sh-ann").await;
+    assert_eq!(ids_of(&starred, "items"), ["sf1"]);
+}
+
+/// A folder link opens the files in it and below; only the owner makes one.
+#[tokio::test]
+async fn a_folder_share_link_carries_its_files() {
+    let (router, db) = app().await;
+    clear(&db, &["sh2-ann", "sh2-bob"]).await;
+    link(&db, "sh2-ann", "folder", "tf1", json!({"name": "Brand", "path": "Brand"})).await;
+    link(&db, "sh2-ann", "folder", "tf2", json!({"name": "Raw", "path": "Brand/Raw"})).await;
+    link(&db, "sh2-ann", "file", "ta", json!({"name": "a.mp4", "type": "video", "folderId": "tf1"})).await;
+    link(&db, "sh2-ann", "file", "tb", json!({"name": "b.mp4", "type": "video", "folderId": "tf2"})).await;
+    link(&db, "sh2-ann", "folder", "te", json!({"name": "Empty", "path": "Empty"})).await;
+
+    let (status, body) = call(&router, "POST", "/quewd/review-shares", Some("sh2-ann"), Some(json!({"folderId": "tf1"}))).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["fileCount"], 2);
+    assert_eq!(body["truncated"], false);
+    assert!(body["token"].as_str().unwrap().len() >= 32);
+    let scope: String = sqlx::query_scalar("SELECT scope FROM quewd_share_link WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 1")
+        .bind(uid("sh2-ann"))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(scope, "folder");
+
+    let (status, _) = call(&router, "POST", "/quewd/review-shares", Some("sh2-bob"), Some(json!({"folderId": "tf1"}))).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = call(&router, "POST", "/quewd/review-shares", Some("sh2-ann"), Some(json!({"folderId": "te"}))).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
+    // No R2 here: a zip is refused, not half-made.
+    let (status, _) = get(&router, "/quewd/folder-zip?folderId=tf1", "sh2-ann").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = get(&router, "/quewd/folder-zip?folderId=tf1", "sh2-bob").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+/// A refresh from quewd.com keeps what the cutover load recorded: where the
+/// bytes are and the source's own creation date.
+#[tokio::test]
+async fn a_sync_keeps_what_the_load_recorded() {
+    let (_router, db) = app().await;
+    clear(&db, &["dr-kay"]).await;
+    let store = PgLinkStore::new(db.clone());
+    let reader = QuewdReader::new(Upstream);
+    sync_once(&reader, &store, &uid("dr-kay")).await.unwrap();
+    sqlx::query("UPDATE foreign_entity SET metadata = metadata || '{\"bucket\":\"b\",\"key\":\"k\",\"createdAt\":\"2026-10-05T12:00:00.000Z\"}' WHERE id = $1")
+        .bind(link_id(&uid("dr-kay"), "file", "dr-clip"))
+        .execute(&db)
+        .await
+        .unwrap();
+    sync_once(&reader, &store, &uid("dr-kay")).await.unwrap();
+    let m = row(&db, "dr-kay", "file", "dr-clip").await;
+    assert_eq!(m["bucket"], "b");
+    assert_eq!(m["key"], "k");
+    assert_eq!(m["createdAt"], "2026-10-05T12:00:00.000Z");
+}

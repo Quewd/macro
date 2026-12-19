@@ -5,15 +5,18 @@ import {
 } from '@app/components/view-shell';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
+import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
   QuewdSearchView,
   searchesLibrary,
 } from '@app/features/quewd-data/imported-search';
+import { useImportedUpload } from '@app/features/quewd-data/imported-upload';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
 import {
   assetsSideView,
   mediaOpen,
+  quewdFolderId,
   quewdFolderOpen,
   setAssetsSideView,
   soundsOpen,
@@ -957,7 +960,21 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     return 'my-drive' as const;
   };
 
+  const uploadImported = useImportedUpload();
+  // Inside an imported folder the files go into that folder.
+  const uploadHere = () => {
+    const folder = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (folder) uploadImported(folder);
+    else actions.uploadFiles();
+  };
+
   const startInlineFolder = () => {
+    // An imported folder on screen takes the new folder itself.
+    const imported = quewdFolderOpen() ? quewdFolderId() : undefined;
+    if (imported) {
+      startNewFolder(imported);
+      return;
+    }
     // The category cards have no row to hold the name field: open the list.
     if (display.showRootCategories()) state.setRootView('files');
     inlineEdit.startCreateFolder({
@@ -1275,6 +1292,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </Match>
                         <Match when={searchingLibrary()}>
                           <QuewdSearchView
+                            typeChips
                             query={state.value().search}
                             onLeave={() => state.setSearch('')}
                             uploads={
@@ -1903,7 +1921,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                           <MobileDrawer.Item
                             onClick={() => {
                               setCreateSheetOpen(false);
-                              actions.uploadFiles();
+                              uploadHere();
                             }}
                           >
                             <PlusIcon

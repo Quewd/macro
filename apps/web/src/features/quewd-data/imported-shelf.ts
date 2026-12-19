@@ -1,0 +1,120 @@
+import { t } from '@app/lib/i18n';
+import { toast } from '@core/component/Toast/Toast';
+import { type QueryClient, useQuery } from '@tanstack/solid-query';
+import { createEffect, createMemo, createSignal } from 'solid-js';
+import { FOLDER_TOO_BIG, quewdFolderZip } from './api';
+import { quewdDrive } from './drive-api';
+import { applyChanges } from './imported-edits';
+import type { QuewdItem } from './model';
+
+/** The starred rows, read once per page and shared by every row. */
+export function useQuewdStarred() {
+  const query = useQuery(() => ({
+    queryKey: ['quewd', 'starred'],
+    queryFn: async () => (await quewdDrive().starred()).items,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  }));
+  return {
+    items: (): QuewdItem[] => query.data ?? [],
+    ready: () => query.isSuccess,
+  };
+}
+
+/** What the person moved to Trash. */
+export function useQuewdTrash() {
+  const query = useQuery(() => ({
+    queryKey: ['quewd', 'trash'],
+    queryFn: async () => (await quewdDrive().trash()).items,
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
+  }));
+  return {
+    items: (): QuewdItem[] => query.data ?? [],
+    ready: () => query.isSuccess,
+  };
+}
+
+const [starredIds, setStarredIds] = createSignal<ReadonlySet<string>>(
+  new Set()
+);
+
+/** Mounted once per page: keeps the star marks every row reads. */
+export function useStarMarks() {
+  const starred = useQuewdStarred();
+  const ids = createMemo(() => new Set(starred.items().map((i) => i.quewdId)));
+  createEffect(() => setStarredIds(ids()));
+}
+
+/** Whether the row with this library id is starred. */
+export const isImportedStarred = (id: string) => starredIds().has(id);
+
+/** Stars or unstars a file or folder. Only this app's mark. */
+export async function setImportedStar(
+  client: QueryClient,
+  quewdId: string,
+  on: boolean
+) {
+  // Marks show at once; the answer re-reads the list.
+  const before = starredIds();
+  setStarredIds((ids) => {
+    const next = new Set(ids);
+    if (on) next.add(quewdId);
+    else next.delete(quewdId);
+    return next;
+  });
+  try {
+    await applyChanges(client, [{ quewdId, starred: on }]);
+  } catch {
+    // Put the mark back as it was, then read the real list.
+    setStarredIds(before);
+    toast.failure(t('drive.importedStarFailed'));
+    await client.invalidateQueries({ queryKey: ['quewd', 'starred'] });
+  }
+}
+
+/** Moves to Trash (hides; deletes nothing) or restores. */
+export async function setImportedTrashed(
+  client: QueryClient,
+  quewdId: string,
+  name: string,
+  on: boolean
+) {
+  try {
+    await applyChanges(client, [{ quewdId, trashed: on }]);
+    toast.success(
+      on
+        ? t('drive.importedTrashed', { name })
+        : t('drive.importedRestored', { name })
+    );
+  } catch {
+    toast.failure(
+      on ? t('drive.importedTrashFailed') : t('drive.importedRestoreFailed')
+    );
+  }
+}
+
+/** Downloads a folder as one zip, or says why it cannot. */
+export async function downloadImportedFolder(id: string, name: string) {
+  toast.success(t('drive.folderZipPreparing', { name }));
+  const result = await quewdFolderZip(id);
+  if (result.isErr()) {
+    toast.failure(
+      result.error.some((error) => error.code === FOLDER_TOO_BIG)
+        ? t('drive.folderZipTooBig')
+        : t('drive.folderZipFailed')
+    );
+    return;
+  }
+  const url = URL.createObjectURL(
+    new Blob([result.value as BlobPart], { type: 'application/zip' })
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${name}.zip`;
+  link.rel = 'noopener';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

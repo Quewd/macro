@@ -1,9 +1,7 @@
 import { useViewControlHotkeys } from '@app/components/view-shell';
-import {
-  ListHeader,
-  ListHeaderSearch,
-} from '@app/components/view-shell/ListHeader';
+import { ListHeader } from '@app/components/view-shell/ListHeader';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
@@ -47,9 +45,9 @@ export function DriveRedesignHeader(props: {
   onStartInlineFolder: () => void;
 }) {
   const { state, sidebar, actions } = useDriveView();
+  const display = useDriveDisplayItems();
   const { preferences, inlineEdit, host, registerFocusSearch } =
     useDriveRedesign();
-  const display = useDriveDisplayItems();
   const panel = useSplitPanelOrThrow();
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -165,12 +163,9 @@ export function DriveRedesignHeader(props: {
   };
 
   const searchPlaceholder = () => {
-    const folder = activeFolder();
-    if (folder)
-      return t('drive.searchFolderPlaceholder', { name: folder.name });
     if (isTrash()) return t('drive.searchTrashPlaceholder');
     if (isStarred()) return t('drive.searchStarredPlaceholder');
-    return t('drive.searchDrivePlaceholder');
+    return t('drive.searchInAssets');
   };
 
   useViewControlHotkeys({
@@ -448,39 +443,32 @@ export function DriveRedesignHeader(props: {
             onStartInlineFolder={props.onStartInlineFolder}
           />
         </Show>
-
-        <ListHeaderSearch
-          label={t('drive.searchDrivePlaceholder')}
-          placeholder={searchPlaceholder()}
-          value={state.value().search}
-          focusResults={() => panel.panelRef()?.focus()}
-          onValueChange={state.setSearch}
-          registerFocus={(focus) => {
-            focusSearchFn = focus;
-          }}
-        />
       </ListHeader>
 
-      <Show when={display.isSearching() ? activeFolder() : undefined}>
-        {(folder) => (
-          <div class="flex shrink-0 items-center gap-2 px-4 py-1.5 text-xs text-ink-muted">
-            <span class="truncate">
-              {t('drive.searchingInFolder', { name: folder().name })}
-            </span>
-            <span aria-hidden="true" class="text-ink-subtle">
-              ·
-            </span>
-            <Button
-              variant="ghost"
-              size="xs"
-              class="shrink-0 text-xs font-medium text-accent hover:text-accent"
-              onClick={() => state.searchAllDrive()}
-            >
-              {t('drive.searchAllDrive')}
-            </Button>
-          </div>
-        )}
-      </Show>
+      {/* The one search of Assets, under the path (Trash and Starred filter their own lists live). */}
+      <AssetsSearchBar
+        value={state.value().search}
+        live={isTrash() || isStarred()}
+        placeholder={searchPlaceholder()}
+        onCommit={state.setSearch}
+        native={{
+          hits: () =>
+            display.items().map((row) => ({
+              id: row.id,
+              name: row.entity.name,
+              isFolder: row.isFolder,
+            })),
+          open: (id) => {
+            const row = display.items().find((item) => item.id === id);
+            if (!row) return;
+            actions.openEntity(row.entity);
+            if (row.isFolder) state.setSearch('');
+          },
+        }}
+        registerFocus={(focus) => {
+          focusSearchFn = focus;
+        }}
+      />
 
       <Show when={showFilters()}>
         <DriveActiveFilters />

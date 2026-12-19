@@ -73,7 +73,7 @@ pub struct SearchResponse {
 }
 
 /// `word` with LIKE's own characters taken literally.
-fn literal(word: &str) -> String {
+pub(crate) fn literal(word: &str) -> String {
     word.replace('\\', "\\\\")
         .replace('%', "\\%")
         .replace('_', "\\_")
@@ -175,7 +175,7 @@ pub fn search_sql_with<'a>(
     b.push(" OFFSET ");
     b.push_bind(offset);
     b.push(
-        ") SELECT p.fid, f.metadata, p.cat FROM page p JOIN foreign_entity f ON f.id = p.id \
+        ") SELECT p.fid, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata || jsonb_build_object('importedAt', f.created_at) ELSE f.metadata END, p.cat FROM page p JOIN foreign_entity f ON f.id = p.id \
          ORDER BY p.low, p.cat <> 'folder', p.tier, p.rank, p.len, p.lname, p.fid",
     );
     b
@@ -320,6 +320,11 @@ pub struct Change {
     /// Undo of New folder: hides an empty folder made in the app (`true`), or
     /// shows it again (`false`). Nothing is deleted.
     pub hidden: Option<bool>,
+    /// Star (`true`) or unstar (`false`) a file or folder. Only this app's mark.
+    pub starred: Option<bool>,
+    /// Move to Trash (`true`) or restore (`false`). The row is only hidden:
+    /// nothing is deleted here or on quewd.com. A folder takes what is inside it.
+    pub trashed: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -398,6 +403,8 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
             && change.folder_id.is_none()
             && change.path.is_none()
             && change.hidden.is_none()
+            && change.starred.is_none()
+            && change.trashed.is_none()
         {
             return Err(Error::Invalid("nothing to change"));
         }
@@ -463,6 +470,8 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
     }
 
     let mut moved_folders: Vec<(String, String)> = Vec::new();
+    // Trash and restore of folders, whose contents follow after this loop.
+    let mut trash_folders: Vec<(String, String, bool)> = Vec::new();
     let mut write: Vec<(Uuid, Value)> = Vec::new();
     let mut order: Vec<(String, String, Value)> = Vec::new();
     for change in &changes {
@@ -521,6 +530,27 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
             }
             set_hidden(&mut metadata, hide);
         }
+        if let Some(star) = change.starred {
+            set_flag(&mut metadata, "starred", star.then_some(Value::Bool(true)));
+        }
+        if let Some(trash) = change.trashed {
+            if trash {
+                set_flag(&mut metadata, "trashed", Some(Value::Bool(true)));
+                set_flag(&mut metadata, "hidden", Some(Value::Bool(true)));
+            } else {
+                // Back where it was: a folder needs its place to be free.
+                let place = path_of(&metadata).unwrap_or_default();
+                if kind == "folder" && folder_at(&mut tx, &owner, &[*id], &place).await? {
+                    return Err(Error::Taken);
+                }
+                for key in ["trashed", "hidden", "trashedWith"] {
+                    set_flag(&mut metadata, key, None);
+                }
+            }
+            if kind == "folder" {
+                trash_folders.push((change.quewd_id.clone(), path_of(&metadata).unwrap_or_default(), trash));
+            }
+        }
         write.push((*id, metadata.clone()));
         order.push((change.quewd_id.clone(), kind.clone(), metadata));
     }
@@ -572,6 +602,26 @@ pub(crate) async fn edit_handler<S: McpConnectionsService, Auth: MacroAuthorizat
                 continue;
             };
             set_local(&mut metadata, "path", &format!("{new}{rest}"));
+            write.push((id, metadata));
+            descendants += 1;
+        }
+    }
+
+    for (folder, place, trash) in &trash_folders {
+        let inside = trash_scope(&mut tx, &owner, folder, place, *trash).await?;
+        for (id, mut metadata) in inside {
+            if !moved.insert(id) {
+                continue;
+            }
+            if *trash {
+                set_flag(&mut metadata, "trashed", Some(Value::Bool(true)));
+                set_flag(&mut metadata, "hidden", Some(Value::Bool(true)));
+                set_flag(&mut metadata, "trashedWith", Some(Value::String(folder.clone())));
+            } else {
+                for key in ["trashed", "hidden", "trashedWith"] {
+                    set_flag(&mut metadata, key, None);
+                }
+            }
             write.push((id, metadata));
             descendants += 1;
         }
@@ -709,6 +759,12 @@ async fn folder_at(
 
 /// Marks an app-made folder hidden, or shown again (the mark goes).
 fn set_hidden(metadata: &mut Value, hide: bool) {
+    set_flag(metadata, "hidden", hide.then_some(Value::Bool(true)));
+}
+
+/// Sets the person's own mark `key` (starred, hidden, trashed...) on the row,
+/// or removes it with `None`. Marks live under `local`, so a sync keeps them.
+pub fn set_flag(metadata: &mut Value, key: &str, value: Option<Value>) {
     let Some(object) = metadata.as_object_mut() else {
         return;
     };
@@ -716,14 +772,71 @@ fn set_hidden(metadata: &mut Value, hide: bool) {
         Some(Value::Object(local)) => local,
         _ => Map::new(),
     };
-    if hide {
-        local.insert("hidden".to_owned(), Value::Bool(true));
-    } else {
-        local.remove("hidden");
+    match value {
+        Some(value) => {
+            local.insert(key.to_owned(), value);
+        }
+        None => {
+            local.remove(key);
+        }
     }
     if !local.is_empty() {
         object.insert(LOCAL.to_owned(), Value::Object(local));
     }
+}
+
+/// The rows a folder takes into Trash (not already hidden: they stay as they
+/// were), or out of it again (only those it took, marked `trashedWith`).
+async fn trash_scope(
+    tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
+    owner: &str,
+    folder: &str,
+    place: &str,
+    trash: bool,
+) -> Result<Vec<(Uuid, Value)>, Error> {
+    if !trash {
+        return sqlx::query_as(
+            "SELECT f.id, f.metadata FROM foreign_entity f \
+             WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
+             AND f.metadata->'local'->>'trashedWith' = $3 FOR UPDATE",
+        )
+        .bind(SOURCE)
+        .bind(owner)
+        .bind(folder)
+        .fetch_all(&mut **tx)
+        .await
+        .map_err(|_| Error::Failed);
+    }
+    let not_hidden = "COALESCE(f.metadata->'local'->>'hidden', '') <> 'true'";
+    let below: Vec<(Uuid, String)> = sqlx::query_as(&format!(
+        "SELECT f.id, f.foreign_entity_id FROM foreign_entity f \
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
+         AND f.foreign_entity_id LIKE 'folder:%' AND {not_hidden} AND {PATH} LIKE $3 FOR UPDATE"
+    ))
+    .bind(SOURCE)
+    .bind(owner)
+    .bind(format!("{}/%", literal(place)))
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(|_| Error::Failed)?;
+    let mut folder_ids: Vec<String> = vec![folder.to_owned()];
+    folder_ids.extend(below.iter().map(|(_, fid)| split(fid).1));
+    let mut out: Vec<(Uuid, Value)> = sqlx::query_as(&format!(
+        "SELECT f.id, f.metadata FROM foreign_entity f \
+         WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user' \
+         AND ((f.foreign_entity_id LIKE 'file:%' \
+               AND COALESCE(f.metadata->'local'->>'folderId', f.metadata->>'folderId') = ANY($3)) \
+           OR f.id = ANY($4)) AND {not_hidden} FOR UPDATE"
+    ))
+    .bind(SOURCE)
+    .bind(owner)
+    .bind(&folder_ids)
+    .bind(below.iter().map(|(id, _)| *id).collect::<Vec<_>>())
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(|_| Error::Failed)?;
+    out.sort_by_key(|(id, _)| *id);
+    Ok(out)
 }
 
 /// No file sits in the folder and no folder below it.

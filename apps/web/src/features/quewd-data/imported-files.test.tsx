@@ -85,7 +85,9 @@ vi.mock('./open-file', () => ({
   },
 }));
 // Upload has its own wiring (needs the Drive provider).
-vi.mock('./imported-upload', () => ({ ImportedUploadButton: () => null }));
+vi.mock('./imported-upload', () => ({
+  useImportedUpload: () => () => undefined,
+}));
 // Rename, Move and New folder have their own tests (imported-edits).
 vi.mock('./imported-edit-ui', () => ({
   ImportedEditDialogs: () => null,
@@ -97,7 +99,8 @@ vi.mock('./imported-edit-ui', () => ({
 }));
 vi.mock('@tanstack/solid-query', async (load) => ({
   ...(await load<typeof import('@tanstack/solid-query')>()),
-  useQueryClient: () => ({}),
+  useQueryClient: () => ({ getQueryData: () => undefined }),
+  useQuery: () => ({ data: undefined }),
 }));
 vi.mock('./queries', () => ({
   // Answers like the server: only the files of the folder asked for.

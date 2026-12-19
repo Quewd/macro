@@ -415,17 +415,10 @@ test('desktop large folder, empty folder, folder-scoped search with Search all o
   ).toBeVisible();
   await expect(page.getByRole('row')).toHaveCount(41); // header row + 40 items
 
-  // Search inside folder shows scoped banner and Search all of Drive escape hatch.
-  await page.getByRole('button', { name: 'Search Assets' }).click();
-  const searchInput = page.getByRole('searchbox');
+  // The one search sits under the path and always looks across Assets.
+  const searchInput = page.locator('[data-assets-search-input]');
   await searchInput.fill('Handbook');
-  await expect(
-    page.getByText('Searching inside Quarterly Archive')
-  ).toBeVisible();
-  await page
-    .getByRole('button', { name: 'Search all of Drive' })
-    .first()
-    .click();
+  await searchInput.press('Enter');
   await expect(
     page.getByRole('row', { name: /Employee Handbook\.pdf/ })
   ).toBeVisible();
@@ -434,6 +427,7 @@ test('desktop large folder, empty folder, folder-scoped search with Search all o
     'All files'
   );
   await searchInput.fill('Board Review');
+  await searchInput.press('Enter');
   await expect(
     page.getByRole('row', { name: /Board Review Memo\.md/ })
   ).toBeVisible();
@@ -456,9 +450,14 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
 
   // Sort headers expose clear clickable aria-sort semantics.
   const nameSortBtn = page.locator('[data-drive-sort-header="name"]');
-  const modifiedSortBtn = page.locator('[data-drive-sort-header="updated_at"]');
   await expect(nameSortBtn).toBeVisible({ timeout: 15_000 });
-  await expect(modifiedSortBtn).toBeVisible();
+  // Date created is a plain column: modified is ordered from the Sort menu.
+  await expect(
+    page.getByRole('columnheader', { name: 'Date created' })
+  ).toBeVisible();
+  await expect(
+    page.locator('[data-drive-sort-header="updated_at"]')
+  ).toHaveCount(0);
   await nameSortBtn.click();
   await expect(
     page.getByRole('columnheader', { name: 'Name' })
@@ -958,4 +957,41 @@ test('Media landing lists real Audio and Text albums beside Images and Videos', 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(audio.getByText('Voiceover Take 3')).toBeVisible();
   await page.screenshot({ path: `${dir}/media-albums-phone.png` });
+});
+
+test('desktop search on an account with no imported library finds a file made in the app, by suggestion and by Enter', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // No `quewd` parameter: the library has nothing, only the app's own Assets.
+  await page.goto(FIXTURE_URL);
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toBeVisible({ timeout: 30_000 });
+  await expect(bar).toHaveAttribute('placeholder', 'Search in Assets');
+
+  // Typing offers the file by name, and "All results"; the window stays put.
+  await bar.click();
+  await page.keyboard.type('handbook', { delay: 40 });
+  const suggestions = page.locator('[data-assets-search-suggestions]');
+  await expect(
+    suggestions.locator('[data-suggestion="native"]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+  await expect(suggestions).toContainText('All results for “handbook”');
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+
+  // Enter lists every match in the full window.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-quewd-search]')).toBeVisible();
+  await expect(
+    page.locator('[data-uploads-search] [data-uploads-hit]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+
+  // Escape clears the search and the folder comes back.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await expect(bar).toHaveValue('');
 });

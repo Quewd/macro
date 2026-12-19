@@ -95,6 +95,9 @@ def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
             "folderId": where(f), "projectId": f["projectId"], "linked": True,
             # Where the bytes are: V2 signs R2 links from these, not quewd.com.
             "bucket": f["bucket"], "key": f["key"],
+            # quewd.com's own creation date (file.createdAt); never guessed.
+            # Folders and files have no updated-at column there.
+            **({"createdAt": f["createdAt"]} if f.get("createdAt") else {}),
         }))
 
     for _kind, _qid, md in rows:
@@ -122,7 +125,9 @@ def main(path, owner, org, allow_mass_delete=False, replace_organization=False):
     out.write(
         "INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) "
         f"SELECT id, fid, {q(SOURCE)}, meta, {q(owner)}, 'user' FROM quewd_manifest_rows "
-        "ON CONFLICT (id) DO UPDATE SET metadata = EXCLUDED.metadata, updated_at = NOW() "
+        # The person's own edits (metadata.local: renames, moves, stars, Trash) survive a re-run.
+        "ON CONFLICT (id) DO UPDATE SET metadata = EXCLUDED.metadata || CASE WHEN foreign_entity.metadata ? 'local' "
+        "THEN jsonb_build_object('local', foreign_entity.metadata->'local') ELSE '{}'::jsonb END, updated_at = NOW() "
         "WHERE foreign_entity.stored_for_id = EXCLUDED.stored_for_id AND foreign_entity.foreign_entity_source = EXCLUDED.foreign_entity_source;\n"
     )
     out.write(f"CREATE TEMP TABLE quewd_manifest_gone ON COMMIT DROP AS SELECT id, metadata FROM foreign_entity WHERE {ours} AND id NOT IN (SELECT id FROM quewd_manifest_rows);\n")

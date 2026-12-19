@@ -229,8 +229,13 @@ async fn files_can_be_asked_for_one_folder_at_a_time() {
 
     // Every field the app reads, and not where the bytes are stored.
     let (_, body) = get(&router, "/quewd/items?kind=file&folderId=d1", Some("gus")).await;
+    // `importedAt` is the day the row was imported: the date a row without a
+    // source date shows.
+    let mut metadata = body["items"][0]["metadata"].clone();
+    assert!(metadata["importedAt"].is_string());
+    metadata.as_object_mut().unwrap().remove("importedAt");
     assert_eq!(
-        body["items"][0]["metadata"],
+        metadata,
         serde_json::json!({"name":"a.mp4","type":"video","mime":"video/mp4","size":7,"folderId":"d1"})
     );
     // A row whose details are not an object does not take the whole list down.
@@ -410,6 +415,44 @@ async fn share_links_open_signed_out_and_unknown_ones_are_404() {
             .unwrap()
             .starts_with("http://127.0.0.1:9/media/cuts/cut.mp4?")
     );
+}
+
+async fn owned_share(db: &sqlx::PgPool, token: &str, file: &str, owner: &str) {
+    use sha2::{Digest, Sha256};
+    sqlx::query(
+        "INSERT INTO quewd_share_link (token_sha256, scope, title, file_ids, owner_id) VALUES ($1, 'task', 'Cut', $2, $3) \
+         ON CONFLICT (token_sha256) DO UPDATE SET file_ids = EXCLUDED.file_ids, owner_id = EXCLUDED.owner_id",
+    )
+    .bind(Sha256::digest(token.as_bytes()).to_vec())
+    .bind(vec![file.to_owned()])
+    .bind(owner)
+    .execute(db)
+    .await
+    .unwrap();
+}
+
+/// A link made in the app opens only its owner's files, and stops opening a
+/// file once its owner moves it to Trash (restoring it opens it again).
+#[tokio::test]
+async fn an_app_link_serves_only_the_owners_untrashed_files() {
+    let (router, db) = app(true, true).await;
+    clear(&db, &[uid("ann"), uid("bob")]).await;
+    link(&db, "bob", "file", "own-cut", r#"{"name":"cut.mp4","mime":"video/mp4","bucket":"media","key":"cuts/own.mp4"}"#).await;
+    link(&db, "bob", "file", "own-trashed", r#"{"name":"old.mp4","mime":"video/mp4","bucket":"media","key":"cuts/old.mp4","local":{"trashed":true,"hidden":true}}"#).await;
+    owned_share(&db, "tok-own", "own-cut", &uid("bob")).await;
+    owned_share(&db, "tok-other-owner", "own-cut", &uid("ann")).await;
+    owned_share(&db, "tok-trashed", "own-trashed", &uid("bob")).await;
+
+    assert_eq!(get(&router, "/quewd/share/tok-own", None).await.0, StatusCode::OK);
+    // The link's owner is not the file's owner: nothing is served.
+    assert_eq!(get(&router, "/quewd/share/tok-other-owner", None).await.0, StatusCode::NOT_FOUND);
+    // Trashed files are not served through an existing link.
+    assert_eq!(get(&router, "/quewd/share/tok-trashed", None).await.0, StatusCode::NOT_FOUND);
+    sqlx::query("UPDATE foreign_entity SET metadata = metadata #- '{local,hidden}' #- '{local,trashed}' WHERE foreign_entity_id = 'file:own-trashed'")
+        .execute(&db)
+        .await
+        .unwrap();
+    assert_eq!(get(&router, "/quewd/share/tok-trashed", None).await.0, StatusCode::OK);
 }
 
 /// Without the R2 settings a share link is signed through the importer's

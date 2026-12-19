@@ -44,6 +44,10 @@ pub struct LibraryFile {
     pub mime: Option<String>,
     pub size: u64,
     pub folder_id: Option<String>,
+    /// When quewd.com made the file, if it says (`createdAt`).
+    pub created_at: Option<String>,
+    /// When quewd.com last changed it, if it says (`updatedAt`).
+    pub updated_at: Option<String>,
 }
 
 /// A task (QUEW workflow item).
@@ -116,6 +120,8 @@ impl LibraryFile {
                 .as_str()
                 .map(str::to_owned)
                 .or_else(|| s(v, &["folderId"])),
+            created_at: s(v, &["createdAt", "created_at"]),
+            updated_at: s(v, &["updatedAt", "updated_at"]),
         })
     }
 }

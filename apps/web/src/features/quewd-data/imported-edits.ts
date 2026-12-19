@@ -65,6 +65,20 @@ export function movePlan(
 
 const ITEMS = ['quewd', 'items'];
 
+/** The answer to an edit has no import date; the row keeps the dates it had. */
+const KEPT_DATES = ['createdAt', 'importedAt'] as const;
+function patched(row: QuewdItem, answer: QuewdItem | undefined): QuewdItem {
+  if (!answer) return row;
+  const kept = Object.fromEntries(
+    KEPT_DATES.filter(
+      (key) => answer.metadata[key] == null && row.metadata[key] != null
+    ).map((key) => [key, row.metadata[key]])
+  );
+  return Object.keys(kept).length
+    ? { ...answer, metadata: { ...answer.metadata, ...kept } }
+    : answer;
+}
+
 /**
  * Sends changes, then puts the answer into every loaded list: rows in place,
  * and the lists that gained or lost a row read again.
@@ -83,15 +97,24 @@ export async function applyChanges(
     client.setQueryData(
       key,
       rows
-        .map((row) => fresh.get(row.quewdId) ?? row)
+        .map((row) => patched(row, fresh.get(row.quewdId)))
         // A hidden folder (New folder undone) leaves every list.
         .filter((row) => row.metadata.hidden !== true)
     );
   }
+  // Trash of a folder hides what is in it; restore brings rows back that the
+  // loaded lists no longer hold: read every list again.
+  const bulk = changes.some(
+    (change) =>
+      change.trashed === false || (change.trashed && answer.descendants > 0)
+  );
   const folderChanged =
     answer.descendants > 0 ||
     answer.items.some((item) => item.kind === 'folder');
   await Promise.all([
+    bulk ? client.invalidateQueries({ queryKey: ITEMS }) : undefined,
+    client.invalidateQueries({ queryKey: ['quewd', 'starred'] }),
+    client.invalidateQueries({ queryKey: ['quewd', 'trash'] }),
     folderChanged
       ? client.invalidateQueries({ queryKey: [...ITEMS, 'folder'] })
       : undefined,

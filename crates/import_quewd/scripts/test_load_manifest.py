@@ -20,7 +20,8 @@ def manifest(path, n_folders, n_files, org=ORG, pid="p1"):
         rows.append({"kind": "folder", "id": f"{pre}f{i}", "org": org, "projectId": pid, "parentId": None, "name": f"F{i}"})
     for i in range(n_files):
         rows.append({"kind": "file", "id": f"{pre}x{i}", "org": org, "projectId": pid, "folderId": f"{pre}f0", "parentId": None,
-                     "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}"})
+                     "name": f"x{i}.mp4", "mime": "video/mp4", "size": 1, "bucket": "b", "key": f"k{i}",
+                     "createdAt": "2026-10-05T12:00:00.000Z"})
     with gzip.open(path, "wt") as fh:
         fh.write("\n".join(json.dumps(r) for r in rows) + "\n")
 
@@ -107,6 +108,39 @@ class LoadManifest(unittest.TestCase):
         self.load()
         manifest(self.path, 1, 1)  # 4 gone of 8, but within the floor of 5
         self.assertEqual(self.load().returncode, 0)
+
+    def test_files_carry_their_created_date_and_a_rerun_keeps_local_edits(self):
+        manifest(self.path, 1, 1)
+        self.load()
+        got = self.psql(["-d", "lm", "-c", "SELECT metadata->>'createdAt' FROM foreign_entity WHERE foreign_entity_id = 'file:x0'"]).stdout.strip()
+        self.assertEqual(got, "2026-10-05T12:00:00.000Z")
+        self.psql(["-d", "lm", "-c", """UPDATE foreign_entity SET metadata = metadata || '{"local": {"starred": true, "name": "Mine"}}' WHERE foreign_entity_id = 'file:x0'"""])
+        self.assertEqual(self.load().returncode, 0)
+        kept = self.psql(["-d", "lm", "-c", "SELECT (metadata->'local'->>'name') || (metadata->>'createdAt') FROM foreign_entity WHERE foreign_entity_id = 'file:x0'"]).stdout.strip()
+        self.assertEqual(kept, "Mine2026-10-05T12:00:00.000Z")
+
+    def fill(self, dry=False):
+        cmd = [sys.executable, os.path.join(HERE, "fill_created_at.py"), self.path, OWNER, ORG] + (["--dry-run"] if dry else [])
+        sql = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+        return self.psql(["-d", "lm"], stdin=sql)
+
+    def test_fill_adds_only_created_at_and_a_dry_run_writes_nothing(self):
+        manifest(self.path, 1, 2)
+        self.load()
+        # Strip the dates, as the live rows are today, and add the person's own edit.
+        self.psql(["-d", "lm", "-c", """UPDATE foreign_entity SET metadata = (metadata - 'createdAt') || '{"local": {"name": "Mine", "starred": true}}' WHERE foreign_entity_id LIKE 'file:%'"""])
+        before = self.psql(["-d", "lm", "-c", "SELECT jsonb_agg(metadata - 'createdAt' ORDER BY foreign_entity_id) FROM foreign_entity WHERE foreign_entity_id LIKE 'file:%'"]).stdout
+        n = self.count()
+        dry = self.fill(dry=True)
+        self.assertIn("2|0|2", dry.stdout)
+        self.assertEqual(self.count("metadata ? 'createdAt' AND foreign_entity_id LIKE 'file:%'"), 0)
+        self.assertEqual(self.fill().returncode, 0)
+        self.assertEqual(self.count("metadata->>'createdAt' = '2026-10-05T12:00:00.000Z' AND foreign_entity_id LIKE 'file:%'"), 2)
+        after = self.psql(["-d", "lm", "-c", "SELECT jsonb_agg(metadata - 'createdAt' ORDER BY foreign_entity_id) FROM foreign_entity WHERE foreign_entity_id LIKE 'file:%'"]).stdout
+        self.assertEqual(before, after)  # nothing but createdAt changed, local edits intact
+        self.assertEqual(self.count(), n)  # no row added or removed
+        # A second run finds nothing left to fill.
+        self.assertIn("2|2|0", self.fill(dry=True).stdout)
 
     def test_first_load_and_rerun_remove_nothing(self):
         manifest(self.path, 5, 5)

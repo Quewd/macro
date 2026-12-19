@@ -4,7 +4,11 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
+import {
+  type QueryClient,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
 import {
   createEffect,
@@ -35,7 +39,6 @@ import {
   folderTarget,
   ImportedEditDialogs,
   ImportedItemMenu,
-  startNewFolder,
 } from './imported-edit-ui';
 import type { EditTarget } from './imported-edits';
 import {
@@ -53,9 +56,9 @@ import {
   isImportedSelected,
   setImportedOrder,
 } from './imported-selection';
+import { downloadImportedFolder } from './imported-shelf';
 import { importedSort, sortQuewdFiles } from './imported-sort';
-import { ImportedUploadButton } from './imported-upload';
-import { compareNames, type QuewdFile, toFile } from './model';
+import { compareNames, type QuewdFile, type QuewdItem, toFile } from './model';
 import { downloadQuewdFile, openQuewdFile } from './open-file';
 import { useQuewdFiles, useQuewdItems } from './queries';
 import { openQuewdFolder, quewdFolderId } from './sounds-open';
@@ -301,8 +304,10 @@ export function QuewdFolderRow(props: {
   name: string;
   onOpen: (id: string) => void;
   layout?: ImportedLayout;
+  location?: { label: string; open: () => void };
 }) {
   const client = useQueryClient();
+  const created = useFolderCreated(() => props.id);
   return (
     <ImportedItemMenu
       target={() => folderTarget(client, props.id, props.name)}
@@ -314,9 +319,17 @@ export function QuewdFolderRow(props: {
         name={props.name}
         folder
         layout={props.layout}
+        location={props.location}
         typeLabel={t('drive.importedFolderKind')}
+        created={created()}
         target={() => folderTarget(client, props.id, props.name)}
         source={() => folderSource(client, props.id, props.name)}
+        download={() =>
+          fireAndForget(
+            downloadImportedFolder(props.id, props.name),
+            'quewd-folder-zip'
+          )
+        }
         open={() => props.onOpen(props.id)}
       />
     </ImportedItemMenu>
@@ -328,6 +341,7 @@ export function QuewdFileRow(props: {
   file: QuewdFile;
   siblings?: readonly QuewdFile[];
   layout?: ImportedLayout;
+  location?: { label: string; open: () => void };
 }) {
   return (
     <ImportedItemMenu
@@ -343,6 +357,7 @@ export function QuewdFileRow(props: {
         source={() => fileSource(props.file)}
         typeLabel={quewdTypeLabel(props.file)}
         layout={props.layout}
+        location={props.location}
         target={() => fileTarget(props.file)}
         open={previewFile(props.file, props.siblings)}
         preview={previewFile(props.file, props.siblings)}
@@ -351,6 +366,24 @@ export function QuewdFileRow(props: {
     </ImportedItemMenu>
   );
 }
+
+/**
+ * When a folder was made, or imported, read from the folder list as it loads
+ * and changes: the row shows the date as soon as the list has it.
+ */
+const useFolderCreated = (id: () => string) => {
+  const query = useQuery(() => ({
+    queryKey: ['quewd', 'items', 'folder'],
+    // Reads the list another part of the page loads; never asks for it.
+    enabled: false,
+    select: (rows: QuewdItem[]) => {
+      const meta = rows.find((folder) => folder.quewdId === id())?.metadata;
+      const at = meta?.createdAt ?? meta?.importedAt;
+      return typeof at === 'string' ? at : null;
+    },
+  }));
+  return () => query.data ?? undefined;
+};
 
 /** An imported file as Ask iQ, Share and Information see it. */
 const fileSource = (file: QuewdFile): ItemSource => ({
@@ -472,24 +505,8 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
       data-quewd-folder-view={quewdFolderId()}
     >
       <ImportedEditDialogs />
-      <div class="mb-3 flex min-h-12 items-center justify-end gap-2">
-        <Show
-          when={importedSelected().size > 0}
-          fallback={
-            <>
-              <Show when={quewdFolderId()}>
-                {(id) => <ImportedUploadButton folderId={id()} />}
-              </Show>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => startNewFolder(quewdFolderId())}
-              >
-                {t('drive.newFolderInline')}
-              </Button>
-            </>
-          }
-        >
+      <Show when={importedSelected().size > 0}>
+        <div class="mb-3 flex min-h-12 items-center justify-end gap-2">
           <ImportedSelectionBar
             targetOf={targetOf}
             downloadOf={(id) => {
@@ -497,8 +514,8 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
               return file ? downloadFile(file) : undefined;
             }}
           />
-        </Show>
-      </div>
+        </div>
+      </Show>
       <Show
         when={ready()}
         fallback={

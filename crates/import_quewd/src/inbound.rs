@@ -73,6 +73,15 @@ where
             get(crate::drive::search_handler::<S, Auth>),
         )
         .route(
+            "/quewd/starred",
+            get(crate::shelf::starred_handler::<S, Auth>),
+        )
+        .route("/quewd/trash", get(crate::shelf::trash_handler::<S, Auth>))
+        .route(
+            "/quewd/folder-zip",
+            get(crate::shelf::folder_zip_handler::<S, Auth>),
+        )
+        .route(
             "/quewd/items/edit",
             post(crate::drive::edit_handler::<S, Auth>),
         )
@@ -157,6 +166,8 @@ pub(crate) enum Error {
     NotFound,
     /// Another folder already has that place; nothing was changed.
     Taken,
+    /// A folder zip over the file or size cap.
+    TooBig,
 }
 
 impl IntoResponse for Error {
@@ -175,6 +186,10 @@ impl IntoResponse for Error {
             Error::NotStored => (StatusCode::NOT_FOUND, "this file has no stored copy"),
             Error::Invalid(why) => (StatusCode::BAD_REQUEST, why),
             Error::NotFound => (StatusCode::NOT_FOUND, "not found"),
+            Error::TooBig => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "this folder is over 200 files or 500 MB: download a subfolder instead",
+            ),
             Error::Taken => (
                 StatusCode::CONFLICT,
                 "a folder with that name is already there; nothing was changed",
@@ -236,7 +251,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
         .collect();
     // The person's own edits count: a moved file is listed in its new folder.
     let rows: Vec<(String, Value)> = sqlx::query_as(
-        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN f.metadata - $4::text[] ELSE f.metadata END
+        r#"SELECT f.foreign_entity_id, CASE WHEN jsonb_typeof(f.metadata) = 'object' THEN (f.metadata - $4::text[]) || jsonb_build_object('importedAt', f.created_at) ELSE f.metadata END
          FROM foreign_entity f
          WHERE f.foreign_entity_source = $1 AND f.stored_for_id = $2 AND f.stored_for_auth_entity = 'user'
          AND f.foreign_entity_id LIKE $3
@@ -413,7 +428,7 @@ async fn order_file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizati
 }
 
 /// Most files one share answers with; a bigger folder shows its first ones.
-const SHARE_FILE_LIMIT: usize = 50;
+pub(crate) const SHARE_FILE_LIMIT: usize = 50;
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -454,10 +469,10 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
 ) -> Response {
     use sha2::{Digest, Sha256};
     let digest = Sha256::digest(token.as_bytes()).to_vec();
-    let link = match sqlx::query!(
-        "SELECT scope, title, file_ids FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
-        &digest,
+    let link: Option<(String, String, Vec<String>, Option<String>)> = match sqlx::query_as(
+        "SELECT scope, title, file_ids, owner_id FROM quewd_share_link WHERE token_sha256 = $1 AND (expires_at IS NULL OR expires_at > now())",
     )
+    .bind(&digest)
     .fetch_optional(&state.db)
     .await
     {
@@ -467,20 +482,25 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
             return Error::Failed.into_response();
         }
     };
-    let Some(link) = link else {
+    let Some((link_scope, link_title, link_files, link_owner)) = link else {
         return StatusCode::NOT_FOUND.into_response();
     };
     let mut files = Vec::new();
     let mut failed = false;
-    for file_id in link.file_ids.iter().take(SHARE_FILE_LIMIT) {
-        let row = match sqlx::query!(
-            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 ORDER BY id LIMIT 1",
-            SOURCE,
-            crate::ids::foreign_id("file", file_id),
+    for file_id in link_files.iter().take(SHARE_FILE_LIMIT) {
+        // A link the app made only opens its owner's files, and never one the
+        // owner moved to Trash. Links carried over from quewd.com have no owner.
+        let row: Result<Option<(String, Value)>, _> = sqlx::query_as(
+            "SELECT stored_for_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND foreign_entity_id = $2 \
+             AND ($3::text IS NULL OR stored_for_id = $3) \
+             AND COALESCE(metadata->'local'->>'hidden', '') <> 'true' ORDER BY id LIMIT 1",
         )
+        .bind(SOURCE)
+        .bind(crate::ids::foreign_id("file", file_id))
+        .bind(link_owner.as_deref())
         .fetch_optional(&state.db)
-        .await
-        {
+        .await;
+        let row = match row {
             Ok(row) => row,
             Err(error) => {
                 tracing::error!(error = ?error, "share file lookup failed");
@@ -488,14 +508,15 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
                 continue;
             }
         };
-        let Some(row) = row else { continue };
-        let metadata = row.metadata;
+        let Some((stored_for_id, metadata)) = row else {
+            continue;
+        };
         let url = if let Some(media) = direct(&state, &metadata) {
             media.sign_row(&metadata).await
         } else {
             // Fallback while R2 is not configured: signed through the
             // importer's own Quewd connection.
-            let Ok(user) = MacroUserIdStr::parse_from_str(&row.stored_for_id) else {
+            let Ok(user) = MacroUserIdStr::parse_from_str(&stored_for_id) else {
                 continue;
             };
             let reader = QuewdReader::new(McpQuewdSource::new(
@@ -530,8 +551,8 @@ async fn share_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     (
         [("cache-control", "no-store")],
         Json(ShareResponse {
-            title: link.title,
-            scope: link.scope,
+            title: link_title,
+            scope: link_scope,
             files,
             guest: crate::review::guest_link(&state, &token)
                 .await

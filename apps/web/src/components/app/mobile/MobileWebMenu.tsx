@@ -6,6 +6,7 @@ import {
   openQThread,
   syncQThread,
 } from '@app/features/q-assistant/primitives/q-thread';
+import { useIqOpen } from '@app/features/q-assistant/primitives/use-iq-open';
 import { useTeleprompterEntry } from '@app/features/teleprompter/primitives/use-teleprompter-entry';
 import { t } from '@app/lib/i18n';
 import { closeSheetsForNavigation } from '@app/lib/split-router/solid/use-history-sheet';
@@ -135,6 +136,7 @@ function MenuAccount(props: { onClick: () => void }) {
 export function MobileWebMenu() {
   const layout = useSplitLayout();
   const userId = useUserId();
+  const iqOpen = useIqOpen();
   const gates = useNavItemGates();
   const unread = useNavigationUnread();
   const teleprompter = useTeleprompterEntry();
@@ -179,6 +181,8 @@ export function MobileWebMenu() {
   const isCurrent = (item: SidebarNextMenuItem) => {
     const page = foregroundPageId();
     if (!page) return false;
+    // iQ's thread opens inside Home; iQ's row is the lit one then.
+    if (item.id === 'home' && iqOpen()) return false;
     if (page === item.id) return true;
     // A section's button stays lit on its other pages, as on the rail.
     const section = navSectionForRailId(item.id);
@@ -304,6 +308,7 @@ export function MobileWebMenu() {
                         <MenuRow
                           icon={IQOutlineIcon}
                           label={t('nav.quewAgent')}
+                          current={iqOpen()}
                           onClick={openQ}
                           attributes={{ 'data-mobile-web-menu-q': '' }}
                         />

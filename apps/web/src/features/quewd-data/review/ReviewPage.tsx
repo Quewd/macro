@@ -111,7 +111,7 @@ export function ReviewPage(props: { id: string }) {
   const [shareNote, setShareNote] = createSignal('');
   /** A link for one video: whoever has it comments by name and approves, with no account. */
   const share = async () => {
-    const result = await createReviewShare(fileId);
+    const result = await createReviewShare({ fileId });
     if (gone) return;
     if (result.isErr()) return setShareNote(t('drive.reviewShareFailed'));
     const link = `${window.location.origin}/app/share/${result.value.token}`;

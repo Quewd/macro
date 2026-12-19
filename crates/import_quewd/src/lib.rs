@@ -15,6 +15,8 @@ pub mod pg;
 pub mod reader;
 #[cfg(feature = "axum")]
 pub mod review;
+#[cfg(feature = "axum")]
+pub mod shelf;
 pub mod source;
 pub mod sync;
 

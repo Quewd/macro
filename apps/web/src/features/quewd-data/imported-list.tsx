@@ -5,6 +5,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
 import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
+import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import TaskIcon from '@icon/system/regular/check-square.svg';
 import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
@@ -15,8 +16,11 @@ import InfoIcon from '@icon/system/regular/info.svg';
 import LinkIcon from '@icon/system/regular/link.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SortIcon from '@icon/system/regular/sort-ascending.svg';
+import StarIcon from '@icon/system/regular/star.svg';
+import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import ShareIcon from '@icon/system/regular/user-plus.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
+import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Dropdown } from '@ui';
 import { For, type JSX, Show } from 'solid-js';
 import {
@@ -37,6 +41,11 @@ import {
   selectAllImported,
   selectImported,
 } from './imported-selection';
+import {
+  isImportedStarred,
+  setImportedStar,
+  setImportedTrashed,
+} from './imported-shelf';
 import { type ImportedSort, importedSort, sortBy } from './imported-sort';
 
 /**
@@ -102,13 +111,15 @@ const LAYOUT = {
     kind: undefined,
     owner: 'w-36 shrink-0 items-center max-md:hidden',
     date: 'w-32 shrink-0 max-sm:hidden',
-    actions: 'w-32',
+    actions: 'w-36',
+    location: 'w-44 shrink-0 max-md:w-28',
   },
   owned: {
     kind: 'hidden w-24 shrink-0 truncate @min-[640px]/drive-list:block',
     owner: 'hidden w-28 shrink-0 items-center @min-[880px]/drive-list:flex',
     date: 'hidden w-24 shrink-0 @min-[520px]/drive-list:block',
-    actions: 'w-28',
+    actions: 'w-32',
+    location: 'hidden w-36 shrink-0 @min-[760px]/drive-list:block',
   },
 } as const;
 
@@ -120,7 +131,7 @@ function OwnerCell() {
   return (
     <OwnerLabel
       ownerId={userId()}
-      viewerLabel={t('drive.ownerMe')}
+      viewerLabel={t('drive.ownerYou')}
       iconClass="size-6"
       suppressClick
     />
@@ -149,11 +160,22 @@ export function ImportedRow(props: {
   download?: () => void;
   /** What Share, Ask iQ and Information work on. */
   source?: () => ItemSource;
+  /** Search results: the folder the item sits in, a click on it opens that folder. */
+  location?: { label: string; open: () => void };
   /** Marks the row for tests and for the code that finds it. */
   mark: string;
 }) {
   const columns = () => LAYOUT[props.layout ?? 'drive'];
   const selected = () => isImportedSelected(props.id);
+  const client = useQueryClient();
+  const starred = () => isImportedStarred(props.id);
+  const toggleStar = () =>
+    fireAndForget(setImportedStar(client, props.id, !starred()), 'quewd-star');
+  const trash = () =>
+    fireAndForget(
+      setImportedTrashed(client, props.id, props.name, true),
+      'quewd-trash'
+    );
   return (
     <div
       role="row"
@@ -217,6 +239,25 @@ export function ImportedRow(props: {
           {(date) => formatRelativeTimestamp(new Date(date()))}
         </Show>
       </span>
+      <Show when={props.location}>
+        {(place) => (
+          <span class={cn('flex min-w-0', columns().location)}>
+            <button
+              type="button"
+              data-quewd-search-path=""
+              class="max-w-full truncate rounded-sm text-xs text-ink-muted not-touch:hover:text-ink not-touch:hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+              title={place().label}
+              onClick={(event) => {
+                event.stopPropagation();
+                place().open();
+              }}
+              onDblClick={(event) => event.stopPropagation()}
+            >
+              {place().label || EM_DASH}
+            </button>
+          </span>
+        )}
+      </Show>
       <div
         class={cn(
           'flex shrink-0 items-center justify-end gap-0.5',
@@ -227,7 +268,7 @@ export function ImportedRow(props: {
         onKeyDown={(event) => event.stopPropagation()}
       >
         <span class="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/row:opacity-100 focus-within:opacity-100 touch:hidden">
-          <Show when={props.source && !props.folder}>
+          <Show when={props.source}>
             <Button
               variant="ghost"
               size="icon-xs"
@@ -259,6 +300,20 @@ export function ImportedRow(props: {
             onClick={() => startRename(props.target())}
           >
             <PencilIcon class="size-3.5" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={starred() ? t('drive.unstar') : t('drive.star')}
+            data-quick="star"
+            onClick={toggleStar}
+          >
+            <Show
+              when={starred()}
+              fallback={<StarIcon class="size-3.5" aria-hidden="true" />}
+            >
+              <StarFillIcon class="size-3.5 text-accent" aria-hidden="true" />
+            </Show>
           </Button>
         </span>
         <Dropdown placement="bottom-end">
@@ -298,70 +353,65 @@ export function ImportedRow(props: {
                     <IQOutlineIcon class="size-3.5 shrink-0" />
                     <span>{t('drive.itemAskIq')}</span>
                   </Dropdown.Item>
-                  <Show when={!props.folder}>
-                    <Dropdown.Sub gutter={4}>
-                      <Dropdown.SubTrigger class="gap-2">
-                        <ShareIcon
+                  <Dropdown.Sub gutter={4}>
+                    <Dropdown.SubTrigger class="gap-2">
+                      <ShareIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                      <span class="flex-1">{t('drive.itemShare')}</span>
+                    </Dropdown.SubTrigger>
+                    <Dropdown.SubContent class="min-w-48">
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            copyReviewLink(source()()),
+                            'quewd-copy-link'
+                          )
+                        }
+                      >
+                        <LinkIcon
                           class="size-3.5 shrink-0"
                           aria-hidden="true"
                         />
-                        <span class="flex-1">{t('drive.itemShare')}</span>
-                      </Dropdown.SubTrigger>
-                      <Dropdown.SubContent class="min-w-48">
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              copyReviewLink(source()().id),
-                              'quewd-copy-link'
-                            )
-                          }
-                        >
-                          <LinkIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareCopyLink')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'chat')}
-                        >
-                          <ChatIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareChatSend')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() => startShare(source()(), 'task')}
-                        >
-                          <TaskIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareTaskCreate')}</span>
-                        </Dropdown.Item>
-                        <Dropdown.Item
-                          onSelect={() =>
-                            fireAndForget(
-                              makeReviewLink(source()().id).then((link) => {
-                                window.location.href = mailtoLink(
-                                  source()().name,
-                                  link
-                                );
-                              }),
-                              'quewd-email-link'
-                            )
-                          }
-                        >
-                          <MailIcon
-                            class="size-3.5 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{t('drive.shareEmailLink')}</span>
-                        </Dropdown.Item>
-                      </Dropdown.SubContent>
-                    </Dropdown.Sub>
-                  </Show>
+                        <span>{t('drive.shareCopyLink')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'chat')}
+                      >
+                        <ChatIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareChatSend')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() => startShare(source()(), 'task')}
+                      >
+                        <TaskIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareTaskCreate')}</span>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        onSelect={() =>
+                          fireAndForget(
+                            makeReviewLink(source()()).then((link) => {
+                              window.location.href = mailtoLink(
+                                source()().name,
+                                link
+                              );
+                            }),
+                            'quewd-email-link'
+                          )
+                        }
+                      >
+                        <MailIcon
+                          class="size-3.5 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t('drive.shareEmailLink')}</span>
+                      </Dropdown.Item>
+                    </Dropdown.SubContent>
+                  </Dropdown.Sub>
                 </>
               )}
             </Show>
@@ -377,6 +427,20 @@ export function ImportedRow(props: {
                 </Dropdown.Item>
               </Dropdown.SubContent>
             </Dropdown.Sub>
+            <Dropdown.Item onSelect={toggleStar}>
+              <Show
+                when={starred()}
+                fallback={
+                  <StarIcon class="size-3.5 shrink-0" aria-hidden="true" />
+                }
+              >
+                <StarFillIcon
+                  class="size-3.5 shrink-0 text-accent"
+                  aria-hidden="true"
+                />
+              </Show>
+              <span>{starred() ? t('drive.unstar') : t('drive.star')}</span>
+            </Dropdown.Item>
             <Show when={props.source}>
               {(source) => (
                 <Dropdown.Item onSelect={() => startInfo(source()())}>
@@ -387,6 +451,10 @@ export function ImportedRow(props: {
                 </Dropdown.Item>
               )}
             </Show>
+            <Dropdown.Item onSelect={trash}>
+              <TrashIcon class="size-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('drive.moveToTrash')}</span>
+            </Dropdown.Item>
           </Dropdown.Content>
         </Dropdown>
       </div>
@@ -411,6 +479,8 @@ export function ImportedColumns(props: {
   layout?: ImportedLayout;
   /** False where the rows have a fixed order (the Assets top level): titles only. */
   sortable?: boolean;
+  /** Search results: a Location column after Date created. */
+  location?: boolean;
 }) {
   const sortable = () => props.sortable !== false;
   const columns = () => LAYOUT[props.layout ?? 'drive'];
@@ -434,7 +504,6 @@ export function ImportedColumns(props: {
             data-imported-sort-header={by}
             class={cn(
               'flex items-center gap-1.5 rounded-full py-1 text-xs font-medium text-ink-muted not-touch:hover:text-ink focus-visible:outline-2 focus-visible:outline-accent',
-              sorted() && 'text-ink',
               extra
             )}
             aria-label={t('drive.sortedBy', { column: label })}
@@ -451,7 +520,7 @@ export function ImportedColumns(props: {
             <Show when={sorted()}>
               <span
                 aria-hidden="true"
-                class="flex size-5 items-center justify-center rounded-full bg-accent/25 text-[11px] leading-none text-accent"
+                class="text-[11px] leading-none text-ink-muted"
               >
                 {importedSort().dir === 'asc' ? '↑' : '↓'}
               </span>
@@ -465,7 +534,7 @@ export function ImportedColumns(props: {
     <div
       role="row"
       data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-edge-muted bg-surface px-4"
+      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-page px-4"
     >
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
@@ -478,6 +547,16 @@ export function ImportedColumns(props: {
         t('drive.columnDateCreated'),
         cn('flex', columns().date)
       )}
+      <Show when={props.location}>
+        <div
+          role="columnheader"
+          class={cn('flex items-center', columns().location)}
+        >
+          <span class="py-1 text-xs font-medium text-ink-muted">
+            {t('drive.columnLocation')}
+          </span>
+        </div>
+      </Show>
       <div class={cn('flex shrink-0 justify-end', columns().actions)}>
         <Show when={sortable()}>
           <Dropdown placement="bottom-end">
@@ -602,6 +681,8 @@ export function ImportedCategoryRow(props: {
   name: string;
   icon?: JSX.Element;
   count?: number;
+  /** Folder's created_at (ISO); the dash shows when none is known. */
+  created?: string;
   onOpen: () => void;
 }) {
   return (
@@ -633,8 +714,13 @@ export function ImportedCategoryRow(props: {
       <span class={cn('flex text-xs text-ink-muted', LAYOUT.drive.owner)}>
         <OwnerCell />
       </span>
-      <span class={cn('text-xs text-ink-muted', LAYOUT.drive.date)}>
-        {EM_DASH}
+      <span
+        class={cn('text-xs tabular-nums text-ink-muted', LAYOUT.drive.date)}
+        data-column="date"
+      >
+        <Show when={props.created} fallback={EM_DASH}>
+          {(date) => formatRelativeTimestamp(new Date(date()))}
+        </Show>
       </span>
       <span class={cn('flex shrink-0 justify-end', LAYOUT.drive.actions)}>
         <Show when={(props.count ?? 0) > 0}>

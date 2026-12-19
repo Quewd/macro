@@ -1,3 +1,7 @@
+import {
+  ImportedShelfRows,
+  useImportedShelf,
+} from '@app/features/quewd-data/imported-shelf-view';
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
@@ -36,6 +40,7 @@ function trashIconTarget(item: DriveTrashItem): string {
 export function DriveRedesignTrash() {
   const { state, sidebar } = useDriveView();
   const { trash } = useDriveRedesign();
+  const imported = useImportedShelf('trash', () => state.value().search);
 
   const [selectedIds, setSelectedIds] = createSignal<readonly string[]>([]);
   const [busy, setBusy] = createSignal(false);
@@ -263,6 +268,11 @@ export function DriveRedesignTrash() {
         <Match when={trash.isLoading()}>
           <DriveContentSkeleton mode="list" label={t('drive.loadingTrash')} />
         </Match>
+        <Match when={visibleItems().length === 0 && imported().length > 0}>
+          <div class="min-h-0 flex-1 overflow-y-auto overscroll-none">
+            <ImportedShelfRows mode="trash" items={imported} />
+          </div>
+        </Match>
         <Match when={visibleItems().length === 0}>
           <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
             <DriveRedesignEmptyState
@@ -417,6 +427,7 @@ export function DriveRedesignTrash() {
                   );
                 }}
               </For>
+              <ImportedShelfRows mode="trash" items={imported} />
 
               <Show when={trash.isLoadingMore()}>
                 <div

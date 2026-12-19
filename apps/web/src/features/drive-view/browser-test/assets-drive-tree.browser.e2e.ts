@@ -55,6 +55,15 @@ async function expand(side: Locator, ...names: string[]) {
   for (const name of names) await button(side, `Expand ${name}`).click();
 }
 
+/** New folder from the left panel's New button, as in the app. */
+async function newFolder(page: Page) {
+  await page
+    .locator('[data-ui="side-panel"]')
+    .getByRole('button', { name: /^New file or folder in/ })
+    .click();
+  await page.getByRole('menuitem', { name: 'New folder', exact: true }).click();
+}
+
 async function shot(page: Page, name: string) {
   if (!SHOTS) return;
   await page.waitForTimeout(500);
@@ -242,37 +251,6 @@ test('an imported folder lists folders first, as a grid or a list, under its pat
   await expect(listed.first()).toContainText('Portfolio');
 });
 
-test('the folder filter opens only what it found, and nothing for good', async ({
-  page,
-}) => {
-  await openFixture(page);
-  const side = await panel(page);
-  await expand(side, 'Projects');
-  await button(side, 'Collapse Projects').click();
-  await expand(side, 'Projects');
-  await side.getByRole('button', { name: 'Search folders' }).click();
-  const filter = side
-    .locator('[data-assets-category="projects"]')
-    .locator('input');
-  await filter.fill('a');
-  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
-  // Clients and Projects' own folders, not the 24,000 under them.
-  expect(await rows(side).count()).toBeLessThan(1300);
-  await filter.fill('second cut');
-  await expect(button(side, 'second cut').first()).toBeVisible();
-  // A branch the search opened closes and opens, and none of it is kept.
-  await button(side, 'Collapse Sample Studio').click();
-  await expect(button(side, 'second cut')).toHaveCount(0);
-  await button(side, 'Expand Sample Studio').click();
-  await expect(button(side, 'second cut').first()).toBeVisible();
-  await filter.fill('');
-  await expect(button(side, 'Expand Sample Studio')).toBeVisible();
-  await filter.fill('second cut');
-  await button(side, 'Collapse Projects').click();
-  await expect(button(side, 'Expand Clients')).toBeVisible();
-  await expect(button(side, 'Expand Projects')).toBeVisible();
-});
-
 test('real size: closing and opening stay quick with many branches open', async ({
   page,
 }) => {
@@ -443,16 +421,34 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   await main.getByRole('button', { name: 'Sort by Name' }).click();
   // Sort menu still offers date modified and date created.
   await main.getByRole('button', { name: 'Sort', exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Date modified' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Date created' })).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date modified' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('menuitem', { name: 'Date created' })
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await shot(page, 'list-columns');
-  // Hover shows Share, Download and Rename quick icons.
+  // Hover shows Share, Download, Rename and Star quick icons.
   const row = rows.first();
   await row.hover();
-  for (const quick of ['share', 'download', 'rename'])
+  for (const quick of ['share', 'download', 'rename', 'star'])
     await expect(row.locator(`[data-quick="${quick}"]`)).toBeVisible();
   await shot(page, 'row-hover-icons');
+  // Star marks the row; the icon turns into Unstar.
+  await row.locator('[data-quick="star"]').click();
+  await expect(row.locator('[data-quick="star"]')).toHaveAttribute(
+    'aria-label',
+    'Unstar'
+  );
+  // A folder row has the same icons (Share, Download, Rename, Star).
+  const folderRow = main.locator('[data-quewd-folder-row]').first();
+  if ((await folderRow.count()) > 0) {
+    await folderRow.hover();
+    for (const quick of ['share', 'download', 'rename', 'star'])
+      await expect(folderRow.locator(`[data-quick="${quick}"]`)).toBeVisible();
+  }
+  await row.hover();
   // The three dots hold the full menu.
   await row.locator('[data-imported-more]').click();
   const menu = page.locator('[data-imported-menu]');
@@ -463,15 +459,33 @@ test('imported rows have no size column, show date created, and open a Drive-sty
     'Ask iQ',
     'Share',
     'Organize',
+    'Star',
     'File information',
+    'Move to Trash',
   ])
     await expect(menu.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-full');
-  await menu.getByRole('menuitem', { name: 'Share' }).hover();
+  // Open the submenu from the keyboard: moving the pointer to it closes it.
+  await menu.getByRole('menuitem', { name: 'Share' }).focus();
+  await page.keyboard.press('ArrowRight');
   for (const name of ['Copy link', 'Send in chat', 'Create task', 'Email link'])
     await expect(page.getByRole('menuitem', { name })).toBeVisible();
   await shot(page, 'row-menu-share');
-  await page.keyboard.press('Escape');
+  // Share opens the panel with Link, Chat and Task tabs, like quewd.com.
+  await page.getByRole('menuitem', { name: 'Send in chat' }).focus();
+  await page.keyboard.press('Enter');
+  const panel_ = page.locator('[data-share-panel]');
+  await expect(panel_).toBeVisible();
+  for (const tab of ['Link', 'Chat', 'Task'])
+    await expect(panel_.getByRole('tab', { name: tab })).toBeVisible();
+  await expect(panel_.locator('[data-share-tab="chat"]')).toBeVisible();
+  await shot(page, 'share-dialog-chat');
+  await panel_.getByRole('tab', { name: 'Task' }).click();
+  await expect(panel_.locator('[data-share-tab="task"]')).toBeVisible();
+  await shot(page, 'share-dialog-task');
+  await panel_.getByRole('tab', { name: 'Link' }).click();
+  await expect(panel_.locator('[data-share-tab="link"]')).toBeVisible();
+  await shot(page, 'share-dialog-link');
   await page.keyboard.press('Escape');
   // File information opens with created and modified lines.
   await row.locator('[data-imported-more]').click();
@@ -489,30 +503,59 @@ test('search finds folders first, then files, and the folder path opens that fol
   await openFixture(page);
   const side = await panel(page);
   const main = page.locator('#fixture-main');
-  await page.getByRole('button', { name: 'Search Assets' }).click();
-  await page.getByRole('searchbox').fill('sample studio');
+  // One search, under the path: none in the side panel or on Projects.
+  await expect(side.getByRole('button', { name: 'Search Assets' })).toHaveCount(
+    0
+  );
+  await expect(
+    side.getByRole('button', { name: 'Search folders' })
+  ).toHaveCount(0);
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toHaveAttribute('placeholder', 'Search in Assets');
+  await shot(page, 'search-bar-idle');
+  await bar.fill('sample studio');
+  // Typing offers matching names, then "All results"; nothing is listed yet.
+  const suggestions = page.locator('[data-assets-search-suggestions]');
+  await expect(suggestions).toContainText('Sample Studio');
+  await expect(suggestions).toContainText('All results for “sample studio”');
+  await expect(main.locator('[data-quewd-search]')).toHaveCount(0);
+  await shot(page, 'search-suggestions');
+  // Enter shows every match in the full window, as the Assets list.
+  await bar.press('Enter');
   const hits = main.locator('[data-quewd-search-hit]');
   await expect(hits.first()).toBeVisible();
   // The folder named so comes before the files inside it.
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await expect(hits.first()).toContainText('Sample Studio');
+  await expect(
+    main.locator('[data-imported-columns]').getByText('Location')
+  ).toBeVisible();
 
   // What was uploaded in the app is found too, in its own section.
-  await page.getByRole('searchbox').fill('handbook');
+  await bar.fill('handbook');
+  await bar.press('Enter');
   const uploads = main.locator('[data-uploads-search]');
   await expect(uploads).toContainText('Your uploads');
   await expect(uploads).toContainText('Employee Handbook.pdf');
   await shot(page, 'search-uploads');
-  await page.getByRole('searchbox').fill('clip 4109');
+  await bar.fill('clip 4109');
+  await bar.press('Enter');
   const clip = main.locator('[data-kind="file"]', { hasText: 'Clip 4109.mp4' });
-  await expect(clip).toContainText('Video');
+  // Name, owner, date and the folder it sits in, as the Assets list.
+  await expect(clip.locator('[data-quewd-search-path]')).toHaveText(
+    'Sample Studio'
+  );
   await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
   // Type filters: only folders, then only videos.
-  await main.getByRole('button', { name: 'Folders', exact: true }).click();
+  const typeChip = page.locator('[data-assets-search-chip="type"]');
+  await typeChip.click();
+  await page.getByRole('menuitemradio', { name: 'Folders' }).click();
   await expect(main.locator('[data-kind="file"]')).toHaveCount(0);
-  await main.getByRole('button', { name: 'Videos', exact: true }).click();
+  await shot(page, 'search-filter-folders');
+  await typeChip.click();
+  await page.getByRole('menuitemradio', { name: 'Videos' }).click();
   await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
   await expect(clip).toBeVisible();
 
@@ -577,7 +620,7 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await expect(main.getByText('Clip 4109.mp4')).toBeVisible();
 
   // New folder lands in the open folder at once.
-  await main.getByRole('button', { name: 'New folder' }).click();
+  await newFolder(page);
   await page.getByRole('dialog').getByRole('textbox').fill('Raw');
   await shot(page, 'new-folder-dialog');
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
@@ -590,7 +633,7 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await expect(page.getByText('Undone')).toBeVisible();
 
   // A second folder in the same place is refused, and says why.
-  await main.getByRole('button', { name: 'New folder' }).click();
+  await newFolder(page);
   await page.getByRole('dialog').getByRole('textbox').fill('Portfolio');
   await page.getByRole('dialog').getByRole('textbox').press('Enter');
   await expect(

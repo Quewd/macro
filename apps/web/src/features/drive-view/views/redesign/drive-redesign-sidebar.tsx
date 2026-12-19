@@ -2,11 +2,10 @@ import { createDragAutoScroll } from '@app/components/drag-drop/create-drag-auto
 import {
   CollapsibleSection,
   ListFilterDropdown,
-  SearchBar,
   ViewSidebar,
 } from '@app/components/view-shell';
 import { SIDEBAR_SECTION_DRAG_TYPE } from '@app/components/view-shell/core/section-order';
-import { NavigationPanelSearch } from '@app/components/view-shell/NavigationPanelSlots';
+import { useNavigationPanelSearch } from '@app/components/view-shell/navigation-panel';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { onTreeKeyDown } from '@app/components/view-shell/tree-keys';
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
@@ -46,7 +45,6 @@ import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import ImagesIcon from '@icon/system/regular/images.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
@@ -87,11 +85,7 @@ import {
   splitOwnedAndSharedFolders,
 } from '../../core/drive-items';
 import { isOptimisticFolderId } from '../../core/drive-optimistic-folders';
-import {
-  buildFolderTree,
-  filterFolderTree,
-  folderAncestors,
-} from '../../core/folder-tree';
+import { buildFolderTree, folderAncestors } from '../../core/folder-tree';
 import type { DriveFolderNode, DriveTab } from '../../core/types';
 import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
@@ -100,7 +94,6 @@ import {
   rememberClientsRoot,
   rememberedClientsRoot,
 } from '../../primitives/client-folder-tasks-app';
-import { createDriveFolderSearch } from '../../primitives/drive-folder-search';
 import {
   MEDIA_TYPE_OPTION_IDS,
   useOpenMedia,
@@ -248,8 +241,6 @@ function CategoryRow(props: {
   onOpenChange: (open: boolean) => void;
   onClick: () => void;
   onAdd: () => void;
-  /** Projects carries the folder search for every folder list. */
-  search?: { label: string; onToggle: () => void };
   children: JSX.Element;
 }) {
   return (
@@ -258,7 +249,7 @@ function CategoryRow(props: {
         <ViewSidebar.Item
           active={props.active}
           onClick={props.onClick}
-          class={cn('pr-16 touch:pr-22', props.search && 'pr-22 touch:pr-30')}
+          class="pr-16 touch:pr-22"
         >
           <RowIcon>
             <Dynamic
@@ -271,17 +262,6 @@ function CategoryRow(props: {
           <RowCount count={props.count} />
         </ViewSidebar.Item>
         <span class="absolute right-(--sidebar-action-inset) top-1/2 flex -translate-y-1/2 items-center">
-          <Show when={props.search}>
-            {(search) => (
-              <ViewSidebar.Control
-                class="rounded-md"
-                aria-label={search().label}
-                onClick={search().onToggle}
-              >
-                <SearchIcon class="size-3 touch:size-4" />
-              </ViewSidebar.Control>
-            )}
-          </Show>
           <ViewSidebar.Control
             class="rounded-md"
             aria-label={props.addLabel}
@@ -363,8 +343,6 @@ export function DriveRedesignSidebarContent(props: {
     countDirectSubfolders(sidebar.folders())
   );
 
-  const folderSearch = createDriveFolderSearch();
-  const searching = () => Boolean(folderSearch.query().trim());
   const split = createMemo(() =>
     splitOwnedAndSharedFolders(sidebar.folders(), actions.userId())
   );
@@ -388,7 +366,7 @@ export function DriveRedesignSidebarContent(props: {
         rememberClientsRoot(userId, root.id);
     })
   );
-  const imported = useQuewdCategories(() => folderSearch.query());
+  const imported = useQuewdCategories(() => '');
   const importedFolders = useImportedFolders();
   const openImported = (id: string) => {
     importedFolders.open(id);
@@ -409,7 +387,7 @@ export function DriveRedesignSidebarContent(props: {
     );
     return {
       clients: withoutTwins(clients),
-      projects: filterFolderTree(withoutTwins(projects), folderSearch.query()),
+      projects: withoutTwins(projects),
     };
   });
 
@@ -497,18 +475,9 @@ export function DriveRedesignSidebarContent(props: {
   });
   const folders = createOpenFolders(path);
   const expandFolder = (id: string) => folders.setOpen(id, true);
-  // A search holds these branches open, so a press then changes nothing.
-  const toggleFolder = (id: string) => {
-    if (!searching()) folders.toggle(id);
-  };
   const favoritesOpen = () => folders.isOpen(FAVORITES);
-  // The folder search shows Projects without opening it for good; closing
-  // Projects ends it. It never opens or closes Clients.
-  const sectionOpen = (id: string) =>
-    folders.isOpen(id) || (id === PROJECTS && folderSearch.isOpen());
+  const sectionOpen = (id: string) => folders.isOpen(id);
   const setSectionOpen = (id: string, open: boolean) => {
-    if (!open && id === PROJECTS && folderSearch.isOpen())
-      folderSearch.toggle();
     folders.setOpen(id, open);
   };
 
@@ -588,14 +557,14 @@ export function DriveRedesignSidebarContent(props: {
     inlineEdit.startCreateFolder({ parentId: null, surface: 'sidebar' });
   };
 
-  const folderTree = (nodes: () => DriveFolderNode[], searchable = false) => (
+  const folderTree = (nodes: () => DriveFolderNode[]) => (
     <RedesignFolderTree
       nodes={nodes()}
       foldersById={foldersById()}
       subfolderCounts={subfolderCounts()}
       selectedId={selectedFolder()}
       expandedIds={folders.ids()}
-      searching={searchable && searching()}
+      searching={false}
       userId={actions.userId()}
       splitId={panel?.handle.id}
       locationMenu={DriveLocationMenu}
@@ -603,7 +572,7 @@ export function DriveRedesignSidebarContent(props: {
       renamingId={renamingSidebarId()}
       creatingParentId={creatingSidebarParentId()}
       inlinePending={inlineEdit.isPending()}
-      onToggle={searchable ? toggleFolder : folders.toggle}
+      onToggle={folders.toggle}
       onExpand={expandFolder}
       onSelect={selectFolder}
       onStartCreateSubfolder={(parentId) =>
@@ -810,30 +779,11 @@ export function DriveRedesignSidebarContent(props: {
             onOpenChange={(open) => setSectionOpen(PROJECTS, open)}
             onClick={openProjects}
             onAdd={addProjectFolder}
-            search={{
-              label: t('drive.searchFolders'),
-              onToggle: folderSearch.toggle,
-            }}
           >
             {foldersState(
               <>
-                <Show when={folderSearch.isOpen()}>
-                  <SearchBar
-                    label={t('drive.folders')}
-                    placeholder={t('drive.folders')}
-                    value={folderSearch.query()}
-                    onValueChange={folderSearch.setQuery}
-                    // Escape and the close action end the search.
-                    onEscape={folderSearch.toggle}
-                    onClose={folderSearch.toggle}
-                    ref={(input: HTMLInputElement) =>
-                      queueMicrotask(() => input.focus())
-                    }
-                    class="mb-2"
-                  />
-                </Show>
                 {newFolderRow(() => null)}
-                {folderTree(() => categories().projects, true)}
+                {folderTree(() => categories().projects)}
                 <QuewdCategoryRows
                   category="projects"
                   data={imported}
@@ -1047,9 +997,14 @@ function DriveSidebarFilter() {
 export function DriveRedesignSidebar(props: {
   onStartInlineFolder: () => void;
 }) {
-  const { state } = useDriveView();
-  const panel = useSplitPanel();
   const inPanel = useInNavigationPanel();
+  // Assets has its one search in the window, under the path: the panel's
+  // search button goes while Assets is open.
+  useNavigationPanelSearch({
+    label: () => t('drive.searchInAssets'),
+    open: () => undefined,
+    hidden: true,
+  });
   const [content, setContent] = createSignal<HTMLDivElement>();
   const drag = useDragDropContext();
   if (drag) {
@@ -1070,12 +1025,6 @@ export function DriveRedesignSidebar(props: {
 
   return (
     <ViewSidebar.Root reorderId="drive" aria-label="Assets navigation">
-      <NavigationPanelSearch
-        label={t('drive.searchDrivePlaceholder')}
-        value={state.value().search}
-        onValueChange={state.setSearch}
-        focusResults={() => panel?.panelRef()?.focus()}
-      />
       <ViewSidebar.Header actions={<DriveSidebarFilter />}>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton />

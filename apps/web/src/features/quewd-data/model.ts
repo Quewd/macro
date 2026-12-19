@@ -28,6 +28,8 @@ export type QuewdFile = {
   modified?: string;
   /** When the file was made, if the library said. */
   created?: string;
+  /** The person starred it in Quewd. */
+  starred?: boolean;
 };
 
 export type QuewdClient = { id: string; name: string };
@@ -52,8 +54,14 @@ export function toFile(item: QuewdItem): QuewdFile {
     mime: str(m.mime),
     size: typeof m.size === 'number' ? m.size : 0,
     folderId: str(m.folderId),
-    modified: str(m.modifiedAt) ?? str(m.updatedAt) ?? str(m.createdAt),
-    created: str(m.createdAt),
+    // The library's own dates; the day it was imported when it sent none.
+    modified:
+      str(m.modifiedAt) ??
+      str(m.updatedAt) ??
+      str(m.createdAt) ??
+      str(m.importedAt),
+    created: str(m.createdAt) ?? str(m.importedAt),
+    starred: m.starred === true,
   };
 }
 

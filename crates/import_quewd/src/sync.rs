@@ -229,10 +229,7 @@ pub async fn sync_once_full<S: QuewdSource>(
             owner,
             "file",
             &file.id,
-            json!({
-                "name": file.name, "type": file.kind, "mime": file.mime,
-                "size": file.size, "folderId": file.folder_id, "linked": true
-            }),
+            file_metadata(&file),
         ));
     }
     for t in reader.tasks().await? {
@@ -269,6 +266,20 @@ pub async fn sync_once_full<S: QuewdSource>(
         {
             object.insert(LOCAL.into(), local.clone());
         }
+        // What the cutover load recorded and the library listing never sends
+        // (where the bytes are, the organization, the source's own creation
+        // date) stays, so a refresh cannot lose it.
+        if let Some(old) = before.get(&r.id)
+            && let Some(object) = r.metadata.as_object_mut()
+        {
+            for key in KEPT_FROM_LOAD {
+                if !object.contains_key(*key)
+                    && let Some(value) = old.metadata.get(*key)
+                {
+                    object.insert((*key).into(), value.clone());
+                }
+            }
+        }
         match before.get(&r.id) {
             None => report.created += 1,
             Some(old) if old.metadata != r.metadata => report.updated += 1,
@@ -300,4 +311,25 @@ pub async fn sync_once_full<S: QuewdSource>(
     report.removed = remove.len();
     store.apply(owner, write, remove).await?;
     Ok(report)
+}
+
+/// Keys only the manifest load writes: the sync keeps them when the listing has none.
+const KEPT_FROM_LOAD: &[&str] = &["bucket", "key", "org", "createdAt"];
+
+/// A file's link row as the sync writes it. The dates are quewd.com's own and
+/// are left out when it did not send them (never guessed).
+fn file_metadata(file: &crate::models::LibraryFile) -> Value {
+    let mut metadata = json!({
+        "name": file.name, "type": file.kind, "mime": file.mime,
+        "size": file.size, "folderId": file.folder_id, "linked": true
+    });
+    if let Some(object) = metadata.as_object_mut() {
+        if let Some(created) = &file.created_at {
+            object.insert("createdAt".to_owned(), json!(created));
+        }
+        if let Some(updated) = &file.updated_at {
+            object.insert("updatedAt".to_owned(), json!(updated));
+        }
+    }
+    metadata
 }
