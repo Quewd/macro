@@ -234,4 +234,67 @@ final class SignInTests: XCTestCase {
         sleep(4)
         shot("\(prefix)-5-chat")
     }
+
+    /// Explore: taps the dock chevron (More views) and dumps the drawer.
+    func testDumpMoreDrawer() {
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.launch()
+        sleep(10)
+        let more = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "More views")).element(boundBy: 0)
+        more.press(forDuration: 0.1)
+        sleep(3)
+        shot("more-drawer-a")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.94)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.94)))
+        sleep(3)
+        shot("more-drawer")
+        dump("tree-more-drawer")
+    }
+
+    /// Posts one message in the Quewd Support channel (PROMPT env) and waits for the agent's reply.
+    func testAskInSupportChannel() {
+        let prompt = ProcessInfo.processInfo.environment["PROMPT"] ?? ""
+        XCTAssertFalse(prompt.isEmpty)
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.launch()
+        sleep(10)
+        func byLabel(_ l: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", l)).element(boundBy: 0) }
+        let chat = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Chat")).element(boundBy: 0)
+        XCTAssertTrue(chat.waitForExistence(timeout: 15))
+        chat.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(5)
+        let ch = byLabel("Quewd Support")
+        XCTAssertTrue(ch.waitForExistence(timeout: 10))
+        ch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(6)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.87)).tap()
+        sleep(2)
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 90))
+        app.typeText(prompt)
+        sleep(1)
+        shot("ask-typed")
+        let send = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "send")).element(boundBy: 0)
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "no Send button")
+        send.tap()
+        sleep(75)
+        shot("ask-after")
+        dump("tree-ask-after")
+    }
+
+    /// Explore: opens the Quewd Support channel in Chat and dumps it (to find how to talk to iQ).
+    func testDumpSupportChannel() {
+        app = XCUIApplication(bundleIdentifier: "com.quewd.mobile")
+        app.launch()
+        sleep(10)
+        func byLabel(_ l: String) -> XCUIElement { app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", l)).element(boundBy: 0) }
+        let chat = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Chat")).element(boundBy: 0)
+        XCTAssertTrue(chat.waitForExistence(timeout: 15))
+        chat.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(5)
+        let ch = byLabel("Quewd Support")
+        XCTAssertTrue(ch.waitForExistence(timeout: 10))
+        ch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        sleep(6)
+        shot("support-channel")
+        dump("tree-support-channel")
+    }
 }
