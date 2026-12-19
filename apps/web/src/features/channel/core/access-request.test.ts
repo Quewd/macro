@@ -1,6 +1,6 @@
 import type { ChannelAccessRequest } from '@service-storage/generated/schemas/channelAccessRequest';
 import { expect, it } from 'vitest';
-import { requestToJoinView } from './access-request';
+import { accessDeniedMessages, requestToJoinView } from './access-request';
 
 const request = (
   status: ChannelAccessRequest['status']
@@ -53,4 +53,14 @@ it('lets a teammate join a team channel without asking', () => {
       request: request('pending'),
     })
   ).toEqual({ kind: 'join' });
+});
+
+it('greets a teammate who may join without saying they have no access', () => {
+  const messages = accessDeniedMessages({ kind: 'join' });
+  expect(messages?.title).toBe('Join this channel');
+  expect(messages?.signedIn('teammate@example.com')).toBe(
+    'You’re signed in as teammate@example.com.'
+  );
+  expect(accessDeniedMessages({ kind: 'ask' })).toBeUndefined();
+  expect(accessDeniedMessages(undefined)).toBeUndefined();
 });

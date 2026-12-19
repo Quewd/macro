@@ -26,3 +26,14 @@ export function requestToJoinView(
       : { kind: 'wait', retryAfter: state.retry_after };
   return { kind: 'ask' };
 }
+
+/** How the access page words itself; a teammate who may join is not refused. */
+export function accessDeniedMessages(
+  view: RequestToJoinView | undefined
+): { title: string; signedIn: (email: string) => string } | undefined {
+  if (view?.kind !== 'join') return undefined;
+  return {
+    title: 'Join this channel',
+    signedIn: (email) => `You’re signed in as ${email}.`,
+  };
+}

@@ -12,7 +12,7 @@ import { Button } from '@ui';
 import { createEffect, createMemo, Match, on, Show, Switch } from 'solid-js';
 import { ChannelUnavailable } from './components/ChannelUnavailable';
 import { RequestToJoinPanel } from './components/RequestToJoinPanel';
-import { requestToJoinView } from './core/access-request';
+import { accessDeniedMessages, requestToJoinView } from './core/access-request';
 import { useMyChannelAccessRequestState } from './queries/my-access-request';
 
 /** A channel the viewer cannot read, with a way to ask its members to join. */
@@ -82,7 +82,7 @@ export function ChannelAccessDenied(props: {
         <ChannelUnavailable busy={state.refreshing()} onRetry={retry} />
       }
     >
-      <Unauthorized noun="channel">
+      <Unauthorized noun="channel" messages={accessDeniedMessages(view())}>
         <Show when={authenticated()}>
           <Switch>
             <Match when={state.read().status === 'loading'}>
