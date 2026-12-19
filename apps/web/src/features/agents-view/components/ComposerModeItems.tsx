@@ -66,8 +66,12 @@ export function ComposerModeItems(props: {
   );
 }
 
-/** The phone's title: the mode in use, opening the same Chat / Code menu. */
-export function ComposerModeTitle() {
+/**
+ * The phone's title: the page's name (Code added while Code is in use),
+ * opening the same Chat / Code menu. Naming the page keeps Home from reading
+ * as "Chat" beside the Chat page.
+ */
+export function ComposerModeTitle(props: { title: string }) {
   return (
     <Dropdown placement="bottom">
       <Dropdown.Trigger
@@ -76,7 +80,12 @@ export function ComposerModeTitle() {
         class="pointer-events-auto mx-auto w-max text-base font-semibold text-ink"
         data-composer-mode-title=""
       >
-        <span>{composerMode() === 'code' ? 'Code' : 'Chat'}</span>
+        <span>
+          {props.title}
+          <Show when={composerMode() === 'code'}>
+            <span class="font-normal text-ink-muted"> · Code</span>
+          </Show>
+        </span>
         <CaretDownIcon class="size-3 shrink-0 transition-transform in-data-expanded:rotate-180" />
       </Dropdown.Trigger>
       <Dropdown.Content class="min-w-[16rem]">

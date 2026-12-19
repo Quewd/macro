@@ -23,7 +23,7 @@ export function HomeChatStart() {
     <ChatInputProvider>
       <Show when={isMobileWeb()}>
         <MobileWebTopBar
-          title={<ComposerModeTitle />}
+          title={<ComposerModeTitle title={t('nav.home')} />}
           trailing={<MobileWebSearchButton />}
         />
       </Show>
