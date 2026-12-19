@@ -1,6 +1,6 @@
 use ::activity::Action;
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use quewd_event_broker::Event;

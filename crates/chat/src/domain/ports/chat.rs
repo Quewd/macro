@@ -8,12 +8,12 @@ use attachment::FormattedParts;
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, OwnerAccessLevel, ViewAccessLevel,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
 use model::chat::Chat;
 use model_owner::Owner;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::TeamShareFacts;
 use models_permissions::share_permission::{SharePermissionV2, TeamLinkShareDefault};
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Repository trait for low-level chat data access.
 pub trait ChatRepo: Send + Sync + 'static {

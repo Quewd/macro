@@ -18,7 +18,10 @@ pub fn is_listed(raw: Option<&str>, email: &str) -> bool {
         return false;
     };
     let email = email.trim();
-    !email.is_empty() && list.iter().any(|item| item.trim().eq_ignore_ascii_case(email))
+    !email.is_empty()
+        && list
+            .iter()
+            .any(|item| item.trim().eq_ignore_ascii_case(email))
 }
 
 /// The raw `QUEWD_FULL_ACCESS_EMAILS` value, if the operator set one.

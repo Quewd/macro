@@ -10,7 +10,14 @@ fn only_listed_emails_get_full_access() {
 
 #[test]
 fn a_missing_empty_or_broken_list_names_nobody() {
-    for raw in [None, Some(""), Some("[]"), Some("not json"), Some(r#"{"a":1}"#), Some("[1,2]")] {
+    for raw in [
+        None,
+        Some(""),
+        Some("[]"),
+        Some("not json"),
+        Some(r#"{"a":1}"#),
+        Some("[1,2]"),
+    ] {
         assert!(!is_listed(raw, "eric@example.com"), "{raw:?}");
     }
     assert!(!is_listed(Some(r#"[""]"#), ""));

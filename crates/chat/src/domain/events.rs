@@ -7,10 +7,10 @@
 #[cfg(test)]
 mod test;
 
+use model_owner::Owner;
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroChatsTopic;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model_owner::Owner;
 use serde::{Deserialize, Serialize};
 
 /// Metadata for [`ChatTopicEvent::Created`].

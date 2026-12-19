@@ -386,6 +386,34 @@ fn native_clients_serve_claude_and_gpt_without_openrouter() {
 }
 
 #[test]
+fn grok_routes_through_openrouter_as_x_ai_when_there_is_no_xai_key() {
+    let routed = openrouter_router().route("xai/grok-4.7").unwrap();
+    assert!(matches!(routed, RoutedModel::OpenAiChatCompletions(_)));
+    assert_eq!(routed.provider(), "openrouter");
+    assert_eq!(routed.model_name(), "x-ai/grok-4.7");
+}
+
+#[test]
+fn grok_with_its_own_key_goes_straight_to_xai() {
+    let router = openrouter_router().with_openai_client(
+        "xai",
+        openai::CompletionsClient::builder()
+            .api_key("test-xai-key")
+            .base_url("https://api.x.ai/v1")
+            .build()
+            .unwrap(),
+    );
+    let routed = router.route("xai/grok-4.7").unwrap();
+    assert_eq!(routed.provider(), "xai");
+    assert_eq!(routed.model_name(), "grok-4.7");
+}
+
+#[test]
+fn grok_without_xai_or_openrouter_is_unknown() {
+    assert!(test_router().route("xai/grok-4.7").is_err());
+}
+
+#[test]
 fn openrouter_names_match_its_catalog() {
     let cases = [
         (
@@ -412,6 +440,7 @@ fn openrouter_names_match_its_catalog() {
         ("openai", "gpt-6-astra", "openai/gpt-6-astra"),
         ("openai", "gpt-6.2-sol", "openai/gpt-6.2-sol"),
         ("openai", "gpt-6-luna", "openai/gpt-6-luna"),
+        ("xai", "grok-4.7", "x-ai/grok-4.7"),
     ];
     for (provider, name, wire) in cases {
         assert_eq!(

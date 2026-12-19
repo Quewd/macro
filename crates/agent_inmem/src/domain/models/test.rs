@@ -115,3 +115,27 @@ fn every_advertised_model_has_a_context_window() {
         );
     }
 }
+
+#[test]
+fn a_provider_without_a_usable_key_is_not_offered() {
+    let none = agent::ProviderAvailability::from_keys(None, Some("short"), None, None);
+    let offered = super::served_models(&[], &none);
+    assert!(offered.contains(&"google/gemini-4-hydrogen"));
+    assert!(offered.contains(&"fireworks/kimi-k3"));
+    for hidden in [
+        "anthropic/claude-sonnet-5-5",
+        "openai/gpt-6-astra",
+        "xai/grok-4.7",
+    ] {
+        assert!(!offered.contains(&hidden), "{hidden}");
+    }
+    let gateway = agent::ProviderAvailability::from_keys(
+        None,
+        None,
+        None,
+        Some("sk-or-0123456789abcdefghij"),
+    );
+    let offered = super::served_models(&[], &gateway);
+    assert_eq!(offered, advertised_models(&[]));
+    assert!(offered.contains(&"xai/grok-4.7"));
+}

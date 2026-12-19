@@ -40,6 +40,7 @@ pub use model::metering::{
     MeteringContext, MeteringError, PricedCall, ProviderSupport, WireProtocol, price_call,
 };
 pub use model::metering_http::passthrough::PassthroughUsage;
+pub use model::provider_availability::ProviderAvailability;
 pub use model::{ModelSpeed, PredefinedModel, ReasoningEffort};
 pub use stream::{
     ChatCompletionStream, McpInfo, StreamPart, ToolCall, ToolCallStart, ToolResponse, Usage,

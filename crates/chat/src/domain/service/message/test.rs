@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex};
 use agent::types::Role;
 use attachment::{AttachmentContent, AttachmentPart, Attachments};
 use chrono::Utc;
-use quewd_event_broker::{EventBrokerError, MacroEvent};
 use model::chat::{ChatMessageWithAttachments, NewAttachment};
+use quewd_event_broker::{EventBrokerError, MacroEvent};
 use serde_json::json;
 
 use super::*;

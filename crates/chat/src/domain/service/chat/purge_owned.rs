@@ -10,9 +10,9 @@ use crate::domain::{
 };
 use entity_access::domain::models::EntityAccessReceipt;
 use entity_access_management::domain::ports::EntityAccessManagementService;
-use quewd_event_broker::MacroEventBroker;
 use model_entity::EntityType;
 use model_owner::Owner;
+use quewd_event_broker::MacroEventBroker;
 use rootcause::{Report, prelude::*};
 use shared_entity_registry::{OwnedPurgeOutcome, PurgeOwnedEntity};
 

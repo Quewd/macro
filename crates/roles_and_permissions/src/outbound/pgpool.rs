@@ -115,7 +115,9 @@ impl MacroDB {
 
 impl MacroDB {
     #[tracing::instrument(skip(self), err)]
-    async fn list_staff(&self) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+    async fn list_staff(
+        &self,
+    ) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
         let rows = sqlx::query!(
             r#"
             SELECT DISTINCT ru."userId" AS "user_id!"

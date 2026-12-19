@@ -17,8 +17,8 @@ use agent_session::domain::ports::{AgentSessionLogRepo as _, NoOpRealtime};
 use agent_session::domain::service::{AgentSessionService, AgentSessionServiceImpl};
 use agent_session::testing::InMemoryAgentSessionRepo;
 use bot_id::BotId;
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::engine::AgentIdentity;
