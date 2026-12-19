@@ -107,7 +107,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
   {
     id: 'channels',
     get label() {
-      return t('nav.messages');
+      return t('nav.chat');
     },
     icon: QuewdMessagesOutlineIcon,
     iconActive: QuewdMessagesIcon,

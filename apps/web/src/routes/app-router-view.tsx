@@ -104,6 +104,7 @@ import {
   MobileEmailSignupRedirect,
   OldAuthLinkRedirect,
   OnboardingPage,
+  PageNotFoundRoutePage,
   PortfolioRoutePage,
   PrivacyRoutePage,
   ProfileRoutePage,
@@ -202,6 +203,7 @@ import {
   onboardingRoute,
   orderDetailRoute,
   ordersRoute,
+  pageNotFoundRoute,
   passwordsRoute,
   portfolioRoute,
   prDetailRoute,
@@ -611,6 +613,7 @@ export function appRouteElements(): JSX.Element {
         <Route definition={legacyContentRoute} />
         <Route definition={notFoundRoute} component={NotFound} />
       </Route>
+      <Route definition={pageNotFoundRoute} component={PageNotFoundRoutePage} />
     </>
   );
 }

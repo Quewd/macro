@@ -1,20 +1,15 @@
 import { t } from '@app/lib/i18n';
-import CaretRightIcon from '@phosphor/caret-right.svg';
 import { For } from 'solid-js';
 import type { AskTile } from '../core/explore-model';
 import styles from './claude-band.module.css';
-import { HomeAction, LiveLink } from './explore-sections';
 import { LoopVideo } from './loop-video';
 
 /**
- * The Claude band: the metal headline, the two actions, then the use cases as
- * video tiles. The second row is cut at a quarter and fades into "See all".
+ * The Claude band: the metal headline, then the use cases as video tiles. The
+ * second row is cut at a quarter and fades out. Its Connect, use-case and
+ * "See all" links went to a quewd.com page V2 does not have, so it has none.
  */
-export function ExploreFableBand(props: {
-  tiles: readonly AskTile[];
-  connectHref: string;
-  presetsHref: string;
-}) {
+export function ExploreFableBand(props: { tiles: readonly AskTile[] }) {
   return (
     <section
       class={styles.band}
@@ -30,19 +25,6 @@ export function ExploreFableBand(props: {
           <span class={styles.metal}>{t('explore.fable_model')}</span>
         </h2>
         <p class={styles.kicker}>{t('explore.fable_with')}</p>
-        <div class={styles.actions}>
-          <HomeAction
-            href={props.connectHref}
-            label={t('explore.fable_connect')}
-            testId="explore-ask-connect"
-          />
-          <HomeAction
-            href={props.presetsHref}
-            label={t('explore.fable_useCases')}
-            testId="explore-ask-prompt"
-            white
-          />
-        </div>
       </div>
       <div class={styles.tiles}>
         <div class={styles.clip}>
@@ -50,11 +32,7 @@ export function ExploreFableBand(props: {
             <For each={props.tiles}>
               {(tile) => (
                 <li class={styles.tile}>
-                  <LiveLink
-                    href={props.presetsHref}
-                    class={styles.tileLink}
-                    testId="explore-ask-tile"
-                  >
+                  <div class={styles.tileLink} data-testid="explore-ask-tile">
                     <span class={styles.media}>
                       <LoopVideo
                         src={tile.media.src}
@@ -76,22 +54,13 @@ export function ExploreFableBand(props: {
                         </For>
                       </span>
                     </span>
-                  </LiveLink>
+                  </div>
                 </li>
               )}
             </For>
           </ul>
         </div>
-        <div class={styles.fade}>
-          <LiveLink
-            href={props.presetsHref}
-            class={styles.seeAll}
-            testId="explore-ask-see-all"
-          >
-            {t('explore.seeAll')}
-            <CaretRightIcon class={styles.seeAllIcon} />
-          </LiveLink>
-        </div>
+        <div class={styles.fade} />
       </div>
     </section>
   );

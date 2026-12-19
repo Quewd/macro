@@ -227,7 +227,14 @@ async fn only_the_owner_reads_a_clients_script(pool: PgPool) {
     seed(&pool).await;
     for caller in [CLIENT, STRANGER] {
         let (status, body) = get_scripts(&pool, Some(OWNER), Some(caller)).await;
-        assert_eq!(status, StatusCode::NOT_FOUND, "{caller} must be refused");
+        assert_eq!(
+            status,
+            StatusCode::OK,
+            "{caller} gets an answer, not an error"
+        );
+        let answer: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(answer["owner"], false, "{caller} is not the owner");
+        assert_eq!(answer["scripts"], Value::Array(vec![]));
         assert!(!body.contains("Line one"), "{caller} must see no script");
     }
     let (status, _) = get_scripts(&pool, Some(OWNER), None).await;
@@ -238,8 +245,9 @@ async fn only_the_owner_reads_a_clients_script(pool: PgPool) {
 async fn an_unset_owner_turns_it_off_for_everyone(pool: PgPool) {
     seed(&pool).await;
     for owner in [None, Some(""), Some("  ")] {
-        let (status, _) = get_scripts(&pool, owner, Some(OWNER)).await;
-        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, body) = get_scripts(&pool, owner, Some(OWNER)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains(r#""owner":false"#), "{body}");
     }
 }
 
@@ -255,6 +263,7 @@ async fn the_owner_gets_the_orders_to_film_soonest_due_first(pool: PgPool) {
         .map(|script| script["title"].as_str().unwrap())
         .collect();
     assert_eq!(titles, ["Due sooner", "Due later"]);
+    assert_eq!(body["owner"], true);
     // Only the order out for review may come back.
     assert_eq!(
         body["delivered"],

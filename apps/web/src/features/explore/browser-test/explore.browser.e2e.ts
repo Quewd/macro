@@ -189,20 +189,17 @@ test('loops are muted, play on screen, and wait off screen', async ({
   await expect.poll(() => last.getAttribute('poster')).toBeTruthy();
 });
 
-test('the Claude band opens Quewd MCP and Message us opens Messages', async ({
-  page,
-}) => {
-  await expect(page.getByTestId('explore-ask-connect')).toHaveAttribute(
-    'href',
-    'https://quewd.com/connect'
-  );
-  await expect(page.getByTestId('explore-ask-prompt')).toHaveAttribute(
-    'href',
-    'https://quewd.com/connect#presets'
-  );
+// Site audit 12-18: the home links lead only to pages V2 has.
+test('the home links open real V2 pages', async ({ page }) => {
+  await expect(page.getByTestId('explore-ask-connect')).toHaveCount(0);
+  await expect(page.getByTestId('explore-ask-prompt')).toHaveCount(0);
   await expect(page.getByTestId('explore-custom-action')).toHaveAttribute(
     'href',
-    'https://quewd.com/messages'
+    /\/support$/
+  );
+  await expect(page.getByTestId('explore-more')).toHaveAttribute(
+    'href',
+    /\/portfolio$/
   );
 });
 

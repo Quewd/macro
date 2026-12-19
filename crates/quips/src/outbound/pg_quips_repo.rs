@@ -40,8 +40,12 @@ fn internal(error: sqlx::Error) -> QuipsError {
     QuipsError::Internal(Box::new(error))
 }
 
-/// A handle made from the account's name, never from its email address.
+/// A handle made from the account's name, never from its email address: a
+/// "name" that is really an email (sign-up stored one there) makes none.
 fn handle_base(name: &str) -> Option<String> {
+    if name.contains('@') {
+        return None;
+    }
     let slug: String = name
         .chars()
         .filter(char::is_ascii_alphanumeric)
@@ -114,14 +118,15 @@ struct QuoteRow {
     author_id: Uuid,
 }
 
-/// Who a profile row is, shown the same way everywhere.
+/// Who a profile row is, shown the same way everywhere. An account with no
+/// name is "Quewd member": never its handle, never its email.
 const AUTHOR_FROM: &str = r#"
     FROM quip_profile p
     JOIN "User" u ON u.id = p.user_id
     LEFT JOIN macro_user_info i ON i.macro_user_id = u.macro_user_id
     LEFT JOIN quip_profile_ext e ON e.profile_id = p.id"#;
 const AUTHOR_COLUMNS: &str = r#"p.id, p.handle,
-    COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), p.handle) AS name,
+    COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), 'Quewd member') AS name,
     i.profile_picture AS avatar_url, e.avatar_file_id, COALESCE(e.official, false) AS official"#;
 
 /// Nothing from someone the viewer ($1) blocked or who blocked the viewer.
@@ -365,7 +370,7 @@ impl QuipsRepo for PgQuipsRepo {
         }
         let row = sqlx::query_as::<_, Row>(&format!(
             r#"SELECT p.id, p.user_id, p.handle, p.bio, p.created_at,
-                   COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), p.handle) AS name,
+                   COALESCE(NULLIF(btrim(e.display_name), ''), NULLIF(btrim(CASE WHEN concat_ws(' ', i.first_name, i.last_name) LIKE '%@%' THEN '' ELSE concat_ws(' ', i.first_name, i.last_name) END), ''), 'Quewd member') AS name,
                    i.profile_picture AS avatar_url, e.avatar_file_id, e.display_name,
                    COALESCE(e.official, false) AS official,
                    (SELECT count(*) FROM quip_follow f WHERE f.followed_id = p.id) AS follower_count,

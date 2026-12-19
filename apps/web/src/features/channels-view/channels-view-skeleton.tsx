@@ -4,7 +4,7 @@ import { ViewSkeleton } from '@app/components/view-shell/ViewSkeleton';
 export function ChannelsViewSkeleton() {
   return (
     <ViewSkeleton.Root asidePreferenceKey="channels">
-      <ViewSkeleton.Sidebar title="Messages" createLabel="New" search>
+      <ViewSkeleton.Sidebar title="Chat" createLabel="New" search>
         <ViewSkeleton.Rows label="Loading Chat" />
       </ViewSkeleton.Sidebar>
       <ViewSkeleton.Main title="Chat">

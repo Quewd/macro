@@ -1,5 +1,5 @@
 export default {
-  chat: 'Messages',
+  chat: 'Chat',
   conversations: 'Conversations',
   search: 'Search conversations',
   notJoined: 'Not joined',

@@ -13,6 +13,7 @@ export default {
   notFound_title: 'This page is not here',
   notFound_body: 'The link may be old, or the page was taken down.',
   notFound_action: 'Go to Explore',
+  notFound_home: 'Go home',
   loading: 'Loading',
   portfolio_title: 'Quewd portfolio',
   portfolio_body:

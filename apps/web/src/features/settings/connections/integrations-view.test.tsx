@@ -620,7 +620,9 @@ describe('unified Integrations page', () => {
 });
 
 describe('integrations without a Quewd app', () => {
-  it('offer no connect action and say Coming soon, unless already connected', () => {
+  // Site audit 12-18: the web listed GitHub and Slack as "Coming soon"; every
+  // surface now lists only what connects (the store apps already did).
+  it('are not listed, unless already connected', () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     mocks.granolaConnected = true;
     render(() => (
@@ -632,7 +634,8 @@ describe('integrations without a Quewd app', () => {
     ));
     expect(screen.queryByText('Manage slack')).toBeNull();
     expect(screen.queryByText('Integration catalog')).toBeNull();
-    expect(screen.getAllByText('Coming soon').length).toBeGreaterThan(0);
+    expect(screen.queryAllByText('Coming soon')).toHaveLength(0);
+    expect(screen.queryByText('Slack')).toBeNull();
     // Granola is connected, so it keeps its status instead.
     const granola = screen.getByText('Granola').closest('[role=row]');
     expect(granola?.textContent).toContain('Connected');
@@ -672,8 +675,8 @@ describe('plugins (MCP servers) by URL', () => {
         screen.getByRole('button', { name: `Connect ${name}` })
       ).toBeTruthy();
     }
-    // Slack's own server takes no self-registered client: still Coming soon.
-    expect(row('Slack').textContent).toContain('Coming soon');
+    // Slack's own server takes no self-registered client: not listed.
+    expect(screen.queryByText('Slack')).toBeNull();
   });
 
   it('adds the vendor server by its URL, then signs in with the key it gave', async () => {

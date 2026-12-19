@@ -102,7 +102,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     id: 'messages',
     railId: 'channels',
     get label() {
-      return t('nav.messages');
+      return t('nav.chat');
     },
     placement: 'top',
     pages: ['channels', 'notifications', 'mail', 'calls', 'external'],

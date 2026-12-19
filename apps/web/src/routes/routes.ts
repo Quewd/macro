@@ -1335,6 +1335,16 @@ export const legacyContentRoute = defineRoute({
   },
 });
 
+/**
+ * The 404 page: a quewd.com address no top-level route handles, signed in or
+ * out. Only the first pane can land here; a later pane nothing matches is the
+ * in-app not-found view below, which outranks this one.
+ */
+export const pageNotFoundRoute = defineRoute({
+  id: 'page-not-found',
+  path: '*missing',
+});
+
 /** Catches any pane path no other route matches; listed last. */
 export const notFoundRoute = defineRoute({
   id: NOT_FOUND_ROUTE_ID,
