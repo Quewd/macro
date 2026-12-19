@@ -308,3 +308,43 @@ fn native_settings_round_trip_and_agent_switch_resets_provider_defaults() {
     form.save().unwrap();
     assert!(Config::load(&path).unwrap().herdr.storage_path.is_none());
 }
+
+#[test]
+fn deployment_urls_land_in_one_table_whichever_one_the_config_has() {
+    let directory = tempfile::tempdir().expect("temp dir");
+    let urls = ("http://a.test/agent-harness", "http://a.test/dss", "http://a.test/app");
+
+    // A fresh dev config writes [quewd]; changing the URLs later keeps that one table.
+    let fresh = directory.path().join("fresh.toml");
+    let agent = discover(&HermesOnly).remove(0);
+    ConfigForm::create_for_deployment(&fresh, &agent, directory.path(), Deployment::Development)
+        .expect("create config");
+    let mut form = ConfigForm::load(&fresh).expect("load form");
+    form.set_deployment_urls(urls.0, urls.1, urls.2);
+    form.set_egress_url("http://egress.test");
+    form.save().expect("save");
+    let text = fs::read_to_string(&fresh).expect("read");
+    assert!(!text.contains("[macro]"), "{text}");
+    let config = Config::load(&fresh).expect("reload");
+    assert_eq!(config.macro_api.api_url, urls.0);
+    assert_eq!(config.macro_api.web_url, urls.2);
+    assert_eq!(config.macro_api.egress_url.as_deref(), Some("http://egress.test"));
+
+    // A config written before the rename has [macro]; edits stay in it, never a second table.
+    let old = directory.path().join("old.toml");
+    fs::write(
+        &old,
+        "[macro]\nweb_url = \"http://old.test/app\"\n\n[harness]\ncommand = \"hermes\"\nargs = [\"acp\"]\n\n[workspace]\npath = \".\"\n",
+    )
+    .expect("write old");
+    let mut form = ConfigForm::load(&old).expect("load old");
+    form.set_deployment_urls(urls.0, urls.1, urls.2);
+    form.set_egress_url("http://egress.test");
+    form.save().expect("save old");
+    let text = fs::read_to_string(&old).expect("read old");
+    assert!(!text.contains("[quewd]"), "{text}");
+    let config = Config::load(&old).expect("reload old");
+    assert_eq!(config.macro_api.api_url, urls.0);
+    assert_eq!(config.macro_api.storage_url, urls.1);
+    assert_eq!(config.macro_api.egress_url.as_deref(), Some("http://egress.test"));
+}
