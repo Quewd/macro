@@ -1638,7 +1638,8 @@ function DriveRedesignFixture() {
                                   <div
                                     id="fixture-main"
                                     ref={attachSplit}
-                                    class="flex size-full min-h-0 min-w-0 flex-1 overflow-hidden"
+                                    // The split panel's own surface, as in the app.
+                                    class="flex size-full min-h-0 min-w-0 flex-1 overflow-hidden bg-panel"
                                   >
                                     <Show
                                       when={isMobileFixture}
