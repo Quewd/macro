@@ -1,9 +1,11 @@
 import { fileFolderDrop } from '@core/directive/fileFolderDrop';
-import FileIcon from '@icon/system/regular/file.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, EntityComposer } from '@ui';
+import {
+  FileIcon,
+  FolderIcon,
+  UploadIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import type { FolderUpload } from '../core/folder-composer';
 

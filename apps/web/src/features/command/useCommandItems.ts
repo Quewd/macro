@@ -19,9 +19,11 @@ import type { TimestampedItem } from '@core/util/freshSort';
 import { mergeSortedArrays } from '@core/util/list';
 import { startsWordsOf } from '@core/util/name-match-score';
 import type { CrmContactEntity } from '@entity';
-import GearIcon from '@icon/system/regular/gear.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
+import {
+  SettingsIcon as GearIcon,
+  NewIcon as PlusIcon,
+  SearchIcon,
+} from '@ui/icons';
 import { type Accessor, createMemo } from 'solid-js';
 import { channelNameQuery } from './core/channel-name-query';
 import {

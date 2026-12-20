@@ -1,11 +1,9 @@
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import FloppyDiskIcon from '@icon/system/regular/floppy-disk.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PushPinIcon from '@icon/system/regular/push-pin.svg';
 import StackIcon from '@icon/system/regular/stack.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button, ButtonGroup, cn, copyFromMenu, Dropdown, Tabs } from '@ui';
+import { LinkIcon, PinIcon as PushPinIcon, TrashIcon } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { unwrap } from 'solid-js/store';
 import { useCrmContext } from '../context/crm-context';

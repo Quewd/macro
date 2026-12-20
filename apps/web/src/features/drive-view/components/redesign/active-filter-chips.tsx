@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 
 export type ActiveFilterChip = {

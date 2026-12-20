@@ -8,11 +8,13 @@ import {
   DatabaseMentionValue,
 } from '@block-database/database-mentions';
 import { createDatabaseRelations } from '@block-database/queries/database-relations';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import X from '@icon/system/regular/x.svg';
 import { useDatabaseTableChanges } from '@queries/storage/databases-sync';
 import { Checkbox, cn, Input } from '@ui';
+import {
+  SearchIcon as MagnifyingGlass,
+  NewIcon as Plus,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import type {

@@ -1,9 +1,7 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import FilesIcon from '@icon/system/regular/files.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
+import { FilesIcon, StarIcon, TrashIcon } from '@ui/icons';
 import { For, type ParentComponent } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { DRIVE_TABS, type DriveLocation, type DriveTab } from '../core/types';

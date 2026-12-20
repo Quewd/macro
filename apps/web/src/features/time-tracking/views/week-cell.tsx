@@ -1,9 +1,9 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { Popover } from '@kobalte/core/popover';
 import type { TimeEntryFieldsFragment } from '@service-storage/graphql/generated/graphql';
 import { Button, Dropdown, Input } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { parseISO } from 'date-fns';
 import { createSignal, type JSX, Match, Show, Switch } from 'solid-js';
 import { EntryForm } from '../components/entry-form';

@@ -1,5 +1,5 @@
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import { constrainImageDimensions } from '@quewd/lexical-core/utils/media';
+import { LoadingIcon as LoadingSpinner } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { createToolRenderer, useToolError } from './ToolRenderer';
 

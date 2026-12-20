@@ -1,6 +1,6 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Dropdown } from '@ui/components/Dropdown';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   type ColumnCalculation,

@@ -3,8 +3,6 @@ import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { getWebOrigin } from '@core/util/webOrigin';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import PowerIcon from '@icon/system/regular/power.svg';
 import {
   useCreateTeamInviteLinkMutation,
@@ -12,6 +10,7 @@ import {
   useTeamInviteLinkQuery,
 } from '@queries/team/invite-link';
 import { Button, ConfirmDialog, CopyButton, Dropdown } from '@ui';
+import { SettingsIcon as GearIcon, LinkIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 /** The page a team invite link opens; see `TeamInviteLinkAcceptance`. */

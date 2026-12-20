@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon, TrashIcon } from '@ui/icons';
 import type { CrmQuery } from '../context/crm-sources';
 import type { SharedMailbox } from '../core/mailbox-removal';
 import { SharedMailboxesSection as Section } from './shared/mailbox-removal';

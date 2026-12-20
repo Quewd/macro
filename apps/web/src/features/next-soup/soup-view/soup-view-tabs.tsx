@@ -24,9 +24,9 @@ import { PillTabs } from '@components/app/mobile/PillTabs';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { useUserContext } from '@core/context/user';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import { Dropdown, type TabOption, Tabs } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   batch,
   createMemo,

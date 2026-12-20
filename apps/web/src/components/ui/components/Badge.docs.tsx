@@ -1,9 +1,7 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import { HeaderActionButton } from '@components/app/HeaderActionButton';
-import ShareIcon from '@icon/share.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
+import { CheckIcon, FilterIcon, ShareIcon } from '@ui/icons';
 import { For } from 'solid-js';
 import { Avatar } from './Avatar';
 import { Badge, type BadgeVariant, CountBadge } from './Badge';

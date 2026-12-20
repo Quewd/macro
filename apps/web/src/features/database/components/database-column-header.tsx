@@ -8,9 +8,6 @@ import ColumnsPlusLeftIcon from '@icon/system/regular/columns-plus-left.svg';
 import ColumnsPlusRightIcon from '@icon/system/regular/columns-plus-right.svg';
 import FunctionIcon from '@icon/system/regular/function.svg';
 import ListBulletsIcon from '@icon/system/regular/list-bullets.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Popover } from '@kobalte/core/popover';
 import { Key } from '@solid-primitives/keyed';
@@ -18,6 +15,11 @@ import { Button } from '@ui/components/Button';
 import { ConfirmDialog } from '@ui/components/ConfirmDialog';
 import { DeleteDialog } from '@ui/components/DeleteDialog';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  EditIcon as PencilIcon,
+  TrashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { createSignal, createUniqueId, For, onCleanup, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';

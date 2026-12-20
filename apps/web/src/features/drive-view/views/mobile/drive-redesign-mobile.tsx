@@ -40,20 +40,12 @@ import {
   EntityRowIcon,
   formatRelativeTimestamp,
 } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
 import FilePlusIcon from '@icon/system/regular/file-plus.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -62,6 +54,16 @@ import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { Key } from '@solid-primitives/keyed';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn, confirmDialog, Tabs } from '@ui';
+import {
+  MoreIcon as DotsIcon,
+  NewFolderIcon as FolderPlusIcon,
+  NewIcon as PlusIcon,
+  SearchIcon,
+  ShareIcon,
+  LoadingIcon as SpinnerIcon,
+  StarFilledIcon as StarFillIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createMemo,

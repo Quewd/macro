@@ -1,6 +1,5 @@
-import PushPinIcon from '@icon/system/regular/push-pin.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Badge, Button, cn, Tooltip } from '@ui';
+import { PinIcon as PushPinIcon, TrashIcon } from '@ui/icons';
 import { type Component, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

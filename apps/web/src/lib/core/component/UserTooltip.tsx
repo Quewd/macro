@@ -1,9 +1,9 @@
 import { AgentRuntime } from '@app/features/runtime-sharing/views/AgentRuntime';
 import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { getShownEmailFor } from '@core/user';
-import IconCheck from '@icon/system/regular/check.svg';
 import { debounce } from '@solid-primitives/scheduled';
 import { Surface } from '@ui';
+import { CheckIcon as IconCheck } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { UserIcon } from './UserIcon';

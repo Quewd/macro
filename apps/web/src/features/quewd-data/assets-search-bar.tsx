@@ -3,11 +3,9 @@ import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type EntityData, EntityRowIcon } from '@entity';
 import ClockIcon from '@icon/system/regular/clock-counter-clockwise.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { cn } from '@ui';
+import { CloseIcon, FolderIcon, SearchIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,
@@ -25,12 +23,13 @@ import {
   searchType,
   setSearchSubmitted,
 } from './assets-search-state';
-import { type QuewdSearchHit, quewdDrive } from './drive-api';
+import type { QuewdSearchHit } from './drive-api';
 import { quewdFileAsEntity } from './imported-media';
 import { searchesLibrary } from './imported-search';
 import { passesLibraryFacets } from './library-filter';
 import { toFile } from './model';
 import { openQuewdFile } from './open-file';
+import { quewdSearchOptions } from './queries';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
 
 /** Words rest this long before the suggestions ask the library. */
@@ -118,12 +117,9 @@ export function AssetsSearchBar(props: {
 
   const settled = debouncedDependent(() => draft().trim(), SUGGEST_MS);
   const asking = () => !props.live && open() && searchesLibrary(settled());
-  const suggest = useQuery(() => ({
-    queryKey: ['quewd', 'search', settled(), searchType() ?? ''],
-    queryFn: () => quewdDrive().search(settled(), searchType()),
-    enabled: asking(),
-    staleTime: 30_000,
-  }));
+  const suggest = useQuery(() =>
+    quewdSearchOptions(settled(), searchType(), asking())
+  );
 
   const rows = createMemo<Suggestion[]>(() => {
     const word = draft().trim();

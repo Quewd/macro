@@ -7,7 +7,7 @@
 
 import { fireAndForget } from '@core/util/fireAndForget';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
-import X from '@icon/system/regular/x.svg';
+import { CloseIcon as X } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { type Camera, pageToScreen, screenToPage } from '../core/camera';

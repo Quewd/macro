@@ -27,13 +27,15 @@ import { useOpenEventEmail } from '@app/features/calendar-view/components/use-op
 import { copyGuestEmails } from '@app/features/calendar-view/copy-guest-emails';
 import { t } from '@app/lib/i18n';
 import { isMobile } from '@core/mobile/isMobile';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import PaperPlaneTiltIcon from '@icon/system/regular/paper-plane-tilt.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import type { CalendarInviteScope } from '@service-email/client';
 import { Button, Checkbox, CopyButton, Dialog, MenuLayer, Tabs } from '@ui';
+import {
+  CopyIcon,
+  EmailIcon as EnvelopeIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, type JSX, Show } from 'solid-js';
 
 /** Same wording as the RSVP and delete scope choices. */

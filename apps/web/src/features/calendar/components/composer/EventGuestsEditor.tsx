@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
 import { type IUser, idToEmail, recipientEntityMapper } from '@core/user';
-import XIcon from '@icon/system/regular/x.svg';
 import { PropertyEntitySelector } from '@property/editors/selectors/PropertyEntitySelector';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, createMemo, For, type JSX, Show } from 'solid-js';
 import {
   type EventEditorGuestOption,

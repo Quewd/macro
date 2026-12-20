@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { isMobile } from '@core/mobile/isMobile';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createAutomaticReloadHold } from '@core/util/reloadForNewerBuild';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel, Spinner } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, Match, onCleanup, Show, Switch } from 'solid-js';
 import {
   ImportFilePicker,

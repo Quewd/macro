@@ -60,8 +60,10 @@ function reducedMotion() {
 /** A faded edge wherever the list has more to scroll to. */
 function edgeMask(above: boolean, below: boolean): string | undefined {
   if (!above && !below) return undefined;
-  const top = above ? `transparent, #000 ${FADE_PX}px` : '#000';
-  const bottom = below ? `#000 calc(100% - ${FADE_PX}px), transparent` : '#000';
+  const top = above ? `transparent, black ${FADE_PX}px` : 'black';
+  const bottom = below
+    ? `black calc(100% - ${FADE_PX}px), transparent`
+    : 'black';
   return `linear-gradient(${top}, ${bottom})`;
 }
 

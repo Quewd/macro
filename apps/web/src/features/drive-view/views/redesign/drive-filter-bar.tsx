@@ -8,17 +8,19 @@ import {
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { TOKENS } from '@core/hotkey/tokens';
-import ShareIcon from '@icon/share.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import ListIcon from '@icon/system/regular/list.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
-import SortAscIcon from '@icon/system/regular/sort-ascending.svg';
-import SortDescIcon from '@icon/system/regular/sort-descending.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import { Button, Dropdown, Hotkey } from '@ui';
+import {
+  CheckIcon,
+  FilterIcon,
+  ShareIcon,
+  SortIcon as SortAscIcon,
+  SortDescendingIcon as SortDescIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useDriveView } from '../../context/drive-context';

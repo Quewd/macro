@@ -12,8 +12,6 @@ import { scrollToRenderedTarget } from '@core/messages/scroll-to-rendered-target
 import { useCanComment, useIsDocumentOwner } from '@core/signal/permissions';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useMessageLink,
   useMessageRootsQuery,
@@ -26,6 +24,7 @@ import {
 import type { MessageListItem } from '@service-storage/messages';
 import { Tabs } from '@ui';
 import { Button } from '@ui/components/Button';
+import { ChatIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

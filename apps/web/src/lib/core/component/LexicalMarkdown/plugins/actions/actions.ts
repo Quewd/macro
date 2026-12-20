@@ -4,15 +4,10 @@ import { toast } from '@core/component/Toast/Toast';
 import { trackMention } from '@core/signal/mention';
 import CheckSquare from '@icon/system/regular/check-square.svg';
 import CodeBlock from '@icon/system/regular/code-block.svg';
-import FileText from '@icon/system/regular/file-text.svg';
-import VideoIcon from '@icon/system/regular/file-video.svg';
 import MathIcon from '@icon/system/regular/function.svg';
 import TableIcon from '@icon/system/regular/grid-four.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
 import LightningIcon from '@icon/system/regular/lightning.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
-import ListChecks from '@icon/system/regular/list-checks.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import Quote from '@icon/system/regular/quotes.svg';
@@ -42,6 +37,13 @@ import {
   VideoNode,
 } from '@quewd/lexical-core';
 import { Telemetry } from '@quewd/observability';
+import {
+  FileIcon as FileText,
+  ImageIcon,
+  LinkIcon,
+  TaskIcon as ListChecks,
+  VideoFileIcon as VideoIcon,
+} from '@ui/icons';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import { $getNodeByKey, $insertNodes } from 'lexical';
 import { nanoid } from 'nanoid';

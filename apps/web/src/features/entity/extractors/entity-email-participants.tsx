@@ -10,10 +10,10 @@ import {
   highlightTermsInText,
   mergeAdjacentMacroEmTags,
 } from '@core/util/searchHighlight';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { useInboxEmail } from '@queries/email/inbox-email';
 import { Telemetry } from '@quewd/observability';
 import { CopyFeedback, Surface } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import { createCopyState } from '@ui/utils/create-copy-state';
 import { createSignal, For, Show } from 'solid-js';
 import type { EmailEntity, EmailThreadParticipants } from '../types/entity';

@@ -1,10 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import Hash from '@icon/system/regular/hash.svg';
-import Lock from '@icon/system/regular/lock-simple.svg';
 import Users from '@icon/system/regular/users-three.svg';
 import { Button, Dropdown, SingleSelectCheck, Tooltip } from '@ui';
+import { ChannelIcon as Hash, PrivateIcon as Lock } from '@ui/icons';
 import {
   type Component,
   createEffect,

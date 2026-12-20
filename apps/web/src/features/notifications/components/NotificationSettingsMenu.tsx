@@ -8,12 +8,11 @@ import {
   SubTrigger,
 } from '@core/component/ContextMenu';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import type { AgentSessionNotificationKind } from '@service-notification/generated/schemas/agentSessionNotificationKind';
 import type { ChannelNotificationKind } from '@service-notification/generated/schemas/channelNotificationKind';
 import { InlineCheckbox, SingleSelectCheck } from '@ui';
+import { NotificationsIcon as BellIcon, CheckIcon } from '@ui/icons';
 import { createSignal, For, onCleanup, Show, untrack } from 'solid-js';
 import { openCustomNotificationSettings } from '../CustomNotificationSettingsDialog';
 import {

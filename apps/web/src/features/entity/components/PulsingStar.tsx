@@ -1,5 +1,5 @@
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { cn } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 
 const kind = {
   listIcon: 'size-4 text-chat',

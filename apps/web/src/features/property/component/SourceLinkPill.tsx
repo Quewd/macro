@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import SourceIcon from '@icon/system/regular/link.svg';
 import { cn } from '@ui';
+import { LinkIcon as SourceIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import type { Property } from '../types';
 import { EntityLinkPill } from './EntityLinkPill';

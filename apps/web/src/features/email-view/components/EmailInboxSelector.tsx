@@ -4,8 +4,6 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import AtIcon from '@icon/system/regular/at.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TrayIcon from '@icon/system/regular/tray.svg';
 import { useMailAccountsQuery } from '@queries/email/mail-accounts';
 import {
@@ -16,6 +14,7 @@ import {
   Dropdown,
   pressHandlers,
 } from '@ui';
+import { CheckIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { createMemo, For, type JSX, Show } from 'solid-js';
 import { fromInboxOptions } from '../../email-compose/core/email-sender';
 import { useEmailView } from '../email-view-context';

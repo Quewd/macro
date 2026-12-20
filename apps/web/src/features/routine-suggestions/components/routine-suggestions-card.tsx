@@ -1,7 +1,7 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { For } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { surfaceLook } from '../../routines/components/routine-template-strip';

@@ -1,5 +1,5 @@
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button } from '@ui';
+import { TrashIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 type BotDetailActionsProps = {

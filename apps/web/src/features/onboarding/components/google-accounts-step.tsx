@@ -1,11 +1,11 @@
 import MicrosoftIcon from '@icon/microsoft-color.svg';
 import AppleIcon from '@icon/quewd-apple.svg';
 import GoogleIcon from '@icon/quewd-google.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import HandIcon from '@icon/system/regular/hand-palm.svg';
 import LockIcon from '@icon/system/regular/lock-key.svg';
 import ShieldIcon from '@icon/system/regular/shield-check.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
+import { CheckIcon } from '@ui/icons';
 import { Match, onCleanup, onMount, Show, Switch } from 'solid-js';
 import { ContinueButton } from './controls';
 import { animateOnboardingStep } from './motion/step-transition';

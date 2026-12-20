@@ -1,8 +1,8 @@
 import { useAiDataConsent } from '@core/context/user';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { invalidateUserInfo } from '@queries/auth/user-info';
 import { authServiceClient } from '@service-auth/client';
 import { Button, Dialog, Surface } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 
 export function useAiDataConsentGate() {

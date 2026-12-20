@@ -1,9 +1,8 @@
 import { t } from '@app/lib/i18n';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { ActionDialogShell } from '@ui/components/ActionDialogShell';
 import { Button, type ButtonVariant } from '@ui/components/Button';
 import type { ConfirmDialogProps } from '@ui/components/ConfirmDialog';
+import { CloseIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { createUniqueId, Show } from 'solid-js';
 import { MobileDrawer } from './MobileDrawer';
 

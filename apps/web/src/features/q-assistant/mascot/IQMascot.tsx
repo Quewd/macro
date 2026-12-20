@@ -1,6 +1,7 @@
 import { cn } from '@ui';
 import { type JSX, onMount, Show } from 'solid-js';
 import './iq-mascot.css';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { type Mascot, mascotRefs } from './mascot';
 
 let defsAdded: Promise<void> | undefined;
@@ -109,7 +110,7 @@ export function IQMascot(props: {
   /** Leave out the glow on the floor, which falls outside a tight frame. */
   noFloor?: boolean;
 }) {
-  onMount(() => void addMascotParts());
+  onMount(() => fireAndForget(addMascotParts(), 'IQMascot'));
   const face = () => props.face ?? props.mascot.face;
   const refs = () => mascotRefs(props.mascot, face());
   const form = () => props.mascot.form;
@@ -222,7 +223,7 @@ export function IQMascotFace(props: {
   face: number;
   class?: string;
 }) {
-  onMount(() => void addMascotParts());
+  onMount(() => fireAndForget(addMascotParts(), 'IQMascot'));
   const refs = () => mascotRefs(props.mascot, props.face);
   return (
     <svg viewBox="44 -6 112 104" class={props.class} aria-hidden="true">

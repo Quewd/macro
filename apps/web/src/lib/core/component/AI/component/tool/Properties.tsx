@@ -1,4 +1,3 @@
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import Sliders from '@icon/system/regular/sliders.svg';
 import { TagDot } from '@property/tags/TagDot';
 import { usePropertyOptionsQuery } from '@queries/properties/options';
@@ -6,6 +5,7 @@ import { useTagsQuery } from '@queries/properties/tags';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
 import type { PropertyOptionValue } from '@service-properties/generated/schemas/propertyOptionValue';
 import { cn } from '@ui';
+import { EditIcon as PencilSimple } from '@ui/icons';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

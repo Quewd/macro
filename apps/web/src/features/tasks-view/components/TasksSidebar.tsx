@@ -21,10 +21,10 @@ import { enableTimeTracking } from '@core/constant/featureFlags';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { useFavoritesData } from '@queries/favorites/favorites';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createMemo, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {

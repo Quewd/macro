@@ -1,5 +1,5 @@
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import { Button, Tooltip } from '@ui';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
 import { MessageTime } from './MessageTime';
 

@@ -8,20 +8,22 @@ import {
 } from '@core/component/ContextMenu';
 import { touchHandler } from '@core/directive/touchHandler';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import External from '@icon/system/regular/arrow-square-out.svg';
 import ArrowsClockwise from '@icon/system/regular/arrows-clockwise.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import Dots from '@icon/system/regular/dots-three.svg';
-import Link from '@icon/system/regular/link.svg';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
 import Timer from '@icon/system/regular/timer.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import User from '@icon/system/regular/user.svg';
 import Users from '@icon/system/regular/users.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import Globe from '@phosphor/globe-simple.svg';
 import { propertyPillClasses } from '@property/extractors/property-pill-classes';
 import { Badge, Button, cn, Dropdown, ToggleSwitch } from '@ui';
+import {
+  CopyIcon as Copy,
+  MoreIcon as Dots,
+  OpenExternalIcon as External,
+  LinkIcon as Link,
+  EditIcon as Pencil,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { batch, createSignal, For, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { EventType, SchedulingScope } from '../core/types';

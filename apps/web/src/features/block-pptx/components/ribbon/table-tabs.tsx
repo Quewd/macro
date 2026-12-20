@@ -12,7 +12,7 @@ import PaintBucket from '@icon/system/regular/paint-bucket.svg';
 import TextAlignCenter from '@icon/system/regular/text-align-center.svg';
 import TextAlignLeft from '@icon/system/regular/text-align-left.svg';
 import TextAlignRight from '@icon/system/regular/text-align-right.svg';
-import Trash from '@icon/system/regular/trash.svg';
+import { TrashIcon as Trash } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import {
   ColorPicker,

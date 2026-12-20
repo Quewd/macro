@@ -1,4 +1,4 @@
-import Spinner from '@icon/system/regular/spinner.svg';
+import { LoadingIcon as Spinner } from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 
 export const CircleSpinner: Component<JSX.SvgSVGAttributes<SVGSVGElement>> = (

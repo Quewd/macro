@@ -1,5 +1,5 @@
-import InfoIcon from '@icon/system/regular/info.svg';
 import { Button, cn } from '@ui';
+import { InfoIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function MonthlyLimit(props: {

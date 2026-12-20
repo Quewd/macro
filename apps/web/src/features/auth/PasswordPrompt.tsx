@@ -1,8 +1,8 @@
 import { useKeyedPersistentToasts } from '@core/component/Toast/useKeyedPersistentToasts';
 import { useEmail } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
 import { authServiceClient } from '@service-auth/client';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { createSignal, onMount } from 'solid-js';
 import { SetPasswordDialog } from './components/set-password-dialog';
 import {

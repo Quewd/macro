@@ -3,13 +3,15 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isEditableInput } from '@core/util/isEditableInput';
 import { useKeyPressed } from '@core/util/useKeyPressed';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue';
 import { useSearchInputFocus } from '@property/utils';
 import { ERROR_MESSAGES } from '@property/utils/errorHandling';
 import { Hotkey } from '@ui';
+import {
+  LoadingIcon as LoadingSpinner,
+  NewIcon as PlusIcon,
+  SearchIcon,
+} from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import type { JSX, ParentComponent } from 'solid-js';
 import {

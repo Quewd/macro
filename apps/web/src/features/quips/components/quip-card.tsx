@@ -1,16 +1,12 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
-import ChatIcon from '@icon/system/regular/chat.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
 import FlagIcon from '@icon/system/regular/flag.svg';
 import HeartIcon from '@icon/system/regular/heart.svg';
 import ProhibitIcon from '@icon/system/regular/prohibit.svg';
-import PinIcon from '@icon/system/regular/push-pin.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
 import RepeatIcon from '@icon/system/regular/repeat.svg';
 import SpeakerSlashIcon from '@icon/system/regular/speaker-slash.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import HeartFillIcon from '@phosphor-fill/heart-fill.svg';
 import {
   useBlockMutation,
@@ -22,6 +18,7 @@ import {
 } from '@queries/quips/quips';
 import type { Quip } from '@queries/quips/types';
 import { Button, Dropdown } from '@ui';
+import { ChatIcon, MoreIcon as DotsIcon, PinIcon, TrashIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { failureKey } from '../core/errors';

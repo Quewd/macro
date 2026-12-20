@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import ListChecks from '@icon/system/regular/list-checks.svg';
 import { invalidateAuthoredForm } from '@queries/storage/form-tools';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
+import { TaskIcon as ListChecks } from '@ui/icons';
 import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import type { FormToolHandlerMap } from './FormsHandlers';

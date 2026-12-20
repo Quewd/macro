@@ -1,7 +1,7 @@
 import { ItemPreview } from '@core/component/ItemPreview';
-import Star from '@icon/system/regular/star.svg';
 import type { FavoritableEntityType } from '@service-cognition/generated/tools/types';
 import type { ItemType } from '@service-storage/client';
+import { StarIcon as Star } from '@ui/icons';
 import { Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

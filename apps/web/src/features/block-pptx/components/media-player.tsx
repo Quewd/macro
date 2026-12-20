@@ -6,7 +6,7 @@
 
 import type { MediaOutline } from '@core/pptx-engine/types';
 import Play from '@icon/system/fill/play-fill.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { createResource, createSignal, Match, Show, Switch } from 'solid-js';
 import { playableUrl } from '../core/media';
 import type { MediaUrls } from '../primitives/create-media-urls';

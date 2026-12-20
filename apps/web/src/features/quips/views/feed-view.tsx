@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import BellIcon from '@icon/system/regular/bell.svg';
+import { fireAndForget } from '@core/util/fireAndForget';
 import {
   useDiscoverQuery,
   useMarkNotificationsReadMutation,
@@ -20,6 +20,7 @@ import type {
   SearchResults,
 } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
+import { NotificationsIcon as BellIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,
@@ -248,7 +249,7 @@ function Search(props: { query: string }) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void query.fetchNextPage()}
+            onClick={() => fireAndForget(query.fetchNextPage(), 'feed-view')}
           >
             {t('quips.showMore')}
           </Button>
@@ -347,7 +348,7 @@ function Notifications() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => void query.fetchNextPage()}
+            onClick={() => fireAndForget(query.fetchNextPage(), 'feed-view')}
           >
             {t('quips.showMore')}
           </Button>

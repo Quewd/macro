@@ -49,7 +49,7 @@ export function SendButton(props: SendButtonProps) {
         'transition-transform ease-in-out duration-150',
         // On the blue glass face the arrow stays white; a disabled Send is the
         // same button, dimmed.
-        'data-disabled:opacity-80 data-disabled:text-white!',
+        'data-disabled:opacity-80 data-disabled:text-on-accent!',
         'active:not-disabled:scale-95',
         // Out of the flow, not just invisible: a transparent send button
         // holds its slot and strands whatever sits before it well short of

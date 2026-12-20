@@ -1,12 +1,14 @@
 import ArrowsClockwise from '@icon/system/regular/arrows-clockwise.svg';
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import ArrowLeft from '@icon/system/regular/caret-left.svg';
 import ArrowRight from '@icon/system/regular/caret-right.svg';
 import Globe from '@icon/system/regular/globe.svg';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button, Tabs } from '@ui';
+import {
+  CalendarIcon as CalendarBlank,
+  EditIcon as Pencil,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { useCalendarPreferences } from '../../calendar/utils/preferences';
 import {

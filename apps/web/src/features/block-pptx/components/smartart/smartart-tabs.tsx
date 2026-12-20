@@ -14,13 +14,13 @@ import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.
 import ArrowDown from '@icon/system/regular/arrow-down.svg';
 import ArrowUp from '@icon/system/regular/arrow-up.svg';
 import Palette from '@icon/system/regular/palette.svg';
-import PlusSquare from '@icon/system/regular/plus-square.svg';
 import Shapes from '@icon/system/regular/shapes.svg';
 import SidebarSimple from '@icon/system/regular/sidebar-simple.svg';
 import Swap from '@icon/system/regular/swap.svg';
 import TextIndent from '@icon/system/regular/text-indent.svg';
 import TextOutdent from '@icon/system/regular/text-outdent.svg';
 import TreeStructure from '@icon/system/regular/tree-structure.svg';
+import { NewIcon as PlusSquare } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import {
   canDemote,

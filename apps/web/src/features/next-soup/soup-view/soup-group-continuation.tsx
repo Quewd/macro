@@ -1,6 +1,6 @@
 import { useInfiniteScrollSentinel } from '@app/lib/primitives/infinite-scroll-sentinel';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Button } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 /**

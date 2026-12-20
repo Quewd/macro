@@ -1,13 +1,11 @@
 import { useDefaultTimeZone } from '@app/features/calendar-time-zone/calendar-time-zone';
 import { isModality } from '@core/mobile/inputModality';
 import { isMobile } from '@core/mobile/isMobile';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { type ButtonSize, type ButtonVariant, Dropdown } from '@ui';
+import { CalendarIcon, CheckIcon, SearchIcon } from '@ui/icons';
 import {
   type Component,
   createMemo,

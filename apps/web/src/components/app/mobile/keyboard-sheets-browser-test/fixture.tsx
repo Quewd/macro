@@ -86,9 +86,9 @@ function Fixture() {
           <MobileDrawer.Overlay />
           <MobileDrawer.Content
             aria-label="Menu"
-            opaque
+            opaque="panel"
             data-mobile-web-menu=""
-            class="w-[min(384px,calc(100vw-48px))] border-r-0 bg-panel pt-(--safe-top) shadow-none"
+            class="w-[min(384px,calc(100vw-48px))] border-r-0 pt-(--safe-top)"
           >
             <div class="flex h-14 shrink-0 items-center px-4.5 text-[17px] font-semibold">
               Quewd

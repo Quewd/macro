@@ -31,7 +31,6 @@ import { useUserId } from '@core/context/user';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { useContactFilterOptions } from '@core/user/use-contact-filter-options';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import {
@@ -46,6 +45,7 @@ import {
   Dropdown,
   Tooltip,
 } from '@ui';
+import { FilterIcon } from '@ui/icons';
 import {
   type Accessor,
   batch,

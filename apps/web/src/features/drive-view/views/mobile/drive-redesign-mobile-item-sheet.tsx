@@ -11,18 +11,20 @@ import {
   EntityRowIcon,
   formatRelativeTimestamp,
 } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UserGearIcon from '@icon/system/regular/user-gear.svg';
 import { createSolidMachine } from '@quewd/machine/solid';
 import { Button } from '@ui';
+import {
+  CopyIcon,
+  FolderIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { match } from 'ts-pattern';
 import { driveKindLabel } from '../../components/redesign/kind-label';

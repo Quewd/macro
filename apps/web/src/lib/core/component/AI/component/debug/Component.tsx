@@ -2,10 +2,9 @@ import { buildChatEditor } from '@core/component/AI/component/input/buildChatEdi
 import { MODEL_PRETTYNAME, MODEL_PROVIDER } from '@core/component/AI/constant';
 import { Model } from '@core/component/AI/types';
 import { MarkdownShell } from '@core/component/LexicalMarkdown/builder/MarkdownShell';
-import LockIcon from '@icon/system/regular/lock-simple.svg?component-solid';
-
 import type { ChatMessageStream } from '@service-connection/stream';
 import { Button, cn } from '@ui';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import {
   ChatInputProvider,

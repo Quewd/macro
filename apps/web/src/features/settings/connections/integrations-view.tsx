@@ -8,7 +8,6 @@ import {
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import PlugsIcon from '@icon/system/regular/plugs.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import {
   appConnectorKey,
   connectConnector,
@@ -19,6 +18,7 @@ import {
 } from '@queries/connectors';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { Button, Dropdown } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { ResultAsync } from 'neverthrow';
 import {
   type Accessor,

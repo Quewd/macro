@@ -1,11 +1,13 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import type { FileDownloadController } from '@core/util/createFileDownload';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ShareIcon from '@icon/share.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, ButtonGroup, Dropdown } from '@ui';
+import {
+  DownloadIcon,
+  ShareIcon,
+  LoadingIcon as SpinnerIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { useHoldParentHoverCardOpen } from './HoverCard';

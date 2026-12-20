@@ -4,11 +4,13 @@ import { isMobileWidth } from '@core/mobile/mobileWidth';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import CaretDown from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
 import { Button, type ButtonSize, cn, Dropdown } from '@ui';
+import {
+  CheckIcon,
+  PrivateIcon as LockIcon,
+  SearchIcon as MagnifyingGlassIcon,
+} from '@ui/icons';
 import {
   type Component,
   createMemo,

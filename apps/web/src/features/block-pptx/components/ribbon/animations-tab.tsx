@@ -10,13 +10,12 @@ import type {
   AnimationStart,
 } from '@core/pptx-engine/types';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Star from '@icon/system/fill/star-fill.svg';
 import ArrowDown from '@icon/system/regular/arrow-down.svg';
 import ArrowUp from '@icon/system/regular/arrow-up.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
 import Play from '@icon/system/regular/play.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import Sliders from '@icon/system/regular/sliders-horizontal.svg';
+import { NewIcon as Plus, StarFilledIcon as Star } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import {
   CLASS_LABELS,

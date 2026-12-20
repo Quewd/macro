@@ -8,12 +8,14 @@ import { IS_MAC } from '@core/constant/isMac';
 import type { FigEngine } from '@core/fig-engine/client';
 import type { ComponentInfo } from '@core/fig-engine/types';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import DiamondsFour from '@icon/system/regular/diamonds-four.svg';
 import List from '@icon/system/regular/list.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
-import X from '@icon/system/regular/x.svg';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  SearchIcon as MagnifyingGlass,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createMemo, createResource, createSignal, For, Show } from 'solid-js';
 import { ComponentPreview } from '../components/component-preview';
 import type { FigEditor } from '../primitives/create-fig-editor';

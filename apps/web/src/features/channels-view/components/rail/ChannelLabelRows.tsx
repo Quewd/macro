@@ -12,18 +12,20 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import type { ChannelEntity } from '@entity';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import ChecksIcon from '@icon/system/regular/checks.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import PencilSimpleIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import TagSimpleIcon from '@icon/system/regular/tag-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import type { ChannelLabel } from '@service-storage/generated/schemas/channelLabel';
 import { createDroppable } from '@thisbeyond/solid-dnd';
 import { cn, Dropdown } from '@ui';
+import {
+  MoreIcon as DotsThreeIcon,
+  FilterIcon,
+  ChannelIcon as HashIcon,
+  EditIcon as PencilSimpleIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import { canLabelChannel as canLabelConversation } from '../../core/channel-label-eligibility';
 import { ChannelCountPill } from './ChannelCountPill';

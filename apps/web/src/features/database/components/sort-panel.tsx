@@ -1,9 +1,8 @@
 import GripIcon from '@icon/system/regular/dots-six-vertical.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
 import { DragDropProvider, DragOverlay } from '@thisbeyond/solid-dnd';
 import { Button } from '@ui/components/Button';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { createReorderItem } from '../../../components/drag-drop/create-reorder';

@@ -1,8 +1,8 @@
 import { TOKENS } from '@core/hotkey/tokens';
 import type { EntityData } from '@entity';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
 import { useEmailFollowupQuery } from '@queries/reminders/email-followup';
 import { Button, ButtonGroup } from '@ui';
+import { NotificationsIcon as BellIcon } from '@ui/icons';
 import { makeCreateReminderAction } from '../next-soup/actions/make-create-reminder-action';
 
 /** App-facing status/action. */

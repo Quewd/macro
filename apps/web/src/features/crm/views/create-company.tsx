@@ -1,10 +1,9 @@
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { ThrownResultError } from '@core/util/result';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, EntityComposer, Panel } from '@ui';
+import { EmailIcon as EnvelopeIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { isCompanyDomain } from '../core/pipeline-record';
 import { useCreateCompanyMutation } from './use-crm';

@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { Button, Dialog, Panel, Select } from '@ui';
+import { UploadIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { PipelineImportFailures } from '../components/pipeline-import-failures';
 import type { CompanyImportPipelines } from '../context/pipelines';

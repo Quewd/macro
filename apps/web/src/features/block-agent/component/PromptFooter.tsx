@@ -1,12 +1,12 @@
 import { toast } from '@core/component/Toast/Toast';
 import { formatDate } from '@core/util/date';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { catchToResult } from '@core/util/result';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import ReplyIcon from '@icon/system/regular/arrow-bend-up-left.svg';
 import RetryIcon from '@icon/system/regular/arrow-clockwise.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
+import { CopyIcon, EditIcon as PencilIcon } from '@ui/icons';
 import { type Component, Show } from 'solid-js';
 import type { PromptOrigin } from '../state/prompt-origin';
 
@@ -117,7 +117,9 @@ export function PromptFooter(props: {
             data-prompt-actions
             class="flex shrink-0 items-center gap-0.5 touch:gap-0 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible"
           >
-            {action('Copy', CopyIcon, () => void copy(text()))}
+            {action('Copy', CopyIcon, () =>
+              fireAndForget(copy(text()), 'PromptFooter')
+            )}
             <Show when={props.onEdit}>
               {(edit) => action('Edit', PencilIcon, () => edit()(text()))}
             </Show>
@@ -178,7 +180,11 @@ export function ReplyFooter(props: {
       data-testid="reply-footer"
     >
       <Show when={props.text}>
-        {(text) => action('Copy', CopyIcon, () => void copy(text()))}
+        {(text) =>
+          action('Copy', CopyIcon, () =>
+            fireAndForget(copy(text()), 'PromptFooter')
+          )
+        }
       </Show>
       <Show when={props.onRetry}>
         {(retry) => action('Try again', RetryIcon, () => retry()())}

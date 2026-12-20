@@ -1,6 +1,6 @@
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import { Button, Tabs } from '@ui';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { createSignal, type JSX, Match, Show, Switch } from 'solid-js';
 import { ParticipantsActionSheet } from './ParticipantsActionSheet';
 

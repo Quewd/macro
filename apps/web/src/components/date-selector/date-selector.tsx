@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { useKeyPressed } from '@core/util/useKeyPressed';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import { CommandMenuSearchInput, cn, SingleSelectCheck } from '@ui';
+import { CalendarIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

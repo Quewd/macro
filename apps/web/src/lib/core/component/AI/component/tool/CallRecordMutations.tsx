@@ -1,6 +1,5 @@
 import { ItemPreview } from '@core/component/ItemPreview';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
-import Trash from '@icon/system/regular/trash.svg';
+import { EditIcon as PencilSimple, TrashIcon as Trash } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

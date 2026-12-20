@@ -26,7 +26,7 @@ describe('the Needs you label', () => {
     const label = view.container.querySelector('[data-attention] > span');
     // A filled blue pill with white type: told apart by shape, not colour.
     expect(label?.classList.contains('bg-accent')).toBe(true);
-    expect(label?.classList.contains('text-white')).toBe(true);
+    expect(label?.classList.contains('text-on-accent')).toBe(true);
     expect(label?.classList.contains('rounded-full')).toBe(true);
     expect(label?.className).not.toMatch(/warning/);
   });

@@ -3,18 +3,20 @@ import { getEntityIconType, getIconConfig } from '@core/component/EntityIcon';
 import type { EntityData } from '@entity';
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg';
 import AtIcon from '@icon/system/regular/at.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import ChatTeardropIcon from '@icon/system/regular/chat-teardrop.svg';
 import ChatsCircleIcon from '@icon/system/regular/chats-circle.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import LockKeyIcon from '@icon/system/regular/lock-key.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
+import {
+  NotificationsIcon as BellIcon,
+  CalendarIcon as CalendarBlankIcon,
+  EmailIcon as EnvelopeIcon,
+  ChannelIcon as HashIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';
 import type { InboxCardKind } from '../core/inbox-row';

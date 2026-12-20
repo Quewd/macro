@@ -11,9 +11,9 @@ import { hasOverlayTitleBar } from '@core/util/platform';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ListIcon from '@icon/system/regular/list.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import { CloseIcon } from '@ui/icons';
 import { type ComponentProps, Show, splitProps, useContext } from 'solid-js';
 import { VIEW_SHELL_TOUR } from './tour';
 import {

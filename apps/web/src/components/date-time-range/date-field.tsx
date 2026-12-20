@@ -1,11 +1,11 @@
 import { t } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import { formatLocalDate, parseLocalDate } from '@core/util/local-date';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import { Popover } from '@kobalte/core/popover';
 import { MenuLayer } from '@ui';
 import { buttonClasses } from '@ui/components/Button';
 import { Calendar } from '@ui/components/Calendar';
+import { CalendarIcon as CalendarBlankIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createMemo, createSignal } from 'solid-js';
 import { DATE_LABEL_FORMAT, dateLabelFormatter } from './time-input';

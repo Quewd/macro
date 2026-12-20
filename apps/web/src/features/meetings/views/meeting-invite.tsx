@@ -1,8 +1,8 @@
 import { UserIcon } from '@core/component/UserIcon';
-import UserPlus from '@icon/system/regular/user-plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import { PropertyEntitySelector } from '@property/editors/selectors/PropertyEntitySelector';
 import { AvatarGroup, Button, Layer, Tooltip } from '@ui';
+import { InviteIcon as UserPlus } from '@ui/icons';
 import { type Accessor, createSignal, For, Show, Suspense } from 'solid-js';
 import type { MeetingTeammatesSource } from '../context/meeting-invite';
 

@@ -3,7 +3,6 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretUpIcon from '@icon/system/regular/caret-up.svg';
 import DotsSixVerticalIcon from '@icon/system/regular/dots-six-vertical.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import {
   closestCenter,
   createSortable,
@@ -17,6 +16,7 @@ import {
   useSortableContext,
 } from '@thisbeyond/solid-dnd';
 import { Button, Checkbox, cn, Dialog, Panel, Tooltip } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {

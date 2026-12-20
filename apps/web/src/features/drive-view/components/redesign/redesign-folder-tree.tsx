@@ -3,12 +3,14 @@ import { deepBranchClass } from '@app/components/view-shell/deep-branch';
 import type { CreateFolderDropTarget } from '@app/features/next-soup/actions';
 import { t } from '@app/lib/i18n';
 import { createEntityDraggable, type ProjectEntity } from '@entity';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderOpenIcon from '@icon/system/regular/folder-open.svg';
-import FolderSimpleUserIcon from '@icon/system/regular/folder-simple-user.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Key } from '@solid-primitives/keyed';
 import { cn, Tooltip } from '@ui';
+import {
+  FolderIcon,
+  FolderIcon as FolderOpenIcon,
+  SharedFolderIcon as FolderSimpleUserIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import { createEffect, onCleanup, Show } from 'solid-js';
 import type { DriveFolderMetadata } from '../../context/drive-source';
 import { isOptimisticFolderId } from '../../core/drive-optimistic-folders';

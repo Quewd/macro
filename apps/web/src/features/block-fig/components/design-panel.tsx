@@ -15,11 +15,11 @@ import type {
   PaintInfo,
   TextInfo,
 } from '@core/fig-engine/types';
-import Copy from '@icon/system/regular/copy.svg';
 import DiamondsFour from '@icon/system/regular/diamonds-four.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
 import { Tabs } from '@kobalte/core/tabs';
+import { CopyIcon as Copy } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import type { Alignment } from '../core/align';
 import type { BooleanOperation } from '../core/boolean';

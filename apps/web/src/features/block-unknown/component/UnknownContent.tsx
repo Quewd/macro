@@ -1,7 +1,9 @@
 import { LoadingSpinner } from '@core/component/LoadingSpinner';
-import ShareFat from '@icon/share.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import { Button } from '@ui';
+import {
+  DownloadIcon as DownloadSimple,
+  ShareIcon as ShareFat,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function UnknownContent(props: {

@@ -21,11 +21,8 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isEditableInput } from '@core/util/isEditableInput';
 import { matches } from '@core/util/match';
 import { truncateString } from '@core/util/string';
-import CheckIcon from '@icon/system/regular/check.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import PaperPlaneTiltIcon from '@icon/system/regular/paper-plane-tilt.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import type { CollectionNode } from '@kobalte/core';
 import {
   Combobox,
@@ -33,6 +30,11 @@ import {
   useComboboxContext,
 } from '@kobalte/core/combobox';
 import { Avatar, cn, Layer } from '@ui';
+import {
+  CheckIcon,
+  ChannelIcon as HashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import * as EmailValidator from 'email-validator';
 import {
   type Accessor,

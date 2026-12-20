@@ -1,12 +1,14 @@
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SortAscendingIcon from '@icon/system/regular/sort-ascending.svg';
 import StackIcon from '@icon/system/regular/stack.svg';
 import { ButtonGroup } from '@ui';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  CheckIcon,
+  FilterIcon as FunnelIcon,
+  NewIcon as PlusIcon,
+  SortIcon as SortAscendingIcon,
+} from '@ui/icons';
 import { For, type JSX, type ParentProps, Show } from 'solid-js';
 import type { DatabaseViewColumn } from '../core/database-view';
 import type { DatabaseViewState, ViewChange } from '../core/view-state';

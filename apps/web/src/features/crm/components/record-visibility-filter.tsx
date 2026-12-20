@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import FunnelIcon from '@icon/system/regular/funnel.svg';
 import { Button, Dropdown } from '@ui';
+import { FilterIcon as FunnelIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /** One explicit, exclusive view shared by CRM record lists. */

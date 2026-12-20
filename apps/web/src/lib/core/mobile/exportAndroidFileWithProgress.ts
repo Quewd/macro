@@ -1,5 +1,5 @@
 import { toast } from '@core/component/Toast/Toast';
-import XIcon from '@icon/system/regular/x.svg';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { type AndroidFileAction, exportAndroidFile } from './androidFiles';
 

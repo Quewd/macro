@@ -116,13 +116,15 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { lazy } from '@core/util/lazy';
 import { buildEntityData, canEditChannelIdentity } from '@entity';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
-import PictureIcon from '@icon/system/regular/image.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
-import RenameIcon from '@icon/system/regular/pencil-line.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { useChannelParticipantsQuery } from '@queries/channel/channel-participants';
 import { useSearchParams } from '@solidjs/router';
 import { Button, cn } from '@ui';
+import {
+  SearchIcon as MagnifyingGlassIcon,
+  ImageIcon as PictureIcon,
+  EditIcon as RenameIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   createComputed,
   createEffect,

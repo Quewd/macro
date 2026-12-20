@@ -1,10 +1,10 @@
+import { clock } from '@app/features/quewd-data/review/model';
 import { t } from '@app/lib/i18n';
+import { fireAndForget } from '@core/util/fireAndForget';
 import FileIcon from '@phosphor/file.svg';
 import { useNavigate } from '@solidjs/router';
-import { EmptyStatePanel } from '@ui';
+import { Button, EmptyStatePanel } from '@ui';
 import { cn } from '@ui/utils/classname';
-import { clock } from '@app/features/quewd-data/review/model';
-import { Button } from '@ui';
 import {
   createResource,
   createSignal,
@@ -16,8 +16,8 @@ import {
   Switch,
 } from 'solid-js';
 import {
-  type SharedFileView,
   type ShareComment,
+  type SharedFileView,
   type ShareGuest,
   type ShareView,
   shareView,
@@ -162,7 +162,7 @@ function GuestPanel(props: {
             <Button
               variant="secondary"
               size="md"
-              onClick={() => void approve()}
+              onClick={() => fireAndForget(approve(), 'share-page')}
               data-testid="share-approve"
             >
               {t('publicSite.share_approve')}
@@ -227,7 +227,10 @@ function GuestPanel(props: {
       <ul class="flex flex-col gap-1">
         <For each={comments()}>
           {(comment) => (
-            <li class="flex items-start gap-2 text-sm" data-testid="share-comment">
+            <li
+              class="flex items-start gap-2 text-sm"
+              data-testid="share-comment"
+            >
               <button
                 type="button"
                 class="shrink-0 rounded px-1.5 py-0.5 font-mono text-accent hover:bg-hover disabled:text-ink-muted"

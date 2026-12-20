@@ -3,7 +3,6 @@ import { IS_MAC } from '@core/constant/isMac';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import CornersIn from '@icon/system/regular/corners-in.svg';
 import CornersOut from '@icon/system/regular/corners-out.svg';
-import DotsThree from '@icon/system/regular/dots-three-vertical.svg';
 import Keyboard from '@icon/system/regular/keyboard.svg';
 import Play from '@icon/system/regular/play.svg';
 import LayoutIcon from '@icon/system/regular/sidebar-simple.svg';
@@ -12,6 +11,7 @@ import UsersSlash from '@icon/system/regular/users-slash.svg';
 import { Popover } from '@kobalte/core/popover';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, Dropdown, Hotkey, SingleSelectCheck, ToggleSwitch } from '@ui';
+import { MoreIcon as DotsThree } from '@ui/icons';
 import {
   createContext,
   createSignal,

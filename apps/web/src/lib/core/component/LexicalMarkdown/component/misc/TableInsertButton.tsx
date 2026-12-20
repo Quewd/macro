@@ -1,5 +1,4 @@
 import { ScopedPortal } from '@core/component/ScopedPortal';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import {
   $computeTableMapSkipCellCheck,
   $getTableNodeFromLexicalNodeOrThrow,
@@ -11,6 +10,7 @@ import {
 } from '@lexical/table';
 import { createCallback } from '@solid-primitives/rootless';
 import { Layer } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import {
   $getNearestNodeFromDOMNode,
   $getNodeByKey,

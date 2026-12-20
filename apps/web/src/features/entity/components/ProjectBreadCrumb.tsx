@@ -1,9 +1,9 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import { t } from '@app/lib/i18n';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import { queryReadyGate } from '@queries/gate';
 import { useProjectPreviewQuery } from '@queries/storage/project-preview';
 import { buttonClasses, cn, HoverCard } from '@ui';
+import { FolderIcon } from '@ui/icons';
 import { createMemo, Show } from 'solid-js';
 import { useKnownFolders } from '../context/known-folders';
 import type { ProjectContainedEntity, ProjectEntity } from '../types/entity';

@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import type { ComputerOffer } from '@service-auth/computers';
 import { ActionDialogShell, Button, Input } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createSignal,
   createUniqueId,

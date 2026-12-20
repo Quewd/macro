@@ -1,8 +1,10 @@
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FileIcon from '@icon/system/regular/file.svg';
-import FilePdfIcon from '@icon/system/regular/file-pdf.svg';
-import HashIcon from '@icon/system/regular/hash-straight.svg';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
+import {
+  EmailIcon as EnvelopeIcon,
+  FileIcon,
+  PdfFileIcon as FilePdfIcon,
+  ChannelIcon as HashIcon,
+  CallIcon as PhoneCallIcon,
+} from '@ui/icons';
 import { match } from 'ts-pattern';
 import { type ContentHitData, hitHasSender } from '../types/search';
 

@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { useSettingsState } from '@core/constant/SettingsState';
-import CheckIcon from '@icon/system/regular/check.svg';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
 import { useComputerOfferQuery } from '@queries/computers/computers';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import { Button } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { MachineRow } from '../../components/connected-runtimes-section';
 import { HarnessIcon } from '../../integration-ui';

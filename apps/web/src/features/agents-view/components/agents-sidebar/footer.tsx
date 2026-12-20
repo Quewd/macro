@@ -1,9 +1,8 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import { tourTarget } from '@ui/components/Tour';
+import { AgentIcon, ArchiveIcon } from '@ui/icons';
 import { AGENTS_TOUR } from '../../tour';
 import { useAgentsSidebar } from './context';
 

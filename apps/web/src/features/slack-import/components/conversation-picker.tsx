@@ -1,5 +1,5 @@
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { InputGroup } from '@ui';
+import { SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import { createUniqueId, For, type JSX, onMount, Show } from 'solid-js';
 import type {
   ArchiveDiscovery,

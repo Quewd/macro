@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import Upload from '@icon/system/regular/upload-simple.svg';
 import { confirmDialog, Dropdown, Tooltip } from '@ui';
+import { UploadIcon as Upload } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { BackgroundEffect } from '../../media/background-effect';

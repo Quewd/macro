@@ -1,6 +1,6 @@
 import { SearchBar } from '@app/components/view-shell/SearchBar';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button } from '@ui';
+import { SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import { createSignal, createUniqueId, Show } from 'solid-js';
 
 export function ProjectTaskSearch(props: {

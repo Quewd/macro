@@ -7,7 +7,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
 import FormatIcon from '@icon/system/regular/text-aa.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
+import { TrashIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { InputActionButton } from './ActionButton';
 import {

@@ -1,9 +1,7 @@
 import { toast } from '@core/component/Toast/Toast';
 import { openExternalUrl } from '@core/util/url';
 import QuewdMark from '@icon/quewd-logo.svg';
-import MailIcon from '@icon/system/regular/envelope-simple.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { fetchEmailConnectionProviders } from '@queries/auth/outlook-link';
 import {
   Button,
@@ -12,6 +10,7 @@ import {
   openDialog,
   Panel,
 } from '@ui';
+import { EmailIcon as MailIcon, NewIcon as PlusIcon } from '@ui/icons';
 import {
   createSignal,
   createUniqueId,
@@ -200,7 +199,10 @@ function IcloudNotice(props: {
         </span>
         <span
           class="flex size-14 shrink-0 items-center justify-center rounded-full"
-          style={{ background: 'var(--quewd-glass-blue-face)', color: '#fff' }}
+          style={{
+            background: 'var(--quewd-glass-blue-face)',
+            color: 'var(--quewd-ink-on-glass)',
+          }}
         >
           <QuewdMark class="size-7" />
         </span>

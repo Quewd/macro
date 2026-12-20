@@ -8,9 +8,9 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { onElementConnect } from '@core/util/onElementConnect';
 import UndoIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, cn } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

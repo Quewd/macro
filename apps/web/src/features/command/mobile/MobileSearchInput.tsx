@@ -22,10 +22,9 @@ import {
 } from '@components/app/mobile/use-mobile-nav';
 import { usePreserveFocusOnButtonTaps } from '@core/mobile/usePreserveFocusOnButtonTaps';
 import { lazyNamed } from '@core/util/lazyNamed';
-import InfoIcon from '@icon/system/regular/info.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { CommandMenuSearchInput, cn } from '@ui';
+import { InfoIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, createSignal, on, Show, Suspense } from 'solid-js';
 import { useUniversalInputEnabled } from '../../universal-input/use-universal-input';
 import { SearchState } from './mobileSearchState';

@@ -1,7 +1,7 @@
 import { CollapsibleSection, ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import { cn } from '@ui';
+import { EditIcon as PencilIcon } from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import {
   type ConversationSectionRecord,

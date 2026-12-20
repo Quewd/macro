@@ -1,8 +1,7 @@
 import CaretDownIcon from '@icon/system/regular/caret-down.svg?component-solid';
-import InfoIcon from '@icon/system/regular/info.svg';
-import XIcon from '@icon/system/regular/x.svg?component-solid';
 import { sanitizeEmailHtml } from '@quewd/email-renderer';
 import { Tooltip } from '@ui';
+import { InfoIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, createSignal, on, Show } from 'solid-js';
 
 // Rendered inside a shadow root so the signature's structural markup (lists,

@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { useDiscoverQuery, useFollowMutation } from '@queries/quips/quips';
 import type { PersonCard } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
+import { SearchIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { shownHandle } from '../core/format';
 import { setQuipsHomeView } from '../core/view-state';

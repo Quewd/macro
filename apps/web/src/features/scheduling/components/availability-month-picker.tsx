@@ -1,6 +1,6 @@
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, Calendar as MiniCalendar } from '@ui';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import { format, parseISO } from 'date-fns';
 import { createSignal } from 'solid-js';
 

@@ -16,10 +16,8 @@ import type {
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import Play from '@icon/system/regular/play.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import Trash from '@icon/system/regular/trash.svg';
-import X from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
+import { NewIcon as Plus, TrashIcon as Trash, CloseIcon as X } from '@ui/icons';
 import {
   createEffect,
   createMemo,

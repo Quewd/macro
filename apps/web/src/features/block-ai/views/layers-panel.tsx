@@ -8,9 +8,8 @@
 
 import { IS_MAC } from '@core/constant/isMac';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Plus from '@icon/system/regular/plus.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button } from '@ui/components/Button';
+import { NewIcon as Plus, TrashIcon as Trash } from '@ui/icons';
 import { createEffect, createMemo, createSignal, on } from 'solid-js';
 import { VList, type VListHandle } from 'virtua/solid';
 import { LayerRowView, ROW_HEIGHT } from '../components/layer-row';

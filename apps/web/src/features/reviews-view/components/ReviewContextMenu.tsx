@@ -12,10 +12,9 @@ import {
 } from '@core/component/ContextMenu';
 import { openExternalUrl } from '@core/util/url';
 import type { GithubPullRequestEntity } from '@entity';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import { OpenExternalIcon as ArrowSquareOutIcon, LinkIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 const copyLink = makeCopyLinkAction({ silent: true });

@@ -1,9 +1,8 @@
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import { Dropdown } from '@ui/components/Dropdown';
+import { CheckIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
 import type { CreateTable } from '../../core/table-creation';
 import { NEW_TABLE_NAME_ATTRIBUTE, NewTableDialog } from './new-table-dialog';

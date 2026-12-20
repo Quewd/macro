@@ -10,12 +10,11 @@ import { ScrollIndicators } from '@core/component/VerticalScrollIndicators';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { smoothScroll } from '@core/util/scrollBehavior';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import SlidersHorizontalIcon from '@icon/system/regular/sliders-horizontal.svg?component-solid';
-import XIcon from '@icon/system/regular/x.svg';
 import { Accordion, useAccordionContext } from '@kobalte/core/accordion';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, CountBadge, cn, inputClasses } from '@ui';
+import { CheckIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   children,

@@ -4,10 +4,8 @@ import {
   SwipableRowProvider,
 } from '@app/components/app/mobile/SwipableRow';
 import { t } from '@app/lib/i18n';
-import CheckIcon from '@icon/system/regular/check.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import type { TimeEntryFieldsFragment } from '@service-storage/graphql/generated/graphql';
+import { CheckIcon, EditIcon as PencilIcon, TrashIcon } from '@ui/icons';
 import { createSignal, type JSX, Match, Show, Switch } from 'solid-js';
 import { EntryForm } from '../../components/entry-form';
 import { QuickLengths } from '../../components/log-time-input';

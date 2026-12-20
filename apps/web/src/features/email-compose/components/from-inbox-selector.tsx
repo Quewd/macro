@@ -1,8 +1,8 @@
 import { inboxIconProps } from '@core/component/inboxIcon';
 import { UserIcon } from '@core/component/UserIcon';
 import ChevronDown from '@icon/system/regular/caret-down.svg';
-import Check from '@icon/system/regular/check.svg';
 import { cn, Dropdown, Tooltip } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { FromInboxOption } from '../core/email-sender';
 

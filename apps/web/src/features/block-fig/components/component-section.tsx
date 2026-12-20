@@ -13,7 +13,7 @@ import type {
 } from '@core/fig-engine/design-types';
 import type { ComponentInfo } from '@core/fig-engine/types';
 import Minus from '@icon/system/regular/minus.svg';
-import Plus from '@icon/system/regular/plus.svg';
+import { NewIcon as Plus } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import {
   defaultPropertyName,

@@ -1,6 +1,4 @@
-import { throwOnErr } from '@core/util/result';
-import { connectorKeys } from '@queries/connectors/keys';
-import { cognitionApiServiceClient } from '@service-cognition/client';
+import { CONNECTOR_AVAILABILITY_OPTIONS } from '@queries/connectors/availability';
 import { useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';
 import type { Loadable } from '../context/onboarding-context';
@@ -11,12 +9,7 @@ import { loadableQuery } from './loadable-query';
 export function createOnboardingToolAvailability(): Accessor<
   Loadable<ToolAvailability>
 > {
-  const query = useQuery(() => ({
-    queryKey: connectorKeys.availability.queryKey,
-    queryFn: () =>
-      throwOnErr(() => cognitionApiServiceClient.connectorAvailability()),
-    staleTime: 5 * 60 * 1000,
-  }));
+  const query = useQuery(() => CONNECTOR_AVAILABILITY_OPTIONS);
   return () =>
     loadableQuery(query, (data) => ({
       apps: data.apps,

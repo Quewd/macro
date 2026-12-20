@@ -1,9 +1,9 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { usePending } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import type { TimeGrouping } from '@service-storage/graphql/generated/graphql';
 import { Button, Tabs } from '@ui';
+import { DownloadIcon } from '@ui/icons';
 import { type JSX, Match, Show, Switch } from 'solid-js';
 import { PeriodPicker } from '../components/period-picker';
 import { TimeBreakdown } from '../components/time-breakdown';

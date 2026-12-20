@@ -1,13 +1,15 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
 import BoardIcon from '@icon/system/regular/squares-four.svg';
 import { ButtonGroup } from '@ui';
+import {
+  FilterIcon,
+  NewIcon as PlusIcon,
+  SearchIcon,
+  SortIcon,
+} from '@ui/icons';
 import { createSignal, For } from 'solid-js';
 import { Button } from '../components/Button';
 import { Tabs } from '../components/Tabs';

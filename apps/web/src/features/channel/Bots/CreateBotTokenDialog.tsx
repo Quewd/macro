@@ -1,7 +1,7 @@
 import KeyIcon from '@icon/system/regular/key.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import type { Bot } from '@service-storage/generated/schemas/bot';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { BotAvatar } from './BotAvatar';
 import { MintCredential, useMintBotToken } from './MintCredential';

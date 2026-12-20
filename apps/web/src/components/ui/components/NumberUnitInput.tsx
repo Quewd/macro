@@ -1,6 +1,6 @@
 import Minus from '@icon/system/regular/minus.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import { NumberField as KobalteNumberField } from '@kobalte/core/number-field';
+import { NewIcon as Plus } from '@ui/icons';
 import {
   type Accessor,
   type ComponentProps,

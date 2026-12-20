@@ -1,10 +1,10 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
 import {
   type BadgeSize,
   type BadgeVariant,
   badgeTriggerClasses,
   cn,
 } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { usePropertiesContext } from '../context/PropertiesContext';
 
 export function AddPropertyButton(props: {

@@ -1,7 +1,7 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import { Popover } from '@kobalte/core/popover';
 import { mergeRefs } from '@solid-primitives/refs';
+import { CalendarIcon } from '@ui/icons';
 import {
   type ComponentProps,
   createMemo,

@@ -5,11 +5,11 @@ import {
   ListGroupDropdown,
 } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import GitMergeIcon from '@icon/system/regular/git-merge.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import { cn, Dropdown } from '@ui';
+import { ChatIcon } from '@ui/icons';
 import { batch } from 'solid-js';
 import {
   activeFilterCount,

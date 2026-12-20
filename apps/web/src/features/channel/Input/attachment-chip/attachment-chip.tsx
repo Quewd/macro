@@ -1,7 +1,7 @@
 import { EntityIcon } from '@core/component/EntityIcon';
 import Spinner from '@icon/system/regular/spinner-gap.svg';
-import Close from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as Close } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { InputAttachmentData } from '../types';
 

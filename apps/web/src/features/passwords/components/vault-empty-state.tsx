@@ -1,8 +1,7 @@
 import { t } from '@app/lib/i18n';
-import LockIcon from '@icon/system/regular/lock.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TrayArrowDownIcon from '@icon/system/regular/tray-arrow-down.svg';
 import { EmptyStatePanel } from '@ui';
+import { PrivateIcon as LockIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { PasswordKind } from '../core/types';

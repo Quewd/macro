@@ -9,8 +9,7 @@
 import type { DesignInfo } from '@core/fig-engine/design-types';
 import type { Exportable, ExportSetting } from '@core/fig-engine/handoff-types';
 import type { NodeInfo, PaintInfo } from '@core/fig-engine/types';
-import Copy from '@icon/system/regular/copy.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
+import { CopyIcon as Copy, DownloadIcon as DownloadSimple } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import {
   CODE_LANGUAGES,

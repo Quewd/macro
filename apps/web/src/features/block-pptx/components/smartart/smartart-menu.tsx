@@ -11,11 +11,11 @@ import {
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
 import Palette from '@icon/system/regular/palette.svg';
-import PlusSquare from '@icon/system/regular/plus-square.svg';
 import Swap from '@icon/system/regular/swap.svg';
 import TextAa from '@icon/system/regular/text-aa.svg';
 import TreeStructure from '@icon/system/regular/tree-structure.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import { NewIcon as PlusSquare } from '@ui/icons';
 import { For, type JSX } from 'solid-js';
 import { colorGroups, shortId } from '../../core/smartart';
 import type { SmartArtState } from '../../primitives/create-smart-art';

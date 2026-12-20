@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { useCalendarComposer } from '../../../context/calendar-composer-context';
 
 export function ComposerClose(props: { onClose: () => void; f3?: boolean }) {

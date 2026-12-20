@@ -9,9 +9,9 @@ import {
 } from '@core/component/BackgroundWork/backgroundWork';
 import { type CustomToastConfig, toast } from '@core/component/Toast/Toast';
 import { useKeyedPersistentToasts } from '@core/component/Toast/useKeyedPersistentToasts';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ExclamationIcon from '@icon/system/regular/exclamation-mark.svg';
 import type { DraftJob } from '@service-scheduled-action/generated/schemas';
+import { CheckIcon } from '@ui/icons';
 import { onCleanup } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useDraftsOnScreen } from './context/drafts-on-screen';

@@ -1,9 +1,8 @@
-import PushPinIcon from '@icon/system/regular/push-pin.svg';
 import PushPinSlashIcon from '@icon/system/regular/push-pin-slash.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { usePropertiesContext } from '@property/context/PropertiesContext';
 import type { Property } from '@property/types';
 import { Button } from '@ui';
+import { PinIcon as PushPinIcon, TrashIcon } from '@ui/icons';
 import {
   type Accessor,
   createContext,

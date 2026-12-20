@@ -1,6 +1,5 @@
 import { t } from '@app/lib/i18n';
 import { PickerSheet } from '@components/app/mobile/PickerSheet';
-import BellSimpleIcon from '@icon/system/regular/bell-simple.svg';
 import CalendarDotsIcon from '@icon/system/regular/calendar-dots.svg';
 import CalendarXIcon from '@icon/system/regular/calendar-x.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
@@ -21,6 +20,7 @@ import { PropertyPill } from '@property/extractors/PropertyPill';
 import type { EntityProperty } from '@property/types';
 import type { EventType } from '@service-storage/generated/schemas/eventType';
 import { cn, MenuLayer, Select, Tabs, Tooltip } from '@ui';
+import { NotificationsIcon as BellSimpleIcon } from '@ui/icons';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import {
   formatReminderOffsetInEnglish,

@@ -1,9 +1,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Popover } from '@kobalte/core/popover';
 import { ColorSwatches } from '@property/tags/components/color-swatches';
 import { Button } from '@ui/components/Button';
+import { MoreIcon as DotsIcon, TrashIcon } from '@ui/icons';
 import type { ResultAsync } from 'neverthrow';
 import { createSignal, Show } from 'solid-js';
 import { toast } from '../../../lib/core/component/Toast/Toast';

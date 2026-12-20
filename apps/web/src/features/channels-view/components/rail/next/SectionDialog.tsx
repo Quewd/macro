@@ -2,7 +2,6 @@ import { t } from '@app/lib/i18n';
 import { useChannelDirectory } from '@core/context/channels';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import HashIcon from '@icon/system/regular/hash.svg';
 import QuestionMarkIcon from '@icon/system/regular/question-mark.svg';
 import {
   useChannelLabelsQuery,
@@ -23,6 +22,7 @@ import {
   ToggleSwitch,
   Tooltip,
 } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

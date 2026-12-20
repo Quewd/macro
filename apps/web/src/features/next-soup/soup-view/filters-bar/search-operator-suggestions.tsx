@@ -5,8 +5,8 @@ import type {
 } from '@app/features/next-soup/core/search-operator-completions';
 import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
 import { cn } from '@ui';
+import { FilterIcon as FunnelIcon } from '@ui/icons';
 import { createEffect, For, type JSX, Match, on, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 

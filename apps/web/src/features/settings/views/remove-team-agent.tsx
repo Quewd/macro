@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { useRemoveTeamAgentMutation } from '@queries/team-agents/team-agents';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { ConfirmDialog, Dropdown } from '@ui';
+import { TrashIcon } from '@ui/icons';
 
 /** The agent teammate a removal names. */
 export type RemovableTeamAgent = Pick<TeamAgent, 'teamId' | 'userId' | 'name'>;

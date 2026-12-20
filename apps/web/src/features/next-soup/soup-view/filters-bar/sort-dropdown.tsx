@@ -3,8 +3,8 @@ import type {
   SystemSortOption,
 } from '@app/features/next-soup/soup-view/sort-options';
 import { TOKENS } from '@core/hotkey/tokens';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
 import { Button, ButtonGroup, Dropdown, SingleSelectCheck } from '@ui';
+import { SortIcon } from '@ui/icons';
 import { type Component, For, Show } from 'solid-js';
 
 interface SortDropdownProps {

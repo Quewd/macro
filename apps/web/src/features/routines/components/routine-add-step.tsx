@@ -1,7 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon, AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, type JSX, Show } from 'solid-js';
 import type { StepAuthor } from '../context/routine-slots';
 import {

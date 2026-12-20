@@ -6,13 +6,13 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { aiChatTheme } from '@core/component/LexicalMarkdown/theme';
 import PlayIcon from '@icon/system/regular/play.svg?component-solid';
 import StopIcon from '@icon/system/regular/stop.svg?component-solid';
-import TrashIcon from '@icon/system/regular/trash.svg?component-solid';
 import type { ChatStream } from '@service-cognition/generated/schemas';
 import {
   type ChatStreamController,
   createStreamController,
 } from '@service-connection/stream';
 import { Button, cn } from '@ui';
+import { TrashIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

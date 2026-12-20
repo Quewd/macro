@@ -1,4 +1,4 @@
-import CreateIcon from '@icon/system/regular/plus.svg';
+import { NewIcon as CreateIcon } from '@ui/icons';
 import { MobileDockIsland } from './MobileDockIsland';
 
 /** Shared labeled creation pill above the mobile navigation dock. */

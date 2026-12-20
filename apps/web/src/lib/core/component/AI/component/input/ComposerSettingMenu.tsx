@@ -1,7 +1,7 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import Check from '@icon/system/regular/check.svg';
 import { Button, Dropdown, Tooltip } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 
 export type ComposerSettingChoice = {

@@ -1,9 +1,8 @@
-import ImageIcon from '@icon/system/regular/image.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import type {
   SheetChart,
   SheetDrawing,
 } from '@quewd/spreadsheet/sheet-drawings';
+import { ImageIcon, EditIcon as PencilSimple } from '@ui/icons';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import type { ChartData } from '../core/chart-data';
 import { chartScene } from '../core/chart-scene';

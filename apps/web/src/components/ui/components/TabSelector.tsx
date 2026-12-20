@@ -1,9 +1,9 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import { Tabs } from '@kobalte/core/tabs';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
+import { NewIcon as Plus } from '@ui/icons';
 import {
   type ComponentProps,
   createSignal,

@@ -10,8 +10,8 @@ import {
   staticFileSizedEndpoint,
 } from '@core/constant/servers';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   children,
   createMemo,

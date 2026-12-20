@@ -4,12 +4,11 @@ import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type UploadInput, uploadFiles } from '@core/util/upload';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { refetchHistory } from '@queries/history/history';
 import { refreshActiveGraphqlSoupQueries } from '@queries/soup/graphql/active-queries';
 import { refreshActiveGraphqlFoldersQueries } from '@queries/storage/graphql-folders';
 import { Telemetry } from '@quewd/observability';
+import { OpenExternalIcon as ArrowSquareOutIcon, FolderIcon } from '@ui/icons';
 
 export function useHandleFileUpload(options: { projectId?: string } = {}) {
   const { replaceOrInsertSplit, openWithSplit } = useSplitLayout();

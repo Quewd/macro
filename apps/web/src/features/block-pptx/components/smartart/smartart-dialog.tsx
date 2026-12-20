@@ -9,9 +9,9 @@ import type {
   SmartArtCatalog,
   SmartArtPreviewSpec,
 } from '@core/pptx-engine/types';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import {
   CATEGORIES,

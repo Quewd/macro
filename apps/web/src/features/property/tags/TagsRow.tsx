@@ -3,14 +3,16 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
 import { fireAndForget } from '@core/util/fireAndForget';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TagIcon from '@icon/system/regular/tag-simple.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Badge, buttonClasses, Layer } from '@ui';
+import {
+  FilterIcon as FunnelIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { TagDot } from './TagDot';
 import {

@@ -21,14 +21,16 @@ import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { createSkill } from '@core/util/create';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { buildSimpleEntityUrl } from '@core/util/url';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
 import SplitIcon from '@icon/system/regular/square-half.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { mergeRegister } from '@lexical/utils';
 import { skillDescriptionProblem } from '@queries/storage/skill-description';
 import { Telemetry } from '@quewd/observability';
 import { Button, Hotkey, Input, Scroll } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   $getRoot,
   COMMAND_PRIORITY_NORMAL,

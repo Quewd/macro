@@ -26,7 +26,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import EmptyStateCalendarSearchGraphic from '@design/empty-state-calendar-search.svg';
 import type { EntityData, WithSearch } from '@entity';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
 import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import { Popover } from '@kobalte/core/popover';
@@ -37,6 +36,7 @@ import {
   validateSearchServiceText,
 } from '@queries/soup/search';
 import { Button, cn, EmptyStatePanel, MenuLayer } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

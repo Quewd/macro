@@ -1,9 +1,9 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobile } from '@core/mobile/isMobile';
-import XIcon from '@icon/system/regular/x.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, cn, Tabs } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

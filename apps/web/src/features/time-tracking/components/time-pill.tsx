@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import { propertyPillClasses } from '@property/extractors/property-pill-classes';
+import { CalendarIcon } from '@ui/icons';
 import { type JSX, Match, Show, Switch, splitProps } from 'solid-js';
 import { formatLength } from '../core/format-length';
 import { formatNextPlan } from './plan-text';

@@ -11,15 +11,17 @@ import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
-import MessageIcon from '@icon/system/regular/chat-circle.svg';
-import MoreIcon from '@icon/system/regular/dots-three.svg';
-import EmailIcon from '@icon/system/regular/envelope-simple.svg';
-import DocumentIcon from '@icon/system/regular/file-text.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import TaskIcon from '@icon/system/regular/list-checks.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
+import {
+  CalendarIcon,
+  FileIcon as DocumentIcon,
+  EmailIcon,
+  ChannelIcon as HashIcon,
+  ChatIcon as MessageIcon,
+  MoreIcon,
+  CallIcon as PhoneIcon,
+  TaskIcon,
+} from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
 import { MobileCreateButton } from './MobileCreateButton';
 import {

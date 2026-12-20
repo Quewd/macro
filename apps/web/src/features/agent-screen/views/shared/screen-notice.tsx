@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import InfoIcon from '@icon/system/regular/info.svg';
+import { InfoIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { ScreenError } from '../../transports/types';

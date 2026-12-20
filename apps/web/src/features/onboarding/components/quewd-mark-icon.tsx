@@ -17,7 +17,7 @@ export function QuewdMarkTile() {
   return (
     <div
       aria-hidden="true"
-      class="flex size-16 items-center justify-center rounded-[18px] text-white"
+      class="flex size-16 items-center justify-center rounded-[18px] text-on-accent"
       style={{
         background: 'var(--quewd-glass-blue-face)',
         'box-shadow': 'var(--quewd-glass-blue-shadow)',

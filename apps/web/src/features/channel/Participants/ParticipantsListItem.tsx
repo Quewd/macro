@@ -1,9 +1,9 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName, getShownEmailFor, tryQuewdId } from '@core/user';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
-import IconX from '@icon/system/regular/x.svg';
 import type { ChannelParticipant } from '@queries/channel/types';
 import { Badge, Button, Item } from '@ui';
+import { CloseIcon as IconX } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function ParticipantsListItem(props: {

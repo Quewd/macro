@@ -1,5 +1,5 @@
-import LockIcon from '@icon/system/regular/lock-simple.svg';
 import { cn } from '@ui';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { IMPORT_SECURITY_NOTE } from '../core/providers';
 
 export function SecurityNote(props: { class?: string }) {

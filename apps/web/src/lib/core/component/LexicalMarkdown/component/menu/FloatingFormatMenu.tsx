@@ -11,11 +11,8 @@ import { debouncedDependent } from '@core/util/debounce';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import TextCode from '@icon/system/regular/code.svg';
 import CodeBlock from '@icon/system/regular/code-block.svg';
-import DotsThreeLarge from '@icon/system/regular/dots-three.svg';
 import BrokenLinkIcon from '@icon/system/regular/link-break.svg';
-import LinkIcon from '@icon/system/regular/link-simple.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
-import ListChecks from '@icon/system/regular/list-checks.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
 import TextHighlight from '@icon/system/regular/paint-roller.svg';
 import Quote from '@icon/system/regular/quotes.svg';
@@ -30,6 +27,11 @@ import TextSuper from '@icon/system/regular/text-superscript.svg';
 import TextT from '@icon/system/regular/text-t.svg';
 import TextUnderline from '@icon/system/regular/text-underline.svg';
 import { Button, Dropdown, SingleSelectCheck, Toolbar } from '@ui';
+import {
+  MoreIcon as DotsThreeLarge,
+  LinkIcon,
+  TaskIcon as ListChecks,
+} from '@ui/icons';
 import {
   COMMAND_PRIORITY_HIGH,
   FORMAT_TEXT_COMMAND,

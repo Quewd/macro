@@ -1,11 +1,10 @@
 import { inEnglishWhen, t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobile } from '@core/mobile/isMobile';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { RadioGroup as KobalteRadioGroup } from '@kobalte/core/radio-group';
 import type { CalendarRsvpScope } from '@service-email/client';
 import { Button, Dialog, Panel, RadioGroup } from '@ui';
+import { CheckIcon, CloseIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 
 function scopeOptions(): { scope: CalendarRsvpScope; label: string }[] {

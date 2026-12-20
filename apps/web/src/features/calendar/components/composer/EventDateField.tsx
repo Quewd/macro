@@ -1,9 +1,9 @@
 import { dateLabelFormatter } from '@app/components/date-time-range/time-input';
 import { formatLocalDate, parseLocalDate } from '@core/util/local-date';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import { Popover } from '@kobalte/core/popover';
 import { MenuLayer } from '@ui';
 import { Calendar } from '@ui/components/Calendar';
+import { CalendarIcon as CalendarBlankIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal } from 'solid-js';
 

@@ -1,9 +1,9 @@
 import { Bar } from '@core/component/TopBar/Bar';
 import Refresh from '@icon/system/regular/arrow-clockwise.svg?component-solid';
-import Copy from '@icon/system/regular/copy.svg?component-solid';
 import { useContactDirectoryWindow } from '@queries/contacts/use-directory';
 import { useHistoryQuery } from '@queries/history/history';
 import { Button, Layer } from '@ui';
+import { CopyIcon as Copy } from '@ui/icons';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import { ContactDirectoryInspector } from './ContactDirectoryInspector';
 

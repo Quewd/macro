@@ -1,9 +1,8 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { deepEqual } from '@core/util/compareUtils';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, cn, RadioGroup, TextField } from '@ui';
+import { NewIcon as PlusIcon, AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   type Knob,

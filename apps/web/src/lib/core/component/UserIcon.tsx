@@ -18,8 +18,8 @@ import {
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import Trash from '@icon/system/regular/trash.svg?component-solid';
 import { Avatar, type AvatarSize, cn } from '@ui';
+import { TrashIcon as Trash } from '@ui/icons';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 import { BotMarkAvatar } from './BotMarkAvatar';
 import { firstPartyBotMark } from './firstPartyBotMark';

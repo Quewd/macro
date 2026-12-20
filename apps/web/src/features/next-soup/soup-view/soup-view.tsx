@@ -104,15 +104,13 @@ import {
 } from '@entity';
 import type { SoupRowFamily } from '@entity/composed/list-entity/row-geometry';
 import ChevronRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import Spinner from '@icon/system/regular/spinner.svg';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
 import { Telemetry } from '@quewd/observability';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn, Layer } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import { CheckIcon, InfoIcon, LoadingIcon as Spinner } from '@ui/icons';
 import {
   type Accessor,
   batch,

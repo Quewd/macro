@@ -1,6 +1,6 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as X } from '@ui/icons';
 
 export function SchedulingDrawerHeader(props: {
   title: string;

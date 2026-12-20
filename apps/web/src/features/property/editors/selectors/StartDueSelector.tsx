@@ -5,11 +5,9 @@ import {
   useDateSearch,
 } from '@core/util/dateSearch/useDateSearch';
 import { useKeyPressed } from '@core/util/useKeyPressed';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { cn } from '@ui';
+import { CalendarIcon, SearchIcon, CloseIcon as XIcon } from '@ui/icons';
 import { differenceInCalendarDays, format } from 'date-fns';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import { useSearchInputFocus } from '../../utils/focus';

@@ -3,11 +3,13 @@ import type { SplitFileMenuActionGroups } from '@components/app/split-layout/con
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Share from '@icon/share.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
-import Rename from '@icon/system/regular/pencil-line.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
 import { Dropdown } from '@ui';
+import {
+  MoreIcon as DotsThree,
+  EditIcon as Rename,
+  ShareIcon as Share,
+  AgentIcon as Sparkle,
+} from '@ui/icons';
 import { createEffect, createMemo, For, on, onCleanup, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

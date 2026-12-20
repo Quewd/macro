@@ -1,11 +1,9 @@
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Collapsible } from '@kobalte/core/collapsible';
 import { Select } from '@kobalte/core/select';
 import { Button, Checkbox, Layer } from '@ui';
+import { CheckIcon, NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   batch,
   createEffect,

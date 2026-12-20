@@ -6,12 +6,7 @@ import {
   NO_LINK_SHARE,
 } from '@core/component/TopBar/linkShare';
 import { getWebOrigin } from '@core/util/webOrigin';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useDeleteTeamMutation,
   useLeaveTeamMutation,
@@ -19,6 +14,13 @@ import {
 } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
 import { Button, CopyButton, Dialog, Panel, Tabs, Tooltip } from '@ui';
+import {
+  CheckIcon,
+  CopyIcon,
+  LoadingIcon as SpinnerIcon,
+  TrashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import {
   SettingsCard,

@@ -1,6 +1,6 @@
 import { focusInput } from '@core/directive/focusInput';
-import IconPlus from '@icon/system/regular/plus.svg';
 import { cn } from '@ui';
+import { NewIcon as IconPlus } from '@ui/icons';
 import { type JSX, splitProps } from 'solid-js';
 
 type ThreadReplyButtonProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> & {

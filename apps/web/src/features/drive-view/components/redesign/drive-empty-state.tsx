@@ -3,13 +3,15 @@ import { t } from '@app/lib/i18n';
 import EmptyStateFolderGraphic from '@design/empty-state-folder.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import FilePlusIcon from '@icon/system/regular/file-plus.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Button, EmptyStatePanel } from '@ui';
+import {
+  NewFolderIcon as FolderPlusIcon,
+  FilterIcon as FunnelIcon,
+  SearchIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { For, Match, Switch } from 'solid-js';
 import type { DriveViewMode } from '../../core/drive-view-mode';
 

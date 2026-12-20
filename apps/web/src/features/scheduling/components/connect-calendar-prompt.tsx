@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import { Button } from '@ui';
+import { CalendarIcon } from '@ui/icons';
 
 /** A personal booking page starts only once a calendar is connected. */
 export function ConnectCalendarPrompt(props: { onConnect: () => void }) {

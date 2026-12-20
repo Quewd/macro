@@ -14,9 +14,9 @@ import { touchHandler } from '@core/directive/touchHandler';
 import { isMobile } from '@core/mobile/isMobile';
 import { deepEqual } from '@core/util/compareUtils';
 import type { EntityData } from '@entity';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { cn, Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import {
   type Accessor,
   children,

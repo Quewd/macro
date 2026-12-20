@@ -1,11 +1,13 @@
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
 import LinkBreakIcon from '@icon/system/regular/link-break.svg';
-import PencilSimpleIcon from '@icon/system/regular/pencil-simple.svg';
 import PowerIcon from '@icon/system/regular/power.svg';
 import { Dropdown } from '@ui';
+import {
+  MoreIcon as DotsThreeIcon,
+  SettingsIcon as GearIcon,
+  EditIcon as PencilSimpleIcon,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 

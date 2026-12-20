@@ -34,13 +34,8 @@ import { isMobile } from '@core/mobile/isMobile';
 import { friendlyError } from '@core/util/friendlyError';
 import { openExternalUrl } from '@core/util/url';
 import ArrowBendUpRightIcon from '@icon/system/regular/arrow-bend-up-right.svg';
-import DownloadSimpleIcon from '@icon/system/regular/download-simple.svg';
 import ExclamationIcon from '@icon/system/regular/exclamation-mark.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilSimpleIcon from '@icon/system/regular/pencil-simple.svg';
 import SidePanelIcon from '@icon/system/regular/sidebar-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { useVisibleCalendarsQuery } from '@queries/calendar/calendars';
 import { useDeleteCalendarEventMutation } from '@queries/calendar/mutations';
@@ -55,6 +50,13 @@ import {
   RadioGroup,
   useImperativeDialog,
 } from '@ui';
+import {
+  CloseIcon,
+  DownloadIcon as DownloadSimpleIcon,
+  LinkIcon,
+  EditIcon as PencilSimpleIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 
 interface SelectedEventDetailsProps {

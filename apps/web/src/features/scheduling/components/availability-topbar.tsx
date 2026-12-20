@@ -1,7 +1,7 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
-import Info from '@icon/system/regular/info.svg';
 import { Button } from '@ui';
+import { InfoIcon as Info } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function AvailabilityTopBar(props: {

@@ -1,6 +1,6 @@
 import { useChannel } from '@core/context/channels';
-import ChannelIcon from '@icon/system/regular/hash-straight.svg';
 import { Avatar } from '@ui';
+import { ChannelIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { MessageTime } from '../components/MessageTime';
 

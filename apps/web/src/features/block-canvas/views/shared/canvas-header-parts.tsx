@@ -19,9 +19,11 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
 import { useCopyLink } from '@core/util/useCopyLink';
 import { downloadFile } from '@filesystem/download';
-import IconShared from '@icon/share.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import { createCallback } from '@solid-primitives/rootless';
+import {
+  DownloadIcon as DownloadSimple,
+  ShareIcon as IconShared,
+} from '@ui/icons';
 import type { CanvasDocumentChrome } from '../../component/CanvasDocument';
 import { URL_PARAMS } from '../../constants';
 

@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { useUserId } from '@core/context/user';
 import ArrowsDownUpIcon from '@icon/system/regular/arrows-down-up.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { useQuery } from '@tanstack/solid-query';
 import { Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import { OwnerOnlyNote, PersonRow } from '../../components/people-parts';

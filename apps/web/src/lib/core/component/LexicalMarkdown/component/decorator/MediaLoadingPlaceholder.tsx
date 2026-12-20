@@ -7,10 +7,12 @@
  * collapses to a stack of dots.
  */
 
-import VideoIcon from '@icon/system/regular/file-video.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import { cn } from '@ui';
+import {
+  ImageIcon,
+  LoadingIcon as LoadingSpinner,
+  VideoFileIcon as VideoIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function MediaLoadingPlaceholder(props: {

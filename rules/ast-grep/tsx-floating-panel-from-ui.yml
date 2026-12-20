@@ -1,0 +1,120 @@
+id: tsx-floating-panel-from-ui
+language: tsx
+severity: error
+message: Build menus and popovers from `@ui` (`Dropdown`, `Popover`), not straight on Kobalte.
+note: |-
+  Rule FE-40/FE-67 (Eric 2026-12-19: the search dropdown, settings menu and
+  task cards were each built page by page and did not match). `Dropdown` and
+  `Popover` paint the shared `menu-panel` chrome, layer, motion and dismissal;
+  a page that imports `@kobalte/core/popover` or `@kobalte/core/dropdown-menu`
+  styles its own copy. The files listed under `ignores` predate the rule:
+  remove one when it moves to `@ui`, never add one.
+files:
+  - apps/web/src/**
+ignores:
+  - apps/web/src/components/ui/**
+  - apps/web/src/**/*.test.tsx
+  - apps/web/src/**/browser-test/**
+  # Files that predate the rule (burn down; never add).
+  - apps/web/src/components/app/sidebar-next/return-to-call-button.tsx
+  - apps/web/src/components/date-time-range/date-field.tsx
+  - apps/web/src/components/date-time-range/DesktopCalendarTime.tsx
+  - apps/web/src/components/date-time-range/time-input.tsx
+  - apps/web/src/features/agents-view/components/conversation-sections/move-menu.tsx
+  - apps/web/src/features/agents-view/components/conversation-sections/section-menu.tsx
+  - apps/web/src/features/agents-view/views/mobile/model-selector.tsx
+  - apps/web/src/features/agents-view/views/model-selector/desktop-model-selector.tsx
+  - apps/web/src/features/block-ai/components/paint-swatch.tsx
+  - apps/web/src/features/block-call/component/CallRecording/CallRecordingControls.tsx
+  - apps/web/src/features/block-canvas/components/inspector-color-field.tsx
+  - apps/web/src/features/block-canvas/views/insert-menu.tsx
+  - apps/web/src/features/block-code/component/CodeFileTypeChip.tsx
+  - apps/web/src/features/block-fig/components/component-picker.tsx
+  - apps/web/src/features/block-fig/components/editor-menu.tsx
+  - apps/web/src/features/block-fig/components/effect-controls.tsx
+  - apps/web/src/features/block-fig/components/fig-context-menu.tsx
+  - apps/web/src/features/block-fig/components/font-picker.tsx
+  - apps/web/src/features/block-fig/components/prototype-panel.tsx
+  - apps/web/src/features/block-fig/components/style-control.tsx
+  - apps/web/src/features/block-fig/components/swatch-popover.tsx
+  - apps/web/src/features/block-fig/components/type-settings.tsx
+  - apps/web/src/features/block-fig/components/variable-controls.tsx
+  - apps/web/src/features/block-form/components/builder/option-list-editor.tsx
+  - apps/web/src/features/block-md/views/shared/task-header-row.tsx
+  - apps/web/src/features/block-pptx/components/comments-pane.tsx
+  - apps/web/src/features/block-pptx/components/effects-pane.tsx
+  - apps/web/src/features/block-pptx/components/format-pane.tsx
+  - apps/web/src/features/block-pptx/components/ribbon/controls.tsx
+  - apps/web/src/features/block-pptx/components/ribbon/font-controls.tsx
+  - apps/web/src/features/block-pptx/components/ribbon/picture-format-tab.tsx
+  - apps/web/src/features/block-pr/component/PrLinks.tsx
+  - apps/web/src/features/block-spreadsheet/components/TableFilterPanel.tsx
+  - apps/web/src/features/calendar-view/components/CalendarSearch.tsx
+  - apps/web/src/features/calendar-view/components/CalendarSidebar.tsx
+  - apps/web/src/features/calendar-view/components/EventGuests.tsx
+  - apps/web/src/features/calendar-view/components/SelectedEventDetails.tsx
+  - apps/web/src/features/calendar-view/components/TeamOooMemberPicker.tsx
+  - apps/web/src/features/calendar-view/views/booking-links-section.tsx
+  - apps/web/src/features/calendar-view/views/composer/CalendarComposerSurface.tsx
+  - apps/web/src/features/calendar-view/views/session-details.tsx
+  - apps/web/src/features/calendar-view/views/task-drop-question.tsx
+  - apps/web/src/features/calendar/components/calendar-color-picker.tsx
+  - apps/web/src/features/calendar/components/composer/desktop/ComposerGuestSelect.tsx
+  - apps/web/src/features/calendar/components/composer/desktop/DesktopDateGroup.tsx
+  - apps/web/src/features/calendar/components/composer/EventComposerPopoverPortal.tsx
+  - apps/web/src/features/calendar/components/composer/EventDateField.tsx
+  - apps/web/src/features/calendar/components/composer/EventPropertyPills.tsx
+  - apps/web/src/features/calendar/components/composer/guests/ComposerGuests.tsx
+  - apps/web/src/features/calendar/components/composer/when/DesktopWhen.tsx
+  - apps/web/src/features/calendar/components/month-picker/MonthPickerPopover.tsx
+  - apps/web/src/features/channel-notification-stacks/views/notification-list.tsx
+  - apps/web/src/features/channel/Call/components/CallMoreMenu.tsx
+  - apps/web/src/features/channel/Call/components/CallReactionMenu.tsx
+  - apps/web/src/features/channel/Call/views/ActiveCallPopover.tsx
+  - apps/web/src/features/channel/Call/views/CallMediaPermissionHelp.tsx
+  - apps/web/src/features/channel/Call/views/CallParticipantTiles.tsx
+  - apps/web/src/features/channel/Call/views/CallParticipantVolume.tsx
+  - apps/web/src/features/channel/Message/EmojiReactionPopover.tsx
+  - apps/web/src/features/channel/Message/ReactionChip.tsx
+  - apps/web/src/features/channels-view/components/rail/next/ChannelLabelRows.tsx
+  - apps/web/src/features/channels-view/components/rail/next/ChannelSectionMenu.tsx
+  - apps/web/src/features/crm/components/record-archived-status.tsx
+  - apps/web/src/features/database-query/components/query-database-picker.tsx
+  - apps/web/src/features/database-query/views/live-question.tsx
+  - apps/web/src/features/database/components/board-lane-header.tsx
+  - apps/web/src/features/database/components/database-column-header.tsx
+  - apps/web/src/features/database/components/database-relation-cell.tsx
+  - apps/web/src/features/database/components/grid-cell.tsx
+  - apps/web/src/features/database/components/option-editor.tsx
+  - apps/web/src/features/database/components/view-control-popover.tsx
+  - apps/web/src/features/entity-appearance/views/appearance-editor.tsx
+  - apps/web/src/features/entity/composed/list-entity/foreign.tsx
+  - apps/web/src/features/integrations/import-linear/assignee-picker.tsx
+  - apps/web/src/features/meetings/views/meeting-invite.tsx
+  - apps/web/src/features/onboarding/views/team-step.tsx
+  - apps/web/src/features/property/tags/TagPicker.tsx
+  - apps/web/src/features/routines/components/routine-search-menu.tsx
+  - apps/web/src/features/routines/components/routine-step-knobs.tsx
+  - apps/web/src/features/routines/components/routine-trigger-filters.tsx
+  - apps/web/src/features/routines/components/routine-triggers.tsx
+  - apps/web/src/features/routines/routine-apps.tsx
+  - apps/web/src/features/saved-views/components/saved-view-dialog.tsx
+  - apps/web/src/features/scheduling/components/availability-month-picker.tsx
+  - apps/web/src/features/scheduling/components/availability-panel.tsx
+  - apps/web/src/features/scheduling/components/booking-field-info.tsx
+  - apps/web/src/features/scheduling/components/bookings-date-range.tsx
+  - apps/web/src/features/scheduling/components/event-editor.tsx
+  - apps/web/src/features/scheduling/components/scheduling-filters.tsx
+  - apps/web/src/features/settings/Appearance.tsx
+  - apps/web/src/features/theme/components/ColorPickerPopover.tsx
+  - apps/web/src/features/time-tracking/views/running-timer-rail.tsx
+  - apps/web/src/features/time-tracking/views/task-time-desktop.tsx
+  - apps/web/src/features/time-tracking/views/tasks-time.tsx
+  - apps/web/src/features/time-tracking/views/week-cell.tsx
+  - apps/web/src/lib/core/comments/MinimizedThreads.tsx
+rule:
+  kind: string_fragment
+  regex: ^@kobalte/core/(popover|dropdown-menu)$
+  inside:
+    kind: import_statement
+    stopBy: end

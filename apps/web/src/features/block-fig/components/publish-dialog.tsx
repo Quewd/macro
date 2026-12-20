@@ -8,8 +8,8 @@ import type {
   AssetChange,
   LibraryStatus,
 } from '@core/fig-engine/library-types';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 

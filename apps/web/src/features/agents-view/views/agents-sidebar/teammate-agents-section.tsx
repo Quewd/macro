@@ -23,9 +23,6 @@ import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { agentInitial } from '@core/user/agent-initial';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { getTypingUsers } from '@queries/messages/typing';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import {
@@ -35,6 +32,11 @@ import {
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Key } from '@solid-primitives/keyed';
 import { cn, Dropdown, pressHandlers } from '@ui';
+import {
+  MoreIcon as DotsThreeIcon,
+  NewIcon as PlusIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   createEffect,
   createMemo,

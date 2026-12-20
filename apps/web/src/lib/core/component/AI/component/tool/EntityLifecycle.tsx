@@ -1,8 +1,4 @@
 import { ItemPreview } from '@core/component/ItemPreview';
-import Copy from '@icon/system/regular/copy.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
-import ShareNetwork from '@icon/system/regular/share-network.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import type {
   DuplicableEntityType,
   RenameableEntityType,
@@ -11,6 +7,12 @@ import type {
   TrashableEntityType,
 } from '@service-cognition/generated/tools/types';
 import type { ItemType } from '@service-storage/client';
+import {
+  CopyIcon as Copy,
+  EditIcon as PencilSimple,
+  ShareIcon as ShareNetwork,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, For, Show, Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

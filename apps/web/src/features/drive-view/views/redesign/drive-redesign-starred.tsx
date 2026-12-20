@@ -7,9 +7,9 @@ import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import { fireAndForget } from '@core/util/fireAndForget';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { Button, Tooltip } from '@ui';
+import { StarFilledIcon as StarFillIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

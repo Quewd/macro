@@ -2,7 +2,6 @@ import { HoverCard } from '@core/component/HoverCard';
 import { openExternalUrl } from '@core/util/url';
 import { useNativeSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import OpenIcon from '@icon/system/regular/arrows-out.svg';
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import {
   $isBookingLinkMentionNode,
   BACKGROUND_UPDATE_TAGS,
@@ -10,6 +9,7 @@ import {
   parseBookingUrl,
 } from '@quewd/lexical-core';
 import { cn, Surface } from '@ui';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import {
   $getNodeByKey,
   COMMAND_PRIORITY_NORMAL,

@@ -5,9 +5,11 @@ import { toast } from '@core/component/Toast/Toast';
 import { getShareDrawerRecipientInput } from '@core/component/TopBar/ShareButton';
 import { useBlockDocumentDownloadName } from '@core/util/currentBlockDocumentName';
 import { downloadFile } from '@filesystem/download';
-import IconShared from '@icon/share.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import { createCallback } from '@solid-primitives/rootless';
+import {
+  DownloadIcon as DownloadSimple,
+  ShareIcon as IconShared,
+} from '@ui/icons';
 import { useGetFileBlob } from '../../signal/blockData';
 
 /** The unknown file block's title menu operations and named header actions. */

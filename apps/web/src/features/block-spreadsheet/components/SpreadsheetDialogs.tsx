@@ -1,9 +1,8 @@
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import Swap from '@icon/system/regular/swap.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { SearchIcon as MagnifyingGlass, CloseIcon as X } from '@ui/icons';
 import { createEffect, createSignal, on, Show } from 'solid-js';
 import type { FindOptions } from '../core/sheet-operations';
 import { SpreadsheetDialog as Dialog } from './SpreadsheetDialog';

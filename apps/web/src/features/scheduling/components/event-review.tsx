@@ -1,10 +1,9 @@
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
-import Copy from '@icon/system/regular/copy.svg';
 import Power from '@icon/system/regular/power.svg';
 import Question from '@icon/system/regular/question.svg';
 import Warning from '@icon/system/regular/warning.svg';
 import { CopyButton } from '@ui';
+import { CalendarIcon as CalendarBlank, CopyIcon as Copy } from '@ui/icons';
 import {
   type Component,
   createSignal,

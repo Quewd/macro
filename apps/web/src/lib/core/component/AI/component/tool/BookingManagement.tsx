@@ -1,4 +1,4 @@
-import Calendar from '@icon/system/regular/calendar.svg';
+import { CalendarIcon as Calendar } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

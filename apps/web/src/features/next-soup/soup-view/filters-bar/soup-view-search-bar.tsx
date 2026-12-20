@@ -29,10 +29,9 @@ import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import type { ValidHotkey } from '@core/hotkey/types';
 import { typesAnAddress } from '@core/util/member-address-match';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import XIcon from '@icon/system/regular/x.svg?component-solid';
 import { markdownToSearchText } from '@quewd/lexical-core/utils/parsers';
 import { cn, Hotkey, Tooltip } from '@ui';
+import { SearchIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   $getRoot,
   $getSelection,

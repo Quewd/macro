@@ -10,7 +10,6 @@ import DotsIcon from '@icon/system/regular/dots-six-vertical.svg';
 import RowsIcon from '@icon/system/regular/rows.svg';
 import RowsPlusBottomIcon from '@icon/system/regular/rows-plus-bottom.svg';
 import RowsPlusTopIcon from '@icon/system/regular/rows-plus-top.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import {
   $computeTableMap,
   $createTableSelection,
@@ -28,6 +27,7 @@ import {
 } from '@lexical/table';
 import { createCallback } from '@solid-primitives/rootless';
 import { Layer } from '@ui';
+import { TrashIcon } from '@ui/icons';
 import {
   $getNearestNodeFromDOMNode,
   $getNodeByKey,

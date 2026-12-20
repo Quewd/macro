@@ -1,7 +1,7 @@
 import type { BackgroundEffect } from '@core/media/background-effect';
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Image from '@icon/system/regular/image.svg';
 import { Dropdown } from '@ui';
+import { ImageIcon as Image } from '@ui/icons';
 import { createUniqueId, For, type JSX, Show } from 'solid-js';
 import { RecentBackgroundImages } from './recent-background-images';
 

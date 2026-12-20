@@ -4,16 +4,18 @@ import { toast } from '@core/component/Toast/Toast';
 import clickOutside from '@core/directive/clickOutside';
 import { useUnfurl } from '@core/signal/unfurl';
 import { openExternalUrl } from '@core/util/url';
-import NewTab from '@icon/system/regular/arrow-square-out.svg';
 import Check from '@icon/system/regular/check-circle.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import Link from '@icon/system/regular/link.svg';
 import Trash from '@icon/system/regular/link-break.svg';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
 import LinkText from '@icon/system/regular/text-t.svg';
 import { mergeRegister } from '@lexical/utils';
 import type { GetUnfurlResponse } from '@service-unfurl/generated/schemas/getUnfurlResponse';
 import { Button, CopyButton, Surface } from '@ui';
+import {
+  CopyIcon as Copy,
+  LinkIcon as Link,
+  OpenExternalIcon as NewTab,
+  EditIcon as Pencil,
+} from '@ui/icons';
 import {
   COMMAND_PRIORITY_CRITICAL,
   COMMAND_PRIORITY_HIGH,

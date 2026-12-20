@@ -1,8 +1,7 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Input, type InputProps } from '@ui';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Index, Match, Show, Switch } from 'solid-js';
 import type {
   Conjunction,

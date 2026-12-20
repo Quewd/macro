@@ -1,5 +1,5 @@
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import { TagDot } from '@property/tags/TagDot';
+import { EditIcon as PencilSimple } from '@ui/icons';
 import { Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

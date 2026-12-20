@@ -1,10 +1,12 @@
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import WarningCircleIcon from '@icon/system/regular/warning-circle.svg';
 import { cn } from '@ui';
+import {
+  ChatIcon as ChatCircleIcon,
+  ChannelIcon as HashIcon,
+  InfoIcon,
+  PrivateIcon as LockIcon,
+} from '@ui/icons';
 import { type JSX, splitProps } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { ImportConversation, ImportJobStatus } from '../context/contracts';

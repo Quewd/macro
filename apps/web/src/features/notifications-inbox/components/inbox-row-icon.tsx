@@ -1,16 +1,18 @@
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg';
 import AtIcon from '@icon/system/regular/at.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
 import ChatsCircleIcon from '@icon/system/regular/chats-circle.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LockKeyIcon from '@icon/system/regular/lock-key.svg';
 import LockKeyOpenIcon from '@icon/system/regular/lock-key-open.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
+import {
+  NotificationsIcon as BellIcon,
+  CalendarIcon as CalendarBlankIcon,
+  ChatIcon as ChatCircleIcon,
+  EmailIcon as EnvelopeIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';
 import type { InboxRow } from '../core/inbox-row';

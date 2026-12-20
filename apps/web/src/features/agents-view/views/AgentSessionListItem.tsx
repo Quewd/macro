@@ -5,7 +5,7 @@ import { openExternalUrl } from '@core/util/url';
 import type { AgentSessionEntity } from '@entity';
 import FilledSparkleIcon from '@icon/system/fill/sparkle-fill.svg?component-solid';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { children, type JSX, Show } from 'solid-js';
 import { AgentSessionCodeDetails } from '../components/AgentSessionCodeDetails';
 import {

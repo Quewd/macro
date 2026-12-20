@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { focusInput } from '@core/directive/focusInput';
 import { isMobile } from '@core/mobile/isMobile';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, cn, Dropdown } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, For, type JSX, onCleanup, Show } from 'solid-js';
 
 export type ComposerAddMenuItem = {

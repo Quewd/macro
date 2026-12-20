@@ -4,10 +4,6 @@ import { t } from '@app/lib/i18n';
 import { useHoldParentHoverCardOpen } from '@core/component/HoverCard';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CheckIcon from '@icon/system/regular/check.svg';
-import DownloadSimpleIcon from '@icon/system/regular/download-simple.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useCopySharedCalendarEventMutation } from '@queries/calendar/copy';
 import {
   isJoinRequestDeclined,
@@ -16,6 +12,12 @@ import {
 } from '@queries/calendar/join-requests';
 import type { CalendarJoinRequestStatus } from '@service-storage/generated/schemas/calendarJoinRequestStatus';
 import { Button } from '@ui';
+import {
+  CheckIcon,
+  DownloadIcon as DownloadSimpleIcon,
+  InviteIcon as UserPlusIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import {
   AddToCalendarButton,

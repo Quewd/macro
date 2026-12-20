@@ -15,8 +15,7 @@ import type {
 } from '@core/fig-engine/prototype-types';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import { LinkIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

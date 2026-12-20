@@ -12,8 +12,7 @@
  */
 
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderOpenIcon from '@icon/system/regular/folder-open.svg';
+import { FolderIcon, FolderIcon as FolderOpenIcon } from '@ui/icons';
 import {
   createContext,
   createMemo,

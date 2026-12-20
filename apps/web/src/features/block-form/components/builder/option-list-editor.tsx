@@ -1,10 +1,10 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import Palette from '@icon/system/regular/palette.svg';
-import X from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { ColorSwatches } from '@property/tags/components/color-swatches';
 import { Key } from '@solid-primitives/keyed';
 import { TagDot } from '@ui';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { FormOption } from '../../core/form-model';
 import { ChoiceMarker } from './choice-marker';

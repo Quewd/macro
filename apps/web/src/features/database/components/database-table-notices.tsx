@@ -1,7 +1,7 @@
 import EyeSlashIcon from '@icon/system/regular/eye-slash.svg';
 import WarningIcon from '@icon/system/regular/warning-circle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /** A column change the server refused. */

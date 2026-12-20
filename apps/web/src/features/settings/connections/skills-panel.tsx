@@ -3,13 +3,12 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import QuewdLogo from '@icon/quewd-logo.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useQuickAccessSkillsQuery } from '@queries/soup/quick-access-skills';
 import { fetchSnippetRaw } from '@queries/storage/snippets';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
-import { useQuery } from '@tanstack/solid-query';
+import { queryOptions, useQuery } from '@tanstack/solid-query';
 import { Button, Dialog, Panel } from '@ui';
+import { CheckIcon, CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import { LogoTile } from './logo-tile';
 import { openInComposer } from './open-in-composer';
@@ -83,18 +82,23 @@ function SkillGroup(props: {
   );
 }
 
+const skillTextOptions = (id: string | undefined, personal: boolean) =>
+  queryOptions({
+    queryKey: ['skills-panel', 'text', id],
+    queryFn: async () =>
+      promptText(await fetchSnippetRaw({ documentId: id ?? '' })),
+    enabled: personal,
+    staleTime: 60_000,
+  });
+
 /** Personal and system skills in two columns; a row opens its card. */
 export function SkillsPanel(props: { rows: Accessor<SkillRow[]> }) {
   const [open, setOpen] = createSignal<SkillRow>();
   const userId = useUserId();
   // A personal skill is a document: its text is what the card shows.
-  const text = useQuery(() => ({
-    queryKey: ['skills-panel', 'text', open()?.id],
-    queryFn: async () =>
-      promptText(await fetchSnippetRaw({ documentId: open()?.id ?? '' })),
-    enabled: open()?.scope === 'personal',
-    staleTime: 60_000,
-  }));
+  const text = useQuery(() =>
+    skillTextOptions(open()?.id, open()?.scope === 'personal')
+  );
   const uninstall = async (row: SkillRow) => {
     const removed = await deleteItem({ itemType: 'document', id: row.id });
     if (!removed) {

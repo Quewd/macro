@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { UnreadIndicator } from '@entity/components/UnreadIndicator';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button, cn, Tooltip } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createSignal, For } from 'solid-js';
 import { type ChannelStack, stackIsUnread } from '../core/channel-stacks';
 import { StackKindIcon } from './stack-kind-icon';

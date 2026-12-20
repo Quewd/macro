@@ -2,16 +2,18 @@ import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
 import ArrowDown from '@icon/system/regular/arrow-down.svg?component-solid';
 import ArrowRight from '@icon/system/regular/arrow-right.svg?component-solid';
 import CaretCircleDown from '@icon/system/regular/caret-circle-down.svg?component-solid';
-import Chat from '@icon/system/regular/chat-circle.svg?component-solid';
 import CheckSquare from '@icon/system/regular/check-square.svg?component-solid';
 import Clipboard from '@icon/system/regular/clipboard.svg?component-solid';
-import Copy from '@icon/system/regular/copy.svg?component-solid';
 import Eraser from '@icon/system/regular/eraser.svg?component-solid';
 import Scissors from '@icon/system/regular/scissors.svg?component-solid';
 import Table from '@icon/system/regular/table.svg?component-solid';
-import Trash from '@icon/system/regular/trash.svg?component-solid';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import XSquare from '@phosphor/x-square.svg?component-solid';
+import {
+  ChatIcon as Chat,
+  CopyIcon as Copy,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { type Component, type JSX, Show } from 'solid-js';
 import type { SpreadsheetCommand } from '../core/toolbar-types';
 

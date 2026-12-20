@@ -2,7 +2,6 @@ import { t } from '@app/lib/i18n';
 import type { FileOperation } from '@components/app/split-layout/components/SplitFileMenu';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Check from '@icon/system/regular/check.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import TerminalWindow from '@icon/system/regular/terminal-window.svg';
 import {
@@ -13,6 +12,7 @@ import type {
   AutoArchivePreferencesBody,
   SessionAutoArchiveResponse,
 } from '@service-agent-harness/client';
+import { CheckIcon as Check } from '@ui/icons';
 import type { Accessor, Component } from 'solid-js';
 import { match } from 'ts-pattern';
 

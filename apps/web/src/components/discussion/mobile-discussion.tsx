@@ -17,9 +17,9 @@ import {
   virtualKeyboardHeight,
   virtualKeyboardVisible,
 } from '@core/mobile/virtualKeyboard';
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
 import type { MessageParent } from '@service-storage/messages';
 import { Button, EmptyStatePanel } from '@ui';
+import { ChatIcon as ChatCircleIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

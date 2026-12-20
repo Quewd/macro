@@ -9,8 +9,8 @@ import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import ChatTeardrop from '@icon/system/regular/chat-teardrop.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg?component-solid';
 import GridIcon from '@icon/system/regular/grid-four.svg';
-import LinkIcon from '@icon/system/regular/link.svg?component-solid';
 import { Button } from '@ui';
+import { LinkIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

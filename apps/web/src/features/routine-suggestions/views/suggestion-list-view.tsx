@@ -1,8 +1,8 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
 import { withKnobValue } from '../../routines/core/knobs';
 import {

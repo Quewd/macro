@@ -12,12 +12,12 @@ import { MobileHeader } from '@components/app/mobile-header/mobile-header';
 import { useUserId } from '@core/context/user';
 import { useAndroidBackNavigation } from '@core/mobile/androidBack';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import {
   useAvailabilityCalendarsQuery,
   useSetAvailabilityCalendarMutation,
 } from '@queries/calendar/availability';
 import { Button, Layer } from '@ui';
+import { NewIcon as Plus } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { MobileBusyCalendars } from './busy-calendars';
 import {

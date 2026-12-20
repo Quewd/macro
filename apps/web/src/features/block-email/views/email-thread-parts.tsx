@@ -11,8 +11,8 @@ import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockw
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import EnvelopeDotIcon from '@icon/system/regular/envelope-dot.svg';
 import EnvelopeOpenIcon from '@icon/system/regular/envelope-open.svg';
-import TaskIcon from '@icon/system/regular/list-checks.svg';
 import { ButtonGroup } from '@ui';
+import { TaskIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import type {
   EmailThreadControlState,

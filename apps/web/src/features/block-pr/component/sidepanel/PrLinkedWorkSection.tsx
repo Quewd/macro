@@ -4,8 +4,8 @@ import { useChannelName } from '@core/context/channels';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import { Button, cn } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { type Component, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   PR_PRIORITY_LABELS,

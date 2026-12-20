@@ -1,9 +1,7 @@
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { isMobile } from '@core/mobile/isMobile';
-import MoreIcon from '@icon/system/regular/dots-three.svg';
-import RenameIcon from '@icon/system/regular/pencil-line.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Dropdown } from '@ui/components/Dropdown';
+import { MoreIcon, EditIcon as RenameIcon, TrashIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import {
   CreateRecordButton,

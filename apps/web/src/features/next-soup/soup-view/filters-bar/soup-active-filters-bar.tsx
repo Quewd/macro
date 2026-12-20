@@ -1,6 +1,5 @@
-import Plus from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn, Dropdown, Layer } from '@ui';
+import { NewIcon as Plus, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import {
   type ConsolidatedFilter,

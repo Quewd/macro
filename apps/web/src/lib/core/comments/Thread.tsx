@@ -8,11 +8,11 @@ import { UserIcon } from '@core/component/UserIcon';
 import { MessageThreadById } from '@core/messages/MessageThread';
 import { buildSimpleEntityUrl } from '@core/util/url';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import Check from '@icon/system/regular/check.svg';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
 import { usePatchThreadMutation } from '@queries/messages/mutations';
 import { markdownToPlainText } from '@quewd/lexical-core';
 import { Button, Layer } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import type { EditorThemeClasses } from 'lexical';
 import {
   type Accessor,

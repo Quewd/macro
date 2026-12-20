@@ -1,13 +1,13 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useSelectedFirst } from '@core/util/useSelectedFirst';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Combobox, useComboboxContext } from '@kobalte/core/combobox';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { makeResizeObserver } from '@solid-primitives/resize-observer';
 import { cn, Layer } from '@ui';
 import { MultiSelectItemContent } from '@ui/components/MultiSelectItemContent';
+import { SearchIcon } from '@ui/icons';
 import {
   applyMultiSelectSelection,
   createMultiSelectIntent,

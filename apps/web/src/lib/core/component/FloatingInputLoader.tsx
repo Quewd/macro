@@ -1,6 +1,6 @@
 import CheckCircle from '@icon/system/regular/check-circle.svg';
-import Spinner from '@icon/system/regular/spinner.svg';
 import { cn } from '@ui';
+import { LoadingIcon as Spinner } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

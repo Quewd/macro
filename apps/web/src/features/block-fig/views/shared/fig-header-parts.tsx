@@ -3,8 +3,10 @@ import type { BlockTool } from '@components/app/block-tool';
 import type { FileOperation } from '@components/app/split-layout/components/SplitFileMenu';
 import { getShareDrawerRecipientInput } from '@core/component/TopBar/ShareButton';
 import { fireAndForget } from '@core/util/fireAndForget';
-import IconShared from '@icon/share.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
+import {
+  DownloadIcon as DownloadSimple,
+  ShareIcon as IconShared,
+} from '@ui/icons';
 
 export interface FigHeaderProps {
   openShare: () => void;

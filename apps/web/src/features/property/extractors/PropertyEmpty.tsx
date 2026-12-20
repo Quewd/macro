@@ -1,10 +1,10 @@
 import NoDueDateIcon from '@icon/system/regular/calendar-slash.svg';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
 import ProjectIcon from '@icon/system/regular/cube-dashed.svg';
-import SourceIcon from '@icon/system/regular/link.svg';
 import PersonIcon from '@icon/system/regular/user-circle-dashed.svg';
 import PriorityNoneIcon from '@icon/wide-priority-none.svg';
 import { cn } from '@ui';
+import { LinkIcon as SourceIcon } from '@ui/icons';
 import { type JSX, Match, Show, Switch } from 'solid-js';
 import { SYSTEM_PROPERTY_IDS } from '../constants';
 

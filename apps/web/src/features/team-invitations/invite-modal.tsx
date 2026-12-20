@@ -2,10 +2,10 @@ import { toast } from '@core/component/Toast/Toast';
 import { useReferralCode } from '@core/context/user';
 import { getWebOrigin } from '@core/util/webOrigin';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { useSendReferralInvitesMutation } from '@queries/team/referrals';
 import { Telemetry } from '@quewd/observability';
 import { Button, Dialog, Input, Panel } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 function parseEmails(raw: string): string[] {

@@ -2,32 +2,34 @@ import { t } from '@app/lib/i18n';
 import settingsNavMessages from '@app/lib/i18n/locales/en/settings-nav';
 import { isNativeStore } from '@core/mobile/isNativeStore';
 import { MOBILE_APP_PUBLISHED } from '@core/mobile/native-update-link';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
 import BugIcon from '@icon/system/regular/bug.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
 import CpuIcon from '@icon/system/regular/cpu.svg';
 import CreditCardIcon from '@icon/system/regular/credit-card.svg';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
 import MobileIcon from '@icon/system/regular/device-mobile-speaker.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import EmailIcon from '@icon/system/regular/envelope-simple.svg';
 import GaugeIcon from '@icon/system/regular/gauge.svg';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
 import KeyboardIcon from '@icon/system/regular/keyboard.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import BotIcon from '@icon/system/regular/robot.svg';
 import StudioIcon from '@icon/system/regular/sliders-horizontal.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import SwatchesIcon from '@icon/system/regular/swatches.svg';
 import TagIcon from '@icon/system/regular/tag-simple.svg';
 import UserIconPhosphor from '@icon/system/regular/user.svg';
 import UserGearIcon from '@icon/system/regular/user-gear.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import UsersThreeIcon from '@icon/system/regular/users-three.svg';
+import {
+  AgentIcon,
+  NotificationsIcon as BellIcon,
+  CalendarIcon,
+  DownloadIcon,
+  EmailIcon,
+  CallIcon as PhoneIcon,
+} from '@ui/icons';
 import { type Component, createMemo } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useHasPermission } from '../context/user';

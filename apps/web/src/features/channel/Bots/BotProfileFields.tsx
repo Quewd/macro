@@ -1,5 +1,5 @@
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { Button } from '@ui';
+import { UploadIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { BotAvatar } from './BotAvatar';
 import type { BotFormErrors, BotFormValues } from './botForm';

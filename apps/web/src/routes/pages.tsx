@@ -95,7 +95,7 @@ export function LoginPopupSuccess() {
   };
 
   return (
-    <div class="h-full overflow-y-auto bg-black">
+    <div class="h-full overflow-y-auto bg-scrim">
       <div class="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
         <LogoIcon class="size-12 text-accent" aria-hidden="true" />
         <h1 class="text-xl font-semibold text-ink">You’re signed in</h1>

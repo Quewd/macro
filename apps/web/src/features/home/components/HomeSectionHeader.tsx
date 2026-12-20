@@ -1,12 +1,14 @@
 import type { SoupSectionHeaderRow } from '@app/features/soup';
 import { t } from '@app/lib/i18n';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
-import PushPinIcon from '@icon/system/regular/push-pin.svg';
 import PushPinSlashIcon from '@icon/system/regular/push-pin-slash.svg';
 import { cn, Dropdown } from '@ui';
+import {
+  CheckIcon,
+  MoreIcon as DotsThreeIcon,
+  FilterIcon as FunnelIcon,
+  PinIcon as PushPinIcon,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import type {
   HomeRecentsGroup,

@@ -15,7 +15,7 @@ export function MobileComposerSend(props: MobileComposerSendProps) {
       variant="primary"
       finish="brand"
       size={state.collapsed() ? 'icon-lg' : 'icon-md'}
-      class="data-disabled:opacity-80 data-disabled:text-white!"
+      class="data-disabled:opacity-80 data-disabled:text-on-accent!"
       aria-label="Send"
       tooltip="Send"
       title={props.blockedReason}

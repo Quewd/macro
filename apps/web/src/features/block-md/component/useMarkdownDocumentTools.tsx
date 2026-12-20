@@ -16,13 +16,15 @@ import { copyBranchNameToClipboard } from '@core/util/branchName';
 import ArrowsInLineHorizontal from '@icon/system/regular/arrows-in-line-horizontal.svg';
 import ArrowsOutLineHorizontal from '@icon/system/regular/arrows-out-line-horizontal.svg';
 import ClockCounterClockwise from '@icon/system/regular/clock-counter-clockwise.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import Download from '@icon/system/regular/download.svg';
 import GitBranch from '@icon/system/regular/git-branch.svg';
-import IconLink from '@icon/system/regular/link.svg';
 import TerminalWindowIcon from '@icon/system/regular/terminal-window.svg';
 import { queryReadyGate } from '@queries/gate';
 import { useDocumentMetadataQuery } from '@queries/storage/document-metadata';
+import {
+  CopyIcon as Copy,
+  DownloadIcon as Download,
+  LinkIcon as IconLink,
+} from '@ui/icons';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 import { useHistory } from '../history/HistoryContext';
 import { markdownWideMode, setMarkdownWideMode } from '../wide-mode';

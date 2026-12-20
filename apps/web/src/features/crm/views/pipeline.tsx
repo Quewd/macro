@@ -3,17 +3,19 @@ import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { InlineTitleEditor } from '@core/component/InlineTitleEditor';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { ActionDialogShell } from '@ui/components/ActionDialogShell';
 import { Button } from '@ui/components/Button';
 import { DeleteDialog } from '@ui/components/DeleteDialog';
 import { Dialog } from '@ui/components/Dialog';
 import { Dropdown } from '@ui/components/Dropdown';
 import { Input } from '@ui/components/Input';
+import {
+  MoreIcon as DotsThreeIcon,
+  DownloadIcon,
+  EditIcon as PencilIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@ui/icons';
 import { createSignal, type JSX, Show } from 'solid-js';
 import type {
   PipelineEditor,

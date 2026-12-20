@@ -1,5 +1,5 @@
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import { Button } from '@ui';
+import { CalendarIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { type AutoReloadBudget, formatCreditBalance } from '../core/usage';
 

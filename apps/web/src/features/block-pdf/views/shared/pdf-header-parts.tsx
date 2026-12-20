@@ -21,11 +21,10 @@ import { blockMetadataSignal } from '@core/signal/load';
 import { useGetPermissions } from '@core/signal/permissions';
 import { useBlockDocumentName } from '@core/util/currentBlockDocumentName';
 import { useCopyLink } from '@core/util/useCopyLink';
-import IconShared from '@icon/share.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import Printer from '@icon/system/regular/printer.svg';
 import { blockNameToItemType } from '@service-storage/itemType';
 import { createCallback } from '@solid-primitives/rootless';
+import { DownloadIcon, ShareIcon as IconShared } from '@ui/icons';
 import { usePdfDocument } from '../../context/pdf-document-context';
 import { LocationType, useCreateShareUrl } from '../../signal/location';
 

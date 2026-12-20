@@ -1,6 +1,6 @@
 import NoteIcon from '@icon/system/regular/note.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { For, onMount, Show } from 'solid-js';
 import type { NoteAnchor, NoteDraft, ReviewNote } from '../core/review-notes';
 

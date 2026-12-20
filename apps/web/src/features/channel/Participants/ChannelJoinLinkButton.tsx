@@ -1,11 +1,9 @@
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { getWebOrigin } from '@core/util/webOrigin';
-import CheckIcon from '@icon/system/regular/check.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { useGetChannelJoinLinkMutation } from '@queries/channel/join-links';
 import { Button } from '@ui';
+import { CheckIcon, LinkIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
 export function ChannelJoinLinkButton(props: {

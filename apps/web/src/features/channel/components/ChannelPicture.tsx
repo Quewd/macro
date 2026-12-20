@@ -1,5 +1,5 @@
-import ChannelIcon from '@icon/system/regular/hash-straight.svg';
 import { cn } from '@ui';
+import { ChannelIcon } from '@ui/icons';
 import { createMemo, createSignal, type JSX, Show } from 'solid-js';
 
 /** Presentation shared by the header, editor, and channel rows. */

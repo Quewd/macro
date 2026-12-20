@@ -19,14 +19,16 @@ import {
 import { useShareModal } from '@core/component/TopBar/shareModal';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ShareIcon from '@icon/share.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { useCallRecordQuery } from '@queries/call/call';
 import { optimisticUpdateSoupItemViewedAt } from '@queries/soup/cache';
 import type { CallRecord } from '@service-storage/generated/schemas/callRecord';
 import { Button } from '@ui';
+import {
+  DownloadIcon,
+  CallIcon as PhoneCallIcon,
+  ShareIcon,
+  LoadingIcon as SpinnerIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   type ComponentProps,

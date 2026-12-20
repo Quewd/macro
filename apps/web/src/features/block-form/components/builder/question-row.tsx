@@ -1,5 +1,5 @@
-import Spinner from '@icon/system/regular/spinner.svg';
 import { Badge, cn } from '@ui';
+import { LoadingIcon as Spinner } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import { DraftInput } from './draft-input';
 import { LiveTextInput } from './live-text-input';

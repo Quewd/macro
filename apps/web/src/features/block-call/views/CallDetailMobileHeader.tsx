@@ -20,7 +20,7 @@ import { getPermissions } from '@core/component/SharePermissions';
 import { getShareDrawerRecipientInput } from '@core/component/TopBar/ShareButton';
 import { useShareModal } from '@core/component/TopBar/shareModal';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ShareIcon from '@icon/share.svg';
+import { ShareIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { CallDetailData } from './CallDetailView';
 

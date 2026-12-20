@@ -2,13 +2,13 @@ import { formatLocale, t } from '@app/lib/i18n';
 import { LoadingSpinner } from '@core/component/LoadingSpinner';
 import { toast } from '@core/component/Toast/Toast';
 import { getDisplayName, tryQuewdId } from '@core/user';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useAccountManagersQuery,
   useRevokeAccountManagerGrantMutation,
 } from '@queries/account-managers/account-managers';
 import type { AccountManagerGrant } from '@service-storage/generated/schemas/accountManagerGrant';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { SettingsCard, SettingsPage } from './primitives';
 

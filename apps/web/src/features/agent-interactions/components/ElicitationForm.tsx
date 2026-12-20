@@ -11,7 +11,6 @@
  * native control does.
  */
 
-import CheckIcon from '@icon/system/regular/check.svg';
 import type {
   ElicitationOption,
   ElicitationProperty,
@@ -19,6 +18,7 @@ import type {
   ElicitationSchema,
 } from '@service-agent-fold/generated/types';
 import { cn } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { match, P } from 'ts-pattern';
 import type {

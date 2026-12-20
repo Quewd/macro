@@ -13,12 +13,11 @@ import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { useTouchOutsideToDismissKeyboard } from '@core/mobile/useTouchOutsideToDismissKeyboard';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import Paperclip from '@icon/system/regular/paperclip.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { ToggleButton as KToggleButton } from '@kobalte/core/toggle-button';
 import { isIOS } from '@solid-primitives/platform';
 import { Button, cn, SendButton, Surface, Tooltip } from '@ui';
+import { MoreIcon as DotsThree, TrashIcon as Trash } from '@ui/icons';
 import type { LexicalEditor } from 'lexical';
 import {
   $getRoot,

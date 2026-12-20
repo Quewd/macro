@@ -1,5 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button, Card } from '@ui';
+import { CheckIcon } from '@ui/icons';
 
 /** A draft that finished while New routine was closed, waiting to be opened. */
 export function RoutineDraftReady(props: {

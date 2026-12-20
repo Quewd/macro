@@ -1,6 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { Button } from '@ui';
+import { CheckIcon, LinkIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { TeamInvite } from '../context/onboarding-context';
 import { ContinueButton, SecondaryButton, SkipButton } from './controls';

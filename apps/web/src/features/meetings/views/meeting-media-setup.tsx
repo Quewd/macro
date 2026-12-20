@@ -3,7 +3,6 @@ import { MediaDevicePicker } from '@core/component/media/media-device-picker';
 import { rememberRecentBackgroundImage } from '@core/component/media/recent-background-images';
 import type { BackgroundEffect } from '@core/media/background-effect';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Image from '@icon/system/regular/image.svg';
 import Microphone from '@icon/system/regular/microphone.svg';
 import MicrophoneSlash from '@icon/system/regular/microphone-slash.svg';
 import Speaker from '@icon/system/regular/speaker-high.svg';
@@ -11,6 +10,7 @@ import VideoCamera from '@icon/system/regular/video-camera.svg';
 import VideoCameraSlash from '@icon/system/regular/video-camera-slash.svg';
 import Warning from '@icon/system/regular/warning-circle.svg';
 import { Button } from '@ui';
+import { ImageIcon as Image } from '@ui/icons';
 import {
   children,
   createEffect,

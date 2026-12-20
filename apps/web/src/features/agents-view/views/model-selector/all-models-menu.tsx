@@ -2,10 +2,9 @@ import { t } from '@app/lib/i18n';
 import { keepSearchFocused } from '@core/component/AI/component/input/model-catalog-search';
 import type { CatalogModelOption } from '@core/component/AI/component/input/modelCatalog';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
-import Check from '@icon/system/regular/check.svg';
-import Search from '@icon/system/regular/magnifying-glass.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Dropdown } from '@ui';
+import { CheckIcon as Check, SearchIcon as Search } from '@ui/icons';
 import { createMemo, createSignal, onMount, Show } from 'solid-js';
 import { modelSelection } from '../../core/model-selection';
 

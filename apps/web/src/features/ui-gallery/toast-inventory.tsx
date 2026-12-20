@@ -3,18 +3,20 @@ import { type ToastContent, ToastType } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import QuewdLogo from '@icon/quewd-logo.svg';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import Bell from '@icon/system/regular/bell.svg';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import ExclamationIcon from '@icon/system/regular/exclamation-mark.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import MicrophoneSlash from '@icon/system/regular/microphone-slash.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import SplitIcon from '@icon/system/regular/square-half.svg';
 import ImportIcon from '@icon/system/regular/tray-arrow-down.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import PhoneIncoming from '@phosphor/phone-incoming.svg';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  NotificationsIcon as Bell,
+  CalendarIcon,
+  EmailIcon as EnvelopeIcon,
+  FolderIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import type { ComponentProps } from 'solid-js';
 
 type PreviewToast = Omit<ComponentProps<typeof ToastContent>, 'toastId'>;

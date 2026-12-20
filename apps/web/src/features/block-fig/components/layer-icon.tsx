@@ -5,7 +5,6 @@ import Circle from '@icon/system/regular/circle.svg';
 import Diamond from '@icon/system/regular/diamond.svg';
 import DiamondsFour from '@icon/system/regular/diamonds-four.svg';
 import FrameCorners from '@icon/system/regular/frame-corners.svg';
-import Hash from '@icon/system/regular/hash.svg';
 import Knife from '@icon/system/regular/knife.svg';
 import LineSegment from '@icon/system/regular/line-segment.svg';
 import PenNib from '@icon/system/regular/pen-nib.svg';
@@ -13,9 +12,9 @@ import Polygon from '@icon/system/regular/polygon.svg';
 import Selection from '@icon/system/regular/selection.svg';
 import Shapes from '@icon/system/regular/shapes.svg';
 import Square from '@icon/system/regular/square.svg';
-import Star from '@icon/system/regular/star.svg';
 import TextT from '@icon/system/regular/text-t.svg';
 import Unite from '@icon/system/regular/unite.svg';
+import { ChannelIcon as Hash, StarIcon as Star } from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

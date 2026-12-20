@@ -3,25 +3,27 @@ import type { NotificationType } from '@core/types';
 import GithubIcon from '@icon/mcp-github.svg';
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg';
 import AtIcon from '@icon/system/regular/at.svg';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
-import ChatIcon from '@icon/system/regular/chat.svg';
 import ChatTeardropIcon from '@icon/system/regular/chat-teardrop.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClockIcon from '@icon/system/regular/clock-clockwise.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FilesIcon from '@icon/system/regular/files.svg';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
-import PhoneIcon from '@icon/system/regular/phone-call.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import type { NotificationStack } from '@notifications';
 import { isEntityDiscussionEvent } from '@notifications/entity-discussion';
 import { cn } from '@ui';
+import {
+  AgentIcon,
+  NotificationsIcon as BellIcon,
+  CalendarIcon as CalendarBlankIcon,
+  ChatIcon,
+  CheckIcon,
+  EmailIcon as EnvelopeIcon,
+  FilesIcon,
+  CallIcon as PhoneIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match, P } from 'ts-pattern';

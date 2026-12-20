@@ -8,10 +8,9 @@ import {
   SubTrigger,
 } from '@core/component/ContextMenu';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
 import BellSlashIcon from '@icon/system/regular/bell-slash.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import { NotificationsIcon as BellIcon, CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { formatSnoozeDeadline, snoozePresets } from '../core/snooze';

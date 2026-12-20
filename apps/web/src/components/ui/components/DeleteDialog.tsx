@@ -1,4 +1,4 @@
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { createSignal, createUniqueId, Show } from 'solid-js';
 import { cn } from '../utils/classname';

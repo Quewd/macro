@@ -1,9 +1,8 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import { MobileHeader } from '@components/app/mobile-header/mobile-header';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon, SearchIcon } from '@ui/icons';
 
 export function MobileRoutinesListHeader(props: {
   onBack(): void;

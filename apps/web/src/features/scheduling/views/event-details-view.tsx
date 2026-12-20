@@ -1,8 +1,8 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import X from '@icon/system/regular/x.svg';
 import { Button, Dialog } from '@ui';
 import { ActionDialogShell } from '@ui/components/ActionDialogShell';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { EventReview } from '../components/event-review';
 import { SchedulingDrawerHeader } from '../components/scheduling-drawer-header';

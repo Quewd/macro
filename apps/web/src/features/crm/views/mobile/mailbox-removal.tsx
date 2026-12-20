@@ -1,8 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button } from '@ui';
+import { MoreIcon as DotsThreeIcon, TrashIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { CrmQuery } from '../../context/crm-sources';
 import type { SharedMailbox } from '../../core/mailbox-removal';

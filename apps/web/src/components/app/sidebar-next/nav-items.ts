@@ -13,19 +13,21 @@ import PhoneCallFillIcon from '@icon/system/fill/phone-call-fill.svg';
 import PlugFillIcon from '@icon/system/fill/plug-fill.svg';
 import AgentFillIcon from '@icon/system/fill/sparkle-fill.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LightbulbIcon from '@icon/system/regular/lightbulb.svg';
-import PasswordIcon from '@icon/system/regular/lock.svg';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import QuotesFillIcon from '@phosphor-fill/quotes-fill.svg';
+import {
+  AgentIcon,
+  CalendarIcon as CalendarBlankIcon,
+  EmailIcon as EnvelopeIcon,
+  PrivateIcon as PasswordIcon,
+  CallIcon as PhoneCallIcon,
+} from '@ui/icons';
 import type { NavIcon } from './nav-glyph';
 import {
   QuewdAssetsIcon,

@@ -1,5 +1,5 @@
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
+import { SearchIcon as MagnifyingGlass } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

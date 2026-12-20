@@ -13,8 +13,7 @@ import {
 } from '@core/util/currentBlockDocumentName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
-import IconShared from '@icon/share.svg';
-import Download from '@icon/system/regular/download.svg';
+import { DownloadIcon as Download, ShareIcon as IconShared } from '@ui/icons';
 import { useGetFileBlob } from '../../signal/blockData';
 
 /**

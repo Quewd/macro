@@ -1,6 +1,4 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Telemetry } from '@quewd/observability';
 import { databaseWebhookUrl } from '@service-storage/databases';
 import type { DatabaseWebhookResponse } from '@service-storage/generated/schemas/databaseWebhookResponse';
@@ -10,6 +8,7 @@ import { CopyButton } from '@ui/components/CopyButton';
 import { Dialog } from '@ui/components/Dialog';
 import { Input } from '@ui/components/Input';
 import { Panel } from '@ui/components/Panel';
+import { CopyIcon, TrashIcon } from '@ui/icons';
 import { createEffect, createSignal, For, on, onCleanup, Show } from 'solid-js';
 import { toast } from '../../../lib/core/component/Toast/Toast';
 import { toViewColumn } from '../../database/queries/column-detail';

@@ -2,11 +2,10 @@ import ArrowDownIcon from '@icon/system/regular/arrow-down.svg';
 import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import EyeSlashIcon from '@icon/system/regular/eye-slash.svg';
 import RowsIcon from '@icon/system/regular/rows.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, buttonClasses } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
+import { TrashIcon, CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, createSignal, type JSX, Show } from 'solid-js';
 import type { DatabaseViewColumn } from '../core/database-view';
 import type {

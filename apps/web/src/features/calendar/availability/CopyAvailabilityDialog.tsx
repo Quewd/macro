@@ -2,10 +2,7 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   ActionDialogShell,
   Button,
@@ -15,6 +12,7 @@ import {
   ToggleSwitch,
   Tooltip,
 } from '@ui';
+import { CheckIcon, CopyIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import {
   AVAILABILITY_RANGE_OPTIONS,

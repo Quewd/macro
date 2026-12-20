@@ -19,7 +19,7 @@ import {
 } from '@core/signal/permissions';
 import { buildSimpleEntityUrl } from '@core/util/url';
 import { useCopyLink } from '@core/util/useCopyLink';
-import IconShared from '@icon/share.svg';
+import { ShareIcon as IconShared } from '@ui/icons';
 import { createMemo } from 'solid-js';
 import { useProjectCreateTools } from '../../component/ProjectCreateMenu';
 

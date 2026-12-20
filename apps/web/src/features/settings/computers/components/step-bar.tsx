@@ -1,7 +1,7 @@
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import MinusIcon from '@icon/system/regular/minus.svg';
 import { cn } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 
 /** Where a step of a multi-step flow is. */

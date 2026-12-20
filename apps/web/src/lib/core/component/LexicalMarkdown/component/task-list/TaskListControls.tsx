@@ -24,11 +24,11 @@ import {
   getTaskPriorityOptionId,
   getTaskStatusOptionId,
 } from '@entity/utils/task-properties';
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import Flag from '@icon/system/regular/flag.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { useSoupItemsQuery } from '@queries/soup/items';
 import { cn } from '@ui';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import type { LexicalEditor, NodeKey } from 'lexical';
 import {
   createEffect,

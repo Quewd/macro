@@ -1,11 +1,10 @@
 import { closeMenuWithoutCreatingEvent } from '@app/features/calendar/utils/open-event-outside-press';
 import { type TranslationKey, t } from '@app/lib/i18n';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import type { ContactFilterSourceFactory } from '@queries/contacts/filter-source';
 import { useContactFilterSource } from '@queries/contacts/use-directory';
 import { Dropdown } from '@ui';
+import { CheckIcon, FilterIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { CalendarPeopleFilterSubmenu } from './CalendarPeopleFilterSubmenu';
 

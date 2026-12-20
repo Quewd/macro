@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button } from '@ui';
+import { SearchIcon } from '@ui/icons';
 /**
  * The phone website's top bar action: Search, as an island. Apart from the
  * top bar so the shell's headers don't load the sidebar's views.

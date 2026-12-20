@@ -10,8 +10,8 @@ import type {
 import type { CalendarTaskItem } from '@app/features/calendar/utils/calendar-task-entity';
 import { formatLocale, t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { PhoneMonthEvent } from '../PhoneMonthEvent';
 import { PhoneMonthTask } from '../PhoneMonthTask';

@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import {
   createSignal,
   type JSX,

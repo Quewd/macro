@@ -4,24 +4,27 @@ import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
-import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import TaskIcon from '@icon/system/regular/check-square.svg';
-import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import MailIcon from '@icon/system/regular/envelope-simple.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import ShareIcon from '@icon/system/regular/user-plus.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Dropdown } from '@ui';
+import { ListTable } from '@ui/components/ListTable';
+import {
+  ChatIcon,
+  CloseIcon,
+  MoreIcon as DotsIcon,
+  DownloadIcon,
+  FolderFilledIcon as FolderFillIcon,
+  FolderIcon,
+  InfoIcon,
+  LinkIcon,
+  EmailIcon as MailIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  SortIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+  TaskIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import {
   askIq,
@@ -93,10 +96,10 @@ export function rowActions(id: string, open: () => void, preview?: () => void) {
  * is dropped for people who ask for less motion.
  */
 export const SELECTED_LOOK =
-  'bg-accent/20 outline-2 -outline-offset-2 outline-accent';
+  'bg-row-selected outline-2 -outline-offset-2 outline-accent';
 /** Selected wins over hover: a hover wash on a selected row would hide the blue. */
 export const selectedLook = (id: string) =>
-  isImportedSelected(id) ? SELECTED_LOOK : 'not-touch:hover:bg-hover';
+  isImportedSelected(id) ? SELECTED_LOOK : 'not-touch:hover:bg-list-row-hover';
 
 export const PRESS_MOTION =
   'not-touch:active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100';
@@ -178,20 +181,13 @@ export function ImportedRow(props: {
       'quewd-trash'
     );
   return (
-    <div
-      role="row"
+    <ListTable.Row
       tabIndex={0}
       {...{ [props.mark]: props.id }}
       data-selected={selected() ? '' : undefined}
-      aria-selected={selected()}
+      selected={selected()}
       title={props.name}
-      class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 px-4 text-left text-sm select-none',
-        'transition-[background-color,transform] duration-100 ease-out',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-        ROW_PRESS_MOTION,
-        selectedLook(props.id)
-      )}
+      class={cn('group/row relative cursor-pointer', ROW_PRESS_MOTION)}
       {...rowActions(props.id, props.open, props.preview)}
     >
       <span
@@ -459,7 +455,7 @@ export function ImportedRow(props: {
           </Dropdown.Content>
         </Dropdown>
       </div>
-    </div>
+    </ListTable.Row>
   );
 }
 
@@ -532,11 +528,7 @@ export function ImportedColumns(props: {
     );
   };
   return (
-    <div
-      role="row"
-      data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-panel px-4"
-    >
+    <ListTable.Header data-imported-columns="" sticky>
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
       <Show when={columns().kind}>
@@ -588,7 +580,7 @@ export function ImportedColumns(props: {
           </Dropdown>
         </Show>
       </div>
-    </div>
+    </ListTable.Header>
   );
 }
 
@@ -769,10 +761,10 @@ export function ImportedCategoryRow(props: {
       data-testid={props.testId}
       onClick={props.onOpen}
       class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 px-4 text-left text-sm select-none',
-        'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-hover',
+        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
+        'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-list-row-hover',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-        'active:bg-accent/20',
+        'active:bg-row-press',
         ROW_PRESS_MOTION
       )}
     >

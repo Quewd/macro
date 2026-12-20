@@ -14,9 +14,9 @@ import type {
 } from '@core/fig-engine/design-types';
 import type { ComponentInfo } from '@core/fig-engine/types';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import DiamondsFour from '@icon/system/regular/diamonds-four.svg';
 import Swap from '@icon/system/regular/swap.svg';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { PropertyInput } from '../core/design-system';
 import { ComponentPicker } from './component-picker';

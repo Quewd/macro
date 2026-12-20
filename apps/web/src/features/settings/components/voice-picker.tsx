@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import StopIcon from '@icon/system/regular/stop.svg';
 import { Combobox } from '@kobalte/core/combobox';
@@ -11,6 +10,7 @@ import {
 } from '@queries/team-agents/voices';
 import type { Voice } from '@service-agent-harness/generated/schemas';
 import { Button, Layer, selectTriggerClasses } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

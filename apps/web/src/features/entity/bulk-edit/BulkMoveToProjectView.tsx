@@ -5,8 +5,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { fireAndForget } from '@core/util/fireAndForget';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
 import { createFolderList } from '@queries/storage/folder-list';
 import { createProject } from '@queries/storage/projects';
 import {
@@ -18,6 +16,7 @@ import {
   createCommandListController,
   Dialog,
 } from '@ui';
+import { FolderIcon, NewFolderIcon as FolderPlusIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

@@ -3,9 +3,9 @@ import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import DatabaseIcon from '@icon/system/regular/database.svg';
 import FunctionIcon from '@icon/system/regular/function.svg';
+import { CheckIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

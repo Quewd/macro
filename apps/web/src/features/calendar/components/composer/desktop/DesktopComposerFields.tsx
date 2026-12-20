@@ -1,6 +1,4 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import LocationIcon from '@icon/system/regular/map-pin.svg';
@@ -8,6 +6,7 @@ import DescriptionIcon from '@icon/system/regular/text-align-left.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoIcon from '@icon/system/regular/video-camera.svg';
 import BriefcaseIcon from '@quewd/entity-icons/svg/briefcase.svg';
+import { NotificationsIcon as BellIcon, CalendarIcon } from '@ui/icons';
 import { type ComponentProps, type JSX, Match, Show, Switch } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { match } from 'ts-pattern';

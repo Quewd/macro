@@ -1,9 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { type HotkeyToken, TOKENS } from '@core/hotkey/tokens';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import {
   Button,
   ButtonGroup,
@@ -11,6 +9,7 @@ import {
   Hotkey,
   Calendar as MiniCalendar,
 } from '@ui';
+import { CalendarIcon, CheckIcon } from '@ui/icons';
 import { createMemo, For, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { useCalendarNavigation } from '../context/calendar-navigation-context';

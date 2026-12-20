@@ -4,10 +4,10 @@ import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsla
 import { getIconConfig } from '@core/component/EntityIcon';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Button, Tabs } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { type Component, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { CrmRecordSection } from '../core/record';

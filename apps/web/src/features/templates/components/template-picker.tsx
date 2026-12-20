@@ -1,11 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { LoadingSpinner } from '@core/component/LoadingSpinner';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FileIcon from '@icon/system/regular/file.svg';
 import LayoutIcon from '@icon/system/regular/layout.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { DropdownSearchInput } from '@property/editors/selectors/PropertyOptionSelector';
 import {
   Button,
@@ -16,6 +12,12 @@ import {
   Dropdown,
   type ManagedDialogProps,
 } from '@ui';
+import {
+  CheckIcon,
+  FileIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import {
   createContext,
   createSignal,

@@ -1,4 +1,4 @@
-import AgentMark from '@icon/system/regular/sparkle.svg';
+import { AgentIcon as AgentMark } from '@ui/icons';
 import type { ComponentProps } from 'solid-js';
 import { ComposerClose } from '../../components/composer/actions/ComposerClose';
 import { DesktopComposerFields } from '../../components/composer/desktop/DesktopComposerFields';

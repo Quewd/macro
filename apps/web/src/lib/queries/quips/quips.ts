@@ -111,59 +111,66 @@ export const useTagQuipsQuery = (tag: Accessor<string>) =>
     )
   );
 
+const quipsSearchOptions = (query: string) => ({
+  queryKey: quipsKeys.search(query).queryKey,
+  queryFn: ({ pageParam }: { pageParam: string }) =>
+    get<SearchResults>(
+      `/search?q=${encodeURIComponent(query)}${pageParam ? `&before=${pageParam}` : ''}`
+    ),
+  initialPageParam: '',
+  getNextPageParam: (page: SearchResults) => page.quips.nextCursor ?? undefined,
+  enabled: query.trim().length >= 2,
+});
+
+const DISCOVER_OPTIONS = {
+  queryKey: quipsKeys.discover.queryKey,
+  queryFn: () => get<Discover>('/discover'),
+  staleTime: 60_000,
+  refetchInterval: 120_000,
+};
+
+const NOTIFICATIONS_OPTIONS = {
+  queryKey: quipsKeys.notifications.queryKey,
+  queryFn: ({ pageParam }: { pageParam: string }) =>
+    get<NotificationPage>(
+      `/notifications${pageParam ? `?before=${pageParam}` : ''}`
+    ),
+  initialPageParam: '',
+  getNextPageParam: (page: NotificationPage) => page.nextCursor ?? undefined,
+};
+
+const UNREAD_OPTIONS = {
+  queryKey: quipsKeys.unread.queryKey,
+  queryFn: () => get<{ unread: number }>('/notifications/unread'),
+  refetchInterval: REFRESH_MS,
+};
+
+const reportsOptions = (enabled: boolean) => ({
+  queryKey: quipsKeys.reports.queryKey,
+  queryFn: () =>
+    throwOnErr(() =>
+      dssFetch<ReportEntry[]>('/quips/reports', { method: 'GET' })
+    ),
+  enabled,
+  retry: false,
+});
+
 /** People and quips matching some words; people come with the first page. */
 export const useQuipsSearchQuery = (query: Accessor<string>) =>
-  useInfiniteQuery(() => ({
-    queryKey: quipsKeys.search(query()).queryKey,
-    queryFn: ({ pageParam }: { pageParam: string }) =>
-      get<SearchResults>(
-        `/search?q=${encodeURIComponent(query())}${pageParam ? `&before=${pageParam}` : ''}`
-      ),
-    initialPageParam: '',
-    getNextPageParam: (page: SearchResults) =>
-      page.quips.nextCursor ?? undefined,
-    enabled: query().trim().length >= 2,
-  }));
+  useInfiniteQuery(() => quipsSearchOptions(query()));
 
 /** Trending tags and people to follow. */
-export const useDiscoverQuery = () =>
-  useQuery(() => ({
-    queryKey: quipsKeys.discover.queryKey,
-    queryFn: () => get<Discover>('/discover'),
-    staleTime: 60_000,
-    refetchInterval: 120_000,
-  }));
+export const useDiscoverQuery = () => useQuery(() => DISCOVER_OPTIONS);
 
 export const useQuipsNotificationsQuery = () =>
-  useInfiniteQuery(() => ({
-    queryKey: quipsKeys.notifications.queryKey,
-    queryFn: ({ pageParam }: { pageParam: string }) =>
-      get<NotificationPage>(
-        `/notifications${pageParam ? `?before=${pageParam}` : ''}`
-      ),
-    initialPageParam: '',
-    getNextPageParam: (page: NotificationPage) => page.nextCursor ?? undefined,
-  }));
+  useInfiniteQuery(() => NOTIFICATIONS_OPTIONS);
 
 /** How many notifications are waiting, for the bell. */
-export const useQuipsUnreadQuery = () =>
-  useQuery(() => ({
-    queryKey: quipsKeys.unread.queryKey,
-    queryFn: () => get<{ unread: number }>('/notifications/unread'),
-    refetchInterval: REFRESH_MS,
-  }));
+export const useQuipsUnreadQuery = () => useQuery(() => UNREAD_OPTIONS);
 
 /** Reports on quips: only the official account may ask (anyone else gets "not found"). */
 export const useQuipsReportsQuery = (enabled: Accessor<boolean>) =>
-  useQuery(() => ({
-    queryKey: quipsKeys.reports.queryKey,
-    queryFn: () =>
-      throwOnErr(() =>
-        dssFetch<ReportEntry[]>('/quips/reports', { method: 'GET' })
-      ),
-    enabled: enabled(),
-    retry: false,
-  }));
+  useQuery(() => reportsOptions(enabled()));
 
 export const useQuipsProfileQuery = (ref: Accessor<string>) =>
   useQuery(() => profileOptions(ref()));

@@ -17,9 +17,8 @@ import {
 } from '@core/util/currentBlockDocumentName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadFile } from '@filesystem/download';
-import IconShared from '@icon/share.svg';
-import Download from '@icon/system/regular/download.svg';
 import { createCallback } from '@solid-primitives/rootless';
+import { DownloadIcon as Download, ShareIcon as IconShared } from '@ui/icons';
 
 /** The image block's title menu operations and named header actions. */
 export function useImageHeaderTools() {

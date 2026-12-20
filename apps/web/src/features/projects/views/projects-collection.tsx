@@ -23,14 +23,13 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { compareDateDesc } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildStartDateDefaultProperty } from '@entity/extractors-property/property-helpers';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue';
 import {
   PROPERTY_OPTION_IDS,
   SYSTEM_PROPERTY_IDS,
 } from '@property/identifiers';
 import { Button, ButtonGroup, Dropdown, Input } from '@ui';
+import { CalendarIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { type Accessor, createSignal, type JSX, Show } from 'solid-js';
 import { ProjectCollectionControls } from '../components/project-collection-controls';
 import { ProjectsEmptyState } from '../components/projects-empty-state';

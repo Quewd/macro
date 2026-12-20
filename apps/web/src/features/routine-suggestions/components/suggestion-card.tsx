@@ -1,9 +1,11 @@
 import { t } from '@app/lib/i18n';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Badge, Button, Card, cn } from '@ui';
+import {
+  CheckIcon,
+  AgentIcon as SparkleIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { type JSX, Match, type ParentProps, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { RoutineSurface } from '../../routines/components/routine-editor';

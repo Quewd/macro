@@ -7,10 +7,9 @@ import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretUpIcon from '@icon/system/regular/caret-up.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Button, cn, Scroll, Tooltip } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
+import { NewIcon as PlusIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createContext,
   createSignal,

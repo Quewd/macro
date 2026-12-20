@@ -19,20 +19,23 @@ import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isNativeStore } from '@core/mobile/isNativeStore';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import EmailIcon from '@icon/system/regular/envelope-simple.svg';
 import GaugeIcon from '@icon/system/regular/gauge.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import UserCircleIcon from '@icon/system/regular/user-circle.svg';
 import { useAiBillingSummaryQuery } from '@queries/auth';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { cn, Dropdown, Hotkey } from '@ui';
+import {
+  ChatIcon,
+  EmailIcon,
+  SettingsIcon as GearIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { CustomizeSidebarModal } from './customize-sidebar-modal';
@@ -158,7 +161,7 @@ function useProfileActions() {
       analytics.track('sidebar_click', { view: 'settings' });
       openSettings();
     },
-    logout: () => void logout(),
+    logout: () => fireAndForget(logout(), 'profile-menu'),
   };
 }
 

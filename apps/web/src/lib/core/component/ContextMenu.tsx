@@ -1,8 +1,6 @@
 import type { HotkeyToken } from '@core/hotkey/tokens';
 import { isMobile } from '@core/mobile/isMobile';
 import CaretRight from '@icon/system/regular/caret-right.svg?component-solid';
-import CheckIcon from '@icon/system/regular/check.svg?component-solid';
-import CopyIcon from '@icon/system/regular/copy.svg?component-solid';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import {
   addCtrlJKMenuNavigation,
@@ -11,6 +9,7 @@ import {
   MenuLayer,
 } from '@ui';
 import { Hotkey } from '@ui/components/Hotkey';
+import { CheckIcon, CopyIcon } from '@ui/icons';
 import { copyFromMenu } from '@ui/utils/announce-copied';
 import { createMenuStack, MenuStackProvider } from '@ui/utils/menuStack';
 import {

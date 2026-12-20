@@ -25,6 +25,14 @@
   --app-border-width: 1px;
   --app-ring-width: 0.5px;
 
+  /* Motion tempo, one set for the whole app: hover and press, most
+     interactions, overlays. Read with `duration-(--duration-base)` and
+     `ease-(--ease-out-quint)`; `menu-open-animation` already uses this curve. */
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 240ms;
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Workspace sidebar geometry. Both icon rails are 26px from the edge.
      Controls align by their centers, independent of glyph or button size. */
   --sidebar-gutter: 0.5rem;
@@ -543,6 +551,32 @@ body.tauri-ios {
   --color-list-selected: var(--color-selected);
   --color-list-selected-highlighted: color-mix(in oklch, var(--color-accent) 16%, transparent);
 
+  /* One list, one surface (Eric 2026-12-19: the Assets column header was a
+     different colour from its rows). A list sits on the panel; its rows and
+     its column header paint the same colour by definition, so `bg-list-header`
+     can never drift from `bg-list-row`. Change the list surface here, once. */
+  --color-list: var(--color-panel);
+  --color-list-row: var(--color-list);
+  --color-list-header: var(--color-list-row);
+  /* Row states, opaque over the list surface so a sticky header and the
+     rows under it stay one colour: hover, the brief press fill, and a chosen
+     row (the Assets blue: 20% accent over the list, with an accent outline).
+     Mixed in sRGB, where a translucent fill composites, so each matches the
+     old `bg-hover` / `bg-accent/20` over the panel. */
+  --color-list-row-hover: color-mix(in srgb, var(--color-list-row) 97%, var(--color-content-0));
+  --color-row-press: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
+  --color-row-selected: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
+  /* Fixed inks that do not follow the theme: white type on the brand blue,
+     on a chosen row and on media (`text-on-accent`), and the black behind
+     media and dimming overlays (`bg-scrim`, `bg-scrim/60`). The default
+     palette is off, so `text-white` / `bg-black` would paint nothing. */
+  --color-on-accent: white;
+  --color-scrim: black;
+  /* Status: a passed due date reads as a soft red everywhere. */
+  --color-overdue: var(--color-failure);
+  --color-overdue-ink: var(--color-failure-ink);
+  --color-overdue-bg: color-mix(in oklch, var(--color-failure) 14%, transparent);
+
   /* Temporary compatibility aliases while component classes migrate. */
   --color-ink-extra-muted: var(--color-ink-subtle);
   --color-button: var(--color-surface);
@@ -564,6 +598,8 @@ body.tauri-ios {
   --color-chat:        var(--color-cyan);
   /* Brand marks of partner agents. */
   --color-brand-claude: #D97757;
+  /* Darker Claude mark for a filled bubble, so white text reads on it. */
+  --color-brand-claude-strong: #c15f3c;
   --color-html:        var(--color-orange);
   --color-note:        var(--color-blue);
   --color-task:        var(--color-green);
@@ -604,6 +640,8 @@ body.tauri-ios {
   --quewd-brand-cyan: #19c2ff;
   --quewd-brand-light: #2fd2f8;
   --quewd-ink-on-accent: #06222e;
+  /* White label and mark on the blue glass face (Send, the Quewd mark). */
+  --quewd-ink-on-glass: #fff;
   /* Deep to azure, stopping short of the cyan, so a white label and icon read
      on the face (5.3:1 at the deep end, 3.0:1 at azure, 2.6:1 at the lightest
      stop; the ink shadow below carries the light end). */
@@ -1251,6 +1289,14 @@ html:not([data-touch-device='true']) {
     --color-input: var(--color-control-raised);
     --color-input-focus: var(--color-control-raised);
   }
+}
+
+/* The one floating-panel chrome: `Dropdown.Content` and `Popover.Content`
+   paint it, so a menu opened from Assets, Tasks or Settings looks the same.
+   `menu-surface` owns fill, glass rim and shadow; this adds the radius,
+   stacking layer and open motion. Change every floating panel here. */
+@utility menu-panel {
+  @apply menu-surface menu-open-animation z-action-menu rounded-xl text-sm outline-none;
 }
 
 /* Shared light-surface edge and ambient shadow from the homepage composer. */
@@ -2172,7 +2218,7 @@ input[type="number"] {
 .quewd-glass-blue.quewd-send-blue {
   isolation: isolate;
   background-image: var(--quewd-glass-blue-face);
-  color: white;
+  color: var(--quewd-ink-on-glass);
   box-shadow: var(--quewd-glass-blue-shadow);
 }
 .quewd-glass-blue.quewd-send-blue svg {

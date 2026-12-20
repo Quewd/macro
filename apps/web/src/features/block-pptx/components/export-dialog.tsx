@@ -6,9 +6,9 @@
 
 import type { DeckOutline } from '@core/pptx-engine/types';
 import { fireAndForget } from '@core/util/fireAndForget';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
+import { CloseIcon as X } from '@ui/icons';
 import { zipSync } from 'fflate';
 import { createSignal, For, Show } from 'solid-js';
 import type { PresentationEngine } from '../context/pptx-editor-context';

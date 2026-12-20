@@ -1,8 +1,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import EmptyStateNoFilterMatchGraphic from '@design/empty-state-no-filter-match.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import type { DatabaseOpsError } from '@service-storage/databases';
 import { Button } from '@ui/components/Button';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import type { Result } from 'neverthrow';
 import { createSignal, Show } from 'solid-js';
 import { KanbanBoard } from '../../../components/kanban/kanban-board';

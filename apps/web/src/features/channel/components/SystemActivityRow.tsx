@@ -1,11 +1,13 @@
 import PhoneIcon from '@icon/system/fill/phone-fill.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import { cn, Tooltip } from '@ui';
+import {
+  ImageIcon,
+  EditIcon as PencilIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {

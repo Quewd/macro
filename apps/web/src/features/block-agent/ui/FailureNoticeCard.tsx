@@ -8,10 +8,10 @@
  * quiet rule an opaque runtime error gets.
  */
 
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import WarningCircle from '@icon/system/regular/warning-circle.svg';
 import type { FailureNotice } from '@service-agent-fold/generated/types';
 import { Button, Card, Item } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export interface FailureNoticeCardProps {

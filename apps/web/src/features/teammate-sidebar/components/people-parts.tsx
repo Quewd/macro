@@ -1,15 +1,17 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope-simple.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import HeartIcon from '@icon/system/regular/heart.svg';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import { Item } from '@ui';
+import {
+  ChatIcon,
+  EmailIcon as EnvelopeIcon,
+  PrivateIcon as LockIcon,
+  CallIcon as PhoneIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { For, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

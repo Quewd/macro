@@ -1,6 +1,5 @@
 import { isNativeStore } from '@core/mobile/isNativeStore';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { Index, type JSX, Show } from 'solid-js';
 import { isPlausibleEmail, PREFILL_CAP } from '../core/team';
 import { FormInput } from './controls';

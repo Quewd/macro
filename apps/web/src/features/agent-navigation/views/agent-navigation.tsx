@@ -21,13 +21,13 @@ import { useUserId } from '@core/context/user';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg?component-solid';
 import { type Span, Telemetry } from '@quewd/observability';
 import {
   createConnectionWebsocketEffect,
   type FromWebsocketMessage,
   parseWebsocketPayload,
 } from '@service-connection/websocket';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { createEffect, on, type ParentProps } from 'solid-js';
 import {
   type AgentArrivals,

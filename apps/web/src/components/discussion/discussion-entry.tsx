@@ -5,8 +5,8 @@ import { SenderName } from '@channel/Message/SenderName';
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { channelTheme } from '@core/component/LexicalMarkdown/theme';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
 import { AvatarGroup } from '@ui';
+import { ChatIcon as ChatCircleIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { discussionPreview } from './discussion-preview';
 

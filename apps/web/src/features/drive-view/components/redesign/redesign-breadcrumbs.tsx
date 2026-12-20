@@ -2,9 +2,8 @@ import type { CreateFolderDropTarget } from '@app/features/next-soup/actions';
 import { t } from '@app/lib/i18n';
 import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { Button, cn, Dropdown, Tooltip } from '@ui';
+import { MoreIcon as DotsIcon, FolderIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { collapseBreadcrumbs } from '../../core/breadcrumbs';
 

@@ -1,7 +1,7 @@
-import Trash from '@icon/system/regular/x.svg';
 import type { HorizontalRuleDecoratorProps } from '@quewd/lexical-core';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button } from '@ui';
+import { CloseIcon as Trash } from '@ui/icons';
 import { $createNodeSelection, $setSelection } from 'lexical';
 import { createSignal, useContext } from 'solid-js';
 import { LexicalWrapperContext } from '../../context/LexicalWrapperContext';

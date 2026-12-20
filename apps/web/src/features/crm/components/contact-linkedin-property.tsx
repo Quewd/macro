@@ -2,13 +2,15 @@ import { t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
-import LinkIcon from '@icon/system/regular/link-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { propertyPillClasses } from '@property/extractors/property-pill-classes';
 import { useSearchInputFocus } from '@property/utils';
 import { Button, badgeTriggerClasses, cn, Input, Tooltip } from '@ui';
+import {
+  LinkIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createSignal, createUniqueId, type JSX, Show } from 'solid-js';
 import { linkedinLinkLabel } from '../core/contact';
 import { ValueEditor } from './contact-email-property';

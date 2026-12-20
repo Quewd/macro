@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
+import { CalendarIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { CalendarSwatch } from '../../../components/CalendarSwatch';
 import { PhoneMenu } from '../../../components/composer/phone-menu/PhoneMenu';

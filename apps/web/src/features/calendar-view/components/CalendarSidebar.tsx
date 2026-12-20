@@ -45,7 +45,6 @@ import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
 import { Popover } from '@kobalte/core/popover';
 import type { TeamWithMembers } from '@service-auth/generated/schemas/teamWithMembers';
 import { Key } from '@solid-primitives/keyed';
@@ -57,6 +56,7 @@ import {
   Calendar as MiniCalendar,
 } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import { SettingsIcon as GearIcon } from '@ui/icons';
 import { getDaysInMonth } from 'date-fns';
 import {
   createEffect,

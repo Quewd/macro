@@ -15,12 +15,11 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useEmail, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import ProjectorScreenIcon from '@icon/system/regular/projector-screen.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { Button, cn } from '@ui';
+import { MoreIcon as DotsThreeIcon, SearchIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,
@@ -248,9 +247,9 @@ export function MobileWebMenu() {
           <MobileDrawer.Overlay />
           <MobileDrawer.Content
             aria-label={t('nav.sidebar')}
-            opaque
+            opaque="panel"
             data-mobile-web-menu=""
-            class="w-[min(320px,calc(100vw-84px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
+            class="w-[min(320px,calc(100vw-84px))] border-r-0 pt-(--safe-top)"
           >
             <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
               <span class="sidebar-title font-semibold text-ink">Quewd</span>

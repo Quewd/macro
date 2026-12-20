@@ -1,10 +1,12 @@
 import { t } from '@app/lib/i18n';
 import { formatDateAndTime } from '@entity';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import {
+  CheckIcon,
+  AgentIcon as SparkleIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import type {

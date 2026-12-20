@@ -8,10 +8,8 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { smoothScroll } from '@core/util/scrollBehavior';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
 import Database from '@icon/system/regular/database.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import ShieldCheck from '@icon/system/regular/shield-check.svg';
 import Warning from '@icon/system/regular/warning.svg';
 import { makeEventListener } from '@solid-primitives/event-listener';
@@ -24,6 +22,7 @@ import {
   Dropdown,
   Panel,
 } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut, NewIcon as Plus } from '@ui/icons';
 import { errAsync, okAsync, ResultAsync } from 'neverthrow';
 import {
   type Accessor,

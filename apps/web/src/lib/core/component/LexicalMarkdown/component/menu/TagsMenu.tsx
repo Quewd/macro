@@ -1,7 +1,6 @@
 import { type PortalScope, ScopedPortal } from '@core/component/ScopedPortal';
 import clickOutside from '@core/directive/clickOutside';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { TagDot } from '@property/tags/TagDot';
 import { DEFAULT_TAG_COLOR, TAG_COLOR_OPTIONS } from '@property/tags/tagColors';
 import { queryAccountSession } from '@queries/auth/account-scope';
@@ -15,6 +14,7 @@ import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { PropertyOptionResponse } from '@service-properties/generated/schemas/propertyOptionResponse';
 import type { TagScope } from '@service-properties/generated/schemas/tagScope';
 import { Surface } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import type { LexicalEditor } from 'lexical';
 import {
   createEffect,

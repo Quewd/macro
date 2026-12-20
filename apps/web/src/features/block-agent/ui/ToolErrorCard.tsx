@@ -9,9 +9,8 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import Check from '@icon/system/regular/check.svg';
-import Copy from '@icon/system/regular/copy.svg';
 import { Button } from '@ui';
+import { CheckIcon as Check, CopyIcon as Copy } from '@ui/icons';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { ToolCard } from './ToolCard';
 

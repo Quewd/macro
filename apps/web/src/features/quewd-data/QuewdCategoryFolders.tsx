@@ -3,9 +3,9 @@ import { deepBranchClass } from '@app/components/view-shell/deep-branch';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { debounce } from '@solid-primitives/scheduled';
 import { useQueryClient } from '@tanstack/solid-query';
+import { FolderIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

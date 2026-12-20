@@ -1,8 +1,8 @@
 import { TOKENS } from '@core/hotkey/tokens';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button, type ButtonProps, cn, pressHandlers } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import {
   createContext,
   type JSX,

@@ -5,13 +5,13 @@ import type {
 import type { HotkeyToken } from '@core/hotkey/tokens';
 import TextCodeIcon from '@icon/system/regular/code.svg';
 import ListBulletsIcon from '@icon/system/regular/list-bullets.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
 import ListNumbersIcon from '@icon/system/regular/list-numbers.svg';
 import TextQuoteIcon from '@icon/system/regular/quotes.svg';
 import TextBoldIcon from '@icon/system/regular/text-b.svg';
 import TextItalicIcon from '@icon/system/regular/text-italic.svg';
 import TextStrikethroughIcon from '@icon/system/regular/text-strikethrough.svg';
 import { Button } from '@ui';
+import { TaskIcon as ListChecksIcon } from '@ui/icons';
 import type { TextFormatType } from 'lexical';
 import type { Accessor, JSX } from 'solid-js';
 

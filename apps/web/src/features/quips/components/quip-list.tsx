@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { fireAndForget } from '@core/util/fireAndForget';
 import type { useQuipsFeedQuery } from '@queries/quips/quips';
 import { Button } from '@ui/components/Button';
 import { createMemo, For, type JSX, Show } from 'solid-js';
@@ -57,7 +58,9 @@ export function QuipList(props: {
               variant="ghost"
               size="sm"
               disabled={props.query.isFetchingNextPage}
-              onClick={() => void props.query.fetchNextPage()}
+              onClick={() =>
+                fireAndForget(props.query.fetchNextPage(), 'quip-list')
+              }
             >
               {t('quips.showMore')}
             </Button>
@@ -75,7 +78,7 @@ function QuipsFailed(props: { query: ReturnType<typeof useQuipsFeedQuery> }) {
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => void props.query.refetch()}
+        onClick={() => fireAndForget(props.query.refetch(), 'quip-list')}
       >
         {t('quips.retry')}
       </Button>

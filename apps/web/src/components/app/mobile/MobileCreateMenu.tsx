@@ -1,9 +1,9 @@
 import './MobileCreateMenu.css';
 import { t } from '@app/lib/i18n';
 import { focusStandInActive } from '@core/directive/focusInput';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { Layer } from '@ui/components/Layer';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import {
   type Component,
   createEffect,

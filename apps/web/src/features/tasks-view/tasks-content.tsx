@@ -1,4 +1,4 @@
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { Match, Suspense, Switch } from 'solid-js';
 import { TaskList, type TaskListProps } from './components/task-list/TaskList';
 import { TasksBoard } from './tasks-board';

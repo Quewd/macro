@@ -1,10 +1,6 @@
 import { debounce } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Key } from '@solid-primitives/keyed';
 import { createElementSize } from '@solid-primitives/resize-observer';
@@ -15,6 +11,12 @@ import {
   type Range,
 } from '@tanstack/solid-virtual';
 import { DragDropProvider, DragOverlay } from '@thisbeyond/solid-dnd';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CopyIcon,
+  EditIcon as PencilIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { getHashedPaletteColor } from '@ui/utils/palette';
 import {
   type Accessor,

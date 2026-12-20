@@ -1,7 +1,7 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button, Card, TextField } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { isComposing } from './composing';
 

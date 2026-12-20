@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import CursorIcon from '@icon/system/regular/cursor.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import StopIcon from '@icon/system/regular/stop.svg';
 import { Button } from '@ui/components/Button';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
 import { ControlLostBanner } from '../../components/control-lost-banner';
 import type { AgentScreenModel } from './agent-screen-model';

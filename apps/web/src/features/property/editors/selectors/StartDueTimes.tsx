@@ -8,10 +8,10 @@ import {
 } from '@app/components/date-time-range/time-options';
 import { t } from '@app/lib/i18n';
 import { useKeyPressed } from '@core/util/useKeyPressed';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import { useSearchInputFocus } from '@property/utils/focus';
 import { cn } from '@ui';
+import { CalendarIcon } from '@ui/icons';
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
 import {
   createMemo,

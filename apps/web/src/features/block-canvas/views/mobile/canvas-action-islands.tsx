@@ -2,11 +2,13 @@ import { MobileDockButton } from '@components/app/mobile/MobileDockButton';
 import { MobileDockIsland } from '@components/app/mobile/MobileDockIsland';
 import Undo from '@icon/system/regular/arrow-u-up-left.svg';
 import Redo from '@icon/system/regular/arrow-u-up-right.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import Palette from '@icon/system/regular/palette.svg';
-import Trash from '@icon/system/regular/trash-simple.svg';
 import { cn } from '@ui';
+import {
+  CopyIcon as Copy,
+  MoreIcon as DotsThree,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 
 /**

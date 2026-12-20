@@ -1,9 +1,8 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
 import Circle from '@icon/system/regular/circle.svg';
-import FilePdf from '@icon/system/regular/file-pdf.svg';
-import FileText from '@icon/system/regular/file-text.svg';
 import Heart from '@icon/system/regular/heart.svg';
+import { PdfFileIcon as FilePdf, FileIcon as FileText } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { cn } from '../utils/classname';
 import { Badge } from './Badge';

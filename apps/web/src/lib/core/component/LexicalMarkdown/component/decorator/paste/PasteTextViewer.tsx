@@ -1,7 +1,7 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobileWidth } from '@core/mobile/mobileWidth';
-import Copy from '@icon/system/regular/copy.svg';
 import { CopyButton, Dialog } from '@ui';
+import { CopyIcon as Copy } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /**

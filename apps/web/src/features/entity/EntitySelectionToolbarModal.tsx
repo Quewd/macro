@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import { TOKENS } from '@core/hotkey/tokens';
 import type { EntityData } from '@entity';
-import CloseIcon from '@icon/system/regular/x.svg?component-solid';
 import { Button, Hotkey, Layer } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { type JSX, onCleanup, Show } from 'solid-js';
 
 interface EntitySelectionToolbarModalProps {

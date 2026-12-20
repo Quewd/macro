@@ -5,7 +5,7 @@ import type { MentionItem } from '@core/component/LexicalMarkdown/utils/mentions
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import { SearchIcon } from '@ui/icons';
 import {
   ctrlJKMenuNavigation,
   wrapIndex,

@@ -7,8 +7,8 @@ import { MobileCreateButton } from '@components/app/mobile/MobileCreateButton';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isEditableInput } from '@core/util/isEditableInput';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { type JSX, type ParentProps, Show } from 'solid-js';
 
 type RecordCreateAction = {

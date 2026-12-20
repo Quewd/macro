@@ -40,7 +40,7 @@ rule:
     - kind: import_specifier
       has:
         field: name
-        regex: ^quewdConnect$
+        regex: ^macroConnect$
     # Connector types and values imported from the cognition client.
     - kind: import_specifier
       has:

@@ -5,8 +5,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import type { WithCustomUserInput } from '@core/user';
 import { getDestinationFromOptions } from '@core/util/destination';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useGetOrCreateDirectMessageMutation,
   useGetOrCreatePrivateChannelMutation,
@@ -14,6 +12,7 @@ import {
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import { useNavigate } from '@solidjs/router';
 import { Button, Dialog, Surface } from '@ui';
+import { CallIcon as PhoneCallIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 
 export function NewCallButton(props: { presentation?: 'sidebar' | 'toolbar' }) {

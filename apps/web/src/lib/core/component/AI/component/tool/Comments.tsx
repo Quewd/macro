@@ -1,11 +1,13 @@
 import { ItemPreview } from '@core/component/ItemPreview';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ChatCircle from '@icon/system/regular/chat-circle.svg';
 import ChatsCircle from '@icon/system/regular/chats-circle.svg';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import type { ItemType } from '@service-storage/itemType';
+import {
+  ChatIcon as ChatCircle,
+  EditIcon as PencilSimple,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, For, Show, Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

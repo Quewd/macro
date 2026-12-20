@@ -11,12 +11,10 @@ import type {
   ShapeOutline,
 } from '@core/pptx-engine/types';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Plus from '@icon/system/regular/plus.svg';
 import TableIcon from '@icon/system/regular/table.svg';
-import Trash from '@icon/system/regular/trash.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
+import { NewIcon as Plus, TrashIcon as Trash, CloseIcon as X } from '@ui/icons';
 import { createSignal, For, Index, type JSX, Show } from 'solid-js';
 import { modulate } from '../core/palette';
 import {

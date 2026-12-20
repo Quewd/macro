@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Checkbox, Dialog, Dropdown, EntityComposer, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import type { DatabaseViewColumn } from '../../database/core/database-view';
 import { canEditCell } from '../../database/core/table';

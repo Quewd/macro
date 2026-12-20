@@ -20,16 +20,18 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { ProjectEntity } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { NotificationMuteMenu } from '@notifications/components/NotificationMuteMenu';
 import { refreshActiveGraphqlFoldersQueries } from '@queries/storage/graphql-folders';
+import {
+  CopyIcon,
+  FolderIcon,
+  NewFolderIcon as FolderPlusIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import { useOptionalDriveRedesign } from './context/drive-redesign-context';
 import type { DriveFolderMetadata } from './context/drive-source';

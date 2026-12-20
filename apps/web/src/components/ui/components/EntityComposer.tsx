@@ -1,5 +1,5 @@
 import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type JSX, splitProps } from 'solid-js';
 import { cn } from '../utils/classname';
 import { Button, type ButtonProps } from './Button';

@@ -5,8 +5,7 @@ import {
   useDeleteTab,
   useNavigateToTab,
 } from '@block-pdf/signal/tab';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { usePdfDocument } from '../context/pdf-document-context';
 import { usePdfViewer } from '../context/pdf-viewer-context';

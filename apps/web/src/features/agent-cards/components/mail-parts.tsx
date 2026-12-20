@@ -1,7 +1,7 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import Envelope from '@icon/system/regular/envelope-simple.svg';
 import Paperclip from '@icon/system/regular/paperclip.svg';
 import { Item } from '@ui';
+import { EmailIcon as Envelope } from '@ui/icons';
 import { Show } from 'solid-js';
 import { Skeleton } from './kit/parts';
 

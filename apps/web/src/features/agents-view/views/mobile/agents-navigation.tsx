@@ -1,10 +1,8 @@
 import { useViewShell, ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import AgentIcon from '@icon/system/regular/robot.svg';
+import { ArchiveIcon, ChatIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { AgentsPage } from '../../core/pages';
 

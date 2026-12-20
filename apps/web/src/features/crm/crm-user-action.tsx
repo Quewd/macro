@@ -3,9 +3,9 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import type { UserCardAction } from '@core/component/userCardActions';
 import { openExternalUrl } from '@core/util/url';
 import WideContact from '@icon/system/regular/address-book.svg';
-import OpenExternal from '@icon/system/regular/arrow-square-out.svg';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { crmAccessAllowed } from '@service-storage/crm-access-authority';
+import { OpenExternalIcon as OpenExternal } from '@ui/icons';
 import type { Accessor } from 'solid-js';
 
 /**

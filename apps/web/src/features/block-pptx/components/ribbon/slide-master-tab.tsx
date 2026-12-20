@@ -8,17 +8,19 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import ChartBar from '@icon/system/regular/chart-bar.svg';
 import FilmStrip from '@icon/system/regular/film-strip.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
 import Layout from '@icon/system/regular/layout.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
-import PencilSimpleLine from '@icon/system/regular/pencil-simple-line.svg';
 import RectangleDashed from '@icon/system/regular/rectangle-dashed.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
 import Table from '@icon/system/regular/table.svg';
 import Textbox from '@icon/system/regular/textbox.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import TreeStructure from '@icon/system/regular/tree-structure.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
+import {
+  ImageIcon,
+  EditIcon as PencilSimpleLine,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { For, type JSX } from 'solid-js';
 import {
   backgroundStylePreview,

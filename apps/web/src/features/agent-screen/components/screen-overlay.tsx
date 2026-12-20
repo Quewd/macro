@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import PowerIcon from '@icon/system/regular/power.svg';
 import { Button } from '@ui/components/Button';
 import { Spinner } from '@ui/components/Spinner';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { type Component, type JSX, Match, Show, Switch } from 'solid-js';
 import type { ScreenStatus } from '../core/screen-status';
 

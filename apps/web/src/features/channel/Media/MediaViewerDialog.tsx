@@ -8,9 +8,9 @@ import {
 } from '@core/util/createFileDownload';
 import ChevronLeftIcon from '@icon/system/regular/caret-left.svg';
 import ChevronRightIcon from '@icon/system/regular/caret-right.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Dialog, useDialogContext } from '@kobalte/core/dialog';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, createMemo, onCleanup, onMount, Show } from 'solid-js';
 import { mediaDownloadSource } from '../queries/static-media-download';
 import type { MediaItem } from './media-items';

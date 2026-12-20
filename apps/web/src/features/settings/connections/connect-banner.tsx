@@ -1,7 +1,7 @@
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { useConnectProgress } from '@core/connectors/connect-progress';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { LogoTile } from './logo-tile';
 

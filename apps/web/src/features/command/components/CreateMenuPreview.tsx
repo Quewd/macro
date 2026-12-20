@@ -1,6 +1,5 @@
 import { t } from '@app/lib/i18n';
 import { pressedKeys } from '@core/hotkey/state';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import {
   CommandMenuList,
   CommandMenuSearchInput,
@@ -8,6 +7,7 @@ import {
   cn,
   createCommandListController,
 } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
 import { creatableId } from '../core/creatable';
 import {

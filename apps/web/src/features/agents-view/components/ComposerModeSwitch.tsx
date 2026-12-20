@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import { Button } from '@ui';
+import { ChatIcon } from '@ui/icons';
 import { For } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { AgentsMode, ComposerMode } from '../core/mode';

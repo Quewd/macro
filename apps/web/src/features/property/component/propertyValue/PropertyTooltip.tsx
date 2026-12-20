@@ -1,7 +1,5 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { useUnfurl } from '@core/signal/unfurl';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { usePropertyEntityDisplay } from '@property/hooks';
 import type { DateRangeProperty, Property } from '@property/types';
 import {
@@ -21,6 +19,7 @@ import {
 } from '@property/utils';
 import type { EntityReference } from '@service-properties/generated/schemas/entityReference';
 import { proxyResource } from '@service-unfurl/client';
+import { LinkIcon, ProjectIcon } from '@ui/icons';
 import {
   children,
   createSignal,

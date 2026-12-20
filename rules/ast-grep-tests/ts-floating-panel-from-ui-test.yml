@@ -1,0 +1,5 @@
+id: ts-floating-panel-from-ui
+valid:
+  - "import { Popover } from '@ui';"
+invalid:
+  - "import { Popover } from '@kobalte/core/popover';"

@@ -1,6 +1,6 @@
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import GoogleIcon from '@phosphor-fill/google-logo-fill.svg';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { type Component, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import DeepSeekIcon from '../assets/deepseek.svg';

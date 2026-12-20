@@ -1,8 +1,7 @@
 import { isModality } from '@core/mobile/inputModality';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, type ButtonProps, cn } from '@ui';
+import { CheckIcon, SearchIcon } from '@ui/icons';
 import {
   type Component,
   createSignal,

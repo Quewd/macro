@@ -9,13 +9,12 @@ import { createScrollTopFade } from '@core/util/createScrollTopFade';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { formatRelativeTimestamp, MultiSelectCheckbox } from '@entity';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
 } from '@queries/auth/account-scope';
 import { Button, cn, confirmDialog, Tooltip } from '@ui';
+import { LoadingIcon as SpinnerIcon, TrashIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   DriveContentSkeleton,

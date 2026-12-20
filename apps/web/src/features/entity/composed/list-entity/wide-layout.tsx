@@ -1,9 +1,9 @@
 import { formatCallDuration } from '@block-call/utils';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import { EntityRowTags, type RowLabel } from '@property/tags';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
 import { cn } from '@ui';
+import { FolderIcon } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
 import {
   CallDurationBadge,

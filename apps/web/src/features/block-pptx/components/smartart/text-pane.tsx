@@ -6,7 +6,7 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import X from '@icon/system/regular/x.svg';
+import { CloseIcon as X } from '@ui/icons';
 import {
   createMemo,
   createSignal,

@@ -1,5 +1,5 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 
 export function NewProjectTaskButton(props: { onCreateTask: () => void }) {
   return (

@@ -1,5 +1,5 @@
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, InputGroup, Surface } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createUniqueId, For, Show } from 'solid-js';
 import { formatCreditBalance } from '../core/usage';
 

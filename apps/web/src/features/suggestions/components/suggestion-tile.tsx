@@ -1,11 +1,13 @@
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
 import PaperPlaneIcon from '@icon/system/regular/paper-plane-tilt.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { cn, Item } from '@ui';
+import {
+  CheckIcon,
+  EmailIcon as EnvelopeIcon,
+  FileIcon as FileTextIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { type Component, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

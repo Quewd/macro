@@ -5,7 +5,6 @@ import {
 import { TaskListEntity } from '@app/features/next-soup/soup-view/views/tasks/TaskListEntity';
 import { ListLayoutProvider } from '@entity';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { TagSetsQueryProvider } from '@property/tags/tag-sets-context';
 import { useSoupItemsQuery } from '@queries/soup/items';
 import { useTaskSimilaritySearchQuery } from '@queries/storage/task-duplicates';
@@ -13,6 +12,7 @@ import type { TaskSimilarityResult } from '@service-storage/client';
 import type { SoupInitialInput } from '@service-storage/graphql/generated/graphql';
 import { debounce } from '@solid-primitives/scheduled';
 import { cn } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

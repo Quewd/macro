@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 /**

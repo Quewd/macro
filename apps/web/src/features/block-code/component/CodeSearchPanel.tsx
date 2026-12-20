@@ -15,9 +15,8 @@ import ReplaceIcon from '@icon/system/regular/arrow-bend-up-right.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button, Surface } from '@ui';
+import { SearchIcon as MagnifyingGlass, CloseIcon as X } from '@ui/icons';
 import { createMemo, createSignal, Show } from 'solid-js';
 
 /**

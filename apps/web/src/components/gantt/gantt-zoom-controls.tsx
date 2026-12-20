@@ -1,6 +1,6 @@
 import MinusIcon from '@icon/system/regular/minus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, cn } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { useGantt } from './gantt-context';
 import { ganttPixelsPerDay } from './gantt-date';
 import { MIN_GANTT_PIXELS_PER_DAY } from './gantt-interaction';

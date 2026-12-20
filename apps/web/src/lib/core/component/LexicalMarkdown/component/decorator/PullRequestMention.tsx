@@ -14,11 +14,8 @@ import {
   useNativeSplitNavigationHandler,
   useSplitNavigationHandler,
 } from '@core/util/useSplitNavigationHandler';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
-import ChatCircle from '@icon/system/regular/chat-circle.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import GitPullRequest from '@icon/system/regular/git-pull-request.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { useGithubLinkStatusQuery } from '@queries/auth/github-link';
 import { queryReadyGate } from '@queries/gate';
 import {
@@ -37,6 +34,11 @@ import type {
   GithubPullRequestComment,
 } from '@service-storage/generated/schemas';
 import { buttonClasses, CopyButton, cn, Surface } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  ChatIcon as ChatCircle,
+  LinkIcon,
+} from '@ui/icons';
 import {
   $getNodeByKey,
   COMMAND_PRIORITY_NORMAL,

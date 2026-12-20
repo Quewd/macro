@@ -7,8 +7,8 @@
 
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
-import CommentsIcon from '@icon/system/regular/chat-circle.svg';
 import { Button, ButtonGroup, Layer } from '@ui';
+import { ChatIcon as CommentsIcon } from '@ui/icons';
 import { createSignal, type ParentComponent, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { VideoCommentStore } from '../context/video-comments';

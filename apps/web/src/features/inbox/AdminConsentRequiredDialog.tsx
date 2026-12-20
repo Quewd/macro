@@ -1,6 +1,6 @@
 import { toast } from '@core/component/Toast/Toast';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { Button, CopyButton, Dialog, Panel } from '@ui';
+import { LinkIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /**

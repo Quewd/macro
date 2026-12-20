@@ -1,7 +1,7 @@
 import { CollapsibleSection, ViewSidebar } from '@app/components/view-shell';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { TagScope } from '@service-properties/generated/schemas/tagScope';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { TagTree } from './components/tag-tree';
 import type { TagTreeNode, TreeTag } from './core/tag-tree';

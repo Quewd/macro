@@ -1,11 +1,11 @@
 import { HeaderActionButton } from '@components/app/HeaderActionButton';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useUserId } from '@core/context/user';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import { useChannelParticipantsQuery } from '@queries/channel/channel-participants';
 import { useAddParticipantsMutation } from '@queries/channel/participants';
 import { useContactRecipientSource } from '@queries/contacts/recipient-source';
 import { useCurrentTeamQuery } from '@queries/team/teams';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { ChannelInviteModal } from './views/channel-invite-modal';
 

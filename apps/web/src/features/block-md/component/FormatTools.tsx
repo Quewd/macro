@@ -19,19 +19,14 @@ import TextCode from '@icon/system/regular/code.svg';
 import CodeBlock from '@icon/system/regular/code-block.svg';
 import CornersIn from '@icon/system/regular/corners-in.svg';
 import CornersOut from '@icon/system/regular/corners-out.svg';
-import DotsThreeLarge from '@icon/system/regular/dots-three.svg';
-import ThreeDots from '@icon/system/regular/dots-three.svg';
 import MathIcon from '@icon/system/regular/function.svg';
 import Grid from '@icon/system/regular/grid-four.svg';
 import BrokenLinkIcon from '@icon/system/regular/link-break.svg';
-import LinkIcon from '@icon/system/regular/link-simple.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
-import ListChecks from '@icon/system/regular/list-checks.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import One from '@icon/system/regular/number-one.svg';
 import TextHighlight from '@icon/system/regular/paint-roller.svg';
-import PlusSquare from '@icon/system/regular/plus-square.svg';
 import Quote from '@icon/system/regular/quotes.svg';
 import TextAA from '@icon/system/regular/text-aa.svg';
 import TextBold from '@icon/system/regular/text-b.svg';
@@ -60,6 +55,13 @@ import {
   SingleSelectCheck,
   Toolbar,
 } from '@ui';
+import {
+  MoreIcon as DotsThreeLarge,
+  LinkIcon,
+  TaskIcon as ListChecks,
+  NewIcon as PlusSquare,
+  MoreIcon as ThreeDots,
+} from '@ui/icons';
 import {
   $getSelection,
   COMMAND_PRIORITY_LOW,

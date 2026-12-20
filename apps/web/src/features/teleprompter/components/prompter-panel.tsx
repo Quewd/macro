@@ -2,7 +2,7 @@ import { t } from '@app/lib/i18n';
 import ToBottomIcon from '@icon/system/regular/arrow-line-down.svg';
 import ToTopIcon from '@icon/system/regular/arrow-line-up.svg';
 import CenterIcon from '@icon/system/regular/arrows-in-line-horizontal.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
+import { InfoIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {

@@ -1,8 +1,10 @@
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
-import Check from '@icon/system/regular/check.svg';
 import Warning from '@icon/system/regular/warning.svg';
 import { cn, Dropdown } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  CheckIcon as Check,
+} from '@ui/icons';
 import { For, type JSX, Match, Show, Switch } from 'solid-js';
 import type { FormBookingLink } from '../../context/form-context';
 import type { FormBookingTarget } from '../../core/form-model';

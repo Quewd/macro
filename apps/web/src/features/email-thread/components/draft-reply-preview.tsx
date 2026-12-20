@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button } from '@ui';
+import { TrashIcon as Trash } from '@ui/icons';
 
 /**
  * A saved reply shown under the message it answers, where touch devices have

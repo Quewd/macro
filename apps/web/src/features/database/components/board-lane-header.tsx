@@ -1,12 +1,14 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Popover } from '@kobalte/core/popover';
 import { ColorSwatches } from '@property/tags/components/color-swatches';
 import { Button } from '@ui/components/Button';
 import { DeleteDialog } from '@ui/components/DeleteDialog';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  MoreIcon as DotsIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createSignal, createUniqueId, type JSX, Show } from 'solid-js';
 import { KanbanBoard } from '../../../components/kanban/kanban-board';
 import { toast } from '../../../lib/core/component/Toast/Toast';

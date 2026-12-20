@@ -46,8 +46,6 @@ import { createMethodRegistration } from '@core/orchestrator';
 import { blockHandleSignal } from '@core/signal/load';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import GearSixIcon from '@icon/system/regular/gear-six.svg';
 import PauseIcon from '@icon/system/regular/pause.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
 import type { NotificationSource } from '@notifications/notification-source';
@@ -55,6 +53,10 @@ import type { AgentSessionResponse } from '@service-agent-harness/generated/sche
 import { isSessionArchived } from '@service-agent-harness/session-archive';
 import { useSearchParams } from '@solidjs/router';
 import { EmptyStatePanel } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  SettingsIcon as GearSixIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createEffect,

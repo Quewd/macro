@@ -1,9 +1,8 @@
 import { UserIcon } from '@core/component/UserIcon';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import SourceIcon from '@icon/system/regular/link.svg';
 import CalendarIcon from '@phosphor/calendar-blank.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { cn } from '@ui';
+import { ProjectIcon, LinkIcon as SourceIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import { SYSTEM_PROPERTY_IDS } from '../identifiers';
 import type { Property } from '../types';

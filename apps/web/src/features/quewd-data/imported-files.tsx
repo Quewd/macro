@@ -2,14 +2,14 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
-import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import {
   type QueryClient,
+  queryOptions,
   useQuery,
   useQueryClient,
 } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
+import { FolderFilledIcon as FolderFillIcon, FolderIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,
@@ -371,17 +371,20 @@ export function QuewdFileRow(props: {
  * When a folder was made, or imported, read from the folder list as it loads
  * and changes: the row shows the date as soon as the list has it.
  */
-const useFolderCreated = (id: () => string) => {
-  const query = useQuery(() => ({
+const folderCreatedOptions = (id: string) =>
+  queryOptions({
     queryKey: ['quewd', 'items', 'folder'],
     // Reads the list another part of the page loads; never asks for it.
     enabled: false,
     select: (rows: QuewdItem[]) => {
-      const meta = rows.find((folder) => folder.quewdId === id())?.metadata;
+      const meta = rows.find((folder) => folder.quewdId === id)?.metadata;
       const at = meta?.createdAt ?? meta?.importedAt;
       return typeof at === 'string' ? at : null;
     },
-  }));
+  });
+
+const useFolderCreated = (id: () => string) => {
+  const query = useQuery(() => folderCreatedOptions(id()));
   return () => query.data ?? undefined;
 };
 

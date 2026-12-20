@@ -13,10 +13,8 @@ import { useNavigate } from '@app/lib/split-router';
 import { bookingLinksRoute } from '@app/routes/routes';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, CopyFeedback } from '@ui';
+import { CopyIcon, LinkIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { createCopyState } from '@ui/utils/create-copy-state';
 import { For, Match, Switch } from 'solid-js';
 

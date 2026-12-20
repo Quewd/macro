@@ -5,8 +5,8 @@ import type {
 import { t } from '@app/lib/i18n';
 import { addUnique, removeValue } from '@app/lib/signals/store-array-updaters';
 import { EntityIcon } from '@core/component/EntityIcon';
-import StarIcon from '@icon/system/regular/star.svg';
 import { useTagFilterGroup } from '@property/tags/use-tag-filter-group';
+import { StarIcon } from '@ui/icons';
 import { type Accessor, createMemo } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

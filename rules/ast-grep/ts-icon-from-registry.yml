@@ -1,0 +1,20 @@
+id: ts-icon-from-registry
+language: typescript
+severity: error
+message: Import this icon from `@ui/icons` by what it means (`TrashIcon`, `ShareIcon`), not by its file path.
+note: |
+  `apps/web/src/components/ui/icons.ts` holds the one icon for each meaning,
+  so a meaning draws the same glyph everywhere and a glyph means one thing.
+  This rule covers every glyph that file registers or retired; to change how a
+  meaning looks, change its line there.
+files:
+  - apps/web/src/**/*.ts
+ignores:
+  - apps/web/src/components/ui/icons.ts
+  - apps/web/src/components/icon/**
+rule:
+  kind: string_fragment
+  regex: '^@icon/(system/regular/(archive|arrow-square-out|bell|bell-simple|calendar|calendar-blank|chat|chat-circle|check|copy|copy-simple|cube|dots-three|dots-three-vertical|download|download-simple|envelope|envelope-simple|file|file-archive|file-csv|file-dashed|file-doc|file-html|file-pdf|file-ppt|file-text|file-video|file-zip|files|folder|folder-open|folder-plus|folder-simple|folder-simple-plus|folder-simple-user|funnel|funnel-simple|gear|gear-six|hash|hash-straight|house|image|image-square|info|link|link-simple|list-checks|lock|lock-simple|magnifying-glass|pencil|pencil-line|pencil-simple|pencil-simple-line|phone|phone-call|plus|plus-square|push-pin|share-network|sort-ascending|sort-descending|sparkle|spinner|star|trash|trash-simple|upload|upload-simple|user-plus|x)|system/fill/(folder-simple-fill|star-fill)|(quewd-magnifying-glass|share))\.svg(\?component-solid)?$'
+  inside:
+    kind: import_statement
+    stopBy: end

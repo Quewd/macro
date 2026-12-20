@@ -10,10 +10,10 @@ import {
 } from '@core/constant/settingsTabsConfig';
 import { useUserId } from '@core/context/user';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import UsersThreeIcon from '@icon/system/regular/users-three.svg';
 import { useTeamQuery, useUserTeamsQuery } from '@queries/team/teams';
 import { pressHandlers } from '@ui';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import {
   type Component,
   type ComponentProps,

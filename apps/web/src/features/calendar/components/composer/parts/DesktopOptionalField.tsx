@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { triggerFocusInput } from '@core/directive/focusInput';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { type ComponentProps, Show } from 'solid-js';
 import { useCalendarComposer } from '../../../context/calendar-composer-context';
 import {

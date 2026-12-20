@@ -1,7 +1,7 @@
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { channelTheme } from '@core/component/LexicalMarkdown/theme';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import { Button, cn } from '@ui';
+import { MoreIcon as DotsThree } from '@ui/icons';
 import { createMemo, Match, Show, Switch } from 'solid-js';
 
 import { useEmailRenderingContext } from '../context/email-rendering-context';

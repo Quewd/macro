@@ -1,6 +1,6 @@
 import { isPlaceholderSubject } from '@app/features/email-compose/core/subject-text';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { CopyButton } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { Show } from 'solid-js';
 

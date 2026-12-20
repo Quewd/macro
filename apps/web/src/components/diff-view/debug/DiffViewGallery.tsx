@@ -3,10 +3,9 @@
  * them, over example changes. Registered as the `diff-view-ui` component.
  */
 
-import CopyIcon from '@icon/system/regular/copy.svg';
-import FileIcon from '@icon/system/regular/file.svg';
 import { Button, Tabs } from '@ui';
 import { FileTree } from '@ui/components/FileTree';
+import { CopyIcon, FileIcon } from '@ui/icons';
 import { createMemo, createSignal, type JSX, Show } from 'solid-js';
 import { DiffCounts } from '../DiffCounts';
 import { DiffView } from '../DiffView';

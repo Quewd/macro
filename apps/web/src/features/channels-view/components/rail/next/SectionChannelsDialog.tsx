@@ -3,9 +3,6 @@ import { PickerSheet } from '@components/app/mobile/PickerSheet';
 import { useChannelDirectory } from '@core/context/channels';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createFreshSearch, NAME_MATCH_RANKING } from '@core/util/freshSort';
-import HashIcon from '@icon/system/regular/hash.svg';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { DirectoryChannel } from '@queries/channel/directory-core';
 import type { ChannelLabel } from '@service-storage/generated/schemas/channelLabel';
 import {
@@ -19,6 +16,11 @@ import {
   openDialog,
   Surface,
 } from '@ui';
+import {
+  ChannelIcon as HashIcon,
+  PrivateIcon as LockIcon,
+  SearchIcon,
+} from '@ui/icons';
 import {
   createMemo,
   createSignal,

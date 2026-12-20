@@ -8,7 +8,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import BookmarkIcon from '@phosphor/bookmark-simple.svg';
 import DotsIcon from '@phosphor/dots-three.svg';
 import InfoIcon from '@phosphor/info.svg';
@@ -28,6 +27,7 @@ import {
   type ManagedDialogProps,
   openDialog,
 } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

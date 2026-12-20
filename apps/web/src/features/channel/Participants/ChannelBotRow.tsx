@@ -1,9 +1,8 @@
 import { BotAvatar } from '@channel/Bots/BotAvatar';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import type { Bot } from '@service-storage/generated/schemas/bot';
 import { Badge, Button, CopyButton, Item } from '@ui';
+import { CopyIcon, CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function ChannelBotRow(props: {

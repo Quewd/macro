@@ -11,9 +11,9 @@ import { createControlFocusScopes } from '@core/util/create-control-focus-scopes
 import { lazy } from '@core/util/lazy';
 import LightningIcon from '@icon/system/regular/lightning.svg';
 import PlugsIcon from '@icon/system/regular/plugs.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import BooksIcon from '@phosphor/books.svg';
 import { Button, Dialog } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { match } from 'ts-pattern';
 import { AddCustomMcpDialog } from '../../settings/connections/add-custom-mcp-dialog';

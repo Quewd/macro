@@ -1,7 +1,4 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useSmartTagPreviewQuery } from '@queries/channel-labels/channel-labels';
 import type { ChannelLabelRule } from '@service-storage/generated/schemas/channelLabelRule';
 import {
@@ -13,6 +10,11 @@ import {
   openDialog,
   Surface,
 } from '@ui';
+import {
+  FilterIcon,
+  ChannelIcon as HashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 
 export type SmartTagDialogProps = {

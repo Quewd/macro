@@ -6,10 +6,10 @@ import {
 } from '@core/component/LexicalMarkdown/theme';
 import { UserIcon } from '@core/component/UserIcon';
 import { DisplayName } from '@entity/components/DisplayName';
-import PhoneIcon from '@icon/system/regular/phone-call.svg';
 import { useActiveCallsQuery } from '@queries/call/call';
 import { useJoinChannelMutation } from '@queries/channel/join-links';
 import { Button } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { Entity } from '../../entity';
 import { SearchContent } from '../../extractors-search/search-content';

@@ -6,9 +6,9 @@
 
 import { MediaViewerDialog } from '@channel/Media/MediaViewerDialog';
 import type { MediaItem } from '@channel/Media/media-items';
-import FileIcon from '@icon/system/regular/file.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import type { MessagePart } from '@service-agent-fold/generated/types';
+import { FileIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   attachmentMedium,
@@ -86,7 +86,7 @@ export function PromptAttachments(props: { parts: MessagePart[] }) {
                     muted
                     class="size-full object-cover"
                   />
-                  <PlayIcon class="absolute size-7 text-white drop-shadow" />
+                  <PlayIcon class="absolute size-7 text-on-accent drop-shadow" />
                 </Show>
               </button>
             </Show>

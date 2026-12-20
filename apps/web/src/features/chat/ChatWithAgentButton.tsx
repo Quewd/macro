@@ -12,10 +12,10 @@ import {
 import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import { buildMentionMarkdownString } from '@quewd/lexical-core/utils/mentions';
 import type { ChannelType } from '@service-cognition/generated/schemas/channelType';
 import type { ButtonSize } from '@ui';
+import { AgentIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 
 export { AgentIcon as ChatWithAgentIcon };

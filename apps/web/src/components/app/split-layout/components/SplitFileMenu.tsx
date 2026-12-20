@@ -38,21 +38,11 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useGetPermissions } from '@core/signal/permissions';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildEntityData, type EntityData } from '@entity';
-import BellSimple from '@icon/system/regular/bell-simple.svg';
 import BellSlash from '@icon/system/regular/bell-slash.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Check from '@icon/system/regular/check.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import Link from '@icon/system/regular/link.svg';
 import PaintBrush from '@icon/system/regular/paint-brush.svg';
-import Rename from '@icon/system/regular/pencil-line.svg';
-import Star from '@icon/system/regular/star.svg';
 import Tag from '@icon/system/regular/tag.svg';
-import Trash from '@icon/system/regular/trash-simple.svg';
 import {
   NotificationMuteMenu,
   NotificationMutePage,
@@ -64,10 +54,21 @@ import {
 } from '@notifications/components/NotificationSettingsMenu';
 import { createAgentSessionNotificationSettings } from '@notifications/primitives/create-agent-session-notification-settings';
 import { useChannelNotificationSettings } from '@notifications/primitives/create-channel-notification-settings';
-
 import type { ItemType } from '@service-storage/itemType';
 import { Key } from '@solid-primitives/keyed';
 import { cn, copyFromMenu, Dropdown, Hotkey } from '@ui';
+import {
+  NotificationsIcon as BellSimple,
+  CheckIcon as Check,
+  CopyIcon as Copy,
+  MoreIcon as DotsThree,
+  FolderIcon,
+  LinkIcon as Link,
+  ProjectIcon,
+  EditIcon as Rename,
+  StarIcon as Star,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import {
   type Component,
   createEffect,

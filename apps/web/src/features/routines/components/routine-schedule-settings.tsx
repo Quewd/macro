@@ -3,11 +3,10 @@ import { isModality } from '@core/mobile/inputModality';
 import { WEEKDAY_OPTIONS } from '@core/util/cron';
 import { parseTime } from '@core/util/dateSearch/parseTime';
 import { useDateSearch } from '@core/util/dateSearch/useDateSearch';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button, cn, Input, Tabs } from '@ui';
+import { CalendarIcon, CheckIcon } from '@ui/icons';
 import { addDays, format } from 'date-fns';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';
 import {

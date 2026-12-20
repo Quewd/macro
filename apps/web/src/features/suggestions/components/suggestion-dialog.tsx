@@ -1,12 +1,14 @@
 import { t } from '@app/lib/i18n';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import PaperPlaneIcon from '@icon/system/regular/paper-plane-tilt.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Card, Dialog, Panel, Scroll, Spinner } from '@ui';
+import {
+  ChatIcon,
+  EmailIcon as EnvelopeIcon,
+  AgentIcon as SparkleIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { type Component, For, type JSX, Match, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { SuggestionItemParts } from '../context/suggestions-source';

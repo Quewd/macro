@@ -12,8 +12,8 @@ import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 
 /** Where a shape sits: its siblings (bottom first) and its index among them. */

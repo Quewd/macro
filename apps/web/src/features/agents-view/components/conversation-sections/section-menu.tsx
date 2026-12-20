@@ -9,10 +9,10 @@ import {
   SubTrigger,
 } from '@core/component/ContextMenu';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { Dropdown, SingleSelectCheck } from '@ui';
+import { MoreIcon as DotsIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { SectionSort } from '../../core/conversation-sections';
 

@@ -114,28 +114,29 @@ export function useOrdersQuery() {
  * One order. `confirming`: the buyer is back from PayPal, so an order still
  * awaiting payment is reread until PayPal's confirmation lands.
  */
+const orderPollOptions = (id: string, confirming: boolean) => ({
+  ...orderQueryOptions(id),
+  refetchInterval: (query: { state: { data?: OrderDetail } }) =>
+    confirmPollMs(query.state.data?.status, confirming),
+});
+
 export function useOrderQuery(id: () => string, confirming?: () => boolean) {
-  return useQuery(() => ({
-    ...orderQueryOptions(id()),
-    refetchInterval: (query: { state: { data?: OrderDetail } }) =>
-      confirmPollMs(query.state.data?.status, confirming?.() ?? false),
-  }));
+  return useQuery(() => orderPollOptions(id(), confirming?.() ?? false));
 }
 
 /** The server's price for a package (`null` args: nothing picked yet). */
+const quoteOptions = (current: QuoteArgs | null) => ({
+  queryKey: orderKeys.quote(
+    current ?? { storeSlug: '', listingSlug: '', packageKey: '', words: null }
+  ).queryKey,
+  queryFn: () => throwOnErr(() => ordersApi.quote(current as QuoteArgs)),
+  enabled: current !== null,
+  throwOnError: false,
+  placeholderData: (previous: OrderQuote | undefined) => previous,
+});
+
 export function useQuoteQuery(args: () => QuoteArgs | null) {
-  return useQuery(() => {
-    const current = args();
-    return {
-      queryKey: orderKeys.quote(
-        current ?? { storeSlug: '', listingSlug: '', packageKey: '', words: null }
-      ).queryKey,
-      queryFn: () => throwOnErr(() => ordersApi.quote(current as QuoteArgs)),
-      enabled: current !== null,
-      throwOnError: false,
-      placeholderData: (previous: OrderQuote | undefined) => previous,
-    };
-  });
+  return useQuery(() => quoteOptions(args()));
 }
 
 /** Store a fresh order view and drop the list so it refetches. */

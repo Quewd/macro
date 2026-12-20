@@ -29,9 +29,8 @@ import { triggerFocusInput } from '@core/directive/focusInput';
 import { useAndroidBackNavigation } from '@core/mobile/androidBack';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { ListEntityMetadataQueryProvider } from '@entity';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Button } from '@ui';
+import { SearchIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

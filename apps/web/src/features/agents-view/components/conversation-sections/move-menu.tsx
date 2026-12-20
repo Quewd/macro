@@ -5,10 +5,10 @@ import {
   MenuItem,
   SubTrigger,
 } from '@core/component/ContextMenu';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { Dropdown } from '@ui';
+import { FolderIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { ConversationSectionRecord } from '../../core/conversation-sections';
 

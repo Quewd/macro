@@ -53,25 +53,18 @@ import { parseLocalDate } from '@core/util/local-date';
 import { matches } from '@core/util/match';
 import { buildSimpleEntityUrl, openExternalUrl } from '@core/util/url';
 import QuewdEmbed from '@icon/quewd-embed.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import CollapseInlinePreview from '@icon/system/regular/arrows-in-line-horizontal.svg';
 import ExpandInlinePreview from '@icon/system/regular/arrows-out-line-horizontal.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
-import MessageIcon from '@icon/system/regular/chat-circle.svg';
 import ThreadIcon from '@icon/system/regular/chats-circle.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
 import HighlightIcon from '@icon/system/regular/highlighter-circle.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import MapPinIcon from '@icon/system/regular/map-pin-simple.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import TextAlignLeftIcon from '@icon/system/regular/text-align-left.svg';
 import TextTIcon from '@icon/system/regular/text-t.svg';
-import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import {
@@ -87,6 +80,15 @@ import { fetchBinary } from '@service-storage/util/fetchBinary';
 import { createCallback } from '@solid-primitives/rootless';
 import { useNavigate } from '@solidjs/router';
 import { Button, Card, cn, Dropdown, Item } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  MoreIcon as DotsThree,
+  LinkIcon,
+  LoadingIcon as LoadingSpinner,
+  ChatIcon as MessageIcon,
+  AgentIcon as SparkleIcon,
+  TrashIcon as TrashSimple,
+} from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import {
   createEffect,

@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { Button, ButtonGroup, CopyButton } from '@ui';
+import { LinkIcon } from '@ui/icons';
 import { useCrmContext } from '../context/crm-context';
 
 export function CrmCopyLinkButton(props: {

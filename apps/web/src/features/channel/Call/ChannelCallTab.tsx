@@ -4,10 +4,10 @@ import { UserGroup } from '@core/component/UserGroup';
 import { useChannel } from '@core/context/channels';
 import { isMobile } from '@core/mobile/isMobile';
 import { getDisplayName, tryQuewdId } from '@core/user';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { useActiveCallQuery, useLiveCallRecordQuery } from '@queries/call/call';
 import { Telemetry } from '@quewd/observability';
 import { Button } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

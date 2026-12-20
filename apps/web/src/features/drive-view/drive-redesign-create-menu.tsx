@@ -15,12 +15,14 @@ import {
   ContextMenuContent,
   ContextMenuTrigger,
 } from '@core/component/ContextMenu';
-import FileIcon from '@icon/system/regular/file.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Dropdown } from '@ui';
+import {
+  FileIcon,
+  FolderIcon,
+  NewFolderIcon as FolderPlusIcon,
+  UploadIcon,
+} from '@ui/icons';
 import { For, type ParentProps } from 'solid-js';
 import { KeepTextFieldMenu } from './components/redesign/keep-text-field-menu';
 import { useDriveView } from './context/drive-context';

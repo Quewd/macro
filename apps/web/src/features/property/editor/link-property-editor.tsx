@@ -1,12 +1,12 @@
 import { t } from '@app/lib/i18n';
 import type { ListNavActions } from '@core/util/useListKeyBindings';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import {
   CommandMenuEmptyState,
   CommandMenuList,
   createCommandListController,
 } from '@ui';
+import { LinkIcon } from '@ui/icons';
 import type { Result } from 'neverthrow';
 import {
   type Accessor,

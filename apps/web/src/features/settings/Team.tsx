@@ -3,11 +3,7 @@ import { confirmJoiningTeam } from '@app/features/team-invitations/confirm-join-
 import { useUserId } from '@core/context/user';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useJoinTeamMutation,
   useRejectInvitationMutation,
@@ -22,6 +18,12 @@ import {
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
 import type { TeamInviteDetails } from '@service-auth/generated/schemas/teamInviteDetails';
 import { Button, cn, Dialog, Panel, Tooltip } from '@ui';
+import {
+  EmailIcon as EnvelopeIcon,
+  NewIcon as PlusIcon,
+  LoadingIcon as SpinnerIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createMemo,

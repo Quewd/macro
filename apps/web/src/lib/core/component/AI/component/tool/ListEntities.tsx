@@ -1,9 +1,9 @@
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
-import WideChannel from '@icon/system/regular/hash-straight.svg';
 import List from '@icon/system/regular/list.svg';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
+import { ChannelIcon as WideChannel } from '@ui/icons';
 import { createMemo, createSignal } from 'solid-js';
 import { VList } from 'virtua/solid';
 import { BaseTool } from './BaseTool';

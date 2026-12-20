@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import XIcon from '@icon/system/regular/x.svg';
 import ProhibitIcon from '@phosphor/prohibit.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { For, type JSX } from 'solid-js';
 import { IQMascot, IQMascotFace } from './IQMascot';
 import {

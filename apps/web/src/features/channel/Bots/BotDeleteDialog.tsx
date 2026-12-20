@@ -1,5 +1,5 @@
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button, Dialog, Surface } from '@ui';
+import { TrashIcon } from '@ui/icons';
 
 export function BotDeleteDialog(props: {
   open: boolean;

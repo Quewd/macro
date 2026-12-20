@@ -1,8 +1,10 @@
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { ButtonGroup } from '@ui';
 import { InputGroup } from '@ui/components/InputGroup';
+import {
+  SearchIcon as MagnifyingGlassIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   createMemo,
   createSignal,

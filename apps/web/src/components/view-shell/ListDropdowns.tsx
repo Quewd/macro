@@ -5,11 +5,8 @@ import {
 import type { SearchableOptionSourceFactory } from '@app/features/next-soup/soup-view/filters-bar/option-source';
 import { t } from '@app/lib/i18n';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
 import GroupIcon from '@icon/system/regular/stack.svg';
 import { Key } from '@solid-primitives/keyed';
 import {
@@ -20,6 +17,7 @@ import {
   cn,
   Dropdown,
 } from '@ui';
+import { CheckIcon, FilterIcon, SortIcon } from '@ui/icons';
 import {
   type Accessor,
   batch,

@@ -2,13 +2,15 @@ import { t } from '@app/lib/i18n';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CornersIn from '@icon/system/regular/corners-in.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import Screencast from '@icon/system/regular/screencast.svg';
 import { useLiveCallRecordQuery } from '@queries/call/call';
 import { createMediaQuery } from '@solid-primitives/media';
 import { Button, cn, Dropdown } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  MoreIcon as DotsThree,
+} from '@ui/icons';
 import type { Participant } from 'livekit-client';
 import { createMemo, For, Show, untrack } from 'solid-js';
 import { Portal } from 'solid-js/web';

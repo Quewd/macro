@@ -7,10 +7,8 @@ import { t } from '@app/lib/i18n';
 import { useNavigate as useSplitNavigate } from '@app/lib/split-router';
 import { bookingLinksRoute } from '@app/routes/routes';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { useNavigate } from '@solidjs/router';
+import { CalendarIcon, LinkIcon, CallIcon as PhoneIcon } from '@ui/icons';
 import { useOpenEventComposer } from './use-open-event-composer';
 
 type CreateItemProps = { onSelect?: () => void };

@@ -12,7 +12,7 @@ import {
 } from '@floating-ui/dom';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   createContext,

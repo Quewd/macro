@@ -1,6 +1,6 @@
 import PlanetIcon from '@phosphor/planet.svg';
 import PlanetFillIcon from '@phosphor-fill/planet-fill.svg';
-import { cn } from '@ui';
+import { cn } from '@ui/utils/classname';
 import type { JSX, ParentProps } from 'solid-js';
 
 /**

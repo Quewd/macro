@@ -8,8 +8,8 @@ import {
   ListEntityNoopMetadataProvider,
   ListLayoutProvider,
 } from '@entity';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { cn } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 
 const CURRENT_USER_ID = 'macro|current@example.com';

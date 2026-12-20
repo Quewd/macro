@@ -2,12 +2,12 @@ import { SplitDrawer } from '@components/app/split-layout/components/SplitDrawer
 import { useDrawerControl } from '@components/app/split-layout/components/SplitDrawerContext';
 import clickOutside from '@core/directive/clickOutside';
 import type { Entity } from '@core/types';
-import Bell from '@icon/system/regular/bell.svg';
 import {
   type NotificationSource,
   useOpenEntityNotifications,
 } from '@notifications';
 import { Button, cn } from '@ui';
+import { NotificationsIcon as Bell } from '@ui/icons';
 import { createMemo, Show, Suspense } from 'solid-js';
 import { Notifications } from './Notifications';
 

@@ -5,11 +5,10 @@ import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import SignInIcon from '@icon/system/regular/arrow-square-in.svg';
 import SwitchIcon from '@icon/system/regular/arrows-left-right.svg';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import PowerIcon from '@icon/system/regular/power.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import type { Harness as RegisteredHarness } from '@service-storage/client';
 import { Button, Dropdown, ToggleSwitch } from '@ui';
+import { MoreIcon as DotsThreeIcon, TrashIcon } from '@ui/icons';
 import { createSignal, For, getOwner, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

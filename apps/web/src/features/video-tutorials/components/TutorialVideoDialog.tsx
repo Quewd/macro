@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, type JSX, Show } from 'solid-js';
 import presenterPhoto from '../assets/presenter.jpg';
 import { TUTORIAL_PRESENTER } from '../core/presenter';

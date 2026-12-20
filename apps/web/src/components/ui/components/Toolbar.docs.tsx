@@ -1,10 +1,8 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import ZoomOutIcon from '@icon/system/regular/magnifying-glass-minus.svg';
 import ZoomInIcon from '@icon/system/regular/magnifying-glass-plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
+import { CopyIcon, LinkIcon, TrashIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { Toolbar } from './Toolbar';
 

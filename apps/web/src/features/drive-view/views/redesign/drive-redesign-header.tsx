@@ -6,13 +6,15 @@ import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ShareIcon from '@icon/share.svg';
 import ColumnsIcon from '@icon/system/regular/columns.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Button, Dropdown } from '@ui';
+import {
+  MoreIcon as DotsIcon,
+  NewFolderIcon as FolderPlusIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   type RedesignBreadcrumbSegment,

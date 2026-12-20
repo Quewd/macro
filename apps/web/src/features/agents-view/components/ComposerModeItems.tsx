@@ -1,8 +1,7 @@
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import { Dropdown } from '@ui';
+import { ChatIcon, CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { AgentsMode } from '../core/mode';

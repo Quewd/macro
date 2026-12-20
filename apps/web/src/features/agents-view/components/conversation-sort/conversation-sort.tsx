@@ -3,8 +3,7 @@ import {
   ListSortDropdown,
 } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
+import { CalendarIcon, EditIcon as PencilIcon } from '@ui/icons';
 import type { ConversationSort } from '../../core/conversation-list';
 
 const SORT_OPTIONS: ListControlOption<ConversationSort>[] = [

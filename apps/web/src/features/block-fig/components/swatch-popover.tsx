@@ -4,9 +4,9 @@
  * Delete or Escape do not reach the canvas), except ⌘/Ctrl shortcuts.
  */
 
-import X from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Layer } from '@ui';
+import { CloseIcon as X } from '@ui/icons';
 import type { JSX } from 'solid-js';
 
 const CHECKER =

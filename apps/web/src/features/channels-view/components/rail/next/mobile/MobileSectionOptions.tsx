@@ -6,10 +6,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isMutedItem } from '@entity/utils/notification';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import FunnelIcon from '@icon/system/regular/funnel.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Accordion } from '@kobalte/core/accordion';
 import { NotificationMuteOptions } from '@notifications/components/NotificationMuteMenu';
@@ -21,6 +17,12 @@ import { queryReadyGate } from '@queries/gate';
 import { useMutedEntitiesQuery } from '@queries/notification/unsubscribes';
 import type { ChannelLabel } from '@service-storage/generated/schemas/channelLabel';
 import { Button, ToggleSwitch } from '@ui';
+import {
+  FilterIcon as FunnelIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import type { ChannelSectionPreferences } from '../../../../types';
 import type { SectionNotificationMenus } from '../../hooks/section-notification-menus';

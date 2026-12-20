@@ -1,5 +1,5 @@
-import XIcon from '@icon/system/regular/x.svg';
 import { Layer } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 const labelClass =

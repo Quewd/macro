@@ -1,10 +1,10 @@
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { ManageMeetingsDialog } from '@app/features/meetings/manage-meetings-dialog';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import { Dropdown } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 type NewMeetingActions = {

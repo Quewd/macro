@@ -4,10 +4,10 @@ import { useCanEdit } from '@core/signal/permissions';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { discardStaticUpload } from '@core/util/uploadFile';
 import { useIsKeyPressActive } from '@core/util/useIsKeyPressActive';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { createCallback } from '@solid-primitives/rootless';
 import { debounce } from '@solid-primitives/scheduled';
 import { cn, InputGroup, Surface } from '@ui';
+import { SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import {
   $addUpdateTag,
   $getNodeByKey,

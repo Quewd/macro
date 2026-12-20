@@ -1,7 +1,6 @@
 import { createConnectAction } from '@core/connectors/connect-action';
 import { COMING_SOON } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import PlugsIcon from '@phosphor/plugs.svg';
 import {
@@ -10,6 +9,7 @@ import {
   useIntegrationGate,
 } from '@queries/connectors';
 import { Button, badgeTriggerClasses } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { type Accessor, Show } from 'solid-js';
 import { ConnectorAppPicker } from '../settings/ConnectorAppPicker';
 import { ConnectAction } from '../settings/integration-ui';

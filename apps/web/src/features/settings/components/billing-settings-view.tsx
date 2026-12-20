@@ -9,10 +9,9 @@ import {
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { plural } from '@core/util/string';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import type { BillingInterval } from '@service-auth/generated/schemas/billingInterval';
 import { Button, confirmDialog, Layer } from '@ui';
+import { CalendarIcon, EmailIcon as EnvelopeIcon } from '@ui/icons';
 import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   type BillingState,

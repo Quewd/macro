@@ -1,10 +1,12 @@
 import { t } from '@app/lib/i18n';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import TrayIcon from '@icon/system/regular/tray.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, ButtonGroup, cn, Dropdown, Tooltip } from '@ui';
+import {
+  NewIcon as PlusIcon,
+  AgentIcon as SparkleIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   type Component,
   createSignal,

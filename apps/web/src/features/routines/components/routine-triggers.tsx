@@ -1,9 +1,7 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobile } from '@core/mobile/isMobile';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import {
   Button,
@@ -12,6 +10,7 @@ import {
   badgeTriggerClasses,
   cn,
 } from '@ui';
+import { CalendarIcon, NewIcon as PlusIcon } from '@ui/icons';
 import {
   type Accessor,
   createSignal,

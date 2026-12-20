@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { useComputerOfferQuery } from '@queries/computers/computers';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createEffect, createSignal, type JSX, Show } from 'solid-js';
 import { SettingsSelect } from '../../components/settings-select';
 import { WhereItRunsOption } from '../../components/where-it-runs-option';

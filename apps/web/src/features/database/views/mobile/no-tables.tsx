@@ -1,7 +1,7 @@
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { isMobile } from '@core/mobile/isMobile';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui/components/Button';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { CreateTable } from '../../core/table-creation';
 import { NEW_TABLE_NAME_ATTRIBUTE, NewTableDialog } from './new-table-dialog';

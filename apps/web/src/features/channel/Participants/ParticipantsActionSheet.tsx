@@ -1,6 +1,6 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import type { ParentProps } from 'solid-js';
 
 export function ParticipantsActionSheet(

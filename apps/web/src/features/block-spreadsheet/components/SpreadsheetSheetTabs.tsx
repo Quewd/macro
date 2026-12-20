@@ -3,14 +3,16 @@ import { isMobileWidth } from '@core/mobile/mobileWidth';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import Trash from '@icon/system/regular/trash-simple.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
 import { Tooltip } from '@ui/components/Tooltip';
+import {
+  CopyIcon as Copy,
+  EditIcon as Pencil,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createEffect, createSignal, For, on, onCleanup, Show } from 'solid-js';
 
 /** Pointer travel before a press on a tab becomes a drag. */

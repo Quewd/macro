@@ -15,12 +15,14 @@ import CircleHalf from '@icon/system/regular/circle-half.svg';
 import Drop from '@icon/system/regular/drop-half.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
-import FolderSimple from '@icon/system/regular/folder-simple.svg';
 import FrameCorners from '@icon/system/regular/frame-corners.svg';
-import LockSimple from '@icon/system/regular/lock-simple.svg';
 import Shapes from '@icon/system/regular/shapes.svg';
 import Stack from '@icon/system/regular/stack.svg';
 import TextT from '@icon/system/regular/text-t.svg';
+import {
+  FolderIcon as FolderSimple,
+  PrivateIcon as LockSimple,
+} from '@ui/icons';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 
 /** Transparency, as Photoshop's checkerboard (literal colors: it is data). */

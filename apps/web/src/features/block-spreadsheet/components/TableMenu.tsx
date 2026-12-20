@@ -1,14 +1,13 @@
 import ArrowsOutSimple from '@icon/system/regular/arrows-out-simple.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import Rows from '@icon/system/regular/rows.svg';
 import SelectionAll from '@icon/system/regular/selection-all.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
 import TableIcon from '@phosphor-fill/table-fill.svg';
 import type { SheetTable } from '@quewd/spreadsheet/sheet-tables';
 import { TABLE_COLORS, tableColor } from '@quewd/spreadsheet/table-styles';
 import { Dropdown } from '@ui/components/Dropdown';
+import { EditIcon as PencilSimple, TrashIcon as Trash } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import type { TableOption } from '../core/table-types';
 

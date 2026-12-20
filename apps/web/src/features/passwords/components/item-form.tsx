@@ -1,10 +1,12 @@
 import { t } from '@app/lib/i18n';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Checkbox, Dropdown, Input } from '@ui';
+import {
+  FolderIcon,
+  PrivateIcon as LockIcon,
+  NewIcon as PlusIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, Index, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { isSecretField, KIND_LAYOUTS, type PasswordSlot } from '../core/kinds';
