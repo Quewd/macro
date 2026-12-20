@@ -1112,7 +1112,7 @@ or daemon releases cannot move the desktop update feed. A brief missing manifest
 during replacement is treated as a retryable check error.
 
 Promotion of the Mac apps waits for the `QA macOS release app` job: it mounts the notarized DMG
-the release built, checks it against the build's `macro-dmg-SHA256SUMS` and its
+the release built, checks it against the build's `quewd-dmg-SHA256SUMS` and its
 stapled Gatekeeper verdict, and launches the app from it on the macOS runner's
 GUI session with the smoke suite of `apps/web/tests/macos/qa.mjs` (window,
 screenshot, soak, crash report, clean quit, app log). A launch that shows no

@@ -278,7 +278,7 @@ async fn get_redirect_url(
     let Some(state) = state else {
         // A mobile login cannot complete from here: without state there is no
         // is_mobile flag, so no session code is minted and the app's
-        // macro:// callback never fires.
+        // quewd:// callback never fires.
         tracing::warn!(
             auth_handoff_failure = "state_missing",
             "oauth redirect received without state; redirecting to default app url"

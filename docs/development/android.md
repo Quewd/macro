@@ -723,14 +723,14 @@ service-account private key.
 ## Browser authentication
 
 Android uses `android_auth_plugin` and AndroidX Auth Tab, with a Custom Tabs
-fallback. Each attempt creates `macro://android-auth/<random UUID>` before the
+fallback. Each attempt creates `quewd://android-auth/<random UUID>` before the
 backend creates OAuth state. The receiver checks the exact authority/path;
 mismatched callbacks leave the active attempt pending. Duplicate parameters are
 rejected. The Custom Tabs fallback returns to the task that owns the invocation.
 Canceling settles the request so another attempt can start. Never log callback
 URLs or session codes.
-Android navigation uses `macro://app/<route>`; its MainActivity filter is scoped
-to host `app` so older browsers send `macro://android-auth/...` exclusively to
+Android navigation uses `quewd://app/<route>`; its MainActivity filter is scoped
+to host `app` so older browsers send `quewd://android-auth/...` exclusively to
 the authentication receiver, without an activity chooser.
 
 Login redeems a one-time code using the existing native HTTP cookie jar.
