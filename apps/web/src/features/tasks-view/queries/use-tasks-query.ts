@@ -243,7 +243,9 @@ export function useTasksDataSource(
   const query = useSoupItemsQuery(queryInput, () => ({
     enabled: facetOptionsReady(),
     networkPaused: options.networkPaused?.(),
-    keepPreviousData: scoped,
+    // Due windows move with the hourly clock: keep the rows on screen while
+    // the new ranges load instead of blanking the list every hour.
+    keepPreviousData: scoped || queryOptionsFor().groupBy === 'due_window',
     onBeforeGraphqlRefresh: () => groupedQueries.resetToInitialPage(),
     meta: scoped
       ? {

@@ -23,6 +23,7 @@ const TODAY = new Date(Date.UTC(2026, 11, 19)).toISOString();
 const CLOCK = taskDueWindowClock(NOW);
 const TASKS: { name: string; due?: number }[] = [
   { name: 'Due in 2 hours', due: NOW + 2 * HOUR },
+  { name: 'Due this morning', due: NOW - 3 * HOUR },
   { name: 'Due last week', due: NOW - 7 * 24 * HOUR },
   { name: 'Due in 4 days', due: NOW + 4 * 24 * HOUR },
   { name: 'Due yesterday', due: NOW - 24 * HOUR },
@@ -71,6 +72,7 @@ function Fixture() {
                             status: 'not_started',
                             deadline: task.due ?? null,
                             now: NOW,
+                            todayStart: Date.parse(TODAY),
                           }).text
                         }
                       </span>

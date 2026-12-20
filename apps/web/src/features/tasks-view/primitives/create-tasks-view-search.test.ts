@@ -149,7 +149,7 @@ it('restores project view history without retaining task person filters', () => 
   expect(view.state.tab).toBe('created-projects');
   view.setSearch('tab', 'my-tasks');
   expect(view.state.tab).toBe('my-tasks');
-  expect(view.state.groupBy).toBe('priority');
+  expect(view.state.groupBy).toBe('due_window');
   expect(view.state.search).toBe('keep this search');
 });
 it('leaves embedded entry state and the parent URL untouched without a URL capability', () => {

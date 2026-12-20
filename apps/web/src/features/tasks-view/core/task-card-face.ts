@@ -116,20 +116,30 @@ export type TaskCardDueLine = {
   tone: 'late' | 'normal' | 'done' | 'muted';
 };
 
-/** The card's bold bottom line: the countdown, or why there is none. */
+/**
+ * The card's bold bottom line: the countdown, or why there is none. A task
+ * is late (red, OVERDUE) once its deadline is before `todayStart`, the same
+ * edge as the Overdue window; one due earlier today counts up in the next 24
+ * hours window ("Due 5h 20m ago"). In review stops the clock.
+ */
 export function taskCardDueLine(input: {
   status: TaskCardStatus | undefined;
   /** The instant the task is due by, in milliseconds. */
   deadline: number | null;
   now: number;
+  /** Local midnight today, in milliseconds: where Overdue ends. */
+  todayStart: number;
 }): TaskCardDueLine {
   if (input.status === 'completed') return { text: 'Completed', tone: 'done' };
   if (input.status === 'canceled') return { text: 'Canceled', tone: 'muted' };
+  if (input.status === 'in_review') return { text: 'In review', tone: 'muted' };
   if (input.deadline === null || !Number.isFinite(input.deadline))
     return { text: 'No due date', tone: 'muted' };
   const left = input.deadline - input.now;
-  if (left <= 0)
+  if (input.deadline < input.todayStart)
     return { text: `Overdue by ${taskCardDuration(left)}`, tone: 'late' };
+  if (left <= 0)
+    return { text: `Due ${taskCardDuration(left)} ago`, tone: 'late' };
   return { text: `Due in ${taskCardDuration(left)}`, tone: 'normal' };
 }
 
@@ -138,17 +148,20 @@ export type TaskCardPill = {
   tone: 'late' | 'progress' | 'review' | 'done' | 'muted';
 };
 
-/** The caps status pill; a late open task reads OVERDUE. */
+/** The caps status pill: OVERDUE only for tasks in the Overdue window. */
 export function taskCardStatusPill(input: {
   status: TaskCardStatus | undefined;
   deadline: number | null;
   now: number;
+  todayStart: number;
 }): TaskCardPill {
   if (input.status === 'completed') return { label: 'COMPLETED', tone: 'done' };
   if (input.status === 'canceled') return { label: 'CANCELED', tone: 'muted' };
-  if (input.deadline !== null && input.deadline <= input.now)
-    return { label: 'OVERDUE', tone: 'late' };
   if (input.status === 'in_review') return { label: 'IN REVIEW', tone: 'review' };
+  if (input.deadline !== null && input.deadline < input.todayStart)
+    return { label: 'OVERDUE', tone: 'late' };
+  if (input.deadline !== null && input.deadline <= input.now)
+    return { label: 'DUE TODAY', tone: 'late' };
   if (input.status === 'in_progress')
     return { label: 'IN PROGRESS', tone: 'progress' };
   return { label: 'NOT STARTED', tone: 'muted' };

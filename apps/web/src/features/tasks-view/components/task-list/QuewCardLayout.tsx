@@ -1,5 +1,6 @@
 import { useSoupEntityMenuOpener } from '@app/features/soup';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
+import { EntityIcon } from '@core/component/EntityIcon';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
 import {
@@ -37,7 +38,6 @@ import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { EntityRowTags } from '@property/tags';
 import type { Property, PropertyApiValues } from '@property/types';
 import { isDateProperty } from '@property/utils';
-import { formatStartDueCompact, startDueOf } from '@property/utils/start-due';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
@@ -214,12 +214,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       buildStartDateDefaultProperty();
     return isDateProperty(property) ? property : undefined;
   };
-  const dueDatesText = () => {
-    if (!startDateEnabled()) return undefined;
-    return formatStartDueCompact(
-      startDueOf(startProperty(), propertyMap().get(TASK_DUE_DATE_COLUMN.defId))
-    );
-  };
   const dueDatesEditor = startDueEditorFor({
     field: 'due',
     enabled: startDateEnabled,
@@ -249,11 +243,14 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     });
   };
 
+  // Where the Overdue window ends, so the card and its group agree.
+  const todayStart = () => Date.parse(props.calendar().boundaries.today);
   const dueLine = createMemo(() =>
     taskCardDueLine({
       status: statusKind(),
       deadline: deadline(),
       now: props.now(),
+      todayStart: todayStart(),
     })
   );
   const pill = createMemo(() =>
@@ -261,6 +258,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       status: statusKind(),
       deadline: clockStopped() ? null : deadline(),
       now: props.now(),
+      todayStart: todayStart(),
     })
   );
   // The line under the title: when the task is due, in words.
@@ -325,10 +323,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         <div class="quew-card-top">
           <div class="quew-card-thumb" aria-hidden="true">
             <div class="quew-card-thumb-icon">
-              <Entity.Icon
-                entity={props.entity}
-                streamState={props.streamState}
-              />
+              {/* White on the brand tile, never the status colours. */}
+              <EntityIcon targetType="task" size="fill" theme="monochrome" />
             </div>
           </div>
           <Entity.Slot placement="content" class="quew-card-main ph-no-capture">
@@ -412,7 +408,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
             <ListPropertyValue
               entityId={props.entity.id}
               class={dueDateClass()}
-              valueText={dueDatesText() ?? dueLine().text}
+              valueText={dueLine().text}
               editor={dueDatesEditor}
               hoverNote={updatedTitle()}
               property={

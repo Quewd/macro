@@ -14,7 +14,6 @@
   --quew-card-focus: rgb(255 255 255 / 0.55);
   --quew-card-late: #e7000b;
   --quew-card-late-soft: #ff8a8a;
-  --quew-card-success: #3dd68c;
   --quew-brand-stops:
     var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%,
     var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%;
@@ -40,7 +39,6 @@
   --quew-card-ink: #202020;
   --quew-card-muted: rgb(0 0 0 / 0.56);
   --quew-card-muted-ink: #707070;
-  --quew-card-success: #16a34a;
   --quew-card-subline-lead: #3a3a3c;
   --quew-card-track: #f2f4f5;
   --quew-card-focus: rgb(0 0 0 / 0.45);
@@ -108,8 +106,8 @@
 }
 .quew-card[data-tone='success'] {
   --graphite-wash: linear-gradient(
-    color-mix(in srgb, var(--quew-card-success) 8%, transparent),
-    color-mix(in srgb, var(--quew-card-success) 8%, transparent)
+    color-mix(in srgb, var(--quewd-brand-cyan) 8%, transparent),
+    color-mix(in srgb, var(--quewd-brand-cyan) 8%, transparent)
   );
 }
 .quew-card[data-canceled='true'] {
@@ -264,8 +262,8 @@
   background: color-mix(in srgb, var(--quew-card-late) 18%, transparent);
 }
 .quew-card-pill[data-tone='done'] {
-  color: var(--quew-card-success);
-  background: color-mix(in srgb, var(--quew-card-success) 14%, transparent);
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
 }
 [data-theme-light='true'] .quew-card-pill:not([data-tone='muted']) {
   color: var(--quewd-brand-deep);
@@ -274,7 +272,7 @@
   color: var(--quew-card-late);
 }
 [data-theme-light='true'] .quew-card-pill[data-tone='done'] {
-  color: var(--quew-card-success);
+  color: var(--quewd-brand-cyan);
 }
 
 /* Row 3: the bold countdown (the due date's picker) and the ••• menu. */
@@ -300,7 +298,7 @@
   color: var(--quew-card-late);
 }
 .quew-card-due[data-tone='done'] .list-property-cell {
-  color: var(--quew-card-success);
+  color: var(--quewd-brand-cyan);
 }
 .quew-card-due[data-tone='muted'] .list-property-cell {
   font-weight: 600;
@@ -393,7 +391,7 @@
   background: linear-gradient(90deg, var(--quew-brand-stops));
 }
 .quew-bar[data-tone='success'] {
-  --quew-time-color: var(--quew-card-success);
+  --quew-time-color: var(--quewd-brand-cyan);
 }
 .quew-bar[data-tone='success'] .quew-bar-fill {
   background: linear-gradient(
@@ -523,6 +521,7 @@
  * date 28px on desktop, 24px on phones. */
 .task-page-stack {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
   width: 100%;

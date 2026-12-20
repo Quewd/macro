@@ -98,50 +98,60 @@ describe('taskCardDuration', () => {
   });
 });
 
+const TODAY_START = Date.parse(TODAY);
+
 describe('taskCardDueLine', () => {
+  const line = (
+    status: Parameters<typeof taskCardDueLine>[0]['status'],
+    deadline: number | null
+  ) => taskCardDueLine({ status, deadline, now: NOW, todayStart: TODAY_START });
   it('counts down, counts up in red once late, and stops when closed', () => {
-    expect(
-      taskCardDueLine({
-        status: 'in_progress',
-        deadline: NOW + 16 * HOUR + 20 * MINUTE,
-        now: NOW,
-      })
-    ).toEqual({ text: 'Due in 16h 20m', tone: 'normal' });
-    expect(
-      taskCardDueLine({
-        status: 'not_started',
-        deadline: NOW - (3 * HOUR + 10 * MINUTE),
-        now: NOW,
-      })
-    ).toEqual({ text: 'Overdue by 3h 10m', tone: 'late' });
-    expect(
-      taskCardDueLine({ status: 'completed', deadline: NOW - DAY, now: NOW })
-    ).toEqual({ text: 'Completed', tone: 'done' });
-    expect(
-      taskCardDueLine({ status: undefined, deadline: null, now: NOW })
-    ).toEqual({ text: 'No due date', tone: 'muted' });
+    expect(line('in_progress', NOW + 16 * HOUR + 20 * MINUTE)).toEqual({
+      text: 'Due in 16h 20m',
+      tone: 'normal',
+    });
+    expect(line('not_started', NOW - (27 * HOUR + 10 * MINUTE))).toEqual({
+      text: 'Overdue by 1d 3h',
+      tone: 'late',
+    });
+    expect(line('not_started', NOW - (3 * HOUR + 10 * MINUTE))).toEqual({
+      text: 'Due 3h 10m ago',
+      tone: 'late',
+    });
+    expect(line('in_review', NOW - DAY)).toEqual({
+      text: 'In review',
+      tone: 'muted',
+    });
+    expect(line('completed', NOW - DAY)).toEqual({
+      text: 'Completed',
+      tone: 'done',
+    });
+    expect(line(undefined, null)).toEqual({
+      text: 'No due date',
+      tone: 'muted',
+    });
   });
 });
 
 describe('taskCardStatusPill', () => {
-  it('names the status in caps, and OVERDUE for a late open task', () => {
-    const pill = (status: Parameters<typeof taskCardStatusPill>[0]['status']) =>
-      taskCardStatusPill({ status, deadline: NOW + HOUR, now: NOW }).label;
+  const pill = (
+    status: Parameters<typeof taskCardStatusPill>[0]['status'],
+    deadline: number | null = NOW + HOUR
+  ) =>
+    taskCardStatusPill({ status, deadline, now: NOW, todayStart: TODAY_START })
+      .label;
+  it('names the status in caps', () => {
     expect(pill('not_started')).toBe('NOT STARTED');
     expect(pill(undefined)).toBe('NOT STARTED');
     expect(pill('in_progress')).toBe('IN PROGRESS');
     expect(pill('in_review')).toBe('IN REVIEW');
-    expect(pill('completed')).toBe('COMPLETED');
-    expect(
-      taskCardStatusPill({
-        status: 'in_progress',
-        deadline: NOW - HOUR,
-        now: NOW,
-      })
-    ).toEqual({ label: 'OVERDUE', tone: 'late' });
-    expect(
-      taskCardStatusPill({ status: 'completed', deadline: NOW - HOUR, now: NOW })
-        .label
-    ).toBe('COMPLETED');
+    expect(pill('completed', NOW - HOUR)).toBe('COMPLETED');
+  });
+  it('reads OVERDUE exactly when the task sits in the Overdue window', () => {
+    for (const deadline of [NOW - DAY, NOW - 3 * HOUR, NOW + HOUR]) {
+      const inOverdue = taskDueWindow(at(deadline), TODAY, CLOCK) === 'overdue';
+      expect(pill('in_progress', deadline) === 'OVERDUE').toBe(inOverdue);
+    }
+    expect(pill('in_progress', NOW - 3 * HOUR)).toBe('DUE TODAY');
   });
 });

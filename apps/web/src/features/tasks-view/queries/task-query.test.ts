@@ -645,7 +645,7 @@ describe('saved task presentation', () => {
     );
     const restored = materializeTaskSavedView(config);
     expect(restored.layout).toBe('list');
-    expect(restored.groupBy).toBe('priority');
+    expect(restored.groupBy).toBe('due_window');
     expect(restored.sort).toEqual([{ id: 'created_at', reversed: true }]);
     expect(restored.facets.status).toEqual([status]);
     const query = taskQuery({
@@ -679,11 +679,11 @@ describe('saved task presentation', () => {
     const { config, issues } = readTaskSavedView(saved);
     expect(issues).toEqual([]);
     expect(config.layout).toBe('list');
-    expect(config.groupBy).toBe('priority');
+    expect(config.groupBy).toBe('due_window');
     expect(config.sort).toEqual([{ id: 'updated_at', reversed: false }]);
     expect(materializeTaskSavedView(config)).toMatchObject({
       layout: 'list',
-      groupBy: 'priority',
+      groupBy: 'due_window',
       sort: [{ id: 'updated_at', reversed: false }],
     });
   });
