@@ -116,6 +116,7 @@ import {
   TypeAlbumFrame,
 } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
+import { landingItemMenu } from '../shared/drive-landing-menus';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
 import {
@@ -1341,6 +1342,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                               cards={categoryCards()}
                               folders={rootFolders()}
                               mode={preferences.viewMode()}
+                              itemMenu={landingItemMenu}
                             />
                           </div>
                         </Match>

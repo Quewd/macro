@@ -28,6 +28,7 @@ import { useDriveDetailNavigation } from '../../drive-detail-navigation';
 import { DriveCreateContextMenu } from '../../drive-redesign-create-menu';
 import { DriveBreadcrumbs } from '../drive-breadcrumbs';
 import { DriveLoading } from '../drive-workspace';
+import { landingItemMenu } from '../shared/drive-landing-menus';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
 import {
   useDriveCategoryCards,
@@ -190,6 +191,7 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                         cards={categoryCards()}
                                         folders={rootFolders()}
                                         mode={preferences.viewMode()}
+                                        itemMenu={landingItemMenu}
                                       />
                                     </Match>
                                     <Match

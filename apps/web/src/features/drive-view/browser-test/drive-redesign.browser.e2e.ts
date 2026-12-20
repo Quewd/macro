@@ -187,6 +187,49 @@ test('desktop right-click opens item actions on Grid cards and the create menu o
   await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
+test('desktop right-click on a landing folder opens its own menu, never Create in Assets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  const projects = page.getByTestId('drive-category-projects');
+  await expect(projects).toBeVisible({ timeout: 30_000 });
+
+  // A folder on the landing opens its own menu.
+  await projects.click({ button: 'right' });
+  const menu = page.getByRole('menu');
+  await expect(menu.getByRole('menuitem', { name: 'Open' })).toBeVisible();
+  await expect(menu.getByRole('menuitem', { name: /New folder/ })).toHaveCount(
+    0
+  );
+  await snap(page, 'landing-folder-right-click');
+  // Its Open goes into the folder.
+  await menu.getByRole('menuitem', { name: 'Open' }).click();
+  await expect(page.getByRole('row', { name: /Product/ })).toBeVisible({
+    timeout: 15_000,
+  });
+});
+
+test('desktop right-click on empty space around the landing still opens Create in Assets', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  await expect(page.getByTestId('drive-category-projects')).toBeVisible({
+    timeout: 30_000,
+  });
+  const area = page.locator('[data-drive-create-menu-area]');
+  const box = await area.boundingBox();
+  if (!box) throw new Error('Drive content area has no box');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 24, {
+    button: 'right',
+  });
+  await expect(
+    page.getByRole('menuitem', { name: /New folder/ }).first()
+  ).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Open' })).toHaveCount(0);
+});
+
 test('desktop keyboard navigation, extension-preserving inline rename, trash, undo, and Trash restore', async ({
   page,
 }) => {

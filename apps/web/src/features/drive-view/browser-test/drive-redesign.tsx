@@ -198,6 +198,7 @@ import {
 } from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
+import { landingItemMenu } from '../views/shared/drive-landing-menus';
 import { useDriveCategoryCards } from '../views/shared/use-drive-category-cards';
 import { folderToProjectEntity } from '../views/shared/use-drive-display-items';
 
@@ -621,7 +622,13 @@ function makeInitialDocs(): EntityData[] {
 function FixtureRootCategories() {
   const cards = useDriveCategoryCards();
   const { preferences } = useDriveRedesign();
-  return <DriveCategoryCards cards={cards()} mode={preferences.viewMode()} />;
+  return (
+    <DriveCategoryCards
+      cards={cards()}
+      mode={preferences.viewMode()}
+      itemMenu={landingItemMenu}
+    />
+  );
 }
 
 function DriveRedesignFixture() {
