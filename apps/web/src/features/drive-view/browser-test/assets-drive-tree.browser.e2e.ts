@@ -220,9 +220,11 @@ test('the sidebar draws folders, never files, and nothing in a closed branch', a
   await expect(rows(side)).toHaveCount(1, { timeout: 2000 });
 });
 
-/** List, Grid and Search sit behind the header's controls button. */
-const openControls = (page: Page) =>
-  page.getByRole('button', { name: 'View options', exact: true }).click();
+/** List and Grid are rows of the title row's controls menu. */
+const chooseView = async (page: Page, view: 'List' | 'Grid') => {
+  await page.locator('[data-drive-controls-menu]').click();
+  await page.getByRole('menuitemradio', { name: `${view} view` }).click();
+};
 
 test('an imported folder lists folders first, as a grid or a list, under its path', async ({
   page,
@@ -233,11 +235,10 @@ test('an imported folder lists folders first, as a grid or a list, under its pat
   const main = page.locator('#fixture-main');
   await expand(side, 'Projects');
   await button(side, 'Sample Studio').click();
-  await openControls(page);
-  await page.getByRole('button', { name: 'Grid', exact: true }).click();
+  await chooseView(page, 'Grid');
   await expect(main.locator('[data-quewd-folder-card]')).toHaveCount(1);
   await shot(page, 'desktop-grid');
-  await page.getByRole('button', { name: 'List', exact: true }).click();
+  await chooseView(page, 'List');
   await expect(main.locator('[data-quewd-folder-card]')).toHaveCount(0);
   const listed = main.locator('[data-quewd-folder-row], [data-quewd-file-row]');
   await expect(listed.first()).toHaveAttribute('data-quewd-folder-row', /.+/);
@@ -355,7 +356,7 @@ test('phone: the same folders start closed, open by chevron and sort the same', 
 });
 
 for (const width of [1440, 1024, 760]) {
-  test(`at ${width} wide, the open view options never lie over the list`, async ({
+  test(`at ${width} wide, the controls menu floats over the list and moves nothing`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -365,31 +366,33 @@ for (const width of [1440, 1024, 760]) {
     await button(side, 'Sample Studio').click();
     const main = page.locator('#fixture-main');
     await expect(main.getByText('Portfolio').first()).toBeVisible();
-    await main.getByRole('button', { name: 'View options' }).click();
-    const options = main.locator('[data-title-row-extras-panel]');
-    await expect(options).toBeVisible();
-    // Every piece of text in the page below the title row stays clear of it.
-    const covered = await options.evaluate((panel) => {
-      const box = panel.getBoundingClientRect();
-      const page = document.querySelector('#fixture-main');
-      const hit: string[] = [];
-      for (const element of page?.querySelectorAll('*') ?? []) {
-        if (element.closest('[data-title-row]')) continue;
-        if (element.children.length > 0 || !element.textContent?.trim())
-          continue;
-        const at = element.getBoundingClientRect();
-        if (at.width === 0 || at.height === 0) continue;
-        const overlaps =
-          at.left < box.right &&
-          at.right > box.left &&
-          at.top < box.bottom &&
-          at.bottom > box.top;
-        if (overlaps) hit.push(element.textContent.trim());
-      }
-      return hit;
-    });
-    expect(covered).toEqual([]);
+    const search = page.locator('[data-assets-search-input]');
+    const before = await search.boundingBox();
+    const trigger = main.locator('[data-drive-controls-menu]');
+    await trigger.click();
+    const menu = page.locator('[data-drive-controls-menu-content]');
+    await expect(menu).toBeVisible();
+    // A menu, not a toolbar: rows, and no New (New lives in the sidebar).
+    await expect(menu.getByRole('menuitem', { name: 'Ask AI' })).toBeVisible();
+    await expect(menu.getByRole('menuitemradio')).toHaveCount(2);
+    await expect(menu.getByText('New', { exact: true })).toHaveCount(0);
+    await expect(
+      main.locator('[data-title-row]').getByRole('button', { name: /^New/ })
+    ).toHaveCount(0);
+    // Nothing below the title row moved, and the menu lies over the page.
+    expect(await search.boundingBox()).toEqual(before);
+    const box = await menu.boundingBox();
+    expect(box && before ? box.y + box.height > before.y : false).toBe(true);
     await shot(page, `options-open-${width}`);
+    // A second click on the button closes it; so does a click outside.
+    const at = await trigger.boundingBox();
+    if (!at) throw new Error('controls button has no box');
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await expect(menu).toHaveCount(0);
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.mouse.click(Math.round(width / 2), 860);
+    await expect(menu).toHaveCount(0);
   });
 }
 
@@ -401,9 +404,7 @@ test('imported rows have no size column, show date created, and open a Drive-sty
   await expand(side, 'Projects');
   await button(side, 'Sample Studio').click();
   const main = page.locator('#fixture-main');
-  await main.getByRole('button', { name: 'View options' }).click();
-  await main.getByRole('button', { name: 'List', exact: true }).click();
-  await page.keyboard.press('Escape');
+  await chooseView(page, 'List');
   const rows = main.locator('[data-quewd-file-row]');
   await expect(rows.first()).toBeVisible();
   // No size column, in the header or in any row.
@@ -517,7 +518,9 @@ test('search finds folders first, then files, and the folder path opens that fol
   // Typing offers matching names, then "All results"; nothing is listed yet.
   const suggestions = page.locator('[data-assets-search-suggestions]');
   await expect(suggestions).toContainText('Sample Studio');
-  await expect(suggestions).toContainText('All results for “sample studio”');
+  await expect(page.locator('[data-assets-search-all]')).toHaveText(
+    'All results'
+  );
   await expect(main.locator('[data-quewd-search]')).toHaveCount(0);
   await shot(page, 'search-suggestions');
   // Enter shows every match in the full window, as the Assets list.
@@ -548,8 +551,12 @@ test('search finds folders first, then files, and the folder path opens that fol
   await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
-  // Type filters: only folders, then only videos.
-  const typeChip = page.locator('[data-assets-search-chip="type"]');
+  // Type filters, from the chips at the top of the search panel: only
+  // folders, then only videos.
+  await bar.click();
+  const typeChip = page.locator(
+    '[data-assets-search-panel] [data-assets-search-chip="type"]'
+  );
   await typeChip.click();
   await page.getByRole('menuitemradio', { name: 'Folders' }).click();
   await expect(main.locator('[data-kind="file"]')).toHaveCount(0);
@@ -558,6 +565,8 @@ test('search finds folders first, then files, and the folder path opens that fol
   await page.getByRole('menuitemradio', { name: 'Videos' }).click();
   await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
   await expect(clip).toBeVisible();
+  await bar.press('Escape');
+  await expect(page.locator('[data-assets-search-panel]')).toHaveCount(0);
 
   // Right-click on a result renames it there, as in a folder.
   await clip.getByRole('button').first().click({ button: 'right' });

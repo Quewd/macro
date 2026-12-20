@@ -1,0 +1,63 @@
+import type { NativeHit } from '@app/features/quewd-data/assets-search-bar';
+import type { EntityData } from '@entity';
+import { useDriveView } from '../../context/drive-context';
+import {
+  matchSearchCandidates,
+  type SearchCandidate,
+} from '../../core/search-suggestions';
+import { folderToProjectEntity } from './use-drive-display-items';
+
+/** The app's own items offered under the search box. */
+const NATIVE_SUGGEST_MAX = 6;
+
+/**
+ * The search box's own suggestions, the same on every screen: folder names at
+ * once, then what the app's search of all of Assets finds for the words still
+ * being typed (`source.suggest`), read apart from the list so the page stays
+ * put until Enter.
+ */
+export function useAssetsSearchNative(): {
+  hits: (query: string) => NativeHit[];
+  open: (id: string) => void;
+  suggest: (query: string) => void;
+} {
+  const { state, sidebar, actions, source } = useDriveView();
+
+  let lastQuery = '';
+  const matches = (query: string) => {
+    lastQuery = query;
+    const folders: SearchCandidate<EntityData>[] = sidebar
+      .folders()
+      .map((folder) => ({
+        id: folder.id,
+        name: folder.name,
+        isFolder: true,
+        item: folderToProjectEntity(folder),
+      }));
+    const named = matchSearchCandidates(query, folders, NATIVE_SUGGEST_MAX);
+    const seen = new Set(named.map((match) => match.id));
+    const found = (source.suggest?.items() ?? [])
+      .filter((entity) => !seen.has(entity.id))
+      .map((entity) => ({
+        id: entity.id,
+        name: entity.name,
+        isFolder: entity.type === 'project',
+        item: entity,
+      }));
+    return [...named, ...found].slice(0, NATIVE_SUGGEST_MAX).map((match) => ({
+      hit: { id: match.id, name: match.name, isFolder: match.isFolder },
+      entity: match.item,
+    }));
+  };
+
+  return {
+    hits: (query) => matches(query).map((match) => match.hit),
+    suggest: (query) => source.suggest?.setText(query),
+    open: (id) => {
+      const found = matches(lastQuery).find((match) => match.hit.id === id);
+      if (!found) return;
+      actions.openEntity(found.entity);
+      if (found.hit.isFolder) state.setSearch('');
+    },
+  };
+}

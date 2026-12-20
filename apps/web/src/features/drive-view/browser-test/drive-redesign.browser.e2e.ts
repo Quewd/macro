@@ -1,6 +1,38 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 const FIXTURE_URL = '/src/features/drive-view/browser-test/drive-redesign.html';
+
+/** Proof screenshots, when `ASSETS_SHOTS_DIR` names a folder. */
+async function snap(page: Page, name: string) {
+  const dir = process.env.ASSETS_SHOTS_DIR;
+  if (!dir) return;
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${dir}/${name}.png` });
+}
+
+/** The title row's sliders button: the page's controls as one dropdown menu. */
+async function openControls(page: Page) {
+  await page.locator('[data-drive-controls-menu]').click();
+  await expect(
+    page.locator('[data-drive-controls-menu-content]')
+  ).toBeVisible();
+}
+
+/** List or Grid, from the controls menu. */
+async function chooseView(page: Page, view: 'List' | 'Grid') {
+  await openControls(page);
+  await page.getByRole('menuitemradio', { name: `${view} view` }).click();
+  await expect(page.locator('[data-drive-controls-menu-content]')).toHaveCount(
+    0
+  );
+}
+
+/** The shared filter menu, opened from the controls menu's Filter row. */
+async function openFilterMenu(page: Page) {
+  await openControls(page);
+  await page.getByRole('menuitem', { name: /Filter files/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Modified' })).toBeVisible();
+}
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', (error) => {
@@ -108,7 +140,7 @@ test('desktop right-click opens item actions on Grid cards and the create menu o
 
   // Grid: a card right-click opens the same item actions as a List row,
   // for files and folders.
-  await page.getByRole('button', { name: 'Grid' }).click();
+  await chooseView(page, 'Grid');
   for (const id of ['doc-plan', 'folder-product']) {
     await page
       .locator(`[data-drive-card-id="${id}"]`)
@@ -432,6 +464,7 @@ test('desktop large folder, empty folder, folder-scoped search with Search all o
     page.getByRole('row', { name: /Board Review Memo\.md/ })
   ).toBeVisible();
   await searchInput.fill('');
+  await searchInput.press('Enter');
 
   // Open empty folder and verify tailored empty state.
   await page
@@ -463,17 +496,14 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
     page.getByRole('columnheader', { name: 'Name' })
   ).toHaveAttribute('aria-sort', 'ascending');
 
-  // Ask AI and the filters are in the title row's page controls.
-  await page.locator('[data-title-row-extras]').click();
-  const filterBar = page.getByTestId('drive-filter-bar');
-  await expect(filterBar).toBeVisible();
+  // Ask AI and the filters are rows of the title row's controls menu.
+  await openControls(page);
   await page.getByTestId('drive-ask-ai').click();
   await expect(page.locator('[data-ask-ai-calls="1"]')).toHaveCount(1);
 
   // The shared filter menu: People -> My agents filters to agent-authored
   // documents even from My Drive, and shows the Soup filter chip.
-  const filterMenu = page.getByTestId('drive-filter-menu').getByRole('button');
-  await filterMenu.click();
+  await openFilterMenu(page);
   await page.getByRole('menuitem', { name: 'People' }).hover();
   await page.getByRole('option', { name: /My agents/ }).click();
   await page.keyboard.press('Escape');
@@ -496,7 +526,7 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
   ).toBeVisible();
 
   // Modified -> Today keeps recently updated docs.
-  await filterMenu.click();
+  await openFilterMenu(page);
   await page.getByRole('menuitem', { name: 'Modified' }).hover();
   await page.getByRole('menuitemradio', { name: 'Today' }).click();
   await expect(page.getByTestId('drive-filter-modified')).toContainText(
@@ -508,11 +538,11 @@ test('desktop filter bar surfaces Ask AI, sort header affordances, Modified, and
 
   // Picking the source already shown keeps the other filters.
   await page.getByRole('button', { name: 'Remove Modified filter' }).click();
-  await filterMenu.click();
+  await openFilterMenu(page);
   await page.getByRole('menuitem', { name: 'Source' }).hover();
   await page.getByRole('menuitemradio', { name: 'All files' }).click();
   await page.keyboard.press('Escape');
-  await filterMenu.click();
+  await openFilterMenu(page);
   await page.getByRole('menuitem', { name: 'Modified' }).hover();
   await page.getByRole('menuitemradio', { name: 'Today' }).click();
   await page.keyboard.press('Escape');
@@ -531,9 +561,10 @@ test('desktop Tags filter keeps its menu and chip to their width with a long tag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
 
-  const filterMenu = page.getByTestId('drive-filter-menu').getByRole('button');
-  await expect(filterMenu).toBeVisible({ timeout: 15_000 });
-  await filterMenu.click();
+  await expect(page.locator('[data-drive-controls-menu]')).toBeVisible({
+    timeout: 15_000,
+  });
+  await openFilterMenu(page);
   await page.getByRole('menuitem', { name: 'Tags' }).hover();
   const longTag = page.getByRole('option', { name: /Quarterly planning/ });
   await expect(longTag).toBeVisible();
@@ -978,7 +1009,9 @@ test('desktop search on an account with no imported library finds a file made in
       hasText: 'Employee Handbook.pdf',
     })
   ).toBeVisible();
-  await expect(suggestions).toContainText('All results for “handbook”');
+  await expect(page.locator('[data-assets-search-all]')).toHaveText(
+    'All results'
+  );
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
 
   // Enter lists every match in the full window.
@@ -994,4 +1027,196 @@ test('desktop search on an account with no imported library finds a file made in
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
   await expect(bar).toHaveValue('');
+});
+
+test('Assets search opens a Drive-style panel on click, suggests while typing without touching the page, and shows results only on Enter', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toBeVisible({ timeout: 30_000 });
+  const panel = page.locator('[data-assets-search-panel]');
+  const chips = page.locator('[data-assets-search-chip]');
+
+  // Before a click: no panel, and no chips beside the box.
+  await expect(panel).toHaveCount(0);
+  await expect(chips).toHaveCount(0);
+
+  // A click, before typing, opens the panel with Type, Owner and Date.
+  await bar.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-assets-search-chip]')).toHaveCount(3);
+  await expect(chips).toHaveCount(3);
+  for (const name of ['type', 'owner', 'date']) {
+    await expect(
+      panel.locator(`[data-assets-search-chip="${name}"]`)
+    ).toBeVisible();
+  }
+  await snap(page, 'desktop-search-panel-on-click');
+
+  // Typing fills the panel; the page under it stays as it was.
+  await page.keyboard.type('handbook', { delay: 30 });
+  await expect(
+    panel.locator('[data-suggestion="native"]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+  await expect(page.getByTestId('drive-category-projects')).toBeVisible();
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await snap(page, 'desktop-search-typing');
+
+  // Suggestions search all of Assets: a file inside a folder, not on screen.
+  await bar.fill('');
+  await bar.click();
+  await page.keyboard.type('mockup', { delay: 30 });
+  await expect(
+    panel.locator('[data-suggestion="native"]', {
+      hasText: 'Brand Hero Mockup.png',
+    })
+  ).toBeVisible();
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await bar.fill('handbook');
+  await expect(
+    panel.locator('[data-suggestion="native"]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+
+  // Enter puts every match in the main view and closes the panel.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-quewd-search]')).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await expect(
+    page.locator('[data-uploads-search] [data-uploads-hit]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+  await snap(page, 'desktop-search-results');
+
+  // Back to the folder; the next click shows that search under Recent.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await bar.evaluate((input) => (input as HTMLInputElement).blur());
+  await expect(panel).toHaveCount(0);
+  await bar.click();
+  await expect(
+    panel.locator('[data-suggestion="recent"]', { hasText: 'handbook' })
+  ).toBeVisible();
+  await snap(page, 'desktop-search-recent');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(panel).toBeVisible();
+  await snap(page, 'phone-width-search-panel');
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  // A suggestion clicked opens that item.
+  await bar.click();
+  await page.keyboard.type('employee', { delay: 30 });
+  await panel
+    .locator('[data-suggestion="native"]', { hasText: 'Employee Handbook.pdf' })
+    .click();
+  await expect(page.getByTestId('opened-log')).toContainText(
+    'Employee Handbook.pdf'
+  );
+  await expect(panel).toHaveCount(0);
+});
+
+test('a search chip menu keeps the panel open, and a pick narrows the search', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  const bar = page.locator('[data-assets-search-input]');
+  await expect(bar).toBeVisible({ timeout: 30_000 });
+  await bar.click();
+  const panel = page.locator('[data-assets-search-panel]');
+  await panel.locator('[data-assets-search-chip="type"]').click();
+  await page.getByRole('menuitemradio', { name: 'Folders' }).click();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-assets-search-chip="type"]')).toContainText(
+    'Folders'
+  );
+  // A click on the page closes the panel.
+  await page.mouse.click(720, 700);
+  await expect(panel).toHaveCount(0);
+});
+
+test('the controls menu floats over the page: rows, no New, closes on outside click or a second click', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  await page.getByTestId('drive-category-projects').click({ timeout: 30_000 });
+  const firstRow = page.getByRole('row', { name: /Q3 Operating Plan\.md/ });
+  await expect(firstRow).toBeVisible({ timeout: 15_000 });
+  const before = await firstRow.boundingBox();
+
+  // No toolbar row in the title bar: no New, no List/Grid buttons.
+  await expect(page.locator('[data-title-row-extras]')).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Grid', exact: true })
+  ).toHaveCount(0);
+
+  await openControls(page);
+  const menu = page.locator('[data-drive-controls-menu-content]');
+  for (const name of [/Ask AI/, /Filter files/]) {
+    await expect(menu.getByRole('menuitem', { name })).toBeVisible();
+  }
+  for (const name of ['List view', 'Grid view']) {
+    await expect(menu.getByRole('menuitemradio', { name })).toBeVisible();
+  }
+  await expect(
+    menu.getByRole('menuitem', { name: /Sort files/ })
+  ).toBeVisible();
+  await expect(menu.getByText('New', { exact: true })).toHaveCount(0);
+  // Opening the menu moved nothing.
+  expect(await firstRow.boundingBox()).toEqual(before);
+  await snap(page, 'desktop-controls-menu');
+  await menu.getByRole('menuitem', { name: /Sort files/ }).hover();
+  await expect(
+    page.getByRole('menuitemradio', { name: 'Last modified' })
+  ).toBeVisible();
+  await snap(page, 'desktop-controls-menu-sort');
+
+  // A second click on the button closes it.
+  const trigger = await page
+    .locator('[data-drive-controls-menu]')
+    .boundingBox();
+  if (!trigger) throw new Error('controls button has no box');
+  await page.mouse.click(
+    trigger.x + trigger.width / 2,
+    trigger.y + trigger.height / 2
+  );
+  await expect(menu).toHaveCount(0);
+
+  // A click outside closes it too.
+  await openControls(page);
+  await page.mouse.click(720, 860);
+  await expect(menu).toHaveCount(0);
+  expect(await firstRow.boundingBox()).toEqual(before);
+});
+
+test('the list column header row paints the same colour as the rows under it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  const header = page.locator('[data-imported-columns]').first();
+  await expect(header).toBeVisible({ timeout: 30_000 });
+  const colours = await header.evaluate((row) => {
+    /** The first painted background at or above an element. */
+    const painted = (from: Element | null) => {
+      for (let at = from; at; at = at.parentElement) {
+        const colour = getComputedStyle(at).backgroundColor;
+        if (colour !== 'rgba(0, 0, 0, 0)' && colour !== 'transparent')
+          return colour;
+      }
+      return 'none';
+    };
+    const own = getComputedStyle(row).backgroundColor;
+    const under = painted(row.parentElement);
+    return { own, under };
+  });
+  expect(colours.own).toBe(colours.under);
+  await snap(page, 'desktop-header-row');
 });

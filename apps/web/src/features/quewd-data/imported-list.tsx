@@ -534,7 +534,7 @@ export function ImportedColumns(props: {
     <div
       role="row"
       data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-page px-4"
+      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-panel px-4"
     >
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}

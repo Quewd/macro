@@ -17,7 +17,7 @@ import {
 } from './list-search-keys';
 import { SearchBar } from './SearchBar';
 import type { SearchTextPart } from './search-operator-text';
-import { TitleRowExtrasSlot } from './title-row-actions';
+import { TitleRowExtrasSlot, TitleRowMenuSlot } from './title-row-actions';
 import { ViewShell } from './ViewShell';
 
 export function ListHeader(props: {
@@ -28,8 +28,14 @@ export function ListHeader(props: {
   actionsRef?: (element: HTMLDivElement) => void;
   /** One of the controls is open, so the panel that holds them opens. */
   controlsOpen?: boolean;
+  /**
+   * The page's controls as one dropdown menu (a `Dropdown` with its trigger),
+   * in the title row's controls button's place.
+   */
+  menu?: JSX.Element;
 }) {
   const actions = children(() => props.children);
+  const menu = children(() => props.menu);
   return (
     <ViewShell.TopBar class="gap-2 pr-4">
       {/* Reserve title width before actions; padding keeps focus rings unclipped. */}
@@ -43,6 +49,9 @@ export function ListHeader(props: {
             {actions()}
           </div>
         </TitleRowExtrasSlot>
+      </Show>
+      <Show when={menu.toArray().length > 0}>
+        <TitleRowMenuSlot>{menu()}</TitleRowMenuSlot>
       </Show>
     </ViewShell.TopBar>
   );

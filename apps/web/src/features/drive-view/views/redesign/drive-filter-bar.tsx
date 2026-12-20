@@ -1,4 +1,5 @@
 import { ListFilterDropdown } from '@app/components/view-shell';
+import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
 import {
   type ConsolidatedFilter,
   ConsolidatedFilterChip,
@@ -6,13 +7,24 @@ import {
 } from '@app/features/next-soup/soup-view/filters-bar/consolidated-filter-chip';
 import { t } from '@app/lib/i18n';
 import { EntityIcon } from '@core/component/EntityIcon';
+import { TOKENS } from '@core/hotkey/tokens';
+import ShareIcon from '@icon/share.svg';
+import CaretRightIcon from '@icon/system/regular/caret-right.svg';
+import CheckIcon from '@icon/system/regular/check.svg';
+import FilterIcon from '@icon/system/regular/funnel-simple.svg';
+import ListIcon from '@icon/system/regular/list.svg';
+import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
+import SortAscIcon from '@icon/system/regular/sort-ascending.svg';
+import SortDescIcon from '@icon/system/regular/sort-descending.svg';
 import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import { Button, Tabs } from '@ui';
-import { createMemo, For, Show } from 'solid-js';
+import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
+import { Button, Dropdown, Hotkey } from '@ui';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import type { DriveShareScope } from '../../core/drive-share-provenance';
+import { DRIVE_SORT_OPTIONS, type DriveSort } from '../../core/types';
 import {
   type DriveFilterGroupId,
   driveModifiedFilterOptions,
@@ -157,18 +169,29 @@ function driveFilterChip(
 }
 
 /**
- * Ask AI, the Shared with me scope switcher and the app's shared filter menu
- * (`ListFilterDropdown`, as flag-off Drive and other list views use). They sit
- * with the title row's other controls, so the list starts right under it.
+ * The title row's controls as one dropdown menu, opened by the sliders
+ * button, as Claude's menus: a row per action (icon, label, then a shortcut
+ * or a chevron), groups split by lines. It floats over the page, so opening
+ * it moves nothing; a click outside or on the button again closes it. Filter
+ * opens the app's shared filter menu (`ListFilterDropdown`) in the same spot.
+ * There is no New here: New lives in the sidebar.
  */
-export function DriveTitleControls(props: {
-  filterOpen?: boolean;
-  onFilterOpenChange?: (open: boolean) => void;
+export function DriveControlsMenu(props: {
+  filterOpen: boolean;
+  onFilterOpenChange: (open: boolean) => void;
+  showFilters: boolean;
+  showViewMode: boolean;
+  showSort: boolean;
 }) {
   const { state, sidebar } = useDriveView();
-  const { host, selectedEntities } = useDriveRedesign();
+  const { host, selectedEntities, preferences } = useDriveRedesign();
   const filters = useDriveFilters();
   const askAi = createDriveAskAi(host.askAi, 'drive-ask-ai');
+  const [open, setOpen] = createSignal(false);
+  let trigger: HTMLButtonElement | undefined;
+  // Filter was picked: the filter menu opens once this one has handed focus
+  // back, so the two never fight over it.
+  let filterNext = false;
 
   const activeFolder = createMemo(() => {
     const id = state.projectId();
@@ -186,46 +209,211 @@ export function DriveTitleControls(props: {
       searchQuery: state.value().search,
     });
 
+  const sortIcon = () =>
+    preferences.sortDirection() === 'asc' ? (
+      <SortAscIcon class="size-4 shrink-0" aria-hidden="true" />
+    ) : (
+      <SortDescIcon class="size-4 shrink-0" aria-hidden="true" />
+    );
+
   return (
     <>
-      <Button
-        variant="secondary"
-        size="md"
-        data-testid="drive-ask-ai"
-        tooltip={t('drive.askAiTooltip')}
-        disabled={askAi.pending()}
-        class="shrink-0"
-        onClick={handleAskAi}
-      >
-        <SparkleIcon class="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-        <span>{t('drive.askAi')}</span>
-      </Button>
+      <Dropdown open={open()} onOpenChange={setOpen} placement="bottom-end">
+        <Dropdown.Trigger
+          as={Button}
+          variant="ghost"
+          size="icon-sm"
+          ref={trigger}
+          class="ml-auto rounded-full"
+          aria-label={t('nav.pageControls')}
+          tooltip={t('nav.pageControls')}
+          data-drive-controls-menu=""
+        >
+          <SlidersIcon class="size-[18px]" aria-hidden="true" />
+        </Dropdown.Trigger>
+        <Dropdown.Content
+          class="min-w-60 max-w-80"
+          data-drive-controls-menu-content=""
+          onCloseAutoFocus={(event: Event) => {
+            if (!filterNext) return;
+            filterNext = false;
+            event.preventDefault();
+            props.onFilterOpenChange(true);
+          }}
+        >
+          <Show when={props.showFilters}>
+            <Dropdown.Group>
+              <Dropdown.Item
+                data-testid="drive-ask-ai"
+                disabled={askAi.pending()}
+                onSelect={handleAskAi}
+              >
+                <SparkleIcon class="size-4 shrink-0" aria-hidden="true" />
+                <span class="flex-1">{t('drive.askAi')}</span>
+              </Dropdown.Item>
+              <Dropdown.Item
+                data-testid="drive-filter-menu"
+                onSelect={() => {
+                  filterNext = true;
+                }}
+              >
+                <FilterIcon class="size-4 shrink-0" aria-hidden="true" />
+                <span class="flex-1">{t('drive.filterFiles')}</span>
+                <Show when={filters.activeCount() > 0}>
+                  <span class="rounded-full bg-accent/15 px-1.5 text-xs tabular-nums text-ink">
+                    {filters.activeCount()}
+                  </span>
+                </Show>
+                <Hotkey token={TOKENS.soup.filter} theme="subtle" />
+              </Dropdown.Item>
+            </Dropdown.Group>
+          </Show>
 
-      <Show when={filters.isShared()}>
-        <Tabs<DriveShareScope>
-          size="md"
-          aria-label={t('drive.sharedScopeLabel')}
-          data-testid="drive-share-scope-tabs"
-          value={filters.shareScope()}
-          onChange={(value) => filters.setShareScope(value)}
-          options={[
-            { value: 'all', label: t('drive.sharedScopeAll') },
-            { value: 'direct', label: t('drive.sharedScopeDirect') },
-            {
-              value: 'team_or_channel',
-              label: t('drive.sharedScopeTeamOrChannel'),
-            },
-          ]}
+          <Show when={props.showFilters && filters.isShared()}>
+            <Dropdown.Group>
+              <Dropdown.Sub>
+                <Dropdown.SubTrigger data-testid="drive-share-scope-tabs">
+                  <ShareIcon class="size-4 shrink-0" aria-hidden="true" />
+                  <span class="flex-1">{t('drive.sharedScopeLabel')}</span>
+                  <CaretRightIcon
+                    class="size-3.5 shrink-0 text-ink-muted"
+                    aria-hidden="true"
+                  />
+                </Dropdown.SubTrigger>
+                <Dropdown.SubContent class="min-w-48">
+                  <Dropdown.RadioGroup
+                    value={filters.shareScope()}
+                    onChange={(value) =>
+                      filters.setShareScope(value as DriveShareScope)
+                    }
+                  >
+                    <For each={SHARE_SCOPES}>
+                      {(scope) => (
+                        <Dropdown.RadioItem value={scope.value} closeOnSelect>
+                          <span class="flex-1">{t(scope.label)}</span>
+                          <Dropdown.ItemIndicator>
+                            <CheckIcon class="size-3.5 text-accent" />
+                          </Dropdown.ItemIndicator>
+                        </Dropdown.RadioItem>
+                      )}
+                    </For>
+                  </Dropdown.RadioGroup>
+                </Dropdown.SubContent>
+              </Dropdown.Sub>
+            </Dropdown.Group>
+          </Show>
+
+          <Show when={props.showViewMode}>
+            <Dropdown.Group>
+              <Dropdown.RadioGroup
+                value={preferences.viewMode()}
+                onChange={(value) =>
+                  preferences.setViewMode(value === 'grid' ? 'grid' : 'list')
+                }
+              >
+                <Dropdown.RadioItem
+                  value="list"
+                  closeOnSelect
+                  data-drive-view-mode="list"
+                >
+                  <ListIcon class="size-4 shrink-0" aria-hidden="true" />
+                  <span class="flex-1">{t('drive.viewListMenu')}</span>
+                  <Dropdown.ItemIndicator>
+                    <CheckIcon class="size-3.5 text-accent" />
+                  </Dropdown.ItemIndicator>
+                </Dropdown.RadioItem>
+                <Dropdown.RadioItem
+                  value="grid"
+                  closeOnSelect
+                  data-drive-view-mode="grid"
+                >
+                  <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
+                  <span class="flex-1">{t('drive.viewGridMenu')}</span>
+                  <Dropdown.ItemIndicator>
+                    <CheckIcon class="size-3.5 text-accent" />
+                  </Dropdown.ItemIndicator>
+                </Dropdown.RadioItem>
+              </Dropdown.RadioGroup>
+              <Show when={props.showSort}>
+                <Dropdown.Sub>
+                  <Dropdown.SubTrigger data-drive-sort-menu="">
+                    {sortIcon()}
+                    <span class="flex-1">{t('drive.sortBy')}</span>
+                    <CaretRightIcon
+                      class="size-3.5 shrink-0 text-ink-muted"
+                      aria-hidden="true"
+                    />
+                  </Dropdown.SubTrigger>
+                  <Dropdown.SubContent class="min-w-48">
+                    <Dropdown.Group>
+                      <Dropdown.RadioGroup
+                        value={state.value().sort}
+                        onChange={(value) => state.setSort(value as DriveSort)}
+                      >
+                        <For each={DRIVE_SORT_OPTIONS}>
+                          {(option) => (
+                            <Dropdown.RadioItem value={option.id}>
+                              <span class="flex-1">{option.label}</span>
+                              <Dropdown.ItemIndicator>
+                                <CheckIcon class="size-3.5 text-accent" />
+                              </Dropdown.ItemIndicator>
+                            </Dropdown.RadioItem>
+                          )}
+                        </For>
+                      </Dropdown.RadioGroup>
+                    </Dropdown.Group>
+                    <Dropdown.Group>
+                      <Dropdown.Item
+                        closeOnSelect={false}
+                        onSelect={() => preferences.toggleSortDirection()}
+                      >
+                        <span class="flex-1">
+                          {preferences.sortDirection() === 'asc'
+                            ? t('drive.sortDirectionAsc')
+                            : t('drive.sortDirectionDesc')}
+                        </span>
+                        {sortIcon()}
+                      </Dropdown.Item>
+                      <Dropdown.CheckboxItem
+                        checked={preferences.foldersFirst()}
+                        onChange={preferences.setFoldersFirst}
+                      >
+                        <span class="flex-1">{t('drive.foldersFirst')}</span>
+                        <Dropdown.ItemIndicator>
+                          <CheckIcon class="size-3.5 text-accent" />
+                        </Dropdown.ItemIndicator>
+                      </Dropdown.CheckboxItem>
+                    </Dropdown.Group>
+                  </Dropdown.SubContent>
+                </Dropdown.Sub>
+              </Show>
+            </Dropdown.Group>
+          </Show>
+        </Dropdown.Content>
+      </Dropdown>
+
+      <Show when={props.showFilters}>
+        <FilterOpener
+          open={() => props.onFilterOpenChange(true)}
+          close={() => props.onFilterOpenChange(false)}
         />
-      </Show>
-
-      <span data-testid="drive-filter-menu" class="inline-flex shrink-0">
         <ListFilterDropdown
-          size={filters.activeCount() ? 'md' : 'icon-md'}
           label={t('drive.filterFiles')}
           activeCount={filters.activeCount()}
           open={props.filterOpen}
           onOpenChange={props.onFilterOpenChange}
+          // Opened from the menu row or F: it drops from the sliders button.
+          customTrigger={
+            <Dropdown.Trigger
+              as="span"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-drive-filter-anchor=""
+              class="pointer-events-none absolute top-full right-0 size-0"
+              // A closing filter menu hands focus back to the sliders button.
+              onFocus={() => trigger?.focus()}
+            />
+          }
           groups={filters.groups()}
           isSelected={filters.isSelected}
           selectedIds={filters.selectedIds}
@@ -234,10 +422,29 @@ export function DriveTitleControls(props: {
           onClear={filters.clear}
           clearLabel={t('drive.clearAllFilters')}
         />
-      </span>
+      </Show>
     </>
   );
 }
+
+/**
+ * While the page offers filters, the navigation header's Filter opens the
+ * filter menu (its trigger is hidden, so it registers nothing itself). When
+ * filters go away, the menu is closed, so it never comes back open.
+ */
+function FilterOpener(props: { open: () => void; close: () => void }) {
+  registerViewFilter(props.open);
+  const { close } = props;
+  // After the teardown: a write during it would wake memos being disposed.
+  onCleanup(() => queueMicrotask(close));
+  return null;
+}
+
+const SHARE_SCOPES = [
+  { value: 'all', label: 'drive.sharedScopeAll' },
+  { value: 'direct', label: 'drive.sharedScopeDirect' },
+  { value: 'team_or_channel', label: 'drive.sharedScopeTeamOrChannel' },
+] as const satisfies readonly { value: DriveShareScope; label: string }[];
 
 /** The active filters as chips, above the list only while one is on. */
 export function DriveActiveFilters() {
