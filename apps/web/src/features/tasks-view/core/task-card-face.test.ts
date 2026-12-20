@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  moveLateTasksToOverdue,
   TASK_DUE_WINDOWS,
   taskCardDueLine,
   taskCardDuration,
@@ -7,7 +8,6 @@ import {
   taskDueWindow,
   taskDueWindowClock,
   taskDueWindowRanges,
-  moveLateTasksToOverdue,
   taskListGroupBy,
 } from './task-card-face';
 
@@ -95,11 +95,21 @@ describe('moveLateTasksToOverdue (must not break)', () => {
     const soon = { id: 'soon', due: NOW + 2 * HOUR, timed: true };
     const old = { id: 'old', due: NOW - 2 * DAY, timed: true };
     const groups = moveLateTasksToOverdue(
-      [group('overdue', [old]), group('next_24_hours', [morning, wholeDay, soon]), group('later', [])],
+      [
+        group('overdue', [old]),
+        group('next_24_hours', [morning, wholeDay, soon]),
+        group('later', []),
+      ],
       isLate,
       empty
     );
-    expect(groups.map((item) => [item.id, item.entities.map((row) => row.id), item.count])).toEqual([
+    expect(
+      groups.map((item) => [
+        item.id,
+        item.entities.map((row) => row.id),
+        item.count,
+      ])
+    ).toEqual([
       ['overdue', ['old', 'morning'], 2],
       ['next_24_hours', ['whole-day', 'soon'], 2],
       ['later', [], 0],
@@ -116,7 +126,9 @@ describe('moveLateTasksToOverdue (must not break)', () => {
     expect(groups[0]?.entities).toEqual([morning]);
   });
   it('leaves the groups alone when nothing is late', () => {
-    const groups = [group('next_24_hours', [{ id: 'soon', due: NOW + HOUR, timed: true }])];
+    const groups = [
+      group('next_24_hours', [{ id: 'soon', due: NOW + HOUR, timed: true }]),
+    ];
     expect(moveLateTasksToOverdue(groups, isLate, empty)).toBe(groups);
   });
 });
@@ -199,8 +211,7 @@ describe('taskCardStatusPill', () => {
   const pill = (
     status: Parameters<typeof taskCardStatusPill>[0]['status'],
     deadline: number | null = NOW + HOUR
-  ) =>
-    taskCardStatusPill({ status, deadline, now: NOW }).label;
+  ) => taskCardStatusPill({ status, deadline, now: NOW }).label;
   it('names the status in caps', () => {
     expect(pill('not_started')).toBe('NOT STARTED');
     expect(pill(undefined)).toBe('NOT STARTED');

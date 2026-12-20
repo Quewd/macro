@@ -51,10 +51,7 @@ import {
   quewCardRelativeDate,
   quewCardStatus,
 } from '../../core/quew-card';
-import {
-  taskCardDueLine,
-  taskCardStatusPill,
-} from '../../core/task-card-face';
+import { taskCardDueLine, taskCardStatusPill } from '../../core/task-card-face';
 import {
   type DateBucketBoundaries,
   taskDueDateUrgency,

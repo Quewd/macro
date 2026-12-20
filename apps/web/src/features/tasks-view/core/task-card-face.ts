@@ -104,7 +104,8 @@ export function moveLateTasksToOverdue<T, G extends TaskDueWindowGroup<T>>(
   if (!next) return groups;
   const late = next.entities.filter(isLate);
   if (late.length === 0) return groups;
-  const overdue = groups.find((group) => group.id === 'overdue') ?? emptyOverdue();
+  const overdue =
+    groups.find((group) => group.id === 'overdue') ?? emptyOverdue();
   const shift = (count: number | undefined, by: number) =>
     count === undefined ? undefined : Math.max(0, count + by);
   const movedOverdue: G = {
@@ -117,8 +118,7 @@ export function moveLateTasksToOverdue<T, G extends TaskDueWindowGroup<T>>(
     entities: next.entities.filter((task) => !isLate(task)),
     count: shift(next.count, -late.length),
   };
-  const keepNext =
-    movedNext.entities.length > 0 || (movedNext.count ?? 0) > 0;
+  const keepNext = movedNext.entities.length > 0 || (movedNext.count ?? 0) > 0;
   const rest = groups.flatMap((group) => {
     if (group.id === 'overdue') return [];
     if (group === next) return keepNext ? [movedNext] : [];
@@ -222,7 +222,8 @@ export function taskCardStatusPill(input: {
 }): TaskCardPill {
   if (input.status === 'completed') return { label: 'COMPLETED', tone: 'done' };
   if (input.status === 'canceled') return { label: 'CANCELED', tone: 'muted' };
-  if (input.status === 'in_review') return { label: 'IN REVIEW', tone: 'review' };
+  if (input.status === 'in_review')
+    return { label: 'IN REVIEW', tone: 'review' };
   if (input.deadline !== null && input.deadline <= input.now)
     return { label: 'OVERDUE', tone: 'late' };
   if (input.status === 'in_progress')

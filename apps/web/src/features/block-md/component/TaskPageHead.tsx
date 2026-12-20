@@ -11,13 +11,7 @@ import { getPropertyOptionLabel } from '@entity/utils/task-properties';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { useEntityProperties } from '@property/hooks';
 import type { Property } from '@property/types';
-import {
-  createMemo,
-  createSignal,
-  type JSX,
-  onCleanup,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, type JSX, onCleanup, Show } from 'solid-js';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
