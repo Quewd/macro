@@ -1,0 +1,74 @@
+id: tsx-no-raw-hex-color
+language: tsx
+severity: error
+message: A raw hex colour bypasses the theme. Use a semantic token class (`bg-panel`, `text-ink-muted`, `bg-list-row`, `text-accent`) or `var(--color-…)`.
+note: |-
+  Rule FE-25 in .agents/rules/web/ui.md (Eric 2026-12-19: "make it once and
+  apply it everywhere"). Colours live in apps/web/src/index.css and the theme
+  files; a hex literal in a component is a one-off that no theme or token
+  change reaches. Genuine exceptions are listed under `ignores`: theme
+  definitions, colour pickers and palettes, colours stored in user documents
+  (slides, sheets, PSD, Figma, canvas), brand marks, generated code, tests.
+files:
+  - apps/web/src/**
+ignores:
+  # Tests, gallery pages and browser fixtures.
+  - apps/web/src/**/*.test.tsx
+  - apps/web/src/**/*.docs.tsx
+  - apps/web/src/**/browser-test/**
+  - apps/web/src/**/*browser-test/**
+  - apps/web/src/**/tests/**
+  # Theme definitions: the one place raw colours are authored.
+  - apps/web/src/features/theme/**
+  # Colour pickers and palettes a person chooses from.
+  - apps/web/src/components/ui/components/ColorPicker.tsx
+  - apps/web/src/lib/core/constant/color-palette.ts
+  - apps/web/src/lib/core/component/media/media-background-picker.tsx
+  - apps/web/src/features/calendar/components/calendar-color-picker.tsx
+  - apps/web/src/features/onboarding/core/workspace-accent.ts
+  - apps/web/src/features/agent-creator/**
+  # Colours stored in a person's documents and file formats.
+  - apps/web/src/features/block-pptx/**
+  - apps/web/src/features/block-spreadsheet/**
+  - apps/web/src/features/block-psd/**
+  - apps/web/src/features/block-fig/**
+  - apps/web/src/features/block-canvas/**
+  - apps/web/src/features/block-write/**
+  - apps/web/src/features/block-pdf/**
+  - apps/web/src/features/block-ai/**
+  - apps/web/src/features/block-form/**
+  - apps/web/src/lib/core/pptx-engine/**
+  - apps/web/src/features/teleprompter/core/settings.ts
+  # Email as recipients see it, and ANSI terminal output.
+  - apps/web/src/features/email-compose/components/signature-preview.tsx
+  - apps/web/src/features/block-agent/ui/FoldedAnsiText.tsx
+  # Third-party brand marks.
+  - apps/web/src/features/whatsapp-linked/**
+  - apps/web/src/features/external-chat/providers/whatsapp/**
+  - apps/web/src/lib/core/email-link/ProviderLogo.tsx
+  # Fixed-palette studio surfaces and illustrations, theme-independent by design.
+  - apps/web/src/features/teleprompter/components/controls.tsx
+  - apps/web/src/features/explore/components/funnel/**
+  - apps/web/src/features/onboarding/components/**
+  - apps/web/src/features/agents-view/components/quewd-backdrop/**
+  - apps/web/src/lib/core/component/NoiseBackground.tsx
+  # Generated clients, developer-only tools and the dev console.
+  - apps/web/src/lib/service-clients/**/generated/**
+  - apps/web/src/features/devtools/**
+  - apps/web/src/features/review-mode/**
+  - apps/web/src/lib/core/internal/**
+  - apps/web/src/features/notifications/components/Playground.tsx
+  - apps/web/src/features/dynamic-ui/Gallery.tsx
+  - apps/web/src/features/changes/debug/**
+  - apps/web/src/lib/core/block.ts
+rule:
+  kind: string_fragment
+  regex: (^|[^&\w/])#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})([^\w-]|$)
+  not:
+    # In-page anchors (`href="#feed"`) are not colours.
+    inside:
+      kind: jsx_attribute
+      stopBy: end
+      has:
+        kind: property_identifier
+        regex: ^(href|id|for|htmlFor|aria-\w+)$

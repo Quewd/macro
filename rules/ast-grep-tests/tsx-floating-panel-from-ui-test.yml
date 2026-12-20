@@ -1,0 +1,7 @@
+id: tsx-floating-panel-from-ui
+valid:
+  - import { Dropdown, Popover } from '@ui';
+  - import { ContextMenu } from '@kobalte/core/context-menu';
+invalid:
+  - import { Popover } from '@kobalte/core/popover';
+  - import { DropdownMenu } from '@kobalte/core/dropdown-menu';

@@ -1,0 +1,10 @@
+id: tsx-no-raw-hex-color
+valid:
+  - <div class="bg-list-header text-ink-muted" />
+  - <a href="#feed">Feed</a>
+  - "<div style={{ color: 'var(--color-failure)' }} />"
+  - <span>Issue #1234</span>
+invalid:
+  - <div class="bg-[#121212]" />
+  - "<div style={{ color: '#fff' }} />"
+  - <div class="shadow-[#000]/5" />

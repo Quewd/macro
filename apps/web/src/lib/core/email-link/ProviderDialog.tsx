@@ -200,7 +200,10 @@ function IcloudNotice(props: {
         </span>
         <span
           class="flex size-14 shrink-0 items-center justify-center rounded-full"
-          style={{ background: 'var(--quewd-glass-blue-face)', color: '#fff' }}
+          style={{
+            background: 'var(--quewd-glass-blue-face)',
+            color: 'var(--quewd-ink-on-glass)',
+          }}
         >
           <QuewdMark class="size-7" />
         </span>

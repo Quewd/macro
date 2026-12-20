@@ -590,6 +590,8 @@ body.tauri-ios {
   --color-chat:        var(--color-cyan);
   /* Brand marks of partner agents. */
   --color-brand-claude: #D97757;
+  /* Darker Claude mark for a filled bubble, so white text reads on it. */
+  --color-brand-claude-strong: #c15f3c;
   --color-html:        var(--color-orange);
   --color-note:        var(--color-blue);
   --color-task:        var(--color-green);
@@ -630,6 +632,8 @@ body.tauri-ios {
   --quewd-brand-cyan: #19c2ff;
   --quewd-brand-light: #2fd2f8;
   --quewd-ink-on-accent: #06222e;
+  /* White label and mark on the blue glass face (Send, the Quewd mark). */
+  --quewd-ink-on-glass: #fff;
   /* Deep to azure, stopping short of the cyan, so a white label and icon read
      on the face (5.3:1 at the deep end, 3.0:1 at azure, 2.6:1 at the lightest
      stop; the ink shadow below carries the light end). */
@@ -2206,7 +2210,7 @@ input[type="number"] {
 .quewd-glass-blue.quewd-send-blue {
   isolation: isolate;
   background-image: var(--quewd-glass-blue-face);
-  color: white;
+  color: var(--quewd-ink-on-glass);
   box-shadow: var(--quewd-glass-blue-shadow);
 }
 .quewd-glass-blue.quewd-send-blue svg {

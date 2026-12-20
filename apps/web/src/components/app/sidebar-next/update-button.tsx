@@ -14,7 +14,7 @@ const DISMISSED_KEY = 'macro:app-update-dismissed';
 const COMET = {
   background:
     'conic-gradient(from 0deg, transparent 0deg 230deg, color-mix(in oklch, var(--color-accent) 80%, transparent) 350deg, transparent 360deg)',
-  mask: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1px))',
+  mask: 'radial-gradient(farthest-side, transparent calc(100% - 1.5px), black calc(100% - 1px))',
 } as const;
 
 function dismissedUpdate(): string | null {

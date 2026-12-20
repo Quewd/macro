@@ -52,7 +52,7 @@ export function Equation(props: {
     if (katexElement && ready && katexModule) {
       katexModule.default.render(props.equation, katexElement, {
         displayMode: !props.inline,
-        errorColor: '#cc0000',
+        errorColor: 'var(--color-failure)',
         output: 'html',
         strict: 'warn',
         throwOnError: false,

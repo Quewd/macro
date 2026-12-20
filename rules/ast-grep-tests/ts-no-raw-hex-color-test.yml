@@ -1,0 +1,7 @@
+id: ts-no-raw-hex-color
+valid:
+  - "const mask = 'linear-gradient(black, transparent)';"
+  - "const color = 'var(--color-accent)';"
+invalid:
+  - "const color = '#2f6bff';"
+  - "const panel = { background: '#1c1c1f' };"

@@ -1,0 +1,23 @@
+id: tsx-floating-panel-from-ui
+language: tsx
+severity: warning
+message: Build menus and popovers from `@ui` (`Dropdown`, `Popover`), not straight on Kobalte.
+note: |-
+  Rule FE-40/FE-67 (Eric 2026-12-19: the search dropdown, settings menu and
+  task cards were each built page by page and did not match). `Dropdown` and
+  `Popover` paint the shared `menu-panel` chrome, layer, motion and dismissal;
+  a page that imports `@kobalte/core/popover` or `@kobalte/core/dropdown-menu`
+  styles its own copy. Warning while the existing files are migrated; new
+  files should not add one.
+files:
+  - apps/web/src/**
+ignores:
+  - apps/web/src/components/ui/**
+  - apps/web/src/**/*.test.tsx
+  - apps/web/src/**/browser-test/**
+rule:
+  kind: string_fragment
+  regex: ^@kobalte/core/(popover|dropdown-menu)$
+  inside:
+    kind: import_statement
+    stopBy: end
