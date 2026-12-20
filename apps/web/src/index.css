@@ -560,10 +560,12 @@ body.tauri-ios {
   --color-list-header: var(--color-list-row);
   /* Row states, opaque over the list surface so a sticky header and the
      rows under it stay one colour: hover, the brief press fill, and a chosen
-     row (the Assets blue: 20% accent over the list, with an accent outline). */
-  --color-list-row-hover: color-mix(in oklch, var(--color-list-row) 97%, var(--color-content-0));
-  --color-row-press: color-mix(in oklch, var(--color-list-row) 80%, var(--color-accent));
-  --color-row-selected: color-mix(in oklch, var(--color-list-row) 80%, var(--color-accent));
+     row (the Assets blue: 20% accent over the list, with an accent outline).
+     Mixed in sRGB, where a translucent fill composites, so each matches the
+     old `bg-hover` / `bg-accent/20` over the panel. */
+  --color-list-row-hover: color-mix(in srgb, var(--color-list-row) 97%, var(--color-content-0));
+  --color-row-press: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
+  --color-row-selected: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
   /* Status: a passed due date reads as a soft red everywhere. */
   --color-overdue: var(--color-failure);
   --color-overdue-ink: var(--color-failure-ink);
