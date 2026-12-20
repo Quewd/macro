@@ -1,10 +1,12 @@
 import {
   DictationButton,
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
+import { YapButton } from '@app/features/dictation/components/yap-button';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
-import { voiceMode } from '@app/features/yap/mode';
+import { composerSendSlot } from '@app/features/dictation/send-slot';
 import { loadSkillNames } from '@app/features/yap/skills';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
@@ -40,7 +42,14 @@ import PaperclipIcon from '@icon/system/regular/paperclip.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { createCallback } from '@solid-primitives/rootless';
 import { Button, ComposerSurface, cn, SendButton as UiSendButton } from '@ui';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import { speedForModel, speedsForModel } from '../../constant/speed';
 import { preferredSpeed, setPreferredSpeed } from '../../signal/speed';
 import { AttachmentList } from './Attachment';
@@ -151,8 +160,6 @@ export function ChatInput(props: ChatInputComponentProps) {
   const [isFocused, setIsFocused] = createSignal(false);
   const dictation = createComposerDictation(() => props.editor.lexical, {
     allowTouch: true,
-    allowAssist: true,
-    mode: voiceMode,
     skills: loadSkillNames,
   });
 
@@ -185,6 +192,15 @@ export function ChatInput(props: ChatInputComponentProps) {
     (!isEmptyInput() || hasAttachedFiles()) &&
     !generating() &&
     !hasUploadingAttachments();
+
+  // Codex's end button: Yap's wave while the box is empty, Send once it isn't.
+  const sendSlot = () =>
+    composerSendSlot({
+      hasContent: !isEmptyInput() || hasAttachedFiles(),
+      canYap: dictation.phase() !== 'unavailable',
+      canStop: !!(generating() && props.onStop),
+      dictating: dictation.active(),
+    });
 
   let mdRef: undefined | HTMLDivElement;
 
@@ -346,10 +362,18 @@ export function ChatInput(props: ChatInputComponentProps) {
         value={speedForModel(model(), preferredSpeed())}
         onChange={setPreferredSpeed}
       />
-      <DictationButton dictation={dictation} modes assist />
-      <Show when={generating() && props.onStop} fallback={<SendButton />}>
-        <StopButton />
-      </Show>
+      <DictationButton dictation={dictation} allowTouch />
+      <Switch fallback={<SendButton />}>
+        <Match when={sendSlot() === 'yap'}>
+          <YapButton
+            startYap={dictation.startYap}
+            disabled={dictation.disabled()}
+          />
+        </Match>
+        <Match when={generating() && props.onStop}>
+          <StopButton />
+        </Match>
+      </Switch>
     </div>
   );
 
@@ -549,6 +573,7 @@ export function ChatInput(props: ChatInputComponentProps) {
         </div>
         <DictationPanel dictation={dictation} />
         <ConsentDialog />
+        <DictationConsent dictation={dictation} />
       </ComposerSurface>
       <DictationFeedback dictation={dictation} />
     </div>

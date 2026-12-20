@@ -1,9 +1,5 @@
-import {
-  nextVoiceMode,
-  setVoiceMode,
-  type VoiceMode,
-  voiceMode,
-} from '@app/features/yap/mode';
+import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
+import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
@@ -25,48 +21,15 @@ import {
 } from './recording-panel';
 import { VolumeTimeline } from './volume-timeline';
 
-const MODE_LABEL: Record<VoiceMode, () => string> = {
-  plain: () => t('dictation.modePlain'),
-  yap: () => t('dictation.modeYap'),
-  assist: () => t('dictation.modeAssist'),
-};
-
-/** One control for what speech becomes: Plain, Yap or (iQ only) Assist. */
-export function VoiceModeButton(props: {
-  assist?: boolean;
-  disabled?: boolean;
-}) {
-  const mode = () =>
-    !props.assist && voiceMode() === 'assist' ? 'yap' : voiceMode();
-  return (
-    <Button
-      aria-label={t('dictation.modeLabel', { mode: MODE_LABEL[mode()]() })}
-      data-voice-mode={mode()}
-      variant="ghost"
-      size="sm"
-      class="text-composer-ink text-xs px-1.5 min-w-0"
-      tooltip={t('dictation.modeLabel', { mode: MODE_LABEL[mode()]() })}
-      disabled={props.disabled}
-      onClick={() => setVoiceMode(nextVoiceMode(mode(), !!props.assist))}
-    >
-      {MODE_LABEL[mode()]()}
-    </Button>
-  );
-}
-
+/** The mic: dictates the words as spoken. Yap is the wave button. */
 export function DictationButton(props: {
   dictation: DictationController;
   disabled?: boolean;
-  /** Show the Plain / Yap / Assist control beside the mic. */
-  modes?: boolean;
-  /** Allow Assist (iQ's own composer). */
-  assist?: boolean;
+  /** Offer the mic on touch devices too (iQ's composers). */
+  allowTouch?: boolean;
 }) {
   return (
-    <Show when={isDictationAvailable({ allowTouch: props.assist })}>
-      <Show when={props.modes}>
-        <VoiceModeButton assist={props.assist} disabled={props.disabled} />
-      </Show>
+    <Show when={isDictationAvailable({ allowTouch: props.allowTouch })}>
       <Button
         aria-label={props.dictation.label()}
         variant="ghost"
@@ -166,5 +129,19 @@ export function DictationFeedback(props: { dictation: DictationController }) {
       text={props.dictation.active() ? '' : props.dictation.message()}
       tone={props.dictation.messageTone()}
     />
+  );
+}
+
+/**
+ * The "Before you use AI" notice for a composer's mic and Yap wave, mounted
+ * only while it asks. Until the account agrees, a tap records nothing.
+ */
+export function DictationConsent(props: {
+  dictation: { consent?: AiConsentGate };
+}) {
+  return (
+    <Show when={props.dictation.consent?.open() && props.dictation.consent}>
+      {(gate) => <AiConsentDialog gate={gate()} />}
+    </Show>
   );
 }

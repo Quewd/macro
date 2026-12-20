@@ -1,4 +1,3 @@
-import { voiceMode } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
 import { useQuewdMentionLinkResolver } from '@components/app/split-layout/split-router/mention-links';
 import { EntityIcon } from '@core/component/EntityIcon';
@@ -64,6 +63,7 @@ import {
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '../../dictation/components/dictation-controls';
@@ -414,17 +414,22 @@ export function ChannelInput(props: ChannelInputProps) {
   });
   const markdownHandle = markdownEditor.buildHandle();
   const lexicalEditor = () => markdownHandle.lexical;
-  const composerDictation = createComposerDictation(lexicalEditor, {
-    mode: voiceMode,
-  });
+  const composerDictation = createComposerDictation(lexicalEditor);
+  const beforeDictation = () => {
+    collapsedInput.expand();
+    // One note under the composer at a time: the last attempt's.
+    composerVoiceMemo.clearNotice();
+  };
   const dictation: DictationController = {
     ...composerDictation,
     start: () => {
-      collapsedInput.expand();
-      // One note under the composer at a time: the last attempt's.
-      composerVoiceMemo.clearNotice();
+      beforeDictation();
       return composerDictation.start();
     },
+  };
+  const startYap = () => {
+    beforeDictation();
+    return composerDictation.startYap();
   };
   // A recording attaches through the same tracker as picked files, so it
   // shows, uploads, sends and restores with the rest of the draft.
@@ -922,6 +927,7 @@ export function ChannelInput(props: ChannelInputProps) {
               <DefaultActions
                 input={inputState.view()}
                 dictation={dictation}
+                startYap={startYap}
                 voiceMemo={voiceMemo}
                 showDictation={features().dictation}
                 showVoiceMemo={showVoiceMemo()}
@@ -1032,6 +1038,9 @@ export function ChannelInput(props: ChannelInputProps) {
         }
       >
         <VoiceMemoFeedback memo={voiceMemo} />
+      </Show>
+      <Show when={features().dictation}>
+        <DictationConsent dictation={composerDictation} />
       </Show>
     </Input.Root>
   );

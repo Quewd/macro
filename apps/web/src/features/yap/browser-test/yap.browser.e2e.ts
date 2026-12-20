@@ -57,17 +57,11 @@ test('message action Yaps one message; thread action Yaps all of them', async ({
   await shot(page, '3-thread-yap', info.project.name);
 });
 
-test('voice mode control cycles Plain, Yap, Assist beside the mic', async ({
+test('empty composer: mic dictates, the wave button Yaps, no mode pill', async ({
   page,
 }, info) => {
   await page.goto('/index.html');
-  const mode = page.locator('[data-voice-mode]');
-  await expect(mode).toHaveAttribute('data-voice-mode', 'plain');
-  await mode.click();
-  await expect(mode).toHaveAttribute('data-voice-mode', 'yap');
-  await mode.click();
-  await expect(mode).toHaveAttribute('data-voice-mode', 'assist');
-  await shot(page, '4-voice-mode-assist', info.project.name);
-  await mode.click();
-  await expect(mode).toHaveAttribute('data-voice-mode', 'plain');
+  await expect(page.locator('[data-voice-mode]')).toHaveCount(0);
+  await expect(page.locator('[data-yap-voice]')).toBeVisible();
+  await shot(page, '4-composer-mic-and-yap', info.project.name);
 });

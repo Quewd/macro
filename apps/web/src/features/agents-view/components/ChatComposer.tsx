@@ -6,13 +6,9 @@ import {
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
-import { VoiceModeButton } from '@app/features/dictation/components/voice-mode-button';
+import { YapButton } from '@app/features/dictation/components/yap-button';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
-import {
-  createVoiceMode,
-  isVoiceModeSupported,
-} from '@app/features/dictation/voice-mode';
-import { assistAutoSend, voiceMode } from '@app/features/yap/mode';
+import { composerSendSlot } from '@app/features/dictation/send-slot';
 import { loadSkillNames } from '@app/features/yap/skills';
 import { t } from '@app/lib/i18n';
 import { InputProvider } from '@channel/Input/context';
@@ -222,37 +218,21 @@ export function ChatComposer(props: {
   const aiConsent = createAiConsentGate(() => userId() ?? '');
   const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
-    allowAssist: true,
-    gate: aiConsent.guard,
-    mode: voiceMode,
+    consent: aiConsent,
     skills: loadSkillNames,
-    onProcessed: (result, mode) => {
+    onProcessed: (result) => {
       if (!result.rewritten) {
         if (result.fallback) toast.success(t('dictation.yapKeptRaw'));
         return;
       }
       toast.success(
-        mode === 'assist'
-          ? t('dictation.assisted')
-          : t('dictation.yapped', {
-              before: result.wordsBefore,
-              after: result.wordsAfter,
-            })
+        t('dictation.yapped', {
+          before: result.wordsBefore,
+          after: result.wordsAfter,
+        })
       );
-      // Assist fills the box for one tap; auto-send is a setting, off by default.
-      if (mode === 'assist' && assistAutoSend()) send();
     },
   });
-  // Voice mode: spoken words fill the box live and a pause sends them.
-  const voice = createVoiceMode({
-    onTranscript: (text) => editor.controls.setMarkdown(text),
-    onSend: (text) => send(text),
-    onError: (message) => toast.failure(message),
-  });
-  const voiceAvailable = () =>
-    isVoiceModeSupported() &&
-    !props.session?.readOnly &&
-    !(props.session?.busy && props.session.onStop);
   const itemDrop = createComposerItemDrop({
     editor: () => editor.lexical,
     enabled: () =>
@@ -492,15 +472,20 @@ export function ChatComposer(props: {
       )}
     />
   );
+  // Codex's end button: Yap's wave while the box is empty, Send once it isn't.
+  const sendSlot = () =>
+    composerSendSlot({
+      hasContent: hasContent(),
+      canYap: dictation.phase() !== 'unavailable' && !props.session?.readOnly,
+      canStop: !!(props.session?.busy && props.session.onStop),
+      dictating: dictation.active(),
+    });
   const sendControl = () => (
-    <Show
-      when={
-        !(voiceAvailable() && (voice.listening() || !hasContent())) ||
-        dictation.active()
-      }
-      fallback={<VoiceModeButton voice={voice} disabled={disabled()} />}
-    >
-      {submitControl()}
+    <Show when={sendSlot() === 'yap'} fallback={submitControl()}>
+      <YapButton
+        startYap={dictation.startYap}
+        disabled={disabled() || dictation.disabled()}
+      />
     </Show>
   );
   const submitControl = () => (
@@ -720,8 +705,7 @@ export function ChatComposer(props: {
                             <DictationButton
                               dictation={dictation}
                               disabled={disabled()}
-                              modes
-                              assist
+                              allowTouch
                             />
                           </div>
                           {sendControl()}
@@ -769,8 +753,7 @@ export function ChatComposer(props: {
                 <DictationButton
                   dictation={dictation}
                   disabled={disabled()}
-                  modes
-                  assist
+                  allowTouch
                 />
                 {sendControl()}
               </div>

@@ -1,5 +1,6 @@
 import { serializeAiConsent } from '@app/features/ai-consent/core/ai-consent';
 import { createSessionComposerDraft } from '@app/features/block-agent/primitives/session-composer-draft';
+import { AudioRecorder } from '@app/features/dictation/browser/audio-recorder';
 import type { InputAttachmentData } from '@channel/Input/types';
 import { preloadAgentFold } from '@core/agent-fold/client';
 import type { RestoreFocusDefault } from '@core/component/LexicalMarkdown/plugins/restore-focus';
@@ -551,7 +552,7 @@ describe('Chat session input', () => {
     ));
     expect(
       screen.getByRole('group', { name: 'Composer settings' }).textContent
-    ).toBe('ModelPlain');
+    ).toBe('Model');
     type('  Follow up  ');
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(send).toHaveBeenCalledWith('Follow up', []);
@@ -560,6 +561,48 @@ describe('Chat session input', () => {
       screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')
     ).toBe(true);
   });
+
+  it.each([false, true])(
+    'shows the mic and the Yap wave while empty, and Send once anything is typed (phoneLayout=%s)',
+    (phoneLayout) => {
+      vi.spyOn(AudioRecorder, 'isSupported').mockReturnValue(true);
+      const send = vi.fn();
+      const [draft, setDraft] = createSignal('');
+      render(() => (
+        <ChatComposer
+          phoneLayout={phoneLayout}
+          draft={draft()}
+          onDraftChange={setDraft}
+          onSend={send}
+          selector={null}
+        />
+      ));
+      const yap = () => screen.queryByRole('button', { name: 'Yap' });
+      const sendButton = () => screen.queryByRole('button', { name: 'Send' });
+      const mic = () =>
+        screen.queryByRole('button', { name: 'Start dictation' });
+      // No Plain / Yap / Assist pill anywhere.
+      expect(document.querySelector('[data-voice-mode]')).toBeNull();
+      expect(screen.queryByText('Plain')).toBeNull();
+      // Empty: dictation plus Yap's wave, no Send.
+      expect(mic()).not.toBeNull();
+      expect(yap()).not.toBeNull();
+      expect(sendButton()).toBeNull();
+      // Typed: the wave becomes Send; the mic stays.
+      type('Ship the cut');
+      expect(yap()).toBeNull();
+      expect(sendButton()).not.toBeNull();
+      expect(sendButton()?.hasAttribute('disabled')).toBe(false);
+      expect(mic()).not.toBeNull();
+      fireEvent.click(sendButton() as HTMLElement);
+      expect(send).toHaveBeenCalledOnce();
+      expect(send.mock.calls[0]?.[0]).toBe('Ship the cut');
+      // Cleared again: back to the wave.
+      type('');
+      expect(yap()).not.toBeNull();
+      expect(sendButton()).toBeNull();
+    }
+  );
 
   it('restores an unsent session message after the composer remounts', () => {
     localStorage.clear();

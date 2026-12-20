@@ -22,6 +22,7 @@ import FolderFillSvg from '@icon/system/fill/folder-simple-fill.svg';
 import StarFillSvg from '@icon/system/fill/star-fill.svg';
 import ArchiveSvg from '@icon/system/regular/archive.svg';
 import OpenExternalSvg from '@icon/system/regular/arrow-square-out.svg';
+import YapSvg from '@icon/system/regular/audio-lines.svg';
 import CalendarSvg from '@icon/system/regular/calendar-blank.svg';
 import CheckSvg from '@icon/system/regular/check.svg';
 import CopySvg from '@icon/system/regular/copy.svg';
@@ -125,3 +126,5 @@ export const InfoIcon = InfoSvg;
 export const CloseIcon = CloseSvg;
 export const CheckIcon = CheckSvg;
 export const LoadingIcon = LoadingSvg;
+/** Yap: talk, and the shortest version of what you said lands in the box. */
+export const YapIcon = YapSvg;

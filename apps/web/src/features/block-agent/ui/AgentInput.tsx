@@ -1,4 +1,3 @@
-import { voiceMode } from '@app/features/yap/mode';
 import { loadSkillNames } from '@app/features/yap/skills';
 import { t } from '@app/lib/i18n';
 import { getAttachmentKindFromFile } from '@channel/Input/utils/file-helpers';
@@ -18,10 +17,13 @@ import { IMAGE_INPUT_WARNING } from '../state/image-input';
 
 import {
   DictationButton,
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
+import { YapButton } from '@app/features/dictation/components/yap-button';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
+import { composerSendSlot } from '@app/features/dictation/send-slot';
 import { InputProvider } from '@channel/Input/context';
 import { Input } from '@channel/Input/Input';
 import type { InputAttachmentData, InputCommands } from '@channel/Input/types';
@@ -178,8 +180,6 @@ export function AgentInput(props: AgentInputProps) {
   useTouchOutsideToDismissKeyboard(() => containerRef);
   const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
-    allowAssist: true,
-    mode: voiceMode,
     skills: loadSkillNames,
   });
 
@@ -211,6 +211,15 @@ export function AgentInput(props: AgentInputProps) {
     !props.disabled &&
     !props.readOnly &&
     !dictation.active();
+
+  // Codex's end button: Yap's wave while the box is empty, Send once it isn't.
+  const sendSlot = () =>
+    composerSendSlot({
+      hasContent: markdown().trim().length > 0 || attachments().length > 0,
+      canYap: dictation.phase() !== 'unavailable' && !props.readOnly,
+      canStop: !!(props.busy && props.onStop),
+      dictating: dictation.active(),
+    });
 
   const isEmpty = () =>
     markdown().trim().length === 0 && attachments().length === 0;
@@ -496,35 +505,48 @@ export function AgentInput(props: AgentInputProps) {
                     <DictationButton
                       dictation={dictation}
                       disabled={props.disabled || props.readOnly}
-                      modes
-                      assist
+                      allowTouch
                     />
                     <Show
-                      when={props.busy && props.onStop && !canSend()}
+                      when={sendSlot() !== 'yap'}
                       fallback={
-                        <SendButton
-                          appearance="composer"
-                          tooltip="Send"
-                          disabled={!canSend()}
-                          onClick={send}
+                        <YapButton
+                          startYap={dictation.startYap}
+                          disabled={
+                            props.disabled ||
+                            props.readOnly ||
+                            dictation.disabled()
+                          }
                         />
                       }
                     >
-                      <Button
-                        aria-label="Stop"
-                        tooltip="Stop"
-                        variant={isTouchDevice() ? 'ghost' : 'secondary'}
-                        size="icon-md"
-                        disabled={props.disabled || props.readOnly}
-                        onClick={() => props.onStop?.()}
-                        class={
-                          isTouchDevice()
-                            ? 'size-7.5 text-ink-extra-muted not-disabled:bg-ink/5 not-disabled:hover:bg-ink/10'
-                            : undefined
+                      <Show
+                        when={props.busy && props.onStop && !canSend()}
+                        fallback={
+                          <SendButton
+                            appearance="composer"
+                            tooltip="Send"
+                            disabled={!canSend()}
+                            onClick={send}
+                          />
                         }
                       >
-                        <div class="size-3.5 not-touch:size-[13.125px] rounded-sm bg-current" />
-                      </Button>
+                        <Button
+                          aria-label="Stop"
+                          tooltip="Stop"
+                          variant={isTouchDevice() ? 'ghost' : 'secondary'}
+                          size="icon-md"
+                          disabled={props.disabled || props.readOnly}
+                          onClick={() => props.onStop?.()}
+                          class={
+                            isTouchDevice()
+                              ? 'size-7.5 text-ink-extra-muted not-disabled:bg-ink/5 not-disabled:hover:bg-ink/10'
+                              : undefined
+                          }
+                        >
+                          <div class="size-3.5 not-touch:size-[13.125px] rounded-sm bg-current" />
+                        </Button>
+                      </Show>
                     </Show>
                   </div>
                 </div>
@@ -534,6 +556,7 @@ export function AgentInput(props: AgentInputProps) {
           <DictationPanel dictation={dictation} />
         </ComposerSurface>
         <DictationFeedback dictation={dictation} />
+        <DictationConsent dictation={dictation} />
       </div>
     </InputProvider>
   );

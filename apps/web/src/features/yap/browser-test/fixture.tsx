@@ -4,6 +4,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { createSignal, For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { DictationButton } from '../../dictation/components/dictation-controls';
+import { YapButton } from '../../dictation/components/yap-button';
 import type { DictationController } from '../../dictation/core/types';
 import { quewdDarkTheme } from '../../theme/themes/quewd-dark';
 import { quewdLightTheme } from '../../theme/themes/quewd-light';
@@ -108,7 +109,8 @@ function Page() {
       </div>
       <div class="flex items-center justify-end gap-1 rounded-2xl border border-edge p-2">
         <span class="mr-auto text-sm text-ink-muted">Message iQ…</span>
-        <DictationButton dictation={dictation} modes assist />
+        <DictationButton dictation={dictation} allowTouch />
+        <YapButton startYap={dictation.start} />
       </div>
       <YapMenu />
     </div>
