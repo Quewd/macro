@@ -80,8 +80,7 @@ export type NativeHit = { id: string; name: string; isFolder: boolean };
 type Suggestion =
   | { kind: 'recent'; query: string }
   | { kind: 'native'; hit: NativeHit }
-  | { kind: 'hit'; hit: QuewdSearchHit }
-  | { kind: 'all'; query: string };
+  | { kind: 'hit'; hit: QuewdSearchHit };
 
 /** A filter chip: a menu of choices that reads "Type: Videos" once one is set. */
 function FilterChip<V extends string>(props: {
@@ -135,12 +134,22 @@ function FilterChip<V extends string>(props: {
   );
 }
 
+/** Whether a menu or popover opened from the panel (a chip's choices) holds the node. */
+function inLayer(node: Node | null) {
+  return (
+    node instanceof Element &&
+    node.closest('[data-kb-popper-content-wrapper], [role="menu"]') !== null
+  );
+}
+
 /**
  * The one search of Assets, under the path at the top of the page, as in
- * Google Drive: typing offers matching names and recent searches, Enter (or
- * "All results") shows every match in the full window, Escape or the clear
- * button goes back to the folder. In Trash and Starred the same box filters
- * their own lists as you type.
+ * Google Drive: a click in the box opens a panel under it with the Type,
+ * Owner and Date chips and the recent searches; typing fills the panel with
+ * matching names and leaves the page alone; Enter (or "All results") shows
+ * every match in the full window, a suggestion opens that item, Escape or the
+ * clear button goes back to the folder. In Trash and Starred the same box
+ * filters their own lists as you type.
  */
 export function AssetsSearchBar(props: {
   /** What is searched now: the words the results show. */
@@ -151,11 +160,8 @@ export function AssetsSearchBar(props: {
   placeholder: string;
   registerFocus?: (focus: () => void) => void;
   onNavigate?: () => void;
-  /**
-   * What the app's own Drive search finds for the typed words (it follows
-   * `value`, so the bar sends words on as they are typed), and how to open one.
-   */
-  native?: { hits: () => NativeHit[]; open: (id: string) => void };
+  /** The app's own items whose names match the typed words, and how to open one. */
+  native?: { hits: (query: string) => NativeHit[]; open: (id: string) => void };
 }) {
   const [draft, setDraft] = createSignal(props.value);
   const [open, setOpen] = createSignal(false);
@@ -198,15 +204,17 @@ export function AssetsSearchBar(props: {
       .slice(0, 4)
       .map((query): Suggestion => ({ kind: 'recent', query }));
     if (!searchesLibrary(word)) return recents;
-    const own = (props.native?.hits() ?? [])
+    const own = (props.native?.hits(word) ?? [])
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'native', hit }));
     const hits = (suggest.data?.results ?? [])
       .filter((hit) => passesWhen(hit, searchWhen()))
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'hit', hit }));
-    return [...recents, ...own, ...hits, { kind: 'all', query: word }];
+    return [...recents, ...own, ...hits];
   });
+  /** The panel opens on a click in the box, before anything is typed. */
+  const panelOpen = () => !props.live && open();
 
   const close = () => {
     setOpen(false);
@@ -284,19 +292,22 @@ export function AssetsSearchBar(props: {
   return (
     <div
       ref={root}
-      class="flex min-w-0 shrink-0 flex-wrap items-center gap-2 px-4 pt-1 pb-3"
+      class="flex min-w-0 shrink-0 items-center px-4 pt-1 pb-3"
       data-assets-search=""
     >
       <div
-        class="relative min-w-0 flex-1 basis-72"
+        class="relative min-w-0 flex-1"
         onFocusOut={(event) => {
-          if (!root?.contains(event.relatedTarget as Node | null)) close();
+          const next = event.relatedTarget as Node | null;
+          // A chip's menu takes focus while it is open; the panel stays.
+          if (root?.contains(next) || inLayer(next)) return;
+          close();
         }}
       >
         <div
           class={cn(
             'flex h-10 items-center gap-2 rounded-full border border-edge-muted bg-ink/[0.04] px-4 transition-colors focus-within:border-accent focus-within:bg-surface',
-            open() && rows().length > 0 && 'rounded-b-xl rounded-t-[1.25rem]'
+            panelOpen() && 'rounded-b-none rounded-t-[1.25rem] border-b-transparent'
           )}
         >
           <SearchIcon
@@ -308,8 +319,8 @@ export function AssetsSearchBar(props: {
             type="text"
             role="combobox"
             aria-label={props.placeholder}
-            aria-expanded={open() && rows().length > 0}
-            aria-controls="assets-search-suggestions"
+            aria-expanded={panelOpen()}
+            aria-controls="assets-search-panel"
             aria-autocomplete="list"
             aria-activedescendant={
               active() >= 0 ? `assets-search-option-${active()}` : undefined
@@ -321,18 +332,15 @@ export function AssetsSearchBar(props: {
             value={draft()}
             class="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
             onFocus={() => setOpen(true)}
+            onMouseDown={() => setOpen(true)}
             onInput={(event) => {
-              setDraft(event.currentTarget.value);
+              const typed = event.currentTarget.value;
+              setDraft(typed);
               setOpen(true);
               setActive(-1);
-              const typed = event.currentTarget.value;
+              // Trash and Starred filter their own lists as you type; Assets
+              // only offers suggestions until Enter sends the words.
               if (props.live) props.onCommit(typed);
-              else {
-                // Back from the results to the folder while the words change;
-                // the app's own search follows the typing for its suggestions.
-                setSearchSubmitted(false);
-                props.onCommit(typed.trim());
-              }
             }}
             onKeyDown={onKeyDown}
           />
@@ -347,138 +355,160 @@ export function AssetsSearchBar(props: {
             </button>
           </Show>
         </div>
-        <Show when={!props.live && open() && rows().length > 0}>
-          <ul
-            id="assets-search-suggestions"
-            role="listbox"
-            aria-label={t('drive.searchSuggestions')}
-            data-assets-search-suggestions=""
-            class="absolute inset-x-0 top-full z-30 -mt-px max-h-80 overflow-y-auto rounded-b-xl border border-t-0 border-edge-muted bg-surface py-1 shadow-lg"
+        <Show when={panelOpen()}>
+          <div
+            id="assets-search-panel"
+            data-assets-search-panel=""
+            class="menu-surface absolute inset-x-0 top-full z-30 flex max-h-[min(28rem,70vh)] flex-col overflow-hidden rounded-b-xl"
           >
-            <For each={rows()}>
-              {(row, index) => (
-                <li
-                  id={`assets-search-option-${index()}`}
-                  role="option"
-                  aria-selected={active() === index()}
-                  data-suggestion={row.kind}
-                  class={cn(
-                    'flex min-w-0 cursor-pointer items-center gap-3 px-4 py-2 text-sm text-ink',
-                    active() === index()
-                      ? 'bg-accent/15'
-                      : 'not-touch:hover:bg-hover'
+            <div
+              class="flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2"
+              data-assets-search-chips=""
+            >
+              <FilterChip
+                name="type"
+                label={t('drive.searchFilterType')}
+                value={searchType()}
+                options={QUEWD_SEARCH_TYPES.map((value) => ({
+                  value,
+                  label: t(TYPE_LABEL[value]),
+                }))}
+                onChange={setSearchType}
+              />
+              <FilterChip
+                name="owner"
+                label={t('drive.searchFilterOwner')}
+                value={searchOwnedByMe() ? 'me' : undefined}
+                options={[{ value: 'me', label: t('drive.searchOwnerMe') }]}
+                onChange={(value) => setSearchOwnedByMe(value === 'me')}
+              />
+              <FilterChip
+                name="date"
+                label={t('drive.searchFilterDate')}
+                value={searchWhen()}
+                options={SEARCH_WHEN.map((value) => ({
+                  value,
+                  label: t(WHEN_LABEL[value]),
+                }))}
+                onChange={setSearchWhen}
+              />
+            </div>
+            <Show when={rows().length > 0}>
+              <ul
+                role="listbox"
+                aria-label={t('drive.searchSuggestions')}
+                data-assets-search-suggestions=""
+                class="min-h-0 flex-1 overflow-y-auto py-1"
+              >
+                <For each={rows()}>
+                  {(row, index) => (
+                    <li
+                      id={`assets-search-option-${index()}`}
+                      role="option"
+                      aria-selected={active() === index()}
+                      data-suggestion={row.kind}
+                      class={cn(
+                        'flex min-w-0 items-center gap-3 px-4 py-2 text-sm text-ink',
+                        active() === index()
+                          ? 'bg-accent/15'
+                          : 'not-touch:hover:bg-hover'
+                      )}
+                      // Before the field loses focus, so the pick is not lost.
+                      onMouseDown={(event) => event.preventDefault()}
+                      onMouseMove={() => setActive(index())}
+                      onClick={() => pick(row)}
+                    >
+                      {row.kind === 'recent' && (
+                        <>
+                          <ClockIcon
+                            class="size-4 shrink-0 text-ink-muted"
+                            aria-hidden="true"
+                          />
+                          <span class="min-w-0 flex-1 truncate">
+                            {row.query}
+                          </span>
+                          <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-label={t('drive.searchRemoveRecent', {
+                              query: row.query,
+                            })}
+                            class="flex size-6 shrink-0 items-center justify-center rounded-full text-ink-muted not-touch:hover:bg-hover"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              forgetSearch(row.query);
+                            }}
+                          >
+                            <CloseIcon class="size-3" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                      {row.kind === 'native' && (
+                        <>
+                          <Show
+                            when={row.hit.isFolder}
+                            fallback={
+                              <SearchIcon
+                                class="size-4 shrink-0 text-ink-muted"
+                                aria-hidden="true"
+                              />
+                            }
+                          >
+                            <FolderIcon
+                              class="size-4 shrink-0 text-ink"
+                              aria-hidden="true"
+                            />
+                          </Show>
+                          <span class="min-w-0 flex-1 truncate">
+                            {row.hit.name}
+                          </span>
+                        </>
+                      )}
+                      {row.kind === 'hit' && (
+                        <>
+                          <Show
+                            when={row.hit.kind === 'folder'}
+                            fallback={
+                              <SearchIcon
+                                class="size-4 shrink-0 text-ink-muted"
+                                aria-hidden="true"
+                              />
+                            }
+                          >
+                            <FolderIcon
+                              class="size-4 shrink-0 text-ink"
+                              aria-hidden="true"
+                            />
+                          </Show>
+                          <span class="min-w-0 flex-1 truncate">
+                            {hitName(row.hit)}
+                          </span>
+                          <span class="max-w-[45%] shrink truncate text-xs text-ink-muted">
+                            {hitPlace(row.hit)}
+                          </span>
+                        </>
+                      )}
+                    </li>
                   )}
-                  // Before the field loses focus, so the pick is not lost.
+                </For>
+              </ul>
+            </Show>
+            <Show when={searchesLibrary(draft().trim())}>
+              <div class="flex shrink-0 items-center justify-end border-t border-edge-divider px-2 py-1.5">
+                <button
+                  type="button"
+                  data-assets-search-all=""
+                  class="rounded-full px-3 py-1.5 text-sm text-accent not-touch:hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent"
                   onMouseDown={(event) => event.preventDefault()}
-                  onMouseMove={() => setActive(index())}
-                  onClick={() => pick(row)}
+                  onClick={() => commit(draft())}
                 >
-                  {row.kind === 'recent' && (
-                    <>
-                      <ClockIcon
-                        class="size-4 shrink-0 text-ink-muted"
-                        aria-hidden="true"
-                      />
-                      <span class="min-w-0 flex-1 truncate">{row.query}</span>
-                      <button
-                        type="button"
-                        tabIndex={-1}
-                        aria-label={t('drive.searchRemoveRecent', {
-                          query: row.query,
-                        })}
-                        class="flex size-6 shrink-0 items-center justify-center rounded-full text-ink-muted not-touch:hover:bg-hover"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          forgetSearch(row.query);
-                        }}
-                      >
-                        <CloseIcon class="size-3" aria-hidden="true" />
-                      </button>
-                    </>
-                  )}
-                  {row.kind === 'native' && (
-                    <>
-                      <FolderIcon
-                        class={cn(
-                          'size-4 shrink-0',
-                          row.hit.isFolder
-                            ? 'text-ink'
-                            : 'text-ink-muted opacity-0'
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span class="min-w-0 flex-1 truncate">
-                        {row.hit.name}
-                      </span>
-                    </>
-                  )}
-                  {row.kind === 'hit' && (
-                    <>
-                      <FolderIcon
-                        class={cn(
-                          'size-4 shrink-0',
-                          row.hit.kind === 'folder'
-                            ? 'text-ink'
-                            : 'text-ink-muted opacity-0'
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span class="min-w-0 flex-1 truncate">
-                        {hitName(row.hit)}
-                      </span>
-                      <span class="max-w-[45%] shrink truncate text-xs text-ink-muted">
-                        {hitPlace(row.hit)}
-                      </span>
-                    </>
-                  )}
-                  {row.kind === 'all' && (
-                    <>
-                      <SearchIcon
-                        class="size-4 shrink-0 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span class="min-w-0 flex-1 truncate text-accent">
-                        {t('drive.searchAllResults', { query: row.query })}
-                      </span>
-                    </>
-                  )}
-                </li>
-              )}
-            </For>
-          </ul>
+                  {t('drive.searchAllResultsButton')}
+                </button>
+              </div>
+            </Show>
+          </div>
         </Show>
       </div>
-      <Show when={!props.live}>
-        <div class="flex shrink-0 flex-wrap items-center gap-2">
-          <FilterChip
-            name="type"
-            label={t('drive.searchFilterType')}
-            value={searchType()}
-            options={QUEWD_SEARCH_TYPES.map((value) => ({
-              value,
-              label: t(TYPE_LABEL[value]),
-            }))}
-            onChange={setSearchType}
-          />
-          <FilterChip
-            name="owner"
-            label={t('drive.searchFilterOwner')}
-            value={searchOwnedByMe() ? 'me' : undefined}
-            options={[{ value: 'me', label: t('drive.searchOwnerMe') }]}
-            onChange={(value) => setSearchOwnedByMe(value === 'me')}
-          />
-          <FilterChip
-            name="date"
-            label={t('drive.searchFilterDate')}
-            value={searchWhen()}
-            options={SEARCH_WHEN.map((value) => ({
-              value,
-              label: t(WHEN_LABEL[value]),
-            }))}
-            onChange={setSearchWhen}
-          />
-        </div>
-      </Show>
     </div>
   );
 }

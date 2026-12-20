@@ -19,6 +19,7 @@ import SortAscIcon from '@icon/system/regular/sort-ascending.svg';
 import SortDescIcon from '@icon/system/regular/sort-descending.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
+import type { EntityData } from '@entity';
 import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import {
@@ -28,6 +29,10 @@ import {
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { folderAncestors } from '../../core/folder-tree';
+import {
+  matchSearchCandidates,
+  type SearchCandidate,
+} from '../../core/search-suggestions';
 import { DRIVE_SORT_OPTIONS, type DriveSort } from '../../core/types';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { driveTabTitle } from '../shared/drive-tab-title';
@@ -37,6 +42,9 @@ import {
 } from '../shared/use-drive-display-items';
 import { useImportedFolders } from '../shared/use-imported-folders';
 import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
+
+/** The app's own items offered under the search box. */
+const NATIVE_SUGGEST_MAX = 6;
 
 /** What the header gives up, in order, when its actions would overflow it. */
 const HEADER_COLLAPSE_ORDER = ['viewOptions'] as const;
@@ -166,6 +174,33 @@ export function DriveRedesignHeader(props: {
     if (isTrash()) return t('drive.searchTrashPlaceholder');
     if (isStarred()) return t('drive.searchStarredPlaceholder');
     return t('drive.searchInAssets');
+  };
+
+  // While words are typed the page stays put, so the app's own suggestions
+  // come from every folder's name and the items already on screen.
+  let lastNativeQuery = '';
+  const nativeMatches = (query: string) => {
+    lastNativeQuery = query;
+    const candidates: SearchCandidate<EntityData>[] = [
+      ...sidebar.folders().map((folder) => ({
+        id: folder.id,
+        name: folder.name,
+        isFolder: true,
+        item: folderToProjectEntity(folder),
+      })),
+      ...display.items().map((row) => ({
+        id: row.id,
+        name: row.entity.name,
+        isFolder: row.isFolder,
+        item: row.entity,
+      })),
+    ];
+    return matchSearchCandidates(query, candidates, NATIVE_SUGGEST_MAX).map(
+      (match) => ({
+        hit: { id: match.id, name: match.name, isFolder: match.isFolder },
+        entity: match.item,
+      })
+    );
   };
 
   useViewControlHotkeys({
@@ -452,17 +487,14 @@ export function DriveRedesignHeader(props: {
         placeholder={searchPlaceholder()}
         onCommit={state.setSearch}
         native={{
-          hits: () =>
-            display.items().map((row) => ({
-              id: row.id,
-              name: row.entity.name,
-              isFolder: row.isFolder,
-            })),
+          hits: (query) => nativeMatches(query).map((match) => match.hit),
           open: (id) => {
-            const row = display.items().find((item) => item.id === id);
-            if (!row) return;
-            actions.openEntity(row.entity);
-            if (row.isFolder) state.setSearch('');
+            const found = nativeMatches(lastNativeQuery).find(
+              (match) => match.hit.id === id
+            );
+            if (!found) return;
+            actions.openEntity(found.entity);
+            if (found.hit.isFolder) state.setSearch('');
           },
         }}
         registerFocus={(focus) => {

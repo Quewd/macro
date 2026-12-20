@@ -353,7 +353,7 @@ export default {
   searchMore: 'Show more',
   searchInAssets: 'Search in Assets',
   searchSuggestions: 'Search suggestions',
-  searchAllResults: 'All results for “{{query}}”',
+  searchAllResultsButton: 'All results',
   searchRecent: 'Recent searches',
   searchRemoveRecent: 'Remove {{query}} from recent searches',
   searchFilterType: 'Type',
