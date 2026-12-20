@@ -1,0 +1,9 @@
+id: ts-icon-from-registry
+valid:
+  - "import { TrashIcon } from '@ui/icons';"
+  - "import CaretDown from '@icon/system/regular/caret-down.svg';"
+invalid:
+  - "import Trash from '@icon/system/regular/trash.svg';"
+  - "import TrashSimple from '@icon/system/regular/trash-simple.svg';"
+  - "import Share from '@icon/share.svg';"
+  - "import Folder from '@icon/system/regular/folder.svg?component-solid';"
