@@ -273,7 +273,9 @@ export function taskClock(input: {
  * completed and canceled tasks never move to Overdue.
  */
 export function taskCanBeLate(status: TaskCardStatus | undefined): boolean {
-  return status !== 'in_review' && status !== 'completed' && status !== 'canceled';
+  return (
+    status !== 'in_review' && status !== 'completed' && status !== 'canceled'
+  );
 }
 
 /**

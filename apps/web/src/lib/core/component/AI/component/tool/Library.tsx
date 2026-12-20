@@ -14,7 +14,8 @@ export const listLibraryItemsHandler = createToolRenderer({
   render: (ctx) => {
     const [expanded, setExpanded] = createSignal(false);
     const data = () => ctx.response?.data;
-    const count = () => (data() ? data()!.folders.length + data()!.files.length : 0);
+    const count = () =>
+      data() ? data()!.folders.length + data()!.files.length : 0;
     return (
       <BaseTool
         icon={FolderOpen}

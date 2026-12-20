@@ -41,7 +41,10 @@ export function useSecondClock(): Accessor<number> {
  * big digits split by thin rules, Days / Hours / Minutes / Seconds under
  * each pair, blue while running, red under "Late by" once late.
  */
-export function QuewClock(props: { clock: TaskClock; variant: 'inline' | 'boxes' }) {
+export function QuewClock(props: {
+  clock: TaskClock;
+  variant: 'inline' | 'boxes';
+}) {
   const ticking = () => {
     const c = props.clock;
     return c.state === 'running' || c.state === 'late' ? c : undefined;
@@ -53,7 +56,11 @@ export function QuewClock(props: { clock: TaskClock; variant: 'inline' | 'boxes'
         <span
           class="quew-clock"
           data-variant={props.variant}
-          data-tone={props.clock.state === 'stopped' || props.clock.state === 'none' ? props.clock.tone : undefined}
+          data-tone={
+            props.clock.state === 'stopped' || props.clock.state === 'none'
+              ? props.clock.tone
+              : undefined
+          }
         >
           {props.clock.text}
         </span>

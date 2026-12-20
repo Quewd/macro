@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   moveLateTasksToOverdue,
   TASK_DUE_WINDOWS,
-  taskCardDueLine,
-  taskCardDateText,
-  taskCardDuration,
   taskCanBeLate,
+  taskCardDateText,
+  taskCardDueLine,
+  taskCardDuration,
   taskCardStatusPill,
   taskClock,
   taskDueWindow,
@@ -214,11 +214,19 @@ describe('taskClock (legacy Quew clock)', () => {
     deadline: number | null
   ) => taskClock({ status, deadline, now: NOW });
   it('counts down as DD:HH:MM:SS with day, hour, minute and second boxes', () => {
-    const c = clock('in_progress', NOW + 2 * DAY + 3 * HOUR + 4 * MINUTE + 5000);
+    const c = clock(
+      'in_progress',
+      NOW + 2 * DAY + 3 * HOUR + 4 * MINUTE + 5000
+    );
     expect(c.state).toBe('running');
     expect(c.text).toBe('02:03:04:05');
     if (c.state !== 'running') throw new Error('running');
-    expect(c.units.map((u) => u.unit)).toEqual(['Days', 'Hours', 'Minutes', 'Seconds']);
+    expect(c.units.map((u) => u.unit)).toEqual([
+      'Days',
+      'Hours',
+      'Minutes',
+      'Seconds',
+    ]);
     expect(c.label).toBe('Time left');
     expect(c.urgent).toBe(false);
   });
@@ -236,10 +244,22 @@ describe('taskClock (legacy Quew clock)', () => {
     expect(clock('in_progress', NOW).state).toBe('late');
   });
   it('stops for in review, complete and canceled; no due date shows a word', () => {
-    expect(clock('in_review', NOW - DAY)).toEqual({ state: 'stopped', text: 'In review', tone: 'muted' });
-    expect(clock('completed', NOW - DAY)).toEqual({ state: 'stopped', text: 'Complete', tone: 'done' });
+    expect(clock('in_review', NOW - DAY)).toEqual({
+      state: 'stopped',
+      text: 'In review',
+      tone: 'muted',
+    });
+    expect(clock('completed', NOW - DAY)).toEqual({
+      state: 'stopped',
+      text: 'Complete',
+      tone: 'done',
+    });
     expect(clock('canceled', NOW + DAY).text).toBe('Canceled');
-    expect(clock('in_progress', null)).toEqual({ state: 'none', text: 'No due date', tone: 'muted' });
+    expect(clock('in_progress', null)).toEqual({
+      state: 'none',
+      text: 'No due date',
+      tone: 'muted',
+    });
   });
   it('only owed work can be late (legacy isQuewLate)', () => {
     expect(taskCanBeLate('not_started')).toBe(true);
@@ -255,7 +275,9 @@ describe('taskCardDateText', () => {
   it('reads "Dec 19 at 3:00 PM", or the day alone for a whole-day task', () => {
     const at3 = Date.UTC(2026, 11, 19, 15, 0);
     expect(taskCardDateText(at3, true, 'UTC')).toBe('Dec 19 at 3:00 PM');
-    expect(taskCardDateText(at3, true, 'America/Chicago')).toBe('Dec 19 at 9:00 AM');
+    expect(taskCardDateText(at3, true, 'America/Chicago')).toBe(
+      'Dec 19 at 9:00 AM'
+    );
     const endOfDay = Date.UTC(2026, 11, 19, 23, 59, 59, 999);
     expect(taskCardDateText(endOfDay, false, 'UTC')).toBe('Dec 19');
     expect(taskCardDateText(null, false, 'UTC')).toBe('No due date');

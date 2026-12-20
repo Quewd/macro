@@ -60,12 +60,12 @@ import {
   type DateBucketBoundaries,
   taskDueDateUrgency,
 } from '../../core/task-due-date';
+import { QuewClock, useSecondClock } from './QuewCardParts';
 import {
   TASK_DUE_DATE_COLUMN,
   TASK_GRID_COLUMNS,
   type TaskGridColumn,
 } from './task-grid-template';
-import { QuewClock, useSecondClock } from './QuewCardParts';
 import './quew-card.css';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
@@ -250,13 +250,11 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   const clock = createMemo(() =>
     taskClock({ status: statusKind(), deadline: deadline(), now: second() })
   );
-  const dateText = () =>
-    taskCardDateText(deadline(), dueHasTime(), timeZone());
+  const dateText = () => taskCardDateText(deadline(), dueHasTime(), timeZone());
   const dueTone = () => {
     const c = clock();
-    if (c.state === 'late') return 'late';
-    if (c.state === 'running') return 'normal';
-    return c.tone;
+    if (c.state === 'stopped' || c.state === 'none') return c.tone;
+    return c.state === 'late' ? 'late' : 'normal';
   };
 
   const pill = createMemo(() =>

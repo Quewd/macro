@@ -121,8 +121,7 @@ export function TaskPageHead(props: { title: JSX.Element }) {
   const clock = createMemo(() =>
     taskClock({ status: statusKind(), deadline: deadline(), now: now() })
   );
-  const ticking = () =>
-    clock().state === 'running' || clock().state === 'late';
+  const ticking = () => clock().state === 'running' || clock().state === 'late';
   const dueText = () => {
     const value = due();
     if (!value) return 'No due date';

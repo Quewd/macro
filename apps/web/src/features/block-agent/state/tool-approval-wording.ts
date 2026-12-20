@@ -122,6 +122,7 @@ const MACRO_TOOLS: Record<QuewdToolName, Wording | null> = {
   ListSkills: (whose) => `list ${whose} skills`,
   ListTags: (whose) => `list tags in ${whose} Quewd`,
   ListTeamMembers: (whose) => `look up ${whose} teammates`,
+  ListLibraryItems: null,
   LoadTools: null,
   LogTime: (whose) => `log time on ${whose} tasks`,
   ManageBotChannelAccess: (whose) =>
@@ -155,6 +156,7 @@ const MACRO_TOOLS: Record<QuewdToolName, Wording | null> = {
   ReadAgentSession: (whose) => `read ${whose} agent sessions`,
   ReadChat: (whose) => `read ${whose} chats`,
   ReadCodeDocs: null,
+  ReadLibraryFile: null,
   ReadCanvas: (whose) => `read ${whose} canvases`,
   RenderCanvas: (whose) => `view ${whose} canvases`,
   ReadContent: (whose) => `read ${whose} documents`,

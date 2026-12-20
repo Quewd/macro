@@ -136,14 +136,14 @@ import {
 } from './ImportTools';
 import { initiativeToolHandlers } from './Initiatives';
 import { LegacyGeneratedImage } from './LegacyGeneratedImage';
-import { listAgentUpdatesHandler } from './ListAgentUpdates';
 import {
   getLessonsHandler,
   rateLessonHandler,
   recordLessonHandler,
 } from './Lessons';
-import { listEntitiesHandler } from './ListEntities';
 import { listLibraryItemsHandler, readLibraryFileHandler } from './Library';
+import { listAgentUpdatesHandler } from './ListAgentUpdates';
+import { listEntitiesHandler } from './ListEntities';
 import { listInboxesHandler } from './ListInboxes';
 import { listLabelsHandler } from './ListLabels';
 import { listTagsHandler } from './ListTags';
