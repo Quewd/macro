@@ -31,16 +31,16 @@ for (const mobile of [false, true]) {
         page.getByRole('region', { name, exact: true });
       await expect(section('Overdue')).toContainText('Due yesterday');
       await expect(section('Overdue')).toContainText('Due last week');
-      await expect(section('Overdue')).toContainText('Overdue by 1d 0h');
+      await expect(section('Overdue')).toContainText('+01:00:00:00');
       await expect(section('Due in the next 24 hours')).toContainText(
         'Due in 2 hours'
       );
       await expect(section('Due in the next 24 hours')).toContainText(
-        'Due in 2h 00m'
+        '00:02:00:00'
       );
       // A timed task whose due time passed sits under Overdue.
       await expect(section('Overdue')).toContainText('Due this morning');
-      await expect(section('Overdue')).toContainText('Overdue by 3h 00m');
+      await expect(section('Overdue')).toContainText('+00:03:00:00');
       await expect(section('Due in the next 24 hours')).not.toContainText(
         'Due this morning'
       );

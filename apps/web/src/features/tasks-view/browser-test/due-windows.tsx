@@ -13,7 +13,7 @@ import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
 import {
   moveLateTasksToOverdue,
   TASK_DUE_WINDOWS,
-  taskCardDueLine,
+  taskClock,
   taskDueWindow,
   taskDueWindowClock,
 } from '../core/task-card-face';
@@ -81,7 +81,7 @@ function Fixture() {
                       <span role="gridcell">{task.name}</span>{' '}
                       <span role="gridcell">
                         {
-                          taskCardDueLine({
+                          taskClock({
                             status: 'not_started',
                             deadline: task.due ?? null,
                             now: NOW,
