@@ -58,7 +58,7 @@ export default {
   callsTitle: 'Learn how to use Qonnect',
   callsBlock: 'Qonnect',
   callsSnippet:
-    'Qonnects with transcripts and summaries, shared with your team and its agents',
+    'Qonnects with transcripts and summaries, shared with the people and agents you invite',
   callsLength: '1:10',
   schedulingTitle: 'Learn how to use Quewd Scheduling',
   schedulingBlock: 'Quewd Scheduling',
@@ -80,8 +80,8 @@ export default {
   whatsappSnippet:
     'Link WhatsApp, bring your chats in, reply, share and mention them in channels',
   whatsappLength: '0:43',
-  agentsTitle: 'Learn how to use Quewd Agents',
-  agentsBlock: 'Quewd Agents',
+  agentsTitle: 'Learn how to use iQ and agents',
+  agentsBlock: 'iQ and agents',
   agentsSnippet: 'Agents in your channels, Quews for agents and unified memory',
   agentsLength: '1:05',
   driveTitle: 'Learn how to use Quewd Assets',

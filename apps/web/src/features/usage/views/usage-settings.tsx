@@ -267,7 +267,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                         description={
                           <Show
                             when={summary().purchaseLimit}
-                            fallback="Shared team balance"
+                            fallback="Shared balance"
                           >
                             {(limit) =>
                               `Shared team balance. You can add ${formatCreditBalance(limit().remainingCents)} more this month, within your team's ${formatCreditBalance(limit().limitCents)} limit.`

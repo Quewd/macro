@@ -892,7 +892,7 @@ it('explains a refused review', async () => {
   fireEvent.click(screen.getByRole('radio', { name: /Kept Co/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Review merge' }));
 
-  await screen.findByText('Only team admins and owners can merge companies.');
+  await screen.findByText('Only admins and owners can merge companies.');
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
 });
@@ -1055,10 +1055,10 @@ it('keeps the review when merging’s availability couldn’t be checked, and me
 
   fireEvent.click(screen.getByRole('button', { name: 'Merge 2 companies' }));
   await screen.findByText(
-    'We couldn’t check whether merging is on for your team. Try again.'
+    'We couldn’t check whether merging is on for your account. Try again.'
   );
   expect(
-    screen.queryByText('Merging companies isn’t available for your team yet.')
+    screen.queryByText('Merging companies isn’t available for your account yet.')
   ).toBeNull();
   expect(fixture.commands.review).toHaveBeenCalledTimes(1);
 
@@ -1098,7 +1098,7 @@ it('keeps saying a merge may have gone through when its retry can’t check avai
   await screen.findByText(unconfirmed);
   expect(
     screen.queryByText(
-      'We couldn’t check whether merging is on for your team. Try again.'
+      'We couldn’t check whether merging is on for your account. Try again.'
     )
   ).toBeNull();
 
@@ -1122,7 +1122,7 @@ it('offers Try again when the review couldn’t check merging’s availability',
   fireEvent.click(screen.getByRole('button', { name: 'Review merge' }));
 
   await screen.findByText(
-    'We couldn’t check whether merging is on for your team. Try again.'
+    'We couldn’t check whether merging is on for your account. Try again.'
   );
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await screen.findByRole('button', { name: 'Merge 2 companies' });

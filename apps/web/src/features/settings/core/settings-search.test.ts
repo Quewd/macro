@@ -134,7 +134,7 @@ describe('individual settings search', () => {
     for (const query of ['invite', 'members', 'team members', 'teammates']) {
       expect(search(query)[0]).toMatchObject({
         tab: 'Team Members',
-        group: 'Team',
+        group: 'People',
       });
     }
     expect(search('pending invites')[0]).toMatchObject({

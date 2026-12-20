@@ -37,7 +37,7 @@ it('shares with a searched human name while preserving existing grants', async (
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Share' }));
   const search = await screen.findByRole('searchbox', {
-    name: 'Search people and teams',
+    name: 'Search people and groups',
   });
   await user.type(search, 'avery');
   expect(screen.queryByRole('button', { name: /Jordan Reed/ })).toBeNull();

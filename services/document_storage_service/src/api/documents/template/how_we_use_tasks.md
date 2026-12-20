@@ -1,19 +1,13 @@
-At Quewd we use Quewd to manage the development of Quewd. Tasks are one of the most important tools for accomplishing that.
+A task is one piece of work with an owner, a status and everything said about it in one place.
 
-For us this process often starts in our Bug Reports channel. Someone reports a bug that they found, and the responsible party creates a task, directly in response to the message—either using the `/task` action in the input, or by pressing the task button in the message hover menu. Doing either of these takes no more than a few seconds.
+Most tasks start in a conversation. When someone in a channel asks for something, open the message's hover menu and press the task button, or type `/task` in the message box. The task links back to the message, and the message links to the task, so the reason for the work is never lost.
 
-![](https://static-file-service.quewd.com/file/33390b5d-076c-42bd-9cb4-43a1ee503b55)
+You can also turn an email into a task straight from the email, or press `c` then `t` to write one from scratch.
 
-Now there is a bidirectional link between the initial report and the task itself, so that no matter where conversation happens, the context never gets lost.
+When a task is assigned to you, it shows up in your Quew next to your messages and mentions. Work through it from there: open it, add notes or files, and mark it done with `e`.
 
-Task creation might also happen in response to a customer support email. A task can be created directly from the email itself.
+For bigger jobs, write the plan in a doc and ask **iQ** to break it into tasks and assign them. Each task keeps a link to the doc it came from.
 
-Other times, tasks will be assigned to you. When a task is assigned to you it shows up in your inbox, alongside channel messages, emails, and PR updates.
+If you connect GitHub, tasks move on their own: a branch moves the task to In Progress, a pull request to In Review, and a merge to Done.
 
-Sometimes we'll write up documents describing new features. We can then ask the Quewd agent to create tasks based on the document and assign them to people.
-
-![](https://static-file-service.quewd.com/file/742a705b-ef81-4f2b-aab8-b4358292e1a3)
-
-Managing task status happens automatically, using the GitHub integration. As you create, review, and merge branches, the task automatically moves to “In Progress,” “In Review,” or “Done,” and the task records which pull request is associated with it.
-
-The beauty of Quewd is that all of the places a conversation about a task might happen—whether it's in the initial report, in the task itself, or on the pull request—all get linked together, automatically, without doing any additional work.
+Wherever the work is discussed, in the channel, on the task or on the pull request, it all stays linked, with nothing extra to do.

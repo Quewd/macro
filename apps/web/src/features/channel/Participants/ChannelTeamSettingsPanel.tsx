@@ -14,7 +14,7 @@ export function ChannelTeamSettingsPanel(props: {
     <section>
       <Card>
         <Card.Header>
-          <Card.Title>Team access</Card.Title>
+          <Card.Title>Members’ access</Card.Title>
         </Card.Header>
         <Card.Body>
           <div class="flex flex-col gap-4">
@@ -27,7 +27,7 @@ export function ChannelTeamSettingsPanel(props: {
                   !props.canConvertToTeam
                 }
                 onChange={(checked) => checked && props.onConvertToTeam()}
-                label="Team channel"
+                label="Shared channel"
               />
               <Card.Description>
                 {props.isTeamChannel
@@ -42,7 +42,7 @@ export function ChannelTeamSettingsPanel(props: {
                   checked={props.autoJoinTeam}
                   disabled={props.disabled}
                   onChange={props.onAutoJoinTeamChange}
-                  label="Team auto-join"
+                  label="Members auto-join"
                 />
                 <Card.Description>
                   Add current and future team members to this channel

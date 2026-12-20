@@ -596,8 +596,8 @@ export function EventEditor(props: EventEditorProps) {
                       Team scheduling
                     </h4>
                     <Button
-                      aria-label="Reset team settings"
-                      tooltip="Reset team settings"
+                      aria-label="Reset shared settings"
+                      tooltip="Reset shared settings"
                       type="button"
                       variant="ghost"
                       size="icon-sm"
@@ -641,7 +641,7 @@ export function EventEditor(props: EventEditorProps) {
                           />
                         </div>
                         <BookingFieldInfo
-                          label="Team hosts"
+                          label="Hosts"
                           description="Hosts need a connected calendar."
                         >
                           <Warning

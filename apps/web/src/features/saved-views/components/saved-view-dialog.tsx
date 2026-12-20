@@ -36,7 +36,7 @@ function SharingInfo() {
         as={Button}
         variant="ghost"
         size="icon-xs"
-        aria-label="About team sharing"
+        aria-label="About sharing"
         tooltip={{ content: SHARING_DESCRIPTION, disabled: open() }}
         onKeyDown={closeOnEscape}
       >

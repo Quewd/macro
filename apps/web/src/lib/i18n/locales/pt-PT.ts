@@ -813,11 +813,6 @@ export default {
     closeSplit: 'Fechar painel',
     closeOtherSplits: 'Fechar outros painéis',
     resetSizes: 'Repor tamanhos',
-    copyDebugInfo: 'Copiar informações de depuração',
-    toastDebugInfoCopied:
-      'Informações de depuração copiadas para a área de transferência',
-    toastCopyDebugInfoFailed:
-      'Não foi possível copiar as informações de depuração',
     goBack: 'Voltar',
     goForward: 'Avançar',
     createNewSplit: 'Criar novo painel',

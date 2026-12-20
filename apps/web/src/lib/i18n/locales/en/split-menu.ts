@@ -12,9 +12,6 @@ export default {
   closeSplit: 'Close split',
   closeOtherSplits: 'Close other splits',
   resetSizes: 'Reset sizes',
-  copyDebugInfo: 'Copy debug info',
-  toastDebugInfoCopied: 'Debug info copied to clipboard',
-  toastCopyDebugInfoFailed: 'Couldn’t copy debug info',
 
   // Split header and drawer controls.
   goBack: 'Go Back',

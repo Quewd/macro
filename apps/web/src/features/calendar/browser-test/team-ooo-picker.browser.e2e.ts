@@ -30,7 +30,7 @@ async function openPicker(page: Page, theme = 'dark') {
 }
 
 const configure = (page: Page) =>
-  page.getByRole('button', { name: 'Configure team calendars' });
+  page.getByRole('button', { name: 'Configure shared calendars' });
 
 const shown = (page: Page) =>
   page.getByRole('status', { name: 'Shown teammates' });
@@ -102,7 +102,7 @@ test.describe('the Team out of office teammate picker', () => {
       await openPicker(page, theme);
       await expect(shown(page)).toHaveText(FIRST_FIVE.join(' '));
       await configure(page).click();
-      const search = page.getByRole('textbox', { name: 'Search teammates' });
+      const search = page.getByRole('textbox', { name: 'Search members' });
 
       // An unchosen teammate's box is drawn too, not only on hover, with the
       // checkbox's own border (about 1.45:1 on white, more in dark), as the
@@ -127,7 +127,7 @@ test.describe('the Team out of office teammate picker', () => {
     page,
   }) => {
     await openPicker(page);
-    const search = page.getByRole('textbox', { name: 'Search teammates' });
+    const search = page.getByRole('textbox', { name: 'Search members' });
     const selectAll = page.getByRole('button', { name: 'Select all' });
     const reset = page.getByRole('button', { name: 'Reset' });
 
@@ -175,7 +175,7 @@ test.describe('the Team out of office teammate picker', () => {
     await page.keyboard.press('Enter');
     await page.keyboard.type('ri');
     await expect(
-      page.getByRole('textbox', { name: 'Search teammates' })
+      page.getByRole('textbox', { name: 'Search members' })
     ).toHaveValue('ri');
     await expect(row(page, 'Riley Reed')).toBeVisible();
     await expect(shown(page)).toHaveText(FIRST_FIVE.join(' '));
@@ -197,7 +197,7 @@ test.describe('the Team out of office teammate picker', () => {
       await openPicker(page);
       const team = page.getByRole('region', { name: 'Team' });
       const row = team.getByRole('button', {
-        name: 'Configure team calendars',
+        name: 'Configure shared calendars',
       });
       await expect(row).toContainText('Configure');
       await expect(row).toContainText(String(FIRST_FIVE.length));

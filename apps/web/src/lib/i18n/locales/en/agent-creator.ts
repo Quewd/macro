@@ -1,7 +1,7 @@
 export default {
   title: 'Invite an agent',
   newAgent: 'New agent',
-  description: 'A Quewd Bot of your own that can navigate your workspace',
+  description: 'A Quewd Bot of your own that can find your files',
   steps: 'Steps',
   stepName: 'Name',
   stepFace: 'Face',
@@ -71,6 +71,6 @@ export default {
   addedNotOpened:
     "{{name}} was added, but its DM didn't open. Use Add agent to open it.",
   noComputer: 'No computer is on sale right now. Try again later.',
-  teamFailed: "Couldn't load your team.",
-  notAllowed: 'Only team owners and admins can invite agents.',
+  teamFailed: "Couldn't load your members list.",
+  notAllowed: 'Only owners and admins can invite agents.',
 };

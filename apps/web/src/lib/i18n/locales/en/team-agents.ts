@@ -24,10 +24,10 @@ export default {
   tryAgain: 'Try again',
   inviteInProgress: 'This agent is still being added. Wait a moment.',
   invalid: 'Check the name, job description, and personality.',
-  notEnabled: "Agent teammates aren't available for this team yet.",
+  notEnabled: "Agents aren't available for this account yet.",
   computerUnavailable: "Couldn't get a computer for this agent.",
   repositoryFailed:
-    "Couldn't set up the agent's workspace, so no computer was set up. Try again.",
+    "Couldn't set up the agent's files, so no computer was set up. Try again.",
   failed: "Couldn't invite the agent. Try again.",
   statusProvisioning: 'Setting up',
   /** The status line of an agent in a listening session, hearing its computer's sound. */
@@ -52,7 +52,7 @@ export default {
   dmOffline: "{{name}} isn't running: its computer is offline.",
   dmNotRunning: "{{name}} isn't running right now.",
   dmRemoved:
-    '{{name}} was removed from the team. You can still read this conversation.',
+    '{{name}} was removed. You can still read this conversation.',
   dmSetupTitle: 'Setting up {{name}}',
   dmSetupBody:
     "Usually about 2 minutes. You can leave; it says hello here when it's ready.",
@@ -62,11 +62,11 @@ export default {
   remove: 'Remove agent',
   removeTitle: 'Remove {{name}}?',
   removeBody:
-    "Its computer, mailbox and workspace are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone.",
+    "Its computer, mailbox and files are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone.",
   removeConfirm: 'Remove',
   removeFailed: "Couldn't remove {{name}}. Try again.",
   railAgents: 'Agents',
-  railYourAgents: 'Your agent teammates',
+  railYourAgents: 'Your agents',
   railActionsFor: 'Actions for {{name}}',
   railInviteAgent: 'Invite agent',
   railInviteFirstAgent: 'Invite your first agent',
@@ -91,7 +91,7 @@ export default {
   claudeExpired: 'Claude sign-in expired',
   useCreditsTitle: 'Switch {{name}} to Quewd credits?',
   useCreditsBody:
-    "{{name}} signs out of Claude and runs on your team's Quewd credits.",
+    "{{name}} signs out of Claude and runs on your account's Quewd credits.",
   useCreditsFailed: "Couldn't switch {{name}} to Quewd credits. Try again.",
   connections: 'Connections',
   connectionsTitle: 'Connections for {{name}}',

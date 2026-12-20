@@ -16,7 +16,7 @@ async function open(page: Page, query: string) {
   const sheet = test.info().project.name === 'phone';
   if (sheet) {
     // The phone sheet starts closed; the header's button opens it.
-    await page.getByRole('button', { name: 'Show teammate details' }).click();
+    await page.getByRole('button', { name: 'Show member details' }).click();
   }
   const sidebar = sheet
     ? page.getByRole('dialog')
@@ -41,7 +41,7 @@ const PANE_LABELS: Record<string, string> = {
 /** Picks a pane from the switcher, as a person does. */
 async function choose(sidebar: Locator, pane: string) {
   await sidebar
-    .getByRole('radiogroup', { name: 'Teammate details' })
+    .getByRole('radiogroup', { name: 'Member details' })
     .getByText(PANE_LABELS[pane] ?? pane, { exact: true })
     .click();
   await expect(sidebar.locator(`[data-teammate-pane="${pane}"]`)).toBeVisible();
@@ -274,11 +274,11 @@ test('desktop: closing the sidebar keeps the conversation', async ({
 }) => {
   test.skip(test.info().project.name === 'phone', 'desktop frame');
   const { sidebar } = await open(page, 'pane=tasks');
-  await sidebar.getByRole('button', { name: 'Hide teammate details' }).click();
+  await sidebar.getByRole('button', { name: 'Hide member details' }).click();
   // Collapsed like the left sidebar: still mounted, out of the layout.
   await expect(page.locator('[data-teammate-sidebar]')).toBeHidden();
   await expect(page.getByText('Can you dig into why')).toBeVisible();
-  await page.getByRole('button', { name: 'Show teammate details' }).click();
+  await page.getByRole('button', { name: 'Show member details' }).click();
   await expect(page.locator('[data-teammate-sidebar]')).toBeVisible();
 });
 
@@ -304,8 +304,8 @@ test('desktop: dragging the divider resizes the sidebar and the width stays', as
   await shot(page, 'resized');
 
   // Hidden and shown again, and after a reload, it opens at that width.
-  await sidebar.getByRole('button', { name: 'Hide teammate details' }).click();
-  await page.getByRole('button', { name: 'Show teammate details' }).click();
+  await sidebar.getByRole('button', { name: 'Hide member details' }).click();
+  await page.getByRole('button', { name: 'Show member details' }).click();
   await expect
     .poll(async () => (await sidebar.boundingBox())!.width)
     .toBe(dragged);
@@ -326,14 +326,14 @@ test('desktop: a narrow pane keeps the sidebar hidden until asked, then covers t
   await expect(page.getByText('Can you dig into why')).toBeVisible();
   await expect(page.locator('[data-teammate-sidebar]')).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Show teammate details' }).click();
+  await page.getByRole('button', { name: 'Show member details' }).click();
   const sidebar = page.locator('[data-teammate-sidebar]');
   await expect(
     sidebar.getByRole('heading', { name: 'Atlas', exact: true })
   ).toBeVisible();
   await expect(sidebar).not.toHaveAttribute('data-docked');
   const beside = page
-    .getByRole('button', { name: 'Hide teammate details' })
+    .getByRole('button', { name: 'Hide member details' })
     .and(page.locator('.absolute.inset-0'));
   expect(
     await beside.evaluate((button) => getComputedStyle(button).backgroundColor)
@@ -412,7 +412,7 @@ test("an owner removes the teammate from the head's ⋯, and the conversation st
   // The confirmation Members' ⋯ asks with; Cancel keeps the teammate.
   const confirm = page.getByRole('dialog').filter({ hasText: 'Remove Atlas?' });
   await expect(confirm).toContainText(
-    "Its computer, mailbox and workspace are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone."
+    "Its computer, mailbox and files are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone."
   );
   await shot(page, 'remove-confirm');
   await confirm.getByRole('button', { name: 'Cancel' }).click();

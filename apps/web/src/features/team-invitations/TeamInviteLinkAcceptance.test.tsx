@@ -160,7 +160,7 @@ describe('TeamInviteLinkAcceptance', () => {
   });
 
   it.each([
-    ['Join team', true],
+    ['Join', true],
     ['Cancel', false],
   ])(
     'warns that joining ends a personal plan, then %s',
@@ -218,7 +218,7 @@ describe('TeamInviteLinkAcceptance', () => {
       await screen.findAllByText('Joining ends your Premium plan')
     ).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Join team' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
     await waitFor(() => expect(state.join).toHaveBeenCalledOnce());
     expect(
       screen.queryAllByText('Joining ends your Premium plan')

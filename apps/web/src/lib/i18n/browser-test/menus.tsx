@@ -74,7 +74,6 @@ const MENUS: {
       'splitMenu.closeSplit',
       'splitMenu.closeOtherSplits',
       'splitMenu.resetSizes',
-      'splitMenu.copyDebugInfo',
     ],
   },
   {

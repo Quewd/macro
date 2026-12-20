@@ -3,8 +3,8 @@ export default {
   // {{name}} is the template's author.
   fromTemplateHeading: 'From {{name}}’s template',
   valuesInferred: {
-    one: '{{count}} template value inferred from your workspace',
-    other: '{{count}} template values inferred from your workspace',
+    one: '{{count}} template value inferred from your files',
+    other: '{{count}} template values inferred from your files',
   },
   // {{inferred}} is valuesInferred.
   attentionSummary: {
@@ -17,8 +17,8 @@ export default {
     other: '{{inferred}}, {{count}} filled in by you',
   },
   allInferred: {
-    one: 'Its {{count}} template value was inferred from your workspace',
-    other: 'All {{count}} template values inferred from your workspace',
+    one: 'Its {{count}} template value was inferred from your files',
+    other: 'All {{count}} template values inferred from your files',
   },
   fillIn: {
     one: 'Fill in {{count}} value to create it',

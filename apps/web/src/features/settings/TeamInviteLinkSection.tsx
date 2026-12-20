@@ -139,7 +139,7 @@ export function TeamInviteLinkSection(props: {
           <div class="text-sm font-medium text-ink">Invite link</div>
           <div class="text-sm text-ink-muted">
             <Show when={!unknown()} fallback="Couldn't load the invite link.">
-              Anyone with the link can join your team. Paste it in Slack or an
+              Anyone with the link can join. Paste it in Slack or an
               email.
             </Show>
           </div>
@@ -212,8 +212,8 @@ export function TeamInviteLinkSection(props: {
         onConfirm={handleConfirm}
         body={
           confirming() === 'reset'
-            ? 'The current link stops working and a new one is copied. People who already joined stay on the team.'
-            : 'The current link stops working. People who already joined stay on the team.'
+            ? 'The current link stops working and a new one is copied. People who already joined stay.'
+            : 'The current link stops working. People who already joined stay.'
         }
       />
     </>

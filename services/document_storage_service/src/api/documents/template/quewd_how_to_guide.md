@@ -1,12 +1,12 @@
 # Welcome to Quewd!
 
-Quewd is an extremely fast, unified interface for all your work—email, messages, tasks, docs, and AI agents, all linked together in one database. 
+Quewd is one fast place for all your work: messages, tasks, docs, files and AI agents, all linked together. 
 
 We've prepared some starter docs to help you get a sense of the power of **Quewd**. Press `cmd + k` to take a peek!
 
 Let's walk around together and see what **Quewd** can do. As you're reading, try playing around.
 
-> **Tip:** We've pinned this doc to your favorites, which appears in the sidebar. For the full documentation, visit [docs.quewd.com](https://docs.quewd.com).
+> **Tip:** We've pinned this doc in your sidebar, so you can come back to it any time.
 
 ---
 
@@ -42,7 +42,7 @@ Quewd is built to be driven from the keyboard.
 
 - `cmd + k` — jump to anything by name
 - `c` — create anything (then `d` for a doc, `t` for a task, `e` for an email, `m` for a channel, `a` for an AI chat)
-- `/` — search everything in your workspace
+- `/` — search everything you have access to
 - `j` / `k` — move down / up in any list
 - `e` — mark done
 
@@ -84,7 +84,7 @@ Quewd is a full email client that syncs with Gmail and Google Workspace—no mig
 
 # Put agents to work
 
-Press `c` then `a` to chat with an agent, or mention **@Quewd** in any channel. Agents see your whole workspace — docs, emails, messages, call transcripts — so they can summarize discussions, answer questions, draft documents, and create tasks. You can also schedule **automations** (daily reminders, weekly summaries) that deliver results straight to your inbox.
+Press `c` then `a` to chat with **iQ**, or mention it in any channel. iQ sees what you can see (docs, emails, messages, call transcripts), so it can summarize discussions, answer questions, draft documents, and create tasks. You can also schedule **automations** (daily reminders, weekly summaries) that deliver results straight to your inbox.
 
 ---
 
@@ -92,6 +92,6 @@ Press `c` then `a` to chat with an agent, or mention **@Quewd** in any channel. 
 
 Quewd has a built-in window manager:
 
-- `\` or `cmd+\` — split your workspace
+- `\` or `cmd+\` — split the screen
 - `shift+h` / `shift+l` — move focus between splits
 - `shift+esc` — maximize the focused split

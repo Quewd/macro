@@ -288,7 +288,7 @@ describe('searchOperatorCompletions', () => {
       ...VALUES,
       channels: [
         { id: 'c4', name: 'Quewdnaut', detail: 'leo@example.com' },
-        { id: 'c5', name: 'Quewdnaut', detail: 'Team channel' },
+        { id: 'c5', name: 'Quewdnaut', detail: 'Shared channel' },
       ],
     };
     const rows = (text: string, bindsChannels = true) =>

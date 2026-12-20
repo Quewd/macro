@@ -108,7 +108,7 @@ export default {
   // The Time section in Tasks: My week and Team.
   timeSection: 'Time',
   myWeek: 'My week',
-  team: 'Team',
+  team: 'Everyone',
   previousWeek: 'Previous week',
   nextWeek: 'Next week',
   totalColumn: 'Total',

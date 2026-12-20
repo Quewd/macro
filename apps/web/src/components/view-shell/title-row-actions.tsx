@@ -5,7 +5,6 @@ import { webPagePath } from '@core/util/hashRoute';
 import { catchToResult } from '@core/util/result';
 import { getWebOrigin } from '@core/util/webOrigin';
 import ShareIcon from '@icon/share.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import { Button, cn } from '@ui';
 import {
@@ -221,21 +220,6 @@ export function TitleRowActions(
     },
   };
 
-  const openMore = (event: MouseEvent) => {
-    // The page's actions are the split menu the title row already carries
-    // on right-click: open it under the button.
-    const button = event.currentTarget as HTMLElement;
-    const box = button.getBoundingClientRect();
-    button.dispatchEvent(
-      new MouseEvent('contextmenu', {
-        bubbles: true,
-        cancelable: true,
-        clientX: box.left,
-        clientY: box.bottom + 4,
-      })
-    );
-  };
-
   const shareNow = async () => {
     const custom = share.open();
     if (custom) return custom();
@@ -256,17 +240,6 @@ export function TitleRowActions(
         class="relative ml-auto flex shrink-0 items-center gap-0.5"
         data-title-row-actions=""
       >
-        <Button
-          aria-label={t('nav.pageActions')}
-          tooltip={t('nav.pageActions')}
-          variant="ghost"
-          size="icon-sm"
-          class="rounded-full"
-          data-title-row-more=""
-          onClick={openMore}
-        >
-          <DotsThreeIcon class="size-[18px]" />
-        </Button>
         <Button
           aria-label={t('nav.share')}
           tooltip={t('nav.share')}

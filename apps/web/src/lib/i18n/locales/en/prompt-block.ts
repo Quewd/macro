@@ -14,7 +14,7 @@ export default {
   // Confirmation before a prompt someone else may have written runs.
   confirmTitle: 'Run this prompt?',
   confirmBody:
-    'The agent runs as you and can read and change your workspace. Only run prompts from people you trust, and read the whole prompt before you proceed.',
+    'The agent runs as you and can read and change your files. Only run prompts from people you trust, and read the whole prompt before you proceed.',
   proceed: 'Proceed',
   cancel: 'Cancel',
   unavailable: 'This agent can’t start right now. Choose another agent.',

@@ -223,7 +223,7 @@ function UserInviteRow(props: {
         <div class="min-w-0 flex-1">
           <div class="text-sm text-ink">
             <InviterName inviterId={props.invite.invited_by} /> invited you to
-            join a team
+            join them
           </div>
           <div class="text-xs text-ink-muted">as {props.invite.team_role}</div>
         </div>
@@ -284,11 +284,11 @@ function TeamInvites() {
     rejectMutation.variables?.teamInviteId === inviteId;
 
   return (
-    <SettingsPage title="Team">
+    <SettingsPage title="People">
       <Show when={invites().length > 0}>
         <SettingsSection
           title="Invitations"
-          description="You've been invited to join a team."
+          description="You've been invited to share with others."
         >
           <SettingsCard>
             <For each={invites()}>
@@ -319,8 +319,8 @@ export const teamNameSchema = z
   .pipe(
     z
       .string()
-      .min(1, 'Team name is required')
-      .max(TEAM_NAME_MAX_LENGTH, 'Team name is too long')
+      .min(1, 'Name is required')
+      .max(TEAM_NAME_MAX_LENGTH, 'Name is too long')
   );
 
 export function CreateTeamDialog(props: {
@@ -405,13 +405,13 @@ export function CreateTeamDialog(props: {
             <XIcon class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
           </Dialog.CloseButton>
           <Dialog.Title as="span" class="text-sm font-medium p-0 m-0">
-            Create Team
+            Start sharing
           </Dialog.Title>
         </Panel.Header>
         <Panel.Body class="p-3 flex flex-col gap-3">
           <div class="flex flex-col gap-1">
             <div class="flex items-center justify-between">
-              <label class="text-sm text-ink-muted">Team name</label>
+              <label class="text-sm text-ink-muted">Name</label>
               <span class={cn('text-xs', charCountColor())}>
                 {teamName().length}/{TEAM_NAME_MAX_LENGTH}
               </span>
@@ -422,7 +422,7 @@ export function CreateTeamDialog(props: {
               value={teamName()}
               onInput={(e) => handleTeamNameChange(e.currentTarget.value)}
               onBlur={() => validateTeamName()}
-              placeholder="My Team"
+              placeholder="My company"
               class="settings-input w-full"
               aria-invalid={!!teamNameError()}
             />
@@ -458,7 +458,7 @@ export function CreateTeamDialog(props: {
               }
               onClick={handleCreate}
             >
-              <Show when={createTeamMutation.isPending} fallback="Create Team">
+              <Show when={createTeamMutation.isPending} fallback="Start sharing">
                 <SpinnerIcon class="size-4 animate-spin" />
               </Show>
             </Button>
@@ -547,7 +547,7 @@ export function InviteToTeamDialog(props: {
             <XIcon class="size-4 touch:size-6 shrink-0 pointer-events-none" />
           </Dialog.CloseButton>
           <Dialog.Title as="span" class="text-base font-medium p-0 m-0">
-            <Show when={sent()} fallback="Invite to Team">
+            <Show when={sent()} fallback="Invite">
               Let them know it's coming
             </Show>
           </Dialog.Title>
@@ -664,21 +664,20 @@ function EmptyTeamState() {
   const [showCreateModal, setShowCreateModal] = createSignal(false);
 
   return (
-    <SettingsPage title="Team">
+    <SettingsPage title="People">
       <SettingsSection>
         <SettingsCard>
           <div class="flex flex-col items-center justify-center py-12 text-center px-6">
             <div class="size-12 rounded-full bg-accent/10 flex items-center justify-center mb-4">
               <UsersIcon class="size-6 text-accent" />
             </div>
-            <h3 class="text-sm font-medium text-ink mb-1">No team yet</h3>
+            <h3 class="text-sm font-medium text-ink mb-1">Not sharing yet</h3>
             <p class="text-xs text-ink-muted max-w-xs mb-4">
-              Create a team to collaborate with others and manage access
-              together.
+              Invite people to work together and share access.
             </p>
             <Button variant="primary" onClick={() => setShowCreateModal(true)}>
               <PlusIcon class="size-4" />
-              Create Team
+              Start sharing
             </Button>
           </div>
         </SettingsCard>

@@ -30,7 +30,7 @@ function HostSearch(props: { ref: (input: HTMLInputElement) => void }) {
       <Search class="size-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
       <Combobox.Input
         ref={props.ref}
-        aria-label="Search team hosts"
+        aria-label="Search hosts"
         aria-activedescendant={activeOptionId()}
         placeholder="Search hosts…"
         class="min-w-0 flex-1 bg-transparent text-sm text-ink caret-accent outline-none placeholder:text-ink-placeholder"
@@ -44,7 +44,7 @@ function HostListbox() {
   let visibleItems: Accessor<Iterable<CollectionNode<HostOption>>> | undefined;
   return (
     <Combobox.Listbox<HostOption>
-      aria-label="Team hosts"
+      aria-label="Hosts"
       class="min-h-0 max-h-60 overflow-y-auto overscroll-contain scrollbar-hidden"
       scrollToItem={(key) => {
         const index = [...(visibleItems?.() ?? [])].findIndex(
@@ -215,7 +215,7 @@ export function BookingHostSelector(props: {
           as={Button}
           ref={trigger}
           variant="secondary"
-          aria-label="Team hosts"
+          aria-label="Hosts"
           aria-invalid={props.invalid ? true : undefined}
           aria-describedby={props.descriptionId}
           tabIndex={0}

@@ -308,8 +308,8 @@ export function TeamMemberRoster(props: {
             Are you sure you want to remove{' '}
             <Show when={toRemove()}>
               {(member) => <MemberName memberId={member().user_id} />}
-            </Show>{' '}
-            from the team?
+            </Show>
+            ?
           </>
         }
       />
@@ -443,8 +443,8 @@ export function TeamMembers(props: { team: TeamSummary }) {
   const autoJoinDescription = () => {
     const domain = autoJoinDomain();
     return domain
-      ? `New sign-ups with an @${domain} email automatically join this team.`
-      : "Automatically add new sign-ups whose email matches the team owner's domain.";
+      ? `New sign-ups with an @${domain} email automatically join.`
+      : "Automatically add new sign-ups whose email matches the owner's domain.";
   };
 
   const handleToggleAutoJoin = () => {
@@ -558,7 +558,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
                   onClick={() => setShowInviteModal(true)}
                 >
                   <PlusIcon class="size-4" />
-                  Invite Human
+                  Invite people
                 </Button>
                 <Show when={canInviteAgents()}>
                   <Button
@@ -784,7 +784,7 @@ export function TeamMembers(props: { team: TeamSummary }) {
 
               <SettingsRow
                 label="Members can invite"
-                description="Let every team member invite people. When off, only admins and the owner can send invites."
+                description="Let every member invite people. When off, only admins and the owner can send invites."
                 hideDescriptionOnMobile
               >
                 <ToggleSwitch

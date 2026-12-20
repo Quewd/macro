@@ -79,7 +79,7 @@ export default {
   turnOn: 'Turn on',
   turnOnFailed: 'Couldn’t turn the computer on. Try again.',
   deniedTitle: 'You can’t watch {{name}}’s screen',
-  deniedHint: 'Only members of the agent’s team can watch its computer.',
+  deniedHint: 'Only people the agent works with can watch its computer.',
   rolloutDisabledTitle: 'Computers aren’t enabled for this account',
   endedStoppedTitle: 'You stopped watching',
   endedIdleTitle: 'Closed while this tab was hidden',

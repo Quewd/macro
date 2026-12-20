@@ -9,7 +9,7 @@ async function open(page: Page, query = '') {
     if (message.type() === 'error') console.log('[page]', message.text());
   });
   await page.goto(`${fixture}${query}`);
-  const list = page.getByRole('navigation', { name: 'Your agent teammates' });
+  const list = page.getByRole('navigation', { name: 'Your agents' });
   await expect(list).toBeVisible();
   return { errors, list };
 }

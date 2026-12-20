@@ -8,7 +8,7 @@ export default {
   priority: 'Quew priority',
   inbox: 'One of your inboxes',
   in: 'A channel you are in',
-  teamChannel: 'Team channel',
+  teamChannel: 'Shared channel',
   publicChannel: 'Public channel',
   privateChannel: 'Private channel',
   channelMembers: { other: '{{names}} +{{count}}' },

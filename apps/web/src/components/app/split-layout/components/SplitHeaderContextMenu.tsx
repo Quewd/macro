@@ -3,11 +3,9 @@ import { t } from '@app/lib/i18n';
 import { type PaneId, useSplitRouter } from '@app/lib/split-router';
 import {
   ContextMenuContent,
-  CopyMenuItem,
   MenuItem,
   MenuSeparator,
 } from '@core/component/ContextMenu';
-import { toast } from '@core/component/Toast/Toast';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowClockwise from '@icon/system/regular/arrow-clockwise.svg';
@@ -44,9 +42,6 @@ export function SplitHeaderContextMenu(props: ParentProps) {
   // join the menu's collection and stop responding.
   const collection = useOptionalDomCollectionContext();
   const router = useSplitRouter();
-  const splitIndex = createMemo(() =>
-    layout.manager.splits().findIndex((split) => split.id === panel.handle.id)
-  );
   const hasOtherSplits = createMemo(() => layout.manager.splits().length > 1);
   const canCloseSplit = createMemo(() =>
     shouldShowSplitCloseButton(layout.manager)
@@ -76,36 +71,6 @@ export function SplitHeaderContextMenu(props: ParentProps) {
       beside: { split: panel.handle.id, side },
       referredFrom: null,
     });
-  };
-
-  const copyDebugInfo = async () => {
-    try {
-      const splits = layout.manager.splits();
-      await navigator.clipboard.writeText(
-        JSON.stringify(
-          {
-            activeSplitId: layout.manager.activeSplitId(),
-            currentSplitId: panel.handle.id,
-            currentSplitIndex: splitIndex(),
-            currentSplitUrl: router.href(pane),
-            splits: splits.map((split, index) => ({
-              index,
-              id: split.id,
-              content: split.content,
-              referredFrom: split.referredFrom,
-              isCurrent: split.id === panel.handle.id,
-            })),
-          },
-          null,
-          2
-        )
-      );
-      return true;
-    } catch (error) {
-      console.error('Failed to copy split debug info', error);
-      toast.failure(t('splitMenu.toastCopyDebugInfoFailed'));
-      return false;
-    }
   };
 
   return (
@@ -205,12 +170,6 @@ export function SplitHeaderContextMenu(props: ParentProps) {
             text={t('splitMenu.resetSizes')}
             disabled={!hasOtherSplits()}
             onClick={() => layout.manager.resetSizes()}
-          />
-          <MenuSeparator />
-          <CopyMenuItem
-            icon={CopyIcon}
-            text={t('splitMenu.copyDebugInfo')}
-            onCopy={copyDebugInfo}
           />
         </ContextMenuContent>
       </ContextMenu.Portal>

@@ -158,7 +158,7 @@ export function CompanyContactsSection(props: {
 
   return (
     <RecordSection
-      title="Team"
+      title="Members"
       actions={
         <RecordVisibilityFilter
           archived={archived()}

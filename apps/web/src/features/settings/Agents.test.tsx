@@ -530,26 +530,26 @@ describe('Agents', () => {
     }
   );
 
-  it('lists the built-in global Quewd agent as a team agent', () => {
+  it('lists the built-in global iQ agent as a shared agent', () => {
     render(() => <Agents {...agentsPageProps} />);
 
     const list = screen.getByRole('region', { name: 'Your agents' });
 
-    expect(within(list).getByText('Quewd')).toBeTruthy();
+    expect(within(list).getByText('iQ')).toBeTruthy();
     expect(
       within(list)
         .getAllByText(/^@/)
         .map((tag) => tag.textContent)
     ).toEqual(['@q']);
-    expect(within(list).getByText('Team')).toBeTruthy();
+    expect(within(list).getByText('Shared')).toBeTruthy();
     expect(
       within(list).getByText('In Quewd · Sonnet 5.5 · All channels')
     ).toBeTruthy();
     expect(
-      within(list).queryByRole('button', { name: 'Delete Quewd' })
+      within(list).queryByRole('button', { name: 'Delete iQ' })
     ).toBeNull();
     expect(
-      within(list).queryByRole('button', { name: 'Edit Quewd' })
+      within(list).queryByRole('button', { name: 'Edit iQ' })
     ).toBeNull();
   });
 
@@ -670,7 +670,7 @@ describe('Agents', () => {
 
     const releaseRow = within(list).getByText('Release helper').parentElement
       ?.parentElement as HTMLElement;
-    expect(within(releaseRow).getByText('Team')).toBeTruthy();
+    expect(within(releaseRow).getByText('Shared')).toBeTruthy();
     expect(
       within(releaseRow).getByText('In Quewd · Sonnet 5.5 · #engineering')
     ).toBeTruthy();
@@ -1076,7 +1076,7 @@ describe('Agents', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit Bug fixer' }));
     const dialog = screen.getByRole('region', { name: /^(New|Edit) agent$/ });
-    expect(within(dialog).getByLabelText('Team')).toHaveProperty(
+    expect(within(dialog).getByLabelText('Shared')).toHaveProperty(
       'checked',
       true
     );
@@ -1341,7 +1341,7 @@ describe('Agents', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add agent' }));
 
     const dialog = screen.getByRole('region', { name: /^(New|Edit) agent$/ });
-    const teamOption = within(dialog).getByLabelText('Team');
+    const teamOption = within(dialog).getByLabelText('Shared');
     expect(teamOption).toHaveProperty('disabled', true);
     expect(
       teamOption.closest('label')?.classList.contains('cursor-not-allowed')
@@ -1350,7 +1350,7 @@ describe('Agents', () => {
     expect(teamOption.classList.contains('opacity-50')).toBe(true);
     expect(
       within(dialog).getByText(
-        'Team agents need a team owner. Create or join a team in Team settings to enable this option.'
+        'Shared agents need an owner. Invite people in Settings to enable this option.'
       )
     ).toBeTruthy();
   });
@@ -1366,7 +1366,7 @@ describe('Agents', () => {
     fireEvent.input(within(dialog).getByLabelText('Instructions'), {
       target: { value: 'Fix the **root cause** and add tests.' },
     });
-    fireEvent.click(within(dialog).getByLabelText('Team'));
+    fireEvent.click(within(dialog).getByLabelText('Shared'));
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Create agent' })
     );

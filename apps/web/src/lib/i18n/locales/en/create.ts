@@ -505,7 +505,7 @@ export default {
   taskTemplateNone: 'No template',
   taskTemplateNew: 'New template',
   taskTemplateEdit: 'Edit template',
-  taskTemplateShareVisibility: 'Share with team',
+  taskTemplateShareVisibility: 'Share with members',
   taskTemplateSelected: 'Template: {{name}}',
   taskTemplateSwitchTitle: 'Switch template?',
   taskTemplateSwitchBody:
@@ -516,7 +516,7 @@ export default {
   taskTemplatePickerTitle: 'Quew templates',
   taskTemplateSearch: 'Search templates',
   taskTemplatePersonal: 'Personal',
-  taskTemplateTeam: 'Team',
+  taskTemplateTeam: 'Members',
   taskTemplateEmpty: 'No templates yet',
   taskTemplateNoMatches: 'No templates found',
   taskTemplateLoadError: 'Couldn’t load Quew templates.',

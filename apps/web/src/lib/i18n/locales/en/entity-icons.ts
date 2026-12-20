@@ -111,7 +111,7 @@ export default {
   'icon_share-network': 'Share',
   'icon_link-simple': 'Link',
   icon_globe: 'Globe',
-  'icon_users-three': 'Team',
+  'icon_users-three': 'People',
   icon_user: 'Person',
   'icon_user-circle': 'Profile',
   'icon_user-gear': 'Admin',

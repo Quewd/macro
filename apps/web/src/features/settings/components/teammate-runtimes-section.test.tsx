@@ -208,7 +208,7 @@ describe('TeammateRuntimesSection', () => {
     ));
 
     expect(
-      screen.queryByRole('heading', { name: "Teammates' machines" })
+      screen.queryByRole('heading', { name: "Members’ machines" })
     ).toBeNull();
   });
 });

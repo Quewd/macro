@@ -306,7 +306,8 @@ export function ConversationCard(props: ConversationCardProps) {
   const latestRootMessage = () => props.channel.latestRootMessage;
   const hasMessageMetadata = () =>
     Boolean(latestRootMessage()?.threadId || props.mentionedCurrentUser);
-  // The open conversation is a solid blue row with white text.
+  // The open conversation sits on the shared row plate, like every list's
+  // selected row.
   const chosen = () => props.selected && !isTouchDevice();
   // The mention count takes the unread dot's place, as on channel rows.
   const showUnreadDot = () => props.unread && !((props.mentions ?? 0) > 0);
@@ -322,7 +323,7 @@ export function ConversationCard(props: ConversationCardProps) {
         // The left padding is the rows' dot slot, so the dot lines up with
         // every other side-panel row.
         'group/conversation relative min-h-20 w-full min-w-0 overflow-hidden py-3 pr-3 pl-(--sidebar-dot-content-x) text-left outline-none not-touch:rounded-lg',
-        chosen() && 'bg-(--quewd-brand-deep)',
+        chosen() && 'row-plate',
         !props.selected && !isTouchDevice() && props.focused && 'bg-hover',
         (!props.selected || isTouchDevice()) && 'bg-transparent',
         !props.selected &&
@@ -352,10 +353,7 @@ export function ConversationCard(props: ConversationCardProps) {
         <div class="min-w-0 flex-1 overflow-hidden">
           <span class="flex min-w-0 items-center gap-2">
             <span
-              class={cn(
-                'min-w-0 flex-1 truncate text-sm font-bold',
-                chosen() ? 'text-white' : 'text-ink'
-              )}
+              class="min-w-0 flex-1 truncate text-sm font-bold text-ink"
             >
               {props.channel.name}
             </span>
@@ -376,10 +374,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   placement="top"
                 >
                   <span
-                    class={cn(
-                      'shrink-0 text-xs',
-                      chosen() ? 'text-white/80' : 'text-ink-extra-muted'
-                    )}
+                    class="shrink-0 text-xs text-ink-extra-muted"
                   >
                     {formatInboxTime(createdAt())}
                   </span>
@@ -391,10 +386,7 @@ export function ConversationCard(props: ConversationCardProps) {
           <Show when={props.showLatestMessage !== false}>
             <Show when={hasMessageMetadata()}>
               <span
-                class={cn(
-                  'flex min-w-0 items-center gap-2 text-xxs leading-4',
-                  chosen() ? 'text-white/80' : 'text-ink-extra-muted'
-                )}
+                class="flex min-w-0 items-center gap-2 text-xxs leading-4 text-ink-extra-muted"
               >
                 <Show when={latestRootMessage()?.threadId}>
                   <span
@@ -407,10 +399,7 @@ export function ConversationCard(props: ConversationCardProps) {
                 </Show>
                 <Show when={props.mentionedCurrentUser}>
                   <span
-                    class={cn(
-                      'flex shrink-0 items-center gap-1',
-                      !chosen() && 'text-accent'
-                    )}
+                    class="flex shrink-0 items-center gap-1 text-accent"
                   >
                     <AtIcon class="size-3" />
                     <span>Mentioned you</span>
@@ -422,16 +411,7 @@ export function ConversationCard(props: ConversationCardProps) {
               <Switch>
                 <Match when={latestRootMessage()}>
                   {(message) => (
-                    <div
-                      class={cn(
-                        'line-clamp-2 min-w-0',
-                        // Mentions and links keep no colour of their own on
-                        // the blue row.
-                        chosen()
-                          ? 'text-white/80 [&_*]:bg-transparent! [&_*]:text-inherit!'
-                          : 'text-ink-muted'
-                      )}
-                    >
+                    <div class="line-clamp-2 min-w-0 text-ink-muted">
                       <span class="inline-flex min-w-0 font-medium">
                         <span class="min-w-0 truncate">
                           <MessageSenderName id={props.senderId} />
@@ -451,12 +431,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   )}
                 </Match>
                 <Match when={true}>
-                  <span
-                    class={cn(
-                      'min-w-0 flex-1',
-                      chosen() ? 'text-white/80' : 'text-ink-extra-muted'
-                    )}
-                  >
+                  <span class="min-w-0 flex-1 text-ink-extra-muted">
                     Send the first message
                   </span>
                 </Match>

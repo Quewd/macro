@@ -286,7 +286,7 @@ describe('channel tag query rollout', () => {
     );
     mocks.preview.mockResolvedValueOnce(
       ok({
-        channels: [{ id: 'team-channel', name: 'Team channel' }],
+        channels: [{ id: 'team-channel', name: 'Shared channel' }],
         totalCount: 1,
       })
     );

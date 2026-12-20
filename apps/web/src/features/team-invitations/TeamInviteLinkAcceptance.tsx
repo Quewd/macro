@@ -89,7 +89,7 @@ export function TeamInviteLinkAcceptance(props: { token: string }) {
       </Match>
       <Match when={joinConflict()}>
         <Outcome
-          title="Already on Another Team"
+          title="Already a member elsewhere"
           body="You can be on one team at a time. Leave your current team in Settings to join this one."
         />
       </Match>
@@ -119,7 +119,7 @@ export function TeamInviteLinkAcceptance(props: { token: string }) {
           }
         >
           <InviteAction
-            label="Join Team"
+            label="Join"
             pending={joining()}
             disabled={joining()}
             onClick={() => fireAndForget(join(), 'team-invite')}

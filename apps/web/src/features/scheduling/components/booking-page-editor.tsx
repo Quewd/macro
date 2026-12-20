@@ -145,7 +145,7 @@ export function BookingPageEditor(props: {
                   <Field label="Display name" labelClass="sr-only" class="mt-3">
                     <TextInput
                       class="h-[1lh] min-h-0 border-0 bg-transparent p-0 text-3xl font-semibold tracking-tight ring-1 ring-edge-frame ring-offset-4 ring-offset-panel @min-[640px]/public-booking:text-4xl"
-                      placeholder="Your name or team name"
+                      placeholder="Your name or company name"
                       disabled={!props.canEdit || props.saving}
                       value={props.profile.name}
                       onInput={(event) =>

@@ -51,7 +51,7 @@ export function DetailPanel(props: { details: Detail[]; summary?: string }) {
 
 export function ownerLabel(owner: BotOwnerSummary): string {
   return owner.type === 'team'
-    ? `Team · ${owner.team_id}`
+    ? `Shared · ${owner.team_id}`
     : `User · ${owner.user_id}`;
 }
 

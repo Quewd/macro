@@ -84,7 +84,7 @@ export function BotCreate(props: { channelId?: string; onBack: () => void }) {
   const submit = () => {
     const teamId = teamOwned() ? currentTeam()?.id : undefined;
     if (teamOwned() && (!teamId || !canCreateTeamBot())) {
-      toast.failure('Only team admins and owners can create team bots');
+      toast.failure('Only admins and owners can create shared bots');
       return;
     }
 
@@ -272,7 +272,7 @@ export function BotCreate(props: { channelId?: string; onBack: () => void }) {
 
               <BotFormSection
                 title="Ownership"
-                description="You own the bot by default. Enable Mentionable to make it a team-owned bot."
+                description="You own the bot by default. Enable Mentionable to share it with members."
               >
                 <div class="flex items-center justify-between gap-4">
                   <div class="min-w-0">

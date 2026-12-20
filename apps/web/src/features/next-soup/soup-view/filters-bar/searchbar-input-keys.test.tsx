@@ -67,7 +67,7 @@ vi.mock('./search-operator-values', () => {
     ownInboxes: [],
     channels: [
       { id: 'dm', name: 'Quewdnaut', detail: 'leo@example.com' },
-      { id: 'team', name: 'Quewdnaut', detail: 'Team channel' },
+      { id: 'team', name: 'Quewdnaut', detail: 'Shared channel' },
     ],
   });
   return {

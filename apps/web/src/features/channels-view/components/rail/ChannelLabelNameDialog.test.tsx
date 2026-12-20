@@ -171,7 +171,7 @@ describe('section sharing changes', () => {
       },
       onConfirm,
     });
-    const sharing = screen.getByRole('switch', { name: 'Shared with team' });
+    const sharing = screen.getByRole('switch', { name: 'Shared with members' });
     expect(sharing).toHaveProperty('disabled', true);
     fireEvent.click(sharing);
     expect(sharing).toHaveProperty('checked', false);
@@ -201,7 +201,7 @@ describe('section sharing changes', () => {
       },
       onConfirm,
     });
-    fireEvent.click(screen.getByRole('switch', { name: 'Shared with team' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Shared with members' }));
     const save = screen.getByRole('button', { name: 'Save section' });
     fireEvent.click(save);
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));

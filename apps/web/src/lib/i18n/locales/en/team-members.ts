@@ -11,9 +11,9 @@ export default {
   usageMax: '10× AI usage',
   keepPlan: 'Keep {{plan}}',
   role: 'Role',
-  roleLockedOwner: "The team owner's role can't be changed",
-  roleLockedNotOwner: 'Only the team owner can change roles',
-  remove: 'Remove from team',
-  removeLockedOwner: "The team owner can't be removed",
+  roleLockedOwner: "The owner's role can't be changed",
+  roleLockedNotOwner: 'Only the owner can change roles',
+  remove: 'Remove',
+  removeLockedOwner: "The owner can't be removed",
   removeLockedSelf: "You can't remove yourself",
 };

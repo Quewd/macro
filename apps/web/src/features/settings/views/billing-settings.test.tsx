@@ -167,7 +167,7 @@ it("warns a team owner that their upgrade ends the team's trial", async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Max' }));
   expect(
-    await screen.findByText("This ends the team's free trial")
+    await screen.findByText("This ends the account's free trial")
   ).toBeTruthy();
   fireEvent.click(
     screen.getByRole('button', { name: 'End trial and upgrade' })

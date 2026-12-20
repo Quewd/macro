@@ -5,7 +5,7 @@ export default {
   createLabel: 'Create label',
   renameLabel: 'Rename label',
   rename: 'Rename',
-  sharedScopeDescription: 'Labels are shared with everyone on your team.',
+  sharedScopeDescription: 'Labels are shared with everyone you share with.',
   personalScopeDescription: 'Labels are private to your account.',
   newLabelEllipsis: 'New label…',
   newSmartLabel: 'New smart label',

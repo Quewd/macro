@@ -10,7 +10,7 @@ export function OwnerBadge(props: { scope: SchedulingScope }) {
       variant="outline"
       size="sm"
       class="max-w-full font-normal"
-      title={props.scope.teamId ? `Team · ${props.scope.name}` : 'Personal'}
+      title={props.scope.teamId ? `Shared · ${props.scope.name}` : 'Personal'}
     >
       <Show
         when={props.scope.teamId}
@@ -19,7 +19,7 @@ export function OwnerBadge(props: { scope: SchedulingScope }) {
         <Users class="size-3 shrink-0" />
       </Show>
       <span class="truncate">
-        {props.scope.teamId ? `Team · ${props.scope.name}` : 'Personal'}
+        {props.scope.teamId ? `Shared · ${props.scope.name}` : 'Personal'}
       </span>
     </Badge>
   );

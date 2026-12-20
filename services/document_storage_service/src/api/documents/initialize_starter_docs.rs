@@ -65,7 +65,7 @@ const STARTER_TASKS: [StarterTask; 3] = [
         priority: PriorityOption::Medium,
     },
     StarterTask {
-        name: "How we use tasks at Quewd",
+        name: "How to run work with tasks",
         template: include_str!("./template/how_we_use_tasks.md"),
         id_placeholder: "HOW_WE_USE_TASKS_ID",
         name_placeholder: "HOW_WE_USE_TASKS_NAME",

@@ -567,9 +567,9 @@ async function openCreator(page: Page) {
   await expect(
     page.getByText('maya@example.com', { exact: false }).first()
   ).toBeVisible({ timeout: 15_000 });
-  // Members' own button for agents; Invite Human opens the people form.
+  // Members' own button for agents; Invite people opens the people form.
   await expect(
-    page.getByRole('button', { name: 'Invite Human' })
+    page.getByRole('button', { name: 'Invite people' })
   ).toBeVisible();
   await page.getByRole('button', { name: 'Invite Agent' }).click();
   const creator = page.getByRole('form', { name: 'Invite an agent' });
@@ -977,7 +977,7 @@ test("a running agent's row: its ⋯ holds Change voice, and Remove agent asks f
   const confirm = page.getByRole('dialog').filter({ hasText: 'Remove Ada?' });
   await expect(confirm).toBeVisible();
   await expect(confirm).toContainText(
-    "Its computer, mailbox and workspace are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone."
+    "Its computer, mailbox and files are deleted, and its connected apps are disconnected. What it shared stays. This can't be undone."
   );
   await screenshot(page, testInfo, 'remove-agent-confirm');
   await confirm.getByRole('button', { name: 'Cancel' }).click();
@@ -1385,7 +1385,7 @@ test("a member's ⋯ holds their plan, role, CRM access and Remove", async ({
   await expect(rowChoice(menu, testInfo, /^Member/)).toBeChecked();
   await expect(rowChoice(menu, testInfo, /^Admin/)).not.toBeChecked();
   await expect(crmAccessIn(menu, testInfo)).toBeChecked();
-  await expect(rowAction(menu, testInfo, 'Remove from team')).toBeEnabled();
+  await expect(rowAction(menu, testInfo, 'Remove')).toBeEnabled();
   await screenshot(page, testInfo, 'member-menu');
 
   // Choosing a role or a plan makes the change and closes the menu; the row
@@ -1424,7 +1424,7 @@ test("a member's ⋯ holds their plan, role, CRM access and Remove", async ({
 
   // Remove asks first; Cancel keeps them.
   const remove = await openRowMenu(page, testInfo, 'sam@example.com');
-  await rowAction(remove, testInfo, 'Remove from team').click();
+  await rowAction(remove, testInfo, 'Remove').click();
   const confirm = page.getByRole('dialog').filter({ hasText: 'Remove Member' });
   await expect(confirm).toContainText('sam@example.com');
   await screenshot(page, testInfo, 'remove-member-confirm');
@@ -1451,10 +1451,10 @@ test("settings the viewer can't change stay in place, disabled, with why", async
     name: /^Owner/,
   });
   await expect(role).toHaveAttribute('aria-disabled', 'true');
-  await expect(role).toContainText("The team owner's role can't be changed");
+  await expect(role).toContainText("The owner's role can't be changed");
   const remove = rowAction(owner, testInfo, /^Remove from team/);
   await expect(remove).toHaveAttribute('aria-disabled', 'true');
-  await expect(remove).toContainText("The team owner can't be removed");
+  await expect(remove).toContainText("The owner can't be removed");
   await screenshot(page, testInfo, 'owner-menu');
   // A locked row reads why, and does nothing.
   await remove.click({ force: true });
@@ -1480,7 +1480,7 @@ test('only the owner changes roles, and nobody removes themselves', async ({
   );
   await expect(memberRole).toHaveAttribute('aria-disabled', 'true');
   await expect(memberRole).toContainText(
-    'Only the team owner can change roles'
+    'Only the owner can change roles'
   );
   await closeRowMenu(page, member);
   const self = await openRowMenu(page, testInfo, 'lee@example.com');

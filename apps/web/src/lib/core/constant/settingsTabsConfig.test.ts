@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { SETTINGS_TAB_GROUPS } from './settingsTabsConfig';
 
 describe('settings nav groups', () => {
-  it('reads Personal, Team, Apps, Admin, then Advanced last', () => {
+  it('reads Personal, People, Apps, Admin, then Advanced last', () => {
     expect(SETTINGS_TAB_GROUPS.map((group) => group.label)).toEqual([
       'Personal',
-      'Team',
+      'People',
       'Apps',
       'Admin',
       'Advanced',

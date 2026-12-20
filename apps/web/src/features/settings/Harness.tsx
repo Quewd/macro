@@ -256,8 +256,8 @@ export function Harness(
                       </span>
                     </div>
                     <p class="mt-1 text-sm text-ink-muted">
-                      Quewd in house fast and powerful agent. Uses official
-                      Quewd tools and MCPs to get the job done.
+                      {QUEWD_HARNESS_NAME}, the built-in agent. Fast, and uses
+                      the built-in tools and MCPs to get the job done.
                     </p>
                   </div>
                 </MachineSection>

@@ -62,8 +62,9 @@ pub const MACRO_AI_BOT_ID: BotId =
 /// Stable handle for the classic "Quewd" system bot (used for `@` mentions).
 pub const QUEWD_AI_HANDLE: &str = "quewd";
 
-/// Display name for Quewd, shared by both of its bot ids.
-pub const QUEWD_AI_NAME: &str = "Quewd";
+/// Display name for Quewd's assistant, shared by both of its bot ids. The
+/// assistant is "iQ" everywhere a user sees it (Eric 12-11).
+pub const QUEWD_AI_NAME: &str = "iQ";
 
 /// Stable [`BotId`] for the agent-session half of Quewd.
 ///

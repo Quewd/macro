@@ -761,7 +761,7 @@ describe('agent session sharing', () => {
         )
       );
       fireEvent.click(
-        screen.getByRole('button', { name: 'Set Team access level edit' })
+        screen.getByRole('button', { name: 'Set Members’ access level edit' })
       );
       await vi.waitFor(() =>
         expect(mocks.updateAgentPermissions).toHaveBeenCalledWith(
@@ -1111,9 +1111,9 @@ describe('call team sharing', () => {
     mocks.callRecordChannelId = null;
     mountCallShare();
 
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
     expect(await screen.findByRole('button', { name: 'Share' })).toBeTruthy();
     expect(mocks.updateCallTeamShare).not.toHaveBeenCalled();
@@ -1123,25 +1123,25 @@ describe('call team sharing', () => {
     mocks.hasTeam = true;
     mocks.callRecordQuerySuccess = false;
     mountCallShare();
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
   });
 
   it('lets the owner share the call with their team at view', async () => {
     mocks.hasTeam = true;
     mountCallShare();
 
-    expect(await screen.findByText('Team access')).toBeTruthy();
+    expect(await screen.findByText('Members’ access')).toBeTruthy();
     expect(
       screen.getByText("Share this call directly with the owner's team.")
     ).toBeTruthy();
     expect(
       screen
-        .getByRole('group', { name: 'Team access level' })
+        .getByRole('group', { name: 'Members’ access level' })
         .getAttribute('data-value')
     ).toBe('view');
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level view' })
+      screen.getByRole('button', { name: 'Set Members’ access level view' })
     );
 
     await vi.waitFor(() =>
@@ -1160,7 +1160,7 @@ describe('call team sharing', () => {
     mountCallShare();
 
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Set Team access level NONE' })
+      await screen.findByRole('button', { name: 'Set Members’ access level NONE' })
     );
 
     await vi.waitFor(() =>
@@ -1179,7 +1179,7 @@ describe('call team sharing', () => {
 
     expect(
       (
-        await screen.findByRole('group', { name: 'Team access level' })
+        await screen.findByRole('group', { name: 'Members’ access level' })
       ).getAttribute('data-value')
     ).toBe('NONE');
   });
@@ -1188,9 +1188,9 @@ describe('call team sharing', () => {
     mocks.hasTeam = false;
     mountCallShare();
 
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
     expect(mocks.updateCallTeamShare).not.toHaveBeenCalled();
   });
@@ -1202,7 +1202,7 @@ describe('call team sharing', () => {
 
     expect(
       (
-        await screen.findByRole('group', { name: 'Team access level' })
+        await screen.findByRole('group', { name: 'Members’ access level' })
       ).getAttribute('data-value')
     ).toBe('view');
     expect(mocks.fetchCallSharePermission).toHaveBeenCalledWith('call-1');
@@ -1235,7 +1235,7 @@ describe('chat team sharing', () => {
       mountChatShare();
       if (mobile) fireEvent.click(screen.getByRole('tab', { name: 'Link' }));
       fireEvent.click(
-        screen.getByRole('button', { name: 'Set Team access level edit' })
+        screen.getByRole('button', { name: 'Set Members’ access level edit' })
       );
       await vi.waitFor(() =>
         expect(mocks.graphqlShare).toHaveBeenCalledWith('chat', 'chat-1', {
@@ -1256,7 +1256,7 @@ describe('chat team sharing', () => {
     mocks.hasTeam = true;
     mountChatShare();
 
-    expect(screen.getByText('Team access')).toBeTruthy();
+    expect(screen.getByText('Members’ access')).toBeTruthy();
     expect(
       screen.getByText("Share this chat directly with the owner's team.")
     ).toBeTruthy();
@@ -1265,12 +1265,12 @@ describe('chat team sharing', () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole('group', { name: 'Team access level' })
+        .getByRole('group', { name: 'Members’ access level' })
         .getAttribute('data-value')
     ).toBe('view');
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level edit' })
+      screen.getByRole('button', { name: 'Set Members’ access level edit' })
     );
 
     await vi.waitFor(() =>
@@ -1286,7 +1286,7 @@ describe('chat team sharing', () => {
     mountChatShare();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level NONE' })
+      screen.getByRole('button', { name: 'Set Members’ access level NONE' })
     );
 
     await vi.waitFor(() =>
@@ -1300,9 +1300,9 @@ describe('chat team sharing', () => {
     mocks.hasTeam = false;
     mountChatShare();
 
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
   });
 });
@@ -1339,7 +1339,7 @@ describe('project team sharing', () => {
     mocks.hasTeam = true;
     mountProjectShare();
 
-    expect(screen.getByText('Team access')).toBeTruthy();
+    expect(screen.getByText('Members’ access')).toBeTruthy();
     expect(
       screen.getByText("Share this folder directly with the owner's team.")
     ).toBeTruthy();
@@ -1349,12 +1349,12 @@ describe('project team sharing', () => {
     expect(screen.queryByText('Link sharing off')).toBeNull();
     expect(
       screen
-        .getByRole('group', { name: 'Team access level' })
+        .getByRole('group', { name: 'Members’ access level' })
         .getAttribute('data-value')
     ).toBe('view');
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level edit' })
+      screen.getByRole('button', { name: 'Set Members’ access level edit' })
     );
 
     await vi.waitFor(() =>
@@ -1370,7 +1370,7 @@ describe('project team sharing', () => {
     mountProjectShare();
 
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level NONE' })
+      screen.getByRole('button', { name: 'Set Members’ access level NONE' })
     );
 
     await vi.waitFor(() =>
@@ -1384,9 +1384,9 @@ describe('project team sharing', () => {
     mocks.hasTeam = false;
     mountProjectShare();
 
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
     expect(
       screen.queryByRole('group', { name: 'Link sharing scope' })
@@ -1400,11 +1400,11 @@ describe('project team sharing', () => {
     mountProjectShare();
 
     expect(screen.queryByRole('tab', { name: 'Link' })).toBeNull();
-    expect(screen.queryByText('Team access')).toBeNull();
+    expect(screen.queryByText('Members’ access')).toBeNull();
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Team' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Members' }));
 
-    expect(screen.getByText('Team access')).toBeTruthy();
+    expect(screen.getByText('Members’ access')).toBeTruthy();
     expect(
       screen.getByText("Share this folder directly with the owner's team.")
     ).toBeTruthy();
@@ -1519,7 +1519,7 @@ describe('native project sharing', () => {
     // The recipient row appears once the project's grants have loaded.
     await screen.findByRole('button', { name: 'Set option none' });
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level edit' })
+      screen.getByRole('button', { name: 'Set Members’ access level edit' })
     );
     await vi.waitFor(() =>
       expect(mocks.updateInitiativePermissions).toHaveBeenCalledWith(
@@ -1733,7 +1733,7 @@ describe('pipeline sharing', () => {
         await screen.findByRole('button', { name: 'Select channel' })
       ).toBeTruthy();
       expect(
-        screen.queryByRole('group', { name: 'Team access level' })
+        screen.queryByRole('group', { name: 'Members’ access level' })
       ).toBeNull();
       // The tab is titled for the owner alone until the recipients load.
       if (mobile)
@@ -1771,17 +1771,17 @@ describe('pipeline sharing', () => {
       });
       mountPipeline();
       if (mobile)
-        fireEvent.click(await screen.findByRole('tab', { name: 'Team' }));
+        fireEvent.click(await screen.findByRole('tab', { name: 'Members' }));
       const control = await screen.findByRole('group', {
-        name: 'Team access level',
+        name: 'Members’ access level',
       });
       expect(control.getAttribute('data-value')).toBe('NONE');
       expect(
-        screen.queryByRole('button', { name: 'Set Team access level view' })
+        screen.queryByRole('button', { name: 'Set Members’ access level view' })
       ).toBeNull();
       expect(screen.queryByText('Anyone with the link')).toBeNull();
       fireEvent.click(
-        screen.getByRole('button', { name: 'Set Team access level edit' })
+        screen.getByRole('button', { name: 'Set Members’ access level edit' })
       );
       await vi.waitFor(() =>
         expect(control.getAttribute('data-value')).toBe('edit')
@@ -1791,7 +1791,7 @@ describe('pipeline sharing', () => {
         true
       );
       fireEvent.click(
-        screen.getByRole('button', { name: 'Set Team access level NONE' })
+        screen.getByRole('button', { name: 'Set Members’ access level NONE' })
       );
       await vi.waitFor(() =>
         expect(control.getAttribute('data-value')).toBe('NONE')
@@ -1813,10 +1813,10 @@ describe('pipeline sharing', () => {
     );
     mountPipeline();
     const control = await screen.findByRole('group', {
-      name: 'Team access level',
+      name: 'Members’ access level',
     });
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level edit' })
+      screen.getByRole('button', { name: 'Set Members’ access level edit' })
     );
     const { toast } = await import('@core/component/Toast/Toast');
     await vi.waitFor(() =>
@@ -1836,7 +1836,7 @@ describe('pipeline sharing', () => {
       )
     ).toBeTruthy();
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
     expect(screen.queryByRole('button', { name: 'Select channel' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
@@ -1902,7 +1902,7 @@ describe('database team sharing', () => {
       screen.getByText("Share this database directly with the owner's team.")
     ).toBeTruthy();
     fireEvent.click(
-      screen.getByRole('button', { name: 'Set Team access level edit' })
+      screen.getByRole('button', { name: 'Set Members’ access level edit' })
     );
 
     await vi.waitFor(() =>
@@ -1919,7 +1919,7 @@ describe('database team sharing', () => {
     mountDatabaseShare();
 
     expect(
-      screen.queryByRole('group', { name: 'Team access level' })
+      screen.queryByRole('group', { name: 'Members’ access level' })
     ).toBeNull();
   });
 });

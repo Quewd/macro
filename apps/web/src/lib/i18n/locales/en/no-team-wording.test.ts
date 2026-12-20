@@ -18,8 +18,7 @@ const texts = (value: unknown): string[] =>
 describe('copy without team or workspace wording', () => {
   it('the Create menu describes things by group, project or person', () => {
     const copy = texts(create).filter((text) => TEAM_WORDS.test(text));
-    // Task templates still share with the account's team, which exists.
-    expect(copy).toEqual(['Share with team', 'Team']);
+    expect(copy).toEqual([]);
   });
 
   it('Shared and project deletion say where things are, not a workspace', () => {

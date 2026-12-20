@@ -156,7 +156,7 @@ function BlockedDomainsRows() {
     <>
       <SettingsRow
         label="Blocked domains"
-        description="These team exclusions stop email contributions and hide matching CRM email threads. Companies, people, and their archive state stay unchanged."
+        description="These shared exclusions stop email contributions and hide matching CRM email threads. Companies, people, and their archive state stay unchanged."
         stackOnNarrow
       />
       <Switch>

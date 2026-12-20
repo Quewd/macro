@@ -108,7 +108,7 @@ for (const pending of ['policy-pending', 'policy-flag-pending']) {
     await expect(page.locator('[data-settings-page]')).toBeVisible();
     await expect(
       page.getByText(
-        'Manage email sharing and shape your team’s deal pipeline.'
+        'Manage email sharing and shape your deal pipeline.'
       )
     ).toBeVisible();
     expect(
@@ -135,7 +135,7 @@ test('pending exclusions do not appear empty while sharing rules are available',
   await expect(page.getByText('Loading email settings…')).toBeVisible();
   await expect(page.getByText('No domains blocked.')).toHaveCount(0);
   await expect(
-    page.getByRole('textbox', { name: 'Domain to block for the team' })
+    page.getByRole('textbox', { name: 'Domain to block for everyone' })
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Finish privacy load' }).click();
   await expect(
@@ -171,7 +171,7 @@ test('a failed exclusion refresh retains the last known blocklists', async ({
     '/?selective-settings&contributing&privacy-refresh-failed'
   );
   await page
-    .getByRole('textbox', { name: 'Domain to block for the team' })
+    .getByRole('textbox', { name: 'Domain to block for everyone' })
     .fill('added.example.com');
   await page
     .getByRole('button', { name: 'Add domain', exact: true })
@@ -253,7 +253,7 @@ test('a long blacklist domain wraps beside Remove, lined up with short rows', as
   await openSettings(page, '/?selective-settings&long-domain&admin');
   const long = 'regional-sales-office.north-america.example.com';
   for (const [title, short] of [
-    ['Team blacklist', 'team.example.com'],
+    ['Shared blacklist', 'team.example.com'],
     ['My blacklist', 'personal.example.com'],
   ]) {
     const section = page

@@ -118,7 +118,7 @@ it("warns that a trialing team's first seat above Premium ends the trial", async
 
   choose('lee@example.com', /^Business/);
   expect(
-    await screen.findByText("This ends the team's free trial")
+    await screen.findByText("This ends the account's free trial")
   ).toBeTruthy();
   fireEvent.click(
     screen.getByRole('button', { name: 'End trial and move to Business' })
@@ -162,7 +162,7 @@ it('removes a member after confirming and bills one seat fewer', async () => {
     </LabProviders>
   ));
 
-  choose('ada@example.com', /Remove from team/);
+  choose('ada@example.com', /Remove/);
   fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
   await waitFor(() => expect(summaries()).toHaveLength(3));
   expect(lab.notice()).toBe(
@@ -197,7 +197,7 @@ it('warns before joining ends a Premium plan, then joins the paying team', async
   expect(
     await screen.findByText('Joining ends your Premium plan')
   ).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Join team' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Join' }));
   await waitFor(() => expect(lab.state().role).toBe('member'));
   expect(lab.state().tier).toBe('premium');
   expect(lab.billing.billedThroughTeam()).toBe(true);

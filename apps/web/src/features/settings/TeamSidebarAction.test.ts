@@ -15,7 +15,7 @@ describe('Create a team in the settings nav', () => {
     const groups = withCreateTeamItem(SETTINGS_TAB_GROUPS, true);
     const team = groups.find((group) => group.id === 'team');
     expect(team?.items.at(-1)).toBe(CREATE_TEAM_NAV_ITEM);
-    expect(team?.items.at(-1)?.label).toBe('Create a team');
+    expect(team?.items.at(-1)?.label).toBe('Start sharing');
     // Only the Team group changes.
     for (const group of groups.filter((group) => group.id !== 'team')) {
       expect(group.items).not.toContain(CREATE_TEAM_NAV_ITEM);

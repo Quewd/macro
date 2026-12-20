@@ -20,8 +20,8 @@ export default {
   loading: 'Loading subscription breakdown…',
   trialUntil: 'Free trial until {{date}}. Then {{price}} per person per month.',
   billedSeats: {
-    one: 'Billed for {{count}} seat. Your team has {{team}}.',
-    other: 'Billed for {{count}} seats. Your team has {{team}}.',
+    one: 'Billed for {{count}} seat. Your account has {{team}}.',
+    other: 'Billed for {{count}} seats. Your account has {{team}}.',
   },
   updateSeats: 'Update seats',
   updateSeatsFailed: "Couldn't update your seats. Try again.",

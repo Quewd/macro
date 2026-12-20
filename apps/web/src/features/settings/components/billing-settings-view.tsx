@@ -168,7 +168,7 @@ export function BillingSettingsView(props: {
                     }
                   >
                     <p class="text-ink-extra-muted text-xs">
-                      Your team is on the free plan. Only the team owner can
+                      You're on the free plan. Only the owner can
                       upgrade, and the upgrade covers every member.
                     </p>
                   </Match>

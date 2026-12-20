@@ -118,7 +118,7 @@ function TagListSection(props: {
                               aria-label={`Share ${optionLabel(option)} with team`}
                               variant="ghost"
                               size="icon-sm"
-                              tooltip="Share with team"
+                              tooltip="Share with members"
                               disabled={
                                 props.deleting ||
                                 props.sharingOptionId !== undefined
@@ -314,7 +314,7 @@ export function Tags() {
   return (
     <SettingsPage
       title="Tags"
-      description="Manage personal labels and shared team labels."
+      description="Manage personal labels and shared labels."
       actions={
         <Button variant="primary" size="sm" onClick={() => openCreate('user')}>
           <PlusIcon class="size-4" />
@@ -335,7 +335,7 @@ export function Tags() {
       />
       <Show when={hasTeam()}>
         <TagListSection
-          title="Team"
+          title="Shared"
           description={teamName()}
           scope="team"
           set={tagSet('team')}
@@ -355,7 +355,7 @@ export function Tags() {
 
       <ConfirmDialog
         open={pendingShare() !== null}
-        title="Share with team"
+        title="Share with members"
         confirmLabel="Share"
         pending={promoteTag.isPending}
         onConfirm={confirmShare}
@@ -370,7 +370,7 @@ export function Tags() {
 
       <ConfirmDialog
         open={conflict() !== null}
-        title="Team label already exists"
+        title="Shared label already exists"
         confirmLabel="Use team label"
         pending={mergeTag.isPending}
         onConfirm={confirmMerge}

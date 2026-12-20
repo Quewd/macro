@@ -48,8 +48,8 @@ export function CrmEmptyState(
           centered
           topSpacerClass="grow-[0.5] basis-0 mobile:basis-0"
           graphic={EmptyStateCompaniesGraphic}
-          title="Join a team to enable CRM"
-          description="Create or join a team in Settings > Team."
+          title="Invite people to use Customers"
+          description="Invite people in Settings > People."
           primaryAction={{
             label: 'Open team settings',
             onClick: () => host.openTeamSettings(),

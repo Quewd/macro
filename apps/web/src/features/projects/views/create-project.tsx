@@ -152,7 +152,7 @@ export function CreateProject(props: {
       checked={composer.shareWithTeam()}
       disabled={fieldsDisabled()}
       onChange={composer.setShareWithTeam}
-      label="Share with my team"
+      label="Share with members"
       labelClass="min-w-0 truncate text-xs text-ink-muted font-normal"
     />
   );

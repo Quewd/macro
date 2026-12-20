@@ -31,6 +31,7 @@ const RESERVED_NAMES: &[&str] = &[
     QUEWD_CODER_NAME,
     QUEWD_SYSTEM_NAME,
     QUEWD_SYSTEM_HANDLE,
+    "Quewd",
     "Quewd AI",
     "Quewd Agent",
     "Quewd Team",

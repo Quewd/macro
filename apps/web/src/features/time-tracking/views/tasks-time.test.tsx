@@ -545,7 +545,7 @@ it('reads Team by person and day, read-only, with weekends when shown', () => {
     groupBy: 'PERSON',
     thenBy: 'DAY',
   });
-  const grid = screen.getByRole('table', { name: 'Team' });
+  const grid = screen.getByRole('table', { name: 'Everyone' });
   expect(within(grid).getAllByRole('columnheader')).toHaveLength(9);
   expect(within(grid).getByRole('row', { name: /bob/ })).toBeTruthy();
   expect(within(grid).queryAllByRole('button')).toHaveLength(0);

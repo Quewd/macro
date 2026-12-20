@@ -12,7 +12,7 @@ export function SlackImportCard(props: Props): JSX.Element {
       <IntegrationRow
         icon={<SlackIcon />}
         title="Slack export"
-        description="Import your team's channels and message history from a Slack export into Channels."
+        description="Import your channels and message history from a Slack export into Channels."
       >
         <Button
           variant="secondary"

@@ -15,7 +15,7 @@ export function RequestToJoinPanel(props: {
     <div class="mt-6 flex flex-col items-center gap-3 text-sm text-ink-muted">
       <Switch>
         <Match when={props.view.kind === 'join'}>
-          <p>Anyone on your team can join this channel.</p>
+          <p>Any member can join this channel.</p>
           <Button
             variant="primary"
             size="sm"

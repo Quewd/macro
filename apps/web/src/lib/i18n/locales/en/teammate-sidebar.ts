@@ -1,9 +1,9 @@
 /** The sidebar in a DM with an agent teammate: its tasks, computer, mail, access and costs. */
 export default {
   label: '{{name}}’s details',
-  show: 'Show teammate details',
-  hide: 'Hide teammate details',
-  panes: 'Teammate details',
+  show: 'Show member details',
+  hide: 'Hide member details',
+  panes: 'Member details',
   statusOnline: 'Online',
   /** Online, in a listening session: hearing its computer's sound. */
   statusListening: 'Online · Listening',
@@ -13,7 +13,7 @@ export default {
     'Its Quews, computer, mail, access and costs show here once it is added.',
   loading: 'Loading',
   retry: 'Try again',
-  adminsOnly: 'Only team owners and admins can see this.',
+  adminsOnly: 'Only owners and admins can see this.',
   actionsFor: 'Actions for {{name}}',
 
   tasks: 'Quews',
@@ -59,7 +59,7 @@ export default {
   mailFailureUnavailable: 'The mail provider isn’t answering',
   mailFailureRejected: 'The mail provider refused the mailbox',
   mailFailureKey: 'The mail provider refused Quewd’s key',
-  mailFailureOff: 'Agent teammates are off for this team',
+  mailFailureOff: 'Agents are off for this account',
   mailFailureInternal: 'Something went wrong on our end',
   mailFailed: 'Mail couldn’t be loaded.',
   mailBack: 'Back to mail',

@@ -203,7 +203,7 @@ export function EventReview(props: {
                   ? 'Round robin'
                   : 'Collective'}
               </ReviewValue>
-              <ReviewValue label="Team hosts">
+              <ReviewValue label="Hosts">
                 {props.draft.hosts
                   .map((id) => {
                     const member = props.members.find((item) => item.id === id);

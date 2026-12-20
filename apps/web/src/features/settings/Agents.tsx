@@ -22,10 +22,12 @@ import { toast } from '@core/component/Toast/Toast';
 import { ENABLE_AGENT_DMS } from '@core/constant/featureFlags';
 import {
   MACRO_AGENT_BOT_ID,
+  MACRO_AGENT_NAME,
   QUEWD_AGENT_HANDLE,
   QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
+import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -165,7 +167,7 @@ const IN_MEMORY_HARNESS: ConnectedHarness = {
 function quewdAgentSummary(): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
-    name: 'Quewd',
+    name: MACRO_AGENT_NAME,
     tag: QUEWD_AGENT_HANDLE,
     instructions: '',
     whereItRuns: t('settingsAgents.inQuewd'),
@@ -573,7 +575,7 @@ function summarizeAgent(
 
   return {
     id: agent.bot.id,
-    name: agent.bot.name,
+    name: firstPartyBotName(agent.bot.id) ?? agent.bot.name,
     tag: agent.bot.handle,
     avatarUrl: agent.bot.avatar_url ?? undefined,
     instructions: agent.instructions,

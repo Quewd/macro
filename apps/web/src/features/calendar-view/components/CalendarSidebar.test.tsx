@@ -485,7 +485,7 @@ describe('calendar source groups', () => {
     expect(member).toHaveProperty('checked', true);
     expect(member).toHaveProperty('disabled', true);
     fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Team out of office' })
+      screen.getByRole('checkbox', { name: 'Out of office' })
     );
     expect(member).toHaveProperty('disabled', false);
     fireEvent.click(member);
@@ -498,14 +498,14 @@ describe('calendar source groups', () => {
       4
     );
     expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: 'Configure team calendars' })
+      screen.getByRole('button', { name: 'Configure shared calendars' })
     );
     expect(screen.getByRole('checkbox', { name: 'Teammate 2' })).toHaveProperty(
       'checked',
       true
     );
     fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Team out of office' })
+      screen.getByRole('checkbox', { name: 'Out of office' })
     );
     expect(screen.getByRole('checkbox', { name: 'Teammate 2' })).toHaveProperty(
       'checked',
@@ -551,7 +551,7 @@ describe('calendar source groups', () => {
       screen.getByRole('button', { name: 'Expand Team out of office' })
     );
     const trigger = screen.getByRole('button', {
-      name: 'Configure team calendars',
+      name: 'Configure shared calendars',
     });
     await user.click(trigger);
     const names = () =>
@@ -569,7 +569,7 @@ describe('calendar source groups', () => {
     await user.click(row('Teammate 7'));
     expect(names()).toEqual(initial);
     expect(chosenMembers()).toEqual([teamMemberIds[4], teamMemberIds[6]]);
-    await user.click(screen.getByRole('textbox', { name: 'Search teammates' }));
+    await user.click(screen.getByRole('textbox', { name: 'Search members' }));
     await user.keyboard('{Escape}');
     await waitFor(() =>
       expect(document.querySelector('[data-entity-index]')).toBeNull()
@@ -577,7 +577,7 @@ describe('calendar source groups', () => {
     await user.click(trigger);
     expect(names().slice(0, 2)).toEqual(['Teammate 5', 'Teammate 7']);
     await user.type(
-      screen.getByRole('textbox', { name: 'Search teammates' }),
+      screen.getByRole('textbox', { name: 'Search members' }),
       '7'
     );
     expect(names()).toEqual(['Teammate 7']);
@@ -602,7 +602,7 @@ describe('calendar source groups', () => {
       .setup()
       .click(screen.getByRole('button', { name: 'Expand Team out of office' }));
     expect(
-      screen.getByRole('button', { name: 'Configure team calendars' })
+      screen.getByRole('button', { name: 'Configure shared calendars' })
     ).toBeTruthy();
     expect(screen.queryByText('Upcoming events')).toBeNull();
     expect(screen.queryByText(/No shared time off/)).toBeNull();

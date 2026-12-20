@@ -7,7 +7,7 @@ export default {
   powerOffFailed: "Couldn't turn it off.",
   releaseFailed: "Couldn't release the computer. Try again.",
   title: 'Quewd computers',
-  loadFailed: "Couldn’t load your team's computers. Try refreshing this page.",
+  loadFailed: "Couldn’t load your shared computers. Try refreshing this page.",
   getComputer: 'Get a Quewd computer',
   continue: 'Continue',
   released: '{{name}} released',
@@ -41,7 +41,7 @@ export default {
   claudePreparingLink: 'Preparing the sign-in link…',
   claudeSwitchTitle: 'Switch to Quewd credits?',
   claudeSwitchBody:
-    "This computer signs out of Claude and runs on your team's Quewd credits.",
+    "This computer signs out of Claude and runs on your account's Quewd credits.",
   claudeKeepCredits: 'Keep using Quewd credits',
   claudeSwitchToCredits: 'Switch to Quewd credits',
   claudeUseCreditsInstead: 'Use Quewd credits instead',
@@ -99,10 +99,10 @@ export default {
   switchToCredits: 'Switch to Quewd credits',
   switchToCreditsTitle: 'Switch {{name}} to Quewd credits?',
   switchToCreditsBody:
-    "Claude Code on this computer signs out of Claude and runs on your team's Quewd credits. This applies to everyone on the team who uses it.",
+    "Claude Code on this computer signs out of Claude and runs on your account's Quewd credits. This applies to everyone with access who uses it.",
   switchToAccountTitle: 'Sign {{name}} in with Claude?',
   switchToAccountBody:
-    'Claude Code on this computer will use the Claude account you sign in with instead of Quewd credits. This applies to everyone on the team who uses it.',
+    'Claude Code on this computer will use the Claude account you sign in with instead of Quewd credits. This applies to everyone with access who uses it.',
   continueToSignIn: 'Continue',
   releaseNow: 'Release now',
   releaseDeletesAgents: {
@@ -118,7 +118,7 @@ export default {
   buyTitle: 'Get a Quewd computer',
   buy: 'Buy',
   buyReadyHeadsUp:
-    "It's ready in a couple of seconds, on the list with the team's other computers.",
+    "It's ready in a couple of seconds, on the list with your other computers.",
   gettingIt: 'Getting your computer…',
   noRoom:
     'No room for a computer right now. Nothing was set up. Try again later.',
@@ -185,9 +185,9 @@ export default {
   claudeChoice: 'Which Claude should it use?',
   claudeOwnChoice: 'Your Claude account',
   claudeOwnChoiceHint:
-    'Sign in with Claude Pro or Max. Everyone on the team uses this account on this computer.',
+    'Sign in with Claude Pro or Max. Everyone with access uses this account on this computer.',
   claudeCreditsChoice: 'Quewd credits',
-  claudeCreditsChoiceHint: "Runs on Quewd's API key and your team's credits.",
+  claudeCreditsChoiceHint: "Runs on Quewd's API key and your account's credits.",
   setupDoneTitle: '{{agent}} is ready',
   setupReadyBody: 'It runs on {{computer}}. Say hi to get started.',
   setupReadyBodyForAgent:
@@ -206,22 +206,22 @@ export default {
   setupFailedNotice: '{{computer}} couldn’t be set up',
   useForThisAgent: 'Use for this agent',
   done: 'Done',
-  getComputerValue: "A hosted computer where your team's agents run.",
+  getComputerValue: "A hosted computer where your agents run.",
   getComputerValueShort: 'Hosted, always on',
   factAlwaysOn: 'Always on, never sleeps',
   factClaudePlans: 'Runs on your Claude plan or Quewd credits',
   factIncluded: 'Included with your plan',
   includedReadyInMinutes: 'Included with your plan · ready in minutes',
   includedWithPlan:
-    'Included with your team plan. It stays until you release it.',
+    'Included with your paid plan. It stays until you release it.',
   getComputerLine:
     'A full computer, with your Claude sub, and a Quewd agent, ready to go',
   trialBlocked:
-    'Computers can be added once your trial ends and your team is on a paid plan.',
+    'Computers can be added once your trial ends and your account is on a paid plan.',
   noPaidPlan:
-    'Computers need a paid Quewd plan. Your team does not have one yet.',
+    'Computers need a paid Quewd plan. Your account does not have one yet.',
   rolloutDisabled: "Computers aren't available for this account yet.",
-  errorForbidden: "You can't change this computer. Ask a team owner or admin.",
+  errorForbidden: "You can't change this computer. Ask an owner or admin.",
   trialBillingAction: 'Go to Billing',
   errorPurchaseConflict:
     'The computer just sold out, or an earlier attempt is still being confirmed.',
@@ -230,7 +230,7 @@ export default {
   offerFailed: "Couldn't load the computer. Try again.",
   offerTimedOut: 'Loading the computer took too long. Try again.',
   errorBillingProvider:
-    "Couldn't check your team's plan. Try again in a moment.",
+    "Couldn't check your account's plan. Try again in a moment.",
   errorTimedOut: 'Quewd took too long to answer. Try again.',
   errorNetwork: "Couldn't reach Quewd. Check your connection and try again.",
   errorSalesUnavailable:
@@ -240,7 +240,7 @@ export default {
   newComputer: 'New Quewd computer',
   onComputer: 'On a Quewd computer',
   onComputerHint:
-    'A cloud machine Quewd runs for your team, with Claude Code ready to go.',
+    'A cloud machine Quewd runs for your account, with Claude Code ready to go.',
   computerKind: 'Quewd computer',
   modelsWhenOn: 'Models load when the computer is turned on.',
 };

@@ -885,6 +885,30 @@ async fn an_email_stored_as_a_name_is_not_shown(pool: PgPool) {
     assert!(!json.contains("odd"), "email shown as a handle: {json}");
 }
 
+/// A name kept only on the account row (not in the user info) is the
+/// member's name, so a named member never reads "Quewd member".
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn an_account_row_name_is_shown(pool: PgPool) {
+    account(&pool, BEN, None).await;
+    account(&pool, ANA, None).await;
+    sqlx::query(r#"UPDATE "User" SET "firstName" = 'Ben', "lastName" = 'Ortiz' WHERE id = $1"#)
+        .bind(BEN)
+        .execute(&pool)
+        .await
+        .expect("name");
+    let quips = QuipsService::new(PgQuipsRepo::new(pool.clone()));
+    quips.profile(ANA, "me").await.unwrap();
+    let ben = quips.profile(BEN, "me").await.unwrap();
+    assert_eq!(ben.name, "Ben Ortiz");
+    sqlx::query(r#"UPDATE "User" SET "firstName" = NULL, "lastName" = NULL, name = 'Ben O.' WHERE id = $1"#)
+        .bind(BEN)
+        .execute(&pool)
+        .await
+        .expect("name");
+    let ben = quips.profile(BEN, "me").await.unwrap();
+    assert_eq!(ben.name, "Ben O.");
+}
+
 /// Files must exist, be finished, belong to the caller and be the right sort.
 #[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
 async fn files_must_be_yours_finished_and_the_right_type(pool: PgPool) {

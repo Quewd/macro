@@ -1,9 +1,9 @@
 export default {
   // Settings nav groups
-  groupTeam: 'Team',
+  groupTeam: 'People',
   groupBlocks: 'Apps',
   groupPersonal: 'Personal',
-  groupWorkspace: 'Workspace',
+  groupWorkspace: 'General',
   groupDeveloper: 'Developer',
   groupAdvanced: 'Advanced',
   groupAdmin: 'Admin',
@@ -59,10 +59,10 @@ export default {
   tryAgain: 'Try again',
   loadingSettings: 'Loading settings…',
   sectionUnavailable: 'This settings section is unavailable.',
-  createTeam: 'Create a team',
-  inviteTeam: 'Invite your team',
+  createTeam: 'Start sharing',
+  inviteTeam: 'Invite people',
   inviteAgents: 'Invite agents',
-  teamActions: 'Team actions',
+  teamActions: 'Sharing actions',
 
   // Profile menu (bottom-left account button)
   profilePlanLoading: 'Loading plan…',

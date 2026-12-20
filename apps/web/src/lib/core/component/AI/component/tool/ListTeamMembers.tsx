@@ -63,7 +63,7 @@ function TeamMembersToolResponse(props: ListTeamMembersResponse) {
         </For>
       </Show>
       <Show when={!hasMembers() && !hasInvites()}>
-        <Tool.ListItem>No team members found.</Tool.ListItem>
+        <Tool.ListItem>No members found.</Tool.ListItem>
       </Show>
     </Tool.List>
   );

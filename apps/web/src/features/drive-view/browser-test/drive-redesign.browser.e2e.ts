@@ -726,8 +726,8 @@ test('desktop Shared with me groups Direct vs Team & Channels with provenance ba
     page.getByRole('row', { name: /API Migration Plan\.md/ })
   ).toHaveCount(0);
 
-  // Switch to "Team & Channels" tab -> only channel & team items (including shared folder) remain.
-  await scopeTabs.getByText('Team & Channels', { exact: true }).click();
+  // Switch to "Members & Channels" tab -> only channel & team items (including shared folder) remain.
+  await scopeTabs.getByText('Members & Channels', { exact: true }).click();
   await expect(
     page.getByRole('row', { name: /API Migration Plan\.md/ })
   ).toBeVisible();
@@ -923,7 +923,7 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await expect(page.getByText('Board Review Memo.md')).toBeVisible();
     await expect(page.getByText('API Migration Plan.md')).toHaveCount(0);
 
-    await mobileScopeTabs.getByText('Team & Channels', { exact: true }).click();
+    await mobileScopeTabs.getByText('Members & Channels', { exact: true }).click();
     await expect(page.getByText('API Migration Plan.md')).toBeVisible();
     await expect(page.getByText('Board Review Memo.md')).toHaveCount(0);
   });

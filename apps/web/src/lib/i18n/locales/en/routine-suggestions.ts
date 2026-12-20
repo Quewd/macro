@@ -19,7 +19,7 @@ export default {
   dialogDescriptionEmail:
     'Picked for your inbox, and Quewd’s templates. Change an underlined value, then turn it on.',
   dialogDescription:
-    'Picked for you from your workspace, and Quewd’s templates. Change an underlined value, then turn it on.',
+    'Picked for you from your files, and the built-in templates. Change an underlined value, then turn it on.',
   kindLabel: 'Suggestions to show',
   forYou: 'For you',
   templates: 'Templates',
@@ -48,9 +48,9 @@ export default {
   failed: 'Couldn’t load suggestions.',
   retry: 'Try again',
   emptySurface:
-    'Nothing to suggest for {{surface}} yet. As your workspace grows, new ideas show up here.',
+    'Nothing to suggest for {{surface}} yet. As your files grow, new ideas show up here.',
   empty:
-    'No routines to suggest yet. As your workspace grows, new ideas show up here.',
+    'No routines to suggest yet. As your files grow, new ideas show up here.',
   discover: 'Discover',
   suggestedForYou: 'Suggested for you',
   more: { other: '{{count}} more' },

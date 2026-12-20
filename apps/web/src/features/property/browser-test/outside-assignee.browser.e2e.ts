@@ -228,7 +228,7 @@ test('an outside suggestion stays selected and returns from device recents after
   const pill = page.getByRole('button', { name: 'Assignees', exact: true });
   await pill.click();
   const menu = page.getByRole('menu');
-  const heading = menu.getByText('Outside your team', { exact: true });
+  const heading = menu.getByText('Not a member', { exact: true });
   const outsider = menu.locator('[data-entity-index]').filter({
     has: page.getByText('freelancer@example.com', { exact: true }),
   });

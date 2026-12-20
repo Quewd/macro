@@ -3,7 +3,7 @@ export default {
   description:
     'Custom assistants with their own name, instructions, model, and place to run.',
   yourAgents: 'Your agents',
-  yourAgentsDescription: 'Shared with your team or private to you.',
+  yourAgentsDescription: 'Shared with members or private to you.',
   addAgent: 'Add agent',
   loadingAgents: 'Loading agents…',
   loadAgentsFailed: 'Couldn’t load your agents. Try refreshing this page.',
@@ -12,12 +12,12 @@ export default {
   deleted: 'Agent deleted',
   deleteFailed: 'Couldn’t delete agent',
   sharePrivate: 'Private',
-  shareTeam: 'Team',
+  shareTeam: 'Shared',
   inQuewd: 'In Quewd',
   inCursor: 'In Cursor',
   onYourMachineNamed: 'On your machine · {{machine}}',
   disconnectedMachine: 'Disconnected machine',
-  teamMachine: 'Team machine',
+  teamMachine: 'Shared machine',
   offline: 'Offline',
   allChannels: 'All channels',
   selectedChannels: {
@@ -110,14 +110,14 @@ export default {
   removeKey: 'Remove key',
   whoCanUseIt: 'Who can use it',
   whoCanUseItDescription:
-    'Private agents are yours. Team agents work in shared channels.',
+    'Private agents are yours. Shared agents work in shared channels.',
   share: 'Share',
   privateDescription: 'Only you can use and manage this agent.',
   privateCreatorOnly: 'Only the agent creator can make it private.',
-  teamDescription: 'Your team can use this agent in shared channels.',
-  teamNeedsTeam: 'Create or join a team before sharing agents.',
+  teamDescription: 'Members can use this agent in shared channels.',
+  teamNeedsTeam: 'Invite people before sharing agents.',
   teamNeedsOwner:
-    'Team agents need a team owner. Create or join a team in Team settings to enable this option.',
+    'Shared agents need an owner. Invite people in Settings to enable this option.',
   advanced: 'Advanced',
   hide: 'Hide',
   show: 'Show',
@@ -144,7 +144,7 @@ export default {
   specificAppsDescription:
     'Pick apps from the catalog. Each person connects their own account.',
   connectionsArePersonal:
-    'Connections are personal. Teammates who use this agent connect these apps under Agents → Connections; the indicators here show only your own.',
+    'Connections are personal. Members who use this agent connect these apps under Agents → Connections; the indicators here show only your own.',
   channels: 'Channels',
   channelsDescription:
     'Choose whether this agent is global or channel-specific.',

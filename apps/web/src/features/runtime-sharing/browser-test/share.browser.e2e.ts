@@ -230,7 +230,7 @@ test('opens the runtime to the team with the switch', async ({ page }) => {
   ).toBeVisible();
 
   await page
-    .getByRole('switch', { name: 'Team machine' })
+    .getByRole('switch', { name: 'Shared machine' })
     .dispatchEvent('click');
 
   await expect(

@@ -34,7 +34,7 @@ test('mailbox domain refusals stay beside their input and existing exclusions st
   const dialog = page.getByRole('dialog');
   for (const [label, domain, explanation] of [
     [
-      'Domain to block for the team',
+      'Domain to block for everyone',
       'example.com',
       "Colleagues on a mailbox's own company domain are already kept out of the CRM. Blocking this domain would hide all of that mailbox's email.",
     ],
@@ -111,7 +111,7 @@ for (const admin of [false, true]) {
       .boundingBox();
     const shareBox = await share.boundingBox();
     const teamHeading = await dialog
-      .getByRole('heading', { name: 'Team blacklist', exact: true })
+      .getByRole('heading', { name: 'Shared blacklist', exact: true })
       .boundingBox();
     expect(
       status && shareBox && shareBox.y < status.y + status.height + 16
@@ -152,7 +152,7 @@ for (const admin of [false, true]) {
       })
     );
     const input = dialog.getByRole('textbox', {
-      name: 'Domain to block for the team',
+      name: 'Domain to block for everyone',
     });
     await input.fill('new.example.com');
     await input
@@ -322,7 +322,7 @@ async function openTeamBlacklist(page: Page, query: string) {
   return {
     dialog,
     team: dialog
-      .getByRole('heading', { name: 'Team blacklist', exact: true })
+      .getByRole('heading', { name: 'Shared blacklist', exact: true })
       .locator('xpath=ancestor::section'),
   };
 }

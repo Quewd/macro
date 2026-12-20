@@ -116,7 +116,7 @@ describe('computerFailureMessage', () => {
       computerFailureMessage(failure('ROLLOUT_DISABLED'), 'Fallback')
     ).toBe("Computers aren't available for this account yet.");
     expect(computerFailureMessage(failure('FORBIDDEN'), 'Fallback')).toBe(
-      "You can't change this computer. Ask a team owner or admin."
+      "You can't change this computer. Ask an owner or admin."
     );
     expect(computerFailureMessage(failure('HTTP_500'), 'Fallback')).toBe(
       'Fallback'
@@ -134,12 +134,12 @@ describe('offerFailure', () => {
   it('sends plan problems to Billing without a retry', () => {
     expect(offerFailure(failure('NO_PAID_PLAN'))).toEqual({
       message:
-        'Computers need a paid Quewd plan. Your team does not have one yet.',
+        'Computers need a paid Quewd plan. Your account does not have one yet.',
       remedy: 'billing',
     });
     expect(offerFailure(failure('TEAM_ON_TRIAL'))).toEqual({
       message:
-        'Computers can be added once your trial ends and your team is on a paid plan.',
+        'Computers can be added once your trial ends and your account is on a paid plan.',
       remedy: 'billing',
     });
   });
@@ -157,7 +157,7 @@ describe('offerFailure', () => {
       remedy: 'retry',
     });
     expect(offerFailure(failure('BILLING_PROVIDER_FAILED'))).toEqual({
-      message: "Couldn't check your team's plan. Try again in a moment.",
+      message: "Couldn't check your account's plan. Try again in a moment.",
       remedy: 'retry',
     });
     expect(offerFailure(failure('TIMED_OUT'))).toEqual({

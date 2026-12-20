@@ -1,5 +1,5 @@
 export default {
-  emailTeam: 'Email team',
+  emailTeam: 'Email everyone',
   email: 'Email',
   addTask: 'Add Quew',
   task: 'Quew',
@@ -7,7 +7,7 @@ export default {
   share: 'Share',
   shareTooltip: 'Send to a channel or a direct message',
   sharedWith: 'Shared with',
-  sharedWithTeam: 'Everyone on your team who can use Customers',
+  sharedWithTeam: 'Everyone you share with who can use Customers',
   shareSendsCompany:
     'Sharing sends this company as an attachment to a channel or person. It doesn’t change who can open it.',
   shareSendsContact:
@@ -16,6 +16,6 @@ export default {
   emailsArchivedContact: 'Hidden while this person is archived.',
   emailsArchivedCompany: 'Hidden while this company is archived.',
   viewAll: 'View all',
-  noContactsToEmail: 'Add a person to email the team',
+  noContactsToEmail: 'Add a person to email them',
   noEmailAddress: 'Add an email address first',
 };

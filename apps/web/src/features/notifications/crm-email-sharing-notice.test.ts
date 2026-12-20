@@ -80,7 +80,7 @@ describe('CRM email sharing notice', () => {
     const unified = stopped;
     expect(getNotificationTargetName(unified)).toBeUndefined();
     expect(getNotificationContent(unified)).toBe(
-      'A team admin stopped sharing your email with Customers. You can share it again in Customers settings.'
+      'An admin stopped sharing your email with Customers. You can share it again in Customers settings.'
     );
   });
 

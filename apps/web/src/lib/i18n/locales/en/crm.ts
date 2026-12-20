@@ -1,7 +1,7 @@
 export default {
-  noTeamSetup: 'Join or create a team to set up Customers.',
+  noTeamSetup: 'Invite people to set up Customers.',
   accessDenied: "You don't have access to Customers",
-  accessDeniedHelp: 'Ask a team admin or owner to restore your access.',
+  accessDeniedHelp: 'Ask an admin or owner to restore your access.',
   accessCheckFailed: "Couldn't check your access to Customers.",
   listLoadFailed: "Couldn't load this list.",
   listReloadHelp: 'Try again to reload this view.',
@@ -42,7 +42,7 @@ export default {
   policyHistory: 'History',
   policyPreview: 'Preview counts',
   policyRecordsRemain:
-    'Changing or stopping sharing hides your ineligible email copies. When you stop, you can remove the companies and people only your mailbox added; everything else stays. A teammate’s eligible copy may still be visible.',
+    'Changing or stopping sharing hides your ineligible email copies. When you stop, you can remove the companies and people only your mailbox added; everything else stays. Another member’s eligible copy may still be visible.',
   policyEffect:
     'A matching person or domain shares the whole thread, including past and future messages. Person and company rules follow their current addresses and domains. Your exclusions always apply.',
   policyEditorTitle: 'Edit sharing rules',
@@ -96,7 +96,7 @@ export default {
   },
   policyPreviewSnapshot: 'As of {{time}}',
   policyPreviewLive:
-    'Live person and company rules can change after this snapshot. A teammate may still contribute their own copy.',
+    'Live person and company rules can change after this snapshot. A member may still contribute their own copy.',
   policyPreviewRun: 'Run preview',
   policyPreviewAgain: 'Run preview again',
   policyPreviewReplace: 'Replace current preview',
@@ -111,7 +111,7 @@ export default {
   policyCountDenied: 'Kept private by exclusions',
   policyHistoryTitle: 'Sharing history',
   policyHistoryDescription:
-    'Changes made by you, by agents acting for you, by merges, and by team admins who stopped your sharing.',
+    'Changes made by you, by agents acting for you, by merges, and by admins who stopped your sharing.',
   policyHistoryRecent: 'Recent changes',
   policyHistoryEmpty: 'No changes yet.',
   policyHistoryOlder: 'Load older changes',
@@ -125,15 +125,15 @@ export default {
   policyActionTargets: 'Live rule targets changed',
   policyActionMerged: 'Companies merged',
   policyActionPeopleMerged: 'People merged',
-  policyActionStoppedByAdmin: 'Stopped by a team admin',
+  policyActionStoppedByAdmin: 'Stopped by an admin',
   emailSharingChangedBody:
     'Companies your sharing rules named were merged, so your rules were updated.',
   emailSharingChangedPeopleBody:
     'People your sharing rules named were merged, so your rules were updated.',
   emailSharingStoppedByAdminBody:
-    'A team admin stopped sharing your email with Customers. You can share it again in Customers settings.',
+    'An admin stopped sharing your email with Customers. You can share it again in Customers settings.',
   emailSharingStoppedByAdminTrashedBody:
-    'A team admin stopped sharing your email with Customers and moved the {{records}} only your mailbox added to the Trash, where admins can restore them. You can share it again in Customers settings.',
+    'An admin stopped sharing your email with Customers and moved the {{records}} only your mailbox added to the Trash, where admins can restore them. You can share it again in Customers settings.',
   policyActionUnknown: 'Sharing changed',
   policyActorMember: 'You',
   policyActorAgent: 'Your agent',
@@ -157,19 +157,19 @@ export default {
     'Share all past and future mail, subject to your exclusions.',
   policyReviewAll: 'Share all eligible email',
   policyReviewAllDescription:
-    'All eligible past and future email from {{mailbox}} will be shared with your team. Blacklists, personal-email settings and excluded threads still apply.',
+    'All eligible past and future email from {{mailbox}} will be shared in Customers. Blacklists, personal-email settings and excluded threads still apply.',
   policySharingOptions: 'Sharing options',
   policyStoppedTitle: 'Email sharing stopped',
   policyStoppedDescription:
-    'Your mailbox no longer contributes email to this team.',
+    'Your mailbox no longer contributes email to Customers.',
   policyInboxConnected:
     'Your inbox stays connected. You can choose to share again later.',
   policyBack: 'Back to Customers',
   policySettingsDescription:
-    'Manage email sharing and shape your team’s deal pipeline.',
+    'Manage email sharing and shape your deal pipeline.',
   privacyExcludeThread: 'Exclude thread from Customers',
   privacyThreadExcluded:
-    'Your thread is excluded from Customers. Manage it in Email settings; a teammate’s copy may still be shared.',
+    'Your thread is excluded from Customers. Manage it in Email settings; another member’s copy may still be shared.',
   privacyThreadsTitle: 'Excluded threads',
   privacyThreadsDescription:
     'Only your copy is hidden. To add one, choose “Exclude thread from Customers” in the thread’s menu.',
@@ -181,7 +181,7 @@ export default {
   privacyThreadNotOwned: 'This thread is not in your mailbox.',
   privacyThreadNotShared: 'Your email isn’t shared with Customers.',
   privacyThreadOtherMailbox: 'This mailbox isn’t shared with Customers.',
-  privacyThreadNoTeam: 'Join a team to share email with Customers.',
+  privacyThreadNoTeam: 'Invite people to share email with Customers.',
   privacyThreadLoading: 'Checking email sharing with Customers…',
   privacyThreadLoadFailed:
     'Couldn’t check email sharing with Customers. Try again.',
@@ -220,7 +220,7 @@ export default {
   searchCompanies: 'Search companies…',
   contactEditFailed: 'Couldn’t save this change. Try again.',
   contactEmailConflict:
-    'This email is already associated with another contact in this team.',
+    'This email is already associated with another contact here.',
   contactEditConflict:
     'This change conflicts with an existing record or an archived company.',
   contactEditUnavailable:
@@ -255,13 +255,13 @@ export default {
   companyDomainTaken:
     '{{company}} already has this domain. Remove it there first.',
   companyDomainTakenArchived:
-    'An archived company already has this domain. A team admin can restore it or remove the domain from it.',
+    'An archived company already has this domain. An admin can restore it or remove the domain from it.',
   companyDomainInvalid:
     'This domain can’t be added. Enter a company domain such as example.com; personal email providers can’t be added.',
   companyDomainNamesCompany:
     'The company is named after this domain. Rename the company first.',
   companyDomainAdminRequired:
-    'Email sync is off for this company, so only a team admin can remove its domains.',
+    'Email sync is off for this company, so only an admin can remove its domains.',
   companyDomainUnavailable: 'This company is no longer available to edit.',
 
   navigation: 'Customers navigation',
@@ -297,7 +297,7 @@ export default {
   pipelineEntryEmpty: 'Empty',
   pipelinesNavigation: 'Customer pipelines',
   newPipeline: 'New pipeline',
-  pipelineTeam: 'Team',
+  pipelineTeam: 'Everyone',
   pipelinePrivate: 'Private',
   loadingPipelines: 'Loading pipelines…',
   pipelinesLoadFailed: 'Couldn’t load pipelines. Retry',
@@ -354,12 +354,12 @@ export default {
     'Couldn’t save requirements. Your selections are kept; try again.',
   savingRequirements: 'Saving…',
   saveRequirements: 'Save requirements',
-  privacyTeamTitle: 'Team blacklist',
+  privacyTeamTitle: 'Shared blacklist',
   privacyPersonalTitle: 'My blacklist',
   privacyTeamDescription:
     'Hides every thread with someone at these domains or their subdomains from everyone’s shared email, past and future. Only admins can remove a domain.',
   privacyPersonalDescription:
-    'Works like the team blacklist, for your email only. A teammate’s copy can still be shared.',
+    'Works like the shared blacklist, for your email only. Another member’s copy can still be shared.',
   privacyNoDomains: 'No domains blocked.',
   privacyRemove: 'Remove',
   privacyRemoveDomain: 'Remove {{domain}}',
@@ -369,7 +369,7 @@ export default {
   privacyOpenArchivedCompanyLabel: 'Open the archived company for {{domain}}',
   privacyArchivedCompanyConflict:
     'This domain’s company is archived. Restore the company first to remove this domain.',
-  privacyTeamDomainLabel: 'Domain to block for the team',
+  privacyTeamDomainLabel: 'Domain to block for everyone',
   privacyPersonalDomainLabel: 'Domain to block for my emails',
   privacyDomainPlaceholder: 'example.com',
   privacyCompanyMailboxDomain:
@@ -386,7 +386,7 @@ export default {
   privacyOn: 'Sharing on',
   privacyOff: 'Sharing off',
   privacyConsentDescription:
-    'Shares the full content of this mailbox’s past and future email with your team, except blocked threads. If you stop later, you can remove the companies and people only this mailbox added. Review both blacklists below first.',
+    'Shares the full content of this mailbox’s past and future email in Customers, except blocked threads. If you stop later, you can remove the companies and people only this mailbox added. Review both blacklists below first.',
   privacyStopDescription:
     'Stopping withdraws your email from Customers. You can then remove the companies and people only your mailbox added.',
   removalCompanies: {
@@ -520,10 +520,10 @@ export default {
   mergeSyncOn: 'Stays on for {{name}}',
   mergeSyncOff: 'Stays off for {{name}}',
   mergeSyncKeptOut: 'Mail from {{domains}} stays out',
-  mergeSharing: 'Teammates’ email sharing',
+  mergeSharing: 'Members’ email sharing',
   mergeSharingDescription: {
-    one: '{{count}} teammate shares mail from a company being merged.',
-    other: '{{count}} teammates share mail from a company being merged.',
+    one: '{{count}} member shares mail from a company being merged.',
+    other: '{{count}} members share mail from a company being merged.',
   },
   mergeSharingLabel: 'Their sharing',
   mergeSharingKeep: 'Keep sharing the same mail',
@@ -567,7 +567,7 @@ export default {
   mergeUnconfirmed:
     'We couldn’t confirm the merge. Merge again to finish it; it won’t run twice.',
   mergeAvailabilityUnknown:
-    'We couldn’t check whether merging is on for your team. Try again.',
+    'We couldn’t check whether merging is on for your account. Try again.',
   mergeReviewUnanswered: 'We couldn’t load the review. Try again.',
   mergeWaitingForConnection:
     'You’re offline. The merge finishes when you’re back online, and you can close this.',
@@ -578,14 +578,14 @@ export default {
     'We couldn’t confirm the merge into {{name}}. If they’re still listed separately, merge them again.',
   mergeStaleClosed:
     'Something changed since the review. Start the merge again.',
-  mergeRefusePermission: 'Only team admins and owners can merge companies.',
+  mergeRefusePermission: 'Only admins and owners can merge companies.',
   mergeRefuseUnavailable:
-    'Merging companies isn’t available for your team yet.',
+    'Merging companies isn’t available for your account yet.',
   mergeRefuseMissing: 'One of these companies no longer exists.',
   mergeRefuseArchived: 'One of these companies is archived. Restore it first.',
   mergeRefuseMerged: 'One of these companies was already merged into another.',
   mergeRefuseTooLarge:
-    'Keeping teammates’ sharing would need more rules than their sharing can hold. Choose to stop sharing it.',
+    'Keeping other members’ sharing would need more rules than their sharing can hold. Choose to stop sharing it.',
   mergeRefuseGeneric: 'These companies couldn’t be merged.',
   mergeDone: 'Companies merged',
   mergeDoneDetail: {
@@ -612,8 +612,8 @@ export default {
   mergeAddresses: 'Addresses',
   mergePeopleMovesNothing: 'Nothing else is attached to them.',
   mergePeopleSharingDescription: {
-    one: '{{count}} teammate shares mail from a person being merged.',
-    other: '{{count}} teammates share mail from a person being merged.',
+    one: '{{count}} member shares mail from a person being merged.',
+    other: '{{count}} members share mail from a person being merged.',
   },
   mergePeopleConfirm: {
     one: 'Merge {{count}} person',
@@ -625,9 +625,9 @@ export default {
     'Someone under another company with a work address, or no address, can’t change company in a merge. Merge their companies first, or keep someone filed under theirs.',
   mergeDifferentCompaniesPerson: '{{name}} in {{company}}',
   mergePeopleBlockedTitle: 'These people can’t be merged yet',
-  mergePeopleRefusePermission: 'Only team admins and owners can merge people.',
+  mergePeopleRefusePermission: 'Only admins and owners can merge people.',
   mergePeopleRefuseUnavailable:
-    'Merging people isn’t available for your team yet.',
+    'Merging people isn’t available for your account yet.',
   mergePeopleRefuseMissing: 'One of these people no longer exists.',
   mergePeopleRefuseArchived:
     'One of these people is archived. Restore them first.',

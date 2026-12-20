@@ -50,7 +50,7 @@ export default {
   quewdTasksEmpty: 'No Quewd Quews for this client.',
   quewdTaskLate: 'Late',
   quewdTaskNumber: '#{{number}}',
-  allTasks: 'Team',
+  allTasks: 'Everyone',
   createdByMe: 'Created by me',
   projects: 'Projects',
   myProjects: 'My projects',
@@ -61,7 +61,7 @@ export default {
   newProject: 'New project',
   recent: 'Recent',
   people: 'People',
-  teams: 'Teams',
+  teams: 'Groups',
   missed: 'Missed',
   unattended: 'Unattended',
   calls: 'Qonnect',
@@ -99,7 +99,7 @@ export default {
   showRemovedPeople: 'Show removed people',
   removedPeople: 'Removed people',
   removedPeopleDescription:
-    'Removed people in this team. Open a person and use Restore. People in hidden companies stay removed until their company is restored.',
+    'Removed people. Open a person and use Restore. People in hidden companies stay removed until their company is restored.',
   showActivePeople: 'Show active people',
 
   // List controls
@@ -174,9 +174,9 @@ export default {
   filterByTag: 'Filter by tag...',
   searchAssignees: 'Search assignees...',
   searchAssigneesLabel: 'Search assignees',
-  loadingTeamMembers: 'Loading team members…',
-  teamMembersUnavailable: 'Team members couldn’t be loaded.',
-  outsideYourTeam: 'Outside your team',
+  loadingTeamMembers: 'Loading members…',
+  teamMembersUnavailable: 'Members couldn’t be loaded.',
+  outsideYourTeam: 'Not a member',
   addAddress: 'Add {{email}}',
   inviteAddress: 'Invite {{email}}',
   addressWithoutAccountDescription:
@@ -214,7 +214,7 @@ export default {
   newViewDraft: 'New view, draft',
   newView: 'New view',
   draft: 'Draft',
-  sharedWithTeam: '{{name}}, shared with team',
+  sharedWithTeam: '{{name}}, shared with members',
   viewActions: 'Actions for {{name}}',
   savedViewWithStatus: '{{name}}, {{status}}',
   editView: 'Edit',

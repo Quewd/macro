@@ -461,9 +461,11 @@ export const useSettingsTabAvailable = () => {
       case 'Team':
       case 'Team Members':
       case 'Tags':
-      case 'Studio':
       case 'CRM':
         return true;
+      // Hidden until Studio has settings of its own: the page only described it.
+      case 'Studio':
+        return false;
       case 'Connected':
         return true;
       case 'Shortcuts':

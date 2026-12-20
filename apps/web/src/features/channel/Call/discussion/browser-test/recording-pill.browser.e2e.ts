@@ -92,10 +92,10 @@ test.describe('desktop', () => {
     await pill.click();
     await expect(page.getByText('After the Qonnect ends')).toBeVisible();
     await expect(choice(page, 'Share with channel')).toBeChecked();
-    await expect(choice(page, 'Share with team')).not.toBeChecked();
+    await expect(choice(page, 'Share with members')).not.toBeChecked();
     await expect(menuItem(page, 'Stop recording')).toBeVisible();
-    await choice(page, 'Share with team').click();
-    await expect(pill).toHaveText('Share with team');
+    await choice(page, 'Share with members').click();
+    await expect(pill).toHaveText('Share with members');
     await expect(pill).toHaveAccessibleName('Recording: Share with team');
   });
 
@@ -104,7 +104,7 @@ test.describe('desktop', () => {
   }) => {
     await open(page, 'recording=owner&sharing=team&recordingLatency=2500');
     const pill = barPill(page);
-    await expect(pill).toHaveText('Share with team', { timeout: 30_000 });
+    await expect(pill).toHaveText('Share with members', { timeout: 30_000 });
     await pill.click();
     await menuItem(page, 'Stop recording').click();
     await confirm(page, 'Stop recording');
@@ -115,7 +115,7 @@ test.describe('desktop', () => {
     await expect(pill).toHaveAttribute('aria-busy', 'true');
     await shot(page, 'pending-desktop');
     await pill.click();
-    await expect(choice(page, 'Share with team')).toBeVisible();
+    await expect(choice(page, 'Share with members')).toBeVisible();
     await expect(menuItem(page, 'Resume recording')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(pill).not.toHaveAttribute('aria-busy', 'true', {
@@ -131,14 +131,14 @@ test.describe('desktop', () => {
     await page.waitForTimeout(5_000);
     await expect(pill).toHaveText('Recording stopped');
     await pill.click();
-    await expect(choice(page, 'Share with team')).toBeChecked();
+    await expect(choice(page, 'Share with members')).toBeChecked();
     await expect(menuItem(page, 'Stop recording')).toHaveCount(0);
     await menuItem(page, 'Resume recording').click();
     await confirm(page, 'Resume');
 
     await expect(pill).toHaveText('Recording resumed');
     await expect(pill).toHaveAttribute('data-call-recording-pill', 'recording');
-    await expect(pill).toHaveText('Share with team', { timeout: 10_000 });
+    await expect(pill).toHaveText('Share with members', { timeout: 10_000 });
     await expect(topChip(page)).toHaveCount(0);
   });
 
@@ -147,9 +147,9 @@ test.describe('desktop', () => {
   }) => {
     await open(page, 'recording=participant&sharing=team');
     const pill = barPill(page);
-    await expect(pill).toHaveText('Share with team', { timeout: 30_000 });
+    await expect(pill).toHaveText('Share with members', { timeout: 30_000 });
     await pill.click();
-    await expect(choice(page, 'Share with team')).toBeVisible();
+    await expect(choice(page, 'Share with members')).toBeVisible();
     await expect(menuItem(page, 'Stop recording')).toHaveCount(0);
     await page.keyboard.press('Escape');
 
@@ -209,7 +209,7 @@ test('recording pill: phones keep the top chip and the island sharing control', 
     page.getByRole('radio', { name: 'Share with channel' })
   ).toBeChecked();
   await expect(
-    page.getByRole('radio', { name: 'Share with team' })
+    page.getByRole('radio', { name: 'Share with members' })
   ).toBeVisible();
 });
 
@@ -242,7 +242,7 @@ for (const theme of ['light', 'dark'] as const) {
       return;
     }
     const pill = barPill(page);
-    await expect(pill).toHaveText('Share with team', { timeout: 30_000 });
+    await expect(pill).toHaveText('Share with members', { timeout: 30_000 });
     await shot(page, name('recording'));
     await pill.click();
     await expect(menuItem(page, 'Stop recording')).toBeVisible();

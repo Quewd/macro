@@ -20,7 +20,7 @@ export default {
   recordSections: 'Switch view',
   recordSection: 'View: {{section}}',
   'record-overview': 'Overview',
-  'record-team': 'Team',
+  'record-team': 'Members',
   'record-emails': 'Emails',
   'record-files': 'Files',
   'record-tasks': 'Quews',

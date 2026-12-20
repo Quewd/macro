@@ -263,7 +263,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
   return (
     <>
       <SettingsPage
-        title="Team"
+        title="People"
         actions={
           <>
             <Show when={isOwner()}>
@@ -273,7 +273,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 onClick={() => setShowDeleteTeamModal(true)}
               >
                 <TrashIcon class="size-4" />
-                Delete Team
+                Delete
               </Button>
             </Show>
             <Show when={canLeave()}>
@@ -283,7 +283,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 onClick={() => setShowLeaveTeamModal(true)}
               >
                 <SignOutIcon class="size-4" />
-                Leave team
+                Leave
               </Button>
             </Show>
           </>
@@ -293,7 +293,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
           <SettingsCard>
             <SettingsRow
               label="Name"
-              description="What your team is called — shown in invitations and billing."
+              description="The name shown in invitations and billing."
               hideDescriptionOnMobile
             >
               <Show
@@ -301,7 +301,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 fallback={
                   <ReadOnlyField
                     value={props.team.name}
-                    tooltip="Only the team owner can change the team name."
+                    tooltip="Only the owner can change the name."
                   />
                 }
               >
@@ -320,7 +320,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                         e.currentTarget.blur();
                       }
                     }}
-                    placeholder="Enter team name"
+                    placeholder="Enter a name"
                     class="settings-input w-56 mobile:w-32"
                   />
                   <Show when={hasTeamNameChanged()}>
@@ -348,7 +348,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 fallback={
                   <ReadOnlyField
                     value={props.team.slug}
-                    tooltip="Only the team owner can change the team slug."
+                    tooltip="Only the owner can change the slug."
                   />
                 }
               >
@@ -368,7 +368,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                           e.currentTarget.blur();
                         }
                       }}
-                      placeholder="Enter team slug"
+                      placeholder="Enter a slug"
                       class="settings-input w-56 mobile:w-32"
                       aria-invalid={!!teamSlugError()}
                     />
@@ -450,14 +450,14 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               <XIcon class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
             </Dialog.CloseButton>
             <Dialog.Title as="span" class="text-sm font-medium p-0 m-0">
-              Delete Team
+              Delete
             </Dialog.Title>
           </Panel.Header>
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
               Are you sure you want to delete{' '}
               <span class="font-medium">{props.team.name}</span>? This action
-              cannot be undone and all team members will lose access.
+              cannot be undone and all members will lose access.
             </p>
             <p class="text-sm text-ink-muted">
               Type{' '}
@@ -488,7 +488,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               >
                 <Show
                   when={deleteTeamMutation.isPending}
-                  fallback="Delete Team"
+                  fallback="Delete"
                 >
                   <SpinnerIcon class="size-4 animate-spin" />
                 </Show>
@@ -510,14 +510,14 @@ export function TeamGeneral(props: { team: TeamSummary }) {
               <XIcon class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
             </Dialog.CloseButton>
             <Dialog.Title as="span" class="text-sm font-medium p-0 m-0">
-              Leave team
+              Leave
             </Dialog.Title>
           </Panel.Header>
           <Panel.Body class="p-3 flex flex-col gap-3">
             <p>
               Leave <span class="font-medium">{props.team.name}</span>? You will
-              lose access to its channels and anything shared only with the
-              team. A teammate can invite you back.
+              lose access to its channels and anything shared only with its
+              members. A member can invite you back.
             </p>
             <div class="flex justify-end gap-1 pt-2">
               <Button
@@ -532,7 +532,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 disabled={leaveTeamMutation.isPending}
                 onClick={handleLeaveTeam}
               >
-                <Show when={leaveTeamMutation.isPending} fallback="Leave team">
+                <Show when={leaveTeamMutation.isPending} fallback="Leave">
                   <SpinnerIcon class="size-4 animate-spin" />
                 </Show>
               </Button>

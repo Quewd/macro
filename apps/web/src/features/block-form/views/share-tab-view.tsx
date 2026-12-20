@@ -167,7 +167,7 @@ export function ShareTabView(props: {
           </label>
           <ToggleSwitch
             size="md"
-            label="Share responses with team"
+            label="Share responses with members"
             labelClass="text-sm text-ink"
             checked={form().responsesVisible}
             disabled={!isOwner() || pending()}

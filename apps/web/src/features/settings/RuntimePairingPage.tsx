@@ -210,7 +210,7 @@ export function RuntimePairingPage(props: {
                       name="harness-share"
                       value="team"
                       checked={share() === 'Team'}
-                      title="Team"
+                      title="Shared"
                       description={
                         canShareWithTeam()
                           ? 'Your team can run agents on this machine.'

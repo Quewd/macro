@@ -469,7 +469,7 @@ function TeamAccessSection(props: {
           when={props.wholeTeam}
           fallback={
             <>
-              <span class="font-medium">Team access</span>
+              <span class="font-medium">Members’ access</span>
               <p class="text-sm text-ink-muted">
                 Share this {props.teamShare.itemNoun} directly with the owner's
                 team.
@@ -491,7 +491,7 @@ function TeamAccessSection(props: {
           aria-label={
             props.wholeTeam
               ? `Access for everyone on ${props.teamShare.teamName}`
-              : 'Team access'
+              : 'Members’ access'
           }
           class="min-w-16.75 py-1 pl-2 pr-1 flex items-center gap-1"
         >
@@ -503,7 +503,7 @@ function TeamAccessSection(props: {
             aria-label={
               props.wholeTeam
                 ? `Access level for everyone on ${props.teamShare.teamName}`
-                : 'Team access level'
+                : 'Members’ access level'
             }
             value={teamShareScope()}
             onChange={(value) =>
@@ -776,7 +776,7 @@ function MobileShareDrawer(props: MobileShareDrawerProps) {
     )
       tabs.push({ value: 'link', label: 'Link' });
     if (teamShareOnOwnCard(props.itemType, props.teamShare))
-      tabs.push({ value: 'team', label: 'Team' });
+      tabs.push({ value: 'team', label: 'Members' });
     return tabs;
   });
 
@@ -1523,7 +1523,7 @@ export function ShareModal(props: ShareModalProps) {
         return;
       }
       if (result.isErr()) {
-        toast.alert('Couldn’t change team access', {
+        toast.alert('Couldn’t change members’ access', {
           subtext: 'Try again',
         });
         console.error(result);
@@ -1999,7 +1999,7 @@ export function ShareModal(props: ShareModalProps) {
             },
             {
               value: 'team',
-              label: 'Team',
+              label: 'Members',
               show: () => !!teamOnOwnTab(),
               content: () => (
                 <Show when={teamOnOwnTab()}>

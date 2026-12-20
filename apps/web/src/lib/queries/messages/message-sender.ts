@@ -58,8 +58,10 @@ export function getBotDisplayName(
 
   return (
     parsed.triggered_via ??
-    parsed.name ??
+    // First-party bots keep their product name ("iQ") whatever the server
+    // stored on the bot row.
     systemName ??
+    parsed.name ??
     bots.find((bot) => bot.id === parsed.id)?.name ??
     'Bot'
   );

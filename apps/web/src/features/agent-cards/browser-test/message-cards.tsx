@@ -217,7 +217,7 @@ function Fixture() {
                 <div class="w-full max-w-xl">
                   <MagicChipView
                     agentSessionId="session-running"
-                    header={{ agent: 'Quewd Agent', model: 'Opus' }}
+                    header={{ agent: 'iQ', model: 'Opus' }}
                     presentation={{
                       kind: 'working',
                       activity: {
@@ -234,7 +234,7 @@ function Fixture() {
                 <div class="w-full max-w-xl">
                   <MagicChipView
                     agentSessionId="session-done"
-                    header={{ agent: 'Quewd Agent', model: 'Opus' }}
+                    header={{ agent: 'iQ', model: 'Opus' }}
                     presentation={{
                       kind: 'settled',
                       markdown: 'Filed the invoice and paid it.',

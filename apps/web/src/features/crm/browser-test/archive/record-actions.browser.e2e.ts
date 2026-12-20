@@ -100,7 +100,7 @@ test('Email waits for an address and says what is missing', async ({
 }) => {
   for (const [kind, label, reason] of [
     ['contact', 'Contact details', 'Add an email address first'],
-    ['company', 'Company details', 'Add a person to email the team'],
+    ['company', 'Company details', 'Add a person to email them'],
   ]) {
     await page.goto(`/?kind=${kind}&empty`);
     const email = page

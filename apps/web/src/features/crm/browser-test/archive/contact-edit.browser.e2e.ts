@@ -610,7 +610,7 @@ test('several addresses: make primary, reject a duplicate, add, remove, and keep
   await input.fill('person2@example.com');
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText(
-    'This email is already associated with another contact in this team.'
+    'This email is already associated with another contact here.'
   );
   await expect(input).toHaveValue('person2@example.com');
   await input.fill('added@example.org');

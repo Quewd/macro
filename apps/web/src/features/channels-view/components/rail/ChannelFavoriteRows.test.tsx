@@ -1125,7 +1125,7 @@ describe('resizable chat sections', () => {
       <ResizableRailSection
         resizingEnabled
         section="team_channels"
-        label="Team channels"
+        label="Shared channels"
         open
         maxHeight={400}
         itemCount={count()}

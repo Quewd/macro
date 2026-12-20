@@ -548,7 +548,7 @@ test('a team without a paid plan is told so and sent to Billing', async ({
   await expect(alert).toBeVisible();
   await shoot(page, 'error-no-plan');
   await expect(alert).toHaveText(
-    'Computers need a paid Quewd plan. Your team does not have one yet.'
+    'Computers need a paid Quewd plan. Your account does not have one yet.'
   );
   // A 422 is final: no retries, and no retry offered.
   expect(calls).toBe(1);
@@ -574,7 +574,7 @@ test('a trialing team is told computers come after the trial', async ({
   await expect(alert).toBeVisible();
   await shoot(page, 'error-trial');
   await expect(alert).toHaveText(
-    'Computers can be added once your trial ends and your team is on a paid plan.'
+    'Computers can be added once your trial ends and your account is on a paid plan.'
   );
   await expect(
     dialog(page).getByRole('button', { name: 'Go to Billing' })
@@ -615,7 +615,7 @@ test('computers being unavailable, and a billing provider failure, each read as 
   status = 502;
   await dialog(page).getByRole('button', { name: 'Retry' }).click();
   await expect(alert).toHaveText(
-    "Couldn't check your team's plan. Try again in a moment."
+    "Couldn't check your account's plan. Try again in a moment."
   );
   await shoot(page, 'error-provider');
 });
@@ -885,7 +885,7 @@ test('a caller without rights to the computer is told so, with no Retry', async 
   );
 
   const why = dialog(page).getByText(
-    "You can't change this computer. Ask a team owner or admin."
+    "You can't change this computer. Ask an owner or admin."
   );
   await expect(why).toBeVisible({ timeout: 10_000 });
   await shoot(page, 'finish-forbidden');

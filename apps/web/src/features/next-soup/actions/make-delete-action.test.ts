@@ -515,7 +515,7 @@ describe('makeDeleteAction.canExecute', () => {
     });
     const blockChannel = buildEntityData({
       id: 'team-channel',
-      name: 'Team channel',
+      name: 'Shared channel',
       blockName: 'channel',
       channelType: 'team',
       teamId: 'team-a',

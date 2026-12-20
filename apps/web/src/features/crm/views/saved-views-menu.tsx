@@ -215,10 +215,10 @@ export function CompanyViewsMenu(
         </Dropdown.Group>
 
         <Dropdown.Group>
-          <Dropdown.GroupLabel>Team views</Dropdown.GroupLabel>
+          <Dropdown.GroupLabel>Shared views</Dropdown.GroupLabel>
           <For
             each={team.views()}
-            fallback={<EmptyViewsHint>No team views</EmptyViewsHint>}
+            fallback={<EmptyViewsHint>No shared views</EmptyViewsHint>}
           >
             {(view) => (
               <SavedViewRow

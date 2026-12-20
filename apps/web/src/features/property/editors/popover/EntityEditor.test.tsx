@@ -973,7 +973,7 @@ describe('people outside your team', () => {
         ?.getAttribute('data-entity-index')
     );
   const headedRow = () =>
-    screen.getByText('Outside your team').nextElementSibling;
+    screen.getByText('Not a member').nextElementSibling;
 
   it.each([EntityEditor, EntitySheetEditor])(
     'lists people who can open the task under their own heading, between the team and agents',
@@ -993,7 +993,7 @@ describe('people outside your team', () => {
       });
       await waitFor(() => expect(screen.queryByText('Teammate')).toBeNull());
       expect(screen.getByText(contractor)).toBeTruthy();
-      expect(screen.queryByText('Outside your team')).toBeNull();
+      expect(screen.queryByText('Not a member')).toBeNull();
     }
   );
 
@@ -1090,7 +1090,7 @@ describe('people outside your team', () => {
         { ...property, value: null },
         Editor
       );
-      expect(screen.queryByText('Outside your team')).toBeNull();
+      expect(screen.queryByText('Not a member')).toBeNull();
 
       setAccess({ ids: [contractorId], current: false });
       expect(headedRow()?.textContent).toContain(contractor);
@@ -1118,7 +1118,7 @@ describe('people outside your team', () => {
       { entityType: 'TASK', blockId: 'other-task-id' },
       { ...property, value: null }
     );
-    expect(screen.queryByText('Outside your team')).toBeNull();
+    expect(screen.queryByText('Not a member')).toBeNull();
     expect(screen.queryByText('Teammate')).toBeNull();
   });
 
@@ -1130,7 +1130,7 @@ describe('people outside your team', () => {
       { ...property, value: null }
     );
     expect(screen.getByText(contractor)).toBeTruthy();
-    expect(screen.queryByText('Outside your team')).toBeNull();
+    expect(screen.queryByText('Not a member')).toBeNull();
   });
 
   it('asks about no one outside the team in a custom people field', () => {
@@ -1144,7 +1144,7 @@ describe('people outside your team', () => {
         value: null,
       }
     );
-    expect(screen.queryByText('Outside your team')).toBeNull();
+    expect(screen.queryByText('Not a member')).toBeNull();
   });
 });
 

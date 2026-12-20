@@ -9,7 +9,7 @@ export default {
   intro:
     'Use this token to work in Quewd through the SDK. Save it now: it is shown only once.',
   teamJoinFailed:
-    'We couldn’t add you to the team that invited you. Reload this page to try again (your token stays the same), or join later from the link in your invite email.',
+    'We couldn’t add you to the account that invited you. Reload this page to try again (your token stays the same), or join later from the link in your invite email.',
   tokenLabel: 'SDK token',
   tokenIssued:
     'Your SDK token was shown the first time this page opened, and it still works. Lost it? Get a new one with the button below: the old token stops working at once. Or open the app below and create another in Settings → API Keys.',
