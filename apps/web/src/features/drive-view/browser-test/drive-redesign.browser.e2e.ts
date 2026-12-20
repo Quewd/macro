@@ -1088,10 +1088,10 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-quewd-search]')).toBeVisible();
   await expect(panel).toHaveCount(0);
-  // As in Drive, the results keep the Type, Owner and Date chips on top.
+  // Filters live in the panel and the controls menu, not on the results.
   await expect(
-    page.locator('[data-assets-results-chips] [data-assets-search-chip]')
-  ).toHaveCount(3);
+    page.locator('[data-quewd-search] [data-assets-search-chip]')
+  ).toHaveCount(0);
   await expect(
     page.locator('[data-uploads-search] [data-uploads-hit]', {
       hasText: 'Employee Handbook.pdf',

@@ -426,6 +426,7 @@ export default {
   importedDownload: 'Download',
   importedStarFailed: 'Could not change the star. Try again.',
   importedTrashed: '{{name}} moved to Trash',
+  importedTrashedMany: '{{count}} items moved to Trash',
   importedRestored: '{{name}} restored',
   importedTrashFailed: 'Could not move to Trash. Nothing was changed.',
   importedRestoreFailed: 'Could not restore. Nothing was changed.',

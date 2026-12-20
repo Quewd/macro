@@ -45,6 +45,7 @@ import {
   isImportedStarred,
   setImportedStar,
   setImportedTrashed,
+  trashImportedMany,
 } from './imported-shelf';
 import { type ImportedSort, importedSort, sortBy } from './imported-sort';
 
@@ -628,11 +629,7 @@ export function ImportedSelectionBar(props: {
       );
   };
   const trashAll = () => {
-    for (const target of targets())
-      fireAndForget(
-        setImportedTrashed(client, target.quewdId, target.name, true),
-        'quewd-trash-selected'
-      );
+    fireAndForget(trashImportedMany(client, targets()), 'quewd-trash-selected');
     clearImportedSelection();
   };
   const only = () => {

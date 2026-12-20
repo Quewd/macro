@@ -94,6 +94,28 @@ export async function setImportedTrashed(
   }
 }
 
+/** Moves several items to Trash in one change, with one message. */
+export async function trashImportedMany(
+  client: QueryClient,
+  items: readonly { quewdId: string; name: string }[]
+) {
+  const [first] = items;
+  if (!first) return;
+  try {
+    await applyChanges(
+      client,
+      items.map((item) => ({ quewdId: item.quewdId, trashed: true }))
+    );
+    toast.success(
+      items.length === 1
+        ? t('drive.importedTrashed', { name: first.name })
+        : t('drive.importedTrashedMany', { count: items.length })
+    );
+  } catch {
+    toast.failure(t('drive.importedTrashFailed'));
+  }
+}
+
 /** Downloads a folder as one zip, or says why it cannot. */
 export async function downloadImportedFolder(id: string, name: string) {
   toast.success(t('drive.folderZipPreparing', { name }));

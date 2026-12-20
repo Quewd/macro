@@ -13,7 +13,6 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { AssetsSearchChips } from './assets-search-chips';
 import { passesWhen, searchType, searchWhen } from './assets-search-state';
 import { type QuewdSearchHit, quewdDrive } from './drive-api';
 import { ImportedEditDialogs } from './imported-edit-ui';
@@ -134,14 +133,6 @@ export function QuewdSearchView(props: {
       data-quewd-search=""
     >
       <ImportedEditDialogs />
-      <div
-        role="group"
-        aria-label={t('drive.filterFiles')}
-        class="mb-3 flex flex-wrap items-center gap-2"
-        data-assets-results-chips=""
-      >
-        <AssetsSearchChips />
-      </div>
       <Switch>
         <Match when={search.isError}>
           <p class="text-xs text-ink-muted">{t('drive.searchFailed')}</p>
