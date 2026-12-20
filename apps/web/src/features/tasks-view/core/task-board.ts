@@ -14,26 +14,22 @@ export const TASK_BOARD_GROUP_OPTIONS: {
   label: string;
 }[] = [
   { id: 'status', label: 'Status' },
-  { id: 'priority', label: 'Priority' },
   { id: 'assignee', label: 'Assignee' },
   { id: 'project', label: 'Project' },
   { id: 'due_date', label: 'Due date' },
 ];
 
-/** List-only groupings display Status columns in the board layout. */
+/**
+ * List-only groupings display Status columns in the board layout. Boards
+ * never show Priority lanes (Eric 2026-12-19: "High Medium Low We don't
+ * need that"): a saved Priority board opens with Due date lanes, as the
+ * list's due windows do.
+ */
 export function toTaskBoardGrouping(groupBy: TaskGroupBy): TaskBoardGrouping {
   return match(groupBy)
     .with('none', 'date', 'start_date', () => 'status' as const)
-    .with(
-      'status',
-      'priority',
-      'assignee',
-      'project',
-      'due_date',
-      (grouping) => grouping
-    )
-    // The list's due windows show as the board's Due date lanes.
-    .with('due_window', () => 'due_date' as const)
+    .with('status', 'assignee', 'project', 'due_date', (grouping) => grouping)
+    .with('priority', 'due_window', () => 'due_date' as const)
     .exhaustive();
 }
 

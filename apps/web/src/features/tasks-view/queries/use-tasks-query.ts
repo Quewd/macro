@@ -16,10 +16,12 @@ import { withEntityNotifications } from '@app/features/soup/entity-notifications
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import {
   type EntityData,
+  getTaskDueDate,
   getTaskReferencedEntityIds,
   isTaskEntity,
   type TaskEntityWithProperties,
   taskCustomPropertyReferences,
+  taskDueHasTime,
 } from '@entity';
 import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { toPropertyDefinitionDomain } from '@property/utils/transforms';
@@ -27,9 +29,17 @@ import { useListPropertiesQuery } from '@queries/properties/definitions';
 import { createGroupedSoupQueries } from '@queries/soup/grouped/create-grouped-soup-queries';
 import { type SoupEntityFilter, useSoupItemsQuery } from '@queries/soup/items';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
-import { type Accessor, createMemo } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from 'solid-js';
 import { sortTasks } from '../constants';
-import { taskDueWindowLabel } from '../core/task-card-face';
+import {
+  moveLateTasksToOverdue,
+  taskDueWindowLabel,
+} from '../core/task-card-face';
 import {
   type DateBucketBoundaries,
   TASK_DUE_DATE_BUCKETS,
@@ -391,6 +401,39 @@ export function useTasksDataSource(
     return results;
   }, []);
 
+  // A timed task whose due time passes moves from "Due in the next 24 hours"
+  // to Overdue within a minute; the server cannot tell it from a whole-day
+  // task due today.
+  const [minute, setMinute] = createSignal(Date.now());
+  const minuteTimer = setInterval(() => setMinute(Date.now()), 60_000);
+  onCleanup(() => clearInterval(minuteTimer));
+  const isLateTimedTask = (task: TaskEntityWithProperties) => {
+    if (!taskDueHasTime(task)) return false;
+    const due = Date.parse(getTaskDueDate(task) ?? '');
+    return Number.isFinite(due) && due <= minute();
+  };
+  const withLateTasksOverdue = (
+    groups: SoupGroup<TaskEntityWithProperties>[]
+  ) =>
+    moveLateTasksToOverdue(groups, isLateTimedTask, () => ({
+      id: 'overdue',
+      label: taskDueWindowLabel('overdue') ?? 'Overdue',
+      entities: [],
+      count: 0,
+    })).map((group) =>
+      group.id === 'overdue'
+        ? {
+            ...group,
+            entities: sortTasks(
+              group.entities,
+              state.sort,
+              propertyDefinitions(),
+              timeZone()
+            ),
+          }
+        : group
+    );
+
   const builtRows = createMemo<SoupRow<TaskEntityWithProperties>[]>(
     (previous) => {
       if (
@@ -445,7 +488,11 @@ export function useTasksDataSource(
         taskGroups.push(taskGroup);
       }
 
-      return buildGroupedSoupRows(taskGroups);
+      return buildGroupedSoupRows(
+        state.groupBy === 'due_window'
+          ? withLateTasksOverdue(taskGroups)
+          : taskGroups
+      );
     },
     []
   );

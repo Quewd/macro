@@ -11,6 +11,7 @@ import { For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { TaskGroupHeader } from '../components/task-list/TaskGroupHeader';
 import {
+  moveLateTasksToOverdue,
   TASK_DUE_WINDOWS,
   taskCardDueLine,
   taskDueWindow,
@@ -31,19 +32,31 @@ const TASKS: { name: string; due?: number }[] = [
   { name: 'Undated' },
 ];
 
+type Task = (typeof TASKS)[number];
+const windowOf = (task: Task) =>
+  taskDueWindow(
+    task.due === undefined ? undefined : new Date(task.due).toISOString(),
+    TODAY,
+    CLOCK
+  );
+// Server buckets first, then the client move of passed timed tasks.
+const GROUPS = moveLateTasksToOverdue(
+  TASK_DUE_WINDOWS.map((bucket) => ({
+    id: bucket.id,
+    label: bucket.label,
+    entities: TASKS.filter((task) => windowOf(task) === bucket.id),
+  })),
+  (task: Task) => task.due !== undefined && task.due <= NOW,
+  () => ({ id: 'overdue', label: 'Overdue', entities: [] as Task[] })
+);
+
 function Fixture() {
-  const windowOf = (task: (typeof TASKS)[number]) =>
-    taskDueWindow(
-      task.due === undefined ? undefined : new Date(task.due).toISOString(),
-      TODAY,
-      CLOCK
-    );
   return (
     <main class="mx-auto max-w-[640px] text-ink">
       <div class="quew-card-list" role="grid" aria-label="Tasks by due window">
-        <For each={[...TASK_DUE_WINDOWS]}>
+        <For each={GROUPS}>
           {(bucket) => {
-            const items = TASKS.filter((task) => windowOf(task) === bucket.id);
+            const items = bucket.entities;
             return (
               <section aria-label={bucket.label}>
                 <TaskGroupHeader

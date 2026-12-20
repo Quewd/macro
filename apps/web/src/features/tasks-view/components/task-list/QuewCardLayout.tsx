@@ -243,7 +243,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     });
   };
 
-  // Where the Overdue window ends, so the card and its group agree.
+  // Today's start, for whole-day countdowns in days.
   const todayStart = () => Date.parse(props.calendar().boundaries.today);
   const dueLine = createMemo(() =>
     taskCardDueLine({
@@ -259,7 +259,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       status: statusKind(),
       deadline: clockStopped() ? null : deadline(),
       now: props.now(),
-      todayStart: todayStart(),
     })
   );
   // The line under the title: when the task is due, in words.

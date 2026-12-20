@@ -38,10 +38,12 @@ for (const mobile of [false, true]) {
       await expect(section('Due in the next 24 hours')).toContainText(
         'Due in 2h 00m'
       );
-      await expect(section('Due in the next 24 hours')).toContainText(
-        'Due 3h 00m ago'
+      // A timed task whose due time passed sits under Overdue.
+      await expect(section('Overdue')).toContainText('Due this morning');
+      await expect(section('Overdue')).toContainText('Overdue by 3h 00m');
+      await expect(section('Due in the next 24 hours')).not.toContainText(
+        'Due this morning'
       );
-      await expect(section('Overdue')).not.toContainText('Due this morning');
       await expect(section('Due in the next 2\u20135 days')).toContainText(
         'Due in 4 days'
       );

@@ -2,6 +2,7 @@ import { normalizeFacetSelection } from '@app/features/soup/filters/facets';
 import { type Accessor, createEffect, on } from 'solid-js';
 import { produce, type SetStoreFunction, type Store } from 'solid-js/store';
 import { isTaskDateSort, TASK_DEFAULT_GROUP_BY } from '../constants';
+import { taskListGroupBy } from '../core/task-card-face';
 import { DEFAULT_TASK_FACET_SELECTION } from '../filters/task-facets';
 import type { TasksTabSearchParams } from '../tasks-tab-search';
 import type { TaskSortId, TasksTab, TasksViewState } from '../types';
@@ -27,6 +28,11 @@ export function createTasksViewSearch(options: {
   const entryLayout = state.layout;
   const entryDueDate = state.dueDate ? { ...state.dueDate } : undefined;
   const entryStartDate = state.startDate ? { ...state.startDate } : undefined;
+
+  const restoredGroupBy = (tab: TasksTab, savedViewInUrl: boolean) => {
+    if (state.savedViewActive || savedViewInUrl) return state.groupBy;
+    return tab === entryTab ? entryGroupBy : TASK_DEFAULT_GROUP_BY[tab];
+  };
 
   createEffect(
     on(
@@ -90,13 +96,11 @@ export function createTasksViewSearch(options: {
               requestedLayout === 'calendar'
                 ? requestedLayout
                 : 'list';
-            draft.groupBy =
-              groupBy ??
-              (draft.savedViewActive || search.savedView
-                ? draft.groupBy
-                : tab === entryTab
-                  ? entryGroupBy
-                  : TASK_DEFAULT_GROUP_BY[tab]);
+            // Priority grouping is gone: a URL, snapshot or saved view that
+            // still names it restores as due windows.
+            draft.groupBy = taskListGroupBy(
+              groupBy ?? restoredGroupBy(tab, Boolean(search.savedView))
+            );
             const reversed =
               !(sort && isTaskDateSort(sort)) && sortReversed === 'true';
             if (!savedViewActive) {

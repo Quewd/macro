@@ -110,7 +110,7 @@ it('restores layout and controls from URL history without losing entry-only stat
 });
 
 it('keeps project controls independent from the parent Tasks URL and tab', () => {
-  const parent = setup({ search: { groupBy: 'priority' } });
+  const parent = setup({ search: { groupBy: 'project' } });
   const project = setup({
     state: { tab: 'team-tasks', groupBy: 'status' },
     scopedTab: 'team-tasks',
@@ -128,7 +128,7 @@ it('keeps project controls independent from the parent Tasks URL and tab', () =>
     sortReversed: 'true',
   });
   expect(parent.state.layout).toBe('list');
-  expect(parent.state.groupBy).toBe('priority');
+  expect(parent.state.groupBy).toBe('project');
   expect(parent.state.sort).toEqual([{ id: 'updated_at' }]);
   expect(parent.writeSearch).not.toHaveBeenCalled();
 

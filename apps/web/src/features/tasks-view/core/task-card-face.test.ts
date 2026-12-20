@@ -7,6 +7,7 @@ import {
   taskDueWindow,
   taskDueWindowClock,
   taskDueWindowRanges,
+  moveLateTasksToOverdue,
   taskListGroupBy,
 } from './task-card-face';
 
@@ -78,6 +79,48 @@ describe('task due windows (must not break)', () => {
   });
 });
 
+describe('moveLateTasksToOverdue (must not break)', () => {
+  type Row = { id: string; due: number; timed: boolean };
+  const isLate = (row: Row) => row.timed && row.due <= NOW;
+  const group = (id: string, entities: Row[], count = entities.length) => ({
+    id,
+    label: id,
+    entities,
+    count,
+  });
+  const empty = () => group('overdue', []);
+  it('a timed task whose due time passed shows under Overdue, never next 24 hours', () => {
+    const morning = { id: 'morning', due: NOW - 3 * HOUR, timed: true };
+    const wholeDay = { id: 'whole-day', due: Date.parse(TODAY), timed: false };
+    const soon = { id: 'soon', due: NOW + 2 * HOUR, timed: true };
+    const old = { id: 'old', due: NOW - 2 * DAY, timed: true };
+    const groups = moveLateTasksToOverdue(
+      [group('overdue', [old]), group('next_24_hours', [morning, wholeDay, soon]), group('later', [])],
+      isLate,
+      empty
+    );
+    expect(groups.map((item) => [item.id, item.entities.map((row) => row.id), item.count])).toEqual([
+      ['overdue', ['old', 'morning'], 2],
+      ['next_24_hours', ['whole-day', 'soon'], 2],
+      ['later', [], 0],
+    ]);
+  });
+  it('creates Overdue first and drops an emptied next 24 hours group', () => {
+    const morning = { id: 'morning', due: NOW - HOUR, timed: true };
+    const groups = moveLateTasksToOverdue(
+      [group('next_24_hours', [morning]), group('later', [])],
+      isLate,
+      empty
+    );
+    expect(groups.map((item) => item.id)).toEqual(['overdue', 'later']);
+    expect(groups[0]?.entities).toEqual([morning]);
+  });
+  it('leaves the groups alone when nothing is late', () => {
+    const groups = [group('next_24_hours', [{ id: 'soon', due: NOW + HOUR, timed: true }])];
+    expect(moveLateTasksToOverdue(groups, isLate, empty)).toBe(groups);
+  });
+});
+
 describe('taskListGroupBy', () => {
   it('a list never groups by priority', () => {
     expect(taskListGroupBy('priority')).toBe('due_window');
@@ -115,7 +158,7 @@ describe('taskCardDueLine', () => {
       tone: 'late',
     });
     expect(line('not_started', NOW - (3 * HOUR + 10 * MINUTE))).toEqual({
-      text: 'Due 3h 10m ago',
+      text: 'Overdue by 3h 10m',
       tone: 'late',
     });
     expect(line('in_review', NOW - DAY)).toEqual({
@@ -157,8 +200,7 @@ describe('taskCardStatusPill', () => {
     status: Parameters<typeof taskCardStatusPill>[0]['status'],
     deadline: number | null = NOW + HOUR
   ) =>
-    taskCardStatusPill({ status, deadline, now: NOW, todayStart: TODAY_START })
-      .label;
+    taskCardStatusPill({ status, deadline, now: NOW }).label;
   it('names the status in caps', () => {
     expect(pill('not_started')).toBe('NOT STARTED');
     expect(pill(undefined)).toBe('NOT STARTED');
@@ -166,11 +208,9 @@ describe('taskCardStatusPill', () => {
     expect(pill('in_review')).toBe('IN REVIEW');
     expect(pill('completed', NOW - HOUR)).toBe('COMPLETED');
   });
-  it('reads OVERDUE exactly when the task sits in the Overdue window', () => {
-    for (const deadline of [NOW - DAY, NOW - 3 * HOUR, NOW + HOUR]) {
-      const inOverdue = taskDueWindow(at(deadline), TODAY, CLOCK) === 'overdue';
-      expect(pill('in_progress', deadline) === 'OVERDUE').toBe(inOverdue);
-    }
-    expect(pill('in_progress', NOW - 3 * HOUR)).toBe('DUE TODAY');
+  it('reads OVERDUE once the deadline has passed, as the task moves to Overdue', () => {
+    expect(pill('in_progress', NOW - DAY)).toBe('OVERDUE');
+    expect(pill('in_progress', NOW - 3 * HOUR)).toBe('OVERDUE');
+    expect(pill('in_progress', NOW + HOUR)).toBe('IN PROGRESS');
   });
 });

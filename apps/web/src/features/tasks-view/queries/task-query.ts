@@ -33,9 +33,10 @@ import {
   taskSortDirection,
 } from '../constants';
 import { taskDueWindowRanges } from '../core/task-card-face';
-import type {
-  DateBucketBoundaries,
-  TaskDatePredicate,
+import {
+  createDateBucketBoundaries,
+  type DateBucketBoundaries,
+  type TaskDatePredicate,
 } from '../core/task-due-date';
 import {
   EMPTY_TASK_FACET_CONTEXT,
@@ -99,16 +100,22 @@ export const taskGroupByField = (
       };
     }
     case 'due_window': {
-      if (!calendar)
-        throw new Error('Date grouping requires date-bucket boundaries');
+      // Due windows are the default grouping, so a caller without boundaries
+      // gets today's in the browser's zone rather than an error.
+      const boundaries =
+        calendar ??
+        createDateBucketBoundaries(
+          new Date(),
+          Intl.DateTimeFormat().resolvedOptions().timeZone
+        );
       return {
         type: 'property',
         propertyDefinitionId: SYSTEM_PROPERTY_IDS.DUE_DATE,
         bucketing: {
           type: 'date_ranges',
           ranges: taskDueWindowRanges(
-            calendar.boundaries.today,
-            calendar.windowClock ?? Date.parse(calendar.boundaries.today)
+            boundaries.boundaries.today,
+            boundaries.windowClock ?? Date.parse(boundaries.boundaries.today)
           ),
           missingValueBucketKey: 'no_due_date',
         },

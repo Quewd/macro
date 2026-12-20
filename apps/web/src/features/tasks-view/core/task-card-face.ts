@@ -80,6 +80,53 @@ export function taskDueWindow(
   return 'later';
 }
 
+export type TaskDueWindowGroup<T> = {
+  id: string;
+  label: string;
+  entities: T[];
+  count?: number;
+};
+
+/**
+ * Moves tasks whose due time has passed out of "Due in the next 24 hours"
+ * into Overdue, after the groups load. The server buckets by the stored
+ * instant and cannot tell a timed task from a whole-day task due today, so
+ * this runs on the client; `isLate` is true only for timed tasks whose due
+ * time is at or before now. Overdue stays first; an emptied next 24 hours
+ * group with nothing more to load is dropped.
+ */
+export function moveLateTasksToOverdue<T, G extends TaskDueWindowGroup<T>>(
+  groups: G[],
+  isLate: (task: T) => boolean,
+  emptyOverdue: () => G
+): G[] {
+  const next = groups.find((group) => group.id === 'next_24_hours');
+  if (!next) return groups;
+  const late = next.entities.filter(isLate);
+  if (late.length === 0) return groups;
+  const overdue = groups.find((group) => group.id === 'overdue') ?? emptyOverdue();
+  const shift = (count: number | undefined, by: number) =>
+    count === undefined ? undefined : Math.max(0, count + by);
+  const movedOverdue: G = {
+    ...overdue,
+    entities: [...overdue.entities, ...late],
+    count: shift(overdue.count, late.length),
+  };
+  const movedNext: G = {
+    ...next,
+    entities: next.entities.filter((task) => !isLate(task)),
+    count: shift(next.count, -late.length),
+  };
+  const keepNext =
+    movedNext.entities.length > 0 || (movedNext.count ?? 0) > 0;
+  const rest = groups.flatMap((group) => {
+    if (group.id === 'overdue') return [];
+    if (group === next) return keepNext ? [movedNext] : [];
+    return [group];
+  });
+  return [movedOverdue, ...rest];
+}
+
 export function taskDueWindowLabel(key: string): string | undefined {
   return TASK_DUE_WINDOWS.find((window) => window.id === key)?.label;
 }
@@ -117,10 +164,9 @@ export type TaskCardDueLine = {
 };
 
 /**
- * The card's bold bottom line: the countdown, or why there is none. A task
- * is late (red, OVERDUE) once its deadline is before `todayStart`, the same
- * edge as the Overdue window; one due earlier today counts up in the next 24
- * hours window ("Due 5h 20m ago"). In review stops the clock.
+ * The card's bold bottom line: the countdown, or why there is none. Once the
+ * deadline passes the task is late (red, OVERDUE) and sits under Overdue
+ * (`moveLateTasksToOverdue`). In review stops the clock.
  */
 export function taskCardDueLine(input: {
   status: TaskCardStatus | undefined;
@@ -142,10 +188,8 @@ export function taskCardDueLine(input: {
     return { text: 'No due date', tone: 'muted' };
   const left = input.deadline - input.now;
   if (input.wholeDay) return wholeDayLine(input.deadline, input.todayStart);
-  if (input.deadline < input.todayStart)
-    return { text: `Overdue by ${taskCardDuration(left)}`, tone: 'late' };
   if (left <= 0)
-    return { text: `Due ${taskCardDuration(left)} ago`, tone: 'late' };
+    return { text: `Overdue by ${taskCardDuration(left)}`, tone: 'late' };
   return { text: `Due in ${taskCardDuration(left)}`, tone: 'normal' };
 }
 
@@ -170,20 +214,17 @@ export type TaskCardPill = {
   tone: 'late' | 'progress' | 'review' | 'done' | 'muted';
 };
 
-/** The caps status pill: OVERDUE only for tasks in the Overdue window. */
+/** The caps status pill: OVERDUE once the deadline has passed. */
 export function taskCardStatusPill(input: {
   status: TaskCardStatus | undefined;
   deadline: number | null;
   now: number;
-  todayStart: number;
 }): TaskCardPill {
   if (input.status === 'completed') return { label: 'COMPLETED', tone: 'done' };
   if (input.status === 'canceled') return { label: 'CANCELED', tone: 'muted' };
   if (input.status === 'in_review') return { label: 'IN REVIEW', tone: 'review' };
-  if (input.deadline !== null && input.deadline < input.todayStart)
-    return { label: 'OVERDUE', tone: 'late' };
   if (input.deadline !== null && input.deadline <= input.now)
-    return { label: 'DUE TODAY', tone: 'late' };
+    return { label: 'OVERDUE', tone: 'late' };
   if (input.status === 'in_progress')
     return { label: 'IN PROGRESS', tone: 'progress' };
   return { label: 'NOT STARTED', tone: 'muted' };

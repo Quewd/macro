@@ -21,6 +21,14 @@ export function getTaskDueDate(
   return getTaskDate(entity, SYSTEM_PROPERTY_IDS.DUE_DATE);
 }
 
+/** Whether the due date carries a time of day, not just a calendar day. */
+export function taskDueHasTime(entity: TaskEntityWithProperties): boolean {
+  const value = entity.properties?.find(
+    (property) => property.definition.id === SYSTEM_PROPERTY_IDS.DUE_DATE
+  )?.value;
+  return value?.type === 'Date' && value.has_time === true;
+}
+
 /** The stored start-date instant; absent and cleared DATE values are undated. */
 export function getTaskStartDate(
   entity: TaskEntityWithProperties

@@ -77,6 +77,7 @@ export {
   getTaskReferencedEntityIds,
   getTaskStatusOptionId,
   taskCustomPropertyReferences,
+  taskDueHasTime,
 } from './utils/task-properties';
 export {
   formatDateAndTime,

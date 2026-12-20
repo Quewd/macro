@@ -39,12 +39,6 @@ const DAY_TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
-function startOfToday() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return today.getTime();
-}
-
 function findProperty(properties: Property[], definitionId: string) {
   return properties.find(
     (property) => property.propertyDefinitionId === definitionId
@@ -123,7 +117,6 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       status: statusKind(),
       deadline: deadline(),
       now: now(),
-      todayStart: startOfToday(),
     });
   const dueText = () => {
     const value = due();
