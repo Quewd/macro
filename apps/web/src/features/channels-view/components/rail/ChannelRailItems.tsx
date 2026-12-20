@@ -354,7 +354,7 @@ export function ConversationCard(props: ConversationCardProps) {
             <span
               class={cn(
                 'min-w-0 flex-1 truncate text-sm font-bold',
-                chosen() ? 'text-white' : 'text-ink'
+                chosen() ? 'text-on-accent' : 'text-ink'
               )}
             >
               {props.channel.name}
@@ -378,7 +378,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   <span
                     class={cn(
                       'shrink-0 text-xs',
-                      chosen() ? 'text-white/80' : 'text-ink-extra-muted'
+                      chosen() ? 'text-on-accent/80' : 'text-ink-extra-muted'
                     )}
                   >
                     {formatInboxTime(createdAt())}
@@ -393,7 +393,7 @@ export function ConversationCard(props: ConversationCardProps) {
               <span
                 class={cn(
                   'flex min-w-0 items-center gap-2 text-xxs leading-4',
-                  chosen() ? 'text-white/80' : 'text-ink-extra-muted'
+                  chosen() ? 'text-on-accent/80' : 'text-ink-extra-muted'
                 )}
               >
                 <Show when={latestRootMessage()?.threadId}>
@@ -428,7 +428,7 @@ export function ConversationCard(props: ConversationCardProps) {
                         // Mentions and links keep no colour of their own on
                         // the blue row.
                         chosen()
-                          ? 'text-white/80 [&_*]:bg-transparent! [&_*]:text-inherit!'
+                          ? 'text-on-accent/80 [&_*]:bg-transparent! [&_*]:text-inherit!'
                           : 'text-ink-muted'
                       )}
                     >
@@ -454,7 +454,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   <span
                     class={cn(
                       'min-w-0 flex-1',
-                      chosen() ? 'text-white/80' : 'text-ink-extra-muted'
+                      chosen() ? 'text-on-accent/80' : 'text-ink-extra-muted'
                     )}
                   >
                     Send the first message

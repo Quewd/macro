@@ -566,6 +566,12 @@ body.tauri-ios {
   --color-list-row-hover: color-mix(in srgb, var(--color-list-row) 97%, var(--color-content-0));
   --color-row-press: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
   --color-row-selected: color-mix(in srgb, var(--color-list-row) 80%, var(--color-accent));
+  /* Fixed inks that do not follow the theme: white type on the brand blue,
+     on a chosen row and on media (`text-on-accent`), and the black behind
+     media and dimming overlays (`bg-scrim`, `bg-scrim/60`). The default
+     palette is off, so `text-white` / `bg-black` would paint nothing. */
+  --color-on-accent: white;
+  --color-scrim: black;
   /* Status: a passed due date reads as a soft red everywhere. */
   --color-overdue: var(--color-failure);
   --color-overdue-ink: var(--color-failure-ink);

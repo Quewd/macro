@@ -25,7 +25,7 @@ import {
   SkillBadge,
   useMarkdownHeaderEntity,
 } from '../shared/markdown-header-parts';
-import { TaskHeaderRow } from '../task-header-row';
+import { TaskHeaderRow } from '../shared/task-header-row';
 
 /**
  * The title menu rows of the mobile header. Phones offer no version history,

@@ -6,11 +6,11 @@ export type BubbleSender = 'me' | 'claude' | 'chatgpt' | 'other';
 
 const tones: Record<BubbleSender, string> = {
   // Quewd azure, the brand's bright blue (Send's face), not the deep navy end.
-  me: 'bg-(--quewd-brand-azure) text-white',
-  claude: 'bg-brand-claude-strong text-white',
+  me: 'bg-(--quewd-brand-azure) text-on-accent',
+  claude: 'bg-brand-claude-strong text-on-accent',
   // White in the dark theme, black in the light one.
   chatgpt:
-    'bg-white text-black [[data-theme-light=true]_&]:bg-black [[data-theme-light=true]_&]:text-white',
+    'bg-on-accent text-scrim [[data-theme-light=true]_&]:bg-scrim [[data-theme-light=true]_&]:text-on-accent',
   other: 'bg-ink/10 text-ink',
 };
 

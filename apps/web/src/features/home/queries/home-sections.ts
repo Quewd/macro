@@ -59,7 +59,7 @@ function sortRecents<T extends HomeSectionEntity>(
         })
       )
     )
-    .exhaustive();
+    .exhaustive(() => entities);
 }
 
 /**

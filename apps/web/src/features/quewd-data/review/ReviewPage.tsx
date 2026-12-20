@@ -1,6 +1,7 @@
 import { DesktopDragStrip } from '@app/components/app/DesktopDragStrip';
 import { t } from '@app/lib/i18n';
 import { hasLoginCookie } from '@core/util/cookies';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { isTauri } from '@core/util/platform';
 import { storageServiceClient } from '@service-storage/client';
 import { useNavigate } from '@solidjs/router';
@@ -268,7 +269,7 @@ export function ReviewPage(props: { id: string }) {
             <Button
               variant="ghost"
               size="md"
-              onClick={() => void share()}
+              onClick={() => fireAndForget(share(), 'ReviewPage')}
               data-testid="review-share"
             >
               {t('drive.reviewShare')}
@@ -304,7 +305,9 @@ export function ReviewPage(props: { id: string }) {
                 onLoadedMetadata={(event) => {
                   if (resumeAt) event.currentTarget.currentTime = resumeAt;
                 }}
-                onError={(event) => void onVideoError(event.currentTarget)}
+                onError={(event) =>
+                  fireAndForget(onVideoError(event.currentTarget), 'ReviewPage')
+                }
               />
             </Match>
             <Match when={reviewKind(url()) === 'image'}>
@@ -348,7 +351,7 @@ export function ReviewPage(props: { id: string }) {
                 }
                 size="md"
                 aria-pressed={draft.number === shown()?.number}
-                onClick={() => void show(draft)}
+                onClick={() => fireAndForget(show(draft), 'ReviewPage')}
               >
                 v{draft.number}
               </Button>
@@ -420,7 +423,9 @@ export function ReviewPage(props: { id: string }) {
                     type="button"
                     class="shrink-0 text-ink-muted hover:text-ink"
                     aria-label={t('drive.reviewCommentDelete')}
-                    onClick={() => void remove(comment.id)}
+                    onClick={() =>
+                      fireAndForget(remove(comment.id), 'ReviewPage')
+                    }
                   >
                     ×
                   </button>

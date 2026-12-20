@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { paneGoBack } from '@components/app/split-layout/pane-back';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { useQuipThreadQuery } from '@queries/quips/quips';
 import { Button } from '@ui/components/Button';
 import { For, Match, Show, Switch } from 'solid-js';
@@ -66,7 +67,9 @@ export function ThreadView(props: { quipId: string }) {
                     variant="ghost"
                     size="sm"
                     disabled={thread.isFetchingNextPage}
-                    onClick={() => void thread.fetchNextPage()}
+                    onClick={() =>
+                      fireAndForget(thread.fetchNextPage(), 'thread-view')
+                    }
                   >
                     {t('quips.showMore')}
                   </Button>

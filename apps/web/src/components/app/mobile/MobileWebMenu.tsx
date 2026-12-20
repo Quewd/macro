@@ -247,9 +247,9 @@ export function MobileWebMenu() {
           <MobileDrawer.Overlay />
           <MobileDrawer.Content
             aria-label={t('nav.sidebar')}
-            opaque
+            opaque="panel"
             data-mobile-web-menu=""
-            class="w-[min(320px,calc(100vw-84px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
+            class="w-[min(320px,calc(100vw-84px))] border-r-0 pt-(--safe-top)"
           >
             <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
               <span class="sidebar-title font-semibold text-ink">Quewd</span>

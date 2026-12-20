@@ -86,7 +86,7 @@ export function PromptAttachments(props: { parts: MessagePart[] }) {
                     muted
                     class="size-full object-cover"
                   />
-                  <PlayIcon class="absolute size-7 text-white drop-shadow" />
+                  <PlayIcon class="absolute size-7 text-on-accent drop-shadow" />
                 </Show>
               </button>
             </Show>

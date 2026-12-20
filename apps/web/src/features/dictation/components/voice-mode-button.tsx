@@ -26,7 +26,7 @@ export function VoiceModeButton(props: {
       class={cn(
         'quewd-send-blue border-0 rounded-full',
         'transition-transform ease-in-out duration-150 active:not-disabled:scale-95',
-        'data-disabled:opacity-80 data-disabled:text-white!',
+        'data-disabled:opacity-80 data-disabled:text-on-accent!',
         props.voice.listening() &&
           'motion-safe:animate-pulse ring-4 ring-(--quewd-brand-cyan)/30'
       )}

@@ -39,7 +39,9 @@ function memoryStore() {
   const data = new Map<string, string>();
   return {
     getItem: (key: string) => data.get(key) ?? null,
-    setItem: (key: string, value: string) => void data.set(key, value),
+    setItem: (key: string, value: string) => {
+      void data.set(key, value);
+    },
   };
 }
 
@@ -133,7 +135,9 @@ describe('sending the list', () => {
     const writes: string[] = [];
     const store = {
       getItem: () => null,
-      setItem: (_key: string, value: string) => void writes.push(value),
+      setItem: (_key: string, value: string) => {
+        void writes.push(value);
+      },
     };
     const save = createCacheWriter(store);
     save([mac]);

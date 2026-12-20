@@ -72,7 +72,10 @@ export function UpdateButton(props: { update: () => AppUpdate }) {
           <DownloadIcon class="size-4" aria-hidden="true" />
         </span>
       </Popover.Trigger>
-      <Popover.Content class="w-64 p-4" aria-busy={props.update().busy}>
+      <Popover.Content
+        class="z-modal! w-64 p-4"
+        aria-busy={props.update().busy}
+      >
         <Popover.Title class="text-sm font-semibold text-ink">
           {props.update().title}
         </Popover.Title>

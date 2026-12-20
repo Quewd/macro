@@ -79,7 +79,7 @@ export function QHero(props: { mark?: JSX.Element }) {
         ref={follow}
         data-q-wash=""
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-black/60 to-transparent"
+        class="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-scrim/60 to-transparent"
       />
       {/* Over the title bar, which would otherwise take iQ's clicks. */}
       <Show when={panel?.panelRef()} fallback={<Hero mark={props.mark} />}>

@@ -4,7 +4,7 @@ import { SidePanel } from '@components/app/side-panel';
 import { Show } from 'solid-js';
 import { useMarkdownName } from '../component/MarkdownNameProvider';
 import { useMarkdownDocument } from '../context/markdown-document-context';
-import { TaskHeaderRow } from './task-header-row';
+import { TaskHeaderRow } from './shared/task-header-row';
 
 /**
  * Ask Quewd, shown before Share in a desktop document header. A task shows its actions as the icon row

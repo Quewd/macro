@@ -66,9 +66,9 @@ import {
   useContext,
 } from 'solid-js';
 import { match } from 'ts-pattern';
-import { DispatchAgentMenuItems } from '../component/DispatchAgentMenu';
-import { useMarkdownName } from '../component/MarkdownNameProvider';
-import { useMarkdownDocument } from '../context/markdown-document-context';
+import { DispatchAgentMenuItems } from '../../component/DispatchAgentMenu';
+import { useMarkdownName } from '../../component/MarkdownNameProvider';
+import { useMarkdownDocument } from '../../context/markdown-document-context';
 import {
   dismissTaskHeaderPopover,
   groupTaskLinks,

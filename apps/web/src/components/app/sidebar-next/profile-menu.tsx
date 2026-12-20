@@ -19,6 +19,7 @@ import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isNativeStore } from '@core/mobile/isNativeStore';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
 import GaugeIcon from '@icon/system/regular/gauge.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
@@ -160,7 +161,7 @@ function useProfileActions() {
       analytics.track('sidebar_click', { view: 'settings' });
       openSettings();
     },
-    logout: () => void logout(),
+    logout: () => fireAndForget(logout(), 'profile-menu'),
   };
 }
 

@@ -1,3 +1,4 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { createSignal, For, Show } from 'solid-js';
 import { quewdFileUrl, syncQuewd } from './api';
 import { buildFolderTree, type QuewdFolderNode } from './model';
@@ -30,7 +31,7 @@ function Folder(props: { node: QuewdFolderNode }) {
               <li>
                 <button
                   type="button"
-                  onClick={() => void openFile(f.id)}
+                  onClick={() => fireAndForget(openFile(f.id), 'QuewdAssets')}
                   data-quewd-file=""
                 >
                   {f.name}
@@ -62,10 +63,13 @@ export function QuewdAssets() {
         <button
           type="button"
           onClick={() =>
-            void syncQuewd().then(() => {
-              folders.retry();
-              files.retry();
-            })
+            fireAndForget(
+              syncQuewd().then(() => {
+                folders.retry();
+                files.retry();
+              }),
+              'QuewdAssets'
+            )
           }
         >
           Refresh

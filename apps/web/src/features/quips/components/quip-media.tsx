@@ -19,7 +19,7 @@ export function QuipMedia(props: { media: Media[]; compact?: boolean }) {
             <Switch>
               <Match when={item.kind === 'video'}>
                 <video
-                  class="max-h-96 w-full bg-black"
+                  class="max-h-96 w-full bg-scrim"
                   src={quipFileUrl(item.fileId)}
                   controls
                   playsinline
@@ -76,7 +76,7 @@ function Lightbox(props: { fileId: string; onClose: () => void }) {
     <div
       role="dialog"
       aria-modal="true"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-scrim/80 p-4"
       onClick={(event) => {
         event.stopPropagation();
         props.onClose();

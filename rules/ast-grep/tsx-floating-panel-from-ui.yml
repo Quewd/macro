@@ -40,7 +40,7 @@ ignores:
   - apps/web/src/features/block-fig/components/type-settings.tsx
   - apps/web/src/features/block-fig/components/variable-controls.tsx
   - apps/web/src/features/block-form/components/builder/option-list-editor.tsx
-  - apps/web/src/features/block-md/views/task-header-row.tsx
+  - apps/web/src/features/block-md/views/shared/task-header-row.tsx
   - apps/web/src/features/block-pptx/components/comments-pane.tsx
   - apps/web/src/features/block-pptx/components/effects-pane.tsx
   - apps/web/src/features/block-pptx/components/format-pane.tsx

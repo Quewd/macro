@@ -21,6 +21,7 @@ import { ImportedColumns } from './imported-list';
 import { passesLibraryFacets } from './library-filter';
 import { type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
+import { quewdSearchOptions } from './queries';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
 
 /** A search is run once the words have rested this long. */
@@ -78,12 +79,9 @@ export function QuewdSearchView(props: {
   const [more, setMore] = createSignal<QuewdSearchHit[]>([]);
   const [cursor, setCursor] = createSignal<string | null>();
   const [loadingMore, setLoadingMore] = createSignal(false);
-  const search = useQuery(() => ({
-    queryKey: ['quewd', 'search', settled(), type() ?? ''],
-    queryFn: () => quewdDrive().search(settled(), type()),
-    enabled: searchesLibrary(settled()),
-    staleTime: 30_000,
-  }));
+  const search = useQuery(() =>
+    quewdSearchOptions(settled(), type(), searchesLibrary(settled()))
+  );
   createEffect(() => {
     // A new answer starts the list again.
     setMore([]);

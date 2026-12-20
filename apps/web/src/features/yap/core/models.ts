@@ -1,12 +1,12 @@
-import { FREE_DEFAULT_MODEL } from '@core/component/AI/constant';
+import { FREE_DEFAULT_MODEL, Model } from '@core/component/AI/constant';
 import { ThrownResultError, throwOnErr } from '@core/util/result';
 import { cognitionApiServiceClient } from '@service-cognition/client';
 import type { YapModelCalls, YapModelParams } from './engine';
 
 /** Every tap: fast and cheap. */
-export const YAP_PRIMARY_MODEL = 'anthropic/claude-haiku-5-5';
+export const YAP_PRIMARY_MODEL = Model.haiku55;
 /** Haiku failure and the fidelity repair retry. */
-export const YAP_FALLBACK_MODEL = 'anthropic/claude-sonnet-5-5';
+export const YAP_FALLBACK_MODEL = Model.sonnet55;
 /** The one model every plan may use; Yap runs for everyone. */
 export const YAP_FREE_MODEL = FREE_DEFAULT_MODEL;
 

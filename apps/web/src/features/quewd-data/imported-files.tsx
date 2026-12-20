@@ -4,6 +4,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
 import {
   type QueryClient,
+  queryOptions,
   useQuery,
   useQueryClient,
 } from '@tanstack/solid-query';
@@ -370,17 +371,20 @@ export function QuewdFileRow(props: {
  * When a folder was made, or imported, read from the folder list as it loads
  * and changes: the row shows the date as soon as the list has it.
  */
-const useFolderCreated = (id: () => string) => {
-  const query = useQuery(() => ({
+const folderCreatedOptions = (id: string) =>
+  queryOptions({
     queryKey: ['quewd', 'items', 'folder'],
     // Reads the list another part of the page loads; never asks for it.
     enabled: false,
     select: (rows: QuewdItem[]) => {
-      const meta = rows.find((folder) => folder.quewdId === id())?.metadata;
+      const meta = rows.find((folder) => folder.quewdId === id)?.metadata;
       const at = meta?.createdAt ?? meta?.importedAt;
       return typeof at === 'string' ? at : null;
     },
-  }));
+  });
+
+const useFolderCreated = (id: () => string) => {
+  const query = useQuery(() => folderCreatedOptions(id()));
   return () => query.data ?? undefined;
 };
 

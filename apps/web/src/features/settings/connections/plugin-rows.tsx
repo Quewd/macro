@@ -1,3 +1,4 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { ConnectAction } from '../integration-ui';
 import type { useAddPlugin } from './add-plugin';
 import type { IntegrationItem } from './integrations-list';
@@ -29,7 +30,12 @@ export function pluginItem(
         label="Connect"
         ariaLabel={`Connect ${plugin.name}`}
         loading={adder.pending(plugin.url)}
-        onClick={() => void adder.add({ name: plugin.name, url: plugin.url })}
+        onClick={() =>
+          fireAndForget(
+            adder.add({ name: plugin.name, url: plugin.url }),
+            'plugin-rows'
+          )
+        }
       />
     ),
   };

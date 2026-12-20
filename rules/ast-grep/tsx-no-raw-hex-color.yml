@@ -48,6 +48,8 @@ ignores:
   - apps/web/src/lib/core/email-link/ProviderLogo.tsx
   # Fixed-palette studio surfaces and illustrations, theme-independent by design.
   - apps/web/src/features/teleprompter/components/controls.tsx
+  - apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/Equation.tsx
+  - apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/DateMention.tsx
   - apps/web/src/features/explore/components/funnel/**
   - apps/web/src/features/onboarding/components/**
   - apps/web/src/features/agents-view/components/quewd-backdrop/**

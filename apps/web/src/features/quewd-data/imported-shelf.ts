@@ -1,20 +1,33 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
-import { type QueryClient, useQuery } from '@tanstack/solid-query';
+import {
+  type QueryClient,
+  queryOptions,
+  useQuery,
+} from '@tanstack/solid-query';
 import { createEffect, createMemo, createSignal } from 'solid-js';
 import { FOLDER_TOO_BIG, quewdFolderZip } from './api';
 import { quewdDrive } from './drive-api';
 import { applyChanges } from './imported-edits';
 import type { QuewdItem } from './model';
 
+const STARRED_OPTIONS = queryOptions({
+  queryKey: ['quewd', 'starred'],
+  queryFn: async () => (await quewdDrive().starred()).items,
+  staleTime: 60_000,
+  refetchOnWindowFocus: false,
+});
+
+const TRASH_OPTIONS = queryOptions({
+  queryKey: ['quewd', 'trash'],
+  queryFn: async () => (await quewdDrive().trash()).items,
+  staleTime: 30_000,
+  refetchOnWindowFocus: false,
+});
+
 /** The starred rows, read once per page and shared by every row. */
 export function useQuewdStarred() {
-  const query = useQuery(() => ({
-    queryKey: ['quewd', 'starred'],
-    queryFn: async () => (await quewdDrive().starred()).items,
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-  }));
+  const query = useQuery(() => STARRED_OPTIONS);
   return {
     items: (): QuewdItem[] => query.data ?? [],
     ready: () => query.isSuccess,
@@ -23,12 +36,7 @@ export function useQuewdStarred() {
 
 /** What the person moved to Trash. */
 export function useQuewdTrash() {
-  const query = useQuery(() => ({
-    queryKey: ['quewd', 'trash'],
-    queryFn: async () => (await quewdDrive().trash()).items,
-    staleTime: 30_000,
-    refetchOnWindowFocus: false,
-  }));
+  const query = useQuery(() => TRASH_OPTIONS);
   return {
     items: (): QuewdItem[] => query.data ?? [],
     ready: () => query.isSuccess,

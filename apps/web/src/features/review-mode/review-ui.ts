@@ -1,3 +1,4 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { describeElement, REVIEW_HOST_ID } from './element-info';
 import { captureWithOutline } from './screenshot';
 import {
@@ -183,7 +184,8 @@ export function mountReviewMode(): () => void {
         const ta = h('textarea');
         ta.value = c.text;
         const save = h('button', 'small', 'Save');
-        save.onclick = () => void patch(c.id, { text: ta.value });
+        save.onclick = () =>
+          fireAndForget(patch(c.id, { text: ta.value }), 'review-ui');
         const cancel = h('button', 'small', 'Cancel');
         cancel.onclick = () => {
           editingId = null;
@@ -206,11 +208,14 @@ export function mountReviewMode(): () => void {
           c.status === 'resolved' ? 'Reopen' : 'Resolve'
         );
         resolve.onclick = () =>
-          void patch(c.id, {
-            status: c.status === 'resolved' ? 'open' : 'resolved',
-          });
+          fireAndForget(
+            patch(c.id, {
+              status: c.status === 'resolved' ? 'open' : 'resolved',
+            }),
+            'review-ui'
+          );
         const del = h('button', 'small', 'Delete');
-        del.onclick = () => void remove(c.id);
+        del.onclick = () => fireAndForget(remove(c.id), 'review-ui');
         row.append(edit, resolve, del);
         item.append(row);
       }

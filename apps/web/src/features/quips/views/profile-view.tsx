@@ -200,7 +200,7 @@ function ProfileHeader(props: { profile: QuipsProfile }) {
               size="sm"
               data-testid="quips-message"
               disabled={messaging() || props.profile.blockedByMe}
-              onClick={() => void message()}
+              onClick={() => fireAndForget(message(), 'profile-view')}
             >
               {t('quips.message')}
             </Button>

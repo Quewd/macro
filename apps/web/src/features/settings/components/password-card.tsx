@@ -1,5 +1,6 @@
 import { SetPasswordDialog } from '@app/features/auth/components/set-password-dialog';
 import { useEmail } from '@core/context/user';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { authServiceClient } from '@service-auth/client';
 import { Button } from '@ui';
 import { createResource, createSignal } from 'solid-js';
@@ -39,7 +40,7 @@ export function PasswordCard() {
         title={hasPassword() ? 'Change password' : 'Add a password'}
         needsCurrent={hasPassword()}
         email={email()}
-        onSaved={() => void refetch()}
+        onSaved={() => fireAndForget(refetch(), 'password-card')}
       />
     </SettingsCard>
   );

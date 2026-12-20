@@ -5,20 +5,23 @@ import {
 } from '@core/connectors/quewd-apps';
 import { throwOnErr } from '@core/util/result';
 import { cognitionApiServiceClient } from '@service-cognition/client';
-import { useQuery } from '@tanstack/solid-query';
+import { queryOptions, useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';
 import { connectorKeys } from './keys';
+
+/** What this deployment can connect at all; shared by every reader. */
+export const CONNECTOR_AVAILABILITY_OPTIONS = queryOptions({
+  queryKey: connectorKeys.availability.queryKey,
+  queryFn: () =>
+    throwOnErr(() => cognitionApiServiceClient.connectorAvailability()),
+  staleTime: 5 * 60 * 1000,
+});
 
 /** What this deployment can connect at all, or `undefined` until known. */
 export function useConnectorAvailability(): Accessor<
   ServerAvailability | undefined
 > {
-  const query = useQuery(() => ({
-    queryKey: connectorKeys.availability.queryKey,
-    queryFn: () =>
-      throwOnErr(() => cognitionApiServiceClient.connectorAvailability()),
-    staleTime: 5 * 60 * 1000,
-  }));
+  const query = useQuery(() => CONNECTOR_AVAILABILITY_OPTIONS);
   return () =>
     query.isSuccess
       ? { ...query.data, directApps: query.data.directApps ?? [] }

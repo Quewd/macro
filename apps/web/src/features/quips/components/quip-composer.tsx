@@ -197,19 +197,19 @@ export function QuipComposer(props: {
                     </Match>
                   </Switch>
                   <Show when={!item.fileId && !item.failed}>
-                    <div class="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-xs">
+                    <div class="absolute inset-0 flex items-center justify-center bg-scrim/50 text-on-accent text-xs">
                       {t('quips.uploading')}
                     </div>
                   </Show>
                   <Show when={item.failed}>
-                    <div class="absolute inset-0 flex items-center justify-center bg-black/60 text-failure-ink text-xs">
+                    <div class="absolute inset-0 flex items-center justify-center bg-scrim/60 text-failure-ink text-xs">
                       {t('quips.mediaFailed')}
                     </div>
                   </Show>
                   <Button
                     variant="ghost"
                     size="icon-sm"
-                    class="absolute top-1 right-1 bg-black/60 text-white"
+                    class="absolute top-1 right-1 bg-scrim/60 text-on-accent"
                     aria-label={t('quips.removeMedia')}
                     onClick={() => remove(item.key)}
                   >

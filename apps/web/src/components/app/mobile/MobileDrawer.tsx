@@ -94,8 +94,10 @@ function MobileDrawerContent(
     /**
      * Paint the opaque menu fill instead of the default translucent glass.
      * Use when the sheet shows a message over page text (mention previews).
+     * `'panel'` paints the sidebar's panel with no shadow, for the phone
+     * website's side menu, which stands in for the sidebar.
      */
-    opaque?: boolean;
+    opaque?: boolean | 'panel';
   }
 ) {
   const [local, rest] = splitProps(props, [
@@ -148,9 +150,11 @@ function MobileDrawerContent(
             (drawer.side() === 'left'
               ? 'left-(--safe-left) border-r'
               : 'right-(--safe-right) border-l'),
-          local.opaque
-            ? 'bg-menu [--color-dialog:var(--color-menu)]'
-            : 'bg-menu-glass [--color-dialog:var(--color-menu-glass)]',
+          local.opaque === 'panel'
+            ? 'bg-panel shadow-none [--color-dialog:var(--color-panel)]'
+            : local.opaque
+              ? 'bg-menu [--color-dialog:var(--color-menu)]'
+              : 'bg-menu-glass [--color-dialog:var(--color-menu-glass)]',
           !horizontal() &&
             (targetHeight() != null ? 'h-(--drawer-h)' : 'h-fit'),
           virtualKeyboardVisible()
@@ -178,7 +182,7 @@ function MobileDrawerFixedContent(
     targetHeight?: number;
     /** Keep the footer inside the visible portion of a bottom snap-point sheet. */
     fitSnapPoint?: boolean;
-    opaque?: boolean;
+    opaque?: boolean | 'panel';
   }
 ) {
   const [local, rest] = splitProps(props, [
@@ -238,9 +242,11 @@ function MobileDrawerFixedContent(
               ? 'pb-[calc(var(--drawer-keyboard-inset)+var(--drawer-snap-inset))]'
               : 'pb-[calc(max(16px,var(--mobile-sheet-safe-padding))+var(--drawer-snap-inset))]'),
           '[&_[data-drawer-scroll-body]]:pb-0',
-          local.opaque
-            ? 'bg-menu [--color-dialog:var(--color-menu)]'
-            : 'bg-menu-glass [--color-dialog:var(--color-menu-glass)]',
+          local.opaque === 'panel'
+            ? 'bg-panel shadow-none [--color-dialog:var(--color-panel)]'
+            : local.opaque
+              ? 'bg-menu [--color-dialog:var(--color-menu)]'
+              : 'bg-menu-glass [--color-dialog:var(--color-menu-glass)]',
           local.class
         )}
         {...rest}

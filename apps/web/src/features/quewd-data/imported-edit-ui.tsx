@@ -162,11 +162,11 @@ export function ImportedItemMenu(props: {
                 />
                 <MenuItem
                   icon={InfoIcon}
-                  text={
+                  text={t(
                     source()().kind === 'file'
-                      ? t('drive.itemInfo')
-                      : t('drive.folderInfo')
-                  }
+                      ? 'drive.itemInfo'
+                      : 'drive.folderInfo'
+                  )}
                   onClick={() => startInfo(source()())}
                 />
                 <MenuItem
