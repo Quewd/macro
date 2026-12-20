@@ -141,7 +141,7 @@ it('lets team-paid members add credits within the team limit, without Auto-Reloa
   expect(screen.getByText(/credits remaining/)).toBeTruthy();
   expect(
     screen.getByText(
-      /You can add \$[\d,.]+ more this month, within your team's/
+      /You can add \$[\d,.]+ more this month, within the account's/
     )
   ).toBeTruthy();
   expect(screen.queryByText('Automatic reload')).toBeNull();

@@ -184,7 +184,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                             }
                             description={
                               summary().creditScope === 'team'
-                                ? 'Shared team balance'
+                                ? 'Shared balance'
                                 : 'Current balance'
                             }
                           >
@@ -270,7 +270,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                             fallback="Shared balance"
                           >
                             {(limit) =>
-                              `Shared team balance. You can add ${formatCreditBalance(limit().remainingCents)} more this month, within your team's ${formatCreditBalance(limit().limitCents)} limit.`
+                              `Shared balance. You can add ${formatCreditBalance(limit().remainingCents)} more this month, within the account's ${formatCreditBalance(limit().limitCents)} limit.`
                             }
                           </Show>
                         }
