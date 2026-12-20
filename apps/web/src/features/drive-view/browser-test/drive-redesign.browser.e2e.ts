@@ -1086,6 +1086,32 @@ test('desktop search on an account with no imported library finds a file made in
   await expect(bar).toHaveValue('');
 });
 
+test('desktop search as the release smoke runs it: type, pause, Enter lists the file in the full window', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(FIXTURE_URL);
+  const bar = page.getByPlaceholder('Search in Assets').first();
+  await expect(bar).toBeVisible({ timeout: 30_000 });
+  await bar.click();
+  await page.keyboard.type('handbook', { delay: 40 });
+  // The pause the smoke takes: the suggestions ask the library meanwhile.
+  await page.waitForTimeout(1500);
+  // Asking must never take the box (and its focus) out of the page.
+  expect(
+    await page.evaluate(() =>
+      document.activeElement?.hasAttribute('data-assets-search-input')
+    )
+  ).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-quewd-search]')).toBeVisible();
+  await expect(
+    page.locator('[data-uploads-search] [data-uploads-hit]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+});
+
 test('Assets search opens a Drive-style panel on click, suggests while typing without touching the page, and shows results only on Enter', async ({
   page,
 }) => {
