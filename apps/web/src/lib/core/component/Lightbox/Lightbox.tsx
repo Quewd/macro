@@ -3,9 +3,9 @@ import {
   ImageActionButtons,
 } from '@core/component/ImageActions';
 import Spinner from '@icon/system/bold/spinner-gap-bold.svg?component-solid';
-import XIcon from '@icon/system/regular/x.svg';
 import { Dialog, useDialogContext } from '@kobalte/core/dialog';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

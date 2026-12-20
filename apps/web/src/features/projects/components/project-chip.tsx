@@ -1,4 +1,4 @@
-import ProjectIcon from '@icon/system/regular/cube.svg';
+import { ProjectIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { AppearanceGlyph } from '../../entity-appearance/components/appearance-glyph';
 import { appearanceColor } from '../../entity-appearance/core/appearance';

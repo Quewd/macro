@@ -28,9 +28,9 @@ import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/S
 import { singleLineMarkdownTheme } from '@core/component/LexicalMarkdown/theme';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import XIcon from '@icon/system/regular/x.svg?component-solid';
 import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
 import { Button, Surface, Tooltip } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { COMMAND_PRIORITY_NORMAL, KEY_ESCAPE_COMMAND } from 'lexical';
 import {
   createEffect,

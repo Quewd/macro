@@ -1,8 +1,7 @@
 import CaretDownIcon from '@icon/system/regular/caret-down.svg?component-solid';
 import CellSignalHighIcon from '@icon/system/regular/cell-signal-high.svg?component-solid';
-import CheckIcon from '@icon/system/regular/check.svg?component-solid';
-import PlusIcon from '@icon/system/regular/plus.svg?component-solid';
 import { Badge, Button, Panel } from '@ui';
+import { CheckIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { For } from 'solid-js';
 
 const LOREM_SHORT = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.';

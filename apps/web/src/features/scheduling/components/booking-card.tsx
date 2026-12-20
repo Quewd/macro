@@ -7,21 +7,23 @@ import {
 } from '@core/component/ContextMenu';
 import { touchHandler } from '@core/directive/touchHandler';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import External from '@icon/system/regular/arrow-square-out.svg';
-import Calendar from '@icon/system/regular/calendar-blank.svg';
-import Check from '@icon/system/regular/check.svg';
 import Clock from '@icon/system/regular/clock.svg';
-import Dots from '@icon/system/regular/dots-three.svg';
-import Info from '@icon/system/regular/info.svg';
 import MapPin from '@icon/system/regular/map-pin.svg';
 import TextAlignLeft from '@icon/system/regular/text-align-left.svg';
 import Timer from '@icon/system/regular/timer.svg';
 import User from '@icon/system/regular/user.svg';
 import Users from '@icon/system/regular/users.svg';
-import X from '@icon/system/regular/x.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Button, cn, Dropdown } from '@ui';
 import { buttonClasses } from '@ui/components/Button';
+import {
+  CalendarIcon as Calendar,
+  CheckIcon as Check,
+  MoreIcon as Dots,
+  OpenExternalIcon as External,
+  InfoIcon as Info,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createMemo, createSignal, type JSX, onCleanup, Show } from 'solid-js';
 import {
   bookingIsPast,

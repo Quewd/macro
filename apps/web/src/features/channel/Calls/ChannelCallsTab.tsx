@@ -34,9 +34,9 @@ import {
   ListLayoutProvider,
 } from '@entity';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, cn, EmptyStatePanel } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

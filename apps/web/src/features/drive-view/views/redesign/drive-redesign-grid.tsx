@@ -20,20 +20,22 @@ import {
   MultiSelectCheckbox,
   OwnerLabel,
 } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import UsersThreeIcon from '@icon/system/regular/users-three.svg';
 import { Key } from '@solid-primitives/keyed';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, ComposerSurface, cn, Dropdown, Tooltip } from '@ui';
+import {
+  MoreIcon as DotsIcon,
+  FolderIcon,
+  NewFolderIcon as FolderPlusIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  LoadingIcon as SpinnerIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createMemo,

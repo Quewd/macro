@@ -2,7 +2,6 @@ import { formatLocale, t } from '@app/lib/i18n';
 import { CredentialField } from '@channel/Bots/CredentialField';
 import { useUserId } from '@core/context/user';
 import { getDisplayName, tryQuewdId } from '@core/user';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useAccountManagerGrantQuery,
   useClaimAccountManagerTokenMutation,
@@ -11,6 +10,7 @@ import {
 } from '@queries/account-managers/account-managers';
 import type { AccountManagerGrant } from '@service-storage/generated/schemas/accountManagerGrant';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { match, P } from 'ts-pattern';
 import { AccountManagerCardFrame } from './account-manager-card-frame';

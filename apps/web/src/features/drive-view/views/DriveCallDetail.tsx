@@ -1,6 +1,6 @@
 import { ViewBreadcrumbs } from '@app/components/view-shell';
 import { CallDetailView } from '@block-call/views/CallDetailView';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
+import { CallIcon as PhoneCallIcon } from '@ui/icons';
 import { DriveBreadcrumbsOutlet } from '../components/DriveBreadcrumbs';
 import { useDriveView } from '../context/drive-context';
 import {

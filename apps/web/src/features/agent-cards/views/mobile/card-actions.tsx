@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobile } from '@core/mobile/isMobile';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import { Button } from '@ui';
+import { MoreIcon as DotsThree } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { type CardAction, CardActionsRow } from '../../components/kit/actions';
 

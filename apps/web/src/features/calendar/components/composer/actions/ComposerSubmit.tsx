@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import type { CalendarUpdateScope } from '@service-email/client';
 import { Button, Dropdown } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useCalendarComposer } from '../../../context/calendar-composer-context';
 

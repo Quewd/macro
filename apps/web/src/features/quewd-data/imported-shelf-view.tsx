@@ -1,11 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import RestoreIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import { useQueryClient } from '@tanstack/solid-query';
 import { Button } from '@ui';
+import { FolderIcon, StarFilledIcon as StarFillIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { driveKindLabel } from '../drive-view/components/redesign/kind-label';
 import { driveItemKind } from '../drive-view/core/drive-items';

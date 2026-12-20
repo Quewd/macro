@@ -5,8 +5,8 @@ import {
   SettingsSection,
 } from '@app/features/settings/primitives';
 import { t } from '@app/lib/i18n';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Checkbox, ToggleSwitch } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { Index, Show } from 'solid-js';
 import type { CalendarSource } from '../types';
 import { CalendarColorPicker } from './calendar-color-picker';

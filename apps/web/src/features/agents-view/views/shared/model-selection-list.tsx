@@ -3,12 +3,14 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Check from '@icon/system/regular/check.svg';
-import Search from '@icon/system/regular/magnifying-glass.svg';
 import Squares from '@icon/system/regular/squares-four.svg';
-import X from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, Input } from '@ui';
+import {
+  CheckIcon as Check,
+  SearchIcon as Search,
+  CloseIcon as X,
+} from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createMemo, For, onCleanup, onMount, Show } from 'solid-js';
 import { AgentAvatar } from '../../components/AgentGlyph';

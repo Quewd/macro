@@ -3,13 +3,15 @@ import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/rou
 import { t } from '@app/lib/i18n';
 import { getIconConfig } from '@core/component/EntityIcon';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import ExportIcon from '@icon/system/regular/download-simple.svg';
-import GearIcon from '@icon/system/regular/gear-six.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import ImportIcon from '@icon/system/regular/upload-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { tourTarget } from '@ui/components/Tour';
+import {
+  DownloadIcon as ExportIcon,
+  SettingsIcon as GearIcon,
+  UploadIcon as ImportIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { useCrmWorkspace } from '../context/workspace-context';

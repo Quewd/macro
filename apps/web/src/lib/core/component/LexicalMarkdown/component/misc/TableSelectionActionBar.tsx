@@ -12,7 +12,6 @@ import {
 } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import CornersInIcon from '@icon/system/regular/corners-in.svg';
 import CornersOutIcon from '@icon/system/regular/corners-out.svg';
 import ScissorsIcon from '@icon/system/regular/scissors.svg';
@@ -29,6 +28,7 @@ import {
 } from '@lexical/table';
 import { createCallback } from '@solid-primitives/rootless';
 import { Layer } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import {
   $getNodeByKey,
   $getSelection,

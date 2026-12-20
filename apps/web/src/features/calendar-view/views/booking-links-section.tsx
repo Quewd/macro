@@ -19,13 +19,15 @@ import { beginInteraction, usePending } from '@app/observability/flow';
 import { bookingLinksRoute } from '@app/routes/routes';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, CopyButton, MenuLayer } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CopyIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import {
   createEffect,
   createSignal,

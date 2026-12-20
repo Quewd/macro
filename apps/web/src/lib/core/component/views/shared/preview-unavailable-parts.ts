@@ -5,13 +5,13 @@ import type { BlockAlias, BlockName } from '@core/block';
 import { getPermissions } from '@core/component/SharePermissions';
 import { getShareDrawerRecipientInput } from '@core/component/TopBar/ShareButton';
 import { useShareModal } from '@core/component/TopBar/shareModal';
-import IconShared from '@icon/share.svg';
 import { queryReadyGate } from '@queries/gate';
 import { useItemRawName } from '@queries/preview';
 import {
   useDocumentAccessLevelQuery,
   useDocumentMetadataQuery,
 } from '@queries/storage/document-metadata';
+import { ShareIcon as IconShared } from '@ui/icons';
 
 /** The menu operations of a file that can't be shown. */
 export const PREVIEW_UNAVAILABLE_OPS: FileOperation[] = [

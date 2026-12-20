@@ -16,7 +16,6 @@ import { tryQuewdId } from '@core/user/quewdId';
 import type { DateValue } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { OwnerLabel } from '@entity/owner/owner-display';
-import HashIcon from '@icon/system/regular/hash.svg';
 import {
   isCallSharedWithTeam,
   isCallTeamShareable,
@@ -27,6 +26,7 @@ import { useAttachmentReferencesQuery } from '@queries/storage/attachment-refere
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { CallRecord } from '@service-call/client';
 import { ToggleSwitch } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { isSameDay } from 'date-fns';
 import { Show, Suspense } from 'solid-js';
 import { formatCallDuration } from '../../utils';

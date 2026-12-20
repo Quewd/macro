@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { useUserId } from '@core/context/user';
-import FileIcon from '@icon/system/regular/file.svg';
 import LayoutIcon from '@icon/system/regular/layout.svg';
 import { Button, useImperativeDialog } from '@ui';
+import { FileIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { TaskComposerController } from '../../../task-composer/primitives/task-composer';
 import {

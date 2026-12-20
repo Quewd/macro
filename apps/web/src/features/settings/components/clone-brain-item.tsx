@@ -1,9 +1,9 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { MenuItem } from '@core/component/ContextMenu';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CheckIcon from '@icon/system/regular/check.svg';
 import GitForkIcon from '@icon/system/regular/git-fork.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import {
   type CloneBrainAgent,

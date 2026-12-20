@@ -1,10 +1,10 @@
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import LocationIcon from '@icon/system/regular/map-pin.svg';
 import RepeatIcon from '@icon/system/regular/repeat.svg';
 import DescriptionIcon from '@icon/system/regular/text-align-left.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoIcon from '@icon/system/regular/video-camera.svg';
+import { CalendarIcon } from '@ui/icons';
 import {
   type ComponentProps,
   type JSX,

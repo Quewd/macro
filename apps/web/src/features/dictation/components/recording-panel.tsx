@@ -1,8 +1,8 @@
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import ExclamationMarkIcon from '@icon/system/regular/exclamation-mark.svg?component-solid';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg?component-solid';
-import XIcon from '@icon/system/regular/x.svg?component-solid';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, type JSX, on, Show } from 'solid-js';
 
 /**

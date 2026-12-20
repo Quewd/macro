@@ -1,10 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { globalTabManager } from '@app/signal/tabLayout';
 import { TOKENS } from '@core/hotkey/tokens';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SquareSplitIcon from '@icon/system/regular/square-split-horizontal.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn, Tooltip } from '@ui';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, For, on, Show } from 'solid-js';
 import type { DesktopTab, TabManager } from './tab-manager';
 

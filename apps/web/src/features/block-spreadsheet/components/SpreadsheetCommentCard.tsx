@@ -1,8 +1,8 @@
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { floatWithElement } from '@core/component/LexicalMarkdown/directive/floatWithElement';
 import { ScopedPortal } from '@core/component/ScopedPortal';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as XIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 
 false && floatWithElement;

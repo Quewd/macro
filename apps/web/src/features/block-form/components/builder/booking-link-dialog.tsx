@@ -1,6 +1,6 @@
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
 import { Button, Dialog, Panel } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { For, Match, Switch } from 'solid-js';
 import type { FormBookingLink } from '../../context/form-context';
 import type { FormBookingTarget } from '../../core/form-model';

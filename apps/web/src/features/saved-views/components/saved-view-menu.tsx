@@ -2,11 +2,13 @@ import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import ArrowDownIcon from '@icon/system/regular/arrow-down.svg';
 import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { copyFromMenu, Dropdown } from '@ui';
+import {
+  CopyIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { children, type JSX, Show } from 'solid-js';
 
 export function SavedViewMenuItems(props: {

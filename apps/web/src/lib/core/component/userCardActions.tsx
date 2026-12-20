@@ -9,10 +9,12 @@ import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { useUserId } from '@core/context/user';
 import { getShownEmailFor, useIsConnectedSecondaryInbox } from '@core/user';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
-import WideChat from '@icon/system/regular/chat.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import WideTask from '@icon/system/regular/list-checks.svg';
 import ProfileIcon from '@icon/system/regular/user-circle.svg';
+import {
+  CopyIcon,
+  ChatIcon as WideChat,
+  TaskIcon as WideTask,
+} from '@ui/icons';
 import {
   type Accessor,
   type Component,

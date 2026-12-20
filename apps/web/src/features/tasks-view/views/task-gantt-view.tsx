@@ -10,13 +10,15 @@ import {
   getTaskStatusOptionId,
   type TaskEntityWithProperties,
 } from '@entity';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue';
 import { PropertyEmptyIcon } from '@property/extractors/PropertyEmpty';
 import { Button, cn, Layer } from '@ui';
+import {
+  CalendarIcon,
+  ProjectIcon,
+  LoadingIcon as SpinnerIcon,
+} from '@ui/icons';
 import type { ComponentProps } from 'solid-js';
 import {
   type Accessor,

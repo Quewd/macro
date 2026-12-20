@@ -1,11 +1,9 @@
 import { fileDrop } from '@core/directive/fileDrop';
 import CodeIcon from '@icon/system/regular/code.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Dropdown } from '@ui';
 import { Button } from '@ui/components/Button';
+import { ImageIcon, LinkIcon, UploadIcon } from '@ui/icons';
 import { createSignal, ErrorBoundary, Show, Suspense } from 'solid-js';
 import { CanvasInsertRadialMenu } from '../components/insert-radial-menu';
 import type { CanvasAsset } from '../core/assets';

@@ -15,12 +15,11 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useEmail, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import ProjectorScreenIcon from '@icon/system/regular/projector-screen.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { Button, cn } from '@ui';
+import { MoreIcon as DotsThreeIcon, SearchIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

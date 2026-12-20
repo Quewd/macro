@@ -3,12 +3,14 @@ import { isEditableInput } from '@core/util/isEditableInput';
 import ArrowDownIcon from '@icon/system/regular/arrow-down.svg';
 import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Badge, cn, Dropdown } from '@ui';
+import {
+  CopyIcon,
+  MoreIcon as DotsIcon,
+  EditIcon as PencilIcon,
+  AgentIcon as SparkleIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   type Component,

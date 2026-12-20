@@ -3,8 +3,8 @@ import { toast } from '@core/component/Toast/Toast';
 import { useTutorialCompleted } from '@core/context/user';
 import { isMobile } from '@core/mobile/isMobile';
 import { isPlatform } from '@core/util/platform';
-import Bell from '@icon/system/regular/bell.svg';
 import { useIsAuthenticated } from '@queries/auth';
+import { NotificationsIcon as Bell } from '@ui/icons';
 import { createMemo, onCleanup, onMount, Show } from 'solid-js';
 import {
   type SupportedNotificationSettings,

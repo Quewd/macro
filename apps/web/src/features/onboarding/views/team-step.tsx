@@ -1,10 +1,9 @@
 import { isNativeStore } from '@core/mobile/isNativeStore';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, ToggleSwitch } from '@ui';
+import { InfoIcon, LinkIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

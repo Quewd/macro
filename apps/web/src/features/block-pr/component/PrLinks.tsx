@@ -10,8 +10,6 @@ import {
 } from '@entity/components/row-pill';
 import QuewdIcon from '@icon/quewd-logo.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import CodexIcon from '@icon/wide-codex-ide.svg';
@@ -21,6 +19,7 @@ import GithubIcon from '@phosphor/github-logo.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue';
 import { PROPERTY_OPTION_IDS } from '@property/constants';
 import { cn, Surface, Tooltip } from '@ui';
+import { ChannelIcon as HashIcon, TaskIcon as ListChecksIcon } from '@ui/icons';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

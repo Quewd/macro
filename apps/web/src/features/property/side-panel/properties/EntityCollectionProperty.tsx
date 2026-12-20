@@ -6,10 +6,7 @@ import { openDocument } from '@core/component/LexicalMarkdown/component/core/Blo
 import { itemToBlockName } from '@core/constant/allBlocks';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
-import Plus from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import DropIcon from '@icon/system/regular/tray-arrow-down.svg';
-import DeleteIcon from '@icon/system/regular/x.svg';
 import { Property as PropertyNS, useProperty } from '@property';
 import { usePropertiesContext } from '@property/context/PropertiesContext';
 import { usePropertyEntityLink } from '@property/hooks/usePropertyEntityLink';
@@ -21,6 +18,11 @@ import type { EntityReference } from '@service-properties/generated/schemas/enti
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Key } from '@solid-primitives/keyed';
 import { Button, Layer } from '@ui';
+import {
+  CloseIcon as DeleteIcon,
+  NewIcon as Plus,
+  LoadingIcon as SpinnerIcon,
+} from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import {
   batch,

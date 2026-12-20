@@ -1,11 +1,13 @@
 import ArrowDown from '@icon/system/regular/arrow-down.svg';
 import ArrowUp from '@icon/system/regular/arrow-up.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import Rows from '@icon/system/regular/rows.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import Warning from '@icon/system/regular/warning.svg';
 import { Button, Dropdown, ToggleSwitch } from '@ui';
+import {
+  CopyIcon as Copy,
+  MoreIcon as DotsThree,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { For } from 'solid-js';
 
 /**

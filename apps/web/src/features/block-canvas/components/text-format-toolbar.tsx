@@ -1,10 +1,10 @@
 import ListBullets from '@icon/system/regular/list-bullets.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import Bold from '@icon/system/regular/text-b.svg';
 import Italic from '@icon/system/regular/text-italic.svg';
 import Underline from '@icon/system/regular/text-underline.svg';
 import { Toolbar } from '@ui';
+import { EditIcon as PencilSimple } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { TEXT_STYLES } from '../core/element-style';

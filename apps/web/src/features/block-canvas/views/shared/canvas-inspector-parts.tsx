@@ -1,5 +1,3 @@
-import Copy from '@icon/system/regular/copy.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import {
   alignCommand,
   canLabel,
@@ -11,6 +9,7 @@ import {
   styleCommand,
 } from '@quewd/graphics';
 import { Button, CopyButton } from '@ui';
+import { CopyIcon as Copy, DownloadIcon as DownloadSimple } from '@ui/icons';
 import { createMemo, Show } from 'solid-js';
 import { ArtifactInspector } from '../../components/artifact-inspector';
 import { ArtifactLibraryInspector } from '../../components/artifact-library-inspector';

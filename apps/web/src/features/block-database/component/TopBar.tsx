@@ -10,8 +10,8 @@ import {
 } from '@components/app/split-layout/components/SplitLabel';
 import { BlockLiveIndicators } from '@core/component/LiveIndicators';
 import { ShareTrigger } from '@core/component/TopBar/ShareButton';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { ButtonGroup } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { DatabaseTitle } from '../../database/components/database-title';
 import { DatabasePageActions } from '../views/database-page-actions';

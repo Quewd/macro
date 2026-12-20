@@ -1,7 +1,6 @@
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
-import CheckIcon from '@icon/system/regular/check.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
+import { CheckIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { Tool, ToolConnectionState } from '../context/onboarding-context';
 

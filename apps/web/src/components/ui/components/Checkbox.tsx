@@ -1,8 +1,8 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import {
   Checkbox as KobalteCheckbox,
   useCheckboxContext,
 } from '@kobalte/core/checkbox';
+import { CheckIcon } from '@ui/icons';
 import {
   type ComponentProps,
   createContext,

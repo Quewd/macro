@@ -2,14 +2,13 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon } from '@entity';
-import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import {
   type QueryClient,
   useQuery,
   useQueryClient,
 } from '@tanstack/solid-query';
 import { Button, cn, Spinner } from '@ui';
+import { FolderFilledIcon as FolderFillIcon, FolderIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

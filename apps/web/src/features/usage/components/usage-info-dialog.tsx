@@ -1,5 +1,5 @@
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Surface } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 
 export function UsageInfoDialog(props: {
   open: boolean;

@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import PhoneDisconnectIcon from '@icon/system/regular/phone-disconnect.svg';
 import { Button, cn, Tooltip } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 
 /**

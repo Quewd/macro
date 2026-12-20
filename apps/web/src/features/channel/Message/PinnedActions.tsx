@@ -1,9 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
-import OpenIcon from '@icon/system/regular/arrow-square-out.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { CopyButton, cn, Toolbar } from '@ui';
+import { CopyIcon, LinkIcon, OpenExternalIcon as OpenIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useMessage } from './context';
 

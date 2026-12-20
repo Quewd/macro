@@ -1,6 +1,6 @@
 import { isNativeStore } from '@core/mobile/isNativeStore';
 import { fireAndForget } from '@core/util/fireAndForget';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import { SearchIcon } from '@ui/icons';
 import { createEffect, createSignal, For, Show } from 'solid-js';
 import { ContinueButton, SkipButton } from '../components/controls';
 import { ToolTile } from '../components/tool-tile';

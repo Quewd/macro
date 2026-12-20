@@ -1,9 +1,9 @@
 import { MobileFilterDrawer } from '@app/components/view-shell/MobileFilterDrawer';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import ChevronDownIcon from '@icon/system/regular/caret-down.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Accordion } from '@kobalte/core/accordion';
 import { cn } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

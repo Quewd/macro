@@ -1,8 +1,7 @@
 import { ListHeader } from '@app/components/view-shell/ListHeader';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
 import { Button, ButtonGroup, cn, Tooltip } from '@ui';
+import { DownloadIcon, InfoIcon } from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import {
   type InsightHostOption,

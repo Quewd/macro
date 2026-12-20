@@ -43,18 +43,20 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { isEntityDragData } from '@entity';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import ImagesIcon from '@icon/system/regular/images.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, cn } from '@ui';
+import {
+  FolderIcon,
+  NewIcon as PlusIcon,
+  StarIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@ui/icons';
 import {
   type Component,
   createEffect,

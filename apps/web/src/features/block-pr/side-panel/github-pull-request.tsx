@@ -1,5 +1,4 @@
 import { SidePanel } from '@components/app/side-panel/SidePanel';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
 import Circle from '@icon/system/regular/circle.svg';
 import CircleNotch from '@icon/system/regular/circle-notch.svg';
@@ -12,6 +11,7 @@ import type {
   GithubPullRequestCheckRun,
 } from '@service-storage/generated/schemas';
 import { cn, Layer } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { For, Match, Show, Switch } from 'solid-js';
 import { checkOutcome, orderChecks, summarizeChecks } from '../data/checks';
 

@@ -5,8 +5,7 @@ import { catchToResult } from '@core/util/result';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import ReplyIcon from '@icon/system/regular/arrow-bend-up-left.svg';
 import RetryIcon from '@icon/system/regular/arrow-clockwise.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
+import { CopyIcon, EditIcon as PencilIcon } from '@ui/icons';
 import { type Component, Show } from 'solid-js';
 import type { PromptOrigin } from '../state/prompt-origin';
 

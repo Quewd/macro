@@ -6,8 +6,8 @@ import { t } from '@app/lib/i18n';
 import { useUserId } from '@core/context/user';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ProjectIcon from '@icon/system/regular/cube.svg';
 import { getGraphqlSoupClient } from '@service-storage/graphql-soup';
+import { ProjectIcon } from '@ui/icons';
 import { type Accessor, createSignal, mapArray } from 'solid-js';
 
 const projectOption = (id: string, name: string): SearchableOption => ({

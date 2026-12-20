@@ -1,12 +1,10 @@
 import type { EntityActionListState } from '@app/features/next-soup/actions';
 import { SoupEntityActionsDropdown } from '@app/features/soup/SoupEntityActionsDropdown';
 import { formatLocale, t } from '@app/lib/i18n';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
-import MoreIcon from '@icon/system/regular/dots-three.svg';
 import { Button } from '@ui';
+import { ArchiveIcon, ChatIcon, MoreIcon } from '@ui/icons';
 import { createSignal, Match, Show, Switch } from 'solid-js';
 import { ArchivedRowRoot } from '../../components/archived-row/root';
 import {

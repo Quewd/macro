@@ -1,8 +1,7 @@
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import Dialog from '@corvu/dialog';
-import Check from '@icon/system/regular/check.svg';
-import Trash from '@icon/system/regular/trash-simple.svg';
 import { Button, cn } from '@ui';
+import { CheckIcon as Check, TrashIcon as Trash } from '@ui/icons';
 import SignaturePad from 'signature_pad';
 import { createSignal, type JSX, onCleanup, onMount, Show } from 'solid-js';
 import { resolvedThemeColors } from '../../../theme/signals/themeSignals';

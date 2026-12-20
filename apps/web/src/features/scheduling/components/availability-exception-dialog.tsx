@@ -1,5 +1,5 @@
-import Trash from '@icon/system/regular/trash.svg';
 import { Button, DatePicker, Dialog } from '@ui';
+import { TrashIcon as Trash } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { AvailabilityIssue } from '../core/availability';
 import {

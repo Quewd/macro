@@ -1,11 +1,13 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import StopIcon from '@icon/system/regular/stop.svg';
 import { Badge, Button, Dropdown, Input } from '@ui';
+import {
+  CopyIcon,
+  MoreIcon as DotsIcon,
+  DownloadIcon,
+  SearchIcon as MagnifyingGlassIcon,
+} from '@ui/icons';
 import { fromPromise } from 'neverthrow';
 import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import { useSoundPacks, useSounds } from './queries';

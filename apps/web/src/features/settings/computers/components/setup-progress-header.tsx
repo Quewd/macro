@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import MinusIcon from '@icon/system/regular/minus.svg';
 import WarningCircleIcon from '@icon/system/regular/warning-circle.svg';
 import type { ComputerStatus } from '@service-auth/computers';
 import { Button, cn, Spinner } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   children,
   createSignal,

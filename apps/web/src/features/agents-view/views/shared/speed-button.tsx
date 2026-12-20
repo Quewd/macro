@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import Bolt from '@icon/system/fill/lightning-fill.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Check from '@icon/system/regular/check.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import Rocket from '@icon/system/regular/rocket.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal, For, Show } from 'solid-js';
 import { useUnifiedModelSelector } from '../../components/unified-model-selector/root';

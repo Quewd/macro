@@ -31,11 +31,10 @@ import { useShareModal } from '@core/component/TopBar/shareModal';
 import { UnavailableFileMenu } from '@core/component/views/shared/unavailable-file-menu';
 import type { FileDownloadController } from '@core/util/createFileDownload';
 import { fireAndForget } from '@core/util/fireAndForget';
-import IconShared from '@icon/share.svg';
-import Download from '@icon/system/regular/download.svg';
 import { useItemRawName } from '@queries/preview';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';
+import { DownloadIcon as Download, ShareIcon as IconShared } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /** Kinds whose standalone title shows the file's type beside its name. */

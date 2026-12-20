@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import CheckIcon from '@icon/system/regular/check.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Button, Dropdown, Input } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import type { PasswordResult } from '../context/passwords-context';
 import type { PasswordGrant, PasswordRecipient } from '../core/types';

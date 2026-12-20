@@ -5,11 +5,13 @@ import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { enableChatSidebarSections } from '@core/constant/featureFlags';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import {
+  ChatIcon,
+  ChannelIcon as HashIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import { CHANNELS_TOUR } from '../tour';
 

@@ -1,5 +1,5 @@
-import DownloadIcon from '@icon/system/regular/download-simple.svg?component-solid';
 import { ToggleSwitch } from '@ui';
+import { DownloadIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 import { SettingsButton as Button } from '../primitives';

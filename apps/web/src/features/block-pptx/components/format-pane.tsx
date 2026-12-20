@@ -6,9 +6,9 @@
 
 import type { TextDirection } from '@core/pptx-engine/types';
 import { fireAndForget } from '@core/util/fireAndForget';
-import X from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { boxOf } from '../core/geometry';
 import { swatchCss } from '../core/palette';

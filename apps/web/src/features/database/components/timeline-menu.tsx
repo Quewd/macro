@@ -1,7 +1,6 @@
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
 import { Dropdown } from '@ui/components/Dropdown';
+import { CheckIcon, MoreIcon as DotsIcon } from '@ui/icons';
 import { For, type JSX } from 'solid-js';
 import type { DatabaseViewColumn } from '../core/database-view';
 import { titleColumn } from '../core/table';

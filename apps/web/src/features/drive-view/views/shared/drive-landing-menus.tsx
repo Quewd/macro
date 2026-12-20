@@ -11,8 +11,8 @@ import {
   MenuItem,
 } from '@core/component/ContextMenu';
 import type { ProjectEntity } from '@entity';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import { FolderIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import type { LandingItem } from '../../components/redesign/drive-category-cards';
 

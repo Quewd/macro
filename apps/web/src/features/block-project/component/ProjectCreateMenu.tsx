@@ -27,10 +27,10 @@ import {
 import { fireAndForget } from '@core/util/fireAndForget';
 import { friendlyError } from '@core/util/friendlyError';
 import type { ObjectLike } from '@core/util/result';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { createProject } from '@queries/storage/projects';
 import { Dialog, Dropdown, Surface } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { type Component, createSignal, For } from 'solid-js';
 
 type MenuItemProps = {

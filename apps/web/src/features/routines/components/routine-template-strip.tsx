@@ -2,13 +2,15 @@ import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope-simple.svg';
-import FileIcon from '@icon/system/regular/file.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import PaperPlaneIcon from '@icon/system/regular/paper-plane-tilt.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button, Card, cn } from '@ui';
+import {
+  EmailIcon as EnvelopeIcon,
+  FileIcon,
+  CallIcon as PhoneIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

@@ -17,10 +17,12 @@ import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { MenuItem } from '@core/component/ContextMenu';
 import { TOKENS } from '@core/hotkey/tokens';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Check from '@icon/system/regular/check.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { TabOption } from '@ui';
+import {
+  CheckIcon as Check,
+  MoreIcon as DotsThreeIcon,
+  SearchIcon as MagnifyingGlassIcon,
+} from '@ui/icons';
 import { type ComponentProps, For, type JSX, Show } from 'solid-js';
 import { CHANNEL_ACTION_VIEW_CONTEXT } from './channel-actions';
 import { useChannelAskQuewdEntity } from './channel-ask-quewd';

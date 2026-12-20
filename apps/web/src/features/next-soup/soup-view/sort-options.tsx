@@ -8,15 +8,17 @@ import {
   getTaskPriorityOptionId,
   getTaskStatusOptionId,
 } from '@entity/utils/task-properties';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import FlagIcon from '@icon/system/regular/flag.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
-import EditIcon from '@icon/system/regular/pencil-simple.svg';
-import SortAscendingIcon from '@icon/system/regular/sort-ascending.svg';
-import SortDescendingIcon from '@icon/system/regular/sort-descending.svg';
 import { PROPERTY_OPTION_IDS } from '@property/constants';
+import {
+  CalendarIcon,
+  EditIcon,
+  TaskIcon as ListChecksIcon,
+  SortIcon as SortAscendingIcon,
+  SortDescendingIcon,
+} from '@ui/icons';
 import type { JSX } from 'solid-js';
 
 export type SystemSortOption =

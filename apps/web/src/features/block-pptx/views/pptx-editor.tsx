@@ -20,26 +20,28 @@ import ArrowClockwise from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
 import CloudCheck from '@icon/system/regular/cloud-check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import CopySimple from '@icon/system/regular/copy-simple.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
-import ImageSquare from '@icon/system/regular/image-square.svg';
 import Layout from '@icon/system/regular/layout.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
-import PencilSimpleLine from '@icon/system/regular/pencil-simple-line.svg';
 import Play from '@icon/system/regular/play.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import Printer from '@icon/system/regular/printer.svg';
 import Rectangle from '@icon/system/regular/rectangle.svg';
 import Scissors from '@icon/system/regular/scissors.svg';
 import SelectionAll from '@icon/system/regular/selection-all.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Telemetry } from '@quewd/observability';
 import { Button } from '@ui/components/Button';
+import {
+  CopyIcon,
+  CopyIcon as CopySimple,
+  DownloadIcon as DownloadSimple,
+  ImageIcon as ImageSquare,
+  EditIcon as PencilSimpleLine,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import {
   createEffect,
   createMemo,

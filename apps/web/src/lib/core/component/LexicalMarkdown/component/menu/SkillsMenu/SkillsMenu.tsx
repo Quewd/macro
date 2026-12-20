@@ -14,12 +14,12 @@ import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useIsKeyPressActive } from '@core/util/useIsKeyPressActive';
 import type { GithubPullRequestEntity } from '@entity';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { type SlashMenuMcp, useSlashMenuMcps } from '@queries/slash-menu-mcps';
 import { useSlashMenuPullRequests } from '@queries/soup/slash-menu-pull-requests';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
 import type { SystemSkillSummary } from '@service-storage/generated/schemas/systemSkillSummary';
 import { cn, Surface } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { $createTextNode, $insertNodes, type LexicalEditor } from 'lexical';
 import {
   createEffect,

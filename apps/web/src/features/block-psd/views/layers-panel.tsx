@@ -18,12 +18,14 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowsOutCardinal from '@icon/system/regular/arrows-out-cardinal.svg';
 import Checkerboard from '@icon/system/regular/checkerboard.svg';
 import CircleHalf from '@icon/system/regular/circle-half.svg';
-import FolderSimplePlus from '@icon/system/regular/folder-simple-plus.svg';
-import LockSimple from '@icon/system/regular/lock-simple.svg';
 import PaintBrush from '@icon/system/regular/paint-brush.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import SquareHalf from '@icon/system/regular/square-half.svg';
-import Trash from '@icon/system/regular/trash.svg';
+import {
+  NewFolderIcon as FolderSimplePlus,
+  PrivateIcon as LockSimple,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, For, onMount, Show } from 'solid-js';
 import {
   createDragKeys,

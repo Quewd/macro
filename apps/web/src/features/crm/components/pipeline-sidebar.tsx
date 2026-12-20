@@ -1,7 +1,7 @@
 import { CollapsibleSection, ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TableIcon from '@icon/system/regular/table.svg';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import type { Pipeline } from '../core/pipeline';
 

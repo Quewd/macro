@@ -15,12 +15,14 @@ import { toast } from '@core/component/Toast/Toast';
 import { ShareTrigger } from '@core/component/TopBar/ShareButton';
 import { triggerFocusNewElement } from '@core/directive/focusInput';
 import { isMobile } from '@core/mobile/isMobile';
-import DuplicateIcon from '@icon/system/regular/copy.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import RenameIcon from '@icon/system/regular/pencil-line.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import WebhookIcon from '@phosphor/webhooks-logo.svg';
 import type { DatabaseDetail } from '@service-storage/generated/schemas/databaseDetail';
+import {
+  DownloadIcon,
+  CopyIcon as DuplicateIcon,
+  EditIcon as RenameIcon,
+  UploadIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import { TableTabs } from '../../component/TableTabs';
 import {

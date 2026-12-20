@@ -1,15 +1,17 @@
 import { t } from '@app/lib/i18n';
 import { IS_MAC } from '@core/constant/isMac';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CornersIn from '@icon/system/regular/corners-in.svg';
 import CornersOut from '@icon/system/regular/corners-out.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
-import Hash from '@icon/system/regular/hash.svg';
 import PictureInPicture from '@icon/system/regular/picture-in-picture.svg';
 import { Popover } from '@kobalte/core/popover';
 import { useLiveCallRecordQuery } from '@queries/call/call';
 import { Button, Dropdown, Hotkey } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  MoreIcon as DotsThree,
+  ChannelIcon as Hash,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import { ActiveCallLink } from '../ActiveCallLink';
 import { useCallContext } from '../CallContext';

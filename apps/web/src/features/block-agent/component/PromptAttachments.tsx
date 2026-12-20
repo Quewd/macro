@@ -6,9 +6,9 @@
 
 import { MediaViewerDialog } from '@channel/Media/MediaViewerDialog';
 import type { MediaItem } from '@channel/Media/media-items';
-import FileIcon from '@icon/system/regular/file.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import type { MessagePart } from '@service-agent-fold/generated/types';
+import { FileIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   attachmentMedium,

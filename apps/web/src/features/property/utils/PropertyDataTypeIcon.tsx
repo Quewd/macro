@@ -1,21 +1,23 @@
 import ContactIcon from '@icon/system/regular/address-book.svg';
 import CompanyIcon from '@icon/system/regular/building.svg';
 import CalculatorIcon from '@icon/system/regular/calculator.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarDotsIcon from '@icon/system/regular/calendar-dots.svg';
-import ChatIcon from '@icon/system/regular/chat.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import ThreadIcon from '@icon/system/regular/envelope.svg';
-import FileIcon from '@icon/system/regular/file.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import ListBulletIcon from '@icon/system/regular/list-bullets.svg';
-import TaskIcon from '@icon/system/regular/list-checks.svg';
-import PencilIcon from '@icon/system/regular/pencil.svg';
 import SimpleTagIcon from '@icon/system/regular/tag-simple.svg';
 import UserCircleIcon from '@icon/system/regular/user-circle.svg';
+import {
+  CalendarIcon as CalendarBlankIcon,
+  ChatIcon,
+  FileIcon,
+  FolderIcon,
+  ChannelIcon as HashIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  ProjectIcon,
+  TaskIcon,
+  EmailIcon as ThreadIcon,
+} from '@ui/icons';
 import type { Component } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { twMerge } from 'tailwind-merge';

@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import InfoIcon from '@icon/system/regular/info.svg';
 import { cn } from '@ui';
+import { InfoIcon } from '@ui/icons';
 import { createMemo, Show } from 'solid-js';
 import { Transition } from 'solid-transition-group';
 import { useCalendarNavigation } from '../context/calendar-navigation-context';

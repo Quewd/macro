@@ -43,10 +43,7 @@ import {
   openFilePicker,
   openFolderPicker,
 } from '@core/util/upload';
-import IconGear from '@icon/system/regular/gear.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import LogoutIcon from '@icon/system/regular/sign-out.svg';
-import Upload from '@icon/system/regular/upload.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import { useMutationUndoContext } from '@queries/undo';
 import { Telemetry } from '@quewd/observability';
@@ -70,6 +67,11 @@ import {
   resolveActiveThemeId,
   scheduleThemePreviewEnd,
 } from '@theme/utils/themeUtils';
+import {
+  SettingsIcon as IconGear,
+  NewIcon as Plus,
+  UploadIcon as Upload,
+} from '@ui/icons';
 import { ResultAsync } from 'neverthrow';
 import { type Component, onCleanup, Show } from 'solid-js';
 import { splitAside } from '../view-shell/split-aside-registry';

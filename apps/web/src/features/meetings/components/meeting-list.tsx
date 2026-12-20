@@ -1,5 +1,5 @@
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { Button, CopyButton } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 
 export type ManagedMeeting = {

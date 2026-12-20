@@ -5,13 +5,13 @@ import { EntityIcon } from '@core/component/EntityIcon';
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { unifiedListMarkdownTheme } from '@core/component/LexicalMarkdown/theme';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
-import CheckIcon from '@icon/system/regular/check.svg';
 import {
   type NotificationStack,
   openNotification,
   type UnifiedNotification,
 } from '@notifications';
 import { Button } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createEffect, createSignal, For, onCleanup, Show } from 'solid-js';
 import type { Notification } from '../types/notification';
 import { extractMessageContent } from '../utils/notification';

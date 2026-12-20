@@ -21,12 +21,7 @@ import { lazyNamed } from '@core/util/lazyNamed';
 import { matches } from '@core/util/match';
 import Minimize from '@icon/system/regular/arrows-in.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
-import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import {
   type AccessiblePreviewItem,
   isAccessiblePreviewItem,
@@ -47,6 +42,13 @@ import { blockNameToItemType } from '@service-storage/client';
 import { createCallback } from '@solid-primitives/rootless';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, Card, cn, Dropdown, Item } from '@ui';
+import {
+  MoreIcon as DotsThree,
+  LinkIcon,
+  LoadingIcon as LoadingSpinner,
+  AgentIcon as Sparkle,
+  TrashIcon as TrashSimple,
+} from '@ui/icons';
 import {
   $addUpdateTag,
   $createNodeSelection,

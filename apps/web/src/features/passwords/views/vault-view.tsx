@@ -18,9 +18,9 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import TrayArrowDownIcon from '@icon/system/regular/tray-arrow-down.svg';
 import { Button, Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { err } from 'neverthrow';
 import {
   createEffect,

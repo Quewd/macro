@@ -20,7 +20,6 @@ import { githubDisplayLogin } from '@app/features/block-pr/util/githubMarkdown';
 import { parseGithubPrUrl } from '@app/features/block-pr/util/prKey';
 import { openExternalUrl } from '@core/util/url';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
 import GitCommitIcon from '@icon/system/regular/git-commit.svg';
@@ -35,6 +34,7 @@ import {
 } from '@quewd/lexical-core';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { Button, Card, cn } from '@ui';
+import { NotificationsIcon as BellIcon } from '@ui/icons';
 import {
   type Component,
   createSignal,

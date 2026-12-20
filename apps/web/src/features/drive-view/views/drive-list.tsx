@@ -25,9 +25,9 @@ import {
   ListLayoutProvider,
 } from '@entity';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, EmptyStatePanel } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

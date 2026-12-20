@@ -16,14 +16,13 @@ import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import CollapseIcon from '@icon/system/regular/arrows-in.svg';
 import ExpandIcon from '@icon/system/regular/arrows-out.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import StackIcon from '@icon/system/regular/rows.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import {
   DomCollectionContext,
   useOptionalDomCollectionContext,
 } from '@kobalte/core/primitives/create-dom-collection';
+import { CloseIcon, CopyIcon } from '@ui/icons';
 import { createMemo, type ParentProps, useContext } from 'solid-js';
 import { SplitLayoutContext, SplitPanelContext } from '../context';
 import type { SplitContent, SplitPlacement } from '../layoutManager';

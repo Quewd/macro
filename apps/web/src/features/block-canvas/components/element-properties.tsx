@@ -1,7 +1,6 @@
-import CopyIcon from '@icon/system/regular/copy.svg';
 import TextT from '@icon/system/regular/text-t.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button, Input } from '@ui';
+import { CopyIcon, TrashIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import {
   type PickedElement,

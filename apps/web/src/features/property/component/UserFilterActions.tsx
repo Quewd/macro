@@ -1,4 +1,4 @@
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
+import { FilterIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { usePropertyUserDisplay } from '../hooks/usePropertyUserDisplay';
 import type { Property } from '../types';

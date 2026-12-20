@@ -6,7 +6,6 @@ import { PillTabs } from '@components/app/mobile/PillTabs';
 import { enableChannelTags } from '@core/constant/featureFlags';
 import { useChannelDirectory } from '@core/context/channels';
 import type { ChannelEntity } from '@entity';
-import FunnelIcon from '@icon/system/regular/funnel.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { createChannelNotificationSettings } from '@notifications/primitives/create-channel-notification-settings';
 import {
@@ -18,6 +17,7 @@ import { useChannelLabelsQuery } from '@queries/channel-labels/channel-labels';
 import { useFavoritesData } from '@queries/favorites/favorites';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
+import { FilterIcon as FunnelIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

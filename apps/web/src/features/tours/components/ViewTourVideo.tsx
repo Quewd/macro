@@ -1,6 +1,6 @@
 import PlayIcon from '@icon/system/regular/play.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { ViewTourVideo as Video } from '../core/view-tour';
 

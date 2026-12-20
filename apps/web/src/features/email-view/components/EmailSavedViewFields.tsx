@@ -1,6 +1,5 @@
 import { t } from '@app/lib/i18n';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { TagDot } from '@property/tags/TagDot';
 import type { TagOptionSummary } from '@property/tags/tag-options';
 import {
@@ -11,6 +10,7 @@ import {
   Tabs,
 } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import {
   type Accessor,

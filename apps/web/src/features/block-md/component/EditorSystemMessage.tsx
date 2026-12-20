@@ -1,7 +1,7 @@
-import InfoIcon from '@icon/system/regular/info.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import WarningCircleIcon from '@icon/system/regular/warning-circle.svg';
 import { cn, createVariants, type VariantProps } from '@ui';
+import { InfoIcon } from '@ui/icons';
 import { type ComponentProps, splitProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

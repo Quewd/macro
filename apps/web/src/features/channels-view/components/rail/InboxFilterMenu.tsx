@@ -3,8 +3,8 @@ import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigge
 import { useInNavigationPanel } from '@app/components/view-shell/view-shell-context';
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button, Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { INBOX_FILTERS } from '../../core/inbox-filter';
 import { useChannelsRail } from './ChannelsRailContext';

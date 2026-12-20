@@ -1,13 +1,13 @@
 import { t } from '@app/lib/i18n';
 import { SidePanel } from '@components/app/side-panel/SidePanel';
 import { useIsAuthenticated } from '@core/auth';
-import Plus from '@icon/system/regular/plus.svg';
 import { isTaggableEntityType, TagsRow } from '@property/tags';
 import { TagPicker } from '@property/tags/TagPicker';
 import { useDocTags } from '@property/tags/useDocTags';
 import { useTagsQuery } from '@queries/properties/tags';
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { buttonClasses } from '@ui';
+import { NewIcon as Plus } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 
 export interface EntityTagsSectionProps {

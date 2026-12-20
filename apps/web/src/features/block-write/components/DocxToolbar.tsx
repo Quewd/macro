@@ -3,7 +3,6 @@ import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.
 import ArrowsDownUp from '@icon/system/regular/arrows-down-up.svg';
 import AsteriskSimple from '@icon/system/regular/asterisk-simple.svg';
 import ChatCircleText from '@icon/system/regular/chat-circle-text.svg';
-import Check from '@icon/system/regular/check.svg';
 import Checks from '@icon/system/regular/checks.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
@@ -11,7 +10,6 @@ import GitDiff from '@icon/system/regular/git-diff.svg';
 import Highlighter from '@icon/system/regular/highlighter.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import RowsPlusBottom from '@icon/system/regular/rows-plus-bottom.svg';
 import Table from '@icon/system/regular/table.svg';
 import TextAUnderline from '@icon/system/regular/text-a-underline.svg';
@@ -28,10 +26,14 @@ import TextSubscript from '@icon/system/regular/text-subscript.svg';
 import TextSuperscript from '@icon/system/regular/text-superscript.svg';
 import TextTSlash from '@icon/system/regular/text-t-slash.svg';
 import TextUnderline from '@icon/system/regular/text-underline.svg';
-import X from '@icon/system/regular/x.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
 import { Dropdown } from '@ui/components/Dropdown';
 import { Toolbar } from '@ui/components/Toolbar';
+import {
+  CheckIcon as Check,
+  SearchIcon as MagnifyingGlass,
+  CloseIcon as X,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 
 export type DocxInlineFormat =

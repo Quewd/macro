@@ -9,11 +9,10 @@ import { isMobile } from '@core/mobile/isMobile';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
 import SidePanelIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Accordion } from '@kobalte/core/accordion';
 import { Button, ButtonGroup, CountBadge, Panel, Scroll } from '@ui';
+import { InfoIcon, TaskIcon as ListChecksIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import {
   type Accessor,

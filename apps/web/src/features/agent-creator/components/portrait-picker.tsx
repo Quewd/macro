@@ -1,6 +1,5 @@
 import { createBotAvatarUpload } from '@app/features/channel/Bots/createBotAvatarUpload';
 import { t } from '@app/lib/i18n';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import {
   type AgentLook,
   PORTRAIT_BACKGROUNDS,
@@ -9,6 +8,7 @@ import {
   portraitOf,
 } from '@quewd/agent-portrait';
 import { Button, Tabs } from '@ui';
+import { EditIcon as PencilIcon } from '@ui/icons';
 import { createSignal, untrack } from 'solid-js';
 import { match } from 'ts-pattern';
 import { randomLook } from '../core/agent-portrait';

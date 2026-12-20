@@ -1,4 +1,4 @@
-import Sparkle from '@icon/system/regular/sparkle.svg';
+import { AgentIcon as Sparkle } from '@ui/icons';
 import { BaseTool } from './BaseTool';
 import {
   createToolRenderer,

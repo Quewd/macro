@@ -1,16 +1,15 @@
 import { MintCredential } from '@channel/Bots/MintCredential';
 import Key from '@icon/system/regular/key.svg';
-import Link from '@icon/system/regular/link.svg';
 import List from '@icon/system/regular/list.svg';
 import PlugsConnected from '@icon/system/regular/plugs-connected.svg';
 import Robot from '@icon/system/regular/robot.svg';
 import SlidersHorizontal from '@icon/system/regular/sliders-horizontal.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
 import type {
   BotOwnerSummary,
   BotSummary,
 } from '@service-cognition/generated/tools/types';
+import { LinkIcon as Link, TrashIcon as Trash } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

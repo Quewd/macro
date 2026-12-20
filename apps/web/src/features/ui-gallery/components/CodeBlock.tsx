@@ -1,8 +1,7 @@
 import { tsxLanguage } from '@codemirror/lang-javascript';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { classHighlighter, highlightCode } from '@lezer/highlight';
 import { Button, cn } from '@ui';
+import { CheckIcon, CopyIcon } from '@ui/icons';
 import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 
 type Token = { text: string; classes: string };

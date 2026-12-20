@@ -1,6 +1,6 @@
 import { toast } from '@core/component/Toast/Toast';
 import { ToastRegion } from '@core/component/Toast/ToastRegion';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
+import { FileIcon as FileTextIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type {
   EmailDraftStorage,

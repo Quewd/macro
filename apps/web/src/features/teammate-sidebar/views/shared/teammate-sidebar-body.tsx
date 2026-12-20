@@ -13,10 +13,10 @@ import { isMobile } from '@core/mobile/isMobile';
 import { agentInitial } from '@core/user/agent-initial';
 import { createBefore } from '@core/util/before';
 import { lazyNamed } from '@core/util/lazyNamed';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { useIsTeamAdmin } from '@queries/team/teams';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Dropdown, Tabs } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { createSignal, Match, Show, Suspense, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

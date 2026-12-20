@@ -27,10 +27,10 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { ListEntityMetadataQueryProvider } from '@entity';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
 import { useWarmAgentSessionQuery } from '@queries/agent-session/warm';
 import { useSoupItemsQuery } from '@queries/soup/items';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { ResultAsync } from 'neverthrow';
 import {
   batch,

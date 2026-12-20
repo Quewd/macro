@@ -2,9 +2,9 @@ import { DateSelector } from '@app/components/date-selector/date-selector';
 import { t } from '@app/lib/i18n';
 import { DatePickerUI } from '@core/component/DatePicker/DatePickerUI';
 import { useDateSearch } from '@core/util/dateSearch/useDateSearch';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { DateProperty } from '@property/types';
 import { useSearchInputFocus } from '@property/utils/focus';
+import { SearchIcon } from '@ui/icons';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { formatDate } from '../../utils/formatting';
 

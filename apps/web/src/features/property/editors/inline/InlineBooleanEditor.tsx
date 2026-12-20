@@ -1,4 +1,4 @@
-import CheckIcon from '@icon/system/regular/check.svg';
+import { CheckIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useProperty } from '../../core/context';
 import { useBooleanEditor } from '../hooks/useBooleanEditor';

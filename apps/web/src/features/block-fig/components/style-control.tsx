@@ -7,10 +7,10 @@
 
 import type { NodeRef, StyleInfo } from '@core/fig-engine/design-types';
 import LinkBreak from '@icon/system/regular/link-break.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
 import SquaresFour from '@icon/system/regular/squares-four.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Layer } from '@ui';
+import { AgentIcon as Sparkle } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import {
   groupStyles,

@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { NotificationsIcon as BellIcon, CloseIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { PhoneMenuChoice } from '../../../components/composer/phone-menu/PhoneMenuChoice';
 import { PhoneMenuPage } from '../../../components/composer/phone-menu/PhoneMenuPage';

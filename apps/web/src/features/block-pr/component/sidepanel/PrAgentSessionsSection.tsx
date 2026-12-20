@@ -3,8 +3,6 @@ import { SidePanel } from '@components/app/side-panel';
 import { AgentSessionMentionLabel } from '@core/component/LexicalMarkdown/component/decorator/AgentSessionMentionLabel';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useAgentSessionMentionPreview } from '@queries/agent-session/mentions';
 import {
   useAgentSessionPullRequestsQuery,
@@ -14,6 +12,7 @@ import {
 } from '@queries/agent-session/pull-requests';
 import { useQuickAccessAgentSessionsQuery } from '@queries/soup/quick-access-agent-sessions';
 import { Button, Dropdown, Tooltip } from '@ui';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { For, Match, Show, Switch } from 'solid-js';
 import { useOpenFromSidePanel } from './open-from-side-panel';
 

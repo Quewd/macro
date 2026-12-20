@@ -4,12 +4,11 @@ import { useAddInboxFlow } from '@core/email-link';
 import { reconnectScopes } from '@core/email-link/consent';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import {
   useEmailLinksQuery,
   useInboxHealthProbeQuery,
 } from '@queries/email/link';
+import { CalendarIcon, EmailIcon as EnvelopeIcon } from '@ui/icons';
 
 /**
  * Surfaces a scope-specific reconnect prompt for every linked inbox whose grant

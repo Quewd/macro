@@ -22,13 +22,12 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { unreadFilterFn } from '@entity/utils/filter';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlugIcon from '@icon/system/regular/plugs-connected.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import { Key } from '@solid-primitives/keyed';
 import { makePersisted } from '@solid-primitives/storage';
 import { cn, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import { AgentIcon, SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import { createEffect, createSignal, createUniqueId, Show } from 'solid-js';
 import type { AgentKind } from '../core/agent-kind';
 import {

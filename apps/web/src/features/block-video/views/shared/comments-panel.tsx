@@ -15,8 +15,8 @@ import ClockIcon from '@icon/system/regular/clock.svg';
 import FilmStripIcon from '@icon/system/regular/film-strip.svg';
 import SelectionIcon from '@icon/system/regular/selection.svg';
 import SelectionPlusIcon from '@icon/system/regular/selection-plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Tabs } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

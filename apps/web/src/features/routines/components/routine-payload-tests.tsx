@@ -1,6 +1,5 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import {
   MAX_PAYLOAD_TESTS,

@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { TaskStatusIcon } from '@core/component/TaskStatusIcon';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Button, cn } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

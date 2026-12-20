@@ -25,7 +25,6 @@ import { ToastRegion } from '@core/component/Toast/ToastRegion';
 import { EmailLinksContextProvider } from '@core/context/emailLinks';
 import { UserContextProvider } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { authKeys } from '@queries/auth/keys';
 import { queryClient } from '@queries/client';
 import { teamKeys } from '@queries/team/keys';
@@ -34,6 +33,7 @@ import type { ComputerSetupMetadata } from '@service-notification/generated/sche
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { Dropdown, ImperativeDialogHost } from '@ui';
 import { Layer } from '@ui/components/Layer';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import { quewdDarkTheme } from '../../../theme/themes/quewd-dark';

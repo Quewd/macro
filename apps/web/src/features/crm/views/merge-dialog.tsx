@@ -8,7 +8,6 @@ import {
 } from '@core/util/connectivity';
 import { deferredGate } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import {
@@ -22,6 +21,7 @@ import {
   Spinner,
 } from '@ui';
 import { ActionDialogShell } from '@ui/components/ActionDialogShell';
+import { EmailIcon as EnvelopeIcon } from '@ui/icons';
 import {
   type Accessor,
   type Component,

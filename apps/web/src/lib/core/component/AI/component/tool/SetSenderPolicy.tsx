@@ -1,5 +1,5 @@
-import Funnel from '@icon/system/regular/funnel.svg';
 import type { ToolSenderPolicy } from '@service-cognition/generated/tools/types';
+import { FilterIcon as Funnel } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

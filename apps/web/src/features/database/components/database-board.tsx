@@ -1,16 +1,18 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import OpenIcon from '@icon/system/regular/arrows-out-simple.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import EmptyIcon from '@icon/system/regular/circle-dashed.svg';
 import GripIcon from '@icon/system/regular/dots-six-vertical.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { TagDot } from '@property/tags/TagDot';
 import type { DatabaseOpsError } from '@service-storage/databases';
 import type { ViewLayout } from '@service-storage/generated/schemas/viewLayout';
 import { Key } from '@solid-primitives/keyed';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  CheckIcon,
+  MoreIcon as DotsIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import type { Result } from 'neverthrow';
 import type { JSX } from 'solid-js';
 import {

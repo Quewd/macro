@@ -1,6 +1,6 @@
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { GRANOLA_APP_SLUG, GRANOLA_ICON_URL } from '../core/granola';
 

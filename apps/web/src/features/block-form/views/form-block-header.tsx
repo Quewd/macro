@@ -12,9 +12,9 @@ import {
 import { BlockLiveIndicators } from '@core/component/LiveIndicators';
 import { ShareTrigger } from '@core/component/TopBar/ShareButton';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import PaperPlaneTilt from '@icon/system/regular/paper-plane-tilt.svg';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { Show } from 'solid-js';
 import {
   canEditForm,

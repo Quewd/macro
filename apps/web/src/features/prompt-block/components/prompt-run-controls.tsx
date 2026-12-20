@@ -1,8 +1,8 @@
 import type { RosterAgent } from '@app/features/agents-view/core/roster';
 import { t } from '@app/lib/i18n';
 import PlayIcon from '@icon/system/fill/play-fill.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button, Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { AUTO_AGENT_CHOICE } from '../core/prompt-agents';
 

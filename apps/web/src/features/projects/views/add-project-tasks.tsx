@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import ListPlusIcon from '@icon/system/regular/list-plus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { EditorPopover } from '@property/editors/popover/EditorPopover';
 import { Dropdown, Hotkey, PillButton } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { AddProjectTasksViewProps } from '../add-project-tasks';
 

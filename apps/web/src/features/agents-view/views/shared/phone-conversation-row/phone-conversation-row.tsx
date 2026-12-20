@@ -1,6 +1,6 @@
 import { unreadFilterFn } from '@entity/utils/filter';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
 import { Button, cn } from '@ui';
+import { ArchiveIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { PhoneListLeading } from '../../../components/phone-list-leading';
 import { SessionStatusGlyph } from '../../../components/session-status-glyph/session-status-glyph';

@@ -9,10 +9,9 @@ import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
 import { CustomScrollbar } from '@core/component/CustomScrollbar';
 import { isMobile } from '@core/mobile/isMobile';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import type { CallRecord } from '@service-call/client';
 import { Button, Layer, Tabs } from '@ui';
+import { CallIcon as PhoneCallIcon, AgentIcon as SparkleIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

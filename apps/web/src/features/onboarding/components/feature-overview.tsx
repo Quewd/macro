@@ -1,22 +1,24 @@
 import { WorkspaceTexture } from '@app/components/WorkspaceTexture';
 import Logo from '@icon/quewd-logo.svg';
 import CRM from '@icon/system/regular/buildings.svg';
-import Calendar from '@icon/system/regular/calendar-blank.svg';
 import Chat from '@icon/system/regular/chats-circle.svg';
-import Check from '@icon/system/regular/check.svg';
 import Database from '@icon/system/regular/database.svg';
-import Mail from '@icon/system/regular/envelope.svg';
-import Doc from '@icon/system/regular/file.svg';
-import Folder from '@icon/system/regular/folder.svg';
-import Booking from '@icon/system/regular/link.svg';
-import Task from '@icon/system/regular/list-checks.svg';
-import Call from '@icon/system/regular/phone-call.svg';
 import Recording from '@icon/system/regular/record.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
 import Sheet from '@icon/system/regular/table.svg';
 import Coding from '@icon/system/regular/terminal-window.svg';
 import Diagram from '@icon/system/regular/tree-structure.svg';
 import { makePersisted } from '@solid-primitives/storage';
+import {
+  LinkIcon as Booking,
+  CalendarIcon as Calendar,
+  CallIcon as Call,
+  CheckIcon as Check,
+  FileIcon as Doc,
+  FolderIcon as Folder,
+  EmailIcon as Mail,
+  AgentIcon as Sparkle,
+  TaskIcon as Task,
+} from '@ui/icons';
 import { createSignal, createUniqueId, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { ContinueButton } from './controls';

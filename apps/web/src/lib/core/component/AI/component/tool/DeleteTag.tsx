@@ -1,4 +1,4 @@
-import Trash from '@icon/system/regular/trash.svg';
+import { TrashIcon as Trash } from '@ui/icons';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';
 

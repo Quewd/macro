@@ -1,6 +1,5 @@
 import AlignMiddle from '@icon/system/regular/align-center-vertical-simple.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Check from '@icon/system/regular/check.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
 import Sigma from '@icon/system/regular/sigma.svg';
 import Table from '@icon/system/regular/table.svg';
@@ -9,6 +8,7 @@ import TextAlignCenter from '@icon/system/regular/text-align-center.svg';
 import TextAlignLeft from '@icon/system/regular/text-align-left.svg';
 import TextAlignRight from '@icon/system/regular/text-align-right.svg';
 import { Dropdown } from '@ui/components/Dropdown';
+import { CheckIcon as Check } from '@ui/icons';
 import { For, type JSX, Match, type ParentProps, Show, Switch } from 'solid-js';
 import {
   SPREADSHEET_DATE_FORMATS,

@@ -14,11 +14,10 @@ import {
 import { fileSelector } from '@core/directive/fileSelector';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
-import ImageIcon from '@icon/system/regular/image.svg';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg?component-solid';
 import TextAa from '@icon/system/regular/text-aa.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button, SendButton } from '@ui';
+import { ImageIcon, TrashIcon as Trash } from '@ui/icons';
 import { FORMAT_TEXT_COMMAND, type LexicalEditor } from 'lexical';
 import { createSignal, Show } from 'solid-js';
 import { CreateEventButton } from '../components/create-event-button';

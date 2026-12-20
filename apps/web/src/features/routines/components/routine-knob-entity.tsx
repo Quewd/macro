@@ -3,11 +3,11 @@ import { EntityIcon } from '@core/component/EntityIcon';
 import { UserIcon } from '@core/component/UserIcon';
 import { useQuickAccess } from '@core/context/quickAccess';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { PropertyEntitySelector } from '@property/editors/selectors/PropertyEntitySelector';
 import { usePropertyEntityDisplay } from '@property/hooks';
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Button, cn, InputGroup, RadioGroup, Tooltip } from '@ui';
+import { SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import { createMemo, createSignal, Show, Suspense } from 'solid-js';
 import { Virtualizer } from 'virtua/solid';
 import {

@@ -1,7 +1,5 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope-simple.svg';
 import PaperPlaneIcon from '@icon/system/regular/paper-plane-tilt.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import {
@@ -15,6 +13,7 @@ import type {
 import type { TeamAgent } from '@service-auth/team-agents';
 import type { TeamAgentMailboxFailure } from '@service-storage/graphql/generated/graphql';
 import { Button, CopyButton, Item } from '@ui';
+import { CopyIcon, EmailIcon as EnvelopeIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import { MailBody } from '../../components/mail-body';

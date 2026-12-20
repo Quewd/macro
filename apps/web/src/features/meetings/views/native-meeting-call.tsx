@@ -8,9 +8,9 @@ import { createRecordingChangeConfirm } from '@channel/Call/primitives/create-ca
 import { setNativeCallKitVideoOverlayMode } from '@channel/Call/use-callkit';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Phone from '@icon/system/regular/phone-call.svg';
 import PhoneDisconnect from '@icon/system/regular/phone-disconnect.svg';
 import { Button } from '@ui';
+import { CallIcon as Phone } from '@ui/icons';
 import { type JSX, onMount } from 'solid-js';
 
 /**

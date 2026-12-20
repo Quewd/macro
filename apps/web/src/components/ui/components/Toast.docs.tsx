@@ -9,8 +9,8 @@ import { ToastContent, ToastType } from '@core/component/Toast/Toast';
 import { isMobile } from '@core/mobile/isMobile';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { Toast, toaster } from '@kobalte/core/toast';
+import { LinkIcon } from '@ui/icons';
 import {
   type ComponentProps,
   createSignal,

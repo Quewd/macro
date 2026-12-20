@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { SidePanel } from '@components/app/side-panel';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import DatabaseIcon from '@icon/system/regular/database.svg';
-import FunnelIcon from '@icon/system/regular/funnel.svg';
 import { Button } from '@ui/components/Button';
+import { FilterIcon as FunnelIcon } from '@ui/icons';
 import { ErrorBoundary, For, type JSX, Show, Suspense } from 'solid-js';
 import type { ProjectReferencesSource } from '../../context/projects-context';
 import type {

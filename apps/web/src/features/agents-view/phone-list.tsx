@@ -6,11 +6,13 @@ import EmptyStateAi from '@app/lib/design/empty-state-ai.svg';
 import { t } from '@app/lib/i18n';
 import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { unreadFilterFn } from '@entity/utils/filter';
-import FolderPlusIcon from '@icon/system/regular/folder-simple-plus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import StarIcon from '@icon/system/regular/star.svg';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
 import { Button, EmptyStatePanel } from '@ui';
+import {
+  NewFolderIcon as FolderPlusIcon,
+  NewIcon as PlusIcon,
+  StarIcon,
+} from '@ui/icons';
 import {
   children,
   createEffect,

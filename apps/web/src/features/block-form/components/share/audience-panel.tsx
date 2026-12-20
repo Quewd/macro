@@ -1,5 +1,5 @@
-import Copy from '@icon/system/regular/copy.svg';
 import { CopyButton, Tabs } from '@ui';
+import { CopyIcon as Copy } from '@ui/icons';
 import { createUniqueId, Show } from 'solid-js';
 import type { FormAudience } from '../../core/form-model';
 

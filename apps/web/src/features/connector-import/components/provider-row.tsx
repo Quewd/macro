@@ -1,6 +1,6 @@
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { ImportProvider } from '../core/providers';

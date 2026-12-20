@@ -1,12 +1,11 @@
 import { createCloseOnNavigation } from '@components/app/mobile/close-on-navigation';
 import { isModality } from '@core/mobile/inputModality';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import {
   DropdownMenu as KobalteDropdownMenu,
   type DropdownMenuTriggerProps as KobalteDropdownTriggerProps,
 } from '@kobalte/core/dropdown-menu';
+import { CheckIcon, CopyIcon } from '@ui/icons';
 import {
   type ComponentProps,
   createSignal,

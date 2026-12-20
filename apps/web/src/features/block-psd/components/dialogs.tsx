@@ -10,9 +10,9 @@ import type {
   FilterSpec,
   Interpolation,
 } from '@core/psd-engine/types';
-import XIcon from '@icon/system/regular/x.svg';
 import { cn } from '@ui';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   createSignal,
   For,

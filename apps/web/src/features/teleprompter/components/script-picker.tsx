@@ -1,6 +1,6 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import MinusIcon from '@icon/system/regular/minus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { For, Show } from 'solid-js';
 import { hasScript, scriptTitle } from '../core/script';

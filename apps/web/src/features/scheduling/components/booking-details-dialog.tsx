@@ -1,14 +1,16 @@
-import External from '@icon/system/regular/arrow-square-out.svg';
-import Calendar from '@icon/system/regular/calendar-blank.svg';
 import Clock from '@icon/system/regular/clock.svg';
 import MapPin from '@icon/system/regular/map-pin.svg';
 import User from '@icon/system/regular/user.svg';
 import Users from '@icon/system/regular/users.svg';
-import X from '@icon/system/regular/x.svg';
 import Globe from '@phosphor/globe-simple.svg';
 import { Button, Dialog } from '@ui';
 import { ActionDialogShell } from '@ui/components/ActionDialogShell';
 import { buttonClasses } from '@ui/components/Button';
+import {
+  CalendarIcon as Calendar,
+  OpenExternalIcon as External,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createSignal, createUniqueId, For, type JSX, Show } from 'solid-js';
 import {
   bookingAbandoned,

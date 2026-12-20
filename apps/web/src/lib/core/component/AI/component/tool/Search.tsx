@@ -11,9 +11,9 @@ import {
   SearchTimestamp,
   type WithSearch,
 } from '@entity';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import { useSearchResponseItemMapper } from '@queries/soup/transform-utils';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
+import { SearchIcon as MagnifyingGlass } from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

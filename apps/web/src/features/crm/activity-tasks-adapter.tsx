@@ -16,10 +16,10 @@ import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import EmptyStateTasksGraphic from '@design/empty-state-tasks.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
 import { TagSetsQueryProvider } from '@property/tags/tag-sets-context';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import {
   CrmListEmpty,

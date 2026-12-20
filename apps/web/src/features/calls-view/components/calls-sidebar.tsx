@@ -11,14 +11,13 @@ import { usePreference } from '@app/preferences/use-preference';
 import { fireAndForget } from '@core/util/fireAndForget';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import PhoneSlashIcon from '@icon/system/regular/phone-slash.svg';
 import PhoneXIcon from '@icon/system/regular/phone-x.svg';
 import {
   SidebarTagsSection,
   selectSidebarTag,
 } from '@property/tags/SidebarTagsSection';
+import { ChannelIcon as HashIcon, CallIcon as PhoneIcon } from '@ui/icons';
 import {
   type Component,
   createEffect,

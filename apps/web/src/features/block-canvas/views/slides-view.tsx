@@ -7,10 +7,8 @@ import Redo from '@icon/system/regular/arrow-u-up-right.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
 import NoteIcon from '@icon/system/regular/note.svg';
 import Play from '@icon/system/regular/play.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import Presentation from '@icon/system/regular/presentation.svg';
 import Shapes from '@icon/system/regular/shapes.svg';
 import SidebarSimple from '@icon/system/regular/sidebar-simple.svg';
@@ -18,6 +16,7 @@ import TableIcon from '@icon/system/regular/table.svg';
 import TextT from '@icon/system/regular/text-t.svg';
 import { ARTIFACT_HTML_MAX_LENGTH, type GraphicsEditor } from '@quewd/graphics';
 import { Button, ButtonGroup, Dropdown } from '@ui';
+import { ImageIcon, NewIcon as Plus } from '@ui/icons';
 import {
   createMemo,
   createSignal,

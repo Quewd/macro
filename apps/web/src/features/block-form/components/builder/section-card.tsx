@@ -1,11 +1,10 @@
 import ArrowBendDownRight from '@icon/system/regular/arrow-bend-down-right.svg';
 import ArrowDown from '@icon/system/regular/arrow-down.svg';
 import ArrowUp from '@icon/system/regular/arrow-up.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import GitBranch from '@icon/system/regular/git-branch.svg';
 import ShieldCheck from '@icon/system/regular/shield-check.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button, cn, Dropdown } from '@ui';
+import { MoreIcon as DotsThree, TrashIcon as Trash } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import { LiveTextarea, LiveTextInput } from './live-text-input';
 

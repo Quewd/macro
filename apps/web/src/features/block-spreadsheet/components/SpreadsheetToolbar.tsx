@@ -1,22 +1,24 @@
 import ArrowBendDownRight from '@icon/system/regular/arrow-bend-down-right.svg';
 import ArrowClockwise from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import CommentIcon from '@icon/system/regular/chat-circle.svg';
-import Check from '@icon/system/regular/check.svg';
 import CurrencyDollar from '@icon/system/regular/currency-dollar.svg';
 import FunctionIcon from '@icon/system/regular/function.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import Minus from '@icon/system/regular/minus.svg';
 import Percent from '@icon/system/regular/percent.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import TextB from '@icon/system/regular/text-b.svg';
 import TextIndent from '@icon/system/regular/text-indent.svg';
 import TextItalic from '@icon/system/regular/text-italic.svg';
 import TextOutdent from '@icon/system/regular/text-outdent.svg';
 import TextStrikethrough from '@icon/system/regular/text-strikethrough.svg';
 import TextUnderline from '@icon/system/regular/text-underline.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button, type ButtonProps } from '@ui/components/Button';
+import {
+  CheckIcon as Check,
+  ChatIcon as CommentIcon,
+  SearchIcon as MagnifyingGlass,
+  NewIcon as Plus,
+  CloseIcon as X,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 import type { SpreadsheetMentions } from '../context/spreadsheet-mentions';
 import type { TableReferences } from '../core/formula-completion';

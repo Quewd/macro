@@ -2,11 +2,11 @@ import { SplitHeaderLeft } from '@components/app/split-layout/components/SplitHe
 import { StaticSplitLabel } from '@components/app/split-layout/components/SplitLabel';
 import { toast } from '@core/component/Toast/Toast';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Select } from '@kobalte/core/select';
 import { CopyButton, Layer } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { createEffect, createSignal, onMount } from 'solid-js';
 import { currentThemeIdFor, DEFAULT_THEMES } from '../constants';
 import {

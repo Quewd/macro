@@ -8,10 +8,10 @@ import {
 } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isMobile } from '@core/mobile/isMobile';
-import PhoneIcon from '@icon/system/regular/phone-call.svg';
 import { useActiveCallQuery } from '@queries/call/call';
 import { ChannelTypeEnum } from '@service-storage/client';
 import { confirmDialog } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import { createMemo, getOwner } from 'solid-js';
 import { CallParticipantAvatars } from './CallParticipantAvatars';
 import { getCallJoinTab, getCallLeaveTab } from './call-tabs';

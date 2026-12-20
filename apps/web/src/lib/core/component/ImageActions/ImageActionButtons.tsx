@@ -1,7 +1,7 @@
 import Spinner from '@icon/system/bold/spinner-gap-bold.svg?component-solid';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import { Button, CopyButton } from '@ui';
+import { DownloadIcon } from '@ui/icons';
 import type { createImageActions } from './createImageActions';
 
 type ImageActionButtonsProps = {

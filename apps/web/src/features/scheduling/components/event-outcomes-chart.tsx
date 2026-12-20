@@ -1,6 +1,6 @@
-import HashIcon from '@icon/system/regular/hash.svg';
 import PercentIcon from '@icon/system/regular/percent.svg';
 import { ButtonGroup } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { arc, type PieArcDatum, pie } from 'd3-shape';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import type {

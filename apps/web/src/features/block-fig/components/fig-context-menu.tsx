@@ -9,9 +9,9 @@ import {
   MENU_ITEM_CLASS,
   MenuSeparator,
 } from '@core/component/ContextMenu';
-import Check from '@icon/system/regular/check.svg';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { cn } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import {
   type MenuAction,

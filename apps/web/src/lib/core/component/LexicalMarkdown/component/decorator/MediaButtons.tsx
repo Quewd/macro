@@ -1,10 +1,12 @@
 import { isMobile } from '@core/mobile/isMobile';
-import NewTab from '@icon/system/regular/arrow-square-out.svg';
 import ArrowsOut from '@icon/system/regular/arrows-out-simple.svg';
-import ThreeDotsIcon from '@icon/system/regular/dots-three.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { Button, Dropdown, Layer } from '@ui';
+import {
+  OpenExternalIcon as NewTab,
+  MoreIcon as ThreeDotsIcon,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 
 const COLLAPSE_WIDTH = 120;

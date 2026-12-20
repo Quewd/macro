@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, type ParentProps, Show } from 'solid-js';
 import { RequestCard } from '../components/request-card';
 import { useAgentRequestsContext } from '../context/agent-requests-context';

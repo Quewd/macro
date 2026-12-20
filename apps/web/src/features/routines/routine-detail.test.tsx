@@ -1,6 +1,5 @@
 import { toast } from '@core/component/Toast/Toast';
 import { ThrownResultError } from '@core/util/result';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
 import type {
   CodeUpgrade,
   RoutineTask,
@@ -13,6 +12,7 @@ import {
   screen,
   within,
 } from '@solidjs/testing-library';
+import { FileIcon as FileTextIcon } from '@ui/icons';
 import { createSignal, type JSX, type Setter, untrack } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoutineTarget } from './core/routine-target';

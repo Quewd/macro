@@ -2,9 +2,8 @@ import type { IHighlight } from '@block-pdf/model/Highlight';
 import { GeneralizedPopup } from '@core/component/GeneralizedPopup/Popup';
 import CheckIcon from '@icon/system/bold/check-bold.svg?component-solid';
 import ChatIcon from '@icon/system/regular/chat-teardrop.svg?component-solid';
-import LinkIcon from '@icon/system/regular/link.svg?component-solid';
-import TrashIcon from '@icon/system/regular/trash.svg?component-solid';
 import { Button } from '@ui';
+import { LinkIcon, TrashIcon } from '@ui/icons';
 import {
   createSignal,
   Match,

@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import { Button } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { PollBars, PollResults } from '../components/poll/poll-bars';
 import { useFormContext } from '../context/form-context';

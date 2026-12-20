@@ -2,9 +2,8 @@ import { SearchOperatorText } from '@app/components/view-shell/search-operator-t
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { openExternalUrl } from '@core/util/url';
-import ExternalIcon from '@icon/system/regular/arrow-square-out.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
 import { buttonClasses, cn, HoverCard } from '@ui';
+import { OpenExternalIcon as ExternalIcon, InfoIcon } from '@ui/icons';
 import { For } from 'solid-js';
 
 /** An operator written out as an example, beside what it finds. */

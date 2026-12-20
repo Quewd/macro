@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { Key } from '@solid-primitives/keyed';
 import { cn, Tooltip } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { ActiveQuickCall } from '../context/call-sidebar';
 import type { UpcomingCalendarEvent } from '../core/upcoming-calendar-events';

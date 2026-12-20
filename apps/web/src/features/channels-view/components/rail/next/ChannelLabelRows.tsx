@@ -11,11 +11,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import type { ChannelEntity } from '@entity';
-import FunnelIcon from '@icon/system/regular/funnel.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Popover } from '@kobalte/core/popover';
@@ -23,6 +19,12 @@ import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { ChannelLabel } from '@service-storage/generated/schemas/channelLabel';
 import { Button, Tooltip } from '@ui';
+import {
+  FilterIcon as FunnelIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import {
   canAssignChannel,

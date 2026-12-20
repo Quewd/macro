@@ -6,14 +6,16 @@ import { t } from '@app/lib/i18n';
 import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import FilesIcon from '@icon/system/regular/files.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import StarIcon from '@icon/system/regular/star.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Button, cn, Input } from '@ui';
+import {
+  FilesIcon,
+  FolderIcon,
+  PrivateIcon as LockIcon,
+  NewIcon as PlusIcon,
+  StarIcon,
+} from '@ui/icons';
 import {
   createMemo,
   createSignal,

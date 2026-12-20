@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui/components/Button';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import {
   type CreateDatabaseColumn,

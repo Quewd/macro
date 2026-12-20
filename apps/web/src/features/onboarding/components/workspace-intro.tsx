@@ -1,5 +1,5 @@
 import { WorkspaceTexture } from '@app/components/WorkspaceTexture';
-import CheckIcon from '@icon/system/regular/check.svg';
+import { CheckIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

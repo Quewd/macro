@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 import { hasStarted } from '../../core/planned-days';
 import type { TaskPlanning } from '../../primitives/create-task-planning';

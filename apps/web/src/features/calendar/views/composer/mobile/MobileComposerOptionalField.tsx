@@ -1,8 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { SheetRow } from '@components/app/mobile/SheetRow';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { type JSX, type ParentProps, Show } from 'solid-js';
 import type { ComposerOptionalField } from '../../../primitives/create-composer-optional-fields';
 

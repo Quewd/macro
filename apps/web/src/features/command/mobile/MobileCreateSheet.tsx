@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon } from '@ui/icons';
 import { createUniqueId, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { CreatableBlock } from '../types';

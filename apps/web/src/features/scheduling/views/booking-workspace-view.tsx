@@ -9,18 +9,20 @@ import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createAutomaticReloadHold } from '@core/util/reloadForNewerBuild';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ChartIcon from '@icon/system/regular/chart-bar.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import PageIcon from '@icon/system/regular/globe.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Button, ButtonGroup, cn, pressHandlers } from '@ui';
+import {
+  CalendarIcon,
+  CheckIcon,
+  InfoIcon,
+  LinkIcon,
+  NewIcon as PlusIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import {
   batch,
   createEffect,

@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import XIcon from '@icon/system/regular/x.svg';
 import { mergeRefs } from '@solid-primitives/refs';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   type ComponentProps,

@@ -22,9 +22,9 @@ import { getDisplayName, tryQuewdId } from '@core/user';
 import { useSendMessageToPeople } from '@core/util/channels';
 import { getDestinationFromOptions } from '@core/util/destination';
 import { fireAndForget } from '@core/util/fireAndForget';
-import InfoIcon from '@icon/system/regular/info.svg';
 import { useCreateChannelMutation } from '@queries/channel/channels';
 import { useGetOrCreateDirectMessageMutation } from '@queries/channel/get-or-create-dm';
+import { InfoIcon } from '@ui/icons';
 import { createEffect, createMemo, createSignal, on } from 'solid-js';
 
 export function ChannelCompose() {

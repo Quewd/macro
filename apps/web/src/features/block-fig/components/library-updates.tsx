@@ -7,8 +7,8 @@
 
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import BookOpen from '@icon/system/regular/book-open.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { type LibraryUpdate, updateSummary } from '../core/libraries';
 import { AssetThumbnail } from './asset-thumbnail';

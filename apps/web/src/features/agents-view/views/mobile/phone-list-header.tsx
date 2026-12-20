@@ -1,8 +1,8 @@
 import { SearchBar, ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import { triggerFocusInput } from '@core/directive/focusInput';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { ConversationFiltersProps } from '../../components/conversation-filters/conversation-filters';
 import { ConversationFiltersDrawer } from './filters/filters';

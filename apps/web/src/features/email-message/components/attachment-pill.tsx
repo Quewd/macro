@@ -1,8 +1,7 @@
 import { EntityIcon } from '@core/component/EntityIcon';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
-import X from '@icon/system/regular/x.svg';
 import { FileTypeMap } from '@service-storage/fileTypeMap';
 import { Spinner, Tooltip } from '@ui';
+import { DownloadIcon as DownloadSimple, CloseIcon as X } from '@ui/icons';
 import { Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { isCalendarFile } from '../core/email-message';

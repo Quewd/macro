@@ -32,9 +32,8 @@ import {
   isCrmContactEntity,
 } from '@entity';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import FileCsvIcon from '@icon/system/regular/file-csv.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, ButtonGroup, cn } from '@ui';
+import { CsvFileIcon as FileCsvIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { Result } from 'neverthrow';
 import {
   createEffect,

@@ -2,10 +2,7 @@ import { useMaybeBlockId } from '@core/block';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Select } from '@kobalte/core/select';
 import { queryReadyGate } from '@queries/gate';
@@ -33,6 +30,11 @@ import {
   Layer,
   Tabs,
 } from '@ui';
+import {
+  CheckIcon,
+  LoadingIcon as LoadingSpinner,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   type Component,
   createEffect,

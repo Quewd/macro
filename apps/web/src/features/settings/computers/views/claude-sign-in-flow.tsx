@@ -5,14 +5,13 @@ import { reserveOauthPopup } from '@core/pipedream/oauth-popup';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isTauri } from '@core/util/platform';
 import { openExternalUrl } from '@core/util/url';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import {
   type ClaudeSignInEntry,
   useClaudeCompleteMutation,
   useClaudeSignInMutation,
 } from '@queries/computers/claude';
 import { ActionDialogShell, Button, buttonClasses, cn, Input } from '@ui';
+import { OpenExternalIcon as ArrowSquareOutIcon, CheckIcon } from '@ui/icons';
 import {
   createSignal,
   createUniqueId,

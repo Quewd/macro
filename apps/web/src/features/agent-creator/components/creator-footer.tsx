@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { Button } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { CREATOR_STEPS, type CreatorStep, stepNumber } from '../core/steps';
 

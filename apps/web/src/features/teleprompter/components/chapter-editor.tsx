@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
 import ArticleIcon from '@icon/system/regular/article.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createEffect, createMemo, createSignal, Index, on } from 'solid-js';
 import { joinBlocks, sameScript, splitBlocks } from '../core/script';

@@ -1,9 +1,9 @@
 import { heroAsset } from '@app/features/explore/components/explore-hero';
 import { t } from '@app/lib/i18n';
 import { useIsAuthenticated } from '@core/auth';
-import QuewdSearchGlyph from '@icon/system/regular/magnifying-glass.svg';
 import { A } from '@solidjs/router';
 import { Button, buttonClasses } from '@ui';
+import { SearchIcon as QuewdSearchGlyph } from '@ui/icons';
 import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import '@app/features/explore/explore.css';
 

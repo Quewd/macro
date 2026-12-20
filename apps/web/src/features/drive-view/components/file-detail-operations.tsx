@@ -1,5 +1,5 @@
 import type { FileOperation } from '@components/app/split-layout/components/SplitFileMenu';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
+import { DownloadIcon as DownloadSimple } from '@ui/icons';
 
 export function downloadFileOperation(action: () => void): FileOperation {
   return {

@@ -9,11 +9,11 @@ import { useCalendarPreferences } from '@app/features/calendar/utils/preferences
 import { formatLocale, t } from '@app/lib/i18n';
 import { lazyNamed } from '@core/util/lazyNamed';
 import { formatLocalDate } from '@core/util/local-date';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import { createCalendarOccurrenceQueryRange } from '@queries/calendar/occurrences';
 import { Button, cn } from '@ui';
+import { CalendarIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

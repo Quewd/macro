@@ -1,6 +1,3 @@
-import Check from '@icon/system/regular/check.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import X from '@icon/system/regular/x.svg';
 import {
   DROPDOWN_CHOICE_COLORS,
   type DropdownOptions,
@@ -8,6 +5,7 @@ import {
 import type { DropdownColor } from '@quewd/spreadsheet/sheet-rules';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
+import { CheckIcon as Check, NewIcon as Plus, CloseIcon as X } from '@ui/icons';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { ChoiceChip } from './ChoiceChip';

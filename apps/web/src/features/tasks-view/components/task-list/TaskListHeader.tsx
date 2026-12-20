@@ -3,13 +3,15 @@ import {
   type ListColumnHeaderProps,
 } from '@app/components/list/ListColumnHeader';
 import type { SortSelection } from '@app/features/soup';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
 import { Tooltip } from '@ui';
+import {
+  CalendarIcon,
+  ProjectIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { Show } from 'solid-js';
 import { searchKeepsTaskSort } from '../../constants';

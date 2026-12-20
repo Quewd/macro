@@ -1,6 +1,4 @@
 import TagIcon from '@icon/system/regular/tag-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   type CreateTagResult,
   useCreateTagMutation,
@@ -10,6 +8,7 @@ import {
 import type { PropertyOptionResponse } from '@service-properties/generated/schemas/propertyOptionResponse';
 import type { TagScope } from '@service-properties/generated/schemas/tagScope';
 import { Button, CommandMenuShell, Dialog, Hotkey, Tabs } from '@ui';
+import { TrashIcon, CloseIcon as XIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { createEffect, createMemo, createSignal, Show } from 'solid-js';
 import { ColorSwatches } from './components/color-swatches';

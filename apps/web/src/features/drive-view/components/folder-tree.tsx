@@ -1,7 +1,7 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import type { CreateFolderDropTarget } from '@app/features/next-soup/actions';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import { cn } from '@ui';
+import { FolderIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import type { DriveFolderNode } from '../core/types';
 import type { DriveLocationMenu } from './drive-navigation';

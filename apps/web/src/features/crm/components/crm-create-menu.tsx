@@ -5,10 +5,10 @@ import { t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import { Dropdown } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /** Sidebar create action for every CRM record type. */

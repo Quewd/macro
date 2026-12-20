@@ -1,6 +1,5 @@
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel } from '@ui';
+import { DownloadIcon as DownloadSimple, CloseIcon as X } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 /**

@@ -5,9 +5,9 @@ import {
   ShareDialogTitle,
 } from '@core/component/TopBar/ShareDialogFrame';
 import { isMobile } from '@core/mobile/isMobile';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import type { RoutineTemplate } from '@service-scheduled-action/generated/schemas';
 import { Button, CopyButton, cn } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 /**

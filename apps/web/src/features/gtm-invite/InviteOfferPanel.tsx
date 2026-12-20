@@ -1,9 +1,9 @@
 import { PLANS, planFeatures } from '@app/features/paywall/plans';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
-import Check from '@icon/system/regular/check.svg';
 import type { GtmInviteOffer } from '@service-auth/generated/schemas/gtmInviteOffer';
 import { Button } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { Index, onMount } from 'solid-js';
 import { formatFreeMonths } from './core/invite-link';
 

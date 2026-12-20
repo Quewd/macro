@@ -7,10 +7,8 @@ import {
   CopyMenuItem,
   MenuItem,
 } from '@core/component/ContextMenu';
-import CheckIcon from '@icon/system/regular/check.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import EnvelopeOpenIcon from '@icon/system/regular/envelope-open.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import {
   getMostRecentNotification,
@@ -19,6 +17,7 @@ import {
   stackNotifications,
 } from '@notifications';
 import { Button, cn } from '@ui';
+import { CheckIcon, LinkIcon } from '@ui/icons';
 import { createEffect, type JSX, Show } from 'solid-js';
 import { createStore, reconcile } from 'solid-js/store';
 import { CollapsibleList } from '../components/CollapsibleList';

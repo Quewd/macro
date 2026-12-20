@@ -1,11 +1,11 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import { HeaderActionButton } from '@components/app/HeaderActionButton';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 import { quewdDarkTheme } from '@theme/themes/quewd-dark';
 import { quewdLightTheme } from '@theme/themes/quewd-light';
 import { themeCssVars } from '@theme/utils/themeCssVars';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, For } from 'solid-js';
 import { Button, type ButtonVariant } from './Button';
 import { ButtonGroup } from './ButtonGroup';

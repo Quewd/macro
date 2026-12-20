@@ -1,5 +1,5 @@
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { CopyButton } from '@ui';
+import { CopyIcon } from '@ui/icons';
 
 /** Keeps clipboard feedback local to the file whose path was copied. */
 export function CopyFilePathButton(props: {

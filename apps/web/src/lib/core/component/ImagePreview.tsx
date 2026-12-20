@@ -8,14 +8,12 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { throwOnErr } from '@core/util/result';
 import Spinner from '@icon/system/bold/spinner-gap-bold.svg?component-solid';
 import ExpandIcon from '@icon/system/regular/arrows-out-simple.svg';
-import ThreeDotsIcon from '@icon/system/regular/dots-three-vertical.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { fetchBinaryDocumentData } from '@queries/storage/binary-document';
 import { constrainImageDimensions } from '@quewd/lexical-core/utils/media';
 import { fetchBinary } from '@service-storage/util/fetchBinary';
 import { Button, cn, Dropdown } from '@ui';
+import { DownloadIcon, MoreIcon as ThreeDotsIcon, TrashIcon } from '@ui/icons';
 import { createEffect, createSignal, onCleanup, Show } from 'solid-js';
 import {
   copyImageToClipboard,

@@ -1,14 +1,16 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import EyeSlashIcon from '@icon/system/regular/eye-slash.svg';
-import StarIcon from '@icon/system/regular/star.svg';
 import { Button, ConfirmDialog, Dropdown, Input } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CheckIcon,
+  CopyIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { match, P } from 'ts-pattern';
 import type { PasswordFailure } from '../context/passwords-context';

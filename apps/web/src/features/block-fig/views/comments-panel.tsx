@@ -4,9 +4,11 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import FunnelSimple from '@icon/system/regular/funnel-simple.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
-import X from '@icon/system/regular/x.svg';
+import {
+  FilterIcon as FunnelSimple,
+  SearchIcon as MagnifyingGlass,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { EditorMenu } from '../components/editor-menu';

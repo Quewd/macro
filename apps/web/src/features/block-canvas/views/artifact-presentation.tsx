@@ -1,12 +1,12 @@
 import { beginInteraction } from '@app/observability/flow';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import X from '@icon/system/regular/x.svg';
 import {
   type ArtifactItem,
   type GraphicsEditor,
   presentationOrder,
 } from '@quewd/graphics';
+import { CloseIcon as X } from '@ui/icons';
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import {

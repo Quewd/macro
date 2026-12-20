@@ -35,13 +35,12 @@ import {
   type TaskEntityWithProperties,
 } from '@entity';
 import { soupPropertyToProperty } from '@entity/extractors-property';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Button, EmptyStatePanel } from '@ui';
+import { CheckIcon, LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

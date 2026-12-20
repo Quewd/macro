@@ -40,12 +40,12 @@ import {
 import type { EntityData } from '@entity';
 import AtIcon from '@icon/system/regular/at.svg';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import FormatIcon from '@icon/system/regular/text-aa.svg';
 import ChartBarIcon from '@phosphor/chart-bar-horizontal.svg';
 import GifIcon from '@phosphor/gif.svg';
 import type { MessageParent } from '@service-storage/messages';
 import { CollapsedInput, ComposerSurface, cn } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import {
   $getRoot,
   $getSelection,

@@ -1,8 +1,8 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName, tryQuewdId } from '@core/user';
-import Envelope from '@icon/system/regular/envelope.svg';
 import Users from '@icon/system/regular/users.svg';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
+import { EmailIcon as Envelope } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

@@ -5,9 +5,9 @@ import { ForwardToChannel } from '@core/component/ForwardToChannel';
 import { isMobile } from '@core/mobile/isMobile';
 import { buildSimpleEntityUrl } from '@core/util/url';
 import { useCopyLink } from '@core/util/useCopyLink';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { CopyButton, Panel } from '@ui';
+import { CopyIcon } from '@ui/icons';
 import { type Accessor, createSignal, Show } from 'solid-js';
 
 interface PrShareModalProps {

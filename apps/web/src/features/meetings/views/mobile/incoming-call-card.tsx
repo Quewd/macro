@@ -1,5 +1,5 @@
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { Avatar, Button, Tooltip } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import { MEETING_INVITATION_RING_MS } from '../../core/meeting-invitations';
 
 /**

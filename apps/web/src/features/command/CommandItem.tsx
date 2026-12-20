@@ -3,13 +3,15 @@ import { UserIcon } from '@core/component/UserIcon';
 import { hasValidHotkey } from '@core/hotkey/utils';
 import { getShownEmailFor } from '@core/user';
 import { type CrmContactEntity, Entity, type EntityData } from '@entity';
-import ProjectIcon from '@icon/system/regular/cube.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import WideStar from '@icon/system/regular/sparkle.svg';
 import Terminal from '@icon/system/regular/terminal.svg?component-solid';
 import { enqueueDocumentWakeup, isWakeableDocument } from '@queries/preview';
 import { CommandMenuListItem, Hotkey } from '@ui';
+import {
+  NewIcon as PlusIcon,
+  ProjectIcon,
+  SearchIcon,
+  AgentIcon as WideStar,
+} from '@ui/icons';
 import { createEffect, For, Match, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { formatCompactAge } from './core/compact-age';

@@ -5,10 +5,9 @@ import { emailToMacroId } from '@core/user/quewdId';
 import type { IUser } from '@core/user/types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import type { ContactFilterSourceFactory } from '@queries/contacts/filter-source';
 import { Dropdown } from '@ui';
+import { NewIcon as PlusIcon, SearchIcon } from '@ui/icons';
 import * as EmailValidator from 'email-validator';
 import {
   type Accessor,

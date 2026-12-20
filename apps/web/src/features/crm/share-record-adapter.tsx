@@ -7,7 +7,7 @@ import {
   ShareDialogFrame,
   ShareDialogTitle,
 } from '@core/component/TopBar/ShareDialogFrame';
-import IconShared from '@icon/share.svg';
+import { ShareIcon as IconShared } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import type { CrmShareRecord } from './context/crm-context';
 

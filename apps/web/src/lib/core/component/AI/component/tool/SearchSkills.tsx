@@ -1,8 +1,8 @@
 import { getEntityClickContent } from '@channel/Attachments/attachment-utils';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { buildEntityData, EntityRowIcon, EntityRowTitle } from '@entity';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
+import { SearchIcon as MagnifyingGlass } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

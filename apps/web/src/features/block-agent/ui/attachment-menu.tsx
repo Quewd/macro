@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import type { ComposerAddMenuItem } from '@channel/Input/ComposerAddMenu';
-import ImageIcon from '@icon/system/regular/image.svg';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
+import { ImageIcon } from '@ui/icons';
 
 export function agentAttachmentItems(
   openFiles: () => void,

@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { createNaturalTime } from '@core/natural-time/create-natural-time';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { Popover } from '@kobalte/core/popover';
 import type { TimeEntryFieldsFragment } from '@service-storage/graphql/generated/graphql';
 import { Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

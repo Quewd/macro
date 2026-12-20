@@ -1,7 +1,7 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import ChecksIcon from '@icon/system/regular/checks.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import { Dropdown } from '@ui';
+import { FilterIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { For, Show } from 'solid-js';
 import { match } from 'ts-pattern';

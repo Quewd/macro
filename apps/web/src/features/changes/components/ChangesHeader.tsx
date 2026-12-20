@@ -3,8 +3,8 @@ import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ArrowsInSimpleIcon from '@icon/system/regular/arrows-in-simple.svg';
 import ArrowsOutSimpleIcon from '@icon/system/regular/arrows-out-simple.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { pullRequestNumber } from '../core/pull-request';
 

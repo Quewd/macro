@@ -1,19 +1,21 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { touchHandler } from '@core/directive/touchHandler';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import Calendar from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
-import Check from '@icon/system/regular/check.svg';
 import Clock from '@icon/system/regular/clock.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import Dots from '@icon/system/regular/dots-three.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import Globe from '@icon/system/regular/globe.svg';
-import Link from '@icon/system/regular/link.svg';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Badge, Button, ConfirmDialog, Dropdown, Tooltip } from '@ui';
+import {
+  CalendarIcon as Calendar,
+  CheckIcon as Check,
+  CopyIcon as Copy,
+  MoreIcon as Dots,
+  LinkIcon as Link,
+  EditIcon as Pencil,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import {
   batch,
   createMemo,

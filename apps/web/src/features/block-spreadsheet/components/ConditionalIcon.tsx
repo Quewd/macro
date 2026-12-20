@@ -10,12 +10,12 @@ import ExclamationMark from '@icon/system/fill/exclamation-mark-fill.svg';
 import Flag from '@icon/system/fill/flag-fill.svg';
 import Heart from '@icon/system/fill/heart-fill.svg';
 import Minus from '@icon/system/fill/minus-fill.svg';
-import Star from '@icon/system/fill/star-fill.svg';
 import ThumbsDown from '@icon/system/fill/thumbs-down-fill.svg';
 import ThumbsUp from '@icon/system/fill/thumbs-up-fill.svg';
 import Triangle from '@icon/system/fill/triangle-fill.svg';
 import X from '@icon/system/fill/x-fill.svg';
 import type { Icon } from '@ironcalc/wasm';
+import { StarFilledIcon as Star } from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button } from '@ui';
+import { TrashIcon } from '@ui/icons';
 import type { TemplateDeleteActionProps } from '../../template-delete-action';
 
 export function MobileTemplateDeleteAction(props: TemplateDeleteActionProps) {

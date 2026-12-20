@@ -3,14 +3,13 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { createStaticFile } from '@core/util/create';
 import { openFilePicker } from '@core/util/filePicker';
-import ImageIcon from '@icon/system/regular/image.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   usePostQuipMutation,
   useQuipsProfileQuery,
 } from '@queries/quips/quips';
 import type { Quip, QuipMedia } from '@queries/quips/types';
 import { Button } from '@ui/components/Button';
+import { ImageIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Match, onCleanup, Show, Switch } from 'solid-js';
 import { failureKey } from '../core/errors';
 import { MAX_QUIP, quipLength } from '../core/format';

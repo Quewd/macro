@@ -1,4 +1,4 @@
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import { AvailabilityFieldRow } from './availability-field-row';
 import { TextInput } from './fields';
 

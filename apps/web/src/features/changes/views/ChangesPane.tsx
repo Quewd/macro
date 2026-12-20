@@ -15,13 +15,13 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
 import CircleNotchIcon from '@icon/system/regular/circle-notch.svg';
-import FileIcon from '@icon/system/regular/file.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import WarningCircleIcon from '@icon/system/regular/warning-circle.svg';
 import * as Dialog from '@kobalte/core/dialog';
 import { Button, cn, Panel } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
 import { FileTree } from '@ui/components/FileTree';
+import { FileIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

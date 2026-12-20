@@ -1,7 +1,7 @@
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import NoteIcon from '@icon/system/regular/note.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Index, Show } from 'solid-js';
 import {
   describeNoteLines,

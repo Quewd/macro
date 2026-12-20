@@ -7,7 +7,6 @@ import {
 } from '@core/component/ContextMenu';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { touchHandler } from '@core/directive/touchHandler';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import BookmarkIcon from '@phosphor/bookmark-simple.svg';
 import DotsIcon from '@phosphor/dots-three.svg';
@@ -15,6 +14,7 @@ import PlusIcon from '@phosphor/plus.svg';
 import UsersIcon from '@phosphor/users.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   type Accessor,
   children,

@@ -1,7 +1,5 @@
 import CodeIcon from '@icon/system/regular/code.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
+import { ImageIcon, LinkIcon, UploadIcon } from '@ui/icons';
 import {
   ctrlJKMenuNavigation,
   wrapIndex,

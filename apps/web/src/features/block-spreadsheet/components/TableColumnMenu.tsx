@@ -1,9 +1,5 @@
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Funnel from '@icon/system/regular/funnel-simple.svg';
 import Rows from '@icon/system/regular/rows.svg';
-import SortAscending from '@icon/system/regular/sort-ascending.svg';
-import SortDescending from '@icon/system/regular/sort-descending.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
 import ArrowLineLeft from '@phosphor/arrow-line-left.svg';
 import ArrowLineRight from '@phosphor/arrow-line-right.svg';
@@ -16,6 +12,12 @@ import {
 import { TABLE_COLUMN_TYPE_LABELS } from '@quewd/spreadsheet/table-columns';
 import { filterSummary } from '@quewd/spreadsheet/table-filters';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  FilterIcon as Funnel,
+  SortIcon as SortAscending,
+  SortDescendingIcon as SortDescending,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import type { TableFilterChoice } from '../core/table-types';
 import { TableColumnTypeIcon } from './TableColumnTypeIcon';

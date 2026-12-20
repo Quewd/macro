@@ -17,12 +17,12 @@ import {
 } from '@core/constant/featureFlags';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import { idToDisplayName } from '@core/user/util';
-import LockIcon from '@icon/system/regular/lock.svg';
 import { useUserNames } from '@queries/auth';
 import { isCurrentQueryAccount } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { getGraphqlSoupClient } from '@service-storage/graphql-soup';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { createMemo, Match, onCleanup, Show, Suspense, Switch } from 'solid-js';
 import { PasswordsProvider } from './context/passwords-context';
 import { createAgentRequestSource } from './queries/agent-requests';

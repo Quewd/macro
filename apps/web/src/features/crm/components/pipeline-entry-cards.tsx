@@ -2,10 +2,10 @@ import { formatLocale, t } from '@app/lib/i18n';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button } from '@ui';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

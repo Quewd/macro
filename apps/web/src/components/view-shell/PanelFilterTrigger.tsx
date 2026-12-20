@@ -1,5 +1,5 @@
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import { CountBadge, Dropdown } from '@ui';
+import { FilterIcon } from '@ui/icons';
 
 /** The Filter icon of a list's header: how many filters are on, beside it. */
 export function PanelFilterTrigger(props: {

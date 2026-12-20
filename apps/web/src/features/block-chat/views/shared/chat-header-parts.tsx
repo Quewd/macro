@@ -10,8 +10,8 @@ import { DEV_MODE_ENV } from '@core/constant/featureFlags';
 import { blockMetadataSignal } from '@core/signal/load';
 import { useGetPermissions } from '@core/signal/permissions';
 import { useBlockDocumentName } from '@core/util/currentBlockDocumentName';
-import IconShared from '@icon/share.svg';
 import ChatDebugIcon from '@icon/system/regular/chat-text.svg';
+import { ShareIcon as IconShared } from '@ui/icons';
 import type { Accessor } from 'solid-js';
 
 export interface ChatHeaderProps {

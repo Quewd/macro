@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
+import { ChatIcon as ChatCircleIcon } from '@ui/icons';
 import { NEW_CHAT_CREATABLE_ID } from './core/create-menu-details';
 import type { CreatableBlock } from './types';
 

@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { ControlLost } from '../core/screen-status';

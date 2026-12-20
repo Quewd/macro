@@ -1,8 +1,6 @@
 import { formatCompactRelativeTimestamp } from '@entity/utils/timestamp';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
 import ClipboardText from '@icon/system/regular/clipboard-text.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
-import Info from '@icon/system/regular/info.svg';
 import Plug from '@icon/system/regular/plug.svg';
 import type {
   ImportPlan,
@@ -13,6 +11,7 @@ import type {
 } from '@service-agent-fold/generated/types';
 import { Button } from '@ui/components/Button';
 import { Tooltip } from '@ui/components/Tooltip';
+import { DownloadIcon as DownloadSimple, InfoIcon as Info } from '@ui/icons';
 import { Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

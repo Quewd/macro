@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { useCallLinkQuery } from '@queries/call/meetings';
 import { Dropdown } from '@ui';
+import { LinkIcon } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 import { MeetingCopyButton } from '../../meetings/components/meeting-copy-button';
 import { useCallContext } from './CallContext';

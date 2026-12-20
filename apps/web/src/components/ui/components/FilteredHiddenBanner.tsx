@@ -1,4 +1,4 @@
-import XIcon from '@icon/system/regular/x.svg';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { cn } from '../utils/classname';
 

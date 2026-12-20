@@ -1,5 +1,4 @@
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Check from '@icon/system/regular/check.svg';
 import type { CollectionNode } from '@kobalte/core';
 import type { TableCellText } from '@quewd/spreadsheet/table-filters';
 import {
@@ -11,6 +10,7 @@ import {
 } from '@quewd/spreadsheet/table-groups';
 import { Button } from '@ui/components/Button';
 import { Select } from '@ui/components/Select';
+import { CheckIcon as Check } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { TableGroupView } from '../core/table-types';
 import { SpreadsheetDialog } from './SpreadsheetDialog';

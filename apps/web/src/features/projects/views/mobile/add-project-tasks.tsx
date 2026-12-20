@@ -7,7 +7,7 @@ import { PickerSheet } from '@components/app/mobile/PickerSheet';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isEditableInput } from '@core/util/isEditableInput';
 import ListPlusIcon from '@icon/system/regular/list-plus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import type { AddProjectTasksViewProps } from '../../add-project-tasks';
 
 export function MobileAddProjectTasks(props: AddProjectTasksViewProps) {

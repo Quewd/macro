@@ -1,7 +1,7 @@
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import { cn } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createContext, type JSX, Show, useContext } from 'solid-js';
 import { settingsTarget } from './core/settings-target';
 

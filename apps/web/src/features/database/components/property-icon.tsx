@@ -1,8 +1,8 @@
 import FunctionIcon from '@icon/system/regular/function.svg';
-import LinkIcon from '@icon/system/regular/link-simple.svg';
 import PercentIcon from '@icon/system/regular/percent.svg';
 import { PropertyDataTypeIcon } from '@property/utils/PropertyDataTypeIcon';
 import { DataType } from '@service-properties/generated/schemas/dataType';
+import { LinkIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { DatabaseEntityType } from '../core/column-inference';
 

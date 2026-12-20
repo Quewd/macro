@@ -3,11 +3,11 @@ import {
   openCalendarEventSplit,
 } from '@app/features/calendar-view/open-calendar-event';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import { useCalendarMentionPreviewQuery } from '@queries/calendar/mention-preview';
 import { queryReadyGate } from '@queries/gate';
 import type { CalendarMentionEvent } from '@service-storage/generated/schemas/calendarMentionEvent';
 import { Item } from '@ui';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import { Show } from 'solid-js';
 import { dayLabel, eventSchedule } from '../core/event-time';
 import { Card, type CardPlacement, CardSingle } from './kit/card';

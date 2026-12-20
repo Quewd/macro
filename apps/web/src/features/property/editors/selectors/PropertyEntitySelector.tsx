@@ -15,7 +15,6 @@ import { createSelectionAnchor } from '@core/util/selection-anchor';
 import { useKeyPressed } from '@core/util/useKeyPressed';
 import { useSelectedFirst } from '@core/util/useSelectedFirst';
 import { createEmailsInfiniteQuery, type EmailEntity } from '@entity';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { useSearchInputFocus } from '@property/utils';
 import { usePinnedContactUsers } from '@queries/contacts/use-directory';
 import {
@@ -25,6 +24,7 @@ import {
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn, inputClasses } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import * as EmailValidator from 'email-validator';
 import {
   type Accessor,

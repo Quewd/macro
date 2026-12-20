@@ -5,8 +5,8 @@
  */
 
 import WarningCircle from '@icon/system/regular/warning-circle.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 
 export function NoticeBanner(props: {

@@ -1,8 +1,8 @@
 import type { TagFilterMode } from '@app/features/next-soup/filters/filter-store/types';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
-import XIcon from '@icon/system/regular/x.svg';
 import { Combobox, useComboboxContext } from '@kobalte/core/combobox';
 import { ButtonGroup, Dropdown, Layer, SingleSelectCheck } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   createSignal,

@@ -1,9 +1,9 @@
 import { openCalendarEventSplit } from '@app/features/calendar-view/open-calendar-event';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CalendarBlank from '@icon/system/regular/calendar-blank.svg';
 import { useCalendarSearchPreviewsQuery } from '@queries/calendar/mention-preview';
 import { queryReadyGate } from '@queries/gate';
 import { cn, Item, Card as UiCard } from '@ui';
+import { CalendarIcon as CalendarBlank } from '@ui/icons';
 import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import { eventSchedule, groupByDay, overlaps } from '../core/event-time';
 import type { AgendaEventRef } from '../core/types';

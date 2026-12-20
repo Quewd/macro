@@ -9,7 +9,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { displayImageUrl, isImageProxyUrl } from '@core/util/imageProxy';
 import { createNativeImageSrc } from '@core/util/nativeImageSrc';
 import ImageIcon from '@icon/system/regular/image-broken.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -20,6 +19,7 @@ import {
 import { calculateEffectiveDimensions } from '@quewd/lexical-core/utils/media';
 import { debounce } from '@solid-primitives/scheduled';
 import { cn, Layer } from '@ui';
+import { LoadingIcon as LoadingSpinner } from '@ui/icons';
 import {
   $createNodeSelection,
   $getNodeByKey,

@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { TOKENS } from '@core/hotkey/tokens';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import { Hotkey, InputGroup } from '@ui';
+import { CalendarIcon as CalendarBlankIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useMonthPicker } from './month-picker-context';
 

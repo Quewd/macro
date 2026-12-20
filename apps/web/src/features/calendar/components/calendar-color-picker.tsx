@@ -1,10 +1,9 @@
 import { t } from '@app/lib/i18n';
 import ResetIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Slider } from '@kobalte/core/slider';
 import { MenuLayer } from '@ui';
+import { CheckIcon, CloseIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal, For, Show } from 'solid-js';
 import {

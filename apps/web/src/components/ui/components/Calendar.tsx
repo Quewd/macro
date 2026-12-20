@@ -8,7 +8,7 @@ import ArrowUpIcon from '@icon/system/regular/arrow-up.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
+import { CheckIcon } from '@ui/icons';
 import {
   type Component,
   createMemo,

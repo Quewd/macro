@@ -1,6 +1,5 @@
-import Plus from '@icon/system/regular/plus.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button, Checkbox, Input, TextField } from '@ui';
+import { NewIcon as Plus, CloseIcon as X } from '@ui/icons';
 import { createSignal, createUniqueId, Index, Show } from 'solid-js';
 
 import { duplicatePollOptions } from '../../core/poll-options';

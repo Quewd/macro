@@ -1,7 +1,7 @@
-import XIcon from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button } from '@ui/components/Button';
 import { ButtonGroup } from '@ui/components/ButtonGroup';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 export function ToolbarPopover(props: {

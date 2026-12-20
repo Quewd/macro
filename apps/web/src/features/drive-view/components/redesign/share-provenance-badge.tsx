@@ -1,9 +1,8 @@
 import { t } from '@app/lib/i18n';
-import ChatCircleIcon from '@icon/system/regular/chat-circle.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import UsersThreeIcon from '@icon/system/regular/users-three.svg';
 import { cn, Tooltip } from '@ui';
+import { ChatIcon as ChatCircleIcon, ChannelIcon as HashIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { DriveShareProvenance } from '../../core/drive-share-provenance';
 

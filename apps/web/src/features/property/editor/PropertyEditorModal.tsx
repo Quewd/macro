@@ -11,7 +11,6 @@ import {
 } from '@core/util/useListKeyBindings';
 import { isTaskEntity } from '@entity';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import PropertiesIcon from '@icon/system/regular/sliders-horizontal.svg';
 import TagIcon from '@icon/system/regular/tag-simple.svg';
 import { CreatePropertyModal } from '@property/component/modal/CreatePropertyModal';
@@ -61,6 +60,7 @@ import {
   Dialog,
   Hotkey,
 } from '@ui';
+import { EditIcon as PencilIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

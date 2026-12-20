@@ -14,10 +14,12 @@ import {
 } from '@app/features/database/core/cell-date-range';
 import { percentagePointsText } from '@app/features/database/core/column-inference';
 import Paperclip from '@icon/system/regular/paperclip.svg';
-import Spinner from '@icon/system/regular/spinner.svg';
-import UploadSimple from '@icon/system/regular/upload-simple.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button, Checkbox, cn, RadioGroup } from '@ui';
+import {
+  LoadingIcon as Spinner,
+  UploadIcon as UploadSimple,
+  CloseIcon as X,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   dateInputFromInstant,

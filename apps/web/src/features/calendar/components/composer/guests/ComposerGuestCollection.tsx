@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { CloseIcon } from '@ui/icons';
 import { type Accessor, For, Show } from 'solid-js';
 import { composerGuestName } from '../../../core/composer-guests';
 import { createComposerGuestAdditions } from '../../../primitives/create-composer-guest-additions';

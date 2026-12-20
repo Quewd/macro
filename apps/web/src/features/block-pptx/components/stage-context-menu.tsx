@@ -21,24 +21,15 @@ import AlignTop from '@icon/system/regular/align-top.svg';
 import ArrowClockwise from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowLineDown from '@icon/system/regular/arrow-line-down.svg';
 import ArrowLineUp from '@icon/system/regular/arrow-line-up.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import ChartBar from '@icon/system/regular/chart-bar.svg';
 import ChatText from '@icon/system/regular/chat-text.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
 import Columns from '@icon/system/regular/columns.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import CopySimple from '@icon/system/regular/copy-simple.svg';
 import CropIcon from '@icon/system/regular/crop.svg';
 import GridFour from '@icon/system/regular/grid-four.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import ImageSquare from '@icon/system/regular/image-square.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import LinkBreak from '@icon/system/regular/link-break.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import Rows from '@icon/system/regular/rows.svg';
 import Scissors from '@icon/system/regular/scissors.svg';
 import SelectionAll from '@icon/system/regular/selection-all.svg';
@@ -46,10 +37,21 @@ import SlidersHorizontal from '@icon/system/regular/sliders-horizontal.svg';
 import Stack from '@icon/system/regular/stack.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import TextAa from '@icon/system/regular/text-aa.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { Telemetry } from '@quewd/observability';
 import { copyFromMenu } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  CheckIcon,
+  CopyIcon,
+  CopyIcon as CopySimple,
+  ImageIcon,
+  ImageIcon as ImageSquare,
+  LinkIcon,
+  EditIcon as PencilSimple,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { For, type JSX, Match, Show, Switch } from 'solid-js';
 import type { Swatch } from '../core/palette';
 import type { AlignMode } from '../core/selection';

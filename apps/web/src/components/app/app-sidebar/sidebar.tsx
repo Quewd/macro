@@ -47,17 +47,19 @@ import { type HotkeyToken, TOKENS } from '@core/hotkey/tokens';
 import type { ValidHotkey } from '@core/hotkey/types';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import HomeIcon from '@icon/system/regular/house.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PaperPlaneTiltIcon from '@icon/system/regular/paper-plane-tilt.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import ActivityIcon from '@icon/system/regular/pulse.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { cn } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  NotificationsIcon as BellIcon,
+  HomeIcon,
+  SearchIcon,
+} from '@ui/icons';
 import {
   type Component,
   createEffect,

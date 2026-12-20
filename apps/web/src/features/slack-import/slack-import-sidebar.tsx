@@ -1,8 +1,8 @@
 import { ConnectorImportPromotion } from '@app/features/connector-import/connector-import';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { lazyNamed } from '@core/util/lazyNamed';
-import FileZipIcon from '@icon/system/regular/file-zip.svg';
 import { useCurrentTeamQuery, useIsTeamAdmin } from '@queries/team/teams';
+import { ArchiveFileIcon as FileZipIcon } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 
 // The archive dialog's code loads behind the card, which renders at once.

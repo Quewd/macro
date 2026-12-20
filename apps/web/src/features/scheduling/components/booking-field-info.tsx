@@ -1,6 +1,6 @@
-import Info from '@icon/system/regular/info.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button } from '@ui';
+import { InfoIcon as Info } from '@ui/icons';
 import { createSignal, type JSX } from 'solid-js';
 
 export function BookingFieldInfo(props: {

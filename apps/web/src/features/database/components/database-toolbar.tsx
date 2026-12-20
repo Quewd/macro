@@ -1,7 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import TimelineIcon from '@icon/system/regular/chart-gantt.svg';
 import KanbanIcon from '@icon/system/regular/kanban.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import type { DatabaseView } from '@service-storage/generated/schemas/databaseView';
@@ -19,6 +18,7 @@ import { DeleteDialog } from '@ui/components/DeleteDialog';
 import { Dropdown } from '@ui/components/Dropdown';
 import { Input } from '@ui/components/Input';
 import { Tooltip } from '@ui/components/Tooltip';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import type { ResultAsync } from 'neverthrow';
 import { createEffect, createSignal, For, type JSX, on, Show } from 'solid-js';
 import { match } from 'ts-pattern';

@@ -47,9 +47,6 @@ import {
 import { createControlledOpenSignal } from '@core/util/createControlledOpenSignal';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazy } from '@core/util/lazy';
-import ChatIcon from '@icon/system/regular/chat.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { createDatabase } from '@queries/storage/databases';
 import { createForm } from '@queries/storage/forms';
@@ -66,6 +63,11 @@ import {
   ToggleSwitch,
 } from '@ui';
 import { getNormalizedKeyString } from '@ui/components/Hotkey';
+import {
+  ChatIcon,
+  SearchIcon as MagnifyingGlassIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createMemo,

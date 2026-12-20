@@ -1,5 +1,5 @@
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button, cn, Dropdown } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import type { ParentProps } from 'solid-js';
 import { rowPillTriggerClasses } from './row-pill';
 

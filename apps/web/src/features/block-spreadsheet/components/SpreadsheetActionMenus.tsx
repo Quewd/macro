@@ -6,21 +6,23 @@ import ChartBar from '@icon/system/regular/chart-bar.svg';
 import CheckSquare from '@icon/system/regular/check-square.svg';
 import Clipboard from '@icon/system/regular/clipboard-text.svg';
 import Crosshair from '@icon/system/regular/crosshair.svg';
-import Download from '@icon/system/regular/download-simple.svg';
 import Eraser from '@icon/system/regular/eraser.svg';
 import Eye from '@icon/system/regular/eye.svg';
-import FileCsv from '@icon/system/regular/file-csv.svg';
 import FileXls from '@icon/system/regular/file-xls.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
 import Selection from '@icon/system/regular/selection.svg';
 import Sliders from '@icon/system/regular/sliders-horizontal.svg';
-import SortAscending from '@icon/system/regular/sort-ascending.svg';
-import SortDescending from '@icon/system/regular/sort-descending.svg';
 import Table from '@icon/system/regular/table.svg';
 import TextAlignLeft from '@icon/system/regular/text-align-left.svg';
-import Upload from '@icon/system/regular/upload-simple.svg';
 import { Button } from '@ui/components/Button';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  DownloadIcon as Download,
+  CsvFileIcon as FileCsv,
+  ImageIcon,
+  SortIcon as SortAscending,
+  SortDescendingIcon as SortDescending,
+  UploadIcon as Upload,
+} from '@ui/icons';
 import { For, type JSX, type ParentProps, Show } from 'solid-js';
 import { CHART_TYPES } from '../core/chart-builder';
 import type {

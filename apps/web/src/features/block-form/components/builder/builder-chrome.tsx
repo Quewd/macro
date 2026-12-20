@@ -1,8 +1,8 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import Database from '@icon/system/regular/database.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import { Button, cn } from '@ui';
+import { NewIcon as Plus } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import type { QuestionTypeId } from '../../core/question-types';
 import { QuestionTypeIcon } from '../question-type-icon';

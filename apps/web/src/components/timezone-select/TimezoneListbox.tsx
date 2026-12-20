@@ -1,7 +1,7 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Combobox } from '@kobalte/core/combobox';
 import { Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { type Accessor, Show } from 'solid-js';
 import { Virtualizer, type VirtualizerHandle } from 'virtua/solid';
 import type { TimezoneOption } from './types';

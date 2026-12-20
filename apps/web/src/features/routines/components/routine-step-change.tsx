@@ -1,7 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button, cn } from '@ui';
+import { CheckIcon, AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import type { StepAuthor } from '../context/routine-slots';
 import { type Knob, knobText, sentenceText } from '../core/knobs';

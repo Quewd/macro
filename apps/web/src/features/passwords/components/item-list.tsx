@@ -1,9 +1,11 @@
 import { formatLocale, t } from '@app/lib/i18n';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Key } from '@solid-primitives/keyed';
 import { cn } from '@ui';
+import {
+  PrivateIcon as LockIcon,
+  StarFilledIcon as StarFillIcon,
+} from '@ui/icons';
 import { createMemo, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {

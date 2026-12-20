@@ -1,11 +1,10 @@
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import CircleDashedIcon from '@icon/system/regular/circle-dashed.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import MinusIcon from '@icon/system/regular/minus.svg';
 import StopIcon from '@icon/system/regular/stop.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CheckIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   type Accessor,
   createMemo,

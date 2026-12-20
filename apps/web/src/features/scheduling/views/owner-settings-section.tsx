@@ -1,8 +1,8 @@
 import { ListHeader } from '@app/components/view-shell/ListHeader';
 import { TutorialRow } from '@app/features/video-tutorials';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Copy from '@icon/system/regular/copy.svg';
 import { CopyButton, copyFromMenu } from '@ui';
+import { CopyIcon as Copy } from '@ui/icons';
 import {
   createSignal,
   type JSX,

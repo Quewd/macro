@@ -1,8 +1,10 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
+import {
+  EmailIcon as EnvelopeIcon,
+  SearchIcon as MagnifyingGlassIcon,
+} from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { ButtonGroup } from './ButtonGroup';
 import { InputGroup } from './InputGroup';

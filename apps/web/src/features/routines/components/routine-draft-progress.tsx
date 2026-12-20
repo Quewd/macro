@@ -1,6 +1,6 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import CircleDashedIcon from '@icon/system/regular/circle-dashed.svg';
 import { Button, Card, Spinner } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { Index, Match, Show, Switch } from 'solid-js';
 import type { DraftMilestone } from '../core/draft-progress';
 

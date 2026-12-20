@@ -1,5 +1,5 @@
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import UploadSimple from '@icon/system/regular/upload-simple.svg';
+import { UploadIcon as UploadSimple } from '@ui/icons';
 import { createSignal, ErrorBoundary, Show, Suspense } from 'solid-js';
 import type { CanvasAsset } from '../../core/assets';
 import type { CanvasInsertMode } from '../../core/insert';

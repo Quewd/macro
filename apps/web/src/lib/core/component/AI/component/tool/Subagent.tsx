@@ -1,7 +1,7 @@
 import { ChatMessageMarkdown } from '@core/component/AI/component/message/ChatMessageMarkdown';
 import { PulsingStar } from '@entity/components/PulsingStar';
-import StarIcon from '@icon/system/regular/sparkle.svg';
 import { Tooltip } from '@ui/components/Tooltip';
+import { AgentIcon as StarIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { createSignal, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';

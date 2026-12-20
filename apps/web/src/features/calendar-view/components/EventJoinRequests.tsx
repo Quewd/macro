@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { OwnerLabel } from '@entity/owner/owner-display';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import {
   type CalendarJoinRequest,
   isAlreadyAnswered,
@@ -12,6 +11,7 @@ import { isGuestInviteRefused } from '@queries/calendar/mutations';
 import { queryReadyGate } from '@queries/gate';
 import type { CalendarJoinRequestDecision } from '@service-calendar/generated/schemas/calendarJoinRequestDecision';
 import { Button } from '@ui';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 
 /**

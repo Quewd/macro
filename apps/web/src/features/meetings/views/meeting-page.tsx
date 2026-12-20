@@ -4,9 +4,9 @@ import type { BackgroundEffect } from '@core/media/background-effect';
 import { isMobile } from '@core/mobile/isMobile';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
-import Phone from '@icon/system/regular/phone-call.svg';
 import { Telemetry } from '@quewd/observability';
 import { Button, Input } from '@ui';
+import { CallIcon as Phone } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

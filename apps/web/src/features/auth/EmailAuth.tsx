@@ -31,7 +31,6 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { friendlyError } from '@core/util/friendlyError';
 import { whenSettled } from '@core/util/whenSettled';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import { fetchEmailConnectionProviders } from '@queries/auth/outlook-link';
 import {
@@ -47,6 +46,7 @@ import {
   useSearchParams,
 } from '@solidjs/router';
 import { Button } from '@ui';
+import { EmailIcon as EnvelopeIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

@@ -6,7 +6,6 @@ import { createStaticFile } from '@core/util/create';
 import { openFilePicker } from '@core/util/filePicker';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
 import ProhibitIcon from '@icon/system/regular/prohibit.svg';
 import SpeakerSlashIcon from '@icon/system/regular/speaker-slash.svg';
 import { refreshChannelDirectory } from '@queries/channel/directory';
@@ -21,6 +20,7 @@ import {
 } from '@queries/quips/quips';
 import type { ProfileTab, QuipsProfile } from '@queries/quips/types';
 import { Button, Dropdown } from '@ui';
+import { MoreIcon as DotsIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { QuipAvatar } from '../components/quip-avatar';
 import { QuipList } from '../components/quip-list';

@@ -21,8 +21,8 @@ import {
 } from '@core/util/currentBlockDocumentName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadFile } from '@filesystem/download';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import { Button } from '@ui/components/Button';
+import { DownloadIcon as DownloadSimple } from '@ui/icons';
 import { LoroDoc } from 'loro-crdt';
 import {
   createSignal,

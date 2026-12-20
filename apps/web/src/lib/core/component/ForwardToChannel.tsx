@@ -19,7 +19,6 @@ import { useSendMessageToPeople } from '@core/util/channels';
 import { getDestinationFromOptions } from '@core/util/destination';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { chatRuleset, uploadFile } from '@core/util/upload';
-import CheckIcon from '@icon/system/regular/check.svg?component-solid';
 import PaperPlaneTilt from '@icon/system/regular/paper-plane-tilt.svg';
 import { useCombinedRecipientSource } from '@queries/contacts/recipient-source';
 import { type Span, Telemetry } from '@quewd/observability';
@@ -32,6 +31,7 @@ import type { NewAttachment } from '@service-storage/generated/schemas/newAttach
 import type { SharePermissionV2ChannelSharePermissions } from '@service-storage/generated/schemas/sharePermissionV2ChannelSharePermissions';
 import type { SimpleMention } from '@service-storage/generated/schemas/simpleMention';
 import { Button, cn, Hotkey } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

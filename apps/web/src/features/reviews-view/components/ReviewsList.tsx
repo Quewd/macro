@@ -21,11 +21,11 @@ import {
   ListEntity,
   ListLayoutProvider,
 } from '@entity';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import type { GithubLinkStatus } from '@queries/auth/github-link';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button } from '@ui';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

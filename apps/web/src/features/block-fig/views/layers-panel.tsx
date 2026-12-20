@@ -11,12 +11,14 @@ import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import Eye from '@icon/system/regular/eye.svg';
 import EyeSlash from '@icon/system/regular/eye-slash.svg';
-import LockSimple from '@icon/system/regular/lock-simple.svg';
 import LockSimpleOpen from '@icon/system/regular/lock-simple-open.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
-import Plus from '@icon/system/regular/plus.svg';
-import Trash from '@icon/system/regular/trash.svg';
-import XIcon from '@icon/system/regular/x.svg';
+import {
+  PrivateIcon as LockSimple,
+  SearchIcon as MagnifyingGlass,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   createEffect,
   createMemo,

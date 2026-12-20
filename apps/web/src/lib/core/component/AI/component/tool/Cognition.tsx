@@ -1,5 +1,5 @@
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
+import { AgentIcon as Sparkle } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer, type RenderContext } from './ToolRenderer';

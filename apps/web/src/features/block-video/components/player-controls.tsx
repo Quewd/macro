@@ -7,13 +7,13 @@ import { formatLocale, t } from '@app/lib/i18n';
 import { formatVideoTimestamp } from '@core/util/duration';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import FullscreenIcon from '@icon/system/regular/corners-out.svg';
 import PauseIcon from '@icon/system/regular/pause.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import VolumeIcon from '@icon/system/regular/speaker-high.svg';
 import MutedVolumeIcon from '@icon/system/regular/speaker-slash.svg';
 import { Button, Dropdown, Slider } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 
 /** What the controls show of playback, and what they can ask of it. */

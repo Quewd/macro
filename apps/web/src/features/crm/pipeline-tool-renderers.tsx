@@ -1,9 +1,9 @@
 import { BaseTool } from '@core/component/AI/component/tool/BaseTool';
 import { createToolRenderer } from '@core/component/AI/component/tool/ToolRenderer';
-import FileCsv from '@icon/system/regular/file-csv.svg';
 import Kanban from '@icon/system/regular/kanban.svg';
 import { queryClient } from '@queries/client';
 import { soupKeys } from '@queries/soup/keys';
+import { CsvFileIcon as FileCsv } from '@ui/icons';
 import { Show } from 'solid-js';
 import { pluralize } from './components/tool-companies';
 import {

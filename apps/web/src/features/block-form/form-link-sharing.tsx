@@ -1,8 +1,8 @@
 /** A form's controls in the share dialog's link area, supplied by its host. */
 
 import { useCopyLink } from '@core/util/useCopyLink';
-import Copy from '@icon/system/regular/copy.svg';
 import { CopyButton } from '@ui';
+import { CopyIcon as Copy } from '@ui/icons';
 import { Show } from 'solid-js';
 import { AudiencePanel } from './components/share/audience-panel';
 import type { FormAudience, FormDetail } from './core/form-model';

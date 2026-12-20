@@ -1,7 +1,6 @@
 import { ViewSidebar } from '@app/components/view-shell';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon, SortIcon } from '@ui/icons';
 import { For } from 'solid-js';
 import type { ChannelListSort, ChannelsSortGroup } from '../../types';
 import { useChannelsRail } from './ChannelsRailContext';

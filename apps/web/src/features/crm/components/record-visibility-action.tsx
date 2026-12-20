@@ -1,7 +1,7 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
 import UndoIcon from '@icon/system/regular/arrow-u-up-left.svg';
 import { Button, ButtonGroup, ConfirmDialog } from '@ui';
+import { ArchiveIcon } from '@ui/icons';
 import { createSignal, createUniqueId, onCleanup, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

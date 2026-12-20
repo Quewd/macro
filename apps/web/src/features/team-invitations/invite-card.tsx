@@ -2,7 +2,7 @@ import { AuthButton } from '@app/features/auth/components/form-fields';
 import { OnboardingShell } from '@app/features/onboarding/components/onboarding-shell';
 import { QuewdMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { StepFallback } from '@app/features/onboarding/components/step-fallback';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
+import { LoadingIcon as SpinnerIcon } from '@ui/icons';
 import { type JSX, type ParentProps, Show } from 'solid-js';
 
 /**

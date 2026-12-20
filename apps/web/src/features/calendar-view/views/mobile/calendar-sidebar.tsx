@@ -21,9 +21,8 @@ import { touchHandler } from '@core/directive/touchHandler';
 import { useAddInboxFlow } from '@core/email-link';
 import { fireAndForget } from '@core/util/fireAndForget';
 import BackIcon from '@icon/system/regular/caret-left.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, Checkbox } from '@ui';
+import { SettingsIcon as GearIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { batch, createSignal, For, Show } from 'solid-js';
 import {
   TeamOooMemberSheet,

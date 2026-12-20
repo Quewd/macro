@@ -2,25 +2,27 @@ import { t } from '@app/lib/i18n';
 import { smoothScroll } from '@core/util/scrollBehavior';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import ChatsCircleIcon from '@icon/system/regular/chats-circle.svg';
 import DatabaseIcon from '@icon/system/regular/database.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
-import FolderSimpleIcon from '@icon/system/regular/folder-simple.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
-import HouseIcon from '@icon/system/regular/house.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import ShapesIcon from '@icon/system/regular/shapes.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import WhatsappIcon from '@phosphor/whatsapp-logo.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button } from '@ui';
+import {
+  AgentIcon,
+  CalendarIcon as CalendarBlankIcon,
+  EmailIcon as EnvelopeIcon,
+  FileIcon as FileTextIcon,
+  FolderIcon as FolderSimpleIcon,
+  HomeIcon as HouseIcon,
+  TaskIcon as ListChecksIcon,
+  CallIcon as PhoneCallIcon,
+} from '@ui/icons';
 import { type Component, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import type { TutorialId } from '../core/tutorial-id';

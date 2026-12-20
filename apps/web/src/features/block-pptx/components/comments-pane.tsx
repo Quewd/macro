@@ -12,13 +12,15 @@ import type {
 import { fireAndForget } from '@core/util/fireAndForget';
 import ChatText from '@icon/system/regular/chat-text.svg';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import PaperPlaneRight from '@icon/system/regular/paper-plane-right.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
-import Trash from '@icon/system/regular/trash.svg';
-import X from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button } from '@ui/components/Button';
+import {
+  MoreIcon as DotsThree,
+  EditIcon as PencilSimple,
+  TrashIcon as Trash,
+  CloseIcon as X,
+} from '@ui/icons';
 import {
   createEffect,
   createSignal,

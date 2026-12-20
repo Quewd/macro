@@ -1,7 +1,7 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import RecordIcon from '@icon/system/regular/record.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Surface, ToggleSwitch } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { openQapture, qaptureOpen, setQaptureOpen } from '../qapture-open';
 import { screenRecorder } from '../screen-recorder';

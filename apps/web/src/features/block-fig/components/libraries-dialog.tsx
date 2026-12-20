@@ -10,9 +10,8 @@ import type {
   LibraryStatus,
 } from '@core/fig-engine/library-types';
 import BookOpen from '@icon/system/regular/book-open.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Panel, ToggleSwitch } from '@ui';
+import { SearchIcon as MagnifyingGlass, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import type { FigLibraryDocument } from '../context/fig-libraries';
 import type { LoadedLibrary } from '../core/libraries';

@@ -13,9 +13,9 @@ import { StaticSplitLabel } from '@components/app/split-layout/components/SplitL
 import { ToolButton } from '@components/app/tool-button';
 import { ProviderIcon } from '@core/component/AI/component/ProviderIcon';
 import { BlockLiveIndicators } from '@core/component/LiveIndicators';
-import ShareIcon from '@icon/share.svg';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { Button } from '@ui';
+import { ShareIcon } from '@ui/icons';
 import { type Component, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { AgentPullRequestChip } from '../component/AgentPullRequestChip';

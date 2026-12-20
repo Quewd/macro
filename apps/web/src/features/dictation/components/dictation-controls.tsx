@@ -6,10 +6,10 @@ import {
 } from '@app/features/yap/mode';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CheckIcon from '@icon/system/regular/check.svg?component-solid';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
 import TextAaIcon from '@icon/system/regular/text-aa.svg?component-solid';
 import { Button } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { isDictationAvailable } from '../availability';

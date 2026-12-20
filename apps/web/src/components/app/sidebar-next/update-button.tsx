@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import { Button, Popover } from '@ui';
+import { DownloadIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import type { AppUpdate } from './app-update';
 

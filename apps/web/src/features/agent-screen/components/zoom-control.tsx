@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import MinusIcon from '@icon/system/regular/minus.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui/components/Button';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { Show } from 'solid-js';
 

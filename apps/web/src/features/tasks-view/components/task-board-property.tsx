@@ -1,6 +1,4 @@
 import { UserIcon } from '@core/component/UserIcon';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
 import { Property } from '@property';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { UserFilterActions } from '@property/component/UserFilterActions';
@@ -13,6 +11,7 @@ import {
   getSelectValues,
   hasValue,
 } from '@property/utils/typeGuards';
+import { CalendarIcon, ProjectIcon } from '@ui/icons';
 import { Match, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

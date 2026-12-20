@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Button, cn, Spinner } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { EmailThreadDraftReply } from '../context/email-thread-view-context';
 

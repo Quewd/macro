@@ -18,9 +18,8 @@ import {
 } from '@core/util/currentBlockDocumentName';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { downloadFile } from '@filesystem/download';
-import IconShared from '@icon/share.svg';
-import Download from '@icon/system/regular/download-simple.svg';
 import { createCallback } from '@solid-primitives/rootless';
+import { DownloadIcon as Download, ShareIcon as IconShared } from '@ui/icons';
 import type { CodeBlockMode } from '../../component/CodeContent';
 
 export interface CodeHeaderProps {

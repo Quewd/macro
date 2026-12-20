@@ -1,9 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, MenuLayer } from '@ui';
+import { CloseIcon, NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { useCalendarComposer } from '../../../context/calendar-composer-context';
 import { composerGuestName } from '../../../core/composer-guests';

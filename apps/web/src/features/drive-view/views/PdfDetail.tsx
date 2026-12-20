@@ -33,11 +33,11 @@ import {
 import { toast } from '@core/component/Toast/Toast';
 import { openLoginModal } from '@core/component/TopBar/LoginButton';
 import { fireAndForget } from '@core/util/fireAndForget';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import Printer from '@icon/system/regular/printer.svg';
 import { invalidateDocumentLoadBundle } from '@queries/storage/documentLoad/documentLoadBundle';
 import { Telemetry } from '@quewd/observability';
 import { useSearchParams } from '@solidjs/router';
+import { DownloadIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
 import { FileDetailLayout, FileDetailLoadGate } from '../components/FileDetail';

@@ -4,8 +4,8 @@ import { ItemPreview } from '@core/component/ItemPreview';
 import Buildings from '@icon/system/regular/buildings.svg';
 import GitMergeIcon from '@icon/system/regular/git-merge.svg';
 import Globe from '@icon/system/regular/globe.svg';
-import UserPlus from '@icon/system/regular/user-plus.svg';
 import { queryClient } from '@queries/client';
+import { InviteIcon as UserPlus } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 import {
   GetCompanyToolResponse,

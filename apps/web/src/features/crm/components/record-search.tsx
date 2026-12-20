@@ -1,7 +1,7 @@
-import PlusIcon from '@icon/system/regular/plus.svg';
 import type { CollectionNode } from '@kobalte/core';
 import { Combobox } from '@kobalte/core/combobox';
 import { Layer } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { PropertyIcon } from '../../database/components/property-icon';
 import type { PipelineRecordType } from '../core/pipeline';

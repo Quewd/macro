@@ -2,10 +2,10 @@ import { SearchOperatorText } from '@app/components/view-shell/search-operator-t
 import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import FunnelIcon from '@icon/system/regular/funnel-simple.svg';
 import LabelIcon from '@icon/system/regular/tag.svg';
 import TagIcon from '@icon/system/regular/tag-simple.svg';
 import { cn } from '@ui';
+import { FilterIcon as FunnelIcon } from '@ui/icons';
 import { For, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

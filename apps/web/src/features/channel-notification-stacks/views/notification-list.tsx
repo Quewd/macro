@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { UnreadIndicator } from '@entity/components/UnreadIndicator';
-import BellIcon from '@icon/system/regular/bell.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Button, Card } from '@ui';
+import { NotificationsIcon as BellIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

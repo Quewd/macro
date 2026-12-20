@@ -5,8 +5,8 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { SpellingPaneState } from '../primitives/create-spelling-pane';
 

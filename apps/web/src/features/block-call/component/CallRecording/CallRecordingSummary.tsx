@@ -4,9 +4,9 @@ import {
   StaticMarkdownContext,
 } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { aiChatTheme } from '@core/component/LexicalMarkdown/theme';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import type { CallRecord } from '@service-call/client';
 import { Spinner, Tooltip } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { createMemo, Show } from 'solid-js';
 
 export function CallRecordingSummarySection(props: {

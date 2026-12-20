@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { FolderActionItems } from './vault-sidebar';
 
 /** The list header's "…" menu for the open folder. */

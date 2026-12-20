@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   type Connector,
   createConnectorCatalogSearch,
@@ -11,6 +10,7 @@ import {
 } from '@queries/connectors';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Button, ConfirmDialog, cn, Dialog, Panel, Spinner } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { AgentCatalogRow, AgentConnectorRow } from './agent-connection-rows';
 

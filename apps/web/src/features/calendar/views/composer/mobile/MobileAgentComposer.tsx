@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import AgentMark from '@icon/system/regular/sparkle.svg';
 import { Button, Card } from '@ui';
+import { AgentIcon as AgentMark } from '@ui/icons';
 import { type ComponentProps, createSignal, type ParentProps } from 'solid-js';
 import { ComposerRoot } from '../../../components/composer/parts/ComposerRoot';
 import type { CalendarComposerModel } from '../../../primitives/create-calendar-composer';

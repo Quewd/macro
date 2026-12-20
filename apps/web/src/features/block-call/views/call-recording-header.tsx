@@ -9,8 +9,8 @@ import {
 } from '@components/app/split-layout/components/SplitLabel';
 import { BlockLiveIndicators } from '@core/component/LiveIndicators';
 import { ShareTrigger } from '@core/component/TopBar/ShareButton';
-import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import type { CallRecord } from '@service-call/client';
+import { CallIcon as PhoneCallIcon } from '@ui/icons';
 import { useCallRecordingHeaderTools } from './shared/call-recording-header-parts';
 
 /**

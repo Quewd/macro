@@ -63,44 +63,22 @@ import TableBold from '@icon/system/bold/table-bold.svg';
 import UsersBold from '@icon/system/bold/users-bold.svg';
 import UsersThreeBold from '@icon/system/bold/users-three-bold.svg';
 import AddressBook from '@icon/system/regular/address-book.svg';
-import BellSimple from '@icon/system/regular/bell-simple.svg';
 import Blueprint from '@icon/system/regular/blueprint.svg';
 import BracketsCurly from '@icon/system/regular/brackets-curly.svg';
 import Building from '@icon/system/regular/building.svg';
 import BuildingOffice from '@icon/system/regular/building-office.svg';
-import Calendar from '@icon/system/regular/calendar.svg';
 import ClipboardText from '@icon/system/regular/clipboard-text.svg';
 import ClockClockwise from '@icon/system/regular/clock-clockwise.svg';
 import Code from '@icon/system/regular/code.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
 import Database from '@icon/system/regular/database.svg';
-import Email from '@icon/system/regular/envelope.svg';
 import EmailRead from '@icon/system/regular/envelope-open.svg';
-import File from '@icon/system/regular/file.svg';
-import FileArchive from '@icon/system/regular/file-archive.svg';
-import FileCsv from '@icon/system/regular/file-csv.svg';
-import FileDashed from '@icon/system/regular/file-dashed.svg';
-import FileDoc from '@icon/system/regular/file-doc.svg';
-import FileHtml from '@icon/system/regular/file-html.svg';
-import FilePdf from '@icon/system/regular/file-pdf.svg';
-import Presentation from '@icon/system/regular/file-ppt.svg';
-import FileVideo from '@icon/system/regular/file-video.svg';
-import Files from '@icon/system/regular/files.svg';
-import Folder from '@icon/system/regular/folder-simple.svg';
-import FolderUser from '@icon/system/regular/folder-simple-user.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import GitPullRequest from '@icon/system/regular/git-pull-request.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
-import HashStraight from '@icon/system/regular/hash-straight.svg';
-import FileImage from '@icon/system/regular/image.svg';
-import ListChecks from '@icon/system/regular/list-checks.svg';
-import LockSimple from '@icon/system/regular/lock-simple.svg';
 import PaintBrushBroad from '@icon/system/regular/paint-brush-broad.svg';
 import PenNib from '@icon/system/regular/pen-nib.svg';
-import PhoneCall from '@icon/system/regular/phone-call.svg';
 import SlidesIcon from '@icon/system/regular/presentation.svg';
 import Shapes from '@icon/system/regular/shapes.svg';
-import Sparkle from '@icon/system/regular/sparkle.svg';
 import Spreadsheet from '@icon/system/regular/table.svg';
 import Table from '@icon/system/regular/table.svg';
 import Users from '@icon/system/regular/users.svg';
@@ -117,6 +95,30 @@ import { FileTypeMap } from '@service-storage/fileTypeMap';
 import type { ExternalChatProvider } from '@service-storage/generated/schemas/externalChatProvider';
 import type { FileType } from '@service-storage/generated/schemas/fileType';
 import { cn } from '@ui';
+import {
+  NotificationsIcon as BellSimple,
+  CalendarIcon as Calendar,
+  EmailIcon as Email,
+  FileIcon as File,
+  ArchiveFileIcon as FileArchive,
+  CsvFileIcon as FileCsv,
+  UnknownFileIcon as FileDashed,
+  DocFileIcon as FileDoc,
+  HtmlFileIcon as FileHtml,
+  ImageIcon as FileImage,
+  PdfFileIcon as FilePdf,
+  FilesIcon as Files,
+  VideoFileIcon as FileVideo,
+  FolderIcon as Folder,
+  SharedFolderIcon as FolderUser,
+  ChannelIcon as HashStraight,
+  TaskIcon as ListChecks,
+  PrivateIcon as LockSimple,
+  CallIcon as PhoneCall,
+  SlidesFileIcon as Presentation,
+  ProjectIcon,
+  AgentIcon as Sparkle,
+} from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

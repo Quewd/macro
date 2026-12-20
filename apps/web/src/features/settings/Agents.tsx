@@ -32,13 +32,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import QuewdLogo from '@icon/quewd-logo.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import AgentIcon from '@icon/system/regular/sparkle.svg';
 import TerminalIcon from '@icon/system/regular/terminal-window.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
 import {
   removeAgentApiKey,
@@ -73,6 +67,14 @@ import type { AgentMcpServers } from '@service-storage/generated/schemas/agentMc
 import { useSearchParams } from '@solidjs/router';
 import { ApiKeyInput, Avatar, Button, Dialog, Panel } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import {
+  AgentIcon,
+  ChatIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@ui/icons';
 import {
   createEffect,
   createMemo,

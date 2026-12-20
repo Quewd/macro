@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Combobox, type ComboboxContentOptions } from '@kobalte/core/combobox';
 import { buttonClasses, Dropdown, selectTriggerClasses } from '@ui';
+import { SearchIcon } from '@ui/icons';
 import { createEffect, createMemo, createSignal, on, Show } from 'solid-js';
 import { TimezoneListbox } from './TimezoneListbox';
 import { timezoneOptionsWithCurrent } from './timezone-options';

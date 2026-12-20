@@ -1,5 +1,5 @@
 import { ItemPreview } from '@core/component/ItemPreview';
-import FolderPlus from '@icon/system/regular/folder-plus.svg';
+import { NewFolderIcon as FolderPlus } from '@ui/icons';
 import { Show, Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

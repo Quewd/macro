@@ -10,16 +10,18 @@ import AcornIcon from '@icon/system/regular/acorn.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FlagIcon from '@icon/system/regular/flag.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import KnifeIcon from '@icon/system/regular/knife.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
 import PuzzleIcon from '@icon/system/regular/puzzle-piece.svg';
 import SmileyIcon from '@icon/system/regular/smiley.svg';
 import UsersIcon from '@icon/system/regular/users-three.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button, InputGroup, Tabs } from '@ui';
+import {
+  ChannelIcon as HashIcon,
+  SearchIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   type Component,
   createEffect,

@@ -1,8 +1,8 @@
 import { ViewSidebar } from '@app/components/view-shell/ViewSidebar';
 import PhoneCallIcon from '@icon/system/fill/phone-call-fill.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
 import { cn, Tooltip } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createUniqueId, Show } from 'solid-js';
 
 export type LiveCallRow = {

@@ -8,14 +8,16 @@ import type {
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ReplyIcon from '@icon/system/regular/arrow-bend-up-left.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import TaskIcon from '@icon/system/regular/list-checks.svg';
-import EditIcon from '@icon/system/regular/pencil-simple.svg';
 import AddEmojiIcon from '@icon/system/regular/smiley.svg';
-import StarIcon from '@icon/system/regular/sparkle.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { CopyButton, cn, Toolbar } from '@ui';
+import {
+  CopyIcon,
+  EditIcon,
+  LinkIcon,
+  AgentIcon as StarIcon,
+  TaskIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   type Component,
   createSignal,

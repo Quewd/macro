@@ -7,8 +7,8 @@ import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { createScrollTopFade } from '@core/util/createScrollTopFade';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { createSignal, type JSX, type ParentProps, Show } from 'solid-js';
 import { useCrmWorkspace } from '../context/workspace-context';
 

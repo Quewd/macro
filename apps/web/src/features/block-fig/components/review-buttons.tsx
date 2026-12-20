@@ -3,10 +3,10 @@
  * threads, and Present (⌥⌘↵). Presentational.
  */
 
-import ChatCircle from '@icon/system/regular/chat-circle.svg';
 import Play from '@icon/system/regular/play.svg';
 import { CountBadge } from '@ui/components/Badge';
 import { Button } from '@ui/components/Button';
+import { ChatIcon as ChatCircle } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function CommentButton(props: {

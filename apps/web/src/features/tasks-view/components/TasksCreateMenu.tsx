@@ -2,10 +2,10 @@ import { CreateMenuItem } from '@app/components/view-shell/CreateMenuItem';
 import { ViewCreateButton } from '@app/components/view-shell/ViewCreateButton';
 import { t } from '@app/lib/i18n';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
-import ProjectIcon from '@icon/system/regular/cube.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import SubtaskIcon from '@icon/system/regular/tree-structure.svg';
 import { Dropdown } from '@ui';
+import { ProjectIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function TasksCreateMenu(props: {

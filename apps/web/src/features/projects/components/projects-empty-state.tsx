@@ -2,8 +2,8 @@ import { PROJECTS_DOCS_URL } from '@app/constants/docs-links';
 import EmptyStateNoFilterMatchGraphic from '@design/empty-state-no-filter-match.svg';
 import EmptyStateTasksGraphic from '@design/empty-state-tasks.svg';
 import BookOpenIcon from '@icon/system/regular/book-open.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { EmptyStatePanel, FilteredHiddenBanner } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function ProjectsEmptyState(props: {

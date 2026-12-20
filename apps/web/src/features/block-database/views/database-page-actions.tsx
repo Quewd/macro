@@ -5,20 +5,22 @@ import { t } from '@app/lib/i18n';
 import { enableEntityAppearance } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import DuplicateIcon from '@icon/system/regular/copy.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import WebhookIcon from '@phosphor/webhooks-logo.svg';
 import type { DatabaseDetail } from '@service-storage/generated/schemas/databaseDetail';
 import type { TableDetail } from '@service-storage/generated/schemas/tableDetail';
 import { DeleteDialog } from '@ui/components/DeleteDialog';
 import { Dropdown } from '@ui/components/Dropdown';
+import {
+  MoreIcon as DotsThreeIcon,
+  DownloadIcon,
+  CopyIcon as DuplicateIcon,
+  FolderIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  StarIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@ui/icons';
 import type { ResultAsync } from 'neverthrow';
 import { createSignal, Show } from 'solid-js';
 import {

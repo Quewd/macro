@@ -4,10 +4,9 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { webPagePath } from '@core/util/hashRoute';
 import { catchToResult } from '@core/util/result';
 import { getWebOrigin } from '@core/util/webOrigin';
-import ShareIcon from '@icon/share.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import { Button, cn } from '@ui';
+import { MoreIcon as DotsThreeIcon, ShareIcon } from '@ui/icons';
 import {
   type Accessor,
   createContext,

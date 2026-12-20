@@ -1,9 +1,9 @@
 import type { EntityDetailNavigationOptions } from '@app/components/entity-detail/entity-detail-target';
 import { t } from '@app/lib/i18n';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import type { TimeGrouping } from '@service-storage/graphql/generated/graphql';
 import { Button } from '@ui';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { formatLength } from '../core/format-length';

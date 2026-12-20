@@ -1,8 +1,6 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
-import FileIcon from '@icon/system/regular/file.svg';
 import FileCodeIcon from '@icon/system/regular/file-code.svg';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
+import { FileIcon, FileIcon as FileTextIcon, FolderIcon } from '@ui/icons';
 import { createSignal, type JSX } from 'solid-js';
 import type { FileTreeDirectory, FileTreeNode } from '../utils/file-tree';
 import { FileTree } from './FileTree';

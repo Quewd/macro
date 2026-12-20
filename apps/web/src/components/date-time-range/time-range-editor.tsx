@@ -1,6 +1,6 @@
 import { onElementConnect } from '@core/util/onElementConnect';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as XIcon } from '@ui/icons';
 import {
   createSignal,
   createUniqueId,

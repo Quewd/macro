@@ -8,18 +8,20 @@ import {
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import MoveIcon from '@icon/system/regular/arrows-out-cardinal.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import ShareIcon from '@icon/system/regular/user-plus.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
 import { type QueryClient, useQueryClient } from '@tanstack/solid-query';
 import { ActionDialogShell, Button, Dialog, Input } from '@ui';
+import {
+  FolderIcon,
+  InfoIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   createMemo,
   createSignal,

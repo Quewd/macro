@@ -2,10 +2,10 @@ import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { isMobile } from '@core/mobile/isMobile';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
 import { InlineFetchedEntityTagsPill } from '@property/tags';
 import type { CallRecord } from '@service-call/client';
 import { Button } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { createRecordingIdentity } from '../../primitives/recording-identity';
 import {

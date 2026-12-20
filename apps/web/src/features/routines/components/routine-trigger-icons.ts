@@ -1,10 +1,12 @@
 import GithubIcon from '@icon/mcp-github.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FileIcon from '@icon/system/regular/file-text.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
+import {
+  EmailIcon as EnvelopeIcon,
+  FileIcon,
+  ChannelIcon as HashIcon,
+  CallIcon as PhoneIcon,
+} from '@ui/icons';
 import type { Component } from 'solid-js';
 import { match } from 'ts-pattern';
 import type { RoutineEventGroup, TriggerKind } from '../core/routine-triggers';

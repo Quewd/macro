@@ -18,13 +18,13 @@ import {
 } from '@entity/utils/notification';
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg?component-solid';
 import ChatTeardropIcon from '@icon/system/regular/chat-teardrop.svg?component-solid';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg?component-solid';
 import { getDocumentCommentNotification } from '@notifications/document-comment-notification';
 import { getNotificationAgentSender } from '@notifications/notification-sender';
 import { getCalendarJoinRequestNotification } from '@notifications/row-notification';
 import type { UnifiedNotification } from '@notifications/types';
 import { getBotDisplayName } from '@queries/messages/message-sender';
 import { cn, pressHandlers } from '@ui';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { children, type JSX, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import { HomeEntityIcon } from './HomeEntityIcon';

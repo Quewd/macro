@@ -60,17 +60,11 @@ import type { ResultError } from '@core/util/result';
 import { buildSimpleEntityUrl } from '@core/util/url';
 import { useCopyLink } from '@core/util/useCopyLink';
 import { OwnerLabel } from '@entity/owner/owner-display';
-import IconShared from '@icon/share.svg';
 import ChevronDownIcon from '@icon/system/regular/caret-down.svg';
 import IconComment from '@icon/system/regular/chat-teardrop.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import IconEye from '@icon/system/regular/eye.svg';
-import IconLink from '@icon/system/regular/link.svg';
-import IconEdit from '@icon/system/regular/pencil.svg';
 import UserCircle from '@icon/system/regular/user-circle.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
-import IconX from '@icon/system/regular/x.svg';
 import { updateAgentSessionSharePermissions } from '@queries/agent-session/share-permissions';
 import {
   isCallTeamShareable,
@@ -114,6 +108,14 @@ import {
   Tabs,
   Tooltip,
 } from '@ui';
+import {
+  CheckIcon,
+  CopyIcon,
+  EditIcon as IconEdit,
+  LinkIcon as IconLink,
+  ShareIcon as IconShared,
+  CloseIcon as IconX,
+} from '@ui/icons';
 import type { Result } from 'neverthrow';
 import {
   type Component,

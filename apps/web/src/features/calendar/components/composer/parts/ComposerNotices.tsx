@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import InfoIcon from '@icon/system/regular/info.svg';
 import { Button } from '@ui';
+import { InfoIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useCalendarComposer } from '../../../context/calendar-composer-context';
 

@@ -1,8 +1,7 @@
 import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsland';
 import { isMobile } from '@core/mobile/isMobile';
-import Copy from '@icon/system/regular/copy.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { CopyButton } from '@ui';
+import { CopyIcon as Copy, LinkIcon } from '@ui/icons';
 import { createSignal, onCleanup, Show } from 'solid-js';
 
 export function MeetingCopyButton(props: {

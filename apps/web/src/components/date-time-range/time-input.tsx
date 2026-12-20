@@ -1,10 +1,10 @@
 import { t } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import { onElementConnect } from '@core/util/onElementConnect';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Popover } from '@kobalte/core/popover';
 import { Dropdown } from '@ui/components/Dropdown';
 import { Input } from '@ui/components/Input';
+import { CheckIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createMemo, createUniqueId, For, onCleanup, Show } from 'solid-js';
 import type { ClockDisplayFormat } from './clock-format';

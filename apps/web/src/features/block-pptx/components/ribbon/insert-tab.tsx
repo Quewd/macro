@@ -7,14 +7,12 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import ChatText from '@icon/system/regular/chat-text.svg';
 import FilmStrip from '@icon/system/regular/film-strip.svg';
 import Graph from '@icon/system/regular/graph.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import Pi from '@icon/system/regular/pi.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import ShapesIcon from '@icon/system/regular/shapes.svg';
 import SpeakerHigh from '@icon/system/regular/speaker-high.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import TextT from '@icon/system/regular/text-t.svg';
+import { ImageIcon, LinkIcon, NewIcon as Plus } from '@ui/icons';
 import { createSignal, For, Index, type JSX, Show } from 'solid-js';
 import { ACCEPT } from '../../core/media';
 import {

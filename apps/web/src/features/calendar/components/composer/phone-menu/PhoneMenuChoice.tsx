@@ -1,5 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Button } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import type { JSX } from 'solid-js';
 import { Show } from 'solid-js';
 

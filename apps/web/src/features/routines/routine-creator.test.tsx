@@ -1,5 +1,4 @@
 import ClockIcon from '@icon/system/regular/clock.svg';
-import FileTextIcon from '@icon/system/regular/file-text.svg';
 import { queryClient } from '@queries/client';
 import type {
   ActionConfiguration,
@@ -15,6 +14,7 @@ import {
   within,
 } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
+import { FileIcon as FileTextIcon } from '@ui/icons';
 import { ok } from 'neverthrow';
 import { createSignal, type JSX } from 'solid-js';
 import { match } from 'ts-pattern';

@@ -1,6 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
-import GearIcon from '@icon/system/regular/gear-six.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon, SettingsIcon as GearIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { useGantt } from './gantt-context';
 

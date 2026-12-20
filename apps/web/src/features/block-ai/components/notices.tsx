@@ -4,10 +4,9 @@
  * saved. Presentational.
  */
 
-import Info from '@icon/system/regular/info.svg';
 import WarningCircle from '@icon/system/regular/warning-circle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { InfoIcon as Info, CloseIcon as XIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 
 export function SessionNotice(props: {

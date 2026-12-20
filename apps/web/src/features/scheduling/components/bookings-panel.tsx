@@ -1,5 +1,5 @@
-import Calendar from '@icon/system/regular/calendar-blank.svg';
 import { Button, Tabs } from '@ui';
+import { CalendarIcon as Calendar } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import type { BookingDateGroup, BookingTab } from '../core/booking-list';
 import type { Booking, SchedulingMember } from '../core/types';

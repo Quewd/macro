@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import XIcon from '@icon/system/regular/x.svg';
 import { Combobox, useComboboxContext } from '@kobalte/core/combobox';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { cn } from '../utils/classname';
 import { MenuLayer } from './Layer';

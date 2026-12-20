@@ -1,7 +1,7 @@
 import '@app/index.css';
 import { ActionItem } from '@app/features/settings/TeamSidebarAction';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
+import { InviteIcon as UserPlusIcon } from '@ui/icons';
 import { render } from 'solid-js/web';
 
 // The top of the Settings sidebar: "Invite your team" and "Invite agents"

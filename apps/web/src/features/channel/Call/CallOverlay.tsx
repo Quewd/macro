@@ -17,10 +17,10 @@ import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import CaretRight from '@icon/system/regular/caret-right.svg';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Avatar, Button, cn, Dropdown } from '@ui';
+import { ChatIcon } from '@ui/icons';
 import {
   createEffect,
   createSignal,

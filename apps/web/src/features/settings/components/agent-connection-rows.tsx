@@ -5,7 +5,6 @@ import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlugIcon from '@icon/system/regular/plug.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   type CatalogApp,
   type Connector,
@@ -13,6 +12,7 @@ import {
 } from '@queries/connectors';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Button, ToggleSwitch } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

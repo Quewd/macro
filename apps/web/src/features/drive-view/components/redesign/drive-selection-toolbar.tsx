@@ -1,13 +1,15 @@
 import { t } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import type { EntityData } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { Toolbar } from '@ui';
+import {
+  CloseIcon,
+  CopyIcon,
+  FolderIcon,
+  ShareIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { Show } from 'solid-js';
 
 export type DriveSelectionToolbarProps = {

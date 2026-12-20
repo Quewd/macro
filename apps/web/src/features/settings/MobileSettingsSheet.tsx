@@ -7,10 +7,9 @@ import type { SettingsTab } from '@core/constant/SettingsState';
 import type { SettingsTabGroup } from '@core/constant/settingsTabsConfig';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button } from '@ui';
+import { EditIcon as PencilIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

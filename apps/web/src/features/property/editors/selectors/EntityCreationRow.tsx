@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { cn } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import {
   type Accessor,
   createEffect,

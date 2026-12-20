@@ -8,9 +8,9 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { toast } from '@core/component/Toast/Toast';
 import { createHotkeyGroup, registerHotkey } from '@core/hotkey/hotkeys';
 import { registerScope } from '@core/hotkey/utils';
-import Star from '@icon/system/regular/star.svg';
 import { useFavoritesData } from '@queries/favorites/favorites';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
+import { StarIcon as Star } from '@ui/icons';
 import { createEffect, createRoot, onCleanup } from 'solid-js';
 import { CommandState } from './state';
 

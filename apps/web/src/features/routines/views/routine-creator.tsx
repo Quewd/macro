@@ -1,6 +1,6 @@
 import ClockIcon from '@icon/system/regular/clock.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, EntityComposer } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { type Accessor, children, type JSX, Show } from 'solid-js';
 import { RoutineStart } from '../components/routine-start';
 import type { ScheduleDraft } from '../core/draft';

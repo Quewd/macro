@@ -1,7 +1,7 @@
-import HashIcon from '@icon/system/regular/hash.svg';
 import CheckCircleIcon from '@phosphor-icons/core/assets/fill/check-circle-fill.svg?component-solid';
 import type { Bot } from '@service-storage/generated/schemas/bot';
 import { Button, Surface } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { BotAvatar } from './BotAvatar';
 import type { BotChannelOption } from './botChannelOptions';

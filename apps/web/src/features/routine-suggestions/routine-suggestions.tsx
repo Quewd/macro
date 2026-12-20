@@ -16,7 +16,6 @@ import { enableRoutineStarterTemplates } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { useEnsureTagSetMutation } from '@queries/properties/tags';
 import type {
   RoutineSuggestion,
@@ -24,6 +23,7 @@ import type {
 } from '@service-scheduled-action/generated/schemas';
 import { Tabs } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import type { RoutinesDiscover } from '../routines/components/routines-list';
 import {

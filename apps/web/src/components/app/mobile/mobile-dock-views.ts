@@ -18,15 +18,17 @@ import PhoneCallFillIcon from '@icon/system/fill/phone-call-fill.svg';
 import PlugFillIcon from '@icon/system/fill/plug-fill.svg';
 import AgentFillIcon from '@icon/system/fill/sparkle-fill.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import QuotesIcon from '@icon/system/regular/quotes.svg';
 import QuotesFillIcon from '@phosphor-fill/quotes-fill.svg';
 import { useCurrentTeamQuery } from '@queries/team/teams';
+import {
+  CalendarIcon as CalendarBlankIcon,
+  SettingsIcon as GearIcon,
+  PrivateIcon as LockIcon,
+} from '@ui/icons';
 import { createMemo } from 'solid-js';
 import {
   QuewdAssetsIcon,

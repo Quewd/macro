@@ -6,10 +6,10 @@ import {
 } from '@app/components/view-shell';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { EntityIcon } from '@core/component/EntityIcon';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import { Accordion } from '@kobalte/core/accordion';
 import { CountBadge, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import { FilterIcon } from '@ui/icons';
 import { createMemo, createSignal, For, type JSX } from 'solid-js';
 import { selectedHomeTypes, setHomeTypeSelected } from '../core/type-selection';
 import { HOME_TYPE_FILTER_GROUPS } from '../home-facets';

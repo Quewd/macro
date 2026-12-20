@@ -5,10 +5,10 @@ import {
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretRight from '@icon/system/regular/caret-right.svg';
-import Check from '@icon/system/regular/check.svg';
 import { useAgentCapabilitiesQuery } from '@queries/agents/capabilities';
 import { providerCredentialRejectedMessage } from '@queries/agents/probe-errors';
 import { Dropdown } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { createSignal, For, Show, Suspense } from 'solid-js';
 import {
   type EffortChoice,

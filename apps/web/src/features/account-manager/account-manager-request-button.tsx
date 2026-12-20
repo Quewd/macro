@@ -4,10 +4,10 @@ import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { getDisplayName, isAgentAccount, tryQuewdId } from '@core/user';
 import UserGearIcon from '@icon/system/regular/user-gear.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useRequestAccountManagerMutation } from '@queries/account-managers/account-managers';
 import type { AccountManagerRole } from '@service-storage/generated/schemas/accountManagerRole';
 import { Button, Dialog, Panel } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 /**

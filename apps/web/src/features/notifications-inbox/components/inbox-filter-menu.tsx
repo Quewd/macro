@@ -1,7 +1,7 @@
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
 import { t } from '@app/lib/i18n';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import { For } from 'solid-js';
 import type { InboxCategory, InboxStatus } from '../core/inbox-filters';
 import { INBOX_FILTER_GROUPS } from './inbox-filter-groups';

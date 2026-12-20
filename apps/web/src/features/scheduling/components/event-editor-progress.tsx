@@ -1,5 +1,5 @@
-import Check from '@icon/system/regular/check.svg';
 import { Dropdown } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { For, onCleanup, Show } from 'solid-js';
 import { EVENT_EDITOR_STEPS, type EventEditorStep } from '../core/event-editor';
 

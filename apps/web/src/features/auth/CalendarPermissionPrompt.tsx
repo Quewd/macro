@@ -4,8 +4,8 @@ import { useUserId } from '@core/context/user';
 import { useAddInboxFlow } from '@core/email-link';
 import { calendarStoppedSyncing } from '@core/email-link/consent';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CalendarIcon from '@icon/system/regular/calendar.svg';
 import { useEmailLinksQuery } from '@queries/email/link';
+import { CalendarIcon } from '@ui/icons';
 
 /**
  * Surfaces a per-inbox "Enable calendar" prompt for every linked inbox whose

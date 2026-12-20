@@ -4,7 +4,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
 import Eye from '@icon/system/regular/eye.svg';
-import FileDashed from '@icon/system/regular/file-dashed.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
 import {
@@ -24,6 +23,7 @@ import type {
   MergeGithubPullRequestResponse,
   SetGithubPullRequestAutoMergeRequest,
 } from '@service-auth/generated/schemas';
+import { UnknownFileIcon as FileDashed } from '@ui/icons';
 import {
   type Accessor,
   type Component,

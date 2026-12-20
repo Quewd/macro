@@ -1,10 +1,9 @@
 import { isInBlock } from '@core/block';
 import { blockElementSignal } from '@core/signal/blockElement';
-import Copy from '@icon/system/regular/copy.svg';
 import DotsThree from '@icon/system/regular/list.svg';
 import TextT from '@icon/system/regular/text-t.svg';
-import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import { Dropdown } from '@ui';
+import { CopyIcon as Copy, TrashIcon as TrashSimple } from '@ui/icons';
 import { createSignal } from 'solid-js';
 
 /** Copy / Convert to text / Delete, behind a `⋯` trigger. */

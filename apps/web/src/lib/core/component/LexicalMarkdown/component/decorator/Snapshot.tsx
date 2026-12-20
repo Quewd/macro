@@ -10,8 +10,6 @@ import { matches } from '@core/util/match';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { useNativeSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import EyeSlashDuo from '@icon/system/regular/eye-slash.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
-import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import { isAccessiblePreviewItem, useItemPreview } from '@queries/preview';
 import {
   $isSnapshotNode,
@@ -19,6 +17,10 @@ import {
 } from '@quewd/lexical-core';
 import { blockNameToItemType } from '@service-storage/client';
 import { createCallback } from '@solid-primitives/rootless';
+import {
+  LoadingIcon as LoadingSpinner,
+  TrashIcon as TrashSimple,
+} from '@ui/icons';
 import { COMMAND_PRIORITY_NORMAL, KEY_ENTER_COMMAND } from 'lexical';
 import type { JSX } from 'solid-js';
 import { createMemo, Suspense, useContext } from 'solid-js';

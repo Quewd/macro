@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
+import { EmailIcon as EnvelopeIcon } from '@ui/icons';
 import { RecordValueRow } from './record-value-row';
 
 /**

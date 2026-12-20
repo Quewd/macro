@@ -1,8 +1,8 @@
 import { formatLocale, t } from '@app/lib/i18n';
 import { onElementConnect } from '@core/util/onElementConnect';
-import CheckIcon from '@icon/system/regular/check.svg';
 import WarningCircleIcon from '@icon/system/regular/warning-circle.svg';
 import { Button, cn, Item, Spinner, ToggleSwitch } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   createContext,
   createEffect,

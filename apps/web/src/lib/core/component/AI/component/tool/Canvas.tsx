@@ -1,5 +1,5 @@
 import { ItemPreview } from '@core/component/ItemPreview';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
+import { EditIcon as PencilSimple } from '@ui/icons';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

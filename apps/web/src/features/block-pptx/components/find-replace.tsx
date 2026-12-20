@@ -6,8 +6,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { createMemo, createSignal, onMount, Show } from 'solid-js';
 import {
   findInDeck,

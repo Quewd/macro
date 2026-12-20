@@ -11,27 +11,29 @@ import {
 } from '@core/user';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { openExternalUrl } from '@core/util/url';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import BellSimpleIcon from '@icon/system/regular/bell-simple.svg';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
 import MapPinIcon from '@icon/system/regular/map-pin.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import QuestionMarkIcon from '@icon/system/regular/question-mark.svg';
 import TextAlignLeftIcon from '@icon/system/regular/text-align-left.svg';
 import PersonIcon from '@icon/system/regular/user.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Collapsible } from '@kobalte/core/collapsible';
 import type { AttendeeResponseStatus } from '@service-storage/generated/schemas/attendeeResponseStatus';
 import type { CalendarAttendee } from '@service-storage/generated/schemas/calendarAttendee';
 import type { EventReminderOverride } from '@service-storage/generated/schemas/eventReminderOverride';
 import { createCallback } from '@solid-primitives/rootless';
 import { Avatar, Button, CopyButton, cn } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  NotificationsIcon as BellSimpleIcon,
+  CalendarIcon as CalendarBlankIcon,
+  CheckIcon,
+  CopyIcon,
+  CallIcon as PhoneIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   type Accessor,
   createMemo,

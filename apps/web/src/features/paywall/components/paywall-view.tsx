@@ -1,6 +1,6 @@
 import type { PaywallMessageMetadata } from '@core/constant/PaywallState';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import { Button } from '@ui';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import { For, Match, Show, Switch } from 'solid-js';
 import { BillingPlanCard } from '../../settings/components/billing-plan-card';
 import {

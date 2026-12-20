@@ -1,5 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
 import { cn, Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import {
   type Component,
   type ComponentProps,

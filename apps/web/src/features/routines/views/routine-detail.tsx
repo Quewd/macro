@@ -5,13 +5,15 @@ import { tryQuewdId } from '@core/user/quewdId';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { formatRelativeDate } from '@core/util/time';
 import { formatDateAndTime } from '@entity';
-import ShareIcon from '@icon/share.svg';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import DotsIcon from '@icon/system/regular/dots-three.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import { Button, cn, Dropdown, ToggleSwitch, Tooltip } from '@ui';
+import {
+  CopyIcon,
+  MoreIcon as DotsIcon,
+  ShareIcon,
+  AgentIcon as SparkleIcon,
+  TrashIcon,
+} from '@ui/icons';
 import type { ComponentProps } from 'solid-js';
 import {
   type Accessor,

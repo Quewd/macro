@@ -2,14 +2,13 @@ import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { thrownResultErrorHasCode } from '@core/util/result';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   useAgentVoiceQuery,
   useSetAgentVoiceMutation,
 } from '@queries/team-agents/voices';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Button, Dialog, Panel } from '@ui';
+import { LoadingIcon as SpinnerIcon, CloseIcon as XIcon } from '@ui/icons';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { currentVoice } from '../core/voices';
 import { useVoicePickerSource, VoicePicker } from './voice-picker';

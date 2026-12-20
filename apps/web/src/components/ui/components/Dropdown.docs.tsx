@@ -1,8 +1,8 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import { t } from '@app/lib/i18n';
 import { ContextMenuContent, CopyMenuItem } from '@core/component/ContextMenu';
-import LinkIcon from '@icon/system/regular/link.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import { LinkIcon } from '@ui/icons';
 import { createSignal, For } from 'solid-js';
 import { Dropdown } from './Dropdown';
 

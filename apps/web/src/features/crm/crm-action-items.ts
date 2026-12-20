@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
 import type { EntityData } from '@entity';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import GitMergeIcon from '@icon/system/regular/git-merge.svg';
 import { useIsTeamAdmin } from '@queries/team/teams';
+import { ArchiveIcon } from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import type { EntityActionListState } from '../next-soup/actions/entity-action-context';
 import { makeHideCompanyAction } from './crm-hide-action';

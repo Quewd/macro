@@ -5,12 +5,11 @@ import type {
 import { t } from '@app/lib/i18n';
 import { TOKENS } from '@core/hotkey/tokens';
 import { fireAndForget } from '@core/util/fireAndForget';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
 import EnvelopeOpenIcon from '@icon/system/regular/envelope-open.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import type { UnifiedNotification } from '@notifications/types';
+import { OpenExternalIcon as ArrowSquareOutIcon, LinkIcon } from '@ui/icons';
 import type {
   InboxRowMenu,
   NotificationInboxRow,

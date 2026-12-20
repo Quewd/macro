@@ -2,9 +2,11 @@ import { t } from '@app/lib/i18n';
 import type { FileOperation } from '@components/app/split-layout/components/SplitFileMenu';
 import { toast } from '@core/component/Toast/Toast';
 import { openExternalUrl } from '@core/util/url';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import GitBranch from '@icon/system/regular/git-branch.svg';
-import Link from '@icon/system/regular/link.svg';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  LinkIcon as Link,
+} from '@ui/icons';
 import type { Accessor } from 'solid-js';
 import type { PrForeignEntityData } from '../data/queries';
 import { prHtmlUrl } from '../util/prKey';

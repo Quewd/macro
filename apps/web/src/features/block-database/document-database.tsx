@@ -3,7 +3,6 @@ import { openDocument } from '@core/component/LexicalMarkdown/component/core/Blo
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import {
   onDatabaseBatchCommitted,
   undoDatabaseChange,
@@ -13,6 +12,7 @@ import { useDatabaseTableChangedSync } from '@queries/storage/databases-sync';
 import type { DatabaseView } from '@service-storage/generated/schemas/databaseView';
 import { getEntityGraphqlClient } from '@service-storage/graphql-soup';
 import { Button, Card, Tooltip } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut } from '@ui/icons';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import { DatabaseEditorToolbar } from '../database/components/database-editor-toolbar';
 import { DatabaseTitle } from '../database/components/database-title';

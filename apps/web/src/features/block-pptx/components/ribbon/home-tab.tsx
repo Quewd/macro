@@ -18,19 +18,15 @@ import ArrowUp from '@icon/system/regular/arrow-up.svg';
 import ArrowsHorizontal from '@icon/system/regular/arrows-horizontal.svg';
 import ArrowsVertical from '@icon/system/regular/arrows-vertical.svg';
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import CopySimple from '@icon/system/regular/copy-simple.svg';
 import Eraser from '@icon/system/regular/eraser.svg';
 import FlipHorizontal from '@icon/system/regular/flip-horizontal.svg';
 import FlipVertical from '@icon/system/regular/flip-vertical.svg';
 import Highlighter from '@icon/system/regular/highlighter.svg';
 import ListBullets from '@icon/system/regular/list-bullets.svg';
 import ListNumbers from '@icon/system/regular/list-numbers.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import PaintBrush from '@icon/system/regular/paint-brush.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
 import PenNib from '@icon/system/regular/pen-nib.svg';
-import Plus from '@icon/system/regular/plus.svg';
 import Scissors from '@icon/system/regular/scissors.svg';
 import SelectionAll from '@icon/system/regular/selection-all.svg';
 import ShapesIcon from '@icon/system/regular/shapes.svg';
@@ -48,7 +44,13 @@ import TextStrikethrough from '@icon/system/regular/text-strikethrough.svg';
 import TextSubscript from '@icon/system/regular/text-subscript.svg';
 import TextSuperscript from '@icon/system/regular/text-superscript.svg';
 import TextUnderline from '@icon/system/regular/text-underline.svg';
-import Trash from '@icon/system/regular/trash.svg';
+import {
+  CopyIcon,
+  CopyIcon as CopySimple,
+  SearchIcon as MagnifyingGlass,
+  NewIcon as Plus,
+  TrashIcon as Trash,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import { CHARACTER_SPACINGS } from '../../core/formatting';
 import { swatchCss } from '../../core/palette';

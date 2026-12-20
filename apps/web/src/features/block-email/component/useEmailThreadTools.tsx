@@ -34,23 +34,25 @@ import { TOKENS } from '@core/hotkey/tokens';
 import { getActiveCommandByToken, runCommand } from '@core/hotkey/utils';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildEntityData } from '@entity';
-import IconShared from '@icon/share.svg';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg';
 import CalendarPlusIcon from '@icon/system/regular/calendar-plus.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import EnvelopeDotIcon from '@icon/system/regular/envelope-dot.svg';
 import EnvelopeOpenIcon from '@icon/system/regular/envelope-open.svg';
 import EyeSlashIcon from '@icon/system/regular/eye-slash.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import TaskIcon from '@icon/system/regular/list-checks.svg';
 import ProhibitIcon from '@icon/system/regular/prohibit.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import SignalIcon from '@icon/system/regular/wave-sine.svg';
 import NoiseIcon from '@icon/system/regular/waveform.svg';
 import { useEmailLinksQuery } from '@queries/email/link';
 import { queryReadyGate } from '@queries/gate';
+import {
+  DownloadIcon,
+  FolderIcon,
+  ShareIcon as IconShared,
+  AgentIcon as SparkleIcon,
+  TaskIcon,
+  TrashIcon,
+} from '@ui/icons';
 import type { JSX } from 'solid-js';
 
 export type EmailThreadToolsOptions = {

@@ -1,10 +1,10 @@
 import { timeRangeFromInstants } from '@app/features/database/core/cell-date-range';
 import { percentagePointsText } from '@app/features/database/core/column-inference';
 import CheckCircle from '@icon/system/regular/check-circle.svg';
-import Lock from '@icon/system/regular/lock.svg';
 import Prohibit from '@icon/system/regular/prohibit.svg';
 import { formatTimeRange } from '@property/utils/formatting';
 import { Button, cn } from '@ui';
+import { PrivateIcon as Lock } from '@ui/icons';
 import { For, type JSX, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import { displayDate } from '../../core/date-answers';

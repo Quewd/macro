@@ -1,7 +1,5 @@
-import CheckIcon from '@icon/system/regular/check.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Key } from '@solid-primitives/keyed';
+import { CheckIcon, NewIcon as PlusIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

@@ -4,7 +4,6 @@ import {
   type SidePanelSectionLayout,
 } from '@components/app/side-panel/SidePanel';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Plus from '@icon/system/regular/plus.svg';
 import { Property as PropertyNS, useProperty } from '@property';
 import { AddPropertyButton } from '@property/component/AddPropertyButton';
 import { EntityLinkPill } from '@property/component/EntityLinkPill';
@@ -41,6 +40,7 @@ import { Telemetry } from '@quewd/observability';
 import type { EntityType } from '@service-properties/generated/schemas/entityType';
 import { Key } from '@solid-primitives/keyed';
 import { Badge, Button, Layer } from '@ui';
+import { NewIcon as Plus } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { ResultAsync } from 'neverthrow';
 import {

@@ -31,22 +31,16 @@ import { formatCompactRelativeTimestamp } from '@entity/utils/timestamp';
 import GithubIcon from '@icon/mcp-github.svg';
 import ArrowBendUpLeftIcon from '@icon/system/regular/arrow-bend-up-left.svg?component-solid';
 import AtIcon from '@icon/system/regular/at.svg?component-solid';
-import BellSimpleIcon from '@icon/system/regular/bell-simple.svg?component-solid';
-import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg?component-solid';
 import ChatTeardropIcon from '@icon/system/regular/chat-teardrop.svg?component-solid';
 import ChatTextIcon from '@icon/system/regular/chat-text.svg?component-solid';
 import ClockIcon from '@icon/system/regular/clock-clockwise.svg?component-solid';
-import FilesIcon from '@icon/system/regular/files.svg';
 import GitMergeIcon from '@icon/system/regular/git-merge.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg?component-solid';
 import KeyIcon from '@icon/system/regular/key.svg?component-solid';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg?component-solid';
-import PhoneIcon from '@icon/system/regular/phone.svg?component-solid';
 import QuestionIcon from '@icon/system/regular/question.svg?component-solid';
 import SmileyIcon from '@icon/system/regular/smiley.svg?component-solid';
-import AgentIcon from '@icon/system/regular/sparkle.svg?component-solid';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg?component-solid';
 import { formatCalendarReminderTime } from '@notifications';
 import { channelPlace } from '@notifications/channel-place';
 import {
@@ -71,6 +65,14 @@ import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity'
 import { EntityType } from '@service-storage/generated/schemas/entityType';
 import { Key } from '@solid-primitives/keyed';
 import { Avatar, cn, Tooltip } from '@ui';
+import {
+  AgentIcon,
+  NotificationsIcon as BellSimpleIcon,
+  CalendarIcon as CalendarBlankIcon,
+  FilesIcon,
+  CallIcon as PhoneIcon,
+  InviteIcon as UserPlusIcon,
+} from '@ui/icons';
 import { parseISO } from 'date-fns';
 import {
   children,

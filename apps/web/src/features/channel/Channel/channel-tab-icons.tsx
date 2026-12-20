@@ -1,8 +1,8 @@
 import ChatTextIcon from '@icon/system/regular/chat-text.svg';
 import PaperclipIcon from '@icon/system/regular/paperclip.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import type { TabOption } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import type { Component, JSX } from 'solid-js';
 import { CallWaveform } from '../Call/components/CallWaveform';
 import type { ChannelTabId } from './channel-tabs';

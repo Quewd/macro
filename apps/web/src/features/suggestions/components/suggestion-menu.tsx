@@ -1,6 +1,6 @@
 import { t } from '@app/lib/i18n';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import { cn, Dropdown } from '@ui';
+import { MoreIcon as DotsThreeIcon } from '@ui/icons';
 import { Index, Show } from 'solid-js';
 
 /** Something the person can do with a suggestion, from its row's menu or its dialog. */

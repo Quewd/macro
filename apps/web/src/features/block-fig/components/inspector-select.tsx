@@ -1,8 +1,8 @@
 /** Compact, keyboard-accessible choices shared by the inspector's fields. */
 
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Check from '@icon/system/regular/check.svg';
 import { Select } from '@kobalte/core/select';
+import { CheckIcon as Check } from '@ui/icons';
 
 type Option<T extends string> = { value: T; label: string; disabled?: boolean };
 

@@ -1,8 +1,8 @@
 import BellSlash from '@icon/system/regular/bell-slash.svg';
 import BellZ from '@icon/system/regular/bell-z.svg';
-import Check from '@icon/system/regular/check.svg';
 import List from '@icon/system/regular/list.svg';
 import type { ListNotifications as ListNotificationsTool } from '@service-cognition/generated/tools/types';
+import { CheckIcon as Check } from '@ui/icons';
 import { Show } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';

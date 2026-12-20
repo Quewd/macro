@@ -1,8 +1,8 @@
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import DatabaseIcon from '@icon/system/regular/database.svg';
 import FunctionIcon from '@icon/system/regular/function.svg';
 import { Dropdown } from '@ui/components/Dropdown';
+import { CheckIcon } from '@ui/icons';
 import { type Accessor, createSignal, For, type JSX, Show } from 'solid-js';
 import {
   castFor,

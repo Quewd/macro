@@ -10,11 +10,13 @@ import {
 import { type TranslationKey, t } from '@app/lib/i18n';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import FileIcon from '@icon/system/regular/file.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import { Dropdown } from '@ui';
+import {
+  FileIcon,
+  FolderIcon,
+  NewIcon as PlusIcon,
+  UploadIcon,
+} from '@ui/icons';
 import { For, Show } from 'solid-js';
 import { useDriveView } from './context/drive-context';
 import { driveCreateDestinationLabel } from './core/location-label';

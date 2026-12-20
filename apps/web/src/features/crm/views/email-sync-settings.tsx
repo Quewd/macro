@@ -1,8 +1,7 @@
 import { ListSkeleton } from '@app/components/view-shell/ListSkeleton';
 import GlobeIcon from '@icon/system/regular/globe.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { Button, ToggleSwitch, Tooltip } from '@ui';
+import { LoadingIcon as SpinnerIcon, TrashIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import {
   SettingsCard,

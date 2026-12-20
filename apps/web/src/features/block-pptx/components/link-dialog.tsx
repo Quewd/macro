@@ -9,10 +9,10 @@ import type { DeckOutline } from '@core/pptx-engine/types';
 import At from '@icon/system/regular/at.svg';
 import Globe from '@icon/system/regular/globe.svg';
 import Presentation from '@icon/system/regular/presentation.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
 import { Input } from '@ui/components/Input';
+import { CloseIcon as X } from '@ui/icons';
 import {
   createResource,
   createSignal,

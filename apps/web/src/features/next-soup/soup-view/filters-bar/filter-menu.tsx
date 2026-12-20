@@ -1,8 +1,8 @@
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import { Key } from '@solid-primitives/keyed';
 import { debounce } from '@solid-primitives/scheduled';
 import { cn, Dropdown } from '@ui';
+import { CheckIcon } from '@ui/icons';
 import type { SelectionDismissal } from '@ui/utils/selectionDismissal';
 import {
   type Accessor,

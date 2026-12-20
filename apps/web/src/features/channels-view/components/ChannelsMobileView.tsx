@@ -13,10 +13,9 @@ import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import EmptyStateNoSearchMatchGraphic from '@design/empty-state-no-search-match.svg';
 import type { ChannelEntity } from '@entity';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, EmptyStatePanel } from '@ui';
+import { LoadingIcon as SpinnerIcon, CloseIcon as XIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

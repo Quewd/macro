@@ -9,15 +9,17 @@ import { openExternalUrl } from '@core/util/url';
 import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import FrameCornersIcon from '@icon/system/regular/frame-corners.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarSimpleIcon from '@icon/system/regular/sidebar-simple.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dropdown } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  MoreIcon as DotsThreeIcon,
+  NewIcon as PlusIcon,
+  AgentIcon as SparkleIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { ResultAsync } from 'neverthrow';
 import {

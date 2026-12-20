@@ -1,8 +1,8 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import { Telemetry } from '@quewd/observability';
 import { cn } from '@ui';
+import { AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 
 /** `applied` may carry a `note` explaining any part of the request left unmapped. */

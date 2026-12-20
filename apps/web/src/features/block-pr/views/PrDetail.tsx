@@ -20,9 +20,6 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { GithubLabelPills } from '@entity/components/GithubLabelPill';
 import { PrAgentSessionsChip } from '@entity/views/PrAgentSessionsChip';
-import IconShared from '@icon/share.svg';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
-import IconLink from '@icon/system/regular/link.svg';
 import { NotificationReadMarker } from '@notifications';
 import type { GithubPullRequestWithDetails } from '@queries/storage/github-pull-requests';
 import { normalizeGithubMarkdown } from '@quewd/lexical-core';
@@ -35,6 +32,11 @@ import {
   Scroll,
   Tooltip,
 } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOut,
+  LinkIcon as IconLink,
+  ShareIcon as IconShared,
+} from '@ui/icons';
 import { createMemo, Show, Suspense } from 'solid-js';
 import { confirmMergePullRequest } from '../component/MergePullRequestButton';
 import { PrChangesProvider } from '../component/PrChanges';

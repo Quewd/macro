@@ -1,5 +1,5 @@
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Badge, InputGroup, Scroll, SideNav } from '@ui';
+import { SearchIcon as MagnifyingGlassIcon } from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { type DocEntry, filterEntries, groupEntries } from '../registry';
 

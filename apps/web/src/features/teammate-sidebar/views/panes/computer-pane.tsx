@@ -9,7 +9,6 @@ import { ScreenPicture } from '@app/features/agent-screen/views/shared/screen-pi
 import { ComputerUsageLine } from '@app/features/settings/computers/components/computer-usage';
 import { computerStatusLabel } from '@app/features/settings/computers/core/computer-display';
 import { t } from '@app/lib/i18n';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import {
   useComputersQuery,
   useComputerUsageQuery,
@@ -18,6 +17,7 @@ import { useIsTeamAdmin } from '@queries/team/teams';
 import { useTeamAgentBrowserNetworkQuery } from '@queries/team-agents/oversight';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Button } from '@ui';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 import { match, P } from 'ts-pattern';
 import { useTeammateSidebarOrThrow } from '../../context/teammate-sidebar';

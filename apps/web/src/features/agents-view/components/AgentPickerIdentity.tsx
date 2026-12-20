@@ -1,7 +1,7 @@
 import { AgentOfflineBadge } from '@core/component/AgentOfflineBadge';
 import { modelLabel } from '@core/component/AI/constant/model-label';
-import Check from '@icon/system/regular/check.svg';
 import { cn } from '@ui';
+import { CheckIcon as Check } from '@ui/icons';
 import { Show } from 'solid-js';
 import type { RosterAgent } from '../core/roster';
 import { AgentIcon } from './AgentGlyph';

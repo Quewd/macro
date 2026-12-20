@@ -2,10 +2,9 @@ import { t } from '@app/lib/i18n';
 import type { CatalogModelOption } from '@core/component/AI/component/input/modelCatalog';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
 import { usePaywallState } from '@core/constant/PaywallState';
-import Check from '@icon/system/regular/check.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import { Key } from '@solid-primitives/keyed';
 import { Button } from '@ui';
+import { CheckIcon as Check, PrivateIcon as LockIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { Show } from 'solid-js';
 

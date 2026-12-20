@@ -60,30 +60,17 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { waitForFrames } from '@core/util/sleep';
 import type { EntityData } from '@entity';
 import { isEmailEntity, isGithubPrEntity, isTaskEntity } from '@entity';
-import ShareIcon from '@icon/share.svg';
-import ArchiveIcon from '@icon/system/regular/archive.svg';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
 import BellSlashIcon from '@icon/system/regular/bell-slash.svg';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import CubeIcon from '@icon/system/regular/cube.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import EnvelopeDotIcon from '@icon/system/regular/envelope-dot.svg';
 import EnvelopeOpenIcon from '@icon/system/regular/envelope-open.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import PaintBrushIcon from '@icon/system/regular/paint-brush.svg';
-import PencilIcon from '@icon/system/regular/pencil-line.svg';
 import ProhibitIcon from '@icon/system/regular/prohibit.svg';
-import StarIcon from '@icon/system/regular/star.svg';
 import TagIcon from '@icon/system/regular/tag.svg';
 import TaskInProgressIcon from '@icon/system/regular/task-in-progress.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import SignalIcon from '@icon/system/regular/wave-sine.svg';
 import NoiseIcon from '@icon/system/regular/waveform.svg';
@@ -97,6 +84,21 @@ import { useChannelNotificationSettings } from '@notifications/primitives/create
 import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { useIsAdminOfTeammate, useIsTeamAdmin } from '@queries/team/teams';
 import type { DialogHandle } from '@ui';
+import {
+  ArchiveIcon,
+  OpenExternalIcon as ArrowSquareOutIcon,
+  NotificationsIcon as BellIcon,
+  CopyIcon,
+  ProjectIcon as CubeIcon,
+  DownloadIcon,
+  FolderIcon,
+  ImageIcon,
+  LinkIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  StarIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { type Component, createComponent, type JSX } from 'solid-js';
 import { supportsEntityAppearance } from '../entity-appearance/core/appearance';
 import { useChangeEntityIcon } from '../entity-appearance/entity-appearance';

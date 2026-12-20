@@ -18,7 +18,6 @@ import {
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { fuzzyFilter } from '@core/util/fuzzy';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import {
   useAiBillingSummaryQuery,
   useSubscriptionStatusQuery,
@@ -47,6 +46,7 @@ import { TeamRole } from '@service-auth/generated/schemas/teamRole';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { Key } from '@solid-primitives/keyed';
 import { Button, ConfirmDialog, confirmDialog, ToggleSwitch } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import { ResultAsync } from 'neverthrow';
 import {
   createEffect,

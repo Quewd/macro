@@ -6,7 +6,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
 import type { EntityData } from '@entity';
 import { createBulkCopyDssEntityMutation } from '@entity';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import type { EntityActionListState } from './entity-action-context';
 
 /**

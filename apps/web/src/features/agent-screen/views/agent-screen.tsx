@@ -6,9 +6,9 @@ import {
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { IS_MAC } from '@core/constant/isMac';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import CursorIcon from '@icon/system/regular/cursor.svg';
 import { Button } from '@ui/components/Button';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import { cn } from '@ui/utils/classname';
 import { createSignal, Show } from 'solid-js';
 import { ActivityLine } from '../components/activity-line';

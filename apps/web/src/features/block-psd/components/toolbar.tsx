@@ -17,14 +17,16 @@ import Gradient from '@icon/system/regular/gradient.svg';
 import Hand from '@icon/system/regular/hand.svg';
 import Lasso from '@icon/system/regular/lasso.svg';
 import MagicWand from '@icon/system/regular/magic-wand.svg';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import PaintBrush from '@icon/system/regular/paint-brush.svg';
 import PaintBucket from '@icon/system/regular/paint-bucket.svg';
-import PencilSimple from '@icon/system/regular/pencil-simple.svg';
 import Polygon from '@icon/system/regular/polygon.svg';
 import Rectangle from '@icon/system/regular/rectangle.svg';
 import Selection from '@icon/system/regular/selection.svg';
 import TextT from '@icon/system/regular/text-t.svg';
+import {
+  SearchIcon as MagnifyingGlass,
+  EditIcon as PencilSimple,
+} from '@ui/icons';
 import { createSignal, For, type JSX, onCleanup, Show } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { css } from '../core/color';

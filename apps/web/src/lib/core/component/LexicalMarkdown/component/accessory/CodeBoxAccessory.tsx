@@ -8,12 +8,10 @@ import { ENABLE_SVG_PREVIEW } from '@core/constant/featureFlags';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { onElementConnect } from '@core/util/onElementConnect';
 import Braces from '@icon/system/regular/brackets-curly.svg';
-import Copy from '@icon/system/regular/copy.svg';
 import FileC from '@icon/system/regular/file-c.svg';
 import FileCode from '@icon/system/regular/file-code.svg';
 import FileCpp from '@icon/system/regular/file-cpp.svg';
 import FileCss from '@icon/system/regular/file-css.svg';
-import FileHtml from '@icon/system/regular/file-html.svg';
 import FileJs from '@icon/system/regular/file-js.svg';
 import FileMd from '@icon/system/regular/file-md.svg';
 import FilePy from '@icon/system/regular/file-py.svg';
@@ -21,7 +19,6 @@ import FileRs from '@icon/system/regular/file-rs.svg';
 import FileSql from '@icon/system/regular/file-sql.svg';
 import FileTs from '@icon/system/regular/file-ts.svg';
 import TerminalIcon from '@icon/system/regular/terminal.svg';
-import TrashCan from '@icon/system/regular/trash-simple.svg';
 import { $isCodeNode, CodeNode } from '@lexical/code';
 import {
   $isCustomCodeNode,
@@ -31,6 +28,11 @@ import {
   type SupportedLanguage,
 } from '@quewd/lexical-core';
 import { Button, CopyButton, cn, Dropdown, ToggleSwitch } from '@ui';
+import {
+  CopyIcon as Copy,
+  HtmlFileIcon as FileHtml,
+  TrashIcon as TrashCan,
+} from '@ui/icons';
 import {
   $getNodeByKey,
   type EditorThemeClasses,

@@ -3,10 +3,12 @@ import { type TranslationKey, t } from '@app/lib/i18n';
 import { useAddInboxFlow } from '@core/email-link';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import GearIcon from '@icon/system/regular/gear.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Dropdown } from '@ui';
+import {
+  CheckIcon,
+  SettingsIcon as GearIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

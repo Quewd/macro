@@ -1,6 +1,5 @@
 import type { EntityItem } from '@core/context/quickAccess';
-import Pencil from '@icon/system/regular/pencil-simple.svg';
-import Trash from '@icon/system/regular/trash-simple.svg';
+import { EditIcon as Pencil, TrashIcon as Trash } from '@ui/icons';
 import { Show } from 'solid-js';
 
 /** Document actions only; built-in skills have no editable document. */

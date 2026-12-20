@@ -1,6 +1,6 @@
 import { defineDoc } from '@app/features/ui-gallery/types';
 import KeyIcon from '@icon/system/regular/key.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
+import { PrivateIcon as LockIcon } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { Button } from './Button';
 import { SecretInput } from './SecretInput';

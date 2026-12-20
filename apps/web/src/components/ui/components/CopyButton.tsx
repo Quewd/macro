@@ -1,6 +1,6 @@
-import Check from '@icon/system/regular/check.svg';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { mergeRefs } from '@solid-primitives/refs';
+import { CheckIcon as Check } from '@ui/icons';
 import { type JSX, Show, splitProps, type ValidComponent } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { cn } from '../utils/classname';

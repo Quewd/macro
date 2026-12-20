@@ -2,8 +2,8 @@ import './TutorialEntries.css';
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
 import VideoIcon from '@icon/system/regular/video-camera.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, cn } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 
 /**
  * The row's icon: an outline play circle on the system icon grid (24 units,

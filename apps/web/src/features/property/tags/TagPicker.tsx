@@ -4,9 +4,6 @@ import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
 import BackIcon from '@icon/system/regular/arrow-left.svg';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
 import {
   DropdownSearchInput,
@@ -16,6 +13,11 @@ import { useSearchInputFocus } from '@property/utils';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { TagScope } from '@service-properties/generated/schemas/tagScope';
 import { Button, Checkbox, cn, Layer } from '@ui';
+import {
+  FilterIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+} from '@ui/icons';
 import {
   createEffect,
   createSignal,

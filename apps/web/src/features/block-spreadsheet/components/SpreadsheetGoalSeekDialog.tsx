@@ -1,6 +1,6 @@
-import X from '@icon/system/regular/x.svg';
 import type { GoalSeekSolution } from '@quewd/spreadsheet/goal-seek';
 import { Button } from '@ui/components/Button';
+import { CloseIcon as X } from '@ui/icons';
 import { Show } from 'solid-js';
 import { SpreadsheetDialog as Dialog } from './SpreadsheetDialog';
 

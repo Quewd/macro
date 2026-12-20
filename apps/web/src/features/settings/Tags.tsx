@@ -1,9 +1,4 @@
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import UsersIcon from '@icon/system/regular/users-three.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { TagDot } from '@property/tags/TagDot';
 import {
   type EditableTag,
@@ -23,6 +18,13 @@ import type { PropertyOptionResponse } from '@service-properties/generated/schem
 import type { TagScope } from '@service-properties/generated/schemas/tagScope';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import { Button, Dialog, Panel } from '@ui';
+import {
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  LoadingIcon as SpinnerIcon,
+  TrashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { SettingsCard, SettingsPage, SettingsSection } from './primitives';
 

@@ -1,16 +1,18 @@
 import { useGantt } from '@app/components/gantt/gantt-context';
 import { isMobile } from '@core/mobile/isMobile';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarPlusIcon from '@icon/system/regular/calendar-plus.svg';
 import CalendarXIcon from '@icon/system/regular/calendar-x.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { ContextMenu } from '@kobalte/core/context-menu';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CalendarIcon,
+  CheckIcon,
+  CopyIcon,
+  FolderIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Match, Show, Switch } from 'solid-js';
 import {
   ContextMenuContent,

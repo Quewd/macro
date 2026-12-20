@@ -1,19 +1,21 @@
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import CheckSquareIcon from '@icon/system/regular/check-square.svg';
-import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FolderIcon from '@icon/system/regular/folder.svg';
 import PullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LightningIcon from '@icon/system/regular/lightning.svg';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import RepeatIcon from '@icon/system/regular/repeat.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import type { Surface } from '@service-scheduled-action/generated/schemas';
 import { cn, TextField, ToggleSwitch } from '@ui';
 import { CollapseTransition } from '@ui/components/CollapseTransition';
+import {
+  CalendarIcon,
+  ChatIcon,
+  CheckIcon,
+  EmailIcon as EnvelopeIcon,
+  FolderIcon,
+  CallIcon as PhoneIcon,
+} from '@ui/icons';
 import { createUniqueId, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

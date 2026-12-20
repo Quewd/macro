@@ -43,7 +43,6 @@ import { ThrownResultError } from '@core/util/result';
 import { useNativeSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import ArrowsOut from '@icon/system/regular/arrows-out-simple.svg';
 import EyeSlashDuo from '@icon/system/regular/eye-slash.svg';
-import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
 import { useExternalChatDetailQuery } from '@queries/external-chats';
 import {
@@ -67,6 +66,7 @@ import {
 import { blockNameToItemType } from '@service-storage/client';
 import { createCallback } from '@solid-primitives/rootless';
 import { Button, cn, Tooltip } from '@ui';
+import { TrashIcon as TrashSimple } from '@ui/icons';
 import {
   $createTextNode,
   $getNodeByKey,

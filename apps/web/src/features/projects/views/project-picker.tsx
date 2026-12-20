@@ -3,7 +3,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import { SYSTEM_PROPERTY_IDS } from '@property/constants';
 import {
   DropdownSearchInput,
@@ -12,6 +11,7 @@ import {
 } from '@property/editors/selectors/PropertyOptionSelector';
 import { PropertyEmptyIcon } from '@property/extractors/PropertyEmpty';
 import { useSearchInputFocus } from '@property/utils';
+import { LoadingIcon as LoadingSpinner } from '@ui/icons';
 import {
   createEffect,
   createMemo,

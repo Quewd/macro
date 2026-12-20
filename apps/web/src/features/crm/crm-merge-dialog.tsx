@@ -2,11 +2,11 @@ import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { toast } from '@core/component/Toast/Toast';
 import { isMobile } from '@core/mobile/isMobile';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import {
   crmAccessAllowed,
   crmAccessAuthority,
 } from '@service-storage/crm-access-authority';
+import { OpenExternalIcon as ArrowSquareOutIcon } from '@ui/icons';
 import { createEffect, on, Show } from 'solid-js';
 import { CrmProvider } from './context/crm-context';
 import { mergedNotice } from './core/merge';

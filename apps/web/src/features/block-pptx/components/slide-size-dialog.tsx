@@ -8,10 +8,10 @@
 import type { SlideScale } from '@core/pptx-engine/types';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import CaretUp from '@icon/system/regular/caret-up.svg';
-import X from '@icon/system/regular/x.svg';
 import { Button } from '@ui/components/Button';
 import { Dialog } from '@ui/components/Dialog';
 import { inputClasses } from '@ui/components/Input';
+import { CloseIcon as X } from '@ui/icons';
 import { createSignal, For, type JSX } from 'solid-js';
 import {
   clampSide,

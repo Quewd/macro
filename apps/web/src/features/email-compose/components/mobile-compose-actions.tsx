@@ -1,7 +1,7 @@
 import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsland';
 import Paperclip from '@icon/system/regular/paperclip.svg';
-import Trash from '@icon/system/regular/trash.svg';
 import { Button, SendButton } from '@ui';
+import { TrashIcon as Trash } from '@ui/icons';
 import { type JSX, Show } from 'solid-js';
 
 /** Shared header actions for new emails, replies, and forwards. */

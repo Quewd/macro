@@ -7,8 +7,8 @@ import { t } from '@app/lib/i18n';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import EmptyStateChannelsGraphic from '@design/empty-state-channels.svg';
 import BookOpenIcon from '@icon/system/regular/book-open.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import { type EmptyStateAction, EmptyStatePanel } from '@ui';
+import { NewIcon as PlusIcon } from '@ui/icons';
 import type { ChannelsQueryScope } from '../types';
 
 type ChannelsEmptyStateContent = {

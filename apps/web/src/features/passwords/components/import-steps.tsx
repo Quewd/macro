@@ -7,11 +7,10 @@ import type {
   ImportSkipReason,
   ParsedImportFolder,
 } from '@core/password-import/types';
-import FolderIcon from '@icon/system/regular/folder.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
 import TrayArrowDownIcon from '@icon/system/regular/tray-arrow-down.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Button, Checkbox, Dropdown } from '@ui';
+import { FolderIcon, PrivateIcon as LockIcon } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { match } from 'ts-pattern';

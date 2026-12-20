@@ -2,14 +2,13 @@ import { channelWebhookUrl } from '@channel/Bots/webhook';
 import { LoadingSpinner } from '@core/component/LoadingSpinner';
 import { toast } from '@core/component/Toast/Toast';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
-import UserPlusIcon from '@icon/system/regular/user-plus.svg';
 import {
   useChannelBotsQuery,
   useRemoveBotFromChannelMutation,
 } from '@queries/channel/channel-bots';
 import { Button, Panel } from '@ui';
+import { NewIcon as PlusIcon, InviteIcon as UserPlusIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { BotInviteSelect } from '../Bots/BotInviteSelect';
 import { ChannelBotRow } from './ChannelBotRow';

@@ -6,7 +6,6 @@ import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { enablePasswords } from '@core/constant/featureFlags';
 import { channelMemberIds, useChannelDirectory } from '@core/context/channels';
-import HashIcon from '@icon/system/regular/hash.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
 import { isCurrentQueryAccount } from '@queries/auth/account-scope';
 import { useQueryAccount } from '@queries/auth/use-query-account';
@@ -15,6 +14,7 @@ import type { TeamAgent } from '@service-auth/team-agents';
 import type { PasswordAgentAccessRequestState } from '@service-storage/generated/schemas/passwordAgentAccessRequestState';
 import { getGraphqlSoupClient } from '@service-storage/graphql-soup';
 import { Button, cn, Dropdown, Item, NavRow } from '@ui';
+import { ChannelIcon as HashIcon } from '@ui/icons';
 import { createMemo, For, type JSX, onCleanup, Show } from 'solid-js';
 import { createAgentAccess } from '../../primitives/agent-access';
 import {

@@ -1,11 +1,9 @@
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import DatabaseIcon from '@icon/system/regular/database.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import { Combobox } from '@kobalte/core/combobox';
 import { Popover } from '@kobalte/core/popover';
 import { Tooltip } from '@ui/components/Tooltip';
+import { CheckIcon, SearchIcon, AgentIcon as SparkleIcon } from '@ui/icons';
 import { createSignal, Show } from 'solid-js';
 
 type DatabaseChoice = { id: string; name: string };

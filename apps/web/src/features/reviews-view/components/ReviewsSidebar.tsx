@@ -24,11 +24,9 @@ import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { githubLabelColor } from '@entity/components/GithubLabelPill';
 import type { GithubPullRequestLabel } from '@entity/types/entity';
-import BrowserTabIcon from '@icon/system/regular/arrow-square-out.svg';
 import SplitIcon from '@icon/system/regular/columns.svg';
 import EyeIcon from '@icon/system/regular/eye.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
-import StarIcon from '@icon/system/regular/star.svg';
 import UserIcon from '@icon/system/regular/user.svg';
 import UserCircleCheckIcon from '@icon/system/regular/user-circle-check.svg';
 import UsersThreeIcon from '@icon/system/regular/users-three.svg';
@@ -41,6 +39,7 @@ import {
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { makePersisted } from '@solid-primitives/storage';
 import { TagDot } from '@ui';
+import { OpenExternalIcon as BrowserTabIcon, StarIcon } from '@ui/icons';
 import { type Component, createMemo, createSignal, For, Show } from 'solid-js';
 import {
   REVIEWS_SCOPES,

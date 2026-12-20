@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import XIcon from '@icon/system/regular/x.svg';
 import { Button, ComposerSurface } from '@ui';
+import { CloseIcon as XIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 import { LogoStack, type PromotionLogo } from './logo-stack';
 

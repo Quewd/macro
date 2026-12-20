@@ -4,24 +4,26 @@ import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
-import FolderFillIcon from '@icon/system/fill/folder-simple-fill.svg';
-import StarFillIcon from '@icon/system/fill/star-fill.svg';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import TaskIcon from '@icon/system/regular/check-square.svg';
-import DotsIcon from '@icon/system/regular/dots-three-vertical.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import MailIcon from '@icon/system/regular/envelope-simple.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import SortIcon from '@icon/system/regular/sort-ascending.svg';
-import StarIcon from '@icon/system/regular/star.svg';
-import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import ShareIcon from '@icon/system/regular/user-plus.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { useQueryClient } from '@tanstack/solid-query';
 import { Button, cn, Dropdown, ListTable } from '@ui';
+import {
+  ChatIcon,
+  CloseIcon,
+  MoreIcon as DotsIcon,
+  DownloadIcon,
+  FolderFilledIcon as FolderFillIcon,
+  FolderIcon,
+  InfoIcon,
+  LinkIcon,
+  EmailIcon as MailIcon,
+  EditIcon as PencilIcon,
+  ShareIcon,
+  SortIcon,
+  StarFilledIcon as StarFillIcon,
+  StarIcon,
+  TaskIcon,
+  TrashIcon,
+} from '@ui/icons';
 import { For, type JSX, Show } from 'solid-js';
 import {
   askIq,

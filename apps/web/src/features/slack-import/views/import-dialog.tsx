@@ -3,8 +3,8 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowUpRightIcon from '@icon/system/regular/arrow-up-right.svg';
 import ArrowsClockwiseIcon from '@icon/system/regular/arrows-clockwise.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
-import FileZipIcon from '@icon/system/regular/file-zip.svg';
 import { ActionDialogShell, Button, cn, Dialog } from '@ui';
+import { ArchiveFileIcon as FileZipIcon } from '@ui/icons';
 import {
   createEffect,
   createRoot,

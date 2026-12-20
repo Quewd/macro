@@ -3,11 +3,9 @@ import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type EntityData, EntityRowIcon } from '@entity';
 import ClockIcon from '@icon/system/regular/clock-counter-clockwise.svg';
-import FolderIcon from '@icon/system/regular/folder-simple.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import { useQuery } from '@tanstack/solid-query';
 import { cn } from '@ui';
+import { CloseIcon, FolderIcon, SearchIcon } from '@ui/icons';
 import {
   createEffect,
   createMemo,

@@ -9,9 +9,8 @@
 import type { ExportSetting } from '@core/fig-engine/handoff-types';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDown from '@icon/system/regular/caret-down.svg';
-import Copy from '@icon/system/regular/copy.svg';
-import DotsThree from '@icon/system/regular/dots-three.svg';
 import Minus from '@icon/system/regular/minus.svg';
+import { CopyIcon as Copy, MoreIcon as DotsThree } from '@ui/icons';
 import { createSignal, For, Index, onCleanup, Show } from 'solid-js';
 import {
   EXPORT_FORMATS,

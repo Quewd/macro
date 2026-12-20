@@ -6,12 +6,6 @@ import { recipientEntityMapper, type WithCustomUserInput } from '@core/user';
 import { useFocusLock } from '@core/util/createControlledOpenSignal';
 import { getDestinationFromOptions } from '@core/util/destination';
 import { fireAndForget } from '@core/util/fireAndForget';
-import HashIcon from '@icon/system/regular/hash.svg';
-import ImageIcon from '@icon/system/regular/image.svg';
-import InfoIcon from '@icon/system/regular/info.svg';
-import LockIcon from '@icon/system/regular/lock.svg';
-import UploadIcon from '@icon/system/regular/upload-simple.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { useAgentsQuery } from '@queries/agents/agents';
 import {
   currentQueryAccount,
@@ -33,6 +27,14 @@ import {
   RadioGroup,
   ToggleSwitch,
 } from '@ui';
+import {
+  ChannelIcon as HashIcon,
+  ImageIcon,
+  InfoIcon,
+  PrivateIcon as LockIcon,
+  UploadIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   chooseChannelPicture,

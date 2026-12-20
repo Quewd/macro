@@ -1,9 +1,6 @@
 import { DialogClosesOnNavigation } from '@components/app/mobile/close-on-navigation';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import VideoIcon from '@icon/system/regular/file-video.svg';
-import LoadingSpinner from '@icon/system/regular/spinner.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import { Dialog } from '@kobalte/core/dialog';
 import { mergeRegister } from '@lexical/utils';
 import {
@@ -13,6 +10,11 @@ import {
 } from '@quewd/lexical-core';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn } from '@ui';
+import {
+  LoadingIcon as LoadingSpinner,
+  VideoFileIcon as VideoIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import {
   $createNodeSelection,
   $getNodeByKey,

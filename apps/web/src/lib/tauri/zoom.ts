@@ -3,10 +3,10 @@ import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isDesktopPlatform } from '@core/util/platform';
-import MagnifyingGlass from '@icon/system/regular/magnifying-glass.svg';
 import MagnifyingGlassMinus from '@icon/system/regular/magnifying-glass-minus.svg';
 import MagnifyingGlassPlus from '@icon/system/regular/magnifying-glass-plus.svg';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
+import { SearchIcon as MagnifyingGlass } from '@ui/icons';
 import { createSignal } from 'solid-js';
 import { z } from 'zod';
 

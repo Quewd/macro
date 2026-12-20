@@ -12,9 +12,11 @@ import { blockMetadataSignal } from '@core/signal/load';
 import { useGetPermissions } from '@core/signal/permissions';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildEntityData } from '@entity';
-import IconShared from '@icon/share.svg';
-import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import type { CallRecord } from '@service-call/client';
+import {
+  DownloadIcon as DownloadSimple,
+  ShareIcon as IconShared,
+} from '@ui/icons';
 import { useRecordingPartPosition } from '../../component/CallRecording/CallRecordingRoot';
 import { createCanManageCall } from '../../primitives/can-manage-call';
 import { createRecordingDownload } from '../../primitives/recording-download';

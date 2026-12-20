@@ -1,8 +1,7 @@
 import { t } from '@app/lib/i18n';
-import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
 import GitBranchIcon from '@icon/system/regular/git-branch.svg';
 import { Button, CopyButton, Surface } from '@ui';
+import { OpenExternalIcon as ArrowSquareOut, CopyIcon } from '@ui/icons';
 import { Show } from 'solid-js';
 
 export function BranchPreview(props: {

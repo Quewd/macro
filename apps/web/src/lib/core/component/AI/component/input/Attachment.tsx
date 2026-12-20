@@ -3,7 +3,7 @@ import { isImageAttachment } from '@core/component/AI/util/attachment';
 import { ImagePreview } from '@core/component/ImagePreview';
 import { toast } from '@core/component/Toast/Toast';
 import Spinner from '@icon/system/bold/spinner-gap-bold.svg?component-solid';
-import XIcon from '@icon/system/regular/x.svg';
+import { CloseIcon as XIcon } from '@ui/icons';
 import type { Accessor } from 'solid-js';
 import { createSignal, For, Match, Show, Suspense, Switch } from 'solid-js';
 

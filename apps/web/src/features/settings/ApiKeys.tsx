@@ -4,10 +4,6 @@ import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { formatRelativeTimestamp } from '@entity';
 import KeyIcon from '@icon/system/regular/key.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
-import XIcon from '@icon/system/regular/x.svg';
 import {
   MAX_USER_API_KEYS,
   normalizeUserApiKeyName,
@@ -20,6 +16,12 @@ import {
 import type { CreatedUserApiKey } from '@service-storage/generated/schemas/createdUserApiKey';
 import type { UserApiKeyInfo } from '@service-storage/generated/schemas/userApiKeyInfo';
 import { Button, Dialog, Panel, Tooltip } from '@ui';
+import {
+  NewIcon as PlusIcon,
+  LoadingIcon as SpinnerIcon,
+  TrashIcon,
+  CloseIcon as XIcon,
+} from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { SettingsCard, SettingsPage, SettingsSection } from './primitives';
 

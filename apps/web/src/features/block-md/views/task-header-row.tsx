@@ -30,18 +30,9 @@ import { compareDateDesc } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl, openExternalUrl } from '@core/util/url';
 import { buildEntityData, type EntityData } from '@entity';
-import IconShare from '@icon/share.svg';
-import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
-import CopyIcon from '@icon/system/regular/copy.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import LinkIcon from '@icon/system/regular/link.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
-import LockIcon from '@icon/system/regular/lock-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PinIcon from '@icon/system/regular/push-pin.svg';
 import UnpinIcon from '@icon/system/regular/push-pin-slash.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import { Popover } from '@kobalte/core/popover';
 import { queryReadyGate } from '@queries/gate';
@@ -53,6 +44,17 @@ import {
 } from '@queries/storage/github-pull-requests';
 import { useQuery } from '@tanstack/solid-query';
 import { Button, CopyButton, cn, Dropdown } from '@ui';
+import {
+  OpenExternalIcon as ArrowSquareOutIcon,
+  CopyIcon,
+  MoreIcon as DotsThreeIcon,
+  ShareIcon as IconShare,
+  LinkIcon,
+  PrivateIcon as LockIcon,
+  EditIcon as PencilIcon,
+  PinIcon,
+  AgentIcon as SparkleIcon,
+} from '@ui/icons';
 import {
   createMemo,
   createSignal,

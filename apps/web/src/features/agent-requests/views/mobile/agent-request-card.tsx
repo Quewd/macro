@@ -1,8 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { fireAndForget } from '@core/util/fireAndForget';
-import MoreIcon from '@icon/system/regular/dots-three.svg';
 import { Button } from '@ui';
+import { MoreIcon } from '@ui/icons';
 import { createSignal, type ParentProps, Show } from 'solid-js';
 import { RequestCard } from '../../components/request-card';
 import { useAgentRequestsContext } from '../../context/agent-requests-context';

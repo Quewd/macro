@@ -4,10 +4,10 @@ import { useChannelTab } from '@channel/Channel/ChannelTabContext';
 import { callDuration } from '@channel/core/system-activity';
 import { UserGroup } from '@core/component/UserGroup';
 import { fireAndForget } from '@core/util/fireAndForget';
-import PhoneIcon from '@icon/system/regular/phone.svg';
 import { useLiveCallRecordQuery } from '@queries/call/call';
 import type { CallEntryStatus, Message } from '@service-storage/messages';
 import { Button } from '@ui';
+import { CallIcon as PhoneIcon } from '@ui/icons';
 import {
   createMemo,
   createSignal,

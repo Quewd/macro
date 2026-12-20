@@ -46,14 +46,16 @@ import {
   ListLayoutProvider,
   type WithNotification,
 } from '@entity';
-import BellIcon from '@icon/system/regular/bell-simple.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
-import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { useRestoreEmailFolderMutation } from '@queries/email/folders';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, cn } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
+import {
+  NotificationsIcon as BellIcon,
+  CheckIcon,
+  LoadingIcon as SpinnerIcon,
+} from '@ui/icons';
 import {
   createComputed,
   createEffect,

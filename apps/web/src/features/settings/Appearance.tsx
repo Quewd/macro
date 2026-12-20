@@ -1,8 +1,4 @@
 import ClipboardIcon from '@icon/system/regular/clipboard.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import PencilIcon from '@icon/system/regular/pencil-simple.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import { DropdownMenu as KobalteDropdownMenu } from '@kobalte/core/dropdown-menu';
 import { ThemeChipPill } from '@theme/components/ThemeChipPill';
 import { ThemeChips } from '@theme/components/ThemeChips';
@@ -34,6 +30,12 @@ import {
   updateTheme,
 } from '@theme/utils/themeUtils';
 import { Button, CopyButton, cn, Dropdown, ToggleSwitch } from '@ui';
+import {
+  DownloadIcon,
+  EditIcon as PencilIcon,
+  NewIcon as PlusIcon,
+  TrashIcon,
+} from '@ui/icons';
 import {
   monochromeIcons,
   setMonochromeIcons,

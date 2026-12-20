@@ -1,8 +1,7 @@
 import { formatTimeZoneAbbreviation } from '@core/util/date';
 import ClockIcon from '@icon/system/regular/clock.svg';
-import HashIcon from '@icon/system/regular/hash.svg';
-import UserPlus from '@icon/system/regular/user-plus.svg';
 import { cn, HoverCard } from '@ui';
+import { ChannelIcon as HashIcon, InviteIcon as UserPlus } from '@ui/icons';
 import { differenceInCalendarDays } from 'date-fns/differenceInCalendarDays';
 import { format } from 'date-fns/format';
 import { isThisYear } from 'date-fns/isThisYear';

@@ -1,7 +1,7 @@
 import { refreshBookingLinkResult } from '@app/features/scheduling/queries/agent-sync';
 import { fireAndForget } from '@core/util/fireAndForget';
-import Link from '@icon/system/regular/link.svg';
 import type { BookingLinkResult } from '@service-cognition/generated/tools/types';
+import { LinkIcon as Link } from '@ui/icons';
 import { createEffect, createSignal, For } from 'solid-js';
 import { BaseTool } from './BaseTool';
 import { Tool } from './Tool';

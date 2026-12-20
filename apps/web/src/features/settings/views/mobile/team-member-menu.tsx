@@ -1,11 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import CheckIcon from '@icon/system/regular/check.svg';
-import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import PlugsIcon from '@icon/system/regular/plugs.svg';
-import TrashIcon from '@icon/system/regular/trash.svg';
 import WaveformIcon from '@icon/system/regular/waveform.svg';
 import { Button, ToggleSwitch } from '@ui';
+import { CheckIcon, MoreIcon as DotsThreeIcon, TrashIcon } from '@ui/icons';
 import { createSignal, For, type JSX, Show } from 'solid-js';
 import { CloneBrainDrawerItem } from '../../components/clone-brain-item';
 import {
