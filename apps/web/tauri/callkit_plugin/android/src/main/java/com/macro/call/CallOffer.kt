@@ -25,7 +25,7 @@ internal data class CallOffer(
             val server = data.getString("livekitServerUrl")
             require(URI(server).let { it.scheme == "wss" && it.host != null && it.userInfo == null })
             val ring = data.getString("ringStatusUrl")
-            require(URI(ring).let { it.scheme == "https" && (it.host == "macro.com" || it.host?.endsWith(".macro.com") == true) && it.userInfo == null })
+            require(URI(ring).let { it.scheme == "https" && isTrustedRingHost(it.host) && it.userInfo == null })
             return CallOffer(id, data.getString("channelId"), data.optString("channelName", "Quewd call"), server,
                 data.getString("livekitToken"), ring, sentTime,
                 data.optString("callerName").takeIf { !data.isNull("callerName") && it.isNotBlank() },
@@ -36,3 +36,9 @@ internal data class CallOffer(
         }
     }
 }
+
+/** Ring-status URLs come from Quewd's call service; the old host stays for offers already queued. */
+private val TRUSTED_RING_DOMAINS = listOf("quewd.com", "macro.com")
+
+internal fun isTrustedRingHost(host: String?): Boolean =
+    host != null && TRUSTED_RING_DOMAINS.any { host == it || host.endsWith(".$it") }
