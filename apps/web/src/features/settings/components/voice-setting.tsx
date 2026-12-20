@@ -30,7 +30,6 @@ import {
   translateTo,
   voiceTone,
 } from '@app/features/dictation/settings';
-import { assistAutoSend, setAssistAutoSend } from '@app/features/yap/mode';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isMacDesktopPlatform } from '@core/util/platform';
@@ -48,9 +47,9 @@ import {
 import { SettingsCard, SettingsRow, SettingsSection } from '../primitives';
 
 /**
- * Voice in iQ: what Assist does with a finished prompt, and, on the Mac app,
- * on-device transcription and the global hold-to-talk key. Both desktop
- * features are off until chosen here.
+ * Voice in the composer: language, Yap's tone and, on the Mac app, on-device
+ * transcription and the global hold-to-talk key. Both desktop features are
+ * off until chosen here.
  */
 export function VoiceSetting() {
   const desktop = isMacDesktopPlatform();
@@ -105,21 +104,9 @@ export function VoiceSetting() {
   return (
     <SettingsSection
       title="Voice"
-      description="Speak to iQ in Plain, Yap or Assist mode from the microphone next to the composer."
+      description="The microphone in the composer types what you say; the wave button beside it Yaps it."
     >
       <SettingsCard>
-        <SettingsRow
-          label="Send Assist prompts automatically"
-          description="Off: Assist fills the box and you press send. On: the structured prompt goes to iQ right away."
-        >
-          <ToggleSwitch
-            size="md"
-            label="Send Assist prompts automatically"
-            labelClass="sr-only"
-            checked={assistAutoSend()}
-            onChange={setAssistAutoSend}
-          />
-        </SettingsRow>
         <SettingsRow
           label="Spoken language"
           description="Auto follows your browser. The on-device model reads English only; other languages use cloud transcription."
