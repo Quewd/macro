@@ -46,7 +46,7 @@ describe('native browser authentication', () => {
   it('binds each Android attempt to a distinct callback before starting OAuth', async () => {
     const first = createNativeAuthSession('login');
     const second = createNativeAuthSession('login');
-    expect(first.callbackUrl).toMatch(/^macro:\/\/android-auth\/[\da-f-]{36}$/);
+    expect(first.callbackUrl).toMatch(/^quewd:\/\/android-auth\/[\da-f-]{36}$/);
     expect(second.callbackUrl).not.toBe(first.callbackUrl);
     mocks.invoke.mockResolvedValue({ success: true, token: 'one-time-code' });
     await expect(
