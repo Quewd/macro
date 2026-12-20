@@ -480,7 +480,7 @@ fn strip_html(html: &str) -> String {
 
 fn docx_text(bytes: &[u8]) -> Result<String, String> {
     let mut archive =
-        zip_inflate::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
+        zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| e.to_string())?;
     let mut file = archive
         .by_name("word/document.xml")
         .map_err(|e| e.to_string())?;
