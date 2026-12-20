@@ -558,6 +558,7 @@ fn web_pages_load_only_in_browser_webviews() {
         "http://tauri.localhost/index.html",
         "http://localhost:3000/app",
         "file:///etc/passwd",
+        "quewd://app/settings",
         "macro://app/settings",
         "javascript:alert(1)",
         "data:text/html,hi",

@@ -135,9 +135,9 @@ retain Web Share until the next native release; see
 
 `gen/apple/ShareExtension` puts Quewd in the iOS share sheet for images,
 videos, and one web URL. It writes each item into an `incoming/` folder of the
-`group.com.macro.app.prod` App Group, then stamps its modification time and
+`group.com.quewd.mobile` App Group, then stamps its modification time and
 moves it to `share_<UUID>.<ext>` at the container's top level, so the app only
-ever sees finished files. Then it opens `macro://share?files=…`. The app
+ever sees finished files. Then it opens `quewd://share?files=…`. The app
 (`src/share_target`) moves the files into its cache and the web
 `ShareTargetProvider` opens the Share to Quewd sheet.
 
@@ -159,7 +159,7 @@ ever sees finished files. Then it opens `macro://share?files=…`. The app
   Loads run one at a time; `pop_shared_files` takes what it returns out of the
   pending set.
 - The extension logs counts and outcomes (never content or names) under
-  subsystem `com.macro.app.prod.ShareExtension`, category `share`. Filter a
+  subsystem `com.quewd.mobile.ShareExtension`, category `share`. Filter a
   device's Console on that subsystem to see where a share stopped.
 - A simulator build made with `--no-sign` has no App Group entitlement: the
   extension can't save anything and only shows "Quewd couldn't read this
@@ -451,7 +451,7 @@ service, and no crash memory leaves the machine
   names no `ServerURL`, so nothing is uploaded; the CEF fork also refuses the
   `CEF_CRASH_REPORTER_SERVER_URL` override in release builds. Dumps land in
   CEF's root cache path, which is also its Crashpad database:
-  `~/Library/Caches/com.macro.app.prod/cef/pending/<uuid>.dmp`. The app reads
+  `~/Library/Caches/com.quewd.desktop/cef/pending/<uuid>.dmp`. The app reads
   only a signature from each (the `minidump` crate): Chromium's `ptype`, the
   OS exception, and the crashing instruction as module file name, offset and
   Mach-O UUID. The dump is deleted once its signature is sent. Crashes of the
@@ -762,7 +762,7 @@ plain title and subtitle. A Developer ID build carries the entitlement only with
 an embedded provisioning profile, so the release workflow requires the
 `MACOS_DEVELOPER_ID_PROVISIONING_PROFILE_BASE64` secret next to the certificate.
 Create it in the Apple Developer portal: enable **Communication Notifications**
-on the `com.macro.app.prod` App ID, create a **Developer ID** macOS provisioning
+on the `com.quewd.desktop` App ID (team L4MYVK7N64), create a **Developer ID** macOS provisioning
 profile for that App ID and the certificate, and store the base64 profile as the
 secret. The DMG build fails if the profile is missing or does not grant the
 entitlement to the bundle identifier; renew the secret when the profile expires.
@@ -778,10 +778,10 @@ GTK before the existing frontend notification callback navigates. Dismissal neve
 navigates. This supports the running app, not relaunch after the process exits.
 
 Windows notification activation requires `send_windows_notification`, which
-shows a toast whose launch URI is the same `macro:///notification?notificationId=`
+shows a toast whose launch URI is the same `quewd:///notification?notificationId=`
 link macOS uses, with protocol activation. A click, from the banner or from
 Action Center after Quewd quit, makes Windows open that URI through the
-`macro://` handler the installer registers: a closed Quewd starts with it and the
+`quewd://` handler the installer registers: a closed Quewd starts with it and the
 buffered deep-link bridge delivers it, and a running one receives it from the
 second instance through the single-instance plugin, which reveals the window.
 The second instance passes its foreground right on first
@@ -822,7 +822,7 @@ differs from the shared config:
   enables it (see [Desktop uploads from disk](#desktop-uploads-from-disk)).
 - An NSIS installer only, installed per user (`%LOCALAPPDATA%\Quewd`), so
   neither installing nor updating asks for an administrator. It writes the
-  `macro://` handler that sign-in callbacks return through to HKCU, and installs
+  `quewd://` handler that sign-in callbacks return through to HKCU, and installs
   WebView2 through its bootstrapper on the rare PC without it.
   `windows/installer-hooks.nsh` stops the bundled `quewd-desktop.exe` before the
   installer replaces or removes it, since Windows cannot replace a running
@@ -835,7 +835,7 @@ Release builds come from `Build Desktop on Tag` (`xtask_workflows`'
 (`.#tauri-frontend`) and the Tauri release config
 (`desktop-release.mjs tauri-config`); the Namespace Windows runner builds macrod
 and the installer with MSVC and the pinned `tauri-cli`, installs it silently and
-checks the `macro://` handler. WebView2 cannot start there (the runner runs jobs
+checks the `quewd://` handler. WebView2 cannot start there (the runner runs jobs
 elevated in session 0), so a GitHub-hosted `windows-2025` job installs it again,
 checks the Start menu shortcut carries the app identifier as its AppUserModelID
 and the toast activator,
@@ -849,7 +849,7 @@ the window's
 `additionalBrowserArgs` (Tauri's own switches make WebView2 ignore
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`), so its launch job also checks the page
 loaded over the DevTools protocol, and launches Quewd the way a notification
-click does: cold, with a notification's `macro://` URI as its one argument, and
+click does: cold, with a notification's `quewd://` URI as its one argument, and
 warm, by opening another through the shell while Quewd runs. Each must reach
 the page (the app logs `Opening notification` with the id), and the warm one
 must leave a single Quewd running. The warm URI is read from a real toast in the
@@ -877,7 +877,7 @@ repository variables `WINDOWS_SIGNING_AZURE_TENANT_ID`,
 installer is unsigned and stays a workflow artifact (`windows-installer-<tag>`).
 A signed build also stays one until `WINDOWS_DESKTOP_RELEASE` is `true`: set it
 after a person has tested a signed build on Windows 10 and 11 (sign-in through
-the browser and the `macro://` callback, cold and warm; notifications; calls
+the browser and the `quewd://` callback, cold and warm; notifications; calls
 with camera, microphone and screen share; macrod; an update between two signed
 builds). Only then does the installer reach the release as
 `Quewd-<version>-x86_64-windows-setup.exe` and the update feed as

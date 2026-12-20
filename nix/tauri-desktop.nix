@@ -57,7 +57,7 @@
           value = builtins.getEnv name;
         in
         if value == "" then fallback else value;
-      otelExporterUrl = envOr "VITE_OTEL_EXPORTER_URL" "https://macro-prox-prod.macroverse.workers.dev/i/otlp/v1/traces";
+      otelExporterUrl = envOr "VITE_OTEL_EXPORTER_URL" "https://telemetry-prod.quewd.invalid/i/otlp/v1/traces";
       otelEnv = envOr "VITE_OTEL_ENV" "prod";
 
       # The root workspace's Rust release, and the hash of its channel manifest.
