@@ -14,7 +14,7 @@ export const PALETTE = {
   '--tp-line': '#38383e',
   '--tp-ink': '#f4f5f7',
   '--tp-muted': '#a0a3ad',
-  '--tp-blue': 'var(--quewd-brand-azure)',
+  '--tp-blue': '#2f6bff',
   'color-scheme': 'dark',
 } as const;
 
