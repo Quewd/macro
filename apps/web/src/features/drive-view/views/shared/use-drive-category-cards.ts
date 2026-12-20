@@ -2,6 +2,7 @@ import { importedOnly } from '@app/features/quewd-data/folder-twins';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { useUserInfo } from '@core/context/user';
+import type { ProjectEntity } from '@entity';
 import { createMemo } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
 import { systemFolderCreated } from '../../core/account-created';
@@ -16,6 +17,7 @@ import {
 } from '../../core/drive-items';
 import { useDriveFilters } from '../../filters/use-drive-filters';
 import { rememberedClientsRoot } from '../../primitives/client-folder-tasks-app';
+import { folderToProjectEntity } from './use-drive-display-items';
 import { useImportedFolders } from './use-imported-folders';
 
 /** The Type-facet options the Media albums list: Images, Videos, Audio, Text. */
@@ -187,6 +189,8 @@ export function useDriveCategoryCards() {
 
 export type DriveRootFolder = {
   id: string;
+  /** The folder as an entity, for its right-click actions. */
+  entity: ProjectEntity;
   label: string;
   createdAt?: string;
   onOpen: () => void;
@@ -205,6 +209,7 @@ export function useDriveRootFolders() {
     );
     return rootProjectFolders(owned, userId, clientsId).map((folder) => ({
       id: folder.id,
+      entity: folderToProjectEntity(folder),
       label: folder.name,
       createdAt: folder.createdAt,
       onOpen: () => {

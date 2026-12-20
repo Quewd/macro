@@ -116,9 +116,13 @@ import {
   TypeAlbumFrame,
 } from '../redesign/drive-redesign-media';
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
+import { landingItemMenu } from '../shared/drive-landing-menus';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
-import { useAssetsSearchNative } from '../shared/use-assets-search-native';
+import {
+  useAssetsSearchNative,
+  useLibrarySearchFilters,
+} from '../shared/use-assets-search-native';
 import {
   useDriveCategoryCards,
   useDriveRootFolders,
@@ -858,6 +862,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     return t('drive.searchInAssets');
   };
   const native = useAssetsSearchNative();
+  useLibrarySearchFilters();
   const activeFolderId = () => state.projectId();
 
   const ancestors = createMemo(() => {
@@ -1337,6 +1342,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                               cards={categoryCards()}
                               folders={rootFolders()}
                               mode={preferences.viewMode()}
+                              itemMenu={landingItemMenu}
                             />
                           </div>
                         </Match>

@@ -71,3 +71,58 @@ it('reports a place change that came from outside, never its own', () => {
   expect(changed).toHaveBeenCalledTimes(1);
   dispose();
 });
+
+it('the Projects list has its own address: Back returns to the landing, a link opens it', () => {
+  entry.saved = undefined;
+  const owned: DriveState['location'] = { kind: 'tab', tab: 'owned' };
+  type Selection = ReturnType<DriveRouteState['selection']>;
+  // A browser history of Drive addresses.
+  const landing = { location: owned, rootView: 'categories' } as Selection;
+  const [entries, setEntries] = createSignal<Selection[]>([landing]);
+  const [index, setIndex] = createSignal(0);
+  const selection = () => entries()[index()] ?? landing;
+  const route = {
+    selection,
+    navigate: vi.fn(),
+    setSearch: (
+      search: { root: DriveState['rootView'] },
+      options: { history: 'push' | 'replace' }
+    ) => {
+      const next = { ...selection(), rootView: search.root } as Selection;
+      if (options.history === 'replace') {
+        setEntries((all) => all.map((e, i) => (i === index() ? next : e)));
+        return;
+      }
+      setEntries((all) => [...all.slice(0, index() + 1), next]);
+      setIndex((at) => at + 1);
+    },
+  } as unknown as DriveRouteState;
+  const [state, dispose] = createRoot((dispose) => [
+    createDriveViewState(route, () => undefined),
+    dispose,
+  ]);
+
+  // Opening the Projects card adds one step holding the folder list.
+  state.setValue((current) => ({ ...current, rootView: 'files' }));
+  expect(entries().map((e) => e.rootView)).toEqual(['categories', 'files']);
+  expect(state.value().rootView).toBe('files');
+
+  // The browser's Back shows the landing again.
+  setIndex(0);
+  expect(state.value().rootView).toBe('categories');
+  dispose();
+
+  // A reload or pasted link of the Projects address opens the folder list.
+  const [linked] = createSignal({
+    location: owned,
+    rootView: 'files',
+  } as Selection);
+  createRoot((dispose) => {
+    const opened = createDriveViewState(
+      { ...route, selection: linked } as DriveRouteState,
+      () => undefined
+    );
+    expect(opened.value().rootView).toBe('files');
+    dispose();
+  });
+});

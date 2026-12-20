@@ -75,6 +75,7 @@ export function createDriveRouteState(
       sort: search.sort,
       facets: facets(),
       imported: search.imported,
+      rootView: search.root,
     }),
     setSearch,
     navigate(
@@ -117,6 +118,7 @@ const routeSearch = ({
   scope,
   sort,
   facets,
+  rootView,
 }: DriveState): DriveSearchParams => ({
   scope,
   sort,
@@ -124,6 +126,8 @@ const routeSearch = ({
   commentId: '',
   // Read, not followed: the folder's own effect keeps the address in step.
   imported: untrack(shownQuewdFolder),
+  // The Projects card's folder list has its own address, so Back leaves it.
+  root: rootView,
 });
 
 /** Restored entry state supplies UI state; the current URL always wins selection. */

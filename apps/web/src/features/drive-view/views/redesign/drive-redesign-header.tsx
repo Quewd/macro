@@ -22,7 +22,10 @@ import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { folderAncestors } from '../../core/folder-tree';
 import { driveTabTitle } from '../shared/drive-tab-title';
-import { useAssetsSearchNative } from '../shared/use-assets-search-native';
+import {
+  useAssetsSearchNative,
+  useLibrarySearchFilters,
+} from '../shared/use-assets-search-native';
 import { folderToProjectEntity } from '../shared/use-drive-display-items';
 import { useImportedFolders } from '../shared/use-imported-folders';
 import { DriveActiveFilters, DriveControlsMenu } from './drive-filter-bar';
@@ -142,6 +145,7 @@ export function DriveRedesignHeader(props: {
   };
 
   const native = useAssetsSearchNative();
+  useLibrarySearchFilters();
 
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,

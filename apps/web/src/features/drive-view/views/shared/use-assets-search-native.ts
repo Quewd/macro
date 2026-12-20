@@ -1,5 +1,11 @@
 import type { NativeHit } from '@app/features/quewd-data/assets-search-bar';
+import {
+  setSearchFacets,
+  setSearchType,
+} from '@app/features/quewd-data/assets-search-state';
+import { libraryTypeFor } from '@app/features/quewd-data/library-filter';
 import type { EntityData } from '@entity';
+import { createEffect, onCleanup } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
 import {
   matchSearchCandidates,
@@ -24,14 +30,12 @@ function placeOf(entity: EntityData, folderName: Map<string, string>) {
  */
 export function useAssetsSearchNative(): {
   hits: (query: string) => NativeHit[];
-  open: (id: string) => void;
+  open: (hit: NativeHit) => void;
   suggest: (query: string) => void;
 } {
   const { state, sidebar, actions, source } = useDriveView();
 
-  let lastQuery = '';
   const matches = (query: string) => {
-    lastQuery = query;
     const folders: SearchCandidate<EntityData>[] = sidebar
       .folders()
       .map((folder) => ({
@@ -53,26 +57,43 @@ export function useAssetsSearchNative(): {
     const folderName = new Map(
       sidebar.folders().map((folder) => [folder.id, folder.name])
     );
-    return [...named, ...found].slice(0, NATIVE_SUGGEST_MAX).map((match) => ({
-      hit: {
+    return [...named, ...found]
+      .slice(0, NATIVE_SUGGEST_MAX)
+      .map((match): NativeHit => ({
         id: match.id,
         name: match.name,
         isFolder: match.isFolder,
         entity: match.item,
         place: placeOf(match.item, folderName),
-      },
-      entity: match.item,
-    }));
+      }));
   };
 
   return {
-    hits: (query) => matches(query).map((match) => match.hit),
+    hits: matches,
     suggest: (query) => source.suggest?.setText(query),
-    open: (id) => {
-      const found = matches(lastQuery).find((match) => match.hit.id === id);
-      if (!found) return;
-      actions.openEntity(found.entity);
-      if (found.hit.isFolder) state.setSearch('');
+    // The picked row carries its item: closing the panel clears the
+    // suggestions, so a lookup by id afterwards would find nothing.
+    open: (hit) => {
+      if (!hit.entity) return;
+      actions.openEntity(hit.entity);
+      if (hit.isFolder) state.setSearch('');
     },
   };
+}
+
+/**
+ * The controls menu's Type and Modified filters (Filter files) reach the
+ * library search too, on every screen: its suggestions and its results.
+ */
+export function useLibrarySearchFilters() {
+  const { state } = useDriveView();
+  createEffect(() => {
+    const { type, modified } = state.value().facets;
+    setSearchFacets({ type, modified });
+    setSearchType(libraryTypeFor(type));
+  });
+  onCleanup(() => {
+    setSearchFacets({});
+    setSearchType(undefined);
+  });
 }

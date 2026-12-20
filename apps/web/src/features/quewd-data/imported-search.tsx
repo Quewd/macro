@@ -13,11 +13,12 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import { passesWhen, searchType, searchWhen } from './assets-search-state';
+import { searchFacets, searchType } from './assets-search-state';
 import { type QuewdSearchHit, quewdDrive } from './drive-api';
 import { ImportedEditDialogs } from './imported-edit-ui';
 import { QuewdFileRow, QuewdFolderRow } from './imported-files';
 import { ImportedColumns } from './imported-list';
+import { passesLibraryFacets } from './library-filter';
 import { type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
@@ -90,7 +91,7 @@ export function QuewdSearchView(props: {
   });
   const hits = createMemo(() =>
     [...(search.data?.results ?? []), ...more()].filter((hit) =>
-      passesWhen(hit, searchWhen())
+      passesLibraryFacets(hit, searchFacets())
     )
   );
   const files = createMemo(() =>
