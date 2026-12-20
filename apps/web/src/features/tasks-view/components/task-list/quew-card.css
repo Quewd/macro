@@ -153,6 +153,13 @@
   width: 100%;
   height: 100%;
 }
+.quew-card-thumb-square {
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  opacity: 0.92;
+}
 .quew-card-main {
   display: flex;
   flex: 1 1 auto;
@@ -298,9 +305,13 @@
 .quew-card-due .list-property-cell > svg {
   display: none;
 }
+/* The person row reads avatar + name, as on the legacy card: no caret. */
+.quew-card-person .list-property-cell > svg[data-macro-icon='caret-down'] {
+  display: none;
+}
 /* No due date: the words read in full (not the empty value's 50%); the
  * waiting note gives way first. */
-.quew-card-row-due:has(.quew-clock[data-state='none']) .quew-card-due {
+.quew-card-row-due:has(.quew-clock[data-state='waiting']) .quew-card-due {
   flex: 0 0 auto;
 }
 .quew-card-due .list-property-cell > span[aria-hidden] {
@@ -331,7 +342,7 @@
   font-weight: 600;
   color: var(--quew-card-muted);
 }
-.quew-clock[data-variant='inline'][data-state='none'] {
+.quew-clock[data-variant='inline'][data-state='waiting'] {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;

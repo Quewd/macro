@@ -44,9 +44,23 @@ function task(
   id: number,
   name: string,
   status: string,
-  due?: number
+  due?: number,
+  who = 'mara.lopez'
 ): TaskEntityWithProperties {
+  const person = `macro|${who}@example.test`;
   const properties = [
+    {
+      id: `assignees-${id}`,
+      definition: {
+        ...definition(SYSTEM_PROPERTY_IDS.ASSIGNEES, 'Assignees', 'ENTITY'),
+        is_multi_select: true,
+        specific_entity_type: 'USER',
+      },
+      value: {
+        type: 'EntityReference',
+        value: [{ entity_type: 'USER', entity_id: person }],
+      },
+    },
     {
       id: `status-${id}`,
       definition: definition(
@@ -77,7 +91,7 @@ function task(
   return {
     id: `00000000-0000-0000-0000-0000000002${String(id).padStart(2, '0')}`,
     name,
-    ownerId: 'macro|cards@example.test',
+    ownerId: person,
     type: 'document',
     fileType: 'md',
     subType: { type: 'task', is_completed: status === S.COMPLETED },
@@ -94,13 +108,27 @@ const GROUPS: {
   {
     id: 'overdue',
     label: 'Overdue',
-    tasks: [task(1, 'Fix captions on reel 4', S.IN_PROGRESS, NOW - 5.5 * HOUR)],
+    tasks: [
+      task(
+        1,
+        'Fix captions on reel 4',
+        S.IN_PROGRESS,
+        NOW - 5.5 * HOUR,
+        'ari.chen'
+      ),
+    ],
   },
   {
     id: 'next_24_hours',
     label: 'Due in the next 24 hours',
     tasks: [
-      task(2, 'Color pass on product demo', S.NOT_STARTED, NOW + 5 * HOUR),
+      task(
+        2,
+        'Color pass on product demo',
+        S.NOT_STARTED,
+        NOW + 5 * HOUR,
+        'jon.reyes'
+      ),
       task(3, 'Thumbnail set for launch', S.IN_REVIEW, NOW + 20 * HOUR),
     ],
   },

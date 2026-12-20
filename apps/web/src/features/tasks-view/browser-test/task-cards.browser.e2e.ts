@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 // Must not break: the real task card shows the legacy clock. A dated card's
 // bottom row is the plain date, the ticking DD:HH:MM:SS clock, then •••; a
-// card with no due date reads "No due date" and "Waiting on order
-// requirements", with no due line under the title. Desktop and phone.
+// card with no due date reads "No due date" once (no order link exists, so no
+// "Waiting on order requirements"); no due line under the title. Desktop and
+// phone.
 const NOW = Date.UTC(2026, 11, 19, 14, 20);
 const SHOTS = process.env.TASK_CARD_SHOTS;
 
@@ -61,18 +62,23 @@ for (const mobile of [false, true]) {
         due('Cut 30s UGC ad, v2').locator('.quew-card-due svg:visible')
       ).toHaveCount(0);
 
-      // No due date: "Waiting on order requirements", no due subtitle.
+      // No due date (not an order's task): the date's picker reads "No due
+      // date" once; no clock, no waiting note, no due subtitle.
       for (const name of ['How we use tasks at Quewd', 'Intro to tasks']) {
-        // The date's picker stays, so a date can still be set by hand.
         const picker = due(name).getByRole('button', { name: /due date/i });
         await expect(picker).toBeVisible();
         await expect(picker.getByText('No due date')).toBeVisible();
         await expect(picker.locator('svg:visible')).toHaveCount(0);
-        await expect(due(name).locator('.quew-clock')).toHaveText(
-          'Waiting on order requirements'
-        );
+        await expect(due(name).locator('.quew-clock')).toHaveCount(0);
+        await expect(card(name)).not.toContainText('Waiting on order');
         await expect(card(name)).not.toContainText('No due date set');
       }
+      // The person row: avatar and name, no caret.
+      const person = card('Cut 30s UGC ad, v2').locator('.quew-card-person');
+      await expect(person).toContainText('mara.lopez');
+      await expect(
+        person.locator("svg[data-macro-icon='caret-down']:visible")
+      ).toHaveCount(0);
       await expect(grid).not.toContainText(/Due tomorrow|Due today|Was due/);
       await expect(grid).not.toContainText(/\b(High|Medium|Low|Urgent)\b/);
 
@@ -98,9 +104,7 @@ for (const mobile of [false, true]) {
       }
     });
 
-    test('task page: clock, or waiting on order requirements', async ({
-      page,
-    }) => {
+    test('task page: clock, or no due date', async ({ page }) => {
       await page.clock.setFixedTime(NOW);
       await page.routeWebSocket('**', (socket) => socket.close());
       await page.goto(
@@ -118,9 +122,8 @@ for (const mobile of [false, true]) {
       await expect(undated.locator('.task-page-head-date')).toHaveText(
         'No due date'
       );
-      await expect(undated.locator('.quew-clock')).toHaveText(
-        'Waiting on order requirements'
-      );
+      await expect(undated.locator('.quew-clock')).toHaveCount(0);
+      await expect(undated).not.toContainText('Waiting on order');
       if (SHOTS) {
         await page.screenshot({
           path: `${SHOTS}/task-page-${mobile ? 390 : 1440}.png`,

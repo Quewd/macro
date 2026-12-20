@@ -1,6 +1,5 @@
 import { useSoupEntityMenuOpener } from '@app/features/soup';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
-import { EntityIcon } from '@core/component/EntityIcon';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
 import {
@@ -242,7 +241,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   const dateText = () => taskCardDateText(deadline(), dueHasTime(), timeZone());
   const dueTone = () => {
     const c = clock();
-    if (c.state === 'stopped' || c.state === 'none') return c.tone;
+    if (c.state !== 'running' && c.state !== 'late') return c.tone;
     return c.state === 'late' ? 'late' : 'normal';
   };
 
@@ -301,10 +300,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
 
         <div class="quew-card-top">
           <div class="quew-card-thumb" aria-hidden="true">
-            <div class="quew-card-thumb-icon">
-              {/* White on the brand tile, never the status colours. */}
-              <EntityIcon targetType="task" size="fill" theme="monochrome" />
-            </div>
+            {/* The approved card's mark: a white rounded square. */}
+            <span class="quew-card-thumb-square" />
           </div>
           <Entity.Slot placement="content" class="quew-card-main ph-no-capture">
             <div class="quew-card-head">
@@ -381,8 +378,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         <div class="quew-card-row-due">
           {/* Legacy order: the date on the left (plain text; a click opens the
               due date's picker), the ticking clock on the right. With no due
-              date the clock's place reads "Waiting on order
-              requirements" (display only). */}
+              date an order's task reads "Waiting on order
+              requirements" where the clock goes. */}
           <Entity.Slot
             placement="due"
             class="quew-card-due ph-no-capture"
@@ -401,7 +398,9 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
               }
             />
           </Entity.Slot>
-          <QuewClock clock={clock()} variant="inline" />
+          <Show when={clock().state !== 'none'}>
+            <QuewClock clock={clock()} variant="inline" />
+          </Show>
           <Show when={menu}>
             {(opener) => (
               <button
