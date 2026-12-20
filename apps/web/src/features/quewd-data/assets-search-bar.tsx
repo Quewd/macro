@@ -136,7 +136,11 @@ export function AssetsSearchBar(props: {
     const own = (props.native?.hits(word) ?? [])
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'native', hit }));
-    const hits = (suggest.data?.results ?? [])
+    // Read only once answered: reading a query's data while it loads suspends
+    // the page around the box, which takes the box out and its focus with it,
+    // so the Enter that follows lands nowhere.
+    const answered = suggest.isSuccess ? suggest.data : undefined;
+    const hits = (answered?.results ?? [])
       .filter((hit) => passesLibraryFacets(hit, searchFacets()))
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'hit', hit }));
