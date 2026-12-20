@@ -1,4 +1,5 @@
 import { syncLoginStorage } from '@core/util/cookies';
+import { pageUnloading } from '@core/util/pageUnloading';
 import { createNoopCacheHost } from '@graphql-cache/host/noop-host';
 import { createRetirableCacheHost } from '@graphql-cache/host/retirable-host';
 import type { CacheHost } from '@graphql-cache/host/types';
@@ -12,8 +13,8 @@ import { notificationKeys } from '@queries/notification/keys';
 import { graphqlSoupKeys } from '@queries/soup/graphql/keys';
 import { isCancelledError, QueryClient } from '@tanstack/solid-query';
 import { ok } from 'neverthrow';
-import { createRoot } from 'solid-js';
-import { describe, expect, it, vi } from 'vitest';
+import { createRoot, createSignal } from 'solid-js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { analytics, client, isTauri, soup } = vi.hoisted(() => ({
   analytics: { track: vi.fn(), reset: vi.fn() },
@@ -133,7 +134,6 @@ import {
 } from '@service-storage/graphql-soup';
 import { confirmDialog } from '@ui';
 import { err } from 'neverthrow';
-import { createSignal } from 'solid-js';
 import {
   clearLocalAuthSession,
   endServerSession,
@@ -151,6 +151,13 @@ import {
   resumeSessionRefresh,
   suspendSessionRefresh,
 } from './session-refresh';
+
+// Every sign-out marks the page as leaving. Start each test with a live page,
+// so no test passes on a mark an earlier one left behind.
+beforeEach(() => {
+  window.dispatchEvent(new Event('pageshow'));
+  expect(pageUnloading()).toBe(false);
+});
 
 describe('logout GraphQL session teardown', () => {
   it('ends the GraphQL session only after the cache wipe', async () => {
@@ -749,6 +756,7 @@ describe('signing out from a phone sheet', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(analytics.reset).toHaveBeenCalled();
+      expect(pageUnloading()).toBe(true);
       expect(back).not.toHaveBeenCalled();
     } finally {
       back.mockRestore();
