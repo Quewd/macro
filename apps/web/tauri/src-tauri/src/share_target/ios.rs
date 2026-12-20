@@ -147,7 +147,7 @@ fn mime_type_from_path(path: &std::path::Path) -> &'static str {
 }
 
 impl ShareTargetPlatform for ShareTargetPlatformImpl {
-    /// The share waiting for this app: the files the latest `macro://share`
+    /// The share waiting for this app: the files the latest `quewd://share`
     /// link named, or, when no link names a file that is still there, the
     /// recent files the Share Extension saved without reaching the app (iOS
     /// did not let it open Quewd). The two are never mixed, so a share that

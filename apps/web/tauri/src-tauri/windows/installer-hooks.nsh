@@ -2,7 +2,7 @@
 ;
 ; Quewd runs the bundled quewd-desktop.exe from the install directory, and Windows
 ; cannot replace or delete an executable while it runs. The template stops
-; Macro.exe itself; macrod exits soon after its parent, but not always before
+; Quewd.exe itself; macrod exits soon after its parent, but not always before
 ; the installer reaches its file. Stop whatever runs that exact file first,
 ; through Restart Manager. A separately installed macrod elsewhere on the
 ; machine is a different file and keeps running.
@@ -12,7 +12,7 @@
 ; include it here; its include guard makes a second include a no-op.
 !include "Win\RestartManager.nsh"
 
-!macro QuewdStopBundledMacrod
+!macro QuewdStopBundledDaemon
   !insertmacro RestartManager_StartSession $R0
   ${If} $R0 != ""
     !insertmacro RestartManager_RegisterFile $R0 "$INSTDIR\quewd-desktop.exe"
@@ -24,13 +24,13 @@
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro QuewdStopBundledMacrod
+  !insertmacro QuewdStopBundledDaemon
 !macroend
 
 ; Windows keeps a desktop app's notifications in Action Center, where they can
 ; still be clicked after the banner is gone or Quewd has quit, only when its
 ; Start menu shortcut names a toast activator. The bundler sets the shortcut's
-; AppUserModelID but no activator. Quewd's toasts open their macro:// launch URI
+; AppUserModelID but no activator. Quewd's toasts open their quewd:// launch URI
 ; (protocol activation), so this CLSID is a placeholder that no COM server
 ; registers. Keep it fixed: the smoke check (windows_installer_smoke.ps1)
 ; expects it. This runs on updates too, which keep the existing shortcut.
@@ -74,5 +74,5 @@
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro QuewdStopBundledMacrod
+  !insertmacro QuewdStopBundledDaemon
 !macroend

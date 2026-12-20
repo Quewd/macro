@@ -10,7 +10,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WEB="$HERE/../.."
 PORT="${PORT:-3009}"                       # must be 3000-3009 (ALLOWED_DOMAINS in ../src-tauri/src/lib.rs)
-APP_ID="${APP_ID:-com.macro.app.quewddev}"  # a second copy needs its own id and name, or it hands off to this one
+APP_ID="${APP_ID:-com.quewd.desktop.dev}"  # a second copy needs its own id and name, or it hands off to this one
 APP_NAME="${APP_NAME:-Quewd}"
 export RUSTUP_TOOLCHAIN=1.95.0
 # Dev builds use far more stack per call; give worker threads 64 MB so deep SQL parsing cannot overflow.

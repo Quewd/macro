@@ -10,7 +10,6 @@ fn main() {
     println!("cargo:rerun-if-changed=.macro-tauri-env");
     println!("cargo:rerun-if-changed=../../dist/bundle-manifest.json");
     println!("cargo:rerun-if-env-changed=QUEWD_BUNDLE_UPDATE_BASE_URL");
-    println!("cargo:rerun-if-env-changed=MACRO_BUNDLE_UPDATE_BASE_URL");
 
     let contents = std::fs::read_to_string(".macro-tauri-env").unwrap_or_default();
     let raw_app_env = contents.trim();
@@ -52,9 +51,7 @@ fn main() {
         .expect("system clock is before the Unix epoch")
         .as_millis();
     println!("cargo:rustc-env=QUEWD_NATIVE_BUILD_TIME_MS={native_build_time_ms}");
-    if let Ok(bundle_update_base_url) = std::env::var("QUEWD_BUNDLE_UPDATE_BASE_URL")
-        .or_else(|_| std::env::var("MACRO_BUNDLE_UPDATE_BASE_URL"))
-    {
+    if let Ok(bundle_update_base_url) = std::env::var("QUEWD_BUNDLE_UPDATE_BASE_URL") {
         let bundle_update_base_url = bundle_update_base_url.trim();
         if !bundle_update_base_url.is_empty() {
             println!("cargo:rustc-env=QUEWD_BUNDLE_UPDATE_BASE_URL={bundle_update_base_url}");

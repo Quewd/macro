@@ -50,7 +50,9 @@ class AuthActivity : ComponentActivity() {
         }
         if (savedInstanceState == null) {
             try {
-                AuthTabIntent.Builder().build().launch(launcher, Uri.parse(session.authUrl), "macro")
+                // Auth Tab returns only to the scheme it waits for: the one the callback URL names.
+                val scheme = Uri.parse(session.callbackUrl).scheme ?: "quewd"
+                AuthTabIntent.Builder().build().launch(launcher, Uri.parse(session.authUrl), scheme)
             } catch (_: Exception) {
                 fail("No authentication browser available")
             }

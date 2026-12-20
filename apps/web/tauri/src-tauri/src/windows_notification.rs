@@ -3,8 +3,8 @@
 //! The notification plugin's toasts carry no launch arguments, so a click
 //! reaches nothing. These toasts use protocol activation instead: a click,
 //! from the banner or from Action Center after Quewd has quit, makes Windows
-//! open the toast's `macro://` launch URI through the scheme handler the
-//! installer registers (`"Macro.exe" "%1"`). A Quewd that is not running starts
+//! open the toast's `quewd://` launch URI through the scheme handler the
+//! installer registers (`"Quewd.exe" "%1"`). A Quewd that is not running starts
 //! with the URI and the deep-link plugin keeps it for the frontend; a second
 //! Quewd hands it to the running one through the single-instance plugin, which
 //! brings the window forward. Both reach the frontend as a `navigate`

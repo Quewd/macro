@@ -292,7 +292,7 @@ class ShareViewController: UIViewController {
         // would sit over the share sheet saying the opposite.
         let opened = reportedOpened || hostEnteredBackground || quewdTookFiles()
         log.info(
-            "open macro opened=\(opened, privacy: .public) reported=\(reportedOpened, privacy: .public) via=\(route, privacy: .public)"
+            "open quewd opened=\(opened, privacy: .public) reported=\(reportedOpened, privacy: .public) via=\(route, privacy: .public)"
         )
         if opened {
             complete()
