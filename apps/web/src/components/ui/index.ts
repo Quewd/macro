@@ -152,6 +152,11 @@ export { InputGroup, inputGroupVariants } from './components/InputGroup';
 export { InvertUtil } from './components/InvertUtil';
 export { Item, type ItemProps } from './components/Item';
 export { Layer, MenuLayer } from './components/Layer';
+export type {
+  ListTableHeaderProps,
+  ListTableRowProps,
+} from './components/ListTable';
+export { ListTable } from './components/ListTable';
 export { LogoProgress } from './components/LogoProgress';
 export type { NavRowProps } from './components/NavRow';
 export { NavRow } from './components/NavRow';
@@ -170,6 +175,11 @@ export { NumberUnitInput } from './components/NumberUnitInput';
 export { Panel } from './components/Panel';
 export type { PillButtonProps, PillButtonTone } from './components/PillButton';
 export { PillButton } from './components/PillButton';
+export type {
+  PopoverContentProps,
+  PopoverProps,
+} from './components/Popover';
+export { Popover } from './components/Popover';
 export type {
   ProgressPillProps,
   ProgressRingProps,

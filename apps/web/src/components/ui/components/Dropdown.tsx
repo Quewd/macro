@@ -155,10 +155,7 @@ function DropdownContentFrame(props: SurfaceProps) {
     <MenuSurface
       hideBorder
       {...rest}
-      class={cn(
-        'menu-surface rounded-xl size-auto z-action-menu menu-open-animation text-sm',
-        local.class
-      )}
+      class={cn('menu-panel size-auto', local.class)}
     />
   );
 }

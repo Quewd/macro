@@ -25,6 +25,14 @@
   --app-border-width: 1px;
   --app-ring-width: 0.5px;
 
+  /* Motion tempo, one set for the whole app: hover and press, most
+     interactions, overlays. Read with `duration-(--duration-base)` and
+     `ease-(--ease-out-quint)`; `menu-open-animation` already uses this curve. */
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 240ms;
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+
   /* Workspace sidebar geometry. Both icon rails are 26px from the edge.
      Controls align by their centers, independent of glyph or button size. */
   --sidebar-gutter: 0.5rem;
@@ -542,6 +550,24 @@ body.tauri-ios {
   --color-list-highlighted: var(--color-active);
   --color-list-selected: var(--color-selected);
   --color-list-selected-highlighted: color-mix(in oklch, var(--color-accent) 16%, transparent);
+
+  /* One list, one surface (Eric 2026-12-19: the Assets column header was a
+     different colour from its rows). A list sits on the panel; its rows and
+     its column header paint the same colour by definition, so `bg-list-header`
+     can never drift from `bg-list-row`. Change the list surface here, once. */
+  --color-list: var(--color-panel);
+  --color-list-row: var(--color-list);
+  --color-list-header: var(--color-list-row);
+  /* Row states, opaque over the list surface so a sticky header and the
+     rows under it stay one colour: hover, the brief press fill, and a chosen
+     row (the Assets blue: 20% accent over the list, with an accent outline). */
+  --color-list-row-hover: color-mix(in oklch, var(--color-list-row) 97%, var(--color-content-0));
+  --color-row-press: color-mix(in oklch, var(--color-list-row) 80%, var(--color-accent));
+  --color-row-selected: color-mix(in oklch, var(--color-list-row) 80%, var(--color-accent));
+  /* Status: a passed due date reads as a soft red everywhere. */
+  --color-overdue: var(--color-failure);
+  --color-overdue-ink: var(--color-failure-ink);
+  --color-overdue-bg: color-mix(in oklch, var(--color-failure) 14%, transparent);
 
   /* Temporary compatibility aliases while component classes migrate. */
   --color-ink-extra-muted: var(--color-ink-subtle);
@@ -1251,6 +1277,14 @@ html:not([data-touch-device='true']) {
     --color-input: var(--color-control-raised);
     --color-input-focus: var(--color-control-raised);
   }
+}
+
+/* The one floating-panel chrome: `Dropdown.Content` and `Popover.Content`
+   paint it, so a menu opened from Assets, Tasks or Settings looks the same.
+   `menu-surface` owns fill, glass rim and shadow; this adds the radius,
+   stacking layer and open motion. Change every floating panel here. */
+@utility menu-panel {
+  @apply menu-surface menu-open-animation z-action-menu rounded-xl text-sm outline-none;
 }
 
 /* Shared light-surface edge and ambient shadow from the homepage composer. */
