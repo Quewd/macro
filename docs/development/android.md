@@ -4,8 +4,8 @@ Quewd's Android package is `com.quewd.mobile`. Its Gradle project lives in
 `apps/web/tauri/src-tauri/gen/android`. Keep the project and wrapper in source
 control; do not regenerate them to repair a build error.
 
-The Android-specific Tauri config overrides the shared identifier. iOS and desktop
-retain `com.macro.app.prod`. The Android activity package and native certificate
+The Android-specific Tauri config overrides the shared identifier (`com.quewd.mobile`,
+as on iOS); desktop uses `com.quewd.desktop`. The Android activity package and native certificate
 verifier's JNI symbol must match the Android identifier.
 When switching an existing checkout, remove the obsolete ignored
 `gen/android/app/src/main/java/com/macro/app/prod/generated` directory. Tauri

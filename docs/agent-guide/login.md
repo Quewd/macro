@@ -239,7 +239,7 @@ separately. When signed out, an ordinary launch with no URL should show the
 welcome screen. When signed in, the session should survive restart and the app
 should open its authenticated landing view without replaying an old deep link.
 For simulator checks, `xcrun devicectl device process launch --device <udid>
---payload-url 'macro://app/login' com.macro.app.prod` delivers the link without
+--payload-url 'quewd://app/login' com.quewd.mobile` delivers the link without
 `simctl openurl`'s confirmation dialog. Terminate Quewd first for the cold case.
 Signed universal links and share-sheet flows still need end-to-end verification;
 see the [Tauri guide](../../apps/web/tauri/src-tauri/README.md#ios-27-scene-lifecycle)
