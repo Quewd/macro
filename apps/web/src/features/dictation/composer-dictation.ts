@@ -101,12 +101,13 @@ export function createComposerDictation(
   const noted = clearNotesOnDraftChange(gated, editor);
   const controller: ComposerDictation = {
     ...noted,
+    // A tap while a recording is open changes nothing, so it keeps its mode.
     start: () => {
-      setTake('plain');
+      if (noted.phase() === 'idle') setTake('plain');
       return noted.start();
     },
     startYap: () => {
-      setTake('yap');
+      if (noted.phase() === 'idle') setTake('yap');
       return noted.start();
     },
   };

@@ -520,7 +520,7 @@ export function AgentInput(props: AgentInputProps) {
                       }
                     >
                       <Show
-                        when={sendSlot() === 'stop'}
+                        when={props.busy && props.onStop && !canSend()}
                         fallback={
                           <SendButton
                             appearance="composer"

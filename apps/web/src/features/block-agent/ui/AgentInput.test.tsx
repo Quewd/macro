@@ -229,6 +229,31 @@ describe('while the agent is working', () => {
     expect(onStop).not.toHaveBeenCalled();
   });
 
+  it('keeps Stop while a file still uploads, so a busy turn can always be stopped', () => {
+    const onStop = vi.fn();
+    render(() => (
+      <AgentInput
+        busy
+        onSend={vi.fn()}
+        onStop={onStop}
+        attachments={[
+          {
+            id: 'file-1',
+            name: 'big.zip',
+            kind: 'document',
+            mimeType: 'application/zip',
+            size: 1,
+            pending: true,
+          },
+        ]}
+        onAttachFiles={vi.fn()}
+      />
+    ));
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(onStop).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Yap' })).toBeNull();
+  });
+
   it('never stops the turn from Enter on an empty draft', () => {
     const onSend = vi.fn();
     const onStop = vi.fn();

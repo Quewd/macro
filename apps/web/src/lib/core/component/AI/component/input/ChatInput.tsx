@@ -367,7 +367,6 @@ export function ChatInput(props: ChatInputComponentProps) {
           <YapButton
             startYap={dictation.startYap}
             disabled={dictation.disabled()}
-            class="touch:rounded-full"
           />
         </Match>
         <Match when={generating() && props.onStop}>
