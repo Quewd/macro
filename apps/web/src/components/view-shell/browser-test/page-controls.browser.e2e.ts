@@ -24,7 +24,9 @@ for (const [device, viewport] of [
       page,
     }) => {
       await page.goto(FIXTURE, { waitUntil: 'networkidle' });
-      await expect(page.getByRole('button', { name: 'View options' })).toHaveCount(1);
+      await expect(
+        page.getByRole('button', { name: 'View options' })
+      ).toHaveCount(1);
       const sliders = page.locator('[data-page-controls-menu]');
       const before = await firstRowTop(page);
       // The title row: Share and sliders once each, no New, no search button.
@@ -41,8 +43,23 @@ for (const [device, viewport] of [
       // Floats: the list under it has not moved.
       expect(await firstRowTop(page)).toBe(before);
       // The page's view options, and only those.
-      for (const name of ['Ask iQ', 'Filter tasks', 'Search Quews', 'List', 'Board', 'Timeline', 'Calendar', 'Sort', 'Group'])
-        await expect(menu.getByRole('menuitem', { name, exact: false }).or(menu.getByRole('menuitemradio', { name, exact: false })).first()).toBeVisible();
+      for (const name of [
+        'Ask iQ',
+        'Filter tasks',
+        'Search Quews',
+        'List',
+        'Board',
+        'Timeline',
+        'Calendar',
+        'Sort',
+        'Group',
+      ])
+        await expect(
+          menu
+            .getByRole('menuitem', { name, exact: false })
+            .or(menu.getByRole('menuitemradio', { name, exact: false }))
+            .first()
+        ).toBeVisible();
       await expect(menu).not.toContainText('Share');
       await expect(menu).not.toContainText('New');
       await expect(menu.getByRole('button')).toHaveCount(0);
@@ -71,7 +88,9 @@ for (const [device, viewport] of [
       await expect(page.locator('[data-state]')).toContainText('layout=board');
       await sliders.click();
       await page.getByRole('menuitem', { name: /Sort/ }).hover();
-      await expect(page.getByRole('menuitemradio', { name: 'Due date' })).toBeVisible();
+      await expect(
+        page.getByRole('menuitemradio', { name: 'Due date' })
+      ).toBeVisible();
       await page.waitForTimeout(200);
       await shot(page, `${device}-tasks-open-sort`);
       await page.getByRole('menuitemradio', { name: 'Due date' }).focus();
@@ -80,7 +99,9 @@ for (const [device, viewport] of [
       expect(await firstRowTop(page)).toBe(before);
     });
 
-    test('Filter drops the filter menu from the sliders button', async ({ page }) => {
+    test('Filter drops the filter menu from the sliders button', async ({
+      page,
+    }) => {
       await page.goto(FIXTURE, { waitUntil: 'networkidle' });
       const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();
@@ -92,17 +113,25 @@ for (const [device, viewport] of [
       expect(await firstRowTop(page)).toBe(before);
     });
 
-    test('Search opens the field in the row; no search button sits in the row', async ({ page }) => {
+    test('Search opens the field in the row; no search button sits in the row', async ({
+      page,
+    }) => {
       await page.goto(FIXTURE, { waitUntil: 'networkidle' });
-      await expect(page.getByRole('button', { name: 'Search Quews' })).toBeHidden();
+      await expect(
+        page.getByRole('button', { name: 'Search Quews' })
+      ).toBeHidden();
       await page.getByRole('button', { name: 'View options' }).click();
       await page.getByRole('menuitem', { name: /Search Quews/ }).click();
-      await expect(page.getByRole('searchbox').or(page.getByPlaceholder('Search Quews'))).toBeFocused();
+      await expect(
+        page.getByRole('searchbox').or(page.getByPlaceholder('Search Quews'))
+      ).toBeFocused();
       await page.keyboard.type('promo');
       await expect(page.locator('[data-state]')).toContainText('search=promo');
     });
 
-    test('a page still handing the row loose controls opens them floating, over the page', async ({ page }) => {
+    test('a page still handing the row loose controls opens them floating, over the page', async ({
+      page,
+    }) => {
       await page.goto(`${FIXTURE}?legacy`, { waitUntil: 'networkidle' });
       const before = await firstRowTop(page);
       await page.getByRole('button', { name: 'View options' }).click();

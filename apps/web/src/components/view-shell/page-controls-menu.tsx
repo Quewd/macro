@@ -63,8 +63,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
   };
   const inlineChoices = () => (props.choices ?? []).filter((c) => c.inline);
   const subChoices = () => (props.choices ?? []).filter((c) => !c.inline);
-  const hasTop = () =>
-    Boolean(props.onAskIq || props.filter || props.onSearch);
+  const hasTop = () => Boolean(props.onAskIq || props.filter || props.onSearch);
 
   return (
     <Dropdown open={open()} onOpenChange={setOpen} placement="bottom-end">
@@ -171,10 +170,7 @@ export function PageControlsMenu(props: PageControlsMenuProps) {
                     <Show when={choice.icon}>{(icon) => icon()()}</Show>
                     <span class="flex-1">{choice.label}</span>
                     <span class="truncate text-xs text-ink-muted">
-                      {
-                        choice.options.find((o) => o.id === choice.value)
-                          ?.label
-                      }
+                      {choice.options.find((o) => o.id === choice.value)?.label}
                     </span>
                     <CaretRightIcon
                       class="size-3.5 shrink-0 text-ink-muted"
@@ -238,9 +234,7 @@ function ChoiceRow(props: { option: ListControlOption<string> }) {
  * button. Pass it as the filter dropdown's `customTrigger`; a closing filter
  * menu hands focus back to the sliders button.
  */
-export function PageControlsAnchor(props: {
-  focusTrigger: () => void;
-}) {
+export function PageControlsAnchor(props: { focusTrigger: () => void }) {
   return (
     <Dropdown.Trigger
       as="span"

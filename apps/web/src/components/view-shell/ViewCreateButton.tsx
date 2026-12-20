@@ -15,6 +15,7 @@ import {
 } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { navigationPanel, useNavigationPanelHost } from './navigation-panel';
+import { useInTitleRowExtras } from './title-row-actions';
 import { useInNavigationPanel } from './view-shell-context';
 
 /**
@@ -117,11 +118,17 @@ export function ViewCreateButton(
     'aria-label',
     'tooltip',
   ]);
-  const sidebar = () => local.presentation === 'sidebar';
+  // No New in the title row's controls: the side panel has the page's New.
+  const inTitleRow = useInTitleRowExtras();
+  const presentation = () =>
+    inTitleRow && local.presentation !== 'sidebar'
+      ? 'panel'
+      : local.presentation;
+  const sidebar = () => presentation() === 'sidebar';
   const inNavigation = useInNavigationPanel();
   const hosted = useNavigationPanelHost();
   const inPanel = () =>
-    local.presentation === 'panel' ? hosted() : sidebar() && inNavigation();
+    presentation() === 'panel' ? hosted() : sidebar() && inNavigation();
   const label = () => local['aria-label'] ?? t('create.new');
   const [labelElement, setLabelElement] = createSignal<HTMLSpanElement>();
   const labelSize = createElementSize(labelElement);
@@ -167,7 +174,7 @@ export function ViewCreateButton(
       <Match when={inPanel()}>
         <PagePanelNew {...rest} aria-label={label()} />
       </Match>
-      <Match when={local.presentation !== 'panel'}>
+      <Match when={presentation() !== 'panel'}>
         <Button
           {...(sidebar() ? sidebarRest() : rest)}
           onClick={

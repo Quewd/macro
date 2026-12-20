@@ -9,21 +9,21 @@ import {
   type PageControlsChoice,
   PageControlsMenu,
 } from '@app/components/view-shell/page-controls-menu';
+import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
 import {
   openChatWithInputReplacingSplit,
   openChatWithMessageReplacingSplit,
 } from '@app/features/chat/ChatWithAgentButton';
-import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
-import { fireAndForget } from '@core/util/fireAndForget';
-import GroupIcon from '@icon/system/regular/stack.svg';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { fireAndForget } from '@core/util/fireAndForget';
 import GanttIcon from '@icon/system/regular/chart-gantt.svg';
 import BoardIcon from '@icon/system/regular/kanban.svg';
 import ListIcon from '@icon/system/regular/list-bullets.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
+import GroupIcon from '@icon/system/regular/stack.svg';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
 import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';

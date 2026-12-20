@@ -72,7 +72,11 @@ function Page() {
               when={!legacy}
               fallback={
                 <ListHeader title={<span class="text-sm">quewd</span>}>
-                  <Button variant="ghost" size="icon-md" aria-label="Filter tasks">
+                  <Button
+                    variant="ghost"
+                    size="icon-md"
+                    aria-label="Filter tasks"
+                  >
                     <FilterIcon class="size-4" />
                   </Button>
                   <Button variant="ghost" size="icon-md" aria-label="List">
@@ -104,10 +108,26 @@ function Page() {
                           onChange: setLayout,
                           inline: true,
                           options: [
-                            { id: 'list', label: 'List', icon: () => <ListIcon class="size-4" /> },
-                            { id: 'board', label: 'Board', icon: () => <BoardIcon class="size-4" /> },
-                            { id: 'gantt', label: 'Timeline', icon: () => <GanttIcon class="size-4" /> },
-                            { id: 'calendar', label: 'Calendar', icon: () => <CalendarIcon class="size-4" /> },
+                            {
+                              id: 'list',
+                              label: 'List',
+                              icon: () => <ListIcon class="size-4" />,
+                            },
+                            {
+                              id: 'board',
+                              label: 'Board',
+                              icon: () => <BoardIcon class="size-4" />,
+                            },
+                            {
+                              id: 'gantt',
+                              label: 'Timeline',
+                              icon: () => <GanttIcon class="size-4" />,
+                            },
+                            {
+                              id: 'calendar',
+                              label: 'Calendar',
+                              icon: () => <CalendarIcon class="size-4" />,
+                            },
                           ],
                         },
                         {
@@ -140,7 +160,9 @@ function Page() {
                         open={filterOpen()}
                         onOpenChange={setFilterOpen}
                         customTrigger={
-                          <PageControlsAnchor focusTrigger={() => trigger?.focus()} />
+                          <PageControlsAnchor
+                            focusTrigger={() => trigger?.focus()}
+                          />
                         }
                         groups={[
                           {

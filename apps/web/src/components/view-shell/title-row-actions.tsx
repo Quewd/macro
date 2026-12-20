@@ -72,6 +72,10 @@ type TitleRowExtras = {
 
 const TitleRowExtrasContext = createContext<TitleRowExtras>();
 
+/** True inside the title row's controls: a page's New there goes to the side panel. */
+const InTitleRowExtrasContext = createContext(false);
+export const useInTitleRowExtras = () => useContext(InTitleRowExtrasContext);
+
 /** Renders a title row's controls into its extras panel on desktop. */
 export function TitleRowExtrasSlot(
   props: ParentProps<{
@@ -92,7 +96,13 @@ export function TitleRowExtrasSlot(
   );
   return (
     <Show when={extras.panel()}>
-      {(panel) => <Portal mount={panel()}>{props.children}</Portal>}
+      {(panel) => (
+        <Portal mount={panel()}>
+          <InTitleRowExtrasContext.Provider value={true}>
+            {props.children}
+          </InTitleRowExtrasContext.Provider>
+        </Portal>
+      )}
     </Show>
   );
 }
