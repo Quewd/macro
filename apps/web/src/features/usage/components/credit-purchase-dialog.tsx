@@ -45,7 +45,7 @@ export function CreditPurchaseDialog(props: {
             </Dialog.Title>
             <Dialog.Description class="mt-1 text-sm text-ink-muted">
               {props.sharedWithTeam
-                ? 'These credits are shared by your entire team.'
+                ? 'These credits are shared by everyone in your account.'
                 : 'Choose an amount to start. You can always buy more later.'}
             </Dialog.Description>
           </header>

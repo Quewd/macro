@@ -96,7 +96,7 @@ test.describe('desktop', () => {
     await expect(menuItem(page, 'Stop recording')).toBeVisible();
     await choice(page, 'Share with members').click();
     await expect(pill).toHaveText('Share with members');
-    await expect(pill).toHaveAccessibleName('Recording: Share with team');
+    await expect(pill).toHaveAccessibleName('Recording: Share with members');
   });
 
   test('recording pill: the owner stops and resumes from it, and it keeps the sharing choices', async ({
@@ -125,7 +125,7 @@ test.describe('desktop', () => {
     await expect(pill).toHaveText('Recording stopped');
     await expect(pill).toHaveAttribute('data-call-recording-pill', 'stopped');
     await expect(pill).toHaveAccessibleName(
-      'Recording stopped: Share with team'
+      'Recording stopped: Share with members'
     );
     // Stopped, it stays: the sharing choices and the owner's resume.
     await page.waitForTimeout(5_000);
@@ -180,18 +180,18 @@ test.describe('desktop', () => {
     await page.setViewportSize({ width: 680, height: 800 });
     await open(page, 'recording=owner&sharing=team');
     const pill = barPill(page);
-    await expect(pill).toHaveAccessibleName('Recording: Share with team', {
+    await expect(pill).toHaveAccessibleName('Recording: Share with members', {
       timeout: 30_000,
     });
     await expect(pill).toHaveText('');
     await pill.hover();
     await expect(page.getByRole('tooltip')).toContainText(
-      'Recording: Share with team'
+      'Recording: Share with members'
     );
     // A compact bar keeps only the dot.
     await page.setViewportSize({ width: 600, height: 800 });
     await expect(pill).toHaveText('');
-    await expect(pill).toHaveAccessibleName('Recording: Share with team');
+    await expect(pill).toHaveAccessibleName('Recording: Share with members');
   });
 });
 

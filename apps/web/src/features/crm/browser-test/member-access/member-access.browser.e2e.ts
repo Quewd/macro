@@ -251,7 +251,7 @@ test('a team-less proof preserves Customers navigation and the existing join-tea
     })
   );
   await openFixture(page, '/?no-team');
-  await expect(page.getByText('Join a team to enable CRM')).toBeVisible();
+  await expect(page.getByText('Invite people to use Customers')).toBeVisible();
   await expect(page.getByText("You don't have access to CRM")).toHaveCount(0);
   const navigation =
     info.project.name === 'phone'

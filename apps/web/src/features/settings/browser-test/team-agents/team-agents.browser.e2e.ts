@@ -1452,7 +1452,7 @@ test("settings the viewer can't change stay in place, disabled, with why", async
   });
   await expect(role).toHaveAttribute('aria-disabled', 'true');
   await expect(role).toContainText("The owner's role can't be changed");
-  const remove = rowAction(owner, testInfo, /^Remove from team/);
+  const remove = rowAction(owner, testInfo, /^Remove/);
   await expect(remove).toHaveAttribute('aria-disabled', 'true');
   await expect(remove).toContainText("The owner can't be removed");
   await screenshot(page, testInfo, 'owner-menu');
@@ -1482,7 +1482,7 @@ test('only the owner changes roles, and nobody removes themselves', async ({
   await expect(memberRole).toContainText('Only the owner can change roles');
   await closeRowMenu(page, member);
   const self = await openRowMenu(page, testInfo, 'lee@example.com');
-  await expect(rowAction(self, testInfo, /^Remove from team/)).toContainText(
+  await expect(rowAction(self, testInfo, /^Remove/)).toContainText(
     "You can't remove yourself"
   );
   await screenshot(page, testInfo, 'admin-own-menu');

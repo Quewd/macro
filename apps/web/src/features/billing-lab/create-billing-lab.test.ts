@@ -102,7 +102,7 @@ describe('billing lab actions', () => {
       await complete;
       expect(lab.state().creditBalanceCents).toBe(before + 2_500);
       expect(lab.state().reloadSpentCents).toBe(spent);
-      expect(lab.notice()).toBe('Credits added to the shared team balance');
+      expect(lab.notice()).toBe('Credits added to the shared balance');
       const save = lab.usage.autoReload.save({
         enabled: true,
         minimumBalanceCents: 1_000,

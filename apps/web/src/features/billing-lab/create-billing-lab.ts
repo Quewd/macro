@@ -462,7 +462,7 @@ export function createBillingLab(initial: ScenarioId) {
               blockedReason: undefined,
             }),
             state().role === 'owner'
-              ? 'Credits added to the shared team balance'
+              ? 'Credits added to the shared balance'
               : 'Credits added to the simulated account'
           );
         if (selected.kind === 'subscription')

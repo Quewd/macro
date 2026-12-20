@@ -72,7 +72,7 @@ it('charges a raised seat now and keeps Billing on the roster', async () => {
   expect(await screen.findByText('Move lee@example.com to Max?')).toBeTruthy();
   expect(
     screen.getByText(
-      "lee@example.com moves from Premium to Max now. The team's card is charged today for the difference, prorated for the rest of this billing period."
+      "lee@example.com moves from Premium to Max now. The account's card is charged today for the difference, prorated for the rest of this billing period."
     )
   ).toBeTruthy();
   expect(

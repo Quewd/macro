@@ -163,7 +163,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                     summary().billingAccess === 'team-member'
                       ? undefined
                       : summary().creditScope === 'team'
-                        ? 'Credits are shared by your entire team.'
+                        ? 'Credits are shared by everyone in your account.'
                         : 'Buy credits or turn on automatic reload to continue using Q when you reach usage limits'
                   }
                 >
@@ -184,7 +184,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                             }
                             description={
                               summary().creditScope === 'team'
-                                ? 'Shared team balance'
+                                ? 'Shared balance'
                                 : 'Current balance'
                             }
                           >
@@ -211,7 +211,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                                   method, then save to retry.
                                 </span>
                               ) : summary().creditScope === 'team' ? (
-                                'Reloads credits for your entire team.'
+                                'Reloads credits for everyone in your account.'
                               ) : undefined
                             }
                           >
@@ -270,7 +270,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                             fallback="Shared balance"
                           >
                             {(limit) =>
-                              `Shared team balance. You can add ${formatCreditBalance(limit().remainingCents)} more this month, within your team's ${formatCreditBalance(limit().limitCents)} limit.`
+                              `Shared balance. You can add ${formatCreditBalance(limit().remainingCents)} more this month, within the account's ${formatCreditBalance(limit().limitCents)} limit.`
                             }
                           </Show>
                         }

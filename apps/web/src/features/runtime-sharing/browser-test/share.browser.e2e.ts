@@ -234,7 +234,7 @@ test('opens the runtime to the team with the switch', async ({ page }) => {
     .dispatchEvent('click');
 
   await expect(
-    page.getByText('Everyone on Sample team is a user of this machine.')
+    page.getByText('Everyone in Sample team is a user of this machine.')
   ).toBeVisible();
   expect(net.writes.at(-1)?.body).toEqual({ team_id: TEAM, enabled: true });
 });
