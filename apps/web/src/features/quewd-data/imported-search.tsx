@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useQuery, useQueryClient } from '@tanstack/solid-query';
-import { Button, cn, Spinner } from '@ui';
+import { Button, Spinner } from '@ui';
 import {
   createEffect,
   createMemo,
@@ -13,32 +13,15 @@ import {
   Show,
   Switch,
 } from 'solid-js';
-import {
-  passesWhen,
-  searchType,
-  searchWhen,
-  setSearchType,
-} from './assets-search-state';
-import {
-  QUEWD_SEARCH_TYPES,
-  type QuewdSearchHit,
-  type QuewdSearchType,
-  quewdDrive,
-} from './drive-api';
+import { AssetsSearchChips } from './assets-search-chips';
+import { passesWhen, searchType, searchWhen } from './assets-search-state';
+import { type QuewdSearchHit, quewdDrive } from './drive-api';
 import { ImportedEditDialogs } from './imported-edit-ui';
 import { QuewdFileRow, QuewdFolderRow } from './imported-files';
 import { ImportedColumns } from './imported-list';
 import { type QuewdItem, toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
-
-const TYPE_LABEL = {
-  video: 'drive.searchTypeVideo',
-  image: 'drive.searchTypeImage',
-  audio: 'drive.searchTypeAudio',
-  document: 'drive.searchTypeDocument',
-  folder: 'drive.searchTypeFolder',
-} as const satisfies Record<QuewdSearchType, string>;
 
 /** A search is run once the words have rested this long. */
 const SETTLE_MS = 200;
@@ -81,8 +64,6 @@ export function QuewdSearchView(props: {
   onLeave: () => void;
   /** A second section: matches among what was uploaded in the app. */
   uploads?: JSX.Element;
-  /** The type chips above the list: a phone has no search bar with filters. */
-  typeChips?: boolean;
 }) {
   const [settled, setSettled] = createSignal(props.query.trim());
   createEffect(() => {
@@ -91,7 +72,6 @@ export function QuewdSearchView(props: {
     onCleanup(() => clearTimeout(wait));
   });
   const type = searchType;
-  const setType = setSearchType;
   const client = useQueryClient();
   const folders = () =>
     client.getQueryData<QuewdItem[]>(['quewd', 'items', 'folder']) ?? [];
@@ -154,29 +134,14 @@ export function QuewdSearchView(props: {
       data-quewd-search=""
     >
       <ImportedEditDialogs />
-      <Show when={props.typeChips}>
-        <div
-          role="group"
-          aria-label={t('drive.filterTypeLabel')}
-          class="mb-3 flex flex-wrap gap-1.5"
-        >
-          <For each={QUEWD_SEARCH_TYPES}>
-            {(kind) => (
-              <button
-                type="button"
-                aria-pressed={type() === kind}
-                class={cn(
-                  'h-7 rounded-full border border-edge-muted px-3 text-xs text-ink-muted transition-colors not-touch:hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent',
-                  type() === kind && 'border-accent bg-accent/15 text-ink'
-                )}
-                onClick={() => setType(type() === kind ? undefined : kind)}
-              >
-                {t(TYPE_LABEL[kind])}
-              </button>
-            )}
-          </For>
-        </div>
-      </Show>
+      <div
+        role="group"
+        aria-label={t('drive.filterFiles')}
+        class="mb-3 flex flex-wrap items-center gap-2"
+        data-assets-results-chips=""
+      >
+        <AssetsSearchChips />
+      </div>
       <Switch>
         <Match when={search.isError}>
           <p class="text-xs text-ink-muted">{t('drive.searchFailed')}</p>

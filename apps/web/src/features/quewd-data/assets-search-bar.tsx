@@ -1,13 +1,13 @@
 import { t } from '@app/lib/i18n';
 import { debouncedDependent } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
-import CaretIcon from '@icon/system/regular/caret-down.svg';
+import { type EntityData, EntityRowIcon } from '@entity';
 import ClockIcon from '@icon/system/regular/clock-counter-clockwise.svg';
 import FolderIcon from '@icon/system/regular/folder-simple.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
 import { useQuery } from '@tanstack/solid-query';
-import { cn, Dropdown } from '@ui';
+import { cn } from '@ui';
 import {
   createEffect,
   createMemo,
@@ -23,22 +23,14 @@ import {
   passesWhen,
   recentSearches,
   rememberSearch,
-  SEARCH_WHEN,
-  type SearchWhen,
-  searchOwnedByMe,
   searchType,
   searchWhen,
-  setSearchOwnedByMe,
   setSearchSubmitted,
   setSearchType,
-  setSearchWhen,
 } from './assets-search-state';
-import {
-  QUEWD_SEARCH_TYPES,
-  type QuewdSearchHit,
-  type QuewdSearchType,
-  quewdDrive,
-} from './drive-api';
+import { type QuewdSearchHit, quewdDrive } from './drive-api';
+import { AssetsSearchChips } from './assets-search-chips';
+import { quewdFileAsEntity } from './imported-media';
 import { searchesLibrary } from './imported-search';
 import { toFile } from './model';
 import { openQuewdFile } from './open-file';
@@ -48,21 +40,6 @@ import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
 const SUGGEST_MS = 150;
 /** Suggestions drawn under the box. */
 const SUGGEST_MAX = 6;
-
-const TYPE_LABEL = {
-  video: 'drive.searchTypeVideo',
-  image: 'drive.searchTypeImage',
-  audio: 'drive.searchTypeAudio',
-  document: 'drive.searchTypeDocument',
-  folder: 'drive.searchTypeFolder',
-} as const satisfies Record<QuewdSearchType, string>;
-
-const WHEN_LABEL = {
-  day: 'drive.searchDateDay',
-  week: 'drive.searchDateWeek',
-  month: 'drive.searchDateMonth',
-  year: 'drive.searchDateYear',
-} as const satisfies Record<SearchWhen, string>;
 
 const hitName = (hit: QuewdSearchHit) =>
   typeof hit.metadata.name === 'string' ? hit.metadata.name : hit.quewdId;
@@ -75,64 +52,20 @@ const hitPlace = (hit: QuewdSearchHit) => {
 };
 
 /** An item uploaded or made in the app that matches the typed words. */
-export type NativeHit = { id: string; name: string; isFolder: boolean };
+export type NativeHit = {
+  id: string;
+  name: string;
+  isFolder: boolean;
+  /** The item itself, for its own icon, as Drive draws it. */
+  entity?: EntityData;
+  /** The folder it sits in, shown at the end of its row. */
+  place?: string;
+};
 
 type Suggestion =
   | { kind: 'recent'; query: string }
   | { kind: 'native'; hit: NativeHit }
   | { kind: 'hit'; hit: QuewdSearchHit };
-
-/** A filter chip: a menu of choices that reads "Type: Videos" once one is set. */
-function FilterChip<V extends string>(props: {
-  label: string;
-  value: V | undefined;
-  options: { value: V; label: string }[];
-  onChange: (value: V | undefined) => void;
-  name: string;
-}) {
-  const chosen = () => props.options.find((o) => o.value === props.value);
-  return (
-    <Dropdown placement="bottom-start">
-      <Dropdown.Trigger
-        data-assets-search-chip={props.name}
-        aria-pressed={Boolean(chosen())}
-        class={cn(
-          'flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-edge-muted px-3 text-xs text-ink-muted transition-colors not-touch:hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent',
-          chosen() && 'border-accent bg-accent/15 text-ink'
-        )}
-      >
-        <span>
-          {chosen()
-            ? t('drive.searchFilterChip', {
-                filter: props.label,
-                value: chosen()!.label,
-              })
-            : props.label}
-        </span>
-        <CaretIcon class="size-3" aria-hidden="true" />
-      </Dropdown.Trigger>
-      <Dropdown.Content class="min-w-44">
-        <Dropdown.RadioGroup
-          value={props.value ?? ''}
-          onChange={(value) =>
-            props.onChange(value === '' ? undefined : (value as V))
-          }
-        >
-          <Dropdown.RadioItem value="" closeOnSelect>
-            <span class="flex-1">{t('drive.searchFilterAny')}</span>
-          </Dropdown.RadioItem>
-          <For each={props.options}>
-            {(option) => (
-              <Dropdown.RadioItem value={option.value} closeOnSelect>
-                <span class="flex-1">{option.label}</span>
-              </Dropdown.RadioItem>
-            )}
-          </For>
-        </Dropdown.RadioGroup>
-      </Dropdown.Content>
-    </Dropdown>
-  );
-}
 
 /** Whether a menu or popover opened from the panel (a chip's choices) holds the node. */
 function inLayer(node: Node | null) {
@@ -392,33 +325,7 @@ export function AssetsSearchBar(props: {
               class="flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2"
               data-assets-search-chips=""
             >
-              <FilterChip
-                name="type"
-                label={t('drive.searchFilterType')}
-                value={searchType()}
-                options={QUEWD_SEARCH_TYPES.map((value) => ({
-                  value,
-                  label: t(TYPE_LABEL[value]),
-                }))}
-                onChange={setSearchType}
-              />
-              <FilterChip
-                name="owner"
-                label={t('drive.searchFilterOwner')}
-                value={searchOwnedByMe() ? 'me' : undefined}
-                options={[{ value: 'me', label: t('drive.searchOwnerMe') }]}
-                onChange={(value) => setSearchOwnedByMe(value === 'me')}
-              />
-              <FilterChip
-                name="date"
-                label={t('drive.searchFilterDate')}
-                value={searchWhen()}
-                options={SEARCH_WHEN.map((value) => ({
-                  value,
-                  label: t(WHEN_LABEL[value]),
-                }))}
-                onChange={setSearchWhen}
-              />
+              <AssetsSearchChips />
             </div>
             <Show when={rows().length > 0}>
               <ul
@@ -474,22 +381,29 @@ export function AssetsSearchBar(props: {
                       {row.kind === 'native' && (
                         <>
                           <Show
-                            when={row.hit.isFolder}
+                            when={!row.hit.isFolder && row.hit.entity}
                             fallback={
-                              <SearchIcon
-                                class="size-4 shrink-0 text-ink-muted"
+                              <FolderIcon
+                                class="size-4 shrink-0 text-ink"
                                 aria-hidden="true"
                               />
                             }
                           >
-                            <FolderIcon
-                              class="size-4 shrink-0 text-ink"
-                              aria-hidden="true"
-                            />
+                            {(entity) => (
+                              <EntityRowIcon
+                                entity={entity()}
+                                class="size-4 shrink-0"
+                              />
+                            )}
                           </Show>
                           <span class="min-w-0 flex-1 truncate">
                             {row.hit.name}
                           </span>
+                          <Show when={row.hit.place}>
+                            <span class="max-w-[45%] shrink truncate text-xs text-ink-muted">
+                              {row.hit.place}
+                            </span>
+                          </Show>
                         </>
                       )}
                       {row.kind === 'hit' && (
@@ -497,9 +411,11 @@ export function AssetsSearchBar(props: {
                           <Show
                             when={row.hit.kind === 'folder'}
                             fallback={
-                              <SearchIcon
-                                class="size-4 shrink-0 text-ink-muted"
-                                aria-hidden="true"
+                              <EntityRowIcon
+                                entity={quewdFileAsEntity(
+                                  toFile({ ...row.hit, kind: 'file' })
+                                )}
+                                class="size-4 shrink-0"
                               />
                             }
                           >
