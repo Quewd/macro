@@ -87,7 +87,7 @@ export function AssetsSearchBar(props: {
   /** The app's own items whose names match the typed words, and how to open one. */
   native?: {
     hits: (query: string) => NativeHit[];
-    open: (id: string) => void;
+    open: (hit: NativeHit) => void;
     /** Sends the words being typed to the app's own search, for `hits`. */
     suggest?: (query: string) => void;
   };
@@ -181,7 +181,7 @@ export function AssetsSearchBar(props: {
     if (row.kind === 'native') {
       rememberSearch(draft());
       close();
-      props.native?.open(row.hit.id);
+      props.native?.open(row.hit);
       return;
     }
     if (row.kind !== 'hit') return commit(row.query);

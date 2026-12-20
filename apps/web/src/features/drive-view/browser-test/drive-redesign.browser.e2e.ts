@@ -1181,7 +1181,11 @@ test('the controls menu floats over the page: rows, no New, closes on outside cl
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
   await page.getByTestId('drive-category-projects').click({ timeout: 30_000 });
-  const firstRow = page.getByRole('row', { name: /Q3 Operating Plan\.md/ });
+  // By its markup: an open menu hides the page from the accessibility tree,
+  // and the row has to be measured while the menu is open.
+  const firstRow = page.locator('[role="row"]', {
+    hasText: 'Q3 Operating Plan.md',
+  });
   await expect(firstRow).toBeVisible({ timeout: 15_000 });
   const before = await firstRow.boundingBox();
 

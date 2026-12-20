@@ -30,14 +30,12 @@ function placeOf(entity: EntityData, folderName: Map<string, string>) {
  */
 export function useAssetsSearchNative(): {
   hits: (query: string) => NativeHit[];
-  open: (id: string) => void;
+  open: (hit: NativeHit) => void;
   suggest: (query: string) => void;
 } {
   const { state, sidebar, actions, source } = useDriveView();
 
-  let lastQuery = '';
   const matches = (query: string) => {
-    lastQuery = query;
     const folders: SearchCandidate<EntityData>[] = sidebar
       .folders()
       .map((folder) => ({
@@ -59,26 +57,26 @@ export function useAssetsSearchNative(): {
     const folderName = new Map(
       sidebar.folders().map((folder) => [folder.id, folder.name])
     );
-    return [...named, ...found].slice(0, NATIVE_SUGGEST_MAX).map((match) => ({
-      hit: {
+    return [...named, ...found]
+      .slice(0, NATIVE_SUGGEST_MAX)
+      .map((match): NativeHit => ({
         id: match.id,
         name: match.name,
         isFolder: match.isFolder,
         entity: match.item,
         place: placeOf(match.item, folderName),
-      },
-      entity: match.item,
-    }));
+      }));
   };
 
   return {
-    hits: (query) => matches(query).map((match) => match.hit),
+    hits: matches,
     suggest: (query) => source.suggest?.setText(query),
-    open: (id) => {
-      const found = matches(lastQuery).find((match) => match.hit.id === id);
-      if (!found) return;
-      actions.openEntity(found.entity);
-      if (found.hit.isFolder) state.setSearch('');
+    // The picked row carries its item: closing the panel clears the
+    // suggestions, so a lookup by id afterwards would find nothing.
+    open: (hit) => {
+      if (!hit.entity) return;
+      actions.openEntity(hit.entity);
+      if (hit.isFolder) state.setSearch('');
     },
   };
 }

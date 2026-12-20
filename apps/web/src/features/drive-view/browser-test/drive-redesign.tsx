@@ -1774,7 +1774,7 @@ function DriveRedesignFixture() {
                                           <CollectionPanes
                                             hasDetail={false}
                                             list={
-                                              <div class="flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-surface">
+                                              <div class="flex size-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-panel">
                                                 <DriveRedesignHeader
                                                   onStartInlineFolder={
                                                     startInlineFolder
