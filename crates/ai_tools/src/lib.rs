@@ -23,6 +23,7 @@ mod import_trackers;
 mod import_workspace;
 pub use import_workspace::NotionLinkEditor;
 pub mod lessons;
+pub mod library;
 mod mcp_app_catalog;
 pub mod memory;
 mod schemas;
@@ -296,6 +297,7 @@ fn tools_for_inner(host: AiHost, code_mode_direct: bool) -> ToolSetWithPrompt {
         .add_subtoolset::<lessons::ToolLessonsContext>(
             ::lessons::inbound::toolset::lessons_toolset(),
         )
+        .add_subtoolset::<library::ToolLibraryToolContext>(import_quewd::toolset::library_toolset())
         .add_subtoolset::<ToolBookingManagementToolContext>(booking_management_toolset())
         .add_subtoolset::<ToolNotificationToolContext>(notification_toolset())
         .add_subtoolset::<ToolItemNotificationPreferenceToolContext>(

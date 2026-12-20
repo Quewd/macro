@@ -11119,6 +11119,52 @@ export const GetEntityPropertiesResponse = z.object({
 
 export const GetLessons = z.object({ task: z.string() });
 
+export const ListLibraryItems = z.object({
+  folderId: z.union([z.string(), z.null()]).optional(),
+  nameContains: z.union([z.string(), z.null()]).optional(),
+});
+
+const LibraryFolder = z.object({
+  id: z.string(),
+  name: z.string(),
+  path: z.string(),
+});
+
+export const ListLibraryItemsResponse = z.object({
+  files: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.string(),
+      mime: z.union([z.string(), z.null()]).optional(),
+      name: z.string(),
+      sizeBytes: z.union([z.number().int(), z.null()]).optional(),
+    })
+  ),
+  folder: z.union([LibraryFolder, z.null()]).optional(),
+  folders: z.array(LibraryFolder),
+  note: z.union([z.string(), z.null()]).optional(),
+  truncated: z.boolean(),
+});
+
+export const ReadLibraryFile = z.object({
+  fileId: z.string(),
+  maxChars: z.union([z.number().int(), z.null()]).optional(),
+});
+
+export const ReadLibraryFileResponse = z.object({
+  folderPath: z.union([z.string(), z.null()]).optional(),
+  id: z.string(),
+  kind: z.string(),
+  mime: z.union([z.string(), z.null()]).optional(),
+  name: z.string(),
+  note: z.union([z.string(), z.null()]).optional(),
+  sizeBytes: z.union([z.number().int(), z.null()]).optional(),
+  text: z.union([z.string(), z.null()]).optional(),
+  totalChars: z.union([z.number().int(), z.null()]).optional(),
+  truncated: z.boolean(),
+  url: z.union([z.string(), z.null()]).optional(),
+});
+
 export const LessonsForTask = z.object({
   lessons: z.array(
     z.object({

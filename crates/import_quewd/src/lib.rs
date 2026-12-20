@@ -19,6 +19,8 @@ pub mod review;
 pub mod shelf;
 pub mod source;
 pub mod sync;
+#[cfg(feature = "toolset")]
+pub mod toolset;
 
 pub use ids::link_id;
 pub use models::{Brand, Folder, LibraryFile, Project, QuewdTask};
