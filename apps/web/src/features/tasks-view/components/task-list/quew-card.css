@@ -1,9 +1,9 @@
-/* Quew task card: the Quewd task card's own measurements.
- * 640 x 134, padding 16. Its surface (fill, radius, rim, shadow) is the
- * sidebar promo card's (`ComposerSurface card` in @ui), so the two cannot
- * drift. Rows: person 24, 8 gap, status 20 over a 16 sub-line, 8 gap, time
- * bar 24. Right column 190.
- * Dark is this build's default; light follows the theme switch. */
+/* Task card (mockup A2): the Fiverr "Manage orders" card anatomy on the
+ * Quewd card surface (`ComposerSurface card` in @ui), one design on desktop,
+ * the desktop app and phones. Radius 16, padding 20, 16 between cards and
+ * between the card's three rows. Thumbnail 84x62 (104x76 from 560px).
+ * Dark is this build's default; light follows the theme switch.
+ * Colours: the blue ramp (#19C2FF/#089DEF/#0768D9) and a soft red for late. */
 .quew-card-row {
   --quew-card-ink: #e3e3e3;
   --quew-card-muted: rgb(255 255 255 / 0.56);
@@ -12,6 +12,7 @@
   --quew-card-track: #3b3b3b;
   --quew-card-focus: rgb(255 255 255 / 0.55);
   --quew-card-late: #e7000b;
+  --quew-card-late-soft: #ff8a8a;
   --quew-card-success: #3dd68c;
   --quew-brand-stops:
     var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%,
@@ -26,6 +27,12 @@
   margin-inline: auto;
   padding-block: 8px;
 }
+/* Phones: the card fills the column, 16px from the screen edges. */
+@media (max-width: 640px) {
+  .soup-list-entity.quew-card-row {
+    padding-inline: 16px;
+  }
+}
 
 [data-theme-light='true'] .quew-card-row {
   --quew-card-ink: #202020;
@@ -39,27 +46,22 @@
 
 .quew-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 190px);
-  grid-template-rows: 24px 36px 24px;
-  grid-template-areas:
-    'person due'
-    'stat timer'
-    'bar bar';
-  gap: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   box-sizing: border-box;
   width: 100%;
   max-width: 640px;
-  height: 134px;
-  min-height: 134px;
-  max-height: 134px;
   margin-inline: auto;
-  padding: 16px;
+  padding: 20px;
   color: var(--quew-card-ink);
   transition:
     scale 220ms cubic-bezier(0.32, 0.72, 0, 1),
     translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
     box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.quew-card-row .quew-card {
+  border-radius: 16px;
 }
 
 /* No static edge or ring on the card at all. A selected card is marked only by
@@ -115,169 +117,212 @@
 /* Unread dot and the hover checkbox sit in the card's left padding. */
 .quew-card-indicator {
   position: absolute;
-  top: 16px;
-  left: 0;
+  top: 20px;
+  left: 2px;
   width: 16px;
   height: 24px;
 }
 
-/* Row 1: who, 24px avatar, name 14/18 600 -0.2. */
-.quew-card-person {
+/* Row 1: thumbnail, then the title with its tag and the due sentence. */
+.quew-card-top {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+}
+.quew-card-thumb {
+  display: grid;
+  flex: 0 0 84px;
+  width: 84px;
+  height: 62px;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    var(--quewd-brand-cyan) 0%,
+    var(--quewd-brand-azure) 45%,
+    var(--quewd-brand-deep) 100%
+  );
+  color: #fff;
+}
+.quew-card-thumb-icon {
+  width: 24px;
+  height: 24px;
+  opacity: 0.92;
+}
+.quew-card-thumb-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.quew-card-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.quew-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.quew-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: -0.2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quew-card-tags {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.quew-card-desc {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--quew-card-muted-ink);
+}
+.quew-card-desc > * {
+  margin-left: 6px;
+}
+.quew-card-desc-rest .list-property-cell {
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Row 2: avatar and assignee (muted), the caps status pill at right. */
+.quew-card-row-who,
+.quew-card-row-due {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+.quew-card-person {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
   height: 24px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
   line-height: 18px;
-  letter-spacing: -0.2px;
+  color: var(--quew-card-muted);
 }
 .quew-card-person > * {
   min-width: 0;
   flex: 0 1 auto;
 }
 .quew-card-person .list-property-cell {
-  gap: 6px;
+  gap: 8px;
   padding: 0;
   border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
-  letter-spacing: -0.2px;
-  color: var(--quew-card-ink);
+  color: var(--quew-card-muted);
+}
+.quew-card-pill {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-azure) 18%, transparent);
+}
+.quew-card-pill[data-tone='muted'] {
+  color: var(--quew-card-muted-ink);
+  background: color-mix(in srgb, var(--quew-card-muted-ink) 14%, transparent);
+}
+.quew-card-pill[data-tone='review'] {
+  color: var(--quewd-brand-cyan);
+  background: color-mix(in srgb, var(--quewd-brand-cyan) 14%, transparent);
+}
+.quew-card-pill[data-tone='late'] {
+  color: var(--quew-card-late-soft);
+  background: color-mix(in srgb, var(--quew-card-late) 18%, transparent);
+}
+.quew-card-pill[data-tone='done'] {
+  color: var(--quew-card-success);
+  background: color-mix(in srgb, var(--quew-card-success) 14%, transparent);
+}
+[data-theme-light='true'] .quew-card-pill:not([data-tone='muted']) {
+  color: var(--quewd-brand-deep);
+}
+[data-theme-light='true'] .quew-card-pill[data-tone='late'] {
+  color: var(--quew-card-late);
+}
+[data-theme-light='true'] .quew-card-pill[data-tone='done'] {
+  color: var(--quew-card-success);
 }
 
-/* Row 1, right: the due date, still its own picker. */
+/* Row 3: the bold countdown (the due date's picker) and the ••• menu. */
 .quew-card-due {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
-  justify-content: flex-end;
   min-width: 0;
   height: 24px;
-  font-size: 12px;
-  line-height: 16px;
-}
-.quew-card-due > * {
-  width: auto;
 }
 .quew-card-due .list-property-cell {
   width: auto;
-  padding: 2px 0 2px 8px;
-}
-
-/* Row 2: the status (18/20 600 -0.5) over the 16px sub-line. */
-.quew-card-stat {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.quew-card-status {
-  min-width: 0;
-  overflow: hidden;
-  font-size: 18px;
-  font-weight: 600;
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 20px;
-  letter-spacing: -0.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--quew-card-ink);
 }
-.quew-card-subline {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  height: 16px;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: -0.2px;
-  white-space: nowrap;
+.quew-card-due[data-tone='late'] .list-property-cell {
+  color: var(--quew-card-late-soft);
 }
-.quew-card-title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  color: var(--quew-card-subline-lead);
-}
-.quew-card-subline > * {
-  flex: 0 0 auto;
-}
-.quew-card-subline-muted,
-.quew-card-subline-rest {
-  font-weight: 400;
-  color: var(--quew-card-muted);
-}
-/* When the line is tight the title shortens first (never below a few
- * letters); the details after it then scroll sideways, so every control in
- * them stays reachable. */
-.quew-card-subline > .quew-card-title {
-  flex: 0 1000 auto;
-  min-width: min(8ch, 100%);
-}
-.quew-card-subline > .quew-card-subline-rest {
-  display: flex;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-.quew-card-subline-rest > * {
-  flex: 0 0 auto;
-}
-.quew-card-subline .list-property-cell {
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* Row 2, right: the countdown, 16/24 600, right aligned. */
-.quew-card-timer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: flex-start;
-  min-width: 0;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 20px;
-}
-.quew-card-clock {
-  width: 100%;
-  height: 24px;
-  min-height: 24px;
-  overflow: hidden;
-  line-height: 24px;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.quew-card[data-tone='success'] .quew-card-timer {
-  color: var(--quew-card-success);
-}
-.quew-countdown {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.quew-countdown-urgent {
+[data-theme-light='true'] .quew-card-due[data-tone='late'] .list-property-cell {
   color: var(--quew-card-late);
 }
-.quew-countdown-units {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
+.quew-card-due[data-tone='done'] .list-property-cell {
+  color: var(--quew-card-success);
 }
-.quew-countdown-separator {
-  display: inline-block;
-  flex: 0 0 1px;
-  width: 1px;
-  height: 0.5em;
-  background: var(--quew-card-muted-ink);
-  opacity: 0.65;
+.quew-card-due[data-tone='muted'] .list-property-cell {
+  font-weight: 600;
+  color: var(--quew-card-muted);
+}
+.quew-card-more {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 24px;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--quew-card-muted-ink);
+}
+.quew-card-more:hover,
+.quew-card-more:focus-visible {
+  background: color-mix(in srgb, var(--quew-card-ink) 10%, transparent);
+  color: var(--quew-card-ink);
+}
+.quew-card-more:focus-visible {
+  outline: 2px solid var(--quew-card-focus);
+  outline-offset: 1px;
 }
 
 /* Row 3: the time bar. A 20px brand circle with the white swirl, 4px gaps,
@@ -376,17 +421,57 @@
   max-width: 640px;
   margin-inline: auto;
 }
+/* Group titles: 22/28 bold, 36px above on desktop (28 on phones), 14 below
+ * less the card row's own 8px. */
+.quew-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 28px 4px 6px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  text-align: left;
+  color: inherit;
+  /* Group titles stick while their cards scroll under them. */
+  background: var(--color-panel);
+}
+@media (min-width: 641px) {
+  .quew-group-title {
+    padding-top: 36px;
+  }
+}
+@media (max-width: 640px) {
+  .quew-group-title {
+    padding-inline: 20px;
+  }
+}
+.quew-group-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quew-card-muted-ink, currentColor);
+  font-variant-numeric: tabular-nums;
+}
+.quew-group-caret {
+  margin-left: auto;
+  color: var(--quew-card-muted-ink, currentColor);
+  opacity: 0.7;
+}
+.quew-group-title:focus-visible,
+.quew-card-list:focus-visible .quew-group-title[data-highlighted] {
+  outline: 2px solid var(--quew-card-focus, currentColor);
+  outline-offset: -2px;
+}
 
-@container u-list (max-width: 480px) {
-  .quew-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 132px);
-    gap: 8px 10px;
-  }
-  .quew-card-status {
-    font-size: 17px;
-  }
-  .quew-card-timer {
-    font-size: 14px;
+/* Wider columns get the larger thumbnail (mockup 1440). */
+@container u-list (min-width: 560px) {
+  .quew-card-thumb {
+    flex-basis: 104px;
+    width: 104px;
+    height: 76px;
   }
 }
 
@@ -402,7 +487,7 @@
   margin-inline: 0;
 }
 
-/* The 24px avatar of the card's first row. */
+/* The 24px avatar of the card's person row. */
 .quew-card-person [data-slot='avatar'] {
   width: 24px;
   height: 24px;

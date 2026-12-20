@@ -107,7 +107,8 @@ export type TaskListProps = {
 export function TaskList(props: TaskListProps) {
   // One clock for every card in the list; only a card list starts it.
   const cardClock = props.cards ? createMinuteClock() : undefined;
-  const showCards = () => cardClock !== undefined && !isMobile();
+  // Phones draw the same cards as desktop, at phone size (Eric 2026-12-19).
+  const showCards = () => cardClock !== undefined;
   const panel = useSplitPanelOrThrow();
   const notificationSource = useGlobalNotificationSource();
   const {

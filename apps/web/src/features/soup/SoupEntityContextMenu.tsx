@@ -26,12 +26,14 @@ import { createTagDropTarget } from '@property/tags/tag-drag-and-drop';
 import { cn } from '@ui';
 import {
   type Accessor,
+  createContext,
   createSignal,
   type FlowComponent,
   type JSX,
   Match,
   Show,
   Switch,
+  useContext,
 } from 'solid-js';
 import { getSoupMenuEntities } from './collection/rows';
 import { useSoupEntityActionDrawer } from './SoupEntityActionDrawerContext';
@@ -40,6 +42,19 @@ import {
   createSoupEntityMenuPickers,
   type SoupEntityMenuAnchor,
 } from './SoupEntityMenuPickers';
+
+/**
+ * Opens the row's own entity menu from a button inside the row (a card's •••
+ * button): the desktop context menu at the button, the phone action drawer.
+ */
+type SoupEntityMenuOpener = { open: (from: HTMLElement) => void };
+
+const SoupEntityMenuOpenerContext = createContext<SoupEntityMenuOpener>();
+
+/** The opener of the entity menu around this row, if there is one. */
+export function useSoupEntityMenuOpener() {
+  return useContext(SoupEntityMenuOpenerContext);
+}
 
 interface SoupEntityContextMenuProps {
   entity: EntityData;
@@ -91,10 +106,42 @@ export const SoupEntityContextMenu: FlowComponent<
     selected: () => props.selectedEntities(),
     clear: () => props.list.selection.clear(),
   };
+  const openDrawer = () => {
+    props.onOpenChange?.(true);
+    drawerManager?.open({
+      entity: props.entity,
+      list: props.list,
+      viewContext: props.viewContext,
+      markDoneDelegate: props.markDoneDelegate,
+      createActionNavigationHandler: props.createActionNavigationHandler,
+      viewedProjectId: props.viewedProjectId,
+    });
+  };
+  const opener: SoupEntityMenuOpener = {
+    open: (from) => {
+      if (isMobile()) {
+        openDrawer();
+        return;
+      }
+      // The trigger opens on a contextmenu event; one from the button opens
+      // the same menu, anchored under it.
+      const box = from.getBoundingClientRect();
+      from.dispatchEvent(
+        new MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + box.width / 2,
+          clientY: box.bottom,
+        })
+      );
+    },
+  };
   const row = () => (
-    <EntityDragSelectionContext.Provider value={dragSelection}>
-      {props.children}
-    </EntityDragSelectionContext.Provider>
+    <SoupEntityMenuOpenerContext.Provider value={opener}>
+      <EntityDragSelectionContext.Provider value={dragSelection}>
+        {props.children}
+      </EntityDragSelectionContext.Provider>
+    </SoupEntityMenuOpenerContext.Provider>
   );
 
   const pickers = createSoupEntityMenuPickers({
@@ -128,18 +175,7 @@ export const SoupEntityContextMenu: FlowComponent<
           data-soup-entity
           ref={(el) => {
             touchHandler(el, () => ({
-              onLongPress: () => {
-                props.onOpenChange?.(true);
-                drawerManager?.open({
-                  entity: props.entity,
-                  list: props.list,
-                  viewContext: props.viewContext,
-                  markDoneDelegate: props.markDoneDelegate,
-                  createActionNavigationHandler:
-                    props.createActionNavigationHandler,
-                  viewedProjectId: props.viewedProjectId,
-                });
-              },
+              onLongPress: openDrawer,
             }));
           }}
         >

@@ -107,12 +107,42 @@ export function TaskGroupHeader(props: {
       : undefined
   );
 
+  // Card lists head each group with a plain 22px title (mockup A2), not
+  // the grid's header bar.
+  if (props.cards) {
+    return (
+      <div id={props.row.id} role="row" class="quew-group-header">
+        <div role="gridcell" aria-colspan={props.columnCount}>
+          <button
+            type="button"
+            tabIndex={-1}
+            class="quew-group-title"
+            data-highlighted={props.focused || undefined}
+            aria-expanded={props.expanded}
+            onMouseMove={props.onFocus}
+            onClick={props.onToggle}
+          >
+            <span class="truncate">{label()}</span>
+            <Show when={props.row.count !== undefined}>
+              <span class="quew-group-count">{props.row.count}</span>
+            </Show>
+            <CaretRightIcon
+              class={cn(
+                'quew-group-caret size-3.5 transition-transform',
+                props.expanded && 'rotate-90'
+              )}
+            />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       id={props.row.id}
       role="row"
       class={cn(
-        props.cards && 'quew-group-header',
         isWide() ? SOUP_ROW_CLASS.wide : SOUP_ROW_CLASS.narrow
       )}
     >

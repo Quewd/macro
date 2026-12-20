@@ -92,8 +92,8 @@ function MaybeEntityRow(props: {
  * Project, Assignees, Due date, Updated, and Created by grid columns.
  */
 export function TaskListEntity(props: TaskListEntityProps) {
-  // Cards are a desktop look; phones keep their rows.
-  const cardClock = () => (isMobile() ? undefined : props.cardClock);
+  // Desktop and phones draw the same task card.
+  const cardClock = () => props.cardClock;
   const unread = () => unreadFilterFn(props.entity);
   const isShared = useIsShared(props.entity);
 
@@ -175,9 +175,10 @@ export function TaskListEntity(props: TaskListEntityProps) {
         cardClock() && props.ringed && !isTouchDevice() ? 'true' : undefined
       }
       class={cn(
-        'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col py-0.5 mobile:py-0 rounded-xl',
+        'soup-list-entity @container/entity relative group/narrow flex flex-col rounded-xl',
         {
-          'mx-1': !isMobile(),
+          'w-[calc(100%-0.5rem)] mr-1 py-0.5 mobile:py-0': !cardClock(),
+          'mx-1': !isMobile() && !cardClock(),
           'min-h-10': !isMobile() && !cardClock(),
           'quew-card-row': cardClock() !== undefined,
           'bg-list-selected': !cardClock() && props.checked,
@@ -201,17 +202,22 @@ export function TaskListEntity(props: TaskListEntityProps) {
       onMouseMove={props.onMouseMove}
     >
       <Switch>
+        <Match when={cardClock()}>
+          {(now) => (
+            <MaybeEntityRow
+              entityId={props.entity.id}
+              config={props.entityRowConfig}
+            >
+              <QuewCardLayout {...layoutProps()} now={now()} />
+            </MaybeEntityRow>
+          )}
+        </Match>
         <Match when={!isMobile()}>
           <MaybeEntityRow
             entityId={props.entity.id}
             config={props.entityRowConfig}
           >
-            <Show
-              when={cardClock()}
-              fallback={<TaskGridLayout {...layoutProps()} />}
-            >
-              {(now) => <QuewCardLayout {...layoutProps()} now={now()} />}
-            </Show>
+            <TaskGridLayout {...layoutProps()} />
           </MaybeEntityRow>
         </Match>
         <Match when={true}>

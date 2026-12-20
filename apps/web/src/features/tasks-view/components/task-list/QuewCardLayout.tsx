@@ -1,3 +1,4 @@
+import { useSoupEntityMenuOpener } from '@app/features/soup';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import { UserIcon } from '@core/component/UserIcon';
 import { useUserId } from '@core/context/user';
@@ -47,13 +48,17 @@ import {
   type QuewCardStatusKind,
   quewCardDeadline,
   quewCardProgress,
+  quewCardRelativeDate,
   quewCardStatus,
 } from '../../core/quew-card';
+import {
+  taskCardDueLine,
+  taskCardStatusPill,
+} from '../../core/task-card-face';
 import {
   type DateBucketBoundaries,
   taskDueDateUrgency,
 } from '../../core/task-due-date';
-import { QuewCardCountdown, QuewTimeBar } from './QuewCardParts';
 import {
   TASK_DUE_DATE_COLUMN,
   TASK_GRID_COLUMNS,
@@ -109,7 +114,10 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
   showAssignees?: boolean;
 };
 
-/** A task row drawn as the Quewd task card; the same controls as the grid row. */
+/**
+ * A task row drawn as the task card, on desktop and phone: the same controls
+ * as the grid row, without priority.
+ */
 export function QuewCardLayout(props: QuewCardLayoutProps) {
   const entity = () => props.entity;
   const viewerId = useUserId();
@@ -151,11 +159,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   // Handed over for review or closed: the card stops counting to the due date.
   const clockStopped = () =>
     isTaskClosed(props.entity) || statusKind() === 'in_review';
-  const clockLabel = () => {
-    if (statusKind() === 'completed') return 'Complete';
-    if (statusKind() === 'canceled') return 'Canceled';
-    return undefined;
-  };
   const timeZone = () => props.calendar().timeZone;
   const dueHasTime = () => {
     const due = propertyMap().get(TASK_DUE_DATE_COLUMN.defId);
@@ -246,6 +249,35 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     });
   };
 
+  const dueLine = createMemo(() =>
+    taskCardDueLine({
+      status: statusKind(),
+      deadline: deadline(),
+      now: props.now(),
+    })
+  );
+  const pill = createMemo(() =>
+    taskCardStatusPill({
+      status: statusKind(),
+      deadline: clockStopped() ? null : deadline(),
+      now: props.now(),
+    })
+  );
+  // The line under the title: when the task is due, in words.
+  const dueSentence = () => {
+    if (isTaskClosed(props.entity)) return status();
+    const due = deadline();
+    if (due === null) return 'No due date set';
+    const when = quewCardRelativeDate(
+      new Date(due),
+      props.now(),
+      timeZone(),
+      !dueHasTime()
+    );
+    return due <= props.now() ? `Was due ${when}` : `Due ${when}`;
+  };
+  const menu = useSoupEntityMenuOpener();
+
   return (
     <PropertiesProvider
       entityId={props.entity.id}
@@ -257,9 +289,9 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       onPropertyDeleted={() => {}}
       saveHandler={saveHandler}
     >
-      {/* The Quewd task card: who, where it stands, the countdown and the
-              time bar. Every control the row had is still here. It is drawn
-              on the sidebar promo card's surface (ComposerSurface card). */}
+      {/* The task card (Fiverr "Manage orders" anatomy, Quewd surface):
+          thumbnail, title and tag, when it is due; who and the status pill;
+          the countdown and the ••• menu. No priority on the card face. */}
       <ComposerSurface
         as="div"
         card
@@ -290,102 +322,123 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
           </Entity.Slot>
         </Show>
 
-        <Entity.Slot placement="person" class="quew-card-person ph-no-capture">
-          <Show when={showOwnerAvatar()}>
-            <UserIcon
-              id={props.entity.ownerId}
-              size="sm"
-              suppressClick
-              showTooltip={false}
-            />
-          </Show>
-          <Show
-            when={props.showAssignees !== false}
-            fallback={
-              <OwnerLabel ownerId={props.entity.ownerId} viewerLabel="Me" />
-            }
-          >
-            <ListPropertyValue
-              entityId={props.entity.id}
-              property={
-                propertyMap().get(TASK_ASSIGNEES_COLUMN.defId) ??
-                buildStubProperty(TASK_ASSIGNEES_COLUMN)
-              }
-              onFilterByUser={props.onFilterByAssignee}
-            />
-          </Show>
-          <EntityRowTags
-            entityId={props.entity.id}
-            entityType={EntityType.TASK}
-            properties={entity().properties}
-            onFilterByTag={props.onFilterByTag}
-          />
-        </Entity.Slot>
-
-        {/* The due date is the only date on the card face; the last update
-            (the list's Updated column) is in the due date's hover card. */}
-        <Entity.Slot placement="due" class="quew-card-due ph-no-capture">
-          <ListPropertyValue
-            entityId={props.entity.id}
-            class={dueDateClass()}
-            valueText={dueDatesText()}
-            editor={dueDatesEditor}
-            hoverNote={updatedTitle()}
-            property={
-              propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
-              buildStubProperty(TASK_DUE_DATE_COLUMN)
-            }
-          />
-        </Entity.Slot>
-
-        <Entity.Slot placement="stat" class="quew-card-stat ph-no-capture">
-          <strong class="quew-card-status">{status()}</strong>
-          <span class="quew-card-subline">
-            <span class="quew-card-title">
-              <Entity.Title entity={props.entity} />
-            </span>
-            <TaskTimerCount taskId={props.entity.id} />
-            <Show when={props.isShared}>
-              <span class="shrink-0">
-                <SharedBadgeSmall ownerId={props.entity.ownerId} />
+        <div class="quew-card-top">
+          <div class="quew-card-thumb" aria-hidden="true">
+            <div class="quew-card-thumb-icon">
+              <Entity.Icon
+                entity={props.entity}
+                streamState={props.streamState}
+              />
+            </div>
+          </div>
+          <Entity.Slot placement="content" class="quew-card-main ph-no-capture">
+            <div class="quew-card-head">
+              <span class="quew-card-title">
+                <Entity.Title entity={props.entity} />
               </span>
-            </Show>
-            {/* The priority, project and creator chips are gone from the card
-                face; who is on the task reads from the person row above. Any
-                view-configured reference properties still trail the title. */}
-            <Show when={props.referencePropertyIds}>
-              {(ids) => (
-                <>
-                  <span class="quew-card-subline-muted" aria-hidden="true">
-                    {'•'}
-                  </span>
-                  <span class="quew-card-subline-rest">
+              <Show when={props.isShared}>
+                <span class="shrink-0">
+                  <SharedBadgeSmall ownerId={props.entity.ownerId} />
+                </span>
+              </Show>
+              <span class="quew-card-tags">
+                <EntityRowTags
+                  entityId={props.entity.id}
+                  entityType={EntityType.TASK}
+                  properties={entity().properties}
+                  onFilterByTag={props.onFilterByTag}
+                />
+              </span>
+            </div>
+            <span class="quew-card-desc">
+              {dueSentence()}
+              <TaskTimerCount taskId={props.entity.id} />
+              <Show when={props.referencePropertyIds}>
+                {(ids) => (
+                  <span class="quew-card-desc-rest">
                     <EntityReferenceProperties
                       entity={props.entity}
                       propertyIds={ids()}
                       compact={false}
                     />
                   </span>
-                </>
-              )}
+                )}
+              </Show>
+            </span>
+          </Entity.Slot>
+        </div>
+
+        <div class="quew-card-row-who">
+          <Entity.Slot
+            placement="person"
+            class="quew-card-person ph-no-capture"
+          >
+            <Show when={showOwnerAvatar()}>
+              <UserIcon
+                id={props.entity.ownerId}
+                size="sm"
+                suppressClick
+                showTooltip={false}
+              />
             </Show>
+            <Show
+              when={props.showAssignees !== false}
+              fallback={
+                <OwnerLabel ownerId={props.entity.ownerId} viewerLabel="Me" />
+              }
+            >
+              <ListPropertyValue
+                entityId={props.entity.id}
+                property={
+                  propertyMap().get(TASK_ASSIGNEES_COLUMN.defId) ??
+                  buildStubProperty(TASK_ASSIGNEES_COLUMN)
+                }
+                onFilterByUser={props.onFilterByAssignee}
+              />
+            </Show>
+          </Entity.Slot>
+          <span class="quew-card-pill" data-tone={pill().tone}>
+            {pill().label}
           </span>
-        </Entity.Slot>
+        </div>
 
-        <Entity.Slot placement="timer" class="quew-card-timer">
-          <div class="quew-card-clock">
-            <QuewCardCountdown
-              due={deadline()}
-              now={props.now()}
-              closed={clockStopped()}
-              closedLabel={clockLabel()}
+        <div class="quew-card-row-due">
+          {/* The countdown is the due date's own picker. */}
+          <Entity.Slot
+            placement="due"
+            class="quew-card-due ph-no-capture"
+            data-tone={dueLine().tone}
+          >
+            <ListPropertyValue
+              entityId={props.entity.id}
+              class={dueDateClass()}
+              valueText={dueDatesText() ?? dueLine().text}
+              editor={dueDatesEditor}
+              hoverNote={updatedTitle()}
+              property={
+                propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
+                buildStubProperty(TASK_DUE_DATE_COLUMN)
+              }
             />
-          </div>
-        </Entity.Slot>
-
-        <Entity.Slot placement="bar" class="quew-card-bar">
-          <QuewTimeBar progress={progress()} />
-        </Entity.Slot>
+          </Entity.Slot>
+          <Show when={menu}>
+            {(opener) => (
+              <button
+                type="button"
+                class="quew-card-more"
+                aria-label="Task actions"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  event.preventDefault();
+                  opener().open(event.currentTarget);
+                }}
+              >
+                <span aria-hidden="true">{'\u2022\u2022\u2022'}</span>
+              </button>
+            )}
+          </Show>
+        </div>
       </ComposerSurface>
       <Suspense>
         <Modals />
