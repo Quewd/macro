@@ -156,7 +156,7 @@ pub(crate) fn qa_release_job(ref_expr: Expr<Str>) -> Job {
         .add_step(
             ActionsDownloadArtifact::new("Download macOS DMG")
                 .name(format!(
-                    "macro-dmg-{}",
+                    "quewd-dmg-{}",
                     steps::ARTIFACT_METADATA.outputs.safe_tag.read()
                 ))
                 .path(RELEASE_DMG_DIR)
@@ -173,7 +173,7 @@ pub(crate) fn qa_release_job(ref_expr: Expr<Str>) -> Job {
                 .shell("bash"),
         )
         .add_step(run_harness())
-        // Not `macro-*`: the publish jobs attach every `macro-*` artifact to the release.
+        // Not `quewd-*`: the publish jobs attach every `quewd-*` artifact to the release.
         // A re-run of the failed job after a flake uploads again, and
         // upload-artifact refuses a name already taken in the run.
         .add_step(upload_results(format!(

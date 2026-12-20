@@ -25,12 +25,12 @@ const HOUR = 60 * 60 * 1000;
 // The assets of v2026.11.19.1, cut to the desktop ones and one other.
 const COMPLETE = [
   'darwin-aarch64.release.json',
-  'Macro-2026.1119.1-aarch64-darwin.app.tar.gz',
-  'Macro-2026.1119.1-aarch64-darwin.app.tar.gz.sig',
-  'Macro-2026.1119.1-aarch64-darwin.dmg',
-  'Macro-2026.1119.1-x86_64-linux.AppImage',
-  'Macro-2026.1119.1-x86_64-linux.AppImage.sig',
-  'macro-dmg-SHA256SUMS',
+  'Quewd-2026.1119.1-aarch64-darwin.app.tar.gz',
+  'Quewd-2026.1119.1-aarch64-darwin.app.tar.gz.sig',
+  'Quewd-2026.1119.1-aarch64-darwin.dmg',
+  'Quewd-2026.1119.1-x86_64-linux.AppImage',
+  'Quewd-2026.1119.1-x86_64-linux.AppImage.sig',
+  'quewd-dmg-SHA256SUMS',
   'macrod-macos-aarch64.tar.gz',
 ];
 

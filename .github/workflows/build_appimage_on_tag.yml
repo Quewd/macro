@@ -130,13 +130,13 @@ jobs:
           cp -v "${appimages[@]}" artifacts/
           chmod 0755 artifacts/*.AppImage
           cp apps/web/tauri/desktop-release.json artifacts/linux-x86_64.release.json
-          (cd artifacts && sha256sum -- *.AppImage > macro-appimage-SHA256SUMS)
+          (cd artifacts && sha256sum -- *.AppImage > quewd-appimage-SHA256SUMS)
         shell: bash
-      - name: Upload macro-appimage-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-appimage-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-appimage-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-appimage-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
       - name: Teardown Nix

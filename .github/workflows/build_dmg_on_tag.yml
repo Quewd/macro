@@ -36,7 +36,7 @@ jobs:
       DESKTOP_DMG_PACKAGE: tauri-desktop-dmg
       DESKTOP_ARCH: aarch64
       DESKTOP_MACH_O_ARCH: arm64
-      DESKTOP_ARTIFACT: macro-dmg
+      DESKTOP_ARTIFACT: quewd-dmg
     steps:
       - name: Checkout Repo
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
@@ -366,8 +366,8 @@ jobs:
           # Nix outputs are read-only; stapler must write Apple's ticket into the copy.
           chmod u+w artifacts/*.dmg
           mkdir -p updater-app
-          cp -a result/Macro.app updater-app/
-          chmod -R u+w updater-app/Macro.app
+          cp -a result/Quewd.app updater-app/
+          chmod -R u+w updater-app/Quewd.app
           cp apps/web/tauri/desktop-release.json "artifacts/darwin-${DESKTOP_ARCH:?}.release.json"
         shell: bash
       - name: Validate signed DMG
@@ -650,7 +650,7 @@ jobs:
             xcrun stapler validate -v "$target"
           done
 
-          MACRO_CLOUDKIT_TCP
+          QUEWD_CLOUDKIT_TCP
         shell: bash
       - name: Notarize and staple DMG
         run: |
@@ -730,17 +730,17 @@ jobs:
 
           # The updater ships the app rather than the DMG. Notarize and staple that exact
           # final app too; stapling only the disk image does not staple the updater app.
-          ditto -c -k --keepParent updater-app/Macro.app "$credentials_dir/updater-app.zip"
+          ditto -c -k --keepParent updater-app/Quewd.app "$credentials_dir/updater-app.zip"
           xcrun notarytool submit "$credentials_dir/updater-app.zip" \
             --key "$credentials_dir/AuthKey.p8" --key-id "$key_id" --issuer "$issuer" \
             --wait --timeout 30m --output-format json > "$credentials_dir/app-submission.json"
           jq -e '.status == "Accepted"' "$credentials_dir/app-submission.json" > /dev/null
           cloudkit_diagnostics
-          run_stapler_pair updater-app/Macro.app
-          codesign --verify --deep --strict --verbose=2 updater-app/Macro.app
-          spctl --assess --type execute --verbose=2 updater-app/Macro.app
+          run_stapler_pair updater-app/Quewd.app
+          codesign --verify --deep --strict --verbose=2 updater-app/Quewd.app
+          spctl --assess --type execute --verbose=2 updater-app/Quewd.app
           version=$(jq -er '.version' apps/web/tauri/desktop-release.json)
-          COPYFILE_DISABLE=1 tar -czf "artifacts/Macro-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Macro.app
+          COPYFILE_DISABLE=1 tar -czf "artifacts/Quewd-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Quewd.app
 
           # Stapling changes the DMG bytes, so checksum the final distributable.
           # Each architecture's file keeps its own name in the release.
@@ -748,10 +748,10 @@ jobs:
         shell: bash
         env:
           DOPPLER_TOKEN: ${{ secrets.MACOS_RELEASE_DOPPLER_TOKEN }}
-      - name: Upload macro-dmg-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-dmg-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-dmg-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'

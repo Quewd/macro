@@ -205,14 +205,14 @@ fn desktop_release_uses_larger_isolated_runners() {
 
 /// Each platform's installer job, the build it waits for, and its artifact.
 const INSTALLER_JOBS: [(&str, &str, &str); 4] = [
-    ("publish-linux", "build-appimage", "macro-appimage"),
-    ("publish-macos", "build-dmg", "macro-dmg"),
+    ("publish-linux", "build-appimage", "quewd-appimage"),
+    ("publish-macos", "build-dmg", "quewd-dmg"),
     (
         "publish-macos-x86_64",
         "build-dmg-x86_64",
-        "macro-dmg-x86_64",
+        "quewd-dmg-x86_64",
     ),
-    ("publish-windows", "launch-windows", "macro-windows"),
+    ("publish-windows", "launch-windows", "quewd-windows"),
 ];
 
 #[test]
@@ -373,7 +373,7 @@ fn macos_release_qa_tests_the_signed_dmg() {
     assert!(qa.contains("name: QA macOS release app"), "{qa}");
     assert!(qa.contains("- build-dmg"), "{qa}");
     assert!(
-        qa.contains("name: macro-dmg-${{ steps.metadata.outputs.safe_tag }}"),
+        qa.contains("name: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}"),
         "{qa}"
     );
     assert!(qa.contains("echo \"QA_DMG="), "{qa}");
@@ -400,18 +400,18 @@ fn macos_release_qa_tests_the_signed_dmg() {
 fn the_feed_takes_each_platform_that_published_and_mac_apps_only_after_qa() {
     let yaml = rendered_yaml();
     let updates = job_yaml(&yaml, "publish-release");
-    assert!(!updates.contains("macro-*"), "{updates}");
+    assert!(!updates.contains("quewd-*"), "{updates}");
     for (step, condition) in [
-        ("macro-appimage", "needs.publish-linux.result == 'success'"),
+        ("quewd-appimage", "needs.publish-linux.result == 'success'"),
         (
-            "macro-dmg",
+            "quewd-dmg",
             "needs.publish-macos.result == 'success' && needs.qa-macos.result == 'success'",
         ),
         (
-            "macro-dmg-x86_64",
+            "quewd-dmg-x86_64",
             "needs.publish-macos-x86_64.result == 'success' && needs.qa-macos.result == 'success'",
         ),
-        ("macro-windows", "needs.publish-windows.result == 'success'"),
+        ("quewd-windows", "needs.publish-windows.result == 'success'"),
     ] {
         assert!(
             updates.contains(&format!(
@@ -465,7 +465,7 @@ fn intel_dmg_cross_compiles_beside_apple_silicon_on_its_own_cache() {
         "{intel}"
     );
     assert!(intel.contains("DESKTOP_MACH_O_ARCH: x86_64"), "{intel}");
-    assert!(intel.contains("name: macro-dmg-x86_64-"), "{intel}");
+    assert!(intel.contains("name: quewd-dmg-x86_64-"), "{intel}");
     assert!(intel.contains("timeout-minutes: 180"), "{intel}");
     assert!(
         intel.contains("if: needs.resolve-ref.outputs.intel == 'true'"),
@@ -695,9 +695,9 @@ fn a_same_version_feed_may_not_change_a_listed_platform() {
     );
 }
 
-const MAC_LINK: &str = "Macro-macos-arm64.dmg";
-const LINUX_LINK: &str = "Macro-linux-x86_64.AppImage";
-const INTEL_LINK: &str = "Macro-macos-x86_64.dmg";
+const MAC_LINK: &str = "Quewd-macos-arm64.dmg";
+const LINUX_LINK: &str = "Quewd-linux-x86_64.AppImage";
+const INTEL_LINK: &str = "Quewd-macos-x86_64.dmg";
 
 /// A release with assets kept as JSON, edited by a stub `gh`, so the link
 /// script runs against the asset operations it would make on GitHub.
@@ -964,7 +964,7 @@ fn download_links_leave_a_failed_platform_on_its_previous_installer() {
         .with_asset(1, MAC_LINK, "old dmg")
         .with_asset(2, LINUX_LINK, "old appimage");
     fs::remove_file(fixture.temp.path().join(format!(
-        "release-artifacts/Macro-{RELEASE_VERSION}-aarch64-darwin.dmg"
+        "release-artifacts/Quewd-{RELEASE_VERSION}-aarch64-darwin.dmg"
     )))
     .expect("remove DMG");
     assert_publish_success(&fixture.run());
@@ -987,14 +987,14 @@ fn publish_jobs_take_only_release_artifacts() {
     let yaml = rendered_yaml();
     let windows = job_yaml(&yaml, "build-windows");
     assert!(windows.contains("name: windows-installer-"), "{windows}");
-    assert!(!windows.contains("name: macro-windows-"), "{windows}");
+    assert!(!windows.contains("name: quewd-windows-"), "{windows}");
     // Only an installer that launched and may be published joins the release.
     let launch = job_yaml(&yaml, "launch-windows");
     assert!(launch.contains("- build-windows"), "{launch}");
     assert!(launch.contains("name: windows-installer-"), "{launch}");
     assert!(
         launch.contains("if: needs.build-windows.outputs.publish == 'true'")
-            && launch.contains("name: macro-windows-"),
+            && launch.contains("name: quewd-windows-"),
         "{launch}"
     );
     let frontend = job_yaml(&yaml, "build-windows-frontend");
@@ -1034,7 +1034,7 @@ fn download_links_publish_the_intel_installer_when_the_release_built_it() {
     let fixture = LinksFixture::new(RELEASE_VERSION);
     fs::write(
         fixture.temp.path().join(format!(
-            "release-artifacts/Macro-{RELEASE_VERSION}-x86_64-darwin.dmg"
+            "release-artifacts/Quewd-{RELEASE_VERSION}-x86_64-darwin.dmg"
         )),
         "new intel dmg",
     )

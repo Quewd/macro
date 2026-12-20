@@ -104,7 +104,7 @@ describe('desktop releases', () => {
       bundle: { externalBin: ['binaries/macrod'] },
       plugins: {
         'desktop-update': { enabled: true },
-        'macro-bundle-updater': { nativeBuild: 202610060001 },
+        'quewd-bundle-updater': { nativeBuild: 202610060001 },
         updater: { pubkey: 'key', endpoints: ['https://example.test/latest.json'] },
       },
     });

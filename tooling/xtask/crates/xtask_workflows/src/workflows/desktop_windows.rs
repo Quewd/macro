@@ -18,7 +18,9 @@
 //! Quewd and WebView2 start and stay up, and uninstalls, and only then uploads
 //! it for the release. `Desktop Windows smoke` does the same, unsigned, on a
 //! branch someone dispatches it on (`PR CI` builds no desktop app, as for
-//! macOS); its build alone opens WebView2's DevTools port ([`DEVTOOLS_PORT`]),
+//! macOS), entirely on GitHub-hosted runners, so a fork without Namespace
+//! builds the installer too and keeps it as the `windows-installer-<ref>`
+//! artifact; its build alone opens WebView2's DevTools port ([`DEVTOOLS_PORT`]),
 //! so its launch job also checks the page loaded and that a notification's
 //! launch URI opens that notification, both when it starts Quewd and when
 //! Quewd is running.
@@ -48,7 +50,7 @@ const DEVTOOLS_PORT: &str = "9222";
 
 /// The app's identifier (`tauri.conf.json`), which is also the AppUserModelID
 /// its Windows notifications are shown under.
-const APP_ID: &str = "com.macro.app.prod";
+const APP_ID: &str = "com.quewd.desktop";
 
 /// The toast activator CLSID `windows/installer-hooks.nsh` puts on the Start
 /// menu shortcut, so Action Center keeps Quewd's notifications.
@@ -81,7 +83,7 @@ pub(crate) const LAUNCH_WINDOWS: JobHandle<()> = JobHandle::new("launch-windows"
 
 /// The workflow artifact of an installer that may be published, before
 /// `-<safe tag>`.
-pub(crate) const RELEASE_ARTIFACT: &str = "macro-windows";
+pub(crate) const RELEASE_ARTIFACT: &str = "quewd-windows";
 
 struct SigningOutputs {
     /// The installer and what it installs will be signed.
@@ -150,17 +152,24 @@ pub(crate) fn frontend_job(ref_expr: Expr<Str>, purpose: Purpose) -> Job {
             .add_env(("REQUIRE_POSTHOG_API_KEY", "true")),
         Purpose::Smoke => build.add_env(("DEVTOOLS_PORT", DEVTOOLS_PORT)),
     };
-    let runner = runners::Runner::Mid.with_cache_tag("desktop-windows-frontend");
-    let runner = match purpose {
-        Purpose::Release => runner.with_priority(runners::JobPriority::Production),
-        Purpose::Smoke => runner,
+    let job = match purpose {
+        Purpose::Release => Job::default()
+            .runs_on(
+                runners::Runner::Mid
+                    .with_cache_tag("desktop-windows-frontend")
+                    .with_priority(runners::JobPriority::Production),
+            )
+            .timeout_minutes(45u32)
+            .add_step(steps::checkout_ref(ref_expr.clone()))
+            .add_step(steps::mount_nix_cache_volume()),
+        // GitHub's own runner, which has no Namespace cache volume: the setup
+        // installs Nix and the build fetches what it needs.
+        Purpose::Smoke => Job::default()
+            .runs_on(runners::GITHUB_LINUX)
+            .timeout_minutes(90u32)
+            .add_step(steps::checkout_ref(ref_expr.clone())),
     };
-    Job::default()
-        .name("Build Windows frontend")
-        .runs_on(runner)
-        .timeout_minutes(45u32)
-        .add_step(steps::checkout_ref(ref_expr.clone()))
-        .add_step(steps::mount_nix_cache_volume())
+    job.name("Build Windows frontend")
         .add_step(steps::setup_nix())
         .add_step(steps::derive_artifact_metadata(ref_expr.clone()))
         .add_step(build_appimage_on_tag::prepare_desktop_release(ref_expr))
@@ -185,11 +194,18 @@ pub(crate) fn windows_job(ref_expr: Expr<Str>, purpose: Purpose) -> Job {
         )),
         Purpose::Smoke => configure_signing().add_env(("SIGN", "false")),
     };
-    let job = Job::default()
-        .name("Build Windows installer")
-        .runs_on(runners::Runner::Windows.to_string())
+    let job = match purpose {
         // A cold build compiles macrod, tauri-cli and the app in release.
-        .timeout_minutes(120u32)
+        Purpose::Release => Job::default()
+            .runs_on(runners::Runner::Windows.to_string())
+            .timeout_minutes(120u32),
+        // GitHub's runner has half the cores and no compile cache.
+        Purpose::Smoke => Job::default()
+            .runs_on(runners::GITHUB_WINDOWS)
+            .timeout_minutes(300u32),
+    };
+    let job = job
+        .name("Build Windows installer")
         .add_env(("TAURI_CLI_VERSION", TAURI_CLI_VERSION))
         .add_step(steps::checkout_ref(ref_expr.clone()))
         .add_step(steps::setup_rust_light())

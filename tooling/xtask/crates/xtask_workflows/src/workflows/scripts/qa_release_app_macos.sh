@@ -5,7 +5,7 @@ set -euo pipefail
 # and the bundle's extended attributes intact.
 dmg=$(find "$QA_DMG_DIR" -maxdepth 1 -type f -name '*.dmg' -print -quit)
 if [ -z "$dmg" ]; then
-  echo "::error::no DMG in the macro-dmg artifact" >&2
+  echo "::error::no DMG in the quewd-dmg artifact" >&2
   find "$QA_DMG_DIR" -maxdepth 2 -print >&2 || true
   exit 1
 fi
