@@ -100,4 +100,3 @@ function LandingCardMenu(props: {
     </ContextMenu>
   );
 }
-

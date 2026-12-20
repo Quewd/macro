@@ -18,9 +18,14 @@ const [searchFacets, setSearchFacets] = createSignal<LibraryFacets>({});
  */
 const [searchSubmitted, setSearchSubmitted] = createSignal(false);
 
-export { searchSubmitted, setSearchSubmitted };
-
-export { searchFacets, searchType, setSearchFacets, setSearchType };
+export {
+  searchFacets,
+  searchSubmitted,
+  searchType,
+  setSearchFacets,
+  setSearchSubmitted,
+  setSearchType,
+};
 
 const RECENT_KEY = 'quewd:assets-search:recent';
 const RECENT_MAX = 8;

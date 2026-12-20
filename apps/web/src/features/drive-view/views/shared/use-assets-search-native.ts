@@ -57,15 +57,15 @@ export function useAssetsSearchNative(): {
     const folderName = new Map(
       sidebar.folders().map((folder) => [folder.id, folder.name])
     );
-    return [...named, ...found]
-      .slice(0, NATIVE_SUGGEST_MAX)
-      .map((match): NativeHit => ({
+    return [...named, ...found].slice(0, NATIVE_SUGGEST_MAX).map(
+      (match): NativeHit => ({
         id: match.id,
         name: match.name,
         isFolder: match.isFolder,
         entity: match.item,
         place: placeOf(match.item, folderName),
-      }));
+      })
+    );
   };
 
   return {
