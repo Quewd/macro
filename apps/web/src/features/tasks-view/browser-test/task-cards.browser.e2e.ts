@@ -61,11 +61,13 @@ for (const mobile of [false, true]) {
         due('Cut 30s UGC ad, v2').locator('.quew-card-due svg:visible')
       ).toHaveCount(0);
 
-      // No due date: waiting on the order's requirements, no due subtitle.
+      // No due date: "Waiting on order requirements", no due subtitle.
       for (const name of ['How we use tasks at Quewd', 'Intro to tasks']) {
-        await expect(due(name).locator('.quew-card-due')).toHaveText(
-          'No due date'
-        );
+        // The date's picker stays, so a date can still be set by hand.
+        const picker = due(name).getByRole('button', { name: /due date/i });
+        await expect(picker).toBeVisible();
+        await expect(picker.getByText('No due date')).toBeVisible();
+        await expect(picker.locator('svg:visible')).toHaveCount(0);
         await expect(due(name).locator('.quew-clock')).toHaveText(
           'Waiting on order requirements'
         );

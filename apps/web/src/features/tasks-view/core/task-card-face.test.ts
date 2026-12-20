@@ -256,7 +256,7 @@ describe('taskClock (legacy Quew clock)', () => {
       tone: 'done',
     });
     expect(clock('canceled', NOW + DAY).text).toBe('Canceled');
-    // No due date yet: the order's requirements set it and start the clock.
+    // No due date yet: the clock's place says it waits on order requirements.
     expect(clock('in_progress', null)).toEqual({
       state: 'none',
       text: 'Waiting on order requirements',

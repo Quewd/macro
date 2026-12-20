@@ -381,29 +381,25 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         <div class="quew-card-row-due">
           {/* Legacy order: the date on the left (plain text; a click opens the
               due date's picker), the ticking clock on the right. With no due
-              date yet the clock's place says the task waits on the order's
-              requirements. */}
+              date the clock's place reads "Waiting on order
+              requirements" (display only). */}
           <Entity.Slot
             placement="due"
             class="quew-card-due ph-no-capture"
             data-tone={dueTone()}
           >
-            <Show
-              when={deadline() !== null}
-              fallback={<span class="quew-card-due-text">{dateText()}</span>}
-            >
-              <ListPropertyValue
-                entityId={props.entity.id}
-                class={dueDateClass()}
-                valueText={dateText()}
-                editor={dueDatesEditor}
-                hoverNote={updatedTitle()}
-                property={
-                  propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
-                  buildStubProperty(TASK_DUE_DATE_COLUMN)
-                }
-              />
-            </Show>
+            <ListPropertyValue
+              entityId={props.entity.id}
+              class={dueDateClass()}
+              valueText={dateText()}
+              emptyText={dateText()}
+              editor={dueDatesEditor}
+              hoverNote={updatedTitle()}
+              property={
+                propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
+                buildStubProperty(TASK_DUE_DATE_COLUMN)
+              }
+            />
           </Entity.Slot>
           <QuewClock clock={clock()} variant="inline" />
           <Show when={menu}>

@@ -295,20 +295,17 @@
   color: var(--quew-card-muted-ink);
 }
 /* Legacy card: the date is plain text, no calendar icon or caret. */
-.quew-card-due .list-property-cell > svg,
-.quew-card-due .list-property-cell > :not(span) {
+.quew-card-due .list-property-cell > svg {
   display: none;
 }
-/* No due date: the slot keeps its words; the waiting note gives way. */
-.quew-card-due:has(.quew-card-due-text) {
+/* No due date: the words read in full (not the empty value's 50%); the
+ * waiting note gives way first. */
+.quew-card-row-due:has(.quew-clock[data-state='none']) .quew-card-due {
   flex: 0 0 auto;
 }
-.quew-card-due-text {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-  color: var(--quew-card-muted-ink);
+.quew-card-due .list-property-cell > span[aria-hidden] {
+  display: block;
+  opacity: 1;
 }
 /* Legacy Quew clock (legacy.quewd.com QuewCountdown). */
 .quew-clock {
