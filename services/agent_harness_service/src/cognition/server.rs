@@ -866,6 +866,7 @@ pub async fn build(
             recorder.clone(),
         ),
         lessons_tool_context: ai_tools::lessons::build_lessons_tool_context(db.clone()),
+        library_tool_context: ai_tools::library::build_library_tool_context(db.clone()),
         cognition_tool_context: ai_tools::build_cognition_tool_context()?,
         connector_tool_context: ai_tools::build_connector_tool_context(Some(composed)),
         search_service_client: search_service_client.clone(),

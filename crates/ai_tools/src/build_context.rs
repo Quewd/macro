@@ -763,6 +763,7 @@ pub async fn build_tool_service_context_from_env(
             recorder.clone(),
         ),
         lessons_tool_context: crate::lessons::build_lessons_tool_context(pool.clone()),
+        library_tool_context: crate::library::build_library_tool_context(pool.clone()),
         connector_tool_context: crate::tool_context::build_connector_tool_context(connectors),
         search_service_client: search_client.clone(),
         email_service_client: email_ext_client,

@@ -231,6 +231,14 @@ type ToolParserMap = {
     response: types.GetEntityPropertiesResponse;
   };
   GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
+  ListLibraryItems: {
+    call: types.ListLibraryItems;
+    response: types.ListLibraryItemsResponse;
+  };
+  ReadLibraryFile: {
+    call: types.ReadLibraryFile;
+    response: types.ReadLibraryFileResponse;
+  };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
@@ -842,6 +850,14 @@ const toolParserMap = {
     response: schemas.GetEntityPropertiesResponse,
   },
   GetLessons: { call: schemas.GetLessons, response: schemas.LessonsForTask },
+  ListLibraryItems: {
+    call: schemas.ListLibraryItems,
+    response: schemas.ListLibraryItemsResponse,
+  },
+  ReadLibraryFile: {
+    call: schemas.ReadLibraryFile,
+    response: schemas.ReadLibraryFileResponse,
+  },
   GetTeamAvailability: {
     call: schemas.GetTeamAvailability,
     response: schemas.TeamAvailability,
@@ -1497,6 +1513,14 @@ type ToolDataMap = {
     response: types.GetEntityPropertiesResponse;
   };
   GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
+  ListLibraryItems: {
+    call: types.ListLibraryItems;
+    response: types.ListLibraryItemsResponse;
+  };
+  ReadLibraryFile: {
+    call: types.ReadLibraryFile;
+    response: types.ReadLibraryFileResponse;
+  };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
