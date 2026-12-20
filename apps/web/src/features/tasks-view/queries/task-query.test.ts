@@ -422,9 +422,10 @@ describe('start dates', () => {
       calendar,
     });
     expect(query.sort).toMatchObject({ sortMethod: 'UPDATED_AT' });
-    expect(query.groupBy).toEqual({
+    expect(query.groupBy).toMatchObject({
       field: 'PROPERTY',
-      propertyDefinitionId: SYSTEM_PROPERTY_IDS.PRIORITY,
+      propertyDefinitionId: SYSTEM_PROPERTY_IDS.DUE_DATE,
+      bucketing: { type: 'DATE_RANGES', missingValueBucketKey: 'no_due_date' },
     });
   });
 
@@ -716,6 +717,7 @@ describe('saved task filter execution', () => {
           dueDate: taskDueDatePredicate(restored.dueDate, calendar),
           startDate: undefined,
           userId: viewer,
+          calendar,
         });
         const search = buildTaskSearchRequest({
           ...restored,
@@ -785,6 +787,7 @@ describe('saved task filter execution', () => {
       ...restored,
       dueDate: taskDueDatePredicate(restored.dueDate, calendar),
       startDate: undefined,
+      calendar,
     });
     const search = buildTaskSearchRequest({
       ...restored,
@@ -841,6 +844,7 @@ describe('saved task filter execution', () => {
         ...restored,
         dueDate: taskDueDatePredicate(restored.dueDate, calendar),
         startDate: undefined,
+        calendar,
       });
       expect(query.documents).toEqual(TASK);
       expect(query.properties).toBeUndefined();

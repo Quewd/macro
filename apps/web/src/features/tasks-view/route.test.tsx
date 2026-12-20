@@ -246,9 +246,9 @@ describe.each([
   ['edited saved task lists', '/tasks', true],
 ] as const)('leaving %s', (_label, path, edited) => {
   it.each([
-    ['my-tasks', 'due_window'],
+    ['my-tasks', 'due_date'],
     ['created-by-me', 'status'],
-    ['team-tasks', 'due_window'],
+    ['team-tasks', 'due_date'],
     ['my-projects', 'status'],
     ['created-projects', 'status'],
     ['projects', 'status'],
