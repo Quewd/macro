@@ -1088,7 +1088,7 @@ test('a browser hands WhatsApp’s passkey step to Quewd desktop by pairing id',
   await expect(dialog.getByText('Confirm on your desktop')).toBeVisible();
   await expect(
     dialog.getByRole('link', { name: 'Continue in Quewd desktop' })
-  ).toHaveAttribute('href', 'macro:///external?whatsappPairing=pairing-1');
+  ).toHaveAttribute('href', 'quewd:///external?whatsappPairing=pairing-1');
   expect(state.passkeyAnswers).toEqual([]);
 });
 

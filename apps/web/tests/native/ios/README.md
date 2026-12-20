@@ -60,8 +60,8 @@ Automated checks:
 | Checkpoint | Expected events |
 | --- | --- |
 | Normal launch, no URL | Zero `Opened` events; process remains alive |
-| Cold `macro://app/login` | Exactly one scene-connection `Opened`, with one URL |
-| Warm `macro://app/welcome` | Same process; exactly one additional URL-context event |
+| Cold `quewd://app/login` | Exactly one scene-connection `Opened`, with one URL |
+| Warm `quewd://app/welcome` | Same process; exactly one additional URL-context event |
 | Background to Safari, return | Same process; exactly one additional resume event; no extra link events |
 | Terminate and launch without URL | Zero link events in the new process; no stale link replay |
 

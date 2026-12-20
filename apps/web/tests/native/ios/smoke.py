@@ -148,9 +148,9 @@ class Smoke:
         self.checkpoint("normal", self.launch(), 0, 0)
 
         self.stop()
-        process = self.link("macro://app/login")
+        process = self.link("quewd://app/login")
         self.checkpoint("cold-login", process, 1, 0)
-        if self.link("macro://app/welcome") != process:
+        if self.link("quewd://app/welcome") != process:
             raise AssertionError("Warm link unexpectedly restarted Quewd")
         before = self.checkpoint("warm-welcome", process, 1, 1)
 
