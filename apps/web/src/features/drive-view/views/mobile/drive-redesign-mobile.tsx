@@ -5,6 +5,11 @@ import {
 } from '@app/components/view-shell';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
+import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
+import {
+  searchSubmitted,
+  setSearchSubmitted,
+} from '@app/features/quewd-data/assets-search-state';
 import { startNewFolder } from '@app/features/quewd-data/imported-edit-ui';
 import { QuewdFolderView } from '@app/features/quewd-data/imported-files';
 import {
@@ -49,7 +54,6 @@ import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import CloseIcon from '@icon/system/regular/x.svg';
 import {
   currentQueryAccount,
   isCurrentQueryAccount,
@@ -114,6 +118,7 @@ import {
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
+import { useAssetsSearchNative } from '../shared/use-assets-search-native';
 import {
   useDriveCategoryCards,
   useDriveRootFolders,
@@ -841,8 +846,18 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
 
   // Typed words search the whole library, wherever Assets is, except in
   // Trash and Starred, which search their own lists.
+  // As on the desktop, the library results open on Enter, not while typing.
   const searchingLibrary = () =>
-    !isTrash() && !isStarred() && searchesLibrary(state.value().search);
+    !isTrash() &&
+    !isStarred() &&
+    searchSubmitted() &&
+    searchesLibrary(state.value().search);
+  const searchPlaceholder = () => {
+    if (isTrash()) return t('drive.searchTrashPlaceholder');
+    if (isStarred()) return t('drive.searchStarredPlaceholder');
+    return t('drive.searchInAssets');
+  };
+  const native = useAssetsSearchNative();
   const activeFolderId = () => state.projectId();
 
   const ancestors = createMemo(() => {
@@ -1083,7 +1098,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                               // Register watcher BEFORE mounting the search input so Solid's
                               // synchronous render effect doesn't beat the observer on iOS.
                               triggerFocusNewElement(
-                                '[data-drive-mobile-search-input]',
+                                '[data-drive-mobile-search] [data-assets-search-input]',
                                 { touchOnly: false }
                               );
                               setSearchOpen(true);
@@ -1109,40 +1124,37 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </div>
                       }
                     >
-                      {/* Expanded inline search pill */}
-                      <div class="island flex h-11 min-w-0 items-center gap-2 rounded-control bg-chrome px-3">
-                        <SearchIcon
-                          class="size-4 shrink-0 text-ink-muted"
-                          aria-hidden="true"
-                        />
-                        <input
-                          type="search"
-                          data-drive-mobile-search-input
-                          aria-label={t('drive.searchDrivePlaceholder')}
-                          placeholder={
-                            activeFolder()
-                              ? t('drive.searchFolderPlaceholder', {
-                                  name: activeFolder()!.name,
-                                })
-                              : t('drive.searchDrivePlaceholder')
-                          }
-                          value={state.value().search}
-                          class="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-subtle"
-                          onInput={(event) =>
-                            state.setSearch(event.currentTarget.value)
-                          }
-                        />
+                      {/* Expanded search: the same box and panel as the
+                          desktop (tap: chips and recents; typing:
+                          suggestions; Enter: results). */}
+                      <div
+                        class="flex min-h-11 min-w-0 items-center gap-2"
+                        data-drive-mobile-search
+                      >
                         <Button
                           variant="ghost"
-                          size="icon-sm"
-                          aria-label={t('drive.clearSearch')}
+                          size="icon-md"
+                          finish="island"
+                          class="shrink-0"
+                          aria-label={t('commandMenu.closeSearch')}
                           onClick={() => {
+                            setSearchSubmitted(false);
                             state.setSearch('');
                             setSearchOpen(false);
                           }}
                         >
-                          <CloseIcon class="size-4" aria-hidden="true" />
+                          <CaretLeftIcon class="size-6" aria-hidden="true" />
                         </Button>
+                        <div class="min-w-0 flex-1">
+                          <AssetsSearchBar
+                            flush
+                            value={state.value().search}
+                            live={isTrash() || isStarred()}
+                            placeholder={searchPlaceholder()}
+                            onCommit={state.setSearch}
+                            native={native}
+                          />
+                        </div>
                       </div>
                     </Show>
 

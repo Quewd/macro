@@ -1066,6 +1066,23 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
   await snap(page, 'desktop-search-typing');
 
+  // Suggestions search all of Assets: a file inside a folder, not on screen.
+  await bar.fill('');
+  await bar.click();
+  await page.keyboard.type('mockup', { delay: 30 });
+  await expect(
+    panel.locator('[data-suggestion="native"]', {
+      hasText: 'Brand Hero Mockup.png',
+    })
+  ).toBeVisible();
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await bar.fill('handbook');
+  await expect(
+    panel.locator('[data-suggestion="native"]', {
+      hasText: 'Employee Handbook.pdf',
+    })
+  ).toBeVisible();
+
   // Enter puts every match in the main view and closes the panel.
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-quewd-search]')).toBeVisible();

@@ -160,10 +160,14 @@ export function AssetsSearchBar(props: {
   placeholder: string;
   registerFocus?: (focus: () => void) => void;
   onNavigate?: () => void;
+  /** No padding of its own, for a bar that already spaces it (the phone). */
+  flush?: boolean;
   /** The app's own items whose names match the typed words, and how to open one. */
   native?: {
     hits: (query: string) => NativeHit[];
     open: (id: string) => void;
+    /** Sends the words being typed to the app's own search, for `hits`. */
+    suggest?: (query: string) => void;
   };
 }) {
   const [draft, setDraft] = createSignal(props.value);
@@ -218,10 +222,16 @@ export function AssetsSearchBar(props: {
   });
   /** The panel opens on a click in the box, before anything is typed. */
   const panelOpen = () => !props.live && open();
+  const reopen = () => {
+    if (open()) return;
+    setOpen(true);
+    if (!props.live) props.native?.suggest?.(draft());
+  };
 
   const close = () => {
     setOpen(false);
     setActive(-1);
+    props.native?.suggest?.('');
   };
   const commit = (query: string) => {
     const word = query.trim();
@@ -272,7 +282,7 @@ export function AssetsSearchBar(props: {
     const list = rows();
     if (event.key === 'ArrowDown' && !props.live) {
       event.preventDefault();
-      setOpen(true);
+      reopen();
       setActive((i) => (list.length === 0 ? -1 : (i + 1) % list.length));
     } else if (event.key === 'ArrowUp' && !props.live) {
       event.preventDefault();
@@ -295,7 +305,10 @@ export function AssetsSearchBar(props: {
   return (
     <div
       ref={root}
-      class="flex min-w-0 shrink-0 items-center px-4 pt-1 pb-3"
+      class={cn(
+        'flex min-w-0 shrink-0 items-center',
+        !props.flush && 'px-4 pt-1 pb-3'
+      )}
       data-assets-search=""
     >
       <div
@@ -334,8 +347,8 @@ export function AssetsSearchBar(props: {
             placeholder={props.placeholder}
             value={draft()}
             class="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
-            onFocus={() => setOpen(true)}
-            onMouseDown={() => setOpen(true)}
+            onFocus={() => reopen()}
+            onMouseDown={() => reopen()}
             onInput={(event) => {
               const typed = event.currentTarget.value;
               setDraft(typed);
@@ -344,6 +357,7 @@ export function AssetsSearchBar(props: {
               // Trash and Starred filter their own lists as you type; Assets
               // only offers suggestions until Enter sends the words.
               if (props.live) props.onCommit(typed);
+              else props.native?.suggest?.(typed);
               // Emptied by hand: back to the folder, as the clear button does.
               else if (!typed.trim() && props.value) {
                 setSearchSubmitted(false);

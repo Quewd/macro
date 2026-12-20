@@ -19,7 +19,7 @@ import {
 } from '@queries/soup/items';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import { startOfDay } from 'date-fns';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type {
   DriveListSource,
   DriveSelection,
@@ -264,8 +264,12 @@ export function createDriveDataSource(options: {
   const matchesFacets = (entity: EntityData) =>
     testFacets(selection().facets, DRIVE_FACETS, entity, facetContext());
 
-  const localPool = createMemo(() => {
-    const attachmentScoped = selection().scope !== 'all';
+  /** The search context's entities a search over `current` may list. */
+  const poolFor = (
+    pool: ReturnType<NonNullable<typeof entityPool>> | undefined,
+    current: DriveSelection
+  ) => {
+    const attachmentScoped = current.scope !== 'all';
 
     const admittedDocuments = new Set<string>();
 
@@ -275,9 +279,9 @@ export function createDriveDataSource(options: {
       }
     }
 
-    return (entityPool?.() ?? []).filter(({ data: entity }) => {
+    return (pool ?? []).filter(({ data: entity }) => {
       if (
-        !driveEntityMatchesLocation(entity, selection(), userId(), {
+        !driveEntityMatchesLocation(entity, current, userId(), {
           allowCrossOwnerCreatorFilter: allowCrossOwnerCreatorFilter(),
         })
       )
@@ -289,7 +293,9 @@ export function createDriveDataSource(options: {
       // established by this exact scoped query, never another view's cache.
       return admittedDocuments.has(entity.id);
     });
-  });
+  };
+
+  const localPool = createMemo(() => poolFor(entityPool?.(), selection()));
 
   const isDedicatedTab = () => {
     const loc = selection().location;
@@ -311,6 +317,54 @@ export function createDriveDataSource(options: {
         facetContext: facetContext(),
         allowCrossOwnerCreatorFilter: allowCrossOwnerCreatorFilter(),
       }),
+  });
+
+  // The search box's suggestions: the same search Enter runs, on the words
+  // still being typed, without touching the list on screen.
+  const [suggestText, setSuggestText] = createSignal('');
+  // Inside a folder the suggestions still reach all of Assets, as Google
+  // Drive's box does; a tab keeps its own scope.
+  const suggestSelection = (): DriveSelection => {
+    const current = selection();
+    return {
+      ...current,
+      location:
+        current.location.kind === 'folder'
+          ? { kind: 'tab', tab: 'owned' }
+          : current.location,
+      search: suggestText(),
+    };
+  };
+  const suggestEntityPool = useOptionalSearchContext()?.entityPool(() =>
+    Boolean(suggestText().trim())
+  );
+  const suggestPool = createMemo(() =>
+    poolFor(suggestEntityPool?.(), suggestSelection())
+  );
+  const suggestSearch = createSearchState({
+    surface: () => 'drive',
+    text: suggestText,
+    enabled: () => facetsReady() && !isDedicatedTab(),
+    localPool: suggestPool,
+    buildRequest: (request) =>
+      buildDriveSearchRequest({
+        ...request,
+        selection: suggestSelection(),
+        userId: userId(),
+        facetContext: facetContext(),
+        allowCrossOwnerCreatorFilter: allowCrossOwnerCreatorFilter(),
+      }),
+  });
+  const suggestions = createMemo<EntityData[]>(() => {
+    if (!suggestSearch.isSearching() || !facetsReady()) return [];
+    const current = suggestSelection();
+    return suggestSearch.data().filter(
+      (entity) =>
+        driveEntityMatchesLocation(entity, current, userId(), {
+          trustFolderMembership: true,
+          allowCrossOwnerCreatorFilter: allowCrossOwnerCreatorFilter(),
+        }) && matchesFacets(entity)
+    );
   });
 
   // Search indexes no databases or forms: while searching, read this
@@ -504,6 +558,8 @@ export function createDriveDataSource(options: {
     },
 
     featuredIds: search.featuredIds,
+
+    suggest: { setText: setSuggestText, items: suggestions },
 
     deferInteractions: () => {
       if (search.isSearching()) return search.isLocalSearchSettling();

@@ -360,7 +360,11 @@ test('search results scroll to their last row', async ({
   browserName,
 }) => {
   await page.getByRole('button', { name: 'Search Assets' }).click();
-  await page.locator('[data-drive-mobile-search-input]').fill('Weekly');
+  const bar = page.locator(
+    '[data-drive-mobile-search] [data-assets-search-input]'
+  );
+  await bar.fill('Weekly');
+  await bar.press('Enter');
   await expect(
     content(page).getByText('Weekly Metrics Report #40')
   ).toBeAttached();

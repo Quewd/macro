@@ -39,6 +39,14 @@ export type DriveListSource = ListDataSource<DriveListItem> & {
    * `loadMore` only reads a failed section again.
    */
   sharedSections?: Accessor<readonly DriveSharedSection[] | undefined>;
+  /**
+   * The search box's suggestions: what the same search finds for words still
+   * being typed, read apart from the list so the page stays put.
+   */
+  suggest?: {
+    setText: (text: string) => void;
+    items: Accessor<readonly EntityData[]>;
+  };
 };
 
 export type DriveSelection = Pick<

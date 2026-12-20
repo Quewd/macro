@@ -970,8 +970,18 @@ function DriveRedesignFixture() {
     );
   });
 
+  // As the data source: the search box's suggestions search all of Assets
+  // for the words still being typed, apart from the list.
+  const [suggestText, setSuggestText] = createSignal('');
+  const suggestItems = createMemo(() => {
+    const term = suggestText().trim().toLocaleLowerCase();
+    if (!term) return [];
+    return docs().filter((doc) => doc.name.toLocaleLowerCase().includes(term));
+  });
+
   const source: DriveListSource = {
     items: mainItems,
+    suggest: { setText: setSuggestText, items: suggestItems },
     isLoading: () => false,
     isFetching: () => false,
     isLoadingMore: () => false,

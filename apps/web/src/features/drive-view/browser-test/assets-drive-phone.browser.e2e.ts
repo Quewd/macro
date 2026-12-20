@@ -38,7 +38,24 @@ test('phone: search the library, open a folder from it, long press for Rename an
   page,
 }) => {
   await page.getByRole('button', { name: 'Search Assets' }).click();
-  await page.locator('[data-drive-mobile-search-input]').fill('sample studio');
+  const bar = page.locator(
+    '[data-drive-mobile-search] [data-assets-search-input]'
+  );
+  const panel = page.locator('[data-assets-search-panel]');
+
+  // A tap opens the same panel as the desktop: Type, Owner, Date.
+  await expect(bar).toBeFocused();
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('[data-assets-search-chip]')).toHaveCount(3);
+  await shot(page, 'phone-search-panel-on-tap');
+
+  // Typing fills the panel only; Enter brings the results.
+  await bar.fill('sample studio');
+  await expect(panel.locator('[data-suggestion]').first()).toBeVisible();
+  await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await shot(page, 'phone-search-typing');
+  await bar.press('Enter');
+  await expect(panel).toHaveCount(0);
   const hits = page.locator('[data-quewd-search-hit]');
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await shot(page, 'phone-search');

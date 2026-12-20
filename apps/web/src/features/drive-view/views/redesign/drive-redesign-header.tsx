@@ -6,7 +6,6 @@ import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { EntityData } from '@entity';
 import ShareIcon from '@icon/share.svg';
 import ColumnsIcon from '@icon/system/regular/columns.svg';
 import DotsIcon from '@icon/system/regular/dots-three.svg';
@@ -22,26 +21,16 @@ import {
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import { folderAncestors } from '../../core/folder-tree';
-import {
-  matchSearchCandidates,
-  type SearchCandidate,
-} from '../../core/search-suggestions';
 import { driveTabTitle } from '../shared/drive-tab-title';
-import {
-  folderToProjectEntity,
-  useDriveDisplayItems,
-} from '../shared/use-drive-display-items';
+import { useAssetsSearchNative } from '../shared/use-assets-search-native';
+import { folderToProjectEntity } from '../shared/use-drive-display-items';
 import { useImportedFolders } from '../shared/use-imported-folders';
 import { DriveActiveFilters, DriveControlsMenu } from './drive-filter-bar';
-
-/** The app's own items offered under the search box. */
-const NATIVE_SUGGEST_MAX = 6;
 
 export function DriveRedesignHeader(props: {
   onStartInlineFolder: () => void;
 }) {
   const { state, sidebar, actions } = useDriveView();
-  const display = useDriveDisplayItems();
   const { inlineEdit, host, registerFocusSearch } = useDriveRedesign();
   const panel = useSplitPanelOrThrow();
   const createDropTarget = createFolderDropTargets({
@@ -152,32 +141,7 @@ export function DriveRedesignHeader(props: {
     return t('drive.searchInAssets');
   };
 
-  // While words are typed the page stays put, so the app's own suggestions
-  // come from every folder's name and the items already on screen.
-  let lastNativeQuery = '';
-  const nativeMatches = (query: string) => {
-    lastNativeQuery = query;
-    const candidates: SearchCandidate<EntityData>[] = [
-      ...sidebar.folders().map((folder) => ({
-        id: folder.id,
-        name: folder.name,
-        isFolder: true,
-        item: folderToProjectEntity(folder),
-      })),
-      ...display.items().map((row) => ({
-        id: row.id,
-        name: row.entity.name,
-        isFolder: row.isFolder,
-        item: row.entity,
-      })),
-    ];
-    return matchSearchCandidates(query, candidates, NATIVE_SUGGEST_MAX).map(
-      (match) => ({
-        hit: { id: match.id, name: match.name, isFolder: match.isFolder },
-        entity: match.item,
-      })
-    );
-  };
+  const native = useAssetsSearchNative();
 
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
@@ -363,17 +327,7 @@ export function DriveRedesignHeader(props: {
         live={isTrash() || isStarred()}
         placeholder={searchPlaceholder()}
         onCommit={state.setSearch}
-        native={{
-          hits: (query) => nativeMatches(query).map((match) => match.hit),
-          open: (id) => {
-            const found = nativeMatches(lastNativeQuery).find(
-              (match) => match.hit.id === id
-            );
-            if (!found) return;
-            actions.openEntity(found.entity);
-            if (found.hit.isFolder) state.setSearch('');
-          },
-        }}
+        native={native}
         registerFocus={(focus) => {
           focusSearchFn = focus;
         }}
