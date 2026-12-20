@@ -486,10 +486,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
                 disabled={!canDeleteTeam() || deleteTeamMutation.isPending}
                 onClick={handleDeleteTeam}
               >
-                <Show
-                  when={deleteTeamMutation.isPending}
-                  fallback="Delete"
-                >
+                <Show when={deleteTeamMutation.isPending} fallback="Delete">
                   <SpinnerIcon class="size-4 animate-spin" />
                 </Show>
               </Button>

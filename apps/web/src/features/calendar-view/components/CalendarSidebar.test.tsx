@@ -484,9 +484,7 @@ describe('calendar source groups', () => {
     expect(member.closest('[data-view-sidebar-branch]')).not.toBeNull();
     expect(member).toHaveProperty('checked', true);
     expect(member).toHaveProperty('disabled', true);
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Out of office' })
-    );
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Out of office' }));
     expect(member).toHaveProperty('disabled', false);
     fireEvent.click(member);
     expect(setSourcesVisibility).toHaveBeenLastCalledWith(
@@ -504,9 +502,7 @@ describe('calendar source groups', () => {
       'checked',
       true
     );
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Out of office' })
-    );
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Out of office' }));
     expect(screen.getByRole('checkbox', { name: 'Teammate 2' })).toHaveProperty(
       'checked',
       true

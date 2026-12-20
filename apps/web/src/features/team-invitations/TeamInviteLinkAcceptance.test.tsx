@@ -127,7 +127,7 @@ describe('TeamInviteLinkAcceptance', () => {
     render(() => <TeamInviteLinkAcceptance token="abc-123" />);
 
     expect(screen.getByRole('heading', { name: 'Join Acme' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept invite' }));
 
     await waitFor(() =>
       expect(state.join).toHaveBeenCalledWith({ token: 'abc-123' })
@@ -153,7 +153,7 @@ describe('TeamInviteLinkAcceptance', () => {
       </>
     ));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept invite' }));
 
     await waitFor(() => expect(state.join).toHaveBeenCalledOnce());
     expect(screen.queryByText(/Joining ends your/)).toBeNull();
@@ -178,7 +178,7 @@ describe('TeamInviteLinkAcceptance', () => {
         </>
       ));
 
-      fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Accept invite' }));
       expect(
         await screen.findByText('Joining ends your Premium plan')
       ).toBeTruthy();
@@ -211,7 +211,7 @@ describe('TeamInviteLinkAcceptance', () => {
       </>
     ));
 
-    const join = screen.getByRole('button', { name: 'Join Team' });
+    const join = screen.getByRole('button', { name: 'Accept invite' });
     fireEvent.click(join);
     fireEvent.click(join);
     expect(
@@ -234,7 +234,7 @@ describe('TeamInviteLinkAcceptance', () => {
     expect(
       screen.getByRole('heading', { name: 'Invite Link Not Valid' })
     ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Join Team' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accept invite' })).toBeNull();
   });
 
   it('keeps a loaded team joinable when a refetch fails', () => {
@@ -244,7 +244,7 @@ describe('TeamInviteLinkAcceptance', () => {
     ]);
     render(() => <TeamInviteLinkAcceptance token="abc-123" />);
 
-    expect(screen.getByRole('button', { name: 'Join Team' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Accept invite' })).toBeTruthy();
   });
 
   it("doesn't call a link invalid when it only failed to load", () => {
@@ -266,7 +266,7 @@ describe('TeamInviteLinkAcceptance', () => {
     render(() => <TeamInviteLinkAcceptance token="abc-123" />);
 
     expect(
-      screen.getByRole('heading', { name: 'Already on Another Team' })
+      screen.getByRole('heading', { name: 'Already a member elsewhere' })
     ).toBeTruthy();
   });
 
@@ -278,7 +278,7 @@ describe('TeamInviteLinkAcceptance', () => {
     expect(
       screen.getByRole('heading', { name: 'Already on Team Acme' })
     ).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Join Team' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Accept invite' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Go home' }));
     expect(state.navigate).toHaveBeenCalledWith('/');
   });
@@ -301,7 +301,7 @@ describe('TeamInviteLinkAcceptance', () => {
     state.currentTeamPaused = true;
     render(() => <TeamInviteLinkAcceptance token="abc-123" />);
 
-    expect(screen.getByRole('button', { name: 'Join Team' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Accept invite' })).toBeTruthy();
     expect(
       screen.queryByRole('heading', { name: 'Already on Team Acme' })
     ).toBeNull();
@@ -343,7 +343,7 @@ describe('TeamInviteLinkAcceptance', () => {
 
     state.currentTeamLoading = false;
     state.changed();
-    expect(screen.getByRole('button', { name: 'Join Team' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Accept invite' })).toBeTruthy();
     expect(view.settled()).toBe(true);
   });
 

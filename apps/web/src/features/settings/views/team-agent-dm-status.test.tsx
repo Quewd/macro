@@ -64,7 +64,7 @@ it('a removed agent teammate (its account deactivated) says so in the header, an
     document.querySelector('[data-agent-dm-chip="removed"]')?.textContent
   ).toBe('Removed');
   expect(screen.getByRole('status').textContent).toBe(
-    'Ada was removed from the team. You can still read this conversation.'
+    'Ada was removed. You can still read this conversation.'
   );
   expect(screen.queryByRole('textbox', { name: 'Message Ada' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();

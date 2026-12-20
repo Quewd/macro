@@ -1608,11 +1608,11 @@ describe('title row icons', () => {
     return document.querySelector('[data-view-shell-top-bar]')!;
   }
 
-  it('ends a desktop title row in More and Share', () => {
+  it('ends a desktop title row in Share, with no split-pane More menu', () => {
     measurement.touch = () => false;
     const bar = topBar();
     expect(bar.querySelector('[data-title-row-actions]')).not.toBeNull();
-    expect(bar.querySelector('[aria-label="More actions"]')).not.toBeNull();
+    expect(bar.querySelector('[aria-label="More actions"]')).toBeNull();
     expect(bar.querySelector('[aria-label="Share"]')).not.toBeNull();
   });
 

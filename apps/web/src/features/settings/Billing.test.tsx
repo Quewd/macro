@@ -447,7 +447,9 @@ it('asks the owner to approve the seat count PayPal bills when the team grew', (
       onSelectPlan={() => {}}
     />
   ));
-  expect(screen.getByText('Billed for 2 seats. Your team has 3.')).toBeTruthy();
+  expect(
+    screen.getByText('Billed for 2 seats. You have 3 members.')
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Update seats' }));
   expect(syncSeats).toHaveBeenCalledTimes(1);
 });

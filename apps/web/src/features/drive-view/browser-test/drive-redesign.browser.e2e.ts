@@ -923,7 +923,9 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await expect(page.getByText('Board Review Memo.md')).toBeVisible();
     await expect(page.getByText('API Migration Plan.md')).toHaveCount(0);
 
-    await mobileScopeTabs.getByText('Members & Channels', { exact: true }).click();
+    await mobileScopeTabs
+      .getByText('Members & Channels', { exact: true })
+      .click();
     await expect(page.getByText('API Migration Plan.md')).toBeVisible();
     await expect(page.getByText('Board Review Memo.md')).toHaveCount(0);
   });

@@ -106,7 +106,8 @@ export default {
   shareWithChannel: 'Share with channel',
   private: 'Private',
   keepPrivate: 'Keep private',
-  creatorTeamDescription: "Share with the people the creator shares with after the Qonnect.",
+  creatorTeamDescription:
+    'Share with the people the creator shares with after the Qonnect.',
   channelOnlyDescription: 'Only members of #{{channel}} can view them.',
   privateDescription: 'No automatic access.',
   afterCallEnds: 'After the Qonnect ends',

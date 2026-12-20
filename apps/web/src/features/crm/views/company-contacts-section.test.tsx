@@ -172,7 +172,7 @@ it('filters by email and keeps the search available with no results', () => {
   render(() => (
     <CompanyContactsSection company={{ id: 'co' } as CrmCompanyEntity} />
   ));
-  const search = screen.getByRole('textbox', { name: 'Search team' });
+  const search = screen.getByRole('textbox', { name: 'Search people' });
   fireEvent.input(search, { target: { value: 'procurement' } });
   expect(screen.queryByRole('button', { name: /Avery Chen/ })).toBeNull();
   screen.getByRole('button', { name: /procurement@example.com/ });
@@ -180,7 +180,7 @@ it('filters by email and keeps the search available with no results', () => {
   screen.getByText('No matching contacts.');
   fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
   screen.getByRole('button', { name: /Avery Chen/ });
-  expect(screen.getByRole('textbox', { name: 'Search team' })).toBe(search);
+  expect(screen.getByRole('textbox', { name: 'Search people' })).toBe(search);
 });
 
 it('excludes hidden contacts from an admin response, including search matches', () => {
@@ -197,7 +197,7 @@ it('excludes hidden contacts from an admin response, including search matches', 
   ));
   screen.getByRole('button', { name: /Avery Chen/ });
   expect(screen.queryByRole('button', { name: /Removed person/ })).toBeNull();
-  fireEvent.input(screen.getByRole('textbox', { name: 'Search team' }), {
+  fireEvent.input(screen.getByRole('textbox', { name: 'Search people' }), {
     target: { value: 'Removed person' },
   });
   screen.getByText('No matching contacts.');
@@ -218,7 +218,7 @@ it('shows the rows the server matched for the typed search, narrowing only an ea
     },
   ];
   const typeSearch = () =>
-    fireEvent.input(screen.getByRole('textbox', { name: 'Search team' }), {
+    fireEvent.input(screen.getByRole('textbox', { name: 'Search people' }), {
       target: { value: ' İstanbul ' },
     });
 

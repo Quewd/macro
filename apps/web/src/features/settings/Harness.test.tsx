@@ -347,7 +347,7 @@ describe('Harness', () => {
     expect(screen.getByRole('heading', { name: 'iQ' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Cursor' })).toBeTruthy();
     expect(
-      screen.getByText(/Uses official Quewd tools and MCPs to get the job done/)
+      screen.getByText(/uses the built-in tools and MCPs to get the job done/)
     ).toBeTruthy();
   });
 
@@ -474,7 +474,7 @@ describe('Harness', () => {
     expect(screen.getByRole('img', { name: 'Connected' })).toBeTruthy();
     const row = screen.getByText('Dev box').closest('[data-runtime-row]');
     expect(row?.textContent).toMatch(
-      /Team machine · 2 requests · Last connected /
+      /Shared machine · 2 requests · Last connected /
     );
     expect(
       screen.queryByRole('switch', { name: /bypass|Don't ask/ })

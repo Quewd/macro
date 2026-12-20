@@ -245,8 +245,7 @@ export default {
     "Members see when you're busy, and your time off without a title.",
   sharingDetailsDescription:
     'Members see your time off titles, and their agents can read your events, except private ones.',
-  sharingNothingDescription:
-    "Members don't see your availability or time off.",
+  sharingNothingDescription: "Members don't see your availability or time off.",
   sharingLoadFailed: 'Couldn’t load your sharing setting.',
   sharingSaveFailed: 'Couldn’t update calendar sharing',
   teamSharing: 'Sharing',

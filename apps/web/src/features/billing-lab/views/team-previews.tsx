@@ -86,7 +86,7 @@ export function TeamInvitePreview(props: { lab: BillingLab }) {
             }
           >
             <InviteAction
-              label="Join"
+              label="Accept invite"
               pending={lab.pending()}
               disabled={lab.pending()}
               onClick={() => fireAndForget(join(), 'billing-lab')}

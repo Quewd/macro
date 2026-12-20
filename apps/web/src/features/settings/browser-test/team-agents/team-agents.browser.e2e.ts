@@ -926,7 +926,7 @@ test("removing an agent from its DM's failed setup leaves the DM to read, with n
   expect(backend.removed).toEqual([ADA]);
 
   await expect(dm.locator('[data-agent-dm-removed]')).toHaveText(
-    'Ada was removed from the team. You can still read this conversation.'
+    'Ada was removed. You can still read this conversation.'
   );
   await expect(dm.locator('[data-dm-composer]')).toHaveCount(0);
   await screenshot(page, testInfo, 'dm-removed-from-setup');
@@ -1167,7 +1167,7 @@ test('a DM with a removed agent teammate says it was removed, and has no compose
   const dm = page.getByRole('region', { name: 'Direct message' });
   // A note in the composer's place: the conversation stays to read.
   await expect(dm.locator('[data-agent-dm-removed]')).toHaveText(
-    'Ada was removed from the team. You can still read this conversation.'
+    'Ada was removed. You can still read this conversation.'
   );
   await expect(dm.locator('[data-dm-composer]')).toHaveCount(0);
   await expect(dm.locator('[data-agent-dm-status]')).toHaveCount(0);
@@ -1479,9 +1479,7 @@ test('only the owner changes roles, and nobody removes themselves', async ({
     { name: /^Member/ }
   );
   await expect(memberRole).toHaveAttribute('aria-disabled', 'true');
-  await expect(memberRole).toContainText(
-    'Only the owner can change roles'
-  );
+  await expect(memberRole).toContainText('Only the owner can change roles');
   await closeRowMenu(page, member);
   const self = await openRowMenu(page, testInfo, 'lee@example.com');
   await expect(rowAction(self, testInfo, /^Remove from team/)).toContainText(

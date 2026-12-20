@@ -193,7 +193,7 @@ it('warns before joining ends a Premium plan, then joins the paying team', async
     </>
   ));
 
-  fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept invite' }));
   expect(
     await screen.findByText('Joining ends your Premium plan')
   ).toBeTruthy();
@@ -213,7 +213,7 @@ it('keeps the plan when the warning is canceled', async () => {
     </>
   ));
 
-  fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Accept invite' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
   await waitFor(() =>
     expect(screen.queryByText('Joining ends your Premium plan')).toBeNull()

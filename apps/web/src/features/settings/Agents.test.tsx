@@ -548,9 +548,7 @@ describe('Agents', () => {
     expect(
       within(list).queryByRole('button', { name: 'Delete iQ' })
     ).toBeNull();
-    expect(
-      within(list).queryByRole('button', { name: 'Edit iQ' })
-    ).toBeNull();
+    expect(within(list).queryByRole('button', { name: 'Edit iQ' })).toBeNull();
   });
 
   it('shows loading and error states in the agent list', () => {

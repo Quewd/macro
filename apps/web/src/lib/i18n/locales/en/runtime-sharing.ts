@@ -11,7 +11,7 @@ export default {
     other: '{{count}} requests',
   },
   yourRuntimes: 'Your machines',
-  teammatesRuntimes: "Members’ machines",
+  teammatesRuntimes: 'Members’ machines',
   teammatesRuntimesHint:
     'Machines other members own. Ask an owner for access to run agents on one.',
   yourAccess: 'Your access: {{access}}',

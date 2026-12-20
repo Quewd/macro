@@ -139,8 +139,7 @@ export function TeamInviteLinkSection(props: {
           <div class="text-sm font-medium text-ink">Invite link</div>
           <div class="text-sm text-ink-muted">
             <Show when={!unknown()} fallback="Couldn't load the invite link.">
-              Anyone with the link can join. Paste it in Slack or an
-              email.
+              Anyone with the link can join. Paste it in Slack or an email.
             </Show>
           </div>
         </div>

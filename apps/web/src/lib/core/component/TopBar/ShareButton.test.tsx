@@ -1160,7 +1160,9 @@ describe('call team sharing', () => {
     mountCallShare();
 
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Set Members’ access level NONE' })
+      await screen.findByRole('button', {
+        name: 'Set Members’ access level NONE',
+      })
     );
 
     await vi.waitFor(() =>
@@ -1820,9 +1822,12 @@ describe('pipeline sharing', () => {
     );
     const { toast } = await import('@core/component/Toast/Toast');
     await vi.waitFor(() =>
-      expect(toast.alert).toHaveBeenCalledWith('Couldn’t change team access', {
-        subtext: 'Try again',
-      })
+      expect(toast.alert).toHaveBeenCalledWith(
+        'Couldn’t change members’ access',
+        {
+          subtext: 'Try again',
+        }
+      )
     );
     expect(control.getAttribute('data-value')).toBe('NONE');
     expect(toast.success).not.toHaveBeenCalled();

@@ -352,9 +352,7 @@ export function ConversationCard(props: ConversationCardProps) {
         <ChannelAvatar channel={props.channel} size="lg" />
         <div class="min-w-0 flex-1 overflow-hidden">
           <span class="flex min-w-0 items-center gap-2">
-            <span
-              class="min-w-0 flex-1 truncate text-sm font-bold text-ink"
-            >
+            <span class="min-w-0 flex-1 truncate text-sm font-bold text-ink">
               {props.channel.name}
             </span>
             <ChannelMutedIndicator
@@ -373,9 +371,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   label={formatDetailedTimestamp(createdAt())}
                   placement="top"
                 >
-                  <span
-                    class="shrink-0 text-xs text-ink-extra-muted"
-                  >
+                  <span class="shrink-0 text-xs text-ink-extra-muted">
                     {formatInboxTime(createdAt())}
                   </span>
                 </Tooltip>
@@ -385,9 +381,7 @@ export function ConversationCard(props: ConversationCardProps) {
           </span>
           <Show when={props.showLatestMessage !== false}>
             <Show when={hasMessageMetadata()}>
-              <span
-                class="flex min-w-0 items-center gap-2 text-xxs leading-4 text-ink-extra-muted"
-              >
+              <span class="flex min-w-0 items-center gap-2 text-xxs leading-4 text-ink-extra-muted">
                 <Show when={latestRootMessage()?.threadId}>
                   <span
                     class="flex shrink-0 items-center gap-1"
@@ -398,9 +392,7 @@ export function ConversationCard(props: ConversationCardProps) {
                   </span>
                 </Show>
                 <Show when={props.mentionedCurrentUser}>
-                  <span
-                    class="flex shrink-0 items-center gap-1 text-accent"
-                  >
+                  <span class="flex shrink-0 items-center gap-1 text-accent">
                     <AtIcon class="size-3" />
                     <span>Mentioned you</span>
                   </span>

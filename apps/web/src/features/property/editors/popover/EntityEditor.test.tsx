@@ -972,8 +972,7 @@ describe('people outside your team', () => {
         .closest('[data-entity-index]')
         ?.getAttribute('data-entity-index')
     );
-  const headedRow = () =>
-    screen.getByText('Not a member').nextElementSibling;
+  const headedRow = () => screen.getByText('Not a member').nextElementSibling;
 
   it.each([EntityEditor, EntitySheetEditor])(
     'lists people who can open the task under their own heading, between the team and agents',

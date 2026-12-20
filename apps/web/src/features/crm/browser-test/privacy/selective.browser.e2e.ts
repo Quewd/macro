@@ -107,9 +107,7 @@ for (const pending of ['policy-pending', 'policy-flag-pending']) {
     await expect(loading).toBeVisible();
     await expect(page.locator('[data-settings-page]')).toBeVisible();
     await expect(
-      page.getByText(
-        'Manage email sharing and shape your deal pipeline.'
-      )
+      page.getByText('Manage email sharing and shape your deal pipeline.')
     ).toBeVisible();
     expect(
       await loading.evaluate((element) =>

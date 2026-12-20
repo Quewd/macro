@@ -7,7 +7,7 @@ export default {
   powerOffFailed: "Couldn't turn it off.",
   releaseFailed: "Couldn't release the computer. Try again.",
   title: 'Quewd computers',
-  loadFailed: "Couldn’t load your shared computers. Try refreshing this page.",
+  loadFailed: 'Couldn’t load your shared computers. Try refreshing this page.',
   getComputer: 'Get a Quewd computer',
   continue: 'Continue',
   released: '{{name}} released',
@@ -187,7 +187,8 @@ export default {
   claudeOwnChoiceHint:
     'Sign in with Claude Pro or Max. Everyone with access uses this account on this computer.',
   claudeCreditsChoice: 'Quewd credits',
-  claudeCreditsChoiceHint: "Runs on Quewd's API key and your account's credits.",
+  claudeCreditsChoiceHint:
+    "Runs on Quewd's API key and your account's credits.",
   setupDoneTitle: '{{agent}} is ready',
   setupReadyBody: 'It runs on {{computer}}. Say hi to get started.',
   setupReadyBodyForAgent:
@@ -206,7 +207,7 @@ export default {
   setupFailedNotice: '{{computer}} couldn’t be set up',
   useForThisAgent: 'Use for this agent',
   done: 'Done',
-  getComputerValue: "A hosted computer where your agents run.",
+  getComputerValue: 'A hosted computer where your agents run.',
   getComputerValueShort: 'Hosted, always on',
   factAlwaysOn: 'Always on, never sleeps',
   factClaudePlans: 'Runs on your Claude plan or Quewd credits',

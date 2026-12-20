@@ -201,7 +201,9 @@ describe('section sharing changes', () => {
       },
       onConfirm,
     });
-    fireEvent.click(screen.getByRole('switch', { name: 'Shared with members' }));
+    fireEvent.click(
+      screen.getByRole('switch', { name: 'Shared with members' })
+    );
     const save = screen.getByRole('button', { name: 'Save section' });
     fireEvent.click(save);
     await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(1));

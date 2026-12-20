@@ -458,7 +458,10 @@ export function CreateTeamDialog(props: {
               }
               onClick={handleCreate}
             >
-              <Show when={createTeamMutation.isPending} fallback="Start sharing">
+              <Show
+                when={createTeamMutation.isPending}
+                fallback="Start sharing"
+              >
                 <SpinnerIcon class="size-4 animate-spin" />
               </Show>
             </Button>

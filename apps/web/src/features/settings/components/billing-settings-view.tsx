@@ -168,8 +168,8 @@ export function BillingSettingsView(props: {
                     }
                   >
                     <p class="text-ink-extra-muted text-xs">
-                      You're on the free plan. Only the owner can
-                      upgrade, and the upgrade covers every member.
+                      You're on the free plan. Only the owner can upgrade, and
+                      the upgrade covers every member.
                     </p>
                   </Match>
                   <Match

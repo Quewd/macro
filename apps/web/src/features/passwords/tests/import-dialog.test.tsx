@@ -778,7 +778,7 @@ it("groups the failures of a team whose vault isn't set up under that reason", a
   fireEvent.click(screen.getByRole('button', { name: 'Import 2 items' }));
   await screen.findByText('2 failed', undefined, { timeout: 5000 });
   expect(
-    screen.getByText("This team's vault isn't set up yet (2)")
+    screen.getByText("Your shared vault isn't set up yet (2)")
   ).toBeTruthy();
   expect(screen.queryByText(/couldn't save to the vault/)).toBeNull();
 });

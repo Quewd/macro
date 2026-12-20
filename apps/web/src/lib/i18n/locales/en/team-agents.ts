@@ -51,8 +51,7 @@ export default {
   dmSetupFailed: "{{name}} isn't running: setup failed.",
   dmOffline: "{{name}} isn't running: its computer is offline.",
   dmNotRunning: "{{name}} isn't running right now.",
-  dmRemoved:
-    '{{name}} was removed. You can still read this conversation.',
+  dmRemoved: '{{name}} was removed. You can still read this conversation.',
   dmSetupTitle: 'Setting up {{name}}',
   dmSetupBody:
     "Usually about 2 minutes. You can leave; it says hello here when it's ready.",

@@ -119,7 +119,7 @@ export function TeamInviteLinkAcceptance(props: { token: string }) {
           }
         >
           <InviteAction
-            label="Join"
+            label="Accept invite"
             pending={joining()}
             disabled={joining()}
             onClick={() => fireAndForget(join(), 'team-invite')}

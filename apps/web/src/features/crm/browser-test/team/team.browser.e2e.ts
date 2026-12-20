@@ -23,15 +23,15 @@ test('admin Team excludes removed rows and refreshes after navigating away to hi
   await expect(
     page.getByRole('button', { name: /Removed person/ })
   ).toHaveCount(0);
-  await page.getByRole('searchbox', { name: 'Search team' }).fill('removed');
+  await page.getByRole('searchbox', { name: 'Search people' }).fill('removed');
   await expect(page.getByText('No matching contacts.')).toBeVisible();
   // The server's answer for the search keeps the same empty state.
   await expect(page.getByLabel('Team reads')).toHaveText('2');
   await expect(page.getByText('No matching contacts.')).toBeVisible();
-  await page.getByRole('searchbox', { name: 'Search team' }).fill('');
+  await page.getByRole('searchbox', { name: 'Search people' }).fill('');
   await page.screenshot({ path: info.outputPath('team-before.png') });
   await visible.click();
-  await expect(page.getByRole('region', { name: 'Team' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'People' })).toHaveCount(0);
   await confirmVisibility(page, 'Archive');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByLabel('Contact identity')).toHaveText(
@@ -140,7 +140,9 @@ test('Team loads further pages as it scrolls, in the server order', async ({
       (_, index) => `Person ${String(index + 1).padStart(3, '0')}`
     )
   );
-  await page.getByRole('searchbox', { name: 'Search team' }).fill('person 11');
+  await page
+    .getByRole('searchbox', { name: 'Search people' })
+    .fill('person 11');
   await expect(people).toHaveCount(10);
   await expect(page.getByLabel('Team reads')).toHaveText('4');
   await expect(people).toHaveCount(10);

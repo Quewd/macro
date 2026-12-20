@@ -27,7 +27,6 @@ import {
   QUEWD_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
-import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -62,6 +61,7 @@ import {
   useAgentModelsQueries,
 } from '@queries/agents/models';
 import { useCursorApiKeyStatusQuery } from '@queries/auth/cursor-api-key';
+import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useConnectors } from '@queries/connectors';
 import { useRunnableHarnessesQuery } from '@queries/harnesses/harnesses';
 import {
