@@ -32,6 +32,7 @@ import {
   taskPropertySort,
   taskSortDirection,
 } from '../constants';
+import { taskDueWindowRanges } from '../core/task-card-face';
 import type {
   DateBucketBoundaries,
   TaskDatePredicate,
@@ -94,6 +95,22 @@ export const taskGroupByField = (
             { key: 'later', start: calendar.boundaries.day_eight, end: null },
           ],
           missingValueBucketKey: start ? 'no_start_date' : 'no_due_date',
+        },
+      };
+    }
+    case 'due_window': {
+      if (!calendar)
+        throw new Error('Date grouping requires date-bucket boundaries');
+      return {
+        type: 'property',
+        propertyDefinitionId: SYSTEM_PROPERTY_IDS.DUE_DATE,
+        bucketing: {
+          type: 'date_ranges',
+          ranges: taskDueWindowRanges(
+            calendar.boundaries.today,
+            calendar.windowClock ?? Date.parse(calendar.boundaries.today)
+          ),
+          missingValueBucketKey: 'no_due_date',
         },
       };
     }

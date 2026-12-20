@@ -27,7 +27,11 @@ export function createTaskGanttQueries(options: {
 }) {
   const grouping = () => {
     const group = options.grouping();
-    return group === 'none' || group === 'date' || group === 'start_date'
+    // Due windows move with the clock: no lane to drag a bar into.
+    return group === 'none' ||
+      group === 'date' ||
+      group === 'start_date' ||
+      group === 'due_window'
       ? undefined
       : group;
   };

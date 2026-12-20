@@ -42,6 +42,7 @@ export const tasksTabSearch = {
         'project',
         'date',
         'due_date',
+        'due_window',
         'start_date',
       ])
       .optional(),

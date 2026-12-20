@@ -68,6 +68,7 @@ import {
 } from 'solid-js/store';
 import { TASK_DEFAULT_GROUP_BY } from './constants';
 import { toTaskBoardGrouping } from './core/task-board';
+import { taskListGroupBy } from './core/task-card-face';
 import type { DateBucketBoundaries } from './core/task-due-date';
 import { isProjectTab } from './core/task-navigation';
 import type { TaskFacetContext } from './filters/task-facets';
@@ -320,7 +321,9 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     },
     get groupBy() {
       if (state.layout !== 'board') {
-        return viewSettings.groupBy;
+        // Lists never group by priority: a saved Priority grouping opens as
+        // due windows.
+        return taskListGroupBy(viewSettings.groupBy);
       }
 
       return toTaskBoardGrouping(viewSettings.groupBy);

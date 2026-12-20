@@ -22,6 +22,7 @@ export type TaskGroupBy =
   | 'project'
   | 'date'
   | 'due_date'
+  | 'due_window'
   | 'start_date';
 
 export type TaskSortId =

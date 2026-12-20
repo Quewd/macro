@@ -28,6 +28,7 @@ const taskGroupBySchema = z.enum([
   'project',
   'date',
   'due_date',
+  'due_window',
   'start_date',
 ]);
 
@@ -102,7 +103,7 @@ const tasksEntryStateSchemaWithDefaults = z.object({
   calendarPeriod: z.enum(['month', 'week']).catch('month').default('month'),
   tab: taskTabSchema.default('my-tasks'),
   search: z.string().default(''),
-  groupBy: taskGroupBySchema.default('priority'),
+  groupBy: taskGroupBySchema.default('due_window'),
   sort: taskSortSchema.default([{ id: 'updated_at' }]),
   facets: taskFacetsSchema.default(
     normalizeFacetSelection(DEFAULT_TASK_FACET_SELECTION)
@@ -120,7 +121,7 @@ const DEFAULT_TASKS_ENTRY_STATE = {
   calendarPeriod: 'month',
   tab: 'my-tasks',
   search: '',
-  groupBy: 'priority',
+  groupBy: 'due_window',
   sort: [{ id: 'updated_at' }],
   facets: normalizeFacetSelection(DEFAULT_TASK_FACET_SELECTION),
   collapsedGroupIds: [],

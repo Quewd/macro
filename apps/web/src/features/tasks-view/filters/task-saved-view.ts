@@ -95,6 +95,7 @@ const groupBySchema = z.enum([
   'project',
   'date',
   'due_date',
+  'due_window',
   'start_date',
 ]);
 const sortItemSchema = z

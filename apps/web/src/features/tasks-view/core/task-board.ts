@@ -32,6 +32,8 @@ export function toTaskBoardGrouping(groupBy: TaskGroupBy): TaskBoardGrouping {
       'due_date',
       (grouping) => grouping
     )
+    // The list's due windows show as the board's Due date lanes.
+    .with('due_window', () => 'due_date' as const)
     .exhaustive();
 }
 

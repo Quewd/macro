@@ -24,13 +24,15 @@ export const EMPTY_GROUP_PROPERTY_IDS: Partial<Record<TaskGroupBy, string>> = {
   assignee: SYSTEM_PROPERTY_IDS.ASSIGNEES,
   date: SYSTEM_PROPERTY_IDS.DUE_DATE,
   due_date: SYSTEM_PROPERTY_IDS.DUE_DATE,
+  due_window: SYSTEM_PROPERTY_IDS.DUE_DATE,
   start_date: SYSTEM_PROPERTY_IDS.START_DATE,
 };
 
 /** The group of tasks without the date a date grouping buckets by. */
 export function isNoDateGroup(groupBy: TaskGroupBy, groupId: string) {
   return (
-    (groupBy === 'due_date' && groupId === 'no_due_date') ||
+    ((groupBy === 'due_date' || groupBy === 'due_window') &&
+      groupId === 'no_due_date') ||
     (groupBy === 'start_date' && groupId === 'no_start_date')
   );
 }

@@ -67,9 +67,9 @@ export const TASK_TABS: TaskTabItem[] = [
 ];
 
 export const TASK_DEFAULT_GROUP_BY: Record<TasksTab, TaskGroupBy> = {
-  'my-tasks': 'priority',
+  'my-tasks': 'due_window',
   'created-by-me': 'status',
-  'team-tasks': 'priority',
+  'team-tasks': 'due_window',
   projects: 'status',
   'my-projects': 'status',
   'created-projects': 'status',
@@ -81,10 +81,10 @@ export const TASK_GROUP_OPTIONS: {
 }[] = [
   { id: 'none', label: 'None' },
   { id: 'status', label: 'Status' },
-  { id: 'priority', label: 'Priority' },
   { id: 'assignee', label: 'Assignee' },
   { id: 'project', label: 'Project' },
   { id: 'date', label: 'Date' },
+  { id: 'due_window', label: 'Due window' },
   { id: 'due_date', label: 'Due date' },
   { id: 'start_date', label: 'Start date' },
 ];

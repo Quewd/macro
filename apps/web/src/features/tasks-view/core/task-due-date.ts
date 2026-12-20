@@ -1,6 +1,7 @@
 import { TZDate } from '@date-fns/tz';
 import { addDays, format, isMatch, parse, startOfDay } from 'date-fns';
 import { match } from 'ts-pattern';
+import { taskDueWindowClock } from './task-card-face';
 
 export const TASK_DUE_DATE_BUCKETS = [
   { id: 'overdue', label: 'Overdue' },
@@ -26,6 +27,11 @@ export type DateBucketBoundaries = {
     day_two: string;
     day_eight: string;
   };
+  /**
+   * The due windows' clock (`taskDueWindowClock`): now, rounded up to the
+   * hour. Absent on hand-built boundaries, where the windows start at today.
+   */
+  windowClock?: number;
 };
 
 export type TaskDatePredicate =
@@ -47,6 +53,7 @@ export function createDateBucketBoundaries(
       day_two: utc(2),
       day_eight: utc(8),
     },
+    windowClock: taskDueWindowClock(now.getTime()),
   };
 }
 

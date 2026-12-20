@@ -29,6 +29,7 @@ import { type SoupEntityFilter, useSoupItemsQuery } from '@queries/soup/items';
 import type { TagSetResponse } from '@service-properties/generated/schemas/tagSetResponse';
 import { type Accessor, createMemo } from 'solid-js';
 import { sortTasks } from '../constants';
+import { taskDueWindowLabel } from '../core/task-card-face';
 import {
   type DateBucketBoundaries,
   TASK_DUE_DATE_BUCKETS,
@@ -172,6 +173,7 @@ function dateGroupLabel(
   groupBy: TasksViewState['groupBy'],
   key: string
 ): string | undefined {
+  if (groupBy === 'due_window') return taskDueWindowLabel(key);
   const buckets =
     groupBy === 'due_date'
       ? TASK_DUE_DATE_BUCKETS

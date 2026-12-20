@@ -15,7 +15,11 @@ export function createDateBucketBoundariesSignal(
   const refresh = () => {
     const next = current();
     const previous = calendar();
-    if (next.today !== previous.today || next.timeZone !== previous.timeZone)
+    if (
+      next.today !== previous.today ||
+      next.timeZone !== previous.timeZone ||
+      next.windowClock !== previous.windowClock
+    )
       setCalendar(next);
     clearTimeout(midnight);
     midnight = setTimeout(
