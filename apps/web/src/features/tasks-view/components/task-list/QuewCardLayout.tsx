@@ -241,7 +241,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   const dateText = () => taskCardDateText(deadline(), dueHasTime(), timeZone());
   const dueTone = () => {
     const c = clock();
-    if (c.state !== 'running' && c.state !== 'late') return c.tone;
+    if ('tone' in c) return c.tone;
     return c.state === 'late' ? 'late' : 'normal';
   };
 
