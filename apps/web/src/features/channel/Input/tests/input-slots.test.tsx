@@ -827,13 +827,24 @@ describe('Input slots', () => {
     );
   });
 
-  it('disables send when the input is empty', () => {
+  it("shows the Yap wave in Send's place while the input is empty", () => {
     render(() => <ChannelInput input={{ ...baseInput, value: '   ' }} />);
+
+    expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Yap' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Start dictation' })
+    ).toBeTruthy();
+  });
+
+  it('shows Send, not the Yap wave, once the input has text', () => {
+    render(() => <ChannelInput input={{ ...baseInput, value: 'hello' }} />);
 
     expect(screen.getByRole('button', { name: 'Send message' })).toHaveProperty(
       'disabled',
-      true
+      false
     );
+    expect(screen.queryByRole('button', { name: 'Yap' })).toBeNull();
   });
 
   it('exposes send through the input handle', async () => {

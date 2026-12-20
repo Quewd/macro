@@ -3,28 +3,33 @@ import type { ProcessedTranscript } from '@app/features/yap/primitives/process-t
 import { Telemetry } from '@quewd/observability';
 import type { LexicalEditor } from 'lexical';
 import { $getRoot, COMMAND_PRIORITY_LOW, FOCUS_COMMAND } from 'lexical';
-import { onCleanup, onMount } from 'solid-js';
+import { createSignal, onCleanup, onMount } from 'solid-js';
 import { isDictationAvailable } from './availability';
 import { AudioRecorder, audioRecorder } from './browser/audio-recorder';
+import type { DictationController } from './core/types';
 import { recordDictation } from './history';
 import { clearHoldToTalkTarget, setHoldToTalkTarget } from './hold-to-talk';
 import { clearNotesOnDraftChange } from './primitives/clear-on-draft-change';
 import { createRecordedDictation } from './primitives/create-recorded-dictation';
 import { transcribeVoice } from './voice-transcribe';
 
-/** Append plain speech without reparsing or replacing the existing rich draft. */
+/** A composer's dictation: the mic dictates words, the wave button Yaps them. */
+export type ComposerDictation = DictationController & {
+  /** Record, then Yap what was said into the box. */
+  startYap(): Promise<void>;
+};
+
+/**
+ * Append speech without reparsing or replacing the existing rich draft. The
+ * mic (`start`, and the hold-to-talk key) puts in the words as spoken; the
+ * wave button (`startYap`) puts in their Yap. Each tap fixes its own mode, so
+ * there is no Plain / Yap switch to set.
+ */
 export function createComposerDictation(
   editor: () => LexicalEditor,
   options: {
     /** Offer the mic on touch devices too (iQ's composers). */
     allowTouch?: boolean;
-    /** What to do with the transcript; plain when omitted. */
-    mode?: () => VoiceMode;
-    /**
-     * Assist writes a prompt for iQ, so only iQ's composers allow it. Elsewhere
-     * (a DM, a channel) it falls back to Yap and never posts a prompt to people.
-     */
-    allowAssist?: boolean;
     /** Runs before recording starts, e.g. the AI-provider consent gate. */
     gate?: (run: () => void, cancel: () => void) => void;
     /** Skills iQ can use, named in the Assist prompt. */
@@ -32,7 +37,9 @@ export function createComposerDictation(
     /** After the text is in the box (Assist can send it on). */
     onProcessed?: (result: ProcessedTranscript, mode: VoiceMode) => void;
   } = {}
-) {
+): ComposerDictation {
+  // The mode of the recording in progress, set by the button that started it.
+  const [take, setTake] = createSignal<VoiceMode>('plain');
   let lastProcessed:
     | { result: ProcessedTranscript; mode: VoiceMode }
     | undefined;
@@ -47,19 +54,14 @@ export function createComposerDictation(
     transcribe: async (audio, signal, trace) => {
       lastProcessed = undefined;
       const done = await transcribeVoice(audio, signal, trace, {
-        mode: options.mode,
-        allowAssist: options.allowAssist,
+        mode: take,
         skills: options.skills,
       });
       lastProcessed = done.processed;
       return done.text;
     },
     onConfirm: (text: string) => {
-      const chosen = options.mode?.() ?? 'plain';
-      recordDictation(
-        text,
-        chosen === 'assist' && !options.allowAssist ? 'yap' : chosen
-      );
+      recordDictation(text, take());
       editor().update(
         () => {
           const root = $getRoot();
@@ -96,6 +98,18 @@ export function createComposerDictation(
           ),
       }
     : dictation;
+  const noted = clearNotesOnDraftChange(gated, editor);
+  const controller: ComposerDictation = {
+    ...noted,
+    start: () => {
+      setTake('plain');
+      return noted.start();
+    },
+    startYap: () => {
+      setTake('yap');
+      return noted.start();
+    },
+  };
   // The hold-to-talk key records into the composer last focused. The editor
   // exists only once mounted, so the focus hook waits for it.
   onMount(() => {
@@ -104,7 +118,7 @@ export function createComposerDictation(
       unregister = editor().registerCommand(
         FOCUS_COMMAND,
         () => {
-          setHoldToTalkTarget(gated);
+          setHoldToTalkTarget(controller);
           return false;
         },
         COMMAND_PRIORITY_LOW
@@ -114,8 +128,8 @@ export function createComposerDictation(
     }
     onCleanup(() => {
       unregister?.();
-      clearHoldToTalkTarget(gated);
+      clearHoldToTalkTarget(controller);
     });
   });
-  return clearNotesOnDraftChange(gated, editor);
+  return controller;
 }
