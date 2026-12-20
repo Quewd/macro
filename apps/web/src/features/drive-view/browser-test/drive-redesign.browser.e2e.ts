@@ -2,6 +2,14 @@ import { expect, type Page, test } from '@playwright/test';
 
 const FIXTURE_URL = '/src/features/drive-view/browser-test/drive-redesign.html';
 
+/** Proof screenshots, when `ASSETS_SHOTS_DIR` names a folder. */
+async function snap(page: Page, name: string) {
+  const dir = process.env.ASSETS_SHOTS_DIR;
+  if (!dir) return;
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${dir}/${name}.png` });
+}
+
 /** The title row's sliders button: the page's controls as one dropdown menu. */
 async function openControls(page: Page) {
   await page.locator('[data-drive-controls-menu]').click();
@@ -1045,6 +1053,7 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
       panel.locator(`[data-assets-search-chip="${name}"]`)
     ).toBeVisible();
   }
+  await snap(page, 'desktop-search-panel-on-click');
 
   // Typing fills the panel; the page under it stays as it was.
   await page.keyboard.type('handbook', { delay: 30 });
@@ -1055,6 +1064,7 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   ).toBeVisible();
   await expect(page.getByTestId('drive-category-projects')).toBeVisible();
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await snap(page, 'desktop-search-typing');
 
   // Enter puts every match in the main view and closes the panel.
   await page.keyboard.press('Enter');
@@ -1065,6 +1075,7 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
       hasText: 'Employee Handbook.pdf',
     })
   ).toBeVisible();
+  await snap(page, 'desktop-search-results');
 
   // Back to the folder; the next click shows that search under Recent.
   await page.keyboard.press('Escape');
@@ -1075,6 +1086,11 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await expect(
     panel.locator('[data-suggestion="recent"]', { hasText: 'handbook' })
   ).toBeVisible();
+  await snap(page, 'desktop-search-recent');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(panel).toBeVisible();
+  await snap(page, 'phone-width-search-panel');
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   // A suggestion clicked opens that item.
   await page.keyboard.type('employee', { delay: 30 });
@@ -1137,6 +1153,12 @@ test('the controls menu floats over the page: rows, no New, closes on outside cl
   await expect(menu.getByText('New', { exact: true })).toHaveCount(0);
   // Opening the menu moved nothing.
   expect(await firstRow.boundingBox()).toEqual(before);
+  await snap(page, 'desktop-controls-menu');
+  await menu.getByRole('menuitem', { name: /Sort files/ }).hover();
+  await expect(
+    page.getByRole('menuitemradio', { name: 'Last modified' })
+  ).toBeVisible();
+  await snap(page, 'desktop-controls-menu-sort');
 
   // A second click on the button closes it.
   const trigger = await page
@@ -1178,4 +1200,5 @@ test('the list column header row paints the same colour as the rows under it', a
     return { own, under };
   });
   expect(colours.own).toBe(colours.under);
+  await snap(page, 'desktop-header-row');
 });
