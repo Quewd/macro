@@ -207,3 +207,96 @@ export function taskCardStatusPill(input: {
     return { label: 'IN PROGRESS', tone: 'progress' };
   return { label: 'NOT STARTED', tone: 'muted' };
 }
+
+/** One unit of the legacy Quew clock: two digits and its label. */
+export type TaskClockUnit = {
+  unit: 'Days' | 'Hours' | 'Minutes' | 'Seconds';
+  value: string;
+};
+
+/**
+ * The legacy Quew delivery clock (legacy.quewd.com `QuewCountdown`), as data.
+ * - running: counting down to the deadline (whole-day tasks: end of day).
+ * - late: past the deadline; counts up with a leading "+".
+ * - stopped: in review (delivered), completed or canceled; no clock, a word.
+ * - none: no due date.
+ * `urgent` turns it red from 12 hours out, as legacy did.
+ */
+export type TaskClock =
+  | {
+      state: 'running' | 'late';
+      urgent: boolean;
+      units: readonly TaskClockUnit[];
+      /** "+01:02:03:04" when late, "01:02:03:04" otherwise. */
+      text: string;
+      /** "Time left" or "Late by" (legacy order page wording). */
+      label: string;
+    }
+  | { state: 'stopped' | 'none'; text: string; tone: 'done' | 'muted' };
+
+const URGENT_MS = 12 * HOUR_MS;
+
+export function taskClock(input: {
+  status: TaskCardStatus | undefined;
+  deadline: number | null;
+  now: number;
+}): TaskClock {
+  if (input.status === 'completed')
+    return { state: 'stopped', text: 'Complete', tone: 'done' };
+  if (input.status === 'canceled')
+    return { state: 'stopped', text: 'Canceled', tone: 'muted' };
+  if (input.status === 'in_review')
+    return { state: 'stopped', text: 'In review', tone: 'muted' };
+  if (input.deadline === null || !Number.isFinite(input.deadline))
+    return { state: 'none', text: 'No due date', tone: 'muted' };
+  const signed = input.deadline - input.now;
+  const value = Math.abs(signed);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const units: TaskClockUnit[] = [
+    { unit: 'Days', value: pad(Math.floor(value / DAY_MS)) },
+    { unit: 'Hours', value: pad(Math.floor((value % DAY_MS) / HOUR_MS)) },
+    { unit: 'Minutes', value: pad(Math.floor((value % HOUR_MS) / MINUTE_MS)) },
+    { unit: 'Seconds', value: pad(Math.floor((value % MINUTE_MS) / 1000)) },
+  ];
+  const late = signed <= 0;
+  return {
+    state: late ? 'late' : 'running',
+    urgent: signed <= URGENT_MS,
+    units,
+    text: `${late ? '+' : ''}${units.map((u) => u.value).join(':')}`,
+    label: late ? 'Late by' : 'Time left',
+  };
+}
+
+/**
+ * Legacy late rule: only work still owed can be late. In review (delivered),
+ * completed and canceled tasks never move to Overdue.
+ */
+export function taskCanBeLate(status: TaskCardStatus | undefined): boolean {
+  return status !== 'in_review' && status !== 'completed' && status !== 'canceled';
+}
+
+/**
+ * The card's bottom-left date, legacy style: "Dec 19 at 3:00 PM", or
+ * "Dec 19" for a whole-day task. `deadline` is the clock's own instant, so
+ * the date and the clock always name the same day.
+ */
+export function taskCardDateText(
+  deadline: number | null,
+  hasTime: boolean,
+  timeZone?: string
+): string {
+  if (deadline === null || !Number.isFinite(deadline)) return 'No due date';
+  const day = new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    timeZone,
+  }).format(deadline);
+  if (!hasTime) return day;
+  const time = new Intl.DateTimeFormat('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+  }).format(deadline);
+  return `${day} at ${time}`;
+}

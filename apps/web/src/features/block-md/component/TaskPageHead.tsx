@@ -1,12 +1,16 @@
-import { QuewTimeBar } from '@app/features/tasks-view/components/task-list/QuewCardParts';
+import {
+  QuewClock,
+  QuewTimeBar,
+  useSecondClock,
+} from '@app/features/tasks-view/components/task-list/QuewCardParts';
 import '@app/features/tasks-view/components/task-list/quew-card.css';
 import {
   type QuewCardStatusKind,
   quewCardProgress,
 } from '@app/features/tasks-view/core/quew-card';
 import {
-  taskCardDueLine,
   taskCardStatusPill,
+  taskClock,
 } from '@app/features/tasks-view/core/task-card-face';
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName, tryQuewdId } from '@core/user';
@@ -14,7 +18,7 @@ import { getPropertyOptionLabel } from '@entity/utils/task-properties';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { useEntityProperties } from '@property/hooks';
 import type { Property } from '@property/types';
-import { createMemo, createSignal, type JSX, onCleanup, Show } from 'solid-js';
+import { createMemo, type JSX, Show } from 'solid-js';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
@@ -25,13 +29,13 @@ const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
   [PROPERTY_OPTION_IDS.STATUS.CANCELED]: 'canceled',
 };
 
+// Legacy order page: "DEC 4, 2026 11:42 PM" (caps come from the CSS).
 const DAY_FORMAT = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
+  year: 'numeric',
 });
-const DAY_TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
+const TIME_FORMAT = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 });
@@ -64,9 +68,7 @@ function firstOptionId(property: Property | undefined) {
 export function TaskPageHead(props: { title: JSX.Element }) {
   const { documentId } = useMarkdownDocument();
   const { properties } = useEntityProperties(documentId(), 'TASK', false);
-  const [now, setNow] = createSignal(Date.now());
-  const timer = setInterval(() => setNow(Date.now()), 60_000);
-  onCleanup(() => clearInterval(timer));
+  const now = useSecondClock();
 
   const statusOptionId = () =>
     firstOptionId(findProperty(properties(), SYSTEM_PROPERTY_IDS.STATUS));
@@ -115,13 +117,17 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       deadline: deadline(),
       now: now(),
     });
-  // The same ticking clock as the task's card.
-  const countdown = () =>
-    taskCardDueLine({ status: statusKind(), deadline: deadline(), now: now() });
+  // The legacy Quew clock, the same one as the task's card, in its capsule.
+  const clock = createMemo(() =>
+    taskClock({ status: statusKind(), deadline: deadline(), now: now() })
+  );
+  const ticking = () =>
+    clock().state === 'running' || clock().state === 'late';
   const dueText = () => {
     const value = due();
     if (!value) return 'No due date';
-    return (value.hasTime ? DAY_TIME_FORMAT : DAY_FORMAT).format(value.date);
+    const day = DAY_FORMAT.format(value.date);
+    return value.hasTime ? `${day} ${TIME_FORMAT.format(value.date)}` : day;
   };
   const progress = () =>
     quewCardProgress({
@@ -150,18 +156,14 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       <div class="task-page-head-title">{props.title}</div>
       <div class="task-page-head-due">
         <div class="min-w-0">
-          <div class="task-page-head-label">Due</div>
-          <div
-            class="task-page-head-date"
-            data-late={pill().tone === 'late' ? 'true' : undefined}
-          >
-            {dueText()}
+          <div class="task-page-head-label">
+            {clock().state === 'late'
+              ? 'Was due'
+              : statusKind() === 'in_review'
+                ? 'Due'
+                : 'Expected delivery'}
           </div>
-          <Show when={due()}>
-            <div class="task-page-head-countdown" data-tone={countdown().tone}>
-              {countdown().text}
-            </div>
-          </Show>
+          <div class="task-page-head-date">{dueText()}</div>
         </div>
         <div class="text-right">
           <div class="task-page-head-label">Status</div>
@@ -171,6 +173,11 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />
       </div>
+      <Show when={ticking()}>
+        <div class="task-page-head-clock">
+          <QuewClock clock={clock()} variant="boxes" />
+        </div>
+      </Show>
     </section>
   );
 }

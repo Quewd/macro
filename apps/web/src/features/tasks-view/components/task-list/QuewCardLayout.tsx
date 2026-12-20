@@ -51,7 +51,11 @@ import {
   quewCardRelativeDate,
   quewCardStatus,
 } from '../../core/quew-card';
-import { taskCardDueLine, taskCardStatusPill } from '../../core/task-card-face';
+import {
+  taskCardDateText,
+  taskCardStatusPill,
+  taskClock,
+} from '../../core/task-card-face';
 import {
   type DateBucketBoundaries,
   taskDueDateUrgency,
@@ -61,6 +65,7 @@ import {
   TASK_GRID_COLUMNS,
   type TaskGridColumn,
 } from './task-grid-template';
+import { QuewClock, useSecondClock } from './QuewCardParts';
 import './quew-card.css';
 
 const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
@@ -240,13 +245,20 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     });
   };
 
-  const dueLine = createMemo(() =>
-    taskCardDueLine({
-      status: statusKind(),
-      deadline: deadline(),
-      now: props.now(),
-    })
+  // The legacy Quew clock: DD:HH:MM:SS in the bottom-right, every second.
+  const second = useSecondClock();
+  const clock = createMemo(() =>
+    taskClock({ status: statusKind(), deadline: deadline(), now: second() })
   );
+  const dateText = () =>
+    taskCardDateText(deadline(), dueHasTime(), timeZone());
+  const dueTone = () => {
+    const c = clock();
+    if (c.state === 'late') return 'late';
+    if (c.state === 'running') return 'normal';
+    return c.tone;
+  };
+
   const pill = createMemo(() =>
     taskCardStatusPill({
       status: statusKind(),
@@ -392,16 +404,17 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </div>
 
         <div class="quew-card-row-due">
-          {/* The countdown is the due date's own picker. */}
+          {/* Legacy order: the date (the due date's own picker) on the left,
+              the ticking clock on the right. */}
           <Entity.Slot
             placement="due"
             class="quew-card-due ph-no-capture"
-            data-tone={dueLine().tone}
+            data-tone={dueTone()}
           >
             <ListPropertyValue
               entityId={props.entity.id}
               class={dueDateClass()}
-              valueText={dueLine().text}
+              valueText={dateText()}
               editor={dueDatesEditor}
               hoverNote={updatedTitle()}
               property={
@@ -410,6 +423,9 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
               }
             />
           </Entity.Slot>
+          <Show when={clock().state !== 'none'}>
+            <QuewClock clock={clock()} variant="inline" />
+          </Show>
           <Show when={menu}>
             {(opener) => (
               <button

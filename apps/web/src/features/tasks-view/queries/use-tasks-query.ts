@@ -18,12 +18,14 @@ import {
   type EntityData,
   getTaskDueDate,
   getTaskReferencedEntityIds,
+  getTaskStatusOptionId,
   isTaskEntity,
   type TaskEntityWithProperties,
   taskCustomPropertyReferences,
   taskDueHasTime,
 } from '@entity';
-import { SYSTEM_PROPERTY_IDS } from '@property/constants';
+import { isTaskClosed } from '@entity/utils/task-properties';
+import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
 import { toPropertyDefinitionDomain } from '@property/utils/transforms';
 import { useListPropertiesQuery } from '@queries/properties/definitions';
 import { createGroupedSoupQueries } from '@queries/soup/grouped/create-grouped-soup-queries';
@@ -402,8 +404,12 @@ export function useTasksDataSource(
   const [minute, setMinute] = createSignal(Date.now());
   const minuteTimer = setInterval(() => setMinute(Date.now()), 60_000);
   onCleanup(() => clearInterval(minuteTimer));
+  // Legacy rule: only work still owed is late; in review (delivered) and
+  // closed tasks stay where they are.
   const isLateTimedTask = (task: TaskEntityWithProperties) => {
-    if (!taskDueHasTime(task)) return false;
+    if (!taskDueHasTime(task) || isTaskClosed(task)) return false;
+    if (getTaskStatusOptionId(task) === PROPERTY_OPTION_IDS.STATUS.IN_REVIEW)
+      return false;
     const due = Date.parse(getTaskDueDate(task) ?? '');
     return Number.isFinite(due) && due <= minute();
   };
