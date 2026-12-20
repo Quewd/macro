@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import DownloadIcon from '@icon/system/regular/download-simple.svg';
-import { Popover } from '@kobalte/core/popover';
-import { Button } from '@ui';
+import { Button, Popover } from '@ui';
 import { createSignal } from 'solid-js';
 import type { AppUpdate } from './app-update';
 
@@ -73,29 +72,24 @@ export function UpdateButton(props: { update: () => AppUpdate }) {
           <DownloadIcon class="size-4" aria-hidden="true" />
         </span>
       </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          class="menu-surface z-modal w-64 p-4 outline-none animate-menu-open"
-          aria-busy={props.update().busy}
-        >
-          <Popover.Title class="text-sm font-semibold text-ink">
-            {props.update().title}
-          </Popover.Title>
-          <Popover.Description class="mt-1 text-sm leading-5 text-ink-muted">
-            {props.update().description}
-          </Popover.Description>
-          <div class="mt-3 flex justify-end">
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={props.update().busy || props.update().waiting}
-              onClick={() => props.update().apply()}
-            >
-              {props.update().actionLabel}
-            </Button>
-          </div>
-        </Popover.Content>
-      </Popover.Portal>
+      <Popover.Content class="w-64 p-4" aria-busy={props.update().busy}>
+        <Popover.Title class="text-sm font-semibold text-ink">
+          {props.update().title}
+        </Popover.Title>
+        <Popover.Description class="mt-1 text-sm leading-5 text-ink-muted">
+          {props.update().description}
+        </Popover.Description>
+        <div class="mt-3 flex justify-end">
+          <Button
+            variant="primary"
+            size="sm"
+            disabled={props.update().busy || props.update().waiting}
+            onClick={() => props.update().apply()}
+          >
+            {props.update().actionLabel}
+          </Button>
+        </div>
+      </Popover.Content>
     </Popover>
   );
 }

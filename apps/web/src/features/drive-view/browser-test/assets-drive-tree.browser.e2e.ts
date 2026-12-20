@@ -657,3 +657,28 @@ test('rename, move and new folder on imported files, each with Undo', async ({
   await expect(main.getByText('Portfolio', { exact: true })).toHaveCount(1);
   await shot(page, 'new-folder-taken');
 });
+
+test('the column header and the rows under it paint one colour, from the list tokens', async ({
+  page,
+}) => {
+  await openFixture(page);
+  await panel(page);
+  const main = page.locator('#fixture-main');
+  const bar = page.locator('[data-assets-search-input]');
+  await bar.fill('sample studio');
+  await bar.press('Enter');
+  const header = main.locator('[data-imported-columns]').first();
+  const row = main.locator('[data-quewd-search-hit] [role="row"]').first();
+  await expect(header).toBeVisible();
+  await expect(row).toBeVisible();
+  // Nothing hovered or pressed: compare resting colours.
+  await page.mouse.move(0, 0);
+  const own = (at: Locator) =>
+    at.evaluate((element) => getComputedStyle(element).backgroundColor);
+  const headerColour = await own(header);
+  const rowColour = await own(row);
+  // Both paint a colour of their own (bg-list-header, bg-list-row) ...
+  expect(headerColour).not.toBe('rgba(0, 0, 0, 0)');
+  // ... and it is the same one.
+  expect(rowColour).toBe(headerColour);
+});

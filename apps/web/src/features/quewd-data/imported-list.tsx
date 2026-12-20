@@ -93,10 +93,10 @@ export function rowActions(id: string, open: () => void, preview?: () => void) {
  * is dropped for people who ask for less motion.
  */
 export const SELECTED_LOOK =
-  'bg-accent/20 outline-2 -outline-offset-2 outline-accent';
+  'bg-row-selected outline-2 -outline-offset-2 outline-accent';
 /** Selected wins over hover: a hover wash on a selected row would hide the blue. */
 export const selectedLook = (id: string) =>
-  isImportedSelected(id) ? SELECTED_LOOK : 'not-touch:hover:bg-hover';
+  isImportedSelected(id) ? SELECTED_LOOK : 'not-touch:hover:bg-list-row-hover';
 
 export const PRESS_MOTION =
   'not-touch:active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100';
@@ -186,7 +186,7 @@ export function ImportedRow(props: {
       aria-selected={selected()}
       title={props.name}
       class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 px-4 text-left text-sm select-none',
+        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
         'transition-[background-color,transform] duration-100 ease-out',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
         ROW_PRESS_MOTION,
@@ -535,7 +535,7 @@ export function ImportedColumns(props: {
     <div
       role="row"
       data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-panel px-4"
+      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-list-header px-4"
     >
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
@@ -769,10 +769,10 @@ export function ImportedCategoryRow(props: {
       data-testid={props.testId}
       onClick={props.onOpen}
       class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 px-4 text-left text-sm select-none',
-        'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-hover',
+        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
+        'transition-[background-color,transform] duration-100 ease-out not-touch:hover:bg-list-row-hover',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-        'active:bg-accent/20',
+        'active:bg-row-press',
         ROW_PRESS_MOTION
       )}
     >

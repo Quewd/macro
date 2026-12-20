@@ -157,7 +157,7 @@ export function TaskBoardProperty(props: {
                     <CalendarIcon
                       class="size-3.5 shrink-0"
                       classList={{
-                        'text-failure': props.dueDateUrgency === 'danger',
+                        'text-overdue': props.dueDateUrgency === 'danger',
                         'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]':
                           props.dueDateUrgency === 'warning',
                       }}
@@ -177,14 +177,14 @@ export function TaskBoardProperty(props: {
                       <Property.Text
                         property={shown()}
                         resolveSingleEntity={isProject()}
-                        class={`min-w-0 truncate ${isDate() && props.dueDateUrgency === 'danger' ? 'text-failure' : ''} ${isDate() && props.dueDateUrgency === 'warning' ? 'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]' : ''}`}
+                        class={`min-w-0 truncate ${isDate() && props.dueDateUrgency === 'danger' ? 'text-overdue' : ''} ${isDate() && props.dueDateUrgency === 'warning' ? 'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]' : ''}`}
                         fallback={<span>{shown().displayName}</span>}
                       />
                     }
                   >
                     {(text) => (
                       <span
-                        class={`min-w-0 truncate ${props.dueDateUrgency === 'danger' ? 'text-failure' : ''} ${props.dueDateUrgency === 'warning' ? 'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]' : ''}`}
+                        class={`min-w-0 truncate ${props.dueDateUrgency === 'danger' ? 'text-overdue' : ''} ${props.dueDateUrgency === 'warning' ? 'text-warning light-mode:text-[color-mix(in_srgb,var(--color-warning)_60%,var(--color-ink))]' : ''}`}
                       >
                         {text()}
                       </span>
