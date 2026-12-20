@@ -4,7 +4,8 @@
  * between the card's three rows. Thumbnail 84x62 (104x76 from 560px).
  * Dark is this build's default; light follows the theme switch.
  * Colours: the blue ramp (#19C2FF/#089DEF/#0768D9) and a soft red for late. */
-.quew-card-row {
+.quew-card-row,
+.task-page-head {
   --quew-card-ink: #e3e3e3;
   --quew-card-muted: rgb(255 255 255 / 0.56);
   --quew-card-muted-ink: #c4c7c5;
@@ -34,7 +35,8 @@
   }
 }
 
-[data-theme-light='true'] .quew-card-row {
+[data-theme-light='true'] .quew-card-row,
+[data-theme-light='true'] .task-page-head {
   --quew-card-ink: #202020;
   --quew-card-muted: rgb(0 0 0 / 0.56);
   --quew-card-muted-ink: #707070;
@@ -514,4 +516,112 @@
 /* Light theme keeps the card's own surface; the wash still tints it. */
 [data-theme-light='true'] .quew-card {
   background-image: var(--graphite-wash, none);
+}
+
+/* Task page (mockup A2, Direction A): a 640px stack of cards 8px apart,
+ * radius 16 (the list card's), padding 20; card titles 20/24 600; the due
+ * date 28px on desktop, 24px on phones. */
+.task-page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.task-page-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--color-edge-muted);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color-ink) 3%, var(--color-panel));
+}
+.task-page-card-title {
+  margin: 0 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: -0.3px;
+}
+.task-page-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: none;
+  color: var(--quew-card-ink);
+}
+.task-page-card.task-page-head {
+  background: color-mix(in srgb, var(--color-ink) 3%, var(--color-panel));
+}
+.task-page-head-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.task-page-head-who [data-slot='avatar'] {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.task-page-head-avatar-empty {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 1px dashed var(--quew-card-muted-ink);
+  border-radius: 999px;
+}
+.task-page-head-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-page-head-title {
+  min-width: 0;
+}
+.task-page-head-due {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.task-page-head-label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--quew-card-muted);
+}
+.task-page-head-date {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.task-page-head-date[data-late='true'] {
+  color: var(--quew-card-late-soft);
+}
+[data-theme-light='true'] .task-page-head-date[data-late='true'] {
+  color: var(--quew-card-late);
+}
+.task-page-head-status {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+}
+.task-page-head-bar {
+  background: none;
+}
+@media (max-width: 640px) {
+  .task-page-head-date {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .task-page-card {
+    padding: 16px;
+  }
 }

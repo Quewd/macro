@@ -60,6 +60,7 @@ import {
 import { SkillDescriptionField } from './SkillDescriptionField';
 import { shouldAutofocusDocument } from './should-autofocus-document';
 import { TaskDuplicateMatchPill } from './TaskDuplicateMatches';
+import { TaskPageHead } from './TaskPageHead';
 import { TitleEditor } from './TitleEditor';
 import { registerMarkdownCommands } from './useMarkdownCommands';
 
@@ -341,7 +342,9 @@ export function Notebook(props: {
     // A zero basis keeps WebKit from sizing the column by the max-content width
     // of its text, which it recomputes slowly for long unbroken runs.
     // Wide mode lifts the reading column's cap so it fills the pane.
-    const maxWidth = isWide() ? '' : 'max-w-3xl';
+    // A task's card stack keeps the 640px column of the task list.
+    const docWidth = isWide() ? '' : 'max-w-3xl';
+    const maxWidth = kind() === 'task' ? 'max-w-[640px]' : docWidth;
     const shared = `grow basis-0 ${maxWidth} pt-12 touch:pt-6 min-w-0`;
     switch (mode) {
       case CommentLayoutMode.lg:
@@ -382,6 +385,26 @@ export function Notebook(props: {
     }
   });
 
+  const properties = () => (
+    <>
+      <InlineTaskProperties />
+      <InlineTaskTimeLogged />
+      <InlineTaskGithubPullRequests />
+      <TaskDuplicateMatchPill />
+    </>
+  );
+  const editor = () => (
+    <MarkdownEditor
+      autoFocusOnMount={props.autoFocus && !isTouchDevice()}
+      resolveAppLink={resolveAppLink}
+      loroManager={props.loroManager}
+      showLexicalStateDebugger={
+        canUseLexicalStateDebugger() && showLexicalStateDebugger()
+      }
+      onLexicalStateDebuggerClose={() => setShowLexicalStateDebugger(false)}
+    />
+  );
+
   return (
     <div class={containerClasses()} ref={notebookRef}>
       <Show when={outline.show()}>
@@ -414,35 +437,56 @@ export function Notebook(props: {
             : undefined
         }
       >
-        <TitleEditor autoFocusOnMount={props.autoFocus} />
-        <div class="spacer h-3" />
-        <SkillDescriptionField />
-        <div class="mb-6 flex flex-row flex-wrap items-center gap-2 text-sm empty:hidden">
-          <InlineTaskProperties />
-          <InlineTaskTimeLogged />
-          <InlineTaskGithubPullRequests />
-          <TaskDuplicateMatchPill />
-        </div>
-        <ParamsProvider state={params}>
-          <MarkdownEditor
-            autoFocusOnMount={props.autoFocus && !isTouchDevice()}
-            resolveAppLink={resolveAppLink}
-            loroManager={props.loroManager}
-            showLexicalStateDebugger={
-              canUseLexicalStateDebugger() && showLexicalStateDebugger()
-            }
-            onLexicalStateDebuggerClose={() =>
-              setShowLexicalStateDebugger(false)
-            }
-          />
-          {/* Wide mode widens only the document body: the discussion keeps the
-              standard column, centered under the text. Without wide mode the
-              column is already this width, so the box changes nothing. */}
-          <div class="mx-auto w-full max-w-3xl">
-            <DocumentDiscussion editorHasFocus={editorHasFocus()} />
+        <Show
+          when={kind() === 'task'}
+          fallback={
+            <>
+              <TitleEditor autoFocusOnMount={props.autoFocus} />
+              <div class="spacer h-3" />
+              <SkillDescriptionField />
+              <div class="mb-6 flex flex-row flex-wrap items-center gap-2 text-sm empty:hidden">
+                {properties()}
+              </div>
+              <ParamsProvider state={params}>
+                {editor()}
+                {/* Wide mode widens only the document body: the discussion
+                    keeps the standard column, centered under the text.
+                    Without wide mode the column is already this width, so
+                    the box changes nothing. */}
+                <div class="mx-auto w-full max-w-3xl">
+                  <DocumentDiscussion editorHasFocus={editorHasFocus()} />
+                </div>
+                <PinnedTaskComposer />
+              </ParamsProvider>
+            </>
+          }
+        >
+          {/* A task is a stack of cards (mockup A2, Direction A): the header
+              with the due date and status, Details (pills and body),
+              Activity (the discussion), and the pinned composer. */}
+          <div class="task-page-stack">
+            <TaskPageHead
+              title={<TitleEditor autoFocusOnMount={props.autoFocus} />}
+            />
+            <ParamsProvider state={params}>
+              <section class="task-page-card" aria-label="Details">
+                <h2 class="task-page-card-title">Details</h2>
+                <div class="mb-4 flex flex-row flex-wrap items-center gap-2 text-sm empty:hidden">
+                  {properties()}
+                </div>
+                {editor()}
+              </section>
+              <section
+                class="task-page-card task-page-activity"
+                aria-label="Activity"
+              >
+                <h2 class="task-page-card-title">Activity</h2>
+                <DocumentDiscussion editorHasFocus={editorHasFocus()} />
+              </section>
+              <PinnedTaskComposer />
+            </ParamsProvider>
           </div>
-          <PinnedTaskComposer />
-        </ParamsProvider>
+        </Show>
       </div>
       <div
         class={commentPositioning().classes}
