@@ -4,6 +4,18 @@ import {
   useViewControlHotkeys,
 } from '@app/components/view-shell';
 import { PanelFilterTrigger } from '@app/components/view-shell/PanelFilterTrigger';
+import {
+  PageControlsAnchor,
+  type PageControlsChoice,
+  PageControlsMenu,
+} from '@app/components/view-shell/page-controls-menu';
+import {
+  openChatWithInputReplacingSplit,
+  openChatWithMessageReplacingSplit,
+} from '@app/features/chat/ChatWithAgentButton';
+import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
+import { fireAndForget } from '@core/util/fireAndForget';
+import GroupIcon from '@icon/system/regular/stack.svg';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
@@ -15,7 +27,7 @@ import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
 import { useStartDateEnabled } from '@property/hooks/useStartDateEnabled';
 import { Button, ButtonGroup, cn, Dropdown } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
-import { CalendarIcon, CheckIcon } from '@ui/icons';
+import { CalendarIcon, CheckIcon, SortIcon } from '@ui/icons';
 import { createSignal, For, Show } from 'solid-js';
 import { taskGroupOptions, taskSortOptions } from '../constants';
 import { TASK_BOARD_GROUP_OPTIONS } from '../core/task-board';
@@ -346,5 +358,158 @@ function TaskViewOptionsDropdown(props: {
         </For>
       </Dropdown.Content>
     </Dropdown>
+  );
+}
+
+/**
+ * The task list's view options as the title row's one floating menu: Ask iQ,
+ * Filter, Search, the layout, then Sort and Group. Filter drops its own menu
+ * from the same sliders button. No New: the side panel has it.
+ */
+export function TasksControlsMenu(props: { onSearch?: () => void }) {
+  const startDates = useStartDateEnabled();
+  const panel = useSplitPanelOrThrow();
+  const { state, setPrimarySort, setState, ganttEnabled } = useTasksView();
+  const filters = useTaskFilters();
+  const [menuOpen, setMenuOpen] = createSignal(false);
+  const [filterOpen, setFilterOpen] = createSignal(false);
+  const [asking, setAsking] = createSignal(false);
+  let trigger: HTMLButtonElement | undefined;
+  const isSearching = () => !!state.search.trim();
+  registerViewFilter(() => setFilterOpen(true));
+
+  useViewControlHotkeys({
+    scopeId: panel.splitHotkeyScope,
+    enabled: panel.isPanelActive,
+    filter: {
+      description: 'Filter tasks',
+      run: () => {
+        setFilterOpen(true);
+        return true;
+      },
+    },
+    sort: {
+      description: 'Sort tasks',
+      run: () => {
+        setMenuOpen(true);
+        return true;
+      },
+    },
+  });
+
+  const askIqNow = async () => {
+    setAsking(true);
+    try {
+      const query = state.search.trim();
+      if (query) await openChatWithMessageReplacingSplit(query, panel.handle);
+      else await openChatWithInputReplacingSplit('', panel.handle);
+    } finally {
+      setAsking(false);
+    }
+  };
+
+  const layoutOptions = (): ListControlOption<string>[] => {
+    const options: ListControlOption<string>[] = [
+      {
+        id: 'list',
+        label: t('viewMenus.layoutList'),
+        icon: () => <ListIcon class="size-4" />,
+      },
+      {
+        id: 'board',
+        label: t('viewMenus.layoutBoard'),
+        icon: () => <BoardIcon class="size-4" />,
+      },
+    ];
+    if (ganttEnabled()) {
+      options.push({
+        id: 'gantt',
+        label: t('viewMenus.layoutGantt'),
+        icon: () => <GanttIcon class="size-4" />,
+      });
+    }
+    options.push({
+      id: 'calendar',
+      label: t('viewMenus.layoutCalendar'),
+      icon: () => <CalendarIcon class="size-4" />,
+    });
+    return options;
+  };
+
+  const choices = (): PageControlsChoice[] => {
+    const list: PageControlsChoice[] = [
+      {
+        label: t('viewMenus.layout'),
+        value: state.layout,
+        options: layoutOptions(),
+        onChange: (value) => setState('layout', value as TaskLayout),
+        inline: true,
+      },
+    ];
+    if (!isSearching()) {
+      list.push({
+        label: t('viewMenus.sort'),
+        value: state.sort[0]?.id ?? 'updated_at',
+        options: taskSortOptions(startDates()),
+        onChange: (value) => setPrimarySort(value as TaskSortId),
+        icon: () => <SortIcon class="size-4 shrink-0" aria-hidden="true" />,
+      });
+    }
+    list.push({
+      label: t('viewMenus.group'),
+      value: state.groupBy,
+      options:
+        state.layout === 'board'
+          ? TASK_BOARD_GROUP_OPTIONS
+          : taskGroupOptions(startDates()),
+      onChange: (value) => setState('groupBy', value as TaskGroupBy),
+      icon: () => <GroupIcon class="size-4 shrink-0" aria-hidden="true" />,
+    });
+    return list;
+  };
+
+  return (
+    <>
+      <PageControlsMenu
+        open={menuOpen()}
+        onOpenChange={setMenuOpen}
+        triggerRef={(element) => (trigger = element)}
+        onAskIq={() => fireAndForget(askIqNow(), 'tasks-ask-iq')}
+        askIqPending={asking()}
+        filter={{
+          label: 'Filter tasks',
+          activeCount: filters.activeCount(),
+          onOpen: () => setFilterOpen(true),
+        }}
+        onSearch={props.onSearch}
+        searchLabel="Search Quews"
+        choices={choices()}
+      />
+      <span class="relative" ref={tourTarget(TASKS_TOUR.filter)}>
+        <ListFilterDropdown
+          label="Filter tasks"
+          activeCount={filters.activeCount()}
+          groups={filters.groups()}
+          open={filterOpen()}
+          onOpenChange={setFilterOpen}
+          customTrigger={
+            <PageControlsAnchor focusTrigger={() => trigger?.focus()} />
+          }
+          isSelected={filters.isSelected}
+          selectedIds={filters.selectedIds}
+          onSelectionChange={filters.setSelected}
+          onClear={filters.clear}
+          aiFilter={{
+            placeholder: 'Filter with AI…',
+            onSubmit: filters.applyDescription,
+          }}
+        />
+      </span>
+      <TaskDueDateRangeDialog
+        value={filters.customRange()}
+        onChange={filters.setCustomRange}
+        onApply={filters.applyCustomRange}
+      />
+    </>
   );
 }

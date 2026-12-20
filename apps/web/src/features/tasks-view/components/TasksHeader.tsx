@@ -20,9 +20,8 @@ import {
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { createLabelCollapse } from '@core/signal/create-label-collapse';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { BUILT_IN_TASK_TABS, TASK_TABS } from '../constants';
 import { taskSavedViewTitle } from '../primitives/create-task-saved-view-draft';
 import { TasksCreateAction } from '../tasks-create-action';
@@ -34,10 +33,7 @@ import {
   TaskSaveViewButton,
 } from '../views/task-saved-views';
 import { QuewFilterMenu } from './QuewFilterMenu';
-import { TasksControls, TasksPanelFilter } from './TasksControls';
-
-/** What the header gives up, in order, when its actions would overflow it. */
-const HEADER_COLLAPSE_ORDER = ['layout', 'viewOptions'] as const;
+import { TasksControlsMenu, TasksPanelFilter } from './TasksControls';
 
 export type TasksHeaderProps = {
   /** Moves the keyboard from the search field into the list. */
@@ -155,14 +151,7 @@ export function TasksHeader(props: TasksHeaderProps) {
   const panel = useSplitPanelOrThrow();
   const { state, setState } = useTasksView();
   let focusSearch: (() => void) | undefined;
-  // A narrow pane (the desktop window has no minimum width) hides the layout
-  // switch, then sort and group, rather than push New and Search past the
-  // header's edge. Each comes back once there is room.
-  const [actions, setActions] = createSignal<HTMLDivElement>();
   const hosted = useNavigationPanelHost();
-  const collapsed = createLabelCollapse(actions, () => HEADER_COLLAPSE_ORDER, {
-    watchContent: true,
-  });
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
     enabled: () => panel.isPanelActive() && !isTouchDevice(),
@@ -180,8 +169,9 @@ export function TasksHeader(props: TasksHeaderProps) {
       <Show when={hosted()}>
         <TasksPanelControls focusSearchResults={props.focusSearchResults} />
       </Show>
+      {/* The title row keeps its icons; the view options are the sliders
+          button's floating menu. New lives in the side panel. */}
       <ListHeader
-        actionsRef={setActions}
         title={
           <div class="flex min-w-0 items-center gap-1">
             <ViewBreadcrumbs.Outlet aria-label="Task location" />
@@ -189,15 +179,12 @@ export function TasksHeader(props: TasksHeaderProps) {
             <TaskSavedViewMenu />
           </div>
         }
+        menu={<TasksControlsMenu onSearch={() => focusSearch?.()} />}
       >
         <TaskSaveViewButton />
         <TaskSavedViewActions />
-        <TasksControls
-          hideLayout={collapsed('layout')}
-          hideViewOptions={collapsed('viewOptions')}
-        />
-        <TasksCreateAction presentation="toolbar" />
         <ListHeaderSearch
+          hideTrigger
           label="Search Quews"
           value={state.search}
           onValueChange={(search) => setState('search', search)}
