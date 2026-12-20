@@ -33,7 +33,7 @@ import {
   saveTheme,
   updateTheme,
 } from '@theme/utils/themeUtils';
-import { Button, CopyButton, cn, Dropdown, Layer, ToggleSwitch } from '@ui';
+import { Button, CopyButton, cn, Dropdown, ToggleSwitch } from '@ui';
 import {
   monochromeIcons,
   setMonochromeIcons,
@@ -381,12 +381,9 @@ function InterfaceThemeSelect(props: {
           name={current()?.name ?? 'Unsaved Theme'}
         />
         <Dropdown.Content
-          // Render as a plain div (not Surface) so the edge is a faint ink
-          // hairline like the settings cards, rather than the heavier b4 border.
-          // `as="div"` drops the frame's z-action-menu, so set it here: on a
-          // phone, Settings is a sheet (z-modal) and the list opened behind it.
-          as="div"
-          class="z-action-menu w-60 overflow-hidden rounded-xl ring-1 ring-ink/8 shadow-menu"
+          // The shared menu chrome, as every other menu (z-action-menu keeps it
+          // above Settings' phone sheet).
+          class="w-60 overflow-hidden"
           onMouseLeave={clearThemePreview}
           onOpenAutoFocus={(e: Event) => {
             // Focus the filter input instead of the first item.
@@ -395,83 +392,77 @@ function InterfaceThemeSelect(props: {
           }}
           onCloseAutoFocus={() => setFilter('')}
         >
-          {/* Elevate the menu's fill a level so it reads distinct from the
-            settings cards, while the outer Surface keeps its subtle edges. */}
-          <Layer depth={3}>
-            <div class="bg-surface p-1.5">
-              <input
-                ref={inputRef}
-                type="text"
-                value={filter()}
-                onInput={(e) => setFilter(e.currentTarget.value)}
-                // Keep typing in the box rather than triggering menu typeahead.
-                // Arrow into the results explicitly; item focus then drives
-                // both Kobalte's keyboard navigation and the theme preview.
-                onKeyDown={(e) => {
-                  e.stopPropagation();
-                  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-                  e.preventDefault();
-                  const items = Array.from(
-                    e.currentTarget
-                      .closest('[role="menu"]')
-                      ?.querySelectorAll<HTMLElement>(
-                        '[role="menuitem"]:not([data-disabled])'
-                      ) ?? []
-                  );
-                  const item = e.key === 'ArrowDown' ? items[0] : items.at(-1);
-                  item?.focus();
-                }}
-                placeholder="Filter themes…"
-                spellcheck={false}
-                class="h-8 w-full rounded-md border border-edge-muted bg-transparent px-2.5 text-sm text-ink outline-none placeholder:text-ink-placeholder focus:border-accent"
-              />
-            </div>
+          <div class="p-1.5">
+            <input
+              ref={inputRef}
+              type="text"
+              value={filter()}
+              onInput={(e) => setFilter(e.currentTarget.value)}
+              // Keep typing in the box rather than triggering menu typeahead.
+              // Arrow into the results explicitly; item focus then drives
+              // both Kobalte's keyboard navigation and the theme preview.
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                e.preventDefault();
+                const items = Array.from(
+                  e.currentTarget
+                    .closest('[role="menu"]')
+                    ?.querySelectorAll<HTMLElement>(
+                      '[role="menuitem"]:not([data-disabled])'
+                    ) ?? []
+                );
+                const item = e.key === 'ArrowDown' ? items[0] : items.at(-1);
+                item?.focus();
+              }}
+              placeholder="Filter themes…"
+              spellcheck={false}
+              class="h-8 w-full rounded-md border border-edge-muted bg-transparent px-2.5 text-sm text-ink outline-none placeholder:text-ink-placeholder focus:border-accent"
+            />
+          </div>
 
-            <div class="max-h-64 overflow-y-auto bg-surface">
-              <Show when={defaults().length > 0}>
-                <Dropdown.Group>
-                  <Dropdown.GroupLabel>Default</Dropdown.GroupLabel>
-                  <For each={defaults()}>{(theme) => themeItem(theme)}</For>
-                </Dropdown.Group>
-              </Show>
-              <Show when={customs().length > 0}>
-                <Dropdown.Group>
-                  <Dropdown.GroupLabel>Custom</Dropdown.GroupLabel>
-                  <For each={customs()}>
-                    {(theme) => themeItem(theme, true)}
-                  </For>
-                </Dropdown.Group>
-              </Show>
-              <Show when={defaults().length === 0 && customs().length === 0}>
-                <div class="px-3 py-4 text-center text-xs text-ink-muted">
-                  No themes match “{filter()}”
-                </div>
-              </Show>
-            </div>
+          <div class="max-h-64 overflow-y-auto">
+            <Show when={defaults().length > 0}>
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>Default</Dropdown.GroupLabel>
+                <For each={defaults()}>{(theme) => themeItem(theme)}</For>
+              </Dropdown.Group>
+            </Show>
+            <Show when={customs().length > 0}>
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>Custom</Dropdown.GroupLabel>
+                <For each={customs()}>{(theme) => themeItem(theme, true)}</For>
+              </Dropdown.Group>
+            </Show>
+            <Show when={defaults().length === 0 && customs().length === 0}>
+              <div class="px-3 py-4 text-center text-xs text-ink-muted">
+                No themes match “{filter()}”
+              </div>
+            </Show>
+          </div>
 
-            <Dropdown.Group class="bg-surface">
-              <Dropdown.Item
-                class="touch:min-h-10"
-                onSelect={props.onNewTheme}
-                onFocus={clearThemePreview}
-              >
-                <span class="flex items-center gap-2 text-ink-muted">
-                  <PlusIcon class="size-4" />
-                  New theme
-                </span>
-              </Dropdown.Item>
-              <Dropdown.Item
-                class="touch:min-h-10"
-                onSelect={() => importThemeFromClipboard()}
-                onFocus={clearThemePreview}
-              >
-                <span class="flex items-center gap-2 text-ink-muted">
-                  <DownloadIcon class="size-4" />
-                  Import from clipboard
-                </span>
-              </Dropdown.Item>
-            </Dropdown.Group>
-          </Layer>
+          <Dropdown.Group>
+            <Dropdown.Item
+              class="touch:min-h-10"
+              onSelect={props.onNewTheme}
+              onFocus={clearThemePreview}
+            >
+              <span class="flex items-center gap-2 text-ink-muted">
+                <PlusIcon class="size-4" />
+                New theme
+              </span>
+            </Dropdown.Item>
+            <Dropdown.Item
+              class="touch:min-h-10"
+              onSelect={() => importThemeFromClipboard()}
+              onFocus={clearThemePreview}
+            >
+              <span class="flex items-center gap-2 text-ink-muted">
+                <DownloadIcon class="size-4" />
+                Import from clipboard
+              </span>
+            </Dropdown.Item>
+          </Dropdown.Group>
         </Dropdown.Content>
       </Dropdown>
       <Show when={current()}>
