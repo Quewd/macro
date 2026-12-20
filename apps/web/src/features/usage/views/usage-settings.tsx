@@ -163,7 +163,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                     summary().billingAccess === 'team-member'
                       ? undefined
                       : summary().creditScope === 'team'
-                        ? 'Credits are shared by your entire team.'
+                        ? 'Credits are shared by everyone in your account.'
                         : 'Buy credits or turn on automatic reload to continue using Q when you reach usage limits'
                   }
                 >
@@ -211,7 +211,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                                   method, then save to retry.
                                 </span>
                               ) : summary().creditScope === 'team' ? (
-                                'Reloads credits for your entire team.'
+                                'Reloads credits for everyone in your account.'
                               ) : undefined
                             }
                           >

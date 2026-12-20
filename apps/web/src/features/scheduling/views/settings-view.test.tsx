@@ -449,7 +449,7 @@ it('switches owners and keeps link actions and editing within their owner', asyn
   const team = screen
     .getByRole('button', { name: 'Team planning' })
     .closest('article')!;
-  expect(screen.getByText('Team · Design')).toBeTruthy();
+  expect(screen.getByText('Shared · Design')).toBeTruthy();
   fireEvent.keyDown(
     within(team).getByRole('button', {
       name: 'Link actions for Team planning',

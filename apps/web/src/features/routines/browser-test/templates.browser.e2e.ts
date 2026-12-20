@@ -44,7 +44,7 @@ for (const device of DEVICES) {
       ]);
       // The card says how much was filled in, and lists the same values.
       await expect(review(page).getByRole('status')).toHaveText(
-        '10 template values inferred from your workspace, 5 require your attention'
+        '10 template values inferred from your files, 5 require your attention'
       );
       await expect(review(page).getByRole('button')).toHaveCount(5);
       // Neither Create creates while anything is missing.
@@ -158,7 +158,7 @@ for (const device of DEVICES) {
       await ask.getByRole('button', { expanded: false }).first().click();
       await expect(ask.getByText('Launch helper')).toBeVisible();
       await expect(review(page).getByRole('status')).toHaveText(
-        'All 15 template values inferred from your workspace'
+        'All 15 template values inferred from your files'
       );
       await review(page)
         .getByRole('button', { name: 'Create routine' })
@@ -174,7 +174,7 @@ for (const device of DEVICES) {
         0
       );
       await expect(review(page).getByRole('status')).toHaveText(
-        '10 template values inferred from your workspace, 5 filled in by you'
+        '10 template values inferred from your files, 5 filled in by you'
       );
       await page.getByRole('button', { name: 'Create routine' }).last().click();
       await expect(page.getByText('From a template')).toBeVisible();

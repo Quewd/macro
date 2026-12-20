@@ -167,11 +167,11 @@ it.each(['pro', 'team-owner'] as const)(
       ).toBeTruthy();
       expect(screen.getByText('Team Usage Credits')).toBeTruthy();
       expect(
-        screen.getByText('Credits are shared by your entire team.')
+        screen.getByText('Credits are shared by everyone in your account.')
       ).toBeTruthy();
-      expect(screen.getByText('Shared team balance')).toBeTruthy();
+      expect(screen.getByText('Shared balance')).toBeTruthy();
       expect(
-        screen.getByText('Reloads credits for your entire team.')
+        screen.getByText('Reloads credits for everyone in your account.')
       ).toBeTruthy();
     } else {
       expect(
@@ -186,7 +186,9 @@ it.each(['pro', 'team-owner'] as const)(
     ).toBeTruthy();
     if (scenario === 'team-owner') {
       expect(
-        screen.getByText('These credits are shared by your entire team.')
+        screen.getByText(
+          'These credits are shared by everyone in your account.'
+        )
       ).toBeTruthy();
       expect(screen.getByText('Team usage credits')).toBeTruthy();
       fireEvent.click(
@@ -217,11 +219,11 @@ it('keeps team credit labels and the personal allowance explanation for an owner
   ).toBeTruthy();
   expect(screen.getByText('Team Usage Credits')).toBeTruthy();
   expect(
-    screen.getByText('Credits are shared by your entire team.')
+    screen.getByText('Credits are shared by everyone in your account.')
   ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Add more' }));
   expect(
-    screen.getByText('These credits are shared by your entire team.')
+    screen.getByText('These credits are shared by everyone in your account.')
   ).toBeTruthy();
 });
 

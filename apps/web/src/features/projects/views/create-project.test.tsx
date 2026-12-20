@@ -239,7 +239,7 @@ it('hands its draft and one create with the drafted values to the host the momen
   const title = screen.getByRole('textbox', { name: 'Project name' });
   expect(document.activeElement).toBe(title);
   expect(
-    screen.getByRole('switch', { name: 'Share with my team' })
+    screen.getByRole('switch', { name: 'Share with members' })
   ).toHaveProperty('checked', true);
   expect(screen.getByRole('button', { name: /Create Project/ })).toHaveProperty(
     'disabled',
@@ -253,7 +253,7 @@ it('hands its draft and one create with the drafted values to the host the momen
     }
   );
   fireEvent.click(screen.getByRole('button', { name: 'Set due date' }));
-  fireEvent.click(screen.getByRole('switch', { name: 'Share with my team' }));
+  fireEvent.click(screen.getByRole('switch', { name: 'Share with members' }));
   fireEvent.click(screen.getByRole('button', { name: /Create Project/ }));
   expect(service.create).toHaveBeenCalledOnce();
   expect(service.create).toHaveBeenCalledWith({

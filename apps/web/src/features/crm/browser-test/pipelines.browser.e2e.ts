@@ -55,7 +55,7 @@ test('create a private company pipeline and customize a column', async ({
   await page.getByRole('button', { name: 'New pipeline', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(
-    dialog.getByRole('checkbox', { name: 'Share with my team' })
+    dialog.getByRole('checkbox', { name: 'Share with members' })
   ).not.toBeChecked();
   await dialog.getByRole('textbox', { name: 'Pipeline name' }).fill('Renewals');
   await dialog.getByRole('button', { name: 'Create pipeline' }).click();
@@ -103,9 +103,9 @@ test('contact pipeline preserves choices after a failed create', async ({
     .fill('Recruiting');
   await dialog.getByRole('button', { name: 'Track Companies' }).click();
   await page.getByRole('menuitemradio', { name: 'Contacts' }).click();
-  await dialog.getByText('Share with my team').click();
+  await dialog.getByText('Share with members').click();
   await expect(
-    dialog.getByRole('checkbox', { name: 'Share with my team' })
+    dialog.getByRole('checkbox', { name: 'Share with members' })
   ).toBeChecked();
   await dialog.getByRole('button', { name: 'Create pipeline' }).click();
   await expect(dialog.getByRole('alert')).toBeVisible();

@@ -466,11 +466,11 @@ describe('calendar source groups', () => {
     expect(setSourcesVisibility).not.toHaveBeenCalled();
     expect(
       screen
-        .getByRole('button', { name: 'Expand Team out of office' })
+        .getByRole('button', { name: 'Expand Out of office' })
         .getAttribute('aria-expanded')
     ).toBe('false');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Expand Team out of office' })
+      screen.getByRole('button', { name: 'Expand Out of office' })
     );
     const absence = await screen.findByRole('button', { name: /^Teammate 1/ });
     fireEvent.click(absence);
@@ -516,17 +516,17 @@ describe('calendar source groups', () => {
     ).toBe('false');
     expect(
       screen
-        .getByRole('button', { name: 'Collapse Team out of office' })
+        .getByRole('button', { name: 'Collapse Out of office' })
         .getAttribute('aria-expanded')
     ).toBe('true');
     fireEvent.click(
-      screen.getByRole('button', { name: 'Collapse Team out of office' })
+      screen.getByRole('button', { name: 'Collapse Out of office' })
     );
     second.unmount();
     render(App);
     expect(
       screen
-        .getByRole('button', { name: 'Expand Team out of office' })
+        .getByRole('button', { name: 'Expand Out of office' })
         .getAttribute('aria-expanded')
     ).toBe('false');
     client.clear();
@@ -544,7 +544,7 @@ describe('calendar source groups', () => {
     ));
     const user = userEvent.setup();
     await user.click(
-      screen.getByRole('button', { name: 'Expand Team out of office' })
+      screen.getByRole('button', { name: 'Expand Out of office' })
     );
     const trigger = screen.getByRole('button', {
       name: 'Configure shared calendars',
@@ -596,7 +596,7 @@ describe('calendar source groups', () => {
     ));
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: 'Expand Team out of office' }));
+      .click(screen.getByRole('button', { name: 'Expand Out of office' }));
     expect(
       screen.getByRole('button', { name: 'Configure shared calendars' })
     ).toBeTruthy();
