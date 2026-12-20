@@ -63,6 +63,7 @@ import {
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '../../dictation/components/dictation-controls';
@@ -1037,6 +1038,9 @@ export function ChannelInput(props: ChannelInputProps) {
         }
       >
         <VoiceMemoFeedback memo={voiceMemo} />
+      </Show>
+      <Show when={features().dictation}>
+        <DictationConsent dictation={composerDictation} />
       </Show>
     </Input.Root>
   );

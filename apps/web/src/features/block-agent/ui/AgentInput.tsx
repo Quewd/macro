@@ -17,6 +17,7 @@ import { IMAGE_INPUT_WARNING } from '../state/image-input';
 
 import {
   DictationButton,
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
@@ -555,6 +556,7 @@ export function AgentInput(props: AgentInputProps) {
           <DictationPanel dictation={dictation} />
         </ComposerSurface>
         <DictationFeedback dictation={dictation} />
+        <DictationConsent dictation={dictation} />
       </div>
     </InputProvider>
   );

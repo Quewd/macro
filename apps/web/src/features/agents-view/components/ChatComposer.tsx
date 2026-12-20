@@ -218,7 +218,7 @@ export function ChatComposer(props: {
   const aiConsent = createAiConsentGate(() => userId() ?? '');
   const dictation = createComposerDictation(() => editor.lexical, {
     allowTouch: true,
-    gate: aiConsent.guard,
+    consent: aiConsent,
     skills: loadSkillNames,
     onProcessed: (result) => {
       if (!result.rewritten) {

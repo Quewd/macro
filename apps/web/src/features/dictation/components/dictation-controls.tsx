@@ -1,3 +1,5 @@
+import { AiConsentDialog } from '@app/features/ai-consent/components/ai-consent-dialog';
+import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import MicrophoneIcon from '@icon/system/regular/microphone.svg?component-solid';
@@ -127,5 +129,19 @@ export function DictationFeedback(props: { dictation: DictationController }) {
       text={props.dictation.active() ? '' : props.dictation.message()}
       tone={props.dictation.messageTone()}
     />
+  );
+}
+
+/**
+ * The "Before you use AI" notice for a composer's mic and Yap wave, mounted
+ * only while it asks. Until the account agrees, a tap records nothing.
+ */
+export function DictationConsent(props: {
+  dictation: { consent?: AiConsentGate };
+}) {
+  return (
+    <Show when={props.dictation.consent?.open() && props.dictation.consent}>
+      {(gate) => <AiConsentDialog gate={gate()} />}
+    </Show>
   );
 }

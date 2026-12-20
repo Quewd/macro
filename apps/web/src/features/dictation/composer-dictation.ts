@@ -1,3 +1,5 @@
+import type { AiConsentGate } from '@app/features/ai-consent/primitives/create-ai-consent-gate';
+import { useAiConsentGate } from '@app/features/ai-consent/primitives/use-ai-consent-gate';
 import type { VoiceMode } from '@app/features/yap/mode';
 import type { ProcessedTranscript } from '@app/features/yap/primitives/process-transcript';
 import { Telemetry } from '@quewd/observability';
@@ -17,6 +19,11 @@ import { transcribeVoice } from './voice-transcribe';
 export type ComposerDictation = DictationController & {
   /** Record, then Yap what was said into the box. */
   startYap(): Promise<void>;
+  /**
+   * Asks once before speech first goes to an AI provider; the mic and the wave
+   * both wait for it. Render `<AiConsentDialog gate={dictation.consent} />`.
+   */
+  consent: AiConsentGate;
 };
 
 /**
@@ -30,14 +37,19 @@ export function createComposerDictation(
   options: {
     /** Offer the mic on touch devices too (iQ's composers). */
     allowTouch?: boolean;
-    /** Runs before recording starts, e.g. the AI-provider consent gate. */
-    gate?: (run: () => void, cancel: () => void) => void;
+    /**
+     * The AI-provider consent gate to share (iQ's composer gates sends with the
+     * same one). Each composer gets its own when omitted; nothing records until
+     * the account has agreed.
+     */
+    consent?: AiConsentGate;
     /** Skills iQ can use, named in the Assist prompt. */
     skills?: () => Promise<string[]> | string[];
     /** After the text is in the box (Assist can send it on). */
     onProcessed?: (result: ProcessedTranscript, mode: VoiceMode) => void;
   } = {}
 ): ComposerDictation {
+  const consent = options.consent ?? useAiConsentGate();
   // The mode of the recording in progress, set by the button that started it.
   const [take, setTake] = createSignal<VoiceMode>('plain');
   let lastProcessed:
@@ -84,23 +96,22 @@ export function createComposerDictation(
       editor().focus();
     },
   });
-  // The consent gate (and any other) wraps the controller itself, so the mic
-  // button and the hold-to-talk key take the same path.
-  const gated: typeof dictation = options.gate
-    ? {
-        ...dictation,
-        start: () =>
-          new Promise<void>((resolve) =>
-            options.gate?.(
-              () => resolve(dictation.start()),
-              () => resolve()
-            )
-          ),
-      }
-    : dictation;
+  // The consent gate wraps the controller itself, so the mic, the wave and
+  // the hold-to-talk key take the same path.
+  const gated: typeof dictation = {
+    ...dictation,
+    start: () =>
+      new Promise<void>((resolve) =>
+        consent.guard(
+          () => resolve(dictation.start()),
+          () => resolve()
+        )
+      ),
+  };
   const noted = clearNotesOnDraftChange(gated, editor);
   const controller: ComposerDictation = {
     ...noted,
+    consent,
     // A tap while a recording is open changes nothing, so it keeps its mode.
     start: () => {
       if (noted.phase() === 'idle') setTake('plain');

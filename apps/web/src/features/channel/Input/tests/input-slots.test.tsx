@@ -53,30 +53,48 @@ vi.mock('@core/hotkey/hotkeys', async (importOriginal) => {
   };
 });
 
-vi.mock('../../../dictation/composer-dictation', () => ({
-  createComposerDictation: () => {
-    const [active, setActive] = createSignal(false);
-    return {
-      active,
-      phase: () => (active() ? 'listening' : 'idle'),
-      volumeHistory: () => [],
-      elapsedMs: () => 0,
-      limitReached: () => false,
-      message: () => '',
-      messageTone: () => 'info',
-      clearMessage: () => {},
-      label: () => 'Start dictation',
-      disabled: () => false,
-      start: async () => {
-        setActive(true);
-      },
-      confirm: async () => {
-        setActive(false);
-      },
-      cancel: () => setActive(false),
-    };
-  },
-}));
+vi.mock('../../../dictation/composer-dictation', async () => {
+  const { createAiConsentGate } = await import(
+    '../../../ai-consent/primitives/create-ai-consent-gate'
+  );
+  return {
+    createComposerDictation: () => {
+      const [active, setActive] = createSignal(false);
+      // The real gate: the composer must show its notice before any recording.
+      const consent = createAiConsentGate(() => '');
+      return {
+        consent,
+        startYap: () =>
+          new Promise<void>((resolve) =>
+            consent.guard(
+              () => {
+                setActive(true);
+                resolve();
+              },
+              () => resolve()
+            )
+          ),
+        active,
+        phase: () => (active() ? 'listening' : 'idle'),
+        volumeHistory: () => [],
+        elapsedMs: () => 0,
+        limitReached: () => false,
+        message: () => '',
+        messageTone: () => 'info',
+        clearMessage: () => {},
+        label: () => 'Start dictation',
+        disabled: () => false,
+        start: async () => {
+          setActive(true);
+        },
+        confirm: async () => {
+          setActive(false);
+        },
+        cancel: () => setActive(false),
+      };
+    },
+  };
+});
 
 vi.hoisted(() => {
   vi.stubGlobal(
@@ -831,10 +849,23 @@ describe('Input slots', () => {
     render(() => <ChannelInput input={{ ...baseInput, value: '   ' }} />);
 
     expect(screen.queryByRole('button', { name: 'Send message' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Yap' })).toBeTruthy();
+    expect(document.querySelector('[data-yap-voice]')).not.toBeNull();
     expect(
       screen.getByRole('button', { name: 'Start dictation' })
     ).toBeTruthy();
+  });
+
+  it('asks before the first Yap and records nothing until then', async () => {
+    localStorage.clear();
+    render(() => <ChannelInput input={{ ...baseInput, value: '' }} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
+    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
+    // Nothing recording: the wave is still there, no dictation panel opened.
+    expect(document.querySelector('[data-yap-voice]')).not.toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Cancel dictation' })
+    ).toBeNull();
   });
 
   it('shows Send, not the Yap wave, once the input has text', () => {

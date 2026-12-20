@@ -11,9 +11,21 @@ import {
  * @vitest-environment jsdom
  */
 
+import { serializeAiConsent } from '@app/features/ai-consent/core/ai-consent';
+import {
+  AudioRecorder,
+  audioRecorder,
+} from '@app/features/dictation/browser/audio-recorder';
 import { preloadAgentFold } from '@core/agent-fold/client';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { userScopedStorageKey } from '@core/util/userScopedStorage';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@solidjs/testing-library';
 import { Portal } from 'solid-js/web';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AGENT_INPUT_TEXT_AREA_ID, AgentInput } from './AgentInput';
@@ -635,5 +647,56 @@ describe('pane drop', () => {
     expect(onAttachFiles).toHaveBeenCalledWith([file]);
     cleanup();
     expect(drop).toBeUndefined();
+  });
+});
+
+describe('the Yap wave and the AI notice', () => {
+  /** A recorder that never touches the microphone; counts how often one was made. */
+  function fakeRecorder() {
+    vi.spyOn(AudioRecorder, 'isSupported').mockReturnValue(true);
+    return vi.spyOn(audioRecorder, 'createSession').mockImplementation(
+      () =>
+        ({
+          start: () => new Promise<void>(() => {}),
+          stop: vi.fn(),
+          cancel: vi.fn(),
+        }) as unknown as AudioRecorder
+    );
+  }
+
+  it('records nothing until the account agrees, then starts the same tap', async () => {
+    localStorage.clear();
+    const createSession = fakeRecorder();
+    render(() => <AgentInput onSend={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
+    expect(await screen.findByText('Before you use AI in Quewd')).toBeTruthy();
+    expect(createSession).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    await waitFor(() =>
+      expect(screen.queryByText('Before you use AI in Quewd')).toBeNull()
+    );
+    expect(createSession).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Agree and continue' })
+    );
+    await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
+  });
+
+  it('starts at once for an account that already agreed', async () => {
+    localStorage.setItem(
+      userScopedStorageKey('quewd:ai-consent', ''),
+      serializeAiConsent(new Date())
+    );
+    const createSession = fakeRecorder();
+    render(() => <AgentInput onSend={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yap' }));
+    await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
+    expect(screen.queryByText('Before you use AI in Quewd')).toBeNull();
+    localStorage.clear();
   });
 });

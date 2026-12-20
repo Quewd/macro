@@ -1,5 +1,6 @@
 import {
   DictationButton,
+  DictationConsent,
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
@@ -572,6 +573,7 @@ export function ChatInput(props: ChatInputComponentProps) {
         </div>
         <DictationPanel dictation={dictation} />
         <ConsentDialog />
+        <DictationConsent dictation={dictation} />
       </ComposerSurface>
       <DictationFeedback dictation={dictation} />
     </div>
