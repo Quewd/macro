@@ -96,7 +96,7 @@ async fn main() {
         bundle_policy: BundleUpdatePolicy::default(),
         platform_data: PlatformData {
             ios_development_team_id: String::new(),
-            ios_app_bundle_id: String::new(),
+            ios_app_bundle_ids: Vec::new(),
         },
     };
 

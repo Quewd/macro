@@ -104,7 +104,7 @@ impl GetJsBundleManifest for MockBundleFetcher {
 fn mock_platform_data() -> PlatformData {
     PlatformData {
         ios_development_team_id: String::new(),
-        ios_app_bundle_id: String::new(),
+        ios_app_bundle_ids: Vec::new(),
     }
 }
 
@@ -593,5 +593,25 @@ async fn route_reads_the_running_git_sha() {
         status("current_bundle_build=10&native_build=1&manifest_schema=3&current_git_sha=f2cc9fe")
             .await,
         StatusCode::OK
+    );
+}
+
+#[test]
+fn apple_app_site_association_lists_every_bundle_id() {
+    use crate::domain::models::{IOSVerifier, PlatformVerifier};
+    let platform_data = PlatformData {
+        ios_development_team_id: "L4MYVK7N64".to_string(),
+        ios_app_bundle_ids: vec![
+            "com.quewd.mobile".to_string(),
+            "com.quewd.desktop".to_string(),
+        ],
+    };
+    let payload = IOSVerifier.get_payload(&platform_data);
+    assert_eq!(
+        payload["applinks"]["details"][0]["appIDs"],
+        serde_json::json!([
+            "L4MYVK7N64.com.quewd.mobile",
+            "L4MYVK7N64.com.quewd.desktop"
+        ])
     );
 }

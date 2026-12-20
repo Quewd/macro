@@ -281,8 +281,8 @@ pub enum UpdateErr {
 pub struct PlatformData {
     /// the ios xcode dev team id
     pub ios_development_team_id: String,
-    /// the ios xcode bundle id
-    pub ios_app_bundle_id: String,
+    /// the Apple bundle ids that may open universal links (iOS app and desktop app)
+    pub ios_app_bundle_ids: Vec<String>,
 }
 
 /// trait which defines how we fetch platform verification data for different platforms
@@ -301,11 +301,16 @@ impl PlatformVerifier for IOSVerifier {
     type VerifierPayload = serde_json::Value;
 
     fn get_payload(&self, platform_data: &PlatformData) -> Self::VerifierPayload {
+        let app_ids: Vec<String> = platform_data
+            .ios_app_bundle_ids
+            .iter()
+            .map(|bundle_id| format!("{}.{}", platform_data.ios_development_team_id, bundle_id))
+            .collect();
         json!({
           "applinks": {
             "details": [
               {
-                "appIDs": [format_args!("{}.{}", platform_data.ios_development_team_id, platform_data.ios_app_bundle_id)],
+                "appIDs": app_ids,
                 "components": [
                   {
                     "/": "/app/*",
