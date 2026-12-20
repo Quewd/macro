@@ -1093,6 +1093,7 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await page.setViewportSize({ width: 1440, height: 900 });
 
   // A suggestion clicked opens that item.
+  await bar.click();
   await page.keyboard.type('employee', { delay: 30 });
   await panel
     .locator('[data-suggestion="native"]', { hasText: 'Employee Handbook.pdf' })

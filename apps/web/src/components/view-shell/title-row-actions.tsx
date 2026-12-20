@@ -209,7 +209,10 @@ export function TitleRowActions(
     menuSlot,
     registerMenu() {
       setMenus((value) => value + 1);
-      onCleanup(() => setMenus((value) => value - 1));
+      onCleanup(() => {
+        setMenus((value) => value - 1);
+        if (menus() === 0) setMenuSlot(undefined);
+      });
     },
     show: () => setOpen(true),
     register() {

@@ -1,7 +1,5 @@
 import { ListFilterDropdown } from '@app/components/view-shell';
-import {
-  registerViewFilter,
-} from '@app/components/view-shell/view-filter-opener';
+import { registerViewFilter } from '@app/components/view-shell/view-filter-opener';
 import {
   type ConsolidatedFilter,
   ConsolidatedFilterChip,
@@ -21,7 +19,7 @@ import SortDescIcon from '@icon/system/regular/sort-descending.svg';
 import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import { Button, Dropdown, Hotkey } from '@ui';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
@@ -190,9 +188,10 @@ export function DriveControlsMenu(props: {
   const filters = useDriveFilters();
   const askAi = createDriveAskAi(host.askAi, 'drive-ask-ai');
   const [open, setOpen] = createSignal(false);
-  // The hidden filter trigger has no menu of its own to register, so the
-  // navigation header's Filter opens it through the page.
-  registerViewFilter(() => props.onFilterOpenChange(true));
+  let trigger: HTMLButtonElement | undefined;
+  // Filter was picked: the filter menu opens once this one has handed focus
+  // back, so the two never fight over it.
+  let filterNext = false;
 
   const activeFolder = createMemo(() => {
     const id = state.projectId();
@@ -224,6 +223,7 @@ export function DriveControlsMenu(props: {
           as={Button}
           variant="ghost"
           size="icon-sm"
+          ref={trigger}
           class="ml-auto rounded-full"
           aria-label={t('nav.pageControls')}
           tooltip={t('nav.pageControls')}
@@ -234,23 +234,27 @@ export function DriveControlsMenu(props: {
         <Dropdown.Content
           class="min-w-60 max-w-80"
           data-drive-controls-menu-content=""
+          onCloseAutoFocus={(event: Event) => {
+            if (!filterNext) return;
+            filterNext = false;
+            event.preventDefault();
+            props.onFilterOpenChange(true);
+          }}
         >
-          <Dropdown.Group>
-            <Dropdown.Item
-              data-testid="drive-ask-ai"
-              disabled={askAi.pending()}
-              onSelect={handleAskAi}
-            >
-              <SparkleIcon class="size-4 shrink-0" aria-hidden="true" />
-              <span class="flex-1">{t('drive.askAi')}</span>
-            </Dropdown.Item>
-            <Show when={props.showFilters}>
+          <Show when={props.showFilters}>
+            <Dropdown.Group>
+              <Dropdown.Item
+                data-testid="drive-ask-ai"
+                disabled={askAi.pending()}
+                onSelect={handleAskAi}
+              >
+                <SparkleIcon class="size-4 shrink-0" aria-hidden="true" />
+                <span class="flex-1">{t('drive.askAi')}</span>
+              </Dropdown.Item>
               <Dropdown.Item
                 data-testid="drive-filter-menu"
                 onSelect={() => {
-                  // Once this menu has let go of focus, so the two never
-                  // fight over it.
-                  setTimeout(() => props.onFilterOpenChange(true));
+                  filterNext = true;
                 }}
               >
                 <FilterIcon class="size-4 shrink-0" aria-hidden="true" />
@@ -262,8 +266,8 @@ export function DriveControlsMenu(props: {
                 </Show>
                 <Hotkey token={TOKENS.soup.filter} theme="subtle" />
               </Dropdown.Item>
-            </Show>
-          </Dropdown.Group>
+            </Dropdown.Group>
+          </Show>
 
           <Show when={props.showFilters && filters.isShared()}>
             <Dropdown.Group>
@@ -389,6 +393,10 @@ export function DriveControlsMenu(props: {
       </Dropdown>
 
       <Show when={props.showFilters}>
+        <FilterOpener
+          open={() => props.onFilterOpenChange(true)}
+          close={() => props.onFilterOpenChange(false)}
+        />
         <ListFilterDropdown
           label={t('drive.filterFiles')}
           activeCount={filters.activeCount()}
@@ -402,6 +410,8 @@ export function DriveControlsMenu(props: {
               aria-hidden="true"
               data-drive-filter-anchor=""
               class="pointer-events-none absolute top-full right-0 size-0"
+              // A closing filter menu hands focus back to the sliders button.
+              onFocus={() => trigger?.focus()}
             />
           }
           groups={filters.groups()}
@@ -415,6 +425,19 @@ export function DriveControlsMenu(props: {
       </Show>
     </>
   );
+}
+
+/**
+ * While the page offers filters, the navigation header's Filter opens the
+ * filter menu (its trigger is hidden, so it registers nothing itself). When
+ * filters go away, the menu is closed, so it never comes back open.
+ */
+function FilterOpener(props: { open: () => void; close: () => void }) {
+  registerViewFilter(props.open);
+  const { close } = props;
+  // After the teardown: a write during it would wake memos being disposed.
+  onCleanup(() => queueMicrotask(close));
+  return null;
 }
 
 const SHARE_SCOPES = [

@@ -323,7 +323,7 @@ export function AssetsSearchBar(props: {
             role="combobox"
             aria-label={props.placeholder}
             aria-expanded={panelOpen()}
-            aria-controls="assets-search-panel"
+            aria-controls="assets-search-suggestions"
             aria-autocomplete="list"
             aria-activedescendant={
               active() >= 0 ? `assets-search-option-${active()}` : undefined
@@ -344,6 +344,11 @@ export function AssetsSearchBar(props: {
               // Trash and Starred filter their own lists as you type; Assets
               // only offers suggestions until Enter sends the words.
               if (props.live) props.onCommit(typed);
+              // Emptied by hand: back to the folder, as the clear button does.
+              else if (!typed.trim() && props.value) {
+                setSearchSubmitted(false);
+                props.onCommit('');
+              }
             }}
             onKeyDown={onKeyDown}
           />
@@ -360,9 +365,14 @@ export function AssetsSearchBar(props: {
         </div>
         <Show when={panelOpen()}>
           <div
-            id="assets-search-panel"
             data-assets-search-panel=""
             class="menu-surface absolute inset-x-0 top-full z-30 flex max-h-[min(28rem,70vh)] flex-col overflow-hidden rounded-b-xl"
+            // A click on the panel's empty space keeps the box focused.
+            onMouseDown={(event) => {
+              const target = event.target as Element;
+              if (!target.closest('button, [role="option"]'))
+                event.preventDefault();
+            }}
           >
             <div
               class="flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2"
@@ -398,6 +408,7 @@ export function AssetsSearchBar(props: {
             </div>
             <Show when={rows().length > 0}>
               <ul
+                id="assets-search-suggestions"
                 role="listbox"
                 aria-label={t('drive.searchSuggestions')}
                 data-assets-search-suggestions=""
