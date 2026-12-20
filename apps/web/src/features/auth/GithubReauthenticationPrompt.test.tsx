@@ -36,7 +36,7 @@ vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
 
 vi.mock('@core/auth/native-auth', () => ({
   createNativeAuthSession: () => ({
-    callbackUrl: 'macro://android-auth/test-attempt',
+    callbackUrl: 'quewd://android-auth/test-attempt',
     authenticate: mocks.authenticate,
   }),
 }));
@@ -173,7 +173,7 @@ describe('GithubReauthenticationPrompt', () => {
       await vi.advanceTimersByTimeAsync(0);
 
       expect(mocks.reauthenticateGithub).toHaveBeenCalledWith(
-        'macro://android-auth/test-attempt'
+        'quewd://android-auth/test-attempt'
       );
       expect(mocks.authenticate).toHaveBeenCalledWith(authorizationUrl);
       expect(window.location.href).toBe(originalUrl);

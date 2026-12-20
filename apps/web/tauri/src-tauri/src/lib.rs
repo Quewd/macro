@@ -335,11 +335,12 @@ pub fn run_with_extensions(
     };
     let navigation = navigation_plugin();
     let mut builder = builder;
-    #[cfg(desktop)]
+    // Only the macOS app menu has a Force Reload item to hook.
+    #[cfg(target_os = "macos")]
     if let Some(force_reload) = force_reload {
         builder = builder.manage(desktop::app_menu::ForceReloadHook(force_reload));
     }
-    #[cfg(mobile)]
+    #[cfg(not(target_os = "macos"))]
     let _ = force_reload;
 
     #[cfg(any(target_os = "ios", target_os = "macos"))]

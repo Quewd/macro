@@ -60,7 +60,7 @@ export const settings = {
       id: 'SX-08',
       name: 'Provider consent return route',
       opened:
-        '/app/inbox-link-callback?link_id=... (web redirect); macro:///inbox-link-callback, opened by the browser page SX-121 (desktop); native auth session (mobile)',
+        '/app/inbox-link-callback?link_id=... (web redirect); quewd:///inbox-link-callback, opened by the browser page SX-121 (desktop); native auth session (mobile)',
       viewports: BOTH_VIEWPORTS,
     },
     {
@@ -69,7 +69,7 @@ export const settings = {
       opened:
         '/app/inbox-link-return.html?link_id=... in the system browser, the return URL of a desktop connect',
       viewports: ['desktop'],
-      needs: 'a desktop build to receive the macro:// callback',
+      needs: 'a desktop build to receive the quewd:// callback',
     },
     {
       id: 'SX-100',
@@ -547,7 +547,7 @@ export const settings = {
       action:
         'Return to the app from the browser page; a callback the app already handled only brings the app forward',
       trigger:
-        'the page opens macro:///inbox-link-callback itself; link "Return to Quewd"',
+        'the page opens quewd:///inbox-link-callback itself; link "Return to Quewd"',
       source: [
         'src/lib/core/email-link/desktop-return-page.ts',
         'src/lib/core/email-link/return-layout.ts',

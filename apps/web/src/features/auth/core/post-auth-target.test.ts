@@ -112,8 +112,8 @@ describe('desktopAuthCallbackUrl', () => {
     'carries a redirect through the auth service (double decode: %o)',
     (doubleDecode) => {
       const redirect = '/team-invite?id=abc&source=email';
-      const callback = desktopAuthCallbackUrl('macro:///login', redirect);
-      expect(callback.startsWith('macro:///login?redirect=')).toBe(true);
+      const callback = desktopAuthCallbackUrl('quewd:///login', redirect);
+      expect(callback.startsWith('quewd:///login?redirect=')).toBe(true);
       expect(redirectAfterAuthService(callback, doubleDecode)).toBe(redirect);
     }
   );
@@ -121,8 +121,8 @@ describe('desktopAuthCallbackUrl', () => {
   it.each<[unknown]>([[null], ['https://evil.example'], ['//evil.example']])(
     'leaves the callback alone for %o',
     (redirect) => {
-      expect(desktopAuthCallbackUrl('macro:///login', redirect)).toBe(
-        'macro:///login'
+      expect(desktopAuthCallbackUrl('quewd:///login', redirect)).toBe(
+        'quewd:///login'
       );
     }
   );

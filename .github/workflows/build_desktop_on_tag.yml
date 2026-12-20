@@ -237,13 +237,13 @@ jobs:
           cp -v "${appimages[@]}" artifacts/
           chmod 0755 artifacts/*.AppImage
           cp apps/web/tauri/desktop-release.json artifacts/linux-x86_64.release.json
-          (cd artifacts && sha256sum -- *.AppImage > macro-appimage-SHA256SUMS)
+          (cd artifacts && sha256sum -- *.AppImage > quewd-appimage-SHA256SUMS)
         shell: bash
-      - name: Upload macro-appimage-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-appimage-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-appimage-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-appimage-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
       - name: Teardown Nix
@@ -262,7 +262,7 @@ jobs:
       DESKTOP_DMG_PACKAGE: tauri-desktop-dmg
       DESKTOP_ARCH: aarch64
       DESKTOP_MACH_O_ARCH: arm64
-      DESKTOP_ARTIFACT: macro-dmg
+      DESKTOP_ARTIFACT: quewd-dmg
     steps:
       - name: Checkout Repo
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
@@ -592,8 +592,8 @@ jobs:
           # Nix outputs are read-only; stapler must write Apple's ticket into the copy.
           chmod u+w artifacts/*.dmg
           mkdir -p updater-app
-          cp -a result/Macro.app updater-app/
-          chmod -R u+w updater-app/Macro.app
+          cp -a result/Quewd.app updater-app/
+          chmod -R u+w updater-app/Quewd.app
           cp apps/web/tauri/desktop-release.json "artifacts/darwin-${DESKTOP_ARCH:?}.release.json"
         shell: bash
       - name: Validate signed DMG
@@ -876,7 +876,7 @@ jobs:
             xcrun stapler validate -v "$target"
           done
 
-          MACRO_CLOUDKIT_TCP
+          QUEWD_CLOUDKIT_TCP
         shell: bash
       - name: Notarize and staple DMG
         run: |
@@ -956,17 +956,17 @@ jobs:
 
           # The updater ships the app rather than the DMG. Notarize and staple that exact
           # final app too; stapling only the disk image does not staple the updater app.
-          ditto -c -k --keepParent updater-app/Macro.app "$credentials_dir/updater-app.zip"
+          ditto -c -k --keepParent updater-app/Quewd.app "$credentials_dir/updater-app.zip"
           xcrun notarytool submit "$credentials_dir/updater-app.zip" \
             --key "$credentials_dir/AuthKey.p8" --key-id "$key_id" --issuer "$issuer" \
             --wait --timeout 30m --output-format json > "$credentials_dir/app-submission.json"
           jq -e '.status == "Accepted"' "$credentials_dir/app-submission.json" > /dev/null
           cloudkit_diagnostics
-          run_stapler_pair updater-app/Macro.app
-          codesign --verify --deep --strict --verbose=2 updater-app/Macro.app
-          spctl --assess --type execute --verbose=2 updater-app/Macro.app
+          run_stapler_pair updater-app/Quewd.app
+          codesign --verify --deep --strict --verbose=2 updater-app/Quewd.app
+          spctl --assess --type execute --verbose=2 updater-app/Quewd.app
           version=$(jq -er '.version' apps/web/tauri/desktop-release.json)
-          COPYFILE_DISABLE=1 tar -czf "artifacts/Macro-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Macro.app
+          COPYFILE_DISABLE=1 tar -czf "artifacts/Quewd-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Quewd.app
 
           # Stapling changes the DMG bytes, so checksum the final distributable.
           # Each architecture's file keeps its own name in the release.
@@ -974,11 +974,11 @@ jobs:
         shell: bash
         env:
           DOPPLER_TOKEN: ${{ secrets.MACOS_RELEASE_DOPPLER_TOKEN }}
-      - name: Upload macro-dmg-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-dmg-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-dmg-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   build-dmg-x86_64:
@@ -995,7 +995,7 @@ jobs:
       DESKTOP_DMG_PACKAGE: tauri-desktop-dmg-x86_64
       DESKTOP_ARCH: x86_64
       DESKTOP_MACH_O_ARCH: x86_64
-      DESKTOP_ARTIFACT: macro-dmg-x86_64
+      DESKTOP_ARTIFACT: quewd-dmg-x86_64
     timeout-minutes: 180
     steps:
       - name: Checkout Repo
@@ -1326,8 +1326,8 @@ jobs:
           # Nix outputs are read-only; stapler must write Apple's ticket into the copy.
           chmod u+w artifacts/*.dmg
           mkdir -p updater-app
-          cp -a result/Macro.app updater-app/
-          chmod -R u+w updater-app/Macro.app
+          cp -a result/Quewd.app updater-app/
+          chmod -R u+w updater-app/Quewd.app
           cp apps/web/tauri/desktop-release.json "artifacts/darwin-${DESKTOP_ARCH:?}.release.json"
         shell: bash
       - name: Validate signed DMG
@@ -1610,7 +1610,7 @@ jobs:
             xcrun stapler validate -v "$target"
           done
 
-          MACRO_CLOUDKIT_TCP
+          QUEWD_CLOUDKIT_TCP
         shell: bash
       - name: Notarize and staple DMG
         run: |
@@ -1690,17 +1690,17 @@ jobs:
 
           # The updater ships the app rather than the DMG. Notarize and staple that exact
           # final app too; stapling only the disk image does not staple the updater app.
-          ditto -c -k --keepParent updater-app/Macro.app "$credentials_dir/updater-app.zip"
+          ditto -c -k --keepParent updater-app/Quewd.app "$credentials_dir/updater-app.zip"
           xcrun notarytool submit "$credentials_dir/updater-app.zip" \
             --key "$credentials_dir/AuthKey.p8" --key-id "$key_id" --issuer "$issuer" \
             --wait --timeout 30m --output-format json > "$credentials_dir/app-submission.json"
           jq -e '.status == "Accepted"' "$credentials_dir/app-submission.json" > /dev/null
           cloudkit_diagnostics
-          run_stapler_pair updater-app/Macro.app
-          codesign --verify --deep --strict --verbose=2 updater-app/Macro.app
-          spctl --assess --type execute --verbose=2 updater-app/Macro.app
+          run_stapler_pair updater-app/Quewd.app
+          codesign --verify --deep --strict --verbose=2 updater-app/Quewd.app
+          spctl --assess --type execute --verbose=2 updater-app/Quewd.app
           version=$(jq -er '.version' apps/web/tauri/desktop-release.json)
-          COPYFILE_DISABLE=1 tar -czf "artifacts/Macro-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Macro.app
+          COPYFILE_DISABLE=1 tar -czf "artifacts/Quewd-${version}-${DESKTOP_ARCH:?}-darwin.app.tar.gz" -C updater-app Quewd.app
 
           # Stapling changes the DMG bytes, so checksum the final distributable.
           # Each architecture's file keeps its own name in the release.
@@ -1708,11 +1708,11 @@ jobs:
         shell: bash
         env:
           DOPPLER_TOKEN: ${{ secrets.MACOS_RELEASE_DOPPLER_TOKEN }}
-      - name: Upload macro-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }} artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   build-windows-frontend:
@@ -1882,7 +1882,7 @@ jobs:
           # Trusted Signing) and decides whether this build may be published.
           #
           # Signing happens inside `cargo tauri build`: the bundler runs
-          # `bundle.windows.signCommand` on Macro.exe, the macrod sidecar, the
+          # `bundle.windows.signCommand` on Quewd.exe, the macrod sidecar, the
           # uninstaller and the installer. The command is sign_windows_file.ps1, which
           # runs SignTool with Microsoft's signing dlib. The dlib signs in as the
           # workload identity this job's GitHub OIDC token stands for, so CI holds no
@@ -2093,10 +2093,10 @@ jobs:
           fi
           rm -rf artifacts
           mkdir -p artifacts
-          cp "${installers[0]}" "artifacts/Macro-$version-x86_64-windows-setup.exe"
+          cp "${installers[0]}" "artifacts/Quewd-$version-x86_64-windows-setup.exe"
           cp windows-input/desktop-release.json artifacts/windows-x86_64.release.json
-          (cd artifacts && sha256sum -- *.exe > macro-windows-SHA256SUMS)
-          echo "INSTALLER=$(cygpath -w "$PWD/artifacts/Macro-$version-x86_64-windows-setup.exe")" >> "$GITHUB_ENV"
+          (cd artifacts && sha256sum -- *.exe > quewd-windows-SHA256SUMS)
+          echo "INSTALLER=$(cygpath -w "$PWD/artifacts/Quewd-$version-x86_64-windows-setup.exe")" >> "$GITHUB_ENV"
         shell: bash
       - name: Install and check
         run: |
@@ -2134,13 +2134,19 @@ jobs:
           $install = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
 
-          # The macro:// handler sign-in callbacks return through, written to HKCU.
-          $commandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
-          if (-not (Test-Path $commandKey)) { throw 'The installer did not register the macro:// scheme' }
+          # The quewd:// handler sign-in callbacks return through, written to HKCU.
+          $commandKey = 'HKCU:\Software\Classes\quewd\shell\open\command'
+          if (-not (Test-Path $commandKey)) { throw 'The installer did not register the quewd:// scheme' }
           $command = (Get-ItemProperty -Path $commandKey).'(default)'
           # The callback URI must reach the app as its argument.
-          if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected macro:// command: $command" }
+          if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected quewd:// command: $command" }
           $app = $Matches[1]
+          if ((Split-Path $app -Leaf) -ne 'Quewd.exe') { throw "The installed app is $app, not Quewd.exe" }
+          # Links made before the rename still open the app through macro://.
+          $legacyCommandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
+          if (-not (Test-Path $legacyCommandKey)) { throw 'The installer did not register the macro:// alias' }
+          $legacyCommand = (Get-ItemProperty -Path $legacyCommandKey).'(default)'
+          if ($legacyCommand -ne $command) { throw "Unexpected macro:// command: $legacyCommand" }
           $installDir = Split-Path $app
           Write-Output "Installed $app"
           foreach ($file in @($app, (Join-Path $installDir 'quewd-desktop.exe'))) {
@@ -2189,7 +2195,7 @@ jobs:
           if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Quewd's notifications" }
           Write-Output "Start menu shortcut $($shortcut.FullName) carries AppUserModelID $appId and toast activator $activator"
 
-          # A click on a notification opens the toast's launch URI through the macro://
+          # A click on a notification opens the toast's launch URI through the quewd://
           # handler above. The smoke build therefore starts the way a click starts
           # a closed Quewd: with the URI as its one argument, the handler's command line,
           # run directly so its log is kept. Once its page loads it is opened again, the
@@ -2200,10 +2206,10 @@ jobs:
           $env:RUST_BACKTRACE = '1'
           # The app's log and any panic go to its standard streams; keep them to show
           # when the check fails.
-          $stdout = Join-Path $env:RUNNER_TEMP 'macro-stdout.log'
-          $stderr = Join-Path $env:RUNNER_TEMP 'macro-stderr.log'
+          $stdout = Join-Path $env:RUNNER_TEMP 'quewd-stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'quewd-stderr.log'
           $start = @{ FilePath = $app; PassThru = $true; RedirectStandardOutput = $stdout; RedirectStandardError = $stderr }
-          if ($devtools) { $start.ArgumentList = "`"macro:///notification?notificationId=$coldId`"" }
+          if ($devtools) { $start.ArgumentList = "`"quewd:///notification?notificationId=$coldId`"" }
           $process = Start-Process @start
           $exeName = Split-Path $app -Leaf
 
@@ -2375,7 +2381,7 @@ jobs:
                 # session may refuse toasts or keep no history; either leaves the URI the
                 # toast would carry, with a warning for each.
                 $warmId = [guid]::NewGuid().ToString()
-                $warmUri = "macro:///notification?notificationId=$warmId"
+                $warmUri = "quewd:///notification?notificationId=$warmId"
                 $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Quewd smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
                 if ($shown -ne 'shown') {
                   Write-Output "::warning::Could not show a toast ($shown); opening the URI it would carry"
@@ -2452,9 +2458,10 @@ jobs:
           # The uninstaller copies itself elsewhere and returns at once, so wait for its work.
           Start-Process -FilePath (Join-Path $installDir 'uninstall.exe') -ArgumentList '/S' -Wait
           $deadline = (Get-Date).AddSeconds(60)
-          while (((Test-Path $app) -or (Test-Path $commandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+          while (((Test-Path $app) -or (Test-Path $commandKey) -or (Test-Path $legacyCommandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
           if (Test-Path $app) { throw "Uninstall left $app" }
-          if (Test-Path $commandKey) { throw 'Uninstall left the macro:// scheme registered' }
+          if (Test-Path $commandKey) { throw 'Uninstall left the quewd:// scheme registered' }
+          if (Test-Path $legacyCommandKey) { throw 'Uninstall left the macro:// alias registered' }
           Write-Output 'Uninstalled'
         shell: pwsh
         env:
@@ -2529,13 +2536,19 @@ jobs:
           $install = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
 
-          # The macro:// handler sign-in callbacks return through, written to HKCU.
-          $commandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
-          if (-not (Test-Path $commandKey)) { throw 'The installer did not register the macro:// scheme' }
+          # The quewd:// handler sign-in callbacks return through, written to HKCU.
+          $commandKey = 'HKCU:\Software\Classes\quewd\shell\open\command'
+          if (-not (Test-Path $commandKey)) { throw 'The installer did not register the quewd:// scheme' }
           $command = (Get-ItemProperty -Path $commandKey).'(default)'
           # The callback URI must reach the app as its argument.
-          if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected macro:// command: $command" }
+          if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected quewd:// command: $command" }
           $app = $Matches[1]
+          if ((Split-Path $app -Leaf) -ne 'Quewd.exe') { throw "The installed app is $app, not Quewd.exe" }
+          # Links made before the rename still open the app through macro://.
+          $legacyCommandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
+          if (-not (Test-Path $legacyCommandKey)) { throw 'The installer did not register the macro:// alias' }
+          $legacyCommand = (Get-ItemProperty -Path $legacyCommandKey).'(default)'
+          if ($legacyCommand -ne $command) { throw "Unexpected macro:// command: $legacyCommand" }
           $installDir = Split-Path $app
           Write-Output "Installed $app"
           foreach ($file in @($app, (Join-Path $installDir 'quewd-desktop.exe'))) {
@@ -2584,7 +2597,7 @@ jobs:
           if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Quewd's notifications" }
           Write-Output "Start menu shortcut $($shortcut.FullName) carries AppUserModelID $appId and toast activator $activator"
 
-          # A click on a notification opens the toast's launch URI through the macro://
+          # A click on a notification opens the toast's launch URI through the quewd://
           # handler above. The smoke build therefore starts the way a click starts
           # a closed Quewd: with the URI as its one argument, the handler's command line,
           # run directly so its log is kept. Once its page loads it is opened again, the
@@ -2595,10 +2608,10 @@ jobs:
           $env:RUST_BACKTRACE = '1'
           # The app's log and any panic go to its standard streams; keep them to show
           # when the check fails.
-          $stdout = Join-Path $env:RUNNER_TEMP 'macro-stdout.log'
-          $stderr = Join-Path $env:RUNNER_TEMP 'macro-stderr.log'
+          $stdout = Join-Path $env:RUNNER_TEMP 'quewd-stdout.log'
+          $stderr = Join-Path $env:RUNNER_TEMP 'quewd-stderr.log'
           $start = @{ FilePath = $app; PassThru = $true; RedirectStandardOutput = $stdout; RedirectStandardError = $stderr }
-          if ($devtools) { $start.ArgumentList = "`"macro:///notification?notificationId=$coldId`"" }
+          if ($devtools) { $start.ArgumentList = "`"quewd:///notification?notificationId=$coldId`"" }
           $process = Start-Process @start
           $exeName = Split-Path $app -Leaf
 
@@ -2770,7 +2783,7 @@ jobs:
                 # session may refuse toasts or keep no history; either leaves the URI the
                 # toast would carry, with a warning for each.
                 $warmId = [guid]::NewGuid().ToString()
-                $warmUri = "macro:///notification?notificationId=$warmId"
+                $warmUri = "quewd:///notification?notificationId=$warmId"
                 $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Quewd smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
                 if ($shown -ne 'shown') {
                   Write-Output "::warning::Could not show a toast ($shown); opening the URI it would carry"
@@ -2847,23 +2860,24 @@ jobs:
           # The uninstaller copies itself elsewhere and returns at once, so wait for its work.
           Start-Process -FilePath (Join-Path $installDir 'uninstall.exe') -ArgumentList '/S' -Wait
           $deadline = (Get-Date).AddSeconds(60)
-          while (((Test-Path $app) -or (Test-Path $commandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+          while (((Test-Path $app) -or (Test-Path $commandKey) -or (Test-Path $legacyCommandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
           if (Test-Path $app) { throw "Uninstall left $app" }
-          if (Test-Path $commandKey) { throw 'Uninstall left the macro:// scheme registered' }
+          if (Test-Path $commandKey) { throw 'Uninstall left the quewd:// scheme registered' }
+          if (Test-Path $legacyCommandKey) { throw 'Uninstall left the macro:// alias registered' }
           Write-Output 'Uninstalled'
         shell: pwsh
         env:
           INSTALLER: artifacts/*-windows-setup.exe
           EXPECT_SIGNED: ${{ needs.build-windows.outputs.signed }}
           LAUNCH: 'true'
-          APP_ID: com.macro.app.prod
+          APP_ID: com.quewd.desktop
           TOAST_ACTIVATOR_CLSID: '{C7ABC977-B71E-4CDD-A731-C11732A64F4C}'
-      - name: Upload macro-windows-${{ steps.metadata.outputs.safe_tag }} artifact
+      - name: Upload quewd-windows-${{ steps.metadata.outputs.safe_tag }} artifact
         if: needs.build-windows.outputs.publish == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: artifacts/*
-          name: macro-windows-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-windows-${{ steps.metadata.outputs.safe_tag }}
           if-no-files-found: error
           retention-days: '30'
   publish-linux:
@@ -2892,7 +2906,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          pattern: macro-appimage-${{ steps.metadata.outputs.safe_tag }}
+          pattern: quewd-appimage-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
           merge-multiple: 'true'
       - name: Upload Release Artifacts
@@ -2928,7 +2942,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          pattern: macro-dmg-${{ steps.metadata.outputs.safe_tag }}
+          pattern: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
           merge-multiple: 'true'
       - name: Upload Release Artifacts
@@ -2964,7 +2978,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          pattern: macro-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          pattern: quewd-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
           merge-multiple: 'true'
       - name: Upload Release Artifacts
@@ -3002,7 +3016,7 @@ jobs:
       - name: Download Build Artifacts
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          pattern: macro-windows-${{ steps.metadata.outputs.safe_tag }}
+          pattern: quewd-windows-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
           merge-multiple: 'true'
       - name: Upload Release Artifacts
@@ -3134,7 +3148,7 @@ jobs:
       - name: Download macOS DMG
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: macro-dmg-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}
           path: qa-dmg
       - name: Copy the app out of the DMG
         run: |
@@ -3145,7 +3159,7 @@ jobs:
           # and the bundle's extended attributes intact.
           dmg=$(find "$QA_DMG_DIR" -maxdepth 1 -type f -name '*.dmg' -print -quit)
           if [ -z "$dmg" ]; then
-            echo "::error::no DMG in the macro-dmg artifact" >&2
+            echo "::error::no DMG in the quewd-dmg artifact" >&2
             find "$QA_DMG_DIR" -maxdepth 2 -print >&2 || true
             exit 1
           fi
@@ -3262,29 +3276,29 @@ jobs:
         shell: bash
         env:
           RAW_REF: ${{ needs.resolve-ref.outputs.ref }}
-      - name: Download macro-appimage
+      - name: Download quewd-appimage
         if: needs.publish-linux.result == 'success'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: macro-appimage-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-appimage-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
-      - name: Download macro-dmg
+      - name: Download quewd-dmg
         if: needs.publish-macos.result == 'success' && needs.qa-macos.result == 'success'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: macro-dmg-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
-      - name: Download macro-dmg-x86_64
+      - name: Download quewd-dmg-x86_64
         if: needs.publish-macos-x86_64.result == 'success' && needs.qa-macos.result == 'success'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: macro-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-dmg-x86_64-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
-      - name: Download macro-windows
+      - name: Download quewd-windows
         if: needs.publish-windows.result == 'success'
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
-          name: macro-windows-${{ steps.metadata.outputs.safe_tag }}
+          name: quewd-windows-${{ steps.metadata.outputs.safe_tag }}
           path: release-artifacts
       - name: Sign updater artifacts
         run: |
@@ -3501,9 +3515,9 @@ jobs:
           # Versioned installer name, then its fixed name. Keep these in step with
           # apps/marketing/seo/download-redirects.json.
           installers=(
-            "Macro-$version-aarch64-darwin.dmg Macro-macos-arm64.dmg"
-            "Macro-$version-x86_64-darwin.dmg Macro-macos-x86_64.dmg"
-            "Macro-$version-x86_64-linux.AppImage Macro-linux-x86_64.AppImage"
+            "Quewd-$version-aarch64-darwin.dmg Quewd-macos-arm64.dmg"
+            "Quewd-$version-x86_64-darwin.dmg Quewd-macos-x86_64.dmg"
+            "Quewd-$version-x86_64-linux.AppImage Quewd-linux-x86_64.AppImage"
           )
           # Each platform publishes on its own. A release whose build of one failed,
           # was skipped or (the Mac apps) failed QA has no installer for it here, and

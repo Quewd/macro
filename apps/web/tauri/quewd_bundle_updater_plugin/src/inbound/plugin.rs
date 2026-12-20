@@ -516,7 +516,7 @@ pub async fn clear_bundle<R: Runtime>(
 
 impl<R: Runtime> Plugin<R> for QuewdBundleUpdaterPlugin {
     fn name(&self) -> &'static str {
-        "macro-bundle-updater"
+        "quewd-bundle-updater"
     }
 
     fn initialize(

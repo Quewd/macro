@@ -160,7 +160,7 @@ async fn setup(early_click: bool, fail: bool) -> (Bus, Connection, Connection, A
 async fn show(client: Connection) -> Notification {
     Notification::show(
         client,
-        "com.macro.app.e2e",
+        "com.quewd.desktop.e2e",
         "Test",
         Some("<hello> & goodbye"),
         None,
@@ -315,7 +315,7 @@ async fn daemon_exit_releases_pending_notifications_without_activation() {
 #[tokio::test]
 async fn delivery_errors_reach_the_caller() {
     let (_bus, _server, client, _) = setup(false, true).await;
-    let result = Notification::show(client, "com.macro.app.e2e", "Test", None, None).await;
+    let result = Notification::show(client, "com.quewd.desktop.e2e", "Test", None, None).await;
     assert!(
         result
             .err()

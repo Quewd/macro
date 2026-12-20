@@ -4,8 +4,8 @@ Quewd's Android package is `com.quewd.mobile`. Its Gradle project lives in
 `apps/web/tauri/src-tauri/gen/android`. Keep the project and wrapper in source
 control; do not regenerate them to repair a build error.
 
-The Android-specific Tauri config overrides the shared identifier. iOS and desktop
-retain `com.macro.app.prod`. The Android activity package and native certificate
+The Android-specific Tauri config overrides the shared identifier (`com.quewd.mobile`,
+as on iOS); desktop uses `com.quewd.desktop`. The Android activity package and native certificate
 verifier's JNI symbol must match the Android identifier.
 When switching an existing checkout, remove the obsolete ignored
 `gen/android/app/src/main/java/com/macro/app/prod/generated` directory. Tauri
@@ -723,14 +723,14 @@ service-account private key.
 ## Browser authentication
 
 Android uses `android_auth_plugin` and AndroidX Auth Tab, with a Custom Tabs
-fallback. Each attempt creates `macro://android-auth/<random UUID>` before the
+fallback. Each attempt creates `quewd://android-auth/<random UUID>` before the
 backend creates OAuth state. The receiver checks the exact authority/path;
 mismatched callbacks leave the active attempt pending. Duplicate parameters are
 rejected. The Custom Tabs fallback returns to the task that owns the invocation.
 Canceling settles the request so another attempt can start. Never log callback
 URLs or session codes.
-Android navigation uses `macro://app/<route>`; its MainActivity filter is scoped
-to host `app` so older browsers send `macro://android-auth/...` exclusively to
+Android navigation uses `quewd://app/<route>`; its MainActivity filter is scoped
+to host `app` so older browsers send `quewd://android-auth/...` exclusively to
 the authentication receiver, without an activity chooser.
 
 Login redeems a one-time code using the existing native HTTP cookie jar.

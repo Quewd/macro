@@ -262,7 +262,7 @@ try {
   await assertNativeRecords(browser);
   const cacheFile = resolve(
     process.env.XDG_DATA_HOME!,
-    'com.macro.app.e2e/graphql-cache/cache.turso'
+    'com.quewd.desktop.e2e/graphql-cache/cache.turso'
   );
   assert(
     (await stat(cacheFile)).size > 0,

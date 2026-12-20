@@ -45,7 +45,7 @@ export async function signingProfiles(api, identifiers, certificateId) {
           data: {
             type: "profiles",
             attributes: {
-              name: `Macro CI ${identifier} ${certificateId} ${Date.now()}`,
+              name: `Quewd CI ${identifier} ${certificateId} ${Date.now()}`,
               profileType: "IOS_APP_STORE",
             },
             relationships: {

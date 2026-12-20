@@ -31,7 +31,7 @@ private struct StagedExport {
 @available(iOS 14.0, *)
 class FileExportPlugin: Plugin, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
     // Disk operations and transfer state stay on one queue, away from UIKit.
-    private let worker = DispatchQueue(label: "com.macro.file-export", qos: .userInitiated)
+    private let worker = DispatchQueue(label: "com.quewd.file-export", qos: .userInitiated)
     private let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent("macro-file-exports", isDirectory: true)
     private var staged: [String: StagedExport] = [:]

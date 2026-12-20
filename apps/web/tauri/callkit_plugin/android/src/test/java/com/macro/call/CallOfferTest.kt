@@ -37,8 +37,13 @@ class CallOfferTest {
         assertEquals("00-11111111111111111111111111111111-2222222222222222-01", next.traceparent)
         assertEquals("test=value", next.tracestate)
     }
+    @Test fun acceptsQuewdAndOldRingHosts() {
+        for (url in listOf("https://quewd.com/ring", "https://api.quewd.com/ring", "https://dev.macro.com/ring")) {
+            assertEquals(url, CallOffer.parse(offer().put("ringStatusUrl", url).toString(), 1000).ringUrl)
+        }
+    }
     @Test fun refusesToSendBearerTokensToUntrustedOrInsecureRingEndpoints() {
-        for (url in listOf("http://dev.quewd.com/ring", "https://quewd.com.evil.example/ring", "https://evil.example/ring", "https://user@quewd.com/ring")) {
+        for (url in listOf("http://dev.quewd.com/ring", "https://quewd.com.evil.example/ring", "https://evil.example/ring", "https://user@quewd.com/ring", "https://notquewd.com/ring", "https://macro.com.evil.example/ring")) {
             assertThrows(IllegalArgumentException::class.java) { CallOffer.parse(offer().put("ringStatusUrl", url).toString(), 1000) }
         }
     }

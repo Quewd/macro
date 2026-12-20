@@ -58,8 +58,8 @@ impl MacArch {
     /// silicon names predate the Intel build.
     pub(crate) const fn artifact(self) -> &'static str {
         match self {
-            MacArch::Aarch64 => "macro-dmg",
-            MacArch::X86_64 => "macro-dmg-x86_64",
+            MacArch::Aarch64 => "quewd-dmg",
+            MacArch::X86_64 => "quewd-dmg-x86_64",
         }
     }
 

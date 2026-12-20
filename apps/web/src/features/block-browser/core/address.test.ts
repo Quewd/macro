@@ -37,6 +37,7 @@ describe('parseAddressInput', () => {
     'javascript:alert(1)',
     'file:///etc/passwd',
     'tauri://localhost/app',
+    'quewd://app/settings',
     'macro://app/settings',
     'data:text/html,<script>1</script>',
   ])('never treats %s as an address', (text) => {

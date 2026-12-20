@@ -15,7 +15,7 @@ private enum NetworkStatus: String {
 final class NetworkStatusPlugin: Plugin, @unchecked Sendable {
     private let monitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(
-        label: "com.macro.network-status",
+        label: "com.quewd.network-status",
         qos: .utility
     )
     private let stateLock = NSLock()

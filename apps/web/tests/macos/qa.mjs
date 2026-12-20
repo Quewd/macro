@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
-// macOS desktop QA harness: launches a built Macro.app on a real macOS GUI
+// macOS desktop QA harness: launches a built Quewd.app on a real macOS GUI
 // session and checks what can honestly be checked there. Run by the
 // `Desktop QA macOS` workflow (.github/workflows/desktop_qa_macos.yml), and
 // runnable by hand on a Mac:
 //
-//   bun apps/web/tests/macos/qa.mjs --app path/to/Macro.app --out /tmp/qa --suite smoke
+//   bun apps/web/tests/macos/qa.mjs --app path/to/Quewd.app --out /tmp/qa --suite smoke
 //
 // Writes <out>/summary.json, <out>/junit.xml, <out>/screenshots/*.png and the
 // app's own logs. Exits 1 when any check failed. A check is `pass`, `fail` or
 // `skip` (could not be attempted; the detail says why). Nothing is faked: a
 // runner without a GUI session reports window checks as failed, not passed.
 //
-// `--dmg <Macro.dmg>` names the release DMG the app was copied from and adds the
+// `--dmg <Quewd.dmg>` names the release DMG the app was copied from and adds the
 // checks only the release passes (its build's checksum, Gatekeeper); `Build
 // Desktop on Tag` runs the smoke suite that way on the DMG it built, and its
 // desktop-stable promotion waits for a pass.
@@ -58,7 +58,7 @@ const { values: args } = parseArgs({
 	},
 });
 if (!args.app || !args.out) {
-	console.error("usage: qa.mjs --app <Macro.app> --out <dir> [--suite smoke|full]");
+	console.error("usage: qa.mjs --app <Quewd.app> --out <dir> [--suite smoke|full]");
 	process.exit(2);
 }
 if (args.suite !== "smoke" && args.suite !== "full") {
@@ -152,17 +152,17 @@ if (args.dmg) {
 	// after stapling, travels in the same artifact. (stapler validate would ask
 	// Apple's CloudKit, which these runners reach unreliably.)
 	await check("dmg-checksum", async () => {
-		const sums = join(dirname(dmg), "macro-dmg-SHA256SUMS");
-		if (!existsSync(sums)) return fail(`no macro-dmg-SHA256SUMS beside ${basename(dmg)}`);
+		const sums = join(dirname(dmg), "quewd-dmg-SHA256SUMS");
+		if (!existsSync(sums)) return fail(`no quewd-dmg-SHA256SUMS beside ${basename(dmg)}`);
 		const expected = readFileSync(sums, "utf8")
 			.split("\n")
 			.map((line) => line.trim().split(/\s+\*?/))
 			.find(([, name]) => name === basename(dmg))?.[0];
-		if (!expected) return fail(`macro-dmg-SHA256SUMS has no entry for ${basename(dmg)}`);
+		if (!expected) return fail(`quewd-dmg-SHA256SUMS has no entry for ${basename(dmg)}`);
 		const actual = createHash("sha256").update(readFileSync(dmg)).digest("hex");
 		return actual === expected
-			? pass(`sha256 ${actual.slice(0, 16)}… matches macro-dmg-SHA256SUMS`)
-			: fail(`sha256 ${actual} does not match macro-dmg-SHA256SUMS (${expected})`);
+			? pass(`sha256 ${actual.slice(0, 16)}… matches quewd-dmg-SHA256SUMS`)
+			: fail(`sha256 ${actual} does not match quewd-dmg-SHA256SUMS (${expected})`);
 	});
 
 	await check("gatekeeper", async () => {

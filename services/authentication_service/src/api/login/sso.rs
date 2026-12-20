@@ -93,8 +93,8 @@ fn is_allowed_original_url_with_local_origin(url: &Url, local_origin: Option<&Ur
 
 /// Strips the userinfo, query, and fragment from an `original_url` so it is
 /// safe to log — all are client-controlled and may carry credentials, tokens,
-/// or PII. The path is kept because it distinguishes e.g. macro://login from
-/// macro:///login.
+/// or PII. The path is kept because it distinguishes e.g. quewd://login from
+/// quewd:///login.
 pub(crate) fn redact_original_url_for_logging(url: &Url) -> Url {
     let mut redacted_url = url.clone();
     redacted_url.set_query(None);

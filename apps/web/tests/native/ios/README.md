@@ -60,8 +60,8 @@ Automated checks:
 | Checkpoint | Expected events |
 | --- | --- |
 | Normal launch, no URL | Zero `Opened` events; process remains alive |
-| Cold `macro://app/login` | Exactly one scene-connection `Opened`, with one URL |
-| Warm `macro://app/welcome` | Same process; exactly one additional URL-context event |
+| Cold `quewd://app/login` | Exactly one scene-connection `Opened`, with one URL |
+| Warm `quewd://app/welcome` | Same process; exactly one additional URL-context event |
 | Background to Safari, return | Same process; exactly one additional resume event; no extra link events |
 | Terminate and launch without URL | Zero link events in the new process; no stale link replay |
 
@@ -106,7 +106,7 @@ temporary `.apns` file, replacing `<notification-id>` with the real ID:
 }
 ```
 
-Send it with `xcrun simctl push <udid> com.macro.app.prod <payload.apns>`.
+Send it with `xcrun simctl push <udid> com.quewd.mobile <payload.apns>`.
 Grant notification permission, background the app, open Notification Center,
 and tap the notification. Verify the correct channel opens, the parent thread
 expands, and the specific reply is visible. Repeat after terminating the app and

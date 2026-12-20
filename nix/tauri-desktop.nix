@@ -22,7 +22,7 @@
       appVersion = desktopRelease.version;
       desktopPlugins = {
         desktop-update.enabled = desktopRelease.enabled;
-        macro-bundle-updater.nativeBuild = desktopRelease.nativeBuild;
+        quewd-bundle-updater.nativeBuild = desktopRelease.nativeBuild;
         updater = {
           pubkey = desktopRelease.publicKey;
           endpoints = [ desktopRelease.endpoint ];
@@ -57,7 +57,7 @@
           value = builtins.getEnv name;
         in
         if value == "" then fallback else value;
-      otelExporterUrl = envOr "VITE_OTEL_EXPORTER_URL" "https://macro-prox-prod.macroverse.workers.dev/i/otlp/v1/traces";
+      otelExporterUrl = envOr "VITE_OTEL_EXPORTER_URL" "https://telemetry-prod.quewd.invalid/i/otlp/v1/traces";
       otelEnv = envOr "VITE_OTEL_ENV" "prod";
 
       # The root workspace's Rust release, and the hash of its channel manifest.
@@ -602,18 +602,18 @@
               ]
             }"
 
-          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/32x32.png} "$out/share/icons/hicolor/32x32/apps/macro.png"
-          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/64x64.png} "$out/share/icons/hicolor/64x64/apps/macro.png"
-          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/128x128.png} "$out/share/icons/hicolor/128x128/apps/macro.png"
-          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/icon.png} "$out/share/icons/hicolor/256x256/apps/macro.png"
-          install -Dm0644 /dev/stdin "$out/share/applications/macro.desktop" <<EOF
+          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/32x32.png} "$out/share/icons/hicolor/32x32/apps/quewd.png"
+          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/64x64.png} "$out/share/icons/hicolor/64x64/apps/quewd.png"
+          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/128x128.png} "$out/share/icons/hicolor/128x128/apps/quewd.png"
+          install -Dm0644 ${../apps/web/tauri/src-tauri/icons/icon.png} "$out/share/icons/hicolor/256x256/apps/quewd.png"
+          install -Dm0644 /dev/stdin "$out/share/applications/quewd.desktop" <<EOF
           [Desktop Entry]
           Type=Application
           Name=Quewd
           Exec=$out/bin/app %U
-          Icon=macro
+          Icon=quewd
           Categories=Office;Utility;
-          MimeType=x-scheme-handler/macro;
+          MimeType=x-scheme-handler/quewd;x-scheme-handler/macro;
           EOF
         '';
         meta.mainProgram = "app";
@@ -1270,7 +1270,7 @@
               fi
               test -d "$appPath/Contents/Frameworks/Chromium Embedded Framework.framework"
               mkdir -p "$out"
-              cp -a "$appPath" "$out/Macro.app"
+              cp -a "$appPath" "$out/Quewd.app"
             '';
             doInstallCargoArtifacts = false;
           }
@@ -1319,8 +1319,8 @@
               exit 1
             fi
             export PATH="$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
-            appPath="$TMPDIR/Macro.app"
-            cp -a ${app}/Macro.app "$appPath"
+            appPath="$TMPDIR/Quewd.app"
+            cp -a ${app}/Quewd.app "$appPath"
             chmod -R u+w "$appPath"
 
             bundle_nix_dylibs() {
@@ -1483,11 +1483,11 @@
             mkdir -p "$out"
             # Export the final, relocated and signed app for updater packaging.
             # Notarization, stapling and updater signing happen outside the store.
-            cp -a "$appPath" "$out/Macro.app"
-            dmgPath="$out/Macro-${appVersion}-${darwinTarget.nixSystem}.dmg"
+            cp -a "$appPath" "$out/Quewd.app"
+            dmgPath="$out/Quewd-${appVersion}-${darwinTarget.nixSystem}.dmg"
             # Package a drag-to-install volume, including Finder's icon layout.
-            dmgRoot=$(mktemp -d "$TMPDIR/macro-dmg.XXXXXX")
-            cp -a "$appPath" "$dmgRoot/Macro.app"
+            dmgRoot=$(mktemp -d "$TMPDIR/quewd-dmg.XXXXXX")
+            cp -a "$appPath" "$dmgRoot/Quewd.app"
             ln -s /Applications "$dmgRoot/Applications"
             ${pkgs.python3.withPackages (ps: [ ps.ds-store ])}/bin/python \
               ${./dmg-layout.py} "$dmgRoot"
@@ -1621,8 +1621,8 @@
             fi
 
             mkdir -p "$out"
-            cp "$appimagePath" "$out/Macro-${appVersion}-${system}.AppImage"
-            chmod 0755 "$out/Macro-${appVersion}-${system}.AppImage"
+            cp "$appimagePath" "$out/Quewd-${appVersion}-${system}.AppImage"
+            chmod 0755 "$out/Quewd-${appVersion}-${system}.AppImage"
           '';
           doInstallCargoArtifacts = false;
         }

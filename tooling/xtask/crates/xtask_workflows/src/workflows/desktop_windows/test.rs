@@ -77,3 +77,19 @@ fn release_retries_bundling_without_rebuilding() {
     assert!(build < bundle, "{release}");
     assert!(release.contains("for attempt in"), "{release}");
 }
+
+#[test]
+fn smoke_runs_only_on_github_hosted_runners() {
+    let yaml = smoke_yaml();
+    let runners: Vec<&str> = yaml
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("runs-on: "))
+        .collect();
+    assert_eq!(
+        runners,
+        ["ubuntu-latest", "windows-2025", "windows-2025"],
+        "{yaml}"
+    );
+    assert!(!yaml.contains("nscloud"), "{yaml}");
+    assert!(yaml.contains("name: windows-installer-"), "{yaml}");
+}

@@ -9,7 +9,7 @@ use url::Url;
 const NOTIFICATION_PATH: &str = "/notification";
 const NOTIFICATION_ID_PARAM: &str = "notificationId";
 
-/// `macro:///notification?notificationId=<id>&deliveryId=<uuid>`. The delivery
+/// `quewd:///notification?notificationId=<id>&deliveryId=<uuid>`. The delivery
 /// id makes each delivery distinct, so a repeated notification never replaces
 /// one already shown.
 #[cfg(any(target_os = "macos", target_os = "windows", test))]

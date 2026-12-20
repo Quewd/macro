@@ -18,7 +18,7 @@ pub const DESKTOP_TAG_PATTERN: &str = "v[0-9]*";
 pub(crate) const BUILD_APPIMAGE: JobHandle<()> = JobHandle::new("build-appimage", ());
 
 /// The AppImage build's workflow artifact, before `-<safe tag>`.
-pub(crate) const APPIMAGE_ARTIFACT: &str = "macro-appimage";
+pub(crate) const APPIMAGE_ARTIFACT: &str = "quewd-appimage";
 
 /// Secrets a caller must forward to the reusable desktop build workflows. A
 /// called workflow cannot read repository secrets on its own, and the desktop

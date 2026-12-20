@@ -81,6 +81,13 @@ type EmailFormState = {
   subject: string;
 };
 
+// Content-ID hosts the server gives draft uploads. Quewd's own host first; the
+// old host stays because already-sent mail and stored drafts carry it.
+const ATTACHMENT_CONTENT_ID_HOSTS = [
+  'attachments.quewd.com',
+  'attachments.macro.com',
+] as const;
+
 const EMPTY_FORM_STATE: EmailFormState = {
   recipients: {
     to: [],
@@ -234,7 +241,9 @@ export function createEmailFormState(
       ...(message?.attachments_forwarded.map((a) => a.attachment_id) ?? []),
     ]);
     const representedCids = new Set(
-      [...representedIds].map((id) => `${id}@attachments.macro.com`)
+      [...representedIds].flatMap((id) =>
+        ATTACHMENT_CONTENT_ID_HOSTS.map((host) => `${id}@${host}`)
+      )
     );
     for (const file of message?.attachments_draft ?? [])
       if (file.content_id) representedCids.add(file.content_id);

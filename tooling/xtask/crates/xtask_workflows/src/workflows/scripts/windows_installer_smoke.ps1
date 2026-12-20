@@ -32,13 +32,19 @@ if ($expectSigned) { Assert-Signed $installer }
 $install = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
 if ($install.ExitCode -ne 0) { throw "Installer exited with $($install.ExitCode)" }
 
-# The macro:// handler sign-in callbacks return through, written to HKCU.
-$commandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
-if (-not (Test-Path $commandKey)) { throw 'The installer did not register the macro:// scheme' }
+# The quewd:// handler sign-in callbacks return through, written to HKCU.
+$commandKey = 'HKCU:\Software\Classes\quewd\shell\open\command'
+if (-not (Test-Path $commandKey)) { throw 'The installer did not register the quewd:// scheme' }
 $command = (Get-ItemProperty -Path $commandKey).'(default)'
 # The callback URI must reach the app as its argument.
-if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected macro:// command: $command" }
+if ($command -notmatch '^"([^"]+\.exe)"\s+"%1"$') { throw "Unexpected quewd:// command: $command" }
 $app = $Matches[1]
+if ((Split-Path $app -Leaf) -ne 'Quewd.exe') { throw "The installed app is $app, not Quewd.exe" }
+# Links made before the rename still open the app through macro://.
+$legacyCommandKey = 'HKCU:\Software\Classes\macro\shell\open\command'
+if (-not (Test-Path $legacyCommandKey)) { throw 'The installer did not register the macro:// alias' }
+$legacyCommand = (Get-ItemProperty -Path $legacyCommandKey).'(default)'
+if ($legacyCommand -ne $command) { throw "Unexpected macro:// command: $legacyCommand" }
 $installDir = Split-Path $app
 Write-Output "Installed $app"
 foreach ($file in @($app, (Join-Path $installDir 'quewd-desktop.exe'))) {
@@ -87,7 +93,7 @@ $activator = $shortcutItem.ExtendedProperty('System.AppUserModel.ToastActivatorC
 if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Quewd's notifications" }
 Write-Output "Start menu shortcut $($shortcut.FullName) carries AppUserModelID $appId and toast activator $activator"
 
-# A click on a notification opens the toast's launch URI through the macro://
+# A click on a notification opens the toast's launch URI through the quewd://
 # handler above. The smoke build therefore starts the way a click starts
 # a closed Quewd: with the URI as its one argument, the handler's command line,
 # run directly so its log is kept. Once its page loads it is opened again, the
@@ -98,10 +104,10 @@ $coldId = [guid]::NewGuid().ToString()
 $env:RUST_BACKTRACE = '1'
 # The app's log and any panic go to its standard streams; keep them to show
 # when the check fails.
-$stdout = Join-Path $env:RUNNER_TEMP 'macro-stdout.log'
-$stderr = Join-Path $env:RUNNER_TEMP 'macro-stderr.log'
+$stdout = Join-Path $env:RUNNER_TEMP 'quewd-stdout.log'
+$stderr = Join-Path $env:RUNNER_TEMP 'quewd-stderr.log'
 $start = @{ FilePath = $app; PassThru = $true; RedirectStandardOutput = $stdout; RedirectStandardError = $stderr }
-if ($devtools) { $start.ArgumentList = "`"macro:///notification?notificationId=$coldId`"" }
+if ($devtools) { $start.ArgumentList = "`"quewd:///notification?notificationId=$coldId`"" }
 $process = Start-Process @start
 $exeName = Split-Path $app -Leaf
 
@@ -273,7 +279,7 @@ try {
       # session may refuse toasts or keep no history; either leaves the URI the
       # toast would carry, with a warning for each.
       $warmId = [guid]::NewGuid().ToString()
-      $warmUri = "macro:///notification?notificationId=$warmId"
+      $warmUri = "quewd:///notification?notificationId=$warmId"
       $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Quewd smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
       if ($shown -ne 'shown') {
         Write-Output "::warning::Could not show a toast ($shown); opening the URI it would carry"
@@ -350,7 +356,8 @@ try {
 # The uninstaller copies itself elsewhere and returns at once, so wait for its work.
 Start-Process -FilePath (Join-Path $installDir 'uninstall.exe') -ArgumentList '/S' -Wait
 $deadline = (Get-Date).AddSeconds(60)
-while (((Test-Path $app) -or (Test-Path $commandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
+while (((Test-Path $app) -or (Test-Path $commandKey) -or (Test-Path $legacyCommandKey)) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
 if (Test-Path $app) { throw "Uninstall left $app" }
-if (Test-Path $commandKey) { throw 'Uninstall left the macro:// scheme registered' }
+if (Test-Path $commandKey) { throw 'Uninstall left the quewd:// scheme registered' }
+if (Test-Path $legacyCommandKey) { throw 'Uninstall left the macro:// alias registered' }
 Write-Output 'Uninstalled'

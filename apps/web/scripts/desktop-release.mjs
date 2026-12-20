@@ -112,7 +112,7 @@ export function tauriReleaseConfig(config) {
     bundle: { externalBin: ['binaries/macrod'] },
     plugins: {
       'desktop-update': { enabled: config.enabled },
-      'macro-bundle-updater': { nativeBuild: config.nativeBuild },
+      'quewd-bundle-updater': { nativeBuild: config.nativeBuild },
       updater: { pubkey: config.publicKey, endpoints: [config.endpoint] },
     },
   };

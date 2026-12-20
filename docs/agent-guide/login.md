@@ -100,7 +100,7 @@ calendar opens the selected provider's consent in the system browser. The app
 stays open. The consent returns to `/app/inbox-link-return.html` on the web
 origin, which says how the connect ended (finished, canceled, expired, needs
 admin approval, email permissions not granted, or failed), opens
-`macro:///inbox-link-callback?link_id=...` itself and keeps **Return to Quewd**
+`quewd:///inbox-link-callback?link_id=...` itself and keeps **Return to Quewd**
 for a browser that blocked or dismissed it. The deep link provisions the inbox
 using the existing app session and restores the saved layout, including its
 query and hash. Check that the browser ends on that page, not on the
@@ -122,7 +122,7 @@ the reported outcome (`email.link.callback.outcome`), with provisioning as an
 `email.link.callback.init` child. Without an installed desktop app,
 `src/features/auth/tests/inbox-link-deep-link.test.tsx` in `apps/web` drives the
 bridge's `navigate` payload through Solid Router, the split router and the
-callback; OS delivery of the `macro://` URL still needs a real desktop build.
+callback; OS delivery of the `quewd://` URL still needs a real desktop build.
 
 Every callback outcome is announced on web, desktop, and native. Init also
 succeeds when the provider's account chooser returns an account that is already
@@ -233,13 +233,13 @@ account` before the login form. Startup and background/foreground resume work
 with the scene lifecycle enabled; Quewd remains single-window on iPhone and
 iPad. The iPad welcome screen can show an `Optimized for iPhone` notice.
 Mobile resume is delivered per window, independently of ordinary focus changes.
-A custom-scheme link to `macro://app/login` now opens the login form both
+A custom-scheme link to `quewd://app/login` now opens the login form both
 while Quewd is running and when it cold-starts the app. Verify both cases
 separately. When signed out, an ordinary launch with no URL should show the
 welcome screen. When signed in, the session should survive restart and the app
 should open its authenticated landing view without replaying an old deep link.
 For simulator checks, `xcrun devicectl device process launch --device <udid>
---payload-url 'macro://app/login' com.macro.app.prod` delivers the link without
+--payload-url 'quewd://app/login' com.quewd.mobile` delivers the link without
 `simctl openurl`'s confirmation dialog. Terminate Quewd first for the cold case.
 Signed universal links and share-sheet flows still need end-to-end verification;
 see the [Tauri guide](../../apps/web/tauri/src-tauri/README.md#ios-27-scene-lifecycle)

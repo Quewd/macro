@@ -58,7 +58,7 @@ impl Notification {
                 &(
                     "Quewd",
                     0u32,
-                    icon.unwrap_or("macro"),
+                    icon.unwrap_or("quewd"),
                     title,
                     body.as_str(),
                     &[DEFAULT_ACTION, "Open"][..],

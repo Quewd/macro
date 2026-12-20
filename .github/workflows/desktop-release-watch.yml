@@ -60,11 +60,11 @@ jobs:
 
           /** The assets `Build Desktop on Tag` attaches to a release, by what they are. */
           export const INSTALLERS: { label: string; name: RegExp }[] = [
-            { label: 'macOS DMG', name: /^Macro-.+-aarch64-darwin\.dmg$/ },
-            { label: 'macOS update archive', name: /^Macro-.+-aarch64-darwin\.app\.tar\.gz$/ },
-            { label: 'macOS update signature', name: /^Macro-.+-aarch64-darwin\.app\.tar\.gz\.sig$/ },
-            { label: 'Linux AppImage', name: /^Macro-.+-x86_64-linux\.AppImage$/ },
-            { label: 'Linux update signature', name: /^Macro-.+-x86_64-linux\.AppImage\.sig$/ },
+            { label: 'macOS DMG', name: /^Quewd-.+-aarch64-darwin\.dmg$/ },
+            { label: 'macOS update archive', name: /^Quewd-.+-aarch64-darwin\.app\.tar\.gz$/ },
+            { label: 'macOS update signature', name: /^Quewd-.+-aarch64-darwin\.app\.tar\.gz\.sig$/ },
+            { label: 'Linux AppImage', name: /^Quewd-.+-x86_64-linux\.AppImage$/ },
+            { label: 'Linux update signature', name: /^Quewd-.+-x86_64-linux\.AppImage\.sig$/ },
           ];
 
           /** Job conclusions that mean the job did not finish its work. */
@@ -294,13 +294,13 @@ jobs:
               const text = message(found);
               writeFileSync(env('DESKTOP_RELEASE_WATCH_MESSAGE'), text);
               appendFileSync(env('GITHUB_OUTPUT'), 'post=true\n');
-              summary = `Posting to Macro Alerts:\n\n${text
+              summary = `Posting to Quewd Alerts:\n\n${text
                 .split('\n')
                 .map((line) => `> ${line}`)
                 .join('\n')}`;
             }
             console.log(summary);
-            appendFileSync(env('GITHUB_STEP_SUMMARY'), `### Macro Alerts\n\n${summary}\n`);
+            appendFileSync(env('GITHUB_STEP_SUMMARY'), `### Quewd Alerts\n\n${summary}\n`);
           }
 
           await main();

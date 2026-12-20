@@ -1,5 +1,5 @@
 {
-  "identifier": "com.macro.app.e2e",
+  "identifier": "com.quewd.desktop.e2e",
   "productName": "Quewd E2E",
   "build": {
     "devUrl": "http://localhost:3009",
@@ -17,5 +17,5 @@
       "backgroundThrottling": "disabled"
     }]
   },
-  "plugins": { "deep-link": { "desktop": { "schemes": ["macro-e2e"] } } }
+  "plugins": { "deep-link": { "desktop": { "schemes": ["quewd-e2e"] } } }
 }

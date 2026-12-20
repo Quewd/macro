@@ -1253,7 +1253,10 @@ async fn run_server() -> anyhow::Result<()> {
                 })?,
                 platform_data: PlatformData {
                     ios_development_team_id: IOS_DEVELOPMENT_TEAM_ID.to_string(),
-                    ios_app_bundle_id: IOS_APP_BUNDLE_ID.to_string(),
+                    ios_app_bundle_ids: APPLE_APP_BUNDLE_IDS
+                        .iter()
+                        .map(|id| (*id).to_string())
+                        .collect(),
                 },
             }),
             loops_client: Arc::new(loops_client),
@@ -1357,8 +1360,9 @@ const DEFAULT_POSTHOG_HOST: &str = "https://us.i.posthog.com";
 
 // SAFETY: this is not a secret value
 const IOS_DEVELOPMENT_TEAM_ID: &str = "L4MYVK7N64";
-// SAFETY: this is not a secret value
-const IOS_APP_BUNDLE_ID: &str = "com.quewd.mobile";
+// SAFETY: these are not secret values. The iOS app and the desktop app both
+// open quewd.com universal links, so the AASA file lists both.
+const APPLE_APP_BUNDLE_IDS: [&str; 2] = ["com.quewd.mobile", "com.quewd.desktop"];
 
 /// How often the computer workers (reservation confirm, agent take-back) run.
 const COMPUTER_WORKER_TICK: std::time::Duration = std::time::Duration::from_secs(10);
