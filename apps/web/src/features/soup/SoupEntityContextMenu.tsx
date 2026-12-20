@@ -51,6 +51,10 @@ type SoupEntityMenuOpener = { open: (from: HTMLElement) => void };
 
 const SoupEntityMenuOpenerContext = createContext<SoupEntityMenuOpener>();
 
+/** Provides a row's menu opener (fixtures; the row menu provides its own). */
+export const SoupEntityMenuOpenerProvider =
+  SoupEntityMenuOpenerContext.Provider;
+
 /** The opener of the entity menu around this row, if there is one. */
 export function useSoupEntityMenuOpener() {
   return useContext(SoupEntityMenuOpenerContext);

@@ -48,8 +48,6 @@ import {
   type QuewCardStatusKind,
   quewCardDeadline,
   quewCardProgress,
-  quewCardRelativeDate,
-  quewCardStatus,
 } from '../../core/quew-card';
 import {
   taskCardDateText,
@@ -169,15 +167,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   const deadline = createMemo(() =>
     quewCardDeadline(getTaskDueDate(props.entity), dueHasTime(), timeZone())
   );
-  const status = createMemo(() =>
-    quewCardStatus({
-      status: statusKind(),
-      due: deadline(),
-      now: props.now(),
-      timeZone: timeZone(),
-      wholeDay: !dueHasTime(),
-    })
-  );
   const progress = createMemo(() =>
     quewCardProgress({
       status: statusKind(),
@@ -264,19 +253,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       now: props.now(),
     })
   );
-  // The line under the title: when the task is due, in words.
-  const dueSentence = () => {
-    if (isTaskClosed(props.entity)) return status();
-    const due = deadline();
-    if (due === null) return 'No due date set';
-    const when = quewCardRelativeDate(
-      new Date(due),
-      props.now(),
-      timeZone(),
-      !dueHasTime()
-    );
-    return due <= props.now() ? `Was due ${when}` : `Due ${when}`;
-  };
   const menu = useSoupEntityMenuOpener();
 
   return (
@@ -349,8 +325,9 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                 />
               </span>
             </div>
+            {/* No due line under the title: the date and clock sit in the
+                bottom row, as on the legacy card. */}
             <span class="quew-card-desc">
-              {dueSentence()}
               <TaskTimerCount taskId={props.entity.id} />
               <Show when={props.referencePropertyIds}>
                 {(ids) => (
@@ -402,28 +379,33 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </div>
 
         <div class="quew-card-row-due">
-          {/* Legacy order: the date (the due date's own picker) on the left,
-              the ticking clock on the right. */}
+          {/* Legacy order: the date on the left (plain text; a click opens the
+              due date's picker), the ticking clock on the right. With no due
+              date yet the clock's place says the task waits on the order's
+              requirements. */}
           <Entity.Slot
             placement="due"
             class="quew-card-due ph-no-capture"
             data-tone={dueTone()}
           >
-            <ListPropertyValue
-              entityId={props.entity.id}
-              class={dueDateClass()}
-              valueText={dateText()}
-              editor={dueDatesEditor}
-              hoverNote={updatedTitle()}
-              property={
-                propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
-                buildStubProperty(TASK_DUE_DATE_COLUMN)
-              }
-            />
+            <Show
+              when={deadline() !== null}
+              fallback={<span class="quew-card-due-text">{dateText()}</span>}
+            >
+              <ListPropertyValue
+                entityId={props.entity.id}
+                class={dueDateClass()}
+                valueText={dateText()}
+                editor={dueDatesEditor}
+                hoverNote={updatedTitle()}
+                property={
+                  propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
+                  buildStubProperty(TASK_DUE_DATE_COLUMN)
+                }
+              />
+            </Show>
           </Entity.Slot>
-          <Show when={clock().state !== 'none'}>
-            <QuewClock clock={clock()} variant="inline" />
-          </Show>
+          <QuewClock clock={clock()} variant="inline" />
           <Show when={menu}>
             {(opener) => (
               <button

@@ -219,7 +219,7 @@ export type TaskClockUnit = {
  * - running: counting down to the deadline (whole-day tasks: end of day).
  * - late: past the deadline; counts up with a leading "+".
  * - stopped: in review (delivered), completed or canceled; no clock, a word.
- * - none: no due date.
+ * - none: no due date yet; waiting on the order's requirements.
  * `urgent` turns it red from 12 hours out, as legacy did.
  */
 export type TaskClock =
@@ -236,6 +236,12 @@ export type TaskClock =
 
 const URGENT_MS = 12 * HOUR_MS;
 
+/**
+ * Where the clock goes while a task has no due date: the order's requirements
+ * set the due date, and the clock starts then (legacy AWAITING_REQUIREMENTS).
+ */
+export const TASK_WAITING_ON_REQUIREMENTS = 'Waiting on order requirements';
+
 export function taskClock(input: {
   status: TaskCardStatus | undefined;
   deadline: number | null;
@@ -248,7 +254,7 @@ export function taskClock(input: {
   if (input.status === 'in_review')
     return { state: 'stopped', text: 'In review', tone: 'muted' };
   if (input.deadline === null || !Number.isFinite(input.deadline))
-    return { state: 'none', text: 'No due date', tone: 'muted' };
+    return { state: 'none', text: TASK_WAITING_ON_REQUIREMENTS, tone: 'muted' };
   const signed = input.deadline - input.now;
   const value = Math.abs(signed);
   const pad = (n: number) => String(n).padStart(2, '0');

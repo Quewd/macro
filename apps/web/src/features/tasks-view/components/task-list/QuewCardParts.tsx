@@ -56,6 +56,7 @@ export function QuewClock(props: {
         <span
           class="quew-clock"
           data-variant={props.variant}
+          data-state={props.clock.state}
           data-tone={
             props.clock.state === 'stopped' || props.clock.state === 'none'
               ? props.clock.tone

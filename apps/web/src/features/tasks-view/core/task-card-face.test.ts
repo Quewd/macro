@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   moveLateTasksToOverdue,
   TASK_DUE_WINDOWS,
+  TASK_WAITING_ON_REQUIREMENTS,
   taskCanBeLate,
   taskCardDateText,
   taskCardDueLine,
@@ -255,11 +256,13 @@ describe('taskClock (legacy Quew clock)', () => {
       tone: 'done',
     });
     expect(clock('canceled', NOW + DAY).text).toBe('Canceled');
+    // No due date yet: the order's requirements set it and start the clock.
     expect(clock('in_progress', null)).toEqual({
       state: 'none',
-      text: 'No due date',
+      text: 'Waiting on order requirements',
       tone: 'muted',
     });
+    expect(clock('not_started', null).text).toBe(TASK_WAITING_ON_REQUIREMENTS);
   });
   it('only owed work can be late (legacy isQuewLate)', () => {
     expect(taskCanBeLate('not_started')).toBe(true);

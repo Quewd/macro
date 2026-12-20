@@ -195,6 +195,9 @@
   line-height: 18px;
   color: var(--quew-card-muted-ink);
 }
+.quew-card-desc:empty {
+  display: none;
+}
 .quew-card-desc > * {
   margin-left: 6px;
 }
@@ -291,6 +294,22 @@
   line-height: 20px;
   color: var(--quew-card-muted-ink);
 }
+/* Legacy card: the date is plain text, no calendar icon or caret. */
+.quew-card-due .list-property-cell > svg,
+.quew-card-due .list-property-cell > :not(span) {
+  display: none;
+}
+/* No due date: the slot keeps its words; the waiting note gives way. */
+.quew-card-due:has(.quew-card-due-text) {
+  flex: 0 0 auto;
+}
+.quew-card-due-text {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  color: var(--quew-card-muted-ink);
+}
 /* Legacy Quew clock (legacy.quewd.com QuewCountdown). */
 .quew-clock {
   flex: 0 0 auto;
@@ -314,6 +333,13 @@
 .quew-clock[data-tone='muted'] {
   font-weight: 600;
   color: var(--quew-card-muted);
+}
+.quew-clock[data-variant='inline'][data-state='none'] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
 }
 /* Task page: the legacy order-page clock, big digits split by thin rules. */
 .quew-clock[data-variant='boxes'] {
