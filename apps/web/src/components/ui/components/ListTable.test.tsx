@@ -5,31 +5,33 @@ import { ListTable } from './ListTable';
 
 afterEach(cleanup);
 
-it('paints the header and rows with the list tokens', () => {
+it('renders a header row of column headers above plain rows', () => {
   render(() => (
     <div role="grid">
-      <ListTable.Header data-testid="header">
+      <ListTable.Header>
         <ListTable.Column>Name</ListTable.Column>
+        <ListTable.Column>Owner</ListTable.Column>
       </ListTable.Header>
-      <ListTable.Row data-testid="row">a</ListTable.Row>
+      <ListTable.Row>a</ListTable.Row>
     </div>
   ));
+  const rows = screen.getAllByRole('row');
+  expect(rows).toHaveLength(2);
+  expect(rows[0].hasAttribute('data-list-header')).toBe(true);
+  expect(rows[1].hasAttribute('data-list-row')).toBe(true);
   expect(
-    screen.getByTestId('header').classList.contains('bg-list-header')
-  ).toBe(true);
-  expect(screen.getByTestId('row').classList.contains('bg-list-row')).toBe(
-    true
-  );
-  expect(screen.getByRole('columnheader').textContent).toBe('Name');
+    screen.getAllByRole('columnheader').map((cell) => cell.textContent)
+  ).toEqual(['Name', 'Owner']);
 });
 
-it('marks a selected row and gives it the selected fill', () => {
+it('marks only a selected row as selected', () => {
   render(() => (
-    <ListTable.Row data-testid="row" selected>
-      a
-    </ListTable.Row>
+    <div role="grid">
+      <ListTable.Row selected>a</ListTable.Row>
+      <ListTable.Row>b</ListTable.Row>
+    </div>
   ));
-  const row = screen.getByTestId('row');
-  expect(row.getAttribute('aria-selected')).toBe('true');
-  expect(row.classList.contains('bg-row-selected')).toBe(true);
+  const [chosen, other] = screen.getAllByRole('row');
+  expect(chosen.getAttribute('aria-selected')).toBe('true');
+  expect(other.hasAttribute('aria-selected')).toBe(false);
 });

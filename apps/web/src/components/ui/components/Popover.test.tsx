@@ -23,12 +23,13 @@ function Demo() {
   );
 }
 
-it('paints the shared menu-panel chrome, the same as Dropdown', async () => {
-  render(() => <Demo />);
+it('floats in a portal on a menu layer, outside the page that opened it', async () => {
+  const { container } = render(() => <Demo />);
   fireEvent.click(screen.getByText('Open'));
   const panel = await screen.findByTestId('panel');
-  expect(panel.classList.contains('menu-panel')).toBe(true);
+  expect(container.contains(panel)).toBe(false);
   expect(panel.closest('[data-layer]')).not.toBeNull();
+  expect(panel.getAttribute('role')).toBe('dialog');
 });
 
 it('opens on a click and closes on a second click of the trigger', async () => {
