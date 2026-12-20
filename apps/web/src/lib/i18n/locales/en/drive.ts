@@ -59,6 +59,8 @@ export default {
   viewModeLabel: 'View mode',
   viewList: 'List',
   viewGrid: 'Grid',
+  viewListMenu: 'List view',
+  viewGridMenu: 'Grid view',
   foldersFirst: 'Folders first',
   sortBy: 'Sort files',
   sortDirectionAsc: 'Ascending',

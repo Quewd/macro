@@ -161,7 +161,10 @@ export function AssetsSearchBar(props: {
   registerFocus?: (focus: () => void) => void;
   onNavigate?: () => void;
   /** The app's own items whose names match the typed words, and how to open one. */
-  native?: { hits: (query: string) => NativeHit[]; open: (id: string) => void };
+  native?: {
+    hits: (query: string) => NativeHit[];
+    open: (id: string) => void;
+  };
 }) {
   const [draft, setDraft] = createSignal(props.value);
   const [open, setOpen] = createSignal(false);

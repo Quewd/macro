@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { matchSearchCandidates, type SearchCandidate } from './search-suggestions';
+import {
+  matchSearchCandidates,
+  type SearchCandidate,
+} from './search-suggestions';
 
 const candidate = (
   id: string,
@@ -24,7 +27,12 @@ describe('matchSearchCandidates', () => {
   it('lists each item once and stops at the limit', () => {
     const found = matchSearchCandidates(
       'a',
-      [candidate('1', 'a'), candidate('1', 'a'), candidate('2', 'ab'), candidate('3', 'abc')],
+      [
+        candidate('1', 'a'),
+        candidate('1', 'a'),
+        candidate('2', 'ab'),
+        candidate('3', 'abc'),
+      ],
       2
     );
     expect(found.map((match) => match.id)).toEqual(['1', '2']);

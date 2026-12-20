@@ -61,6 +61,10 @@ export function registerViewShare(open: OpenShare) {
  */
 type TitleRowExtras = {
   panel: Accessor<HTMLDivElement | undefined>;
+  /** Where a page's own controls menu puts its trigger, in the extras button's place. */
+  menuSlot: Accessor<HTMLSpanElement | undefined>;
+  /** Counts a page menu while it is mounted; it replaces the extras button. */
+  registerMenu: () => void;
   /** Counts a contributor while it is mounted; the button shows for any. */
   register: () => void;
   /** Opens the panel, for a shortcut to a control inside it. */
@@ -94,6 +98,31 @@ export function TitleRowExtrasSlot(
   );
 }
 
+/**
+ * A page's controls as one dropdown menu (its own `Dropdown`, trigger
+ * included), drawn where the title row's sliders button sits. The menu floats
+ * over the page and moves nothing. Outside a title row it renders in place.
+ */
+export function TitleRowMenuSlot(props: ParentProps) {
+  const extras = useContext(TitleRowExtrasContext);
+  if (!extras) return props.children;
+  extras.registerMenu();
+  return (
+    <Show when={extras.menuSlot()}>
+      {(slot) => (
+        <Portal
+          mount={slot()}
+          ref={(host) => {
+            host.style.display = 'contents';
+          }}
+        >
+          {props.children}
+        </Portal>
+      )}
+    </Show>
+  );
+}
+
 /** Whether a menu, popover or dialog opened from the panel holds the target. */
 function inLayer(target: EventTarget | null) {
   return (
@@ -113,6 +142,8 @@ export function TitleRowActions(
 ) {
   const [panel, setPanel] = createSignal<HTMLDivElement>();
   const [count, setCount] = createSignal(0);
+  const [menuSlot, setMenuSlot] = createSignal<HTMLSpanElement>();
+  const [menus, setMenus] = createSignal(0);
   const [open, setOpenState] = createSignal(false);
   let trigger: HTMLButtonElement | undefined;
   const share = createViewShare();
@@ -175,6 +206,11 @@ export function TitleRowActions(
 
   const extras: TitleRowExtras = {
     panel,
+    menuSlot,
+    registerMenu() {
+      setMenus((value) => value + 1);
+      onCleanup(() => setMenus((value) => value - 1));
+    },
     show: () => setOpen(true),
     register() {
       setCount((value) => value + 1);
@@ -239,7 +275,10 @@ export function TitleRowActions(
         >
           <ShareIcon class="size-[18px]" />
         </Button>
-        <Show when={count() > 0}>
+        <Show when={menus() > 0}>
+          <span ref={setMenuSlot} class="contents" data-title-row-menu="" />
+        </Show>
+        <Show when={count() > 0 && menus() === 0}>
           <Button
             ref={trigger}
             aria-label={t('nav.pageControls')}

@@ -4,24 +4,17 @@ import { createFolderDropTargets } from '@app/features/next-soup/actions';
 import { AssetsSearchBar } from '@app/features/quewd-data/assets-search-bar';
 import { setAssetsSideView } from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
-import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { createLabelCollapse } from '@core/signal/create-label-collapse';
 import { fireAndForget } from '@core/util/fireAndForget';
+import type { EntityData } from '@entity';
 import ShareIcon from '@icon/share.svg';
-import CheckIcon from '@icon/system/regular/check.svg';
 import ColumnsIcon from '@icon/system/regular/columns.svg';
 import DotsIcon from '@icon/system/regular/dots-three.svg';
 import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import ListIcon from '@icon/system/regular/list.svg';
 import PencilIcon from '@icon/system/regular/pencil-line.svg';
-import SortAscIcon from '@icon/system/regular/sort-ascending.svg';
-import SortDescIcon from '@icon/system/regular/sort-descending.svg';
-import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import type { EntityData } from '@entity';
-import { Button, ButtonGroup, cn, Dropdown } from '@ui';
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { Button, Dropdown } from '@ui';
+import { createMemo, createSignal, onCleanup, Show } from 'solid-js';
 import {
   type RedesignBreadcrumbSegment,
   RedesignBreadcrumbs,
@@ -33,29 +26,23 @@ import {
   matchSearchCandidates,
   type SearchCandidate,
 } from '../../core/search-suggestions';
-import { DRIVE_SORT_OPTIONS, type DriveSort } from '../../core/types';
-import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import {
   folderToProjectEntity,
   useDriveDisplayItems,
 } from '../shared/use-drive-display-items';
 import { useImportedFolders } from '../shared/use-imported-folders';
-import { DriveActiveFilters, DriveTitleControls } from './drive-filter-bar';
+import { DriveActiveFilters, DriveControlsMenu } from './drive-filter-bar';
 
 /** The app's own items offered under the search box. */
 const NATIVE_SUGGEST_MAX = 6;
-
-/** What the header gives up, in order, when its actions would overflow it. */
-const HEADER_COLLAPSE_ORDER = ['viewOptions'] as const;
 
 export function DriveRedesignHeader(props: {
   onStartInlineFolder: () => void;
 }) {
   const { state, sidebar, actions } = useDriveView();
   const display = useDriveDisplayItems();
-  const { preferences, inlineEdit, host, registerFocusSearch } =
-    useDriveRedesign();
+  const { inlineEdit, host, registerFocusSearch } = useDriveRedesign();
   const panel = useSplitPanelOrThrow();
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -63,15 +50,6 @@ export function DriveRedesignHeader(props: {
 
   let focusSearchFn: (() => void) | undefined;
   const [filterMenuOpen, setFilterMenuOpen] = createSignal(false);
-  // A narrow pane (the desktop window has no minimum width) hides List, Grid
-  // and Sort, then the Browse and All files tabs, rather than push New and
-  // Search past the header's edge. Each comes back once there is room.
-  const [headerActions, setHeaderActions] = createSignal<HTMLDivElement>();
-  const collapsed = createLabelCollapse(
-    headerActions,
-    () => HEADER_COLLAPSE_ORDER,
-    { watchContent: true }
-  );
 
   onCleanup(
     registerFocusSearch(() => {
@@ -95,8 +73,6 @@ export function DriveRedesignHeader(props: {
     const loc = location();
     return loc.kind === 'tab' && loc.tab === 'recent';
   };
-
-  const activeViewMode = () => preferences.viewMode();
 
   const activeFolderId = () => state.projectId();
 
@@ -227,18 +203,18 @@ export function DriveRedesignHeader(props: {
   const showViewModeControls = () => !isTrash();
   const showSortMenu = () => !isTrash() && !isRecent() && !isStarred();
 
-  const currentSortDirectionIcon = () =>
-    preferences.sortDirection() === 'asc' ? (
-      <SortAscIcon class="size-4" aria-hidden="true" />
-    ) : (
-      <SortDescIcon class="size-4" aria-hidden="true" />
-    );
-
   return (
     <>
       <ListHeader
-        actionsRef={setHeaderActions}
-        controlsOpen={filterMenuOpen()}
+        menu={
+          <DriveControlsMenu
+            filterOpen={filterMenuOpen()}
+            onFilterOpenChange={setFilterMenuOpen}
+            showFilters={showFilters()}
+            showViewMode={showViewModeControls()}
+            showSort={showSortMenu()}
+          />
+        }
         title={
           <div class="flex min-w-0 items-center gap-2.5">
             <Show
@@ -379,105 +355,6 @@ export function DriveRedesignHeader(props: {
           </div>
         }
       >
-        <Show when={showFilters()}>
-          <DriveTitleControls
-            filterOpen={filterMenuOpen()}
-            onFilterOpenChange={setFilterMenuOpen}
-          />
-        </Show>
-
-        {/* A wrapper the header's row keeps, so hiding the group never adds or removes a child. */}
-        <div class={cn('contents', collapsed('viewOptions') && 'hidden')}>
-          <Show when={showViewModeControls()}>
-            <HeaderActionGroup label={t('drive.viewModeLabel')} size="md">
-              <ButtonGroup.Button
-                size="icon-md"
-                aria-label={t('drive.viewList')}
-                tooltip={t('drive.viewList')}
-                aria-pressed={activeViewMode() === 'list'}
-                onClick={() => preferences.setViewMode('list')}
-              >
-                <ListIcon class="size-4" aria-hidden="true" />
-              </ButtonGroup.Button>
-              <ButtonGroup.Button
-                size="icon-md"
-                aria-label={t('drive.viewGrid')}
-                tooltip={t('drive.viewGrid')}
-                aria-pressed={activeViewMode() === 'grid'}
-                onClick={() => preferences.setViewMode('grid')}
-              >
-                <SquaresFourIcon class="size-4" aria-hidden="true" />
-              </ButtonGroup.Button>
-
-              <Show when={showSortMenu()}>
-                <Dropdown placement="bottom-end">
-                  <Dropdown.Trigger
-                    as={ButtonGroup.Button}
-                    size="icon-md"
-                    aria-label={t('drive.sortBy')}
-                    tooltip={t('drive.sortBy')}
-                  >
-                    {currentSortDirectionIcon()}
-                  </Dropdown.Trigger>
-                  <Dropdown.Content class="min-w-48">
-                    <Dropdown.Group>
-                      <Dropdown.GroupLabel>
-                        {t('drive.sortBy')}
-                      </Dropdown.GroupLabel>
-                      <Dropdown.RadioGroup
-                        value={state.value().sort}
-                        onChange={(value) => state.setSort(value as DriveSort)}
-                      >
-                        <For each={DRIVE_SORT_OPTIONS}>
-                          {(option) => (
-                            <Dropdown.RadioItem value={option.id} closeOnSelect>
-                              <span class="flex-1">{option.label}</span>
-                              <Dropdown.ItemIndicator>
-                                <CheckIcon class="size-3.5 text-accent" />
-                              </Dropdown.ItemIndicator>
-                            </Dropdown.RadioItem>
-                          )}
-                        </For>
-                      </Dropdown.RadioGroup>
-                    </Dropdown.Group>
-                    <Dropdown.Separator />
-                    <Dropdown.Group>
-                      <Dropdown.GroupLabel>
-                        {t('drive.displayOptions')}
-                      </Dropdown.GroupLabel>
-                      <Dropdown.Item
-                        onSelect={() => preferences.toggleSortDirection()}
-                      >
-                        <span class="flex-1">
-                          {preferences.sortDirection() === 'asc'
-                            ? t('drive.sortDirectionAsc')
-                            : t('drive.sortDirectionDesc')}
-                        </span>
-                        {currentSortDirectionIcon()}
-                      </Dropdown.Item>
-                      <Dropdown.CheckboxItem
-                        checked={preferences.foldersFirst()}
-                        onChange={preferences.setFoldersFirst}
-                      >
-                        <span class="flex-1">{t('drive.foldersFirst')}</span>
-                        <Dropdown.ItemIndicator>
-                          <CheckIcon class="size-3.5 text-accent" />
-                        </Dropdown.ItemIndicator>
-                      </Dropdown.CheckboxItem>
-                    </Dropdown.Group>
-                  </Dropdown.Content>
-                </Dropdown>
-              </Show>
-            </HeaderActionGroup>
-          </Show>
-        </div>
-
-        <Show when={!isTrash()}>
-          <DriveRedesignCreateMenu
-            presentation="toolbar"
-            onStartInlineFolder={props.onStartInlineFolder}
-          />
-        </Show>
       </ListHeader>
 
       {/* The one search of Assets, under the path (Trash and Starred filter their own lists live). */}
