@@ -43,23 +43,19 @@ test('phone: search the library, open a folder from it, long press for Rename an
   );
   const panel = page.locator('[data-assets-search-panel]');
 
-  // A tap opens the same panel as the desktop: Type, Owner, Date.
+  // A tap focuses the box. No chips: filters live in the controls. With no
+  // recent searches yet, the empty box offers nothing.
   await expect(bar).toBeFocused();
-  await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-assets-search-chip]')).toHaveCount(3);
-  await shot(page, 'phone-search-panel-on-tap');
+  await expect(page.locator('[data-assets-search-chip]')).toHaveCount(0);
 
   // Typing fills the panel only; Enter brings the results.
   await bar.fill('sample studio');
   await expect(panel.locator('[data-suggestion]').first()).toBeVisible();
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await expect(page.locator('[data-assets-search-chip]')).toHaveCount(0);
   await shot(page, 'phone-search-typing');
   await bar.press('Enter');
   await expect(panel).toHaveCount(0);
-  // No chip row on the phone's results.
-  await expect(
-    page.locator('[data-quewd-search] [data-assets-search-chip]')
-  ).toHaveCount(0);
   const hits = page.locator('[data-quewd-search-hit]');
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await shot(page, 'phone-search');

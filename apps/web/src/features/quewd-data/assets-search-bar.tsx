@@ -26,10 +26,8 @@ import {
   searchType,
   searchWhen,
   setSearchSubmitted,
-  setSearchType,
 } from './assets-search-state';
 import { type QuewdSearchHit, quewdDrive } from './drive-api';
-import { AssetsSearchChips } from './assets-search-chips';
 import { quewdFileAsEntity } from './imported-media';
 import { searchesLibrary } from './imported-search';
 import { toFile } from './model';
@@ -67,18 +65,10 @@ type Suggestion =
   | { kind: 'native'; hit: NativeHit }
   | { kind: 'hit'; hit: QuewdSearchHit };
 
-/** Whether a menu or popover opened from the panel (a chip's choices) holds the node. */
-function inLayer(node: Node | null) {
-  return (
-    node instanceof Element &&
-    node.closest('[data-kb-popper-content-wrapper], [role="menu"]') !== null
-  );
-}
-
 /**
  * The one search of Assets, under the path at the top of the page, as in
- * Google Drive: a click in the box opens a panel under it with the Type,
- * Owner and Date chips and the recent searches; typing fills the panel with
+ * Google Drive: a click in the box opens a panel under it with the recent
+ * searches; typing fills the panel with
  * matching names and leaves the page alone; Enter (or "All results") shows
  * every match in the full window, a suggestion opens that item, Escape or the
  * clear button goes back to the folder. In Trash and Starred the same box
@@ -153,8 +143,15 @@ export function AssetsSearchBar(props: {
       .map((hit): Suggestion => ({ kind: 'hit', hit }));
     return [...recents, ...own, ...hits];
   });
-  /** The panel opens on a click in the box, before anything is typed. */
-  const panelOpen = () => !props.live && open();
+  /**
+   * The panel holds suggestions only, as in Drive: the recent searches on a
+   * click in the empty box, matches while typing. With nothing to offer it
+   * stays shut; filters live in the page's controls menu.
+   */
+  const panelOpen = () =>
+    !props.live &&
+    open() &&
+    (rows().length > 0 || searchesLibrary(draft().trim()));
   const reopen = () => {
     if (open()) return;
     setOpen(true);
@@ -248,8 +245,7 @@ export function AssetsSearchBar(props: {
         class="relative min-w-0 flex-1"
         onFocusOut={(event) => {
           const next = event.relatedTarget as Node | null;
-          // A chip's menu takes focus while it is open; the panel stays.
-          if (root?.contains(next) || inLayer(next)) return;
+          if (root?.contains(next)) return;
           close();
         }}
       >
@@ -321,12 +317,6 @@ export function AssetsSearchBar(props: {
                 event.preventDefault();
             }}
           >
-            <div
-              class="flex shrink-0 flex-wrap items-center gap-2 px-4 pt-3 pb-2"
-              data-assets-search-chips=""
-            >
-              <AssetsSearchChips />
-            </div>
             <Show when={rows().length > 0}>
               <ul
                 id="assets-search-suggestions"

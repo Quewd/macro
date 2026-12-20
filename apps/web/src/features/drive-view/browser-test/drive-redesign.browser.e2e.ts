@@ -1039,21 +1039,11 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   const panel = page.locator('[data-assets-search-panel]');
   const chips = page.locator('[data-assets-search-chip]');
 
-  // Before a click: no panel, and no chips beside the box.
+  // No chips anywhere: filters live in the controls menu. With no recent
+  // searches yet, a click in the empty box has nothing to offer.
+  await bar.click();
   await expect(panel).toHaveCount(0);
   await expect(chips).toHaveCount(0);
-
-  // A click, before typing, opens the panel with Type, Owner and Date.
-  await bar.click();
-  await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-assets-search-chip]')).toHaveCount(3);
-  await expect(chips).toHaveCount(3);
-  for (const name of ['type', 'owner', 'date']) {
-    await expect(
-      panel.locator(`[data-assets-search-chip="${name}"]`)
-    ).toBeVisible();
-  }
-  await snap(page, 'desktop-search-panel-on-click');
 
   // Typing fills the panel; the page under it stays as it was.
   await page.keyboard.type('handbook', { delay: 30 });
@@ -1064,6 +1054,7 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   ).toBeVisible();
   await expect(page.getByTestId('drive-category-projects')).toBeVisible();
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
+  await expect(chips).toHaveCount(0);
   await snap(page, 'desktop-search-typing');
 
   // Suggestions search all of Assets: a file inside a folder, not on screen.
@@ -1108,6 +1099,8 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await expect(
     panel.locator('[data-suggestion="recent"]', { hasText: 'handbook' })
   ).toBeVisible();
+  await expect(chips).toHaveCount(0);
+  await snap(page, 'desktop-search-panel-on-click');
   await snap(page, 'desktop-search-recent');
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(panel).toBeVisible();
@@ -1126,22 +1119,15 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await expect(panel).toHaveCount(0);
 });
 
-test('a search chip menu keeps the panel open, and a pick narrows the search', async ({
-  page,
-}) => {
+test('a click on the page closes the search panel', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
   const bar = page.locator('[data-assets-search-input]');
   await expect(bar).toBeVisible({ timeout: 30_000 });
   await bar.click();
+  await page.keyboard.type('handbook', { delay: 30 });
   const panel = page.locator('[data-assets-search-panel]');
-  await panel.locator('[data-assets-search-chip="type"]').click();
-  await page.getByRole('menuitemradio', { name: 'Folders' }).click();
   await expect(panel).toBeVisible();
-  await expect(panel.locator('[data-assets-search-chip="type"]')).toContainText(
-    'Folders'
-  );
-  // A click on the page closes the panel.
   await page.mouse.click(720, 700);
   await expect(panel).toHaveCount(0);
 });

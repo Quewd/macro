@@ -3,7 +3,7 @@ import { createRoot, createSignal } from 'solid-js';
 import { z } from 'zod';
 import type { QuewdSearchHit, QuewdSearchType } from './drive-api';
 
-/** The filters on the Assets search: what the chips beside the search box set. */
+/** The filters on the Assets library search. */
 export type SearchWhen = 'day' | 'week' | 'month' | 'year';
 
 export const SEARCH_WHEN: SearchWhen[] = ['day', 'week', 'month', 'year'];

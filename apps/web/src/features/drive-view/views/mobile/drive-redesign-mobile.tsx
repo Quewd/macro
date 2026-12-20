@@ -1125,7 +1125,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       }
                     >
                       {/* Expanded search: the same box and panel as the
-                          desktop (tap: chips and recents; typing:
+                          desktop (tap: recent searches; typing:
                           suggestions; Enter: results). */}
                       <div
                         class="flex min-h-11 min-w-0 items-center gap-2"
