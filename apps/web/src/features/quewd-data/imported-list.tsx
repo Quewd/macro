@@ -45,6 +45,7 @@ import {
   isImportedStarred,
   setImportedStar,
   setImportedTrashed,
+  trashImportedMany,
 } from './imported-shelf';
 import { type ImportedSort, importedSort, sortBy } from './imported-sort';
 
@@ -593,16 +594,44 @@ export function ImportedColumns(props: {
 
 /**
  * The bar that takes the place of the page's buttons while rows are selected,
- * as in Drive: a way to let go, the count, then what can be done with them.
- * Rename and Move act on one row; there is nothing here that deletes or shares.
+ * as in Drive: a way to let go, the count, then Share, Download, Rename,
+ * Move, Star, Move to trash and Copy link. Share, Download, Rename, Move and
+ * Copy link act on one row; Star and Move to trash act on every selected row.
  */
 export function ImportedSelectionBar(props: {
   /** The row for an id, as the edit dialogs see it. */
   targetOf?: (id: string) => EditTarget | undefined;
   /** Saves a file to the device; undefined for a folder. */
   downloadOf?: (id: string) => (() => void) | undefined;
+  /** The row for an id, as Share and Copy link see it. */
+  sourceOf?: (id: string) => ItemSource | undefined;
 }) {
+  const client = useQueryClient();
   const count = () => importedSelected().size;
+  const targets = () =>
+    [...importedSelected()]
+      .map((id) => props.targetOf?.(id))
+      .filter((target): target is EditTarget => Boolean(target));
+  const sourceOnly = () => {
+    if (count() !== 1) return undefined;
+    const [id] = [...importedSelected()];
+    return id ? props.sourceOf?.(id) : undefined;
+  };
+  const allStarred = () =>
+    targets().length > 0 &&
+    targets().every((target) => isImportedStarred(target.quewdId));
+  const starAll = () => {
+    const on = !allStarred();
+    for (const target of targets())
+      fireAndForget(
+        setImportedStar(client, target.quewdId, on),
+        'quewd-star-selected'
+      );
+  };
+  const trashAll = () => {
+    fireAndForget(trashImportedMany(client, targets()), 'quewd-trash-selected');
+    clearImportedSelection();
+  };
   const only = () => {
     if (count() !== 1) return undefined;
     const [id] = [...importedSelected()];
@@ -632,6 +661,18 @@ export function ImportedSelectionBar(props: {
         <span class="mr-2 tabular-nums">
           {t('drive.importedSelected', { count: count() })}
         </span>
+        <Show when={sourceOnly()}>
+          {(source) => (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('drive.itemShare')}
+              onClick={() => startShare(source())}
+            >
+              <ShareIcon class="size-4" aria-hidden="true" />
+            </Button>
+          )}
+        </Show>
         <Show when={only()}>
           {(target) => (
             <>
@@ -664,6 +705,43 @@ export function ImportedSelectionBar(props: {
                 <FolderIcon class="size-4" aria-hidden="true" />
               </Button>
             </>
+          )}
+        </Show>
+        <Show when={targets().length > 0}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={allStarred() ? t('drive.unstar') : t('drive.star')}
+            onClick={starAll}
+          >
+            <Show
+              when={allStarred()}
+              fallback={<StarIcon class="size-4" aria-hidden="true" />}
+            >
+              <StarFillIcon class="size-4" aria-hidden="true" />
+            </Show>
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('drive.moveToTrash')}
+            onClick={trashAll}
+          >
+            <TrashIcon class="size-4" aria-hidden="true" />
+          </Button>
+        </Show>
+        <Show when={sourceOnly()}>
+          {(source) => (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('drive.shareCopyLink')}
+              onClick={() =>
+                fireAndForget(copyReviewLink(source()), 'quewd-copy-link')
+              }
+            >
+              <LinkIcon class="size-4" aria-hidden="true" />
+            </Button>
           )}
         </Show>
       </div>

@@ -1070,11 +1070,12 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await bar.fill('');
   await bar.click();
   await page.keyboard.type('mockup', { delay: 30 });
-  await expect(
-    panel.locator('[data-suggestion="native"]', {
-      hasText: 'Brand Hero Mockup.png',
-    })
-  ).toBeVisible();
+  const mockup = panel.locator('[data-suggestion="native"]', {
+    hasText: 'Brand Hero Mockup.png',
+  });
+  await expect(mockup).toBeVisible();
+  // As in Drive, the row names the folder it sits in.
+  await expect(mockup).toContainText('Design Assets');
   await expect(page.locator('[data-quewd-search]')).toHaveCount(0);
   await bar.fill('handbook');
   await expect(
@@ -1087,6 +1088,10 @@ test('Assets search opens a Drive-style panel on click, suggests while typing wi
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-quewd-search]')).toBeVisible();
   await expect(panel).toHaveCount(0);
+  // Filters live in the panel and the controls menu, not on the results.
+  await expect(
+    page.locator('[data-quewd-search] [data-assets-search-chip]')
+  ).toHaveCount(0);
   await expect(
     page.locator('[data-uploads-search] [data-uploads-hit]', {
       hasText: 'Employee Handbook.pdf',

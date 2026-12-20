@@ -56,6 +56,10 @@ test('phone: search the library, open a folder from it, long press for Rename an
   await shot(page, 'phone-search-typing');
   await bar.press('Enter');
   await expect(panel).toHaveCount(0);
+  // No chip row on the phone's results.
+  await expect(
+    page.locator('[data-quewd-search] [data-assets-search-chip]')
+  ).toHaveCount(0);
   const hits = page.locator('[data-quewd-search-hit]');
   await expect(hits.first()).toHaveAttribute('data-kind', 'folder');
   await shot(page, 'phone-search');

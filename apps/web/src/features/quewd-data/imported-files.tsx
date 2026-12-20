@@ -495,6 +495,12 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
     const file = node()?.files.find((other) => other.id === id);
     return file ? fileTarget(file) : undefined;
   };
+  const sourceOf = (id: string): ItemSource | undefined => {
+    const folder = node()?.children.find((child) => child.id === id);
+    if (folder) return folderSource(client, folder.id, folder.name);
+    const file = node()?.files.find((other) => other.id === id);
+    return file ? fileSource(file) : undefined;
+  };
   const empty = () => {
     const n = node();
     return !n || (n.children.length === 0 && n.files.length === 0);
@@ -509,6 +515,7 @@ export function QuewdFolderView(props: { mode?: 'grid' | 'list' }) {
         <div class="mb-3 flex min-h-12 items-center justify-end gap-2">
           <ImportedSelectionBar
             targetOf={targetOf}
+            sourceOf={sourceOf}
             downloadOf={(id) => {
               const file = node()?.files.find((other) => other.id === id);
               return file ? downloadFile(file) : undefined;

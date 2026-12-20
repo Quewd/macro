@@ -10,6 +10,12 @@ import { folderToProjectEntity } from './use-drive-display-items';
 /** The app's own items offered under the search box. */
 const NATIVE_SUGGEST_MAX = 6;
 
+/** The folder an item sits in, by name, as Drive's suggestions show it. */
+function placeOf(entity: EntityData, folderName: Map<string, string>) {
+  const parent = 'projectId' in entity ? entity.projectId : undefined;
+  return typeof parent === 'string' ? folderName.get(parent) : undefined;
+}
+
 /**
  * The search box's own suggestions, the same on every screen: folder names at
  * once, then what the app's search of all of Assets finds for the words still
@@ -44,8 +50,17 @@ export function useAssetsSearchNative(): {
         isFolder: entity.type === 'project',
         item: entity,
       }));
+    const folderName = new Map(
+      sidebar.folders().map((folder) => [folder.id, folder.name])
+    );
     return [...named, ...found].slice(0, NATIVE_SUGGEST_MAX).map((match) => ({
-      hit: { id: match.id, name: match.name, isFolder: match.isFolder },
+      hit: {
+        id: match.id,
+        name: match.name,
+        isFolder: match.isFolder,
+        entity: match.item,
+        place: placeOf(match.item, folderName),
+      },
       entity: match.item,
     }));
   };

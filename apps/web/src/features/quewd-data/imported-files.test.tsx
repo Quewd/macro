@@ -334,3 +334,25 @@ it('files can be downloaded from the row and the selection bar; the more button 
   ).click();
   expect(opened.downloads).toEqual(['a.mp4', 'a.mp4']);
 });
+
+it("the selection bar has Drive's buttons: Share, Download, Rename, Move, Star, Move to Trash, Copy link", () => {
+  threeFiles();
+  const { container } = render(() => <QuewdFolderView mode="list" />);
+  click(rowOf(container, 'a.mp4'));
+  const bar = container.querySelector(
+    '[data-imported-selection-bar]'
+  ) as HTMLElement;
+  const labels = [...bar.querySelectorAll('button')].map((button) =>
+    button.getAttribute('aria-label')
+  );
+  expect(labels).toEqual([
+    'Clear selection',
+    'Share',
+    'Download',
+    'Rename',
+    'Move',
+    'Star',
+    'Move to Trash',
+    'Copy link',
+  ]);
+});

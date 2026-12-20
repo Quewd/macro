@@ -1304,7 +1304,6 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                         </Match>
                         <Match when={searchingLibrary()}>
                           <QuewdSearchView
-                            typeChips
                             query={state.value().search}
                             onLeave={() => state.setSearch('')}
                             uploads={
