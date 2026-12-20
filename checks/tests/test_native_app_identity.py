@@ -22,6 +22,10 @@ AUTH_FILTER = (
 )
 
 
+E2E = "apps/web/tests/native/tauri.e2e.conf.json"
+E2E_CONFIG = {"identifier": "com.quewd.desktop.e2e", "plugins": {"deep-link": {"desktop": {"schemes": ["quewd-e2e"]}}}}
+
+
 class NativeAppIdentity(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp())
@@ -36,6 +40,7 @@ class NativeAppIdentity(unittest.TestCase):
         }
         for path, config in configs.items():
             self.config(path, config)
+        self.write(E2E, json.dumps(E2E_CONFIG))
         self.write(AUTH, AUTH_FILTER)
         self.write("apps/web/src/lib/core/auth/native-auth.ts", "export const URL = 'quewd:///login';\n")
         # Tests may name the old scheme: parsers accept it as an alias.
@@ -62,6 +67,12 @@ class NativeAppIdentity(unittest.TestCase):
         code, out = self.run_check()
         self.assertEqual(code, 1)
         self.assertIn("identifier com.macro.app.prod is not com.quewd.*", out)
+
+    def test_e2e_config_keeps_its_own_scheme_but_needs_a_quewd_identifier(self) -> None:
+        self.write(E2E, json.dumps({**E2E_CONFIG, "identifier": "com.macro.app.e2e"}))
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("identifier com.macro.app.e2e is not com.quewd.*", out)
 
     def test_macro_binary_fails(self) -> None:
         self.config("src-tauri/tauri.windows.conf.json", {"mainBinaryName": "Macro"})

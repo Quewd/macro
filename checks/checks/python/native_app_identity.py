@@ -28,6 +28,8 @@ CONFIGS = [
     TAURI / "src-tauri/tauri.android.conf.json",
     TAURI / "desktop-cef/tauri.conf.json",
 ]
+# Test-only app configs: a Quewd identity, but their own private link scheme.
+IDENTITY_ONLY_CONFIGS = [Path("apps/web/tests/native/tauri.e2e.conf.json")]
 ANDROID_AUTH_MANIFEST = TAURI / "android_auth_plugin/android/src/main/AndroidManifest.xml"
 WEB_SOURCE = Path("apps/web/src")
 SKIP_DIRS = {"node_modules", "dist", "target", "generated"}
@@ -51,7 +53,7 @@ def schemes(config: dict) -> tuple[list[str] | None, list[str] | None]:
 
 def check_configs() -> list[str]:
     problems = []
-    for path in CONFIGS:
+    for path in CONFIGS + IDENTITY_ONLY_CONFIGS:
         if not path.exists():
             problems.append(f"{path}: missing")
             continue
@@ -64,6 +66,8 @@ def check_configs() -> list[str]:
             problems.append(f"{path}: mainBinaryName {binary} names Macro")
         if "macro" in str(config.get("productName", "")).lower():
             problems.append(f"{path}: productName names Macro")
+        if path in IDENTITY_ONLY_CONFIGS:
+            continue
         desktop, mobile = schemes(config)
         if desktop is not None:
             for needed in ("quewd", "macro"):
