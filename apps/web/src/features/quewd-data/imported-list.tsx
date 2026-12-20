@@ -5,7 +5,8 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { EntityRowIcon, formatRelativeTimestamp, OwnerLabel } from '@entity';
 import { useQueryClient } from '@tanstack/solid-query';
-import { Button, cn, Dropdown, ListTable } from '@ui';
+import { Button, cn, Dropdown } from '@ui';
+import { ListTable } from '@ui/components/ListTable';
 import {
   ChatIcon,
   CloseIcon,
