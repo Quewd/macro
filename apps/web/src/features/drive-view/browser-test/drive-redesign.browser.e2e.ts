@@ -16,6 +16,18 @@ async function openControls(page: Page) {
   await expect(
     page.locator('[data-drive-controls-menu-content]')
   ).toBeVisible();
+  // Open means focus has moved in: until then the menu is still opening and
+  // does not yet listen for a click outside (it ignores the click that
+  // opened it).
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Boolean(
+          document.activeElement?.closest('[data-drive-controls-menu-content]')
+        )
+      )
+    )
+    .toBe(true);
 }
 
 /** List or Grid, from the controls menu. */
