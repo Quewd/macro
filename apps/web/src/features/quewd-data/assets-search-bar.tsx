@@ -18,18 +18,17 @@ import {
   Show,
 } from 'solid-js';
 import {
-  clearSearchFilters,
   forgetSearch,
-  passesWhen,
   recentSearches,
   rememberSearch,
+  searchFacets,
   searchType,
-  searchWhen,
   setSearchSubmitted,
 } from './assets-search-state';
 import { type QuewdSearchHit, quewdDrive } from './drive-api';
 import { quewdFileAsEntity } from './imported-media';
 import { searchesLibrary } from './imported-search';
+import { passesLibraryFacets } from './library-filter';
 import { toFile } from './model';
 import { openQuewdFile } from './open-file';
 import { openQuewdFolder, setAssetsFoldersOpen } from './sounds-open';
@@ -138,7 +137,7 @@ export function AssetsSearchBar(props: {
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'native', hit }));
     const hits = (suggest.data?.results ?? [])
-      .filter((hit) => passesWhen(hit, searchWhen()))
+      .filter((hit) => passesLibraryFacets(hit, searchFacets()))
       .slice(0, SUGGEST_MAX)
       .map((hit): Suggestion => ({ kind: 'hit', hit }));
     return [...recents, ...own, ...hits];
@@ -174,7 +173,6 @@ export function AssetsSearchBar(props: {
   const clear = () => {
     setDraft('');
     close();
-    clearSearchFilters();
     setSearchSubmitted(false);
     props.onCommit('');
     input?.focus();

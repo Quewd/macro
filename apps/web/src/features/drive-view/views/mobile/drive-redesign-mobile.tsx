@@ -118,7 +118,10 @@ import {
 import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import { UploadsSearchResults } from '../shared/uploads-search-results';
-import { useAssetsSearchNative } from '../shared/use-assets-search-native';
+import {
+  useAssetsSearchNative,
+  useLibrarySearchFilters,
+} from '../shared/use-assets-search-native';
 import {
   useDriveCategoryCards,
   useDriveRootFolders,
@@ -858,6 +861,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     return t('drive.searchInAssets');
   };
   const native = useAssetsSearchNative();
+  useLibrarySearchFilters();
   const activeFolderId = () => state.projectId();
 
   const ancestors = createMemo(() => {

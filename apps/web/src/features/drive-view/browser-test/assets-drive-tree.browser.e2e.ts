@@ -556,6 +556,22 @@ test('search finds folders first, then files, and the folder path opens that fol
   await expect(page.locator('[data-assets-search-chip]')).toHaveCount(0);
   await bar.press('Escape');
 
+  // Filter files in the controls menu narrows the library results too.
+  await page.locator('[data-drive-controls-menu]').first().click();
+  await page.getByRole('menuitem', { name: /Filter files/ }).click();
+  await page.getByRole('menuitem', { name: 'Type' }).hover();
+  await page
+    .getByRole('option', { name: 'Videos' })
+    .or(page.getByRole('menuitemcheckbox', { name: 'Videos' }))
+    .first()
+    .click();
+  await page.keyboard.press('Escape');
+  await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
+  await expect(clip).toBeVisible();
+  await shot(page, 'search-filter-videos');
+  await page.getByRole('button', { name: 'Remove Type filter' }).click();
+  await expect(clip).toBeVisible();
+
   // Right-click on a result renames it there, as in a folder.
   await clip.getByRole('button').first().click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Rename' }).click();

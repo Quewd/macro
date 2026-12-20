@@ -1,5 +1,11 @@
 import type { NativeHit } from '@app/features/quewd-data/assets-search-bar';
+import {
+  setSearchFacets,
+  setSearchType,
+} from '@app/features/quewd-data/assets-search-state';
+import { libraryTypeFor } from '@app/features/quewd-data/library-filter';
 import type { EntityData } from '@entity';
+import { createEffect, onCleanup } from 'solid-js';
 import { useDriveView } from '../../context/drive-context';
 import {
   matchSearchCandidates,
@@ -75,4 +81,21 @@ export function useAssetsSearchNative(): {
       if (found.hit.isFolder) state.setSearch('');
     },
   };
+}
+
+/**
+ * The controls menu's Type and Modified filters (Filter files) reach the
+ * library search too, on every screen: its suggestions and its results.
+ */
+export function useLibrarySearchFilters() {
+  const { state } = useDriveView();
+  createEffect(() => {
+    const { type, modified } = state.value().facets;
+    setSearchFacets({ type, modified });
+    setSearchType(libraryTypeFor(type));
+  });
+  onCleanup(() => {
+    setSearchFacets({});
+    setSearchType(undefined);
+  });
 }

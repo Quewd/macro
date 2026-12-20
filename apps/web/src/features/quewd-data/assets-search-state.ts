@@ -1,25 +1,16 @@
 import { makePersistedState } from '@app/lib/persistence';
 import { createRoot, createSignal } from 'solid-js';
 import { z } from 'zod';
-import type { QuewdSearchHit, QuewdSearchType } from './drive-api';
+import type { QuewdSearchType } from './drive-api';
+import type { LibraryFacets } from './library-filter';
 
-/** The filters on the Assets library search. */
-export type SearchWhen = 'day' | 'week' | 'month' | 'year';
-
-export const SEARCH_WHEN: SearchWhen[] = ['day', 'week', 'month', 'year'];
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-const WHEN_MS: Record<SearchWhen, number> = {
-  day: DAY_MS,
-  week: 7 * DAY_MS,
-  month: 30 * DAY_MS,
-  year: 365 * DAY_MS,
-};
-
+/**
+ * The filters on the Assets library search, set from the page's controls
+ * menu (Filter files): the one kind the server narrows to, and the Type and
+ * Modified choices the results are tested against.
+ */
 const [searchType, setSearchType] = createSignal<QuewdSearchType>();
-const [searchWhen, setSearchWhen] = createSignal<SearchWhen>();
-/** Every library file is the signed-in person's own, so "me" keeps all of them. */
-const [searchOwnedByMe, setSearchOwnedByMe] = createSignal(false);
+const [searchFacets, setSearchFacets] = createSignal<LibraryFacets>({});
 
 /**
  * Whether the words were sent (Enter, "All results", a pick): only then do the
@@ -29,37 +20,7 @@ const [searchSubmitted, setSearchSubmitted] = createSignal(false);
 
 export { searchSubmitted, setSearchSubmitted };
 
-/** Drops every filter: a new search starts unfiltered. */
-export const clearSearchFilters = () => {
-  setSearchType(undefined);
-  setSearchWhen(undefined);
-  setSearchOwnedByMe(false);
-};
-
-export {
-  searchOwnedByMe,
-  searchType,
-  searchWhen,
-  setSearchOwnedByMe,
-  setSearchType,
-  setSearchWhen,
-};
-
-/**
- * Whether a hit passes the Date filter. A folder has no creation date in the
- * library, so a dated search leaves folders out.
- */
-export function passesWhen(
-  hit: QuewdSearchHit,
-  when: SearchWhen | undefined,
-  now = Date.now()
-): boolean {
-  if (!when) return true;
-  const made = hit.metadata.createdAt;
-  if (typeof made !== 'string') return false;
-  const time = Date.parse(made);
-  return Number.isFinite(time) && now - time <= WHEN_MS[when];
-}
+export { searchFacets, searchType, setSearchFacets, setSearchType };
 
 const RECENT_KEY = 'quewd:assets-search:recent';
 const RECENT_MAX = 8;
