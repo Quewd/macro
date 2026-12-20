@@ -1,4 +1,5 @@
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
+import { pageUnloading } from '@core/util/pageUnloading';
 import { type Accessor, createEffect, on, onCleanup } from 'solid-js';
 
 /**
@@ -66,6 +67,8 @@ function listenForStaleEntries() {
   if (staleListener) return;
   staleListener = true;
   window.addEventListener('popstate', () => {
+    // A Back now would cancel the navigation the page is leaving by.
+    if (pageUnloading()) return;
     const ids = historySheetIds(window.history.state);
     const top = ids.at(-1);
     if (top !== undefined && !LIVE.has(top)) window.history.back();
@@ -133,6 +136,9 @@ export function useHistorySheet(
     // first; going back then would undo it. A row whose page pushes later
     // (closeSheetsForNavigation) waits its grace.
     setTimeout(() => {
+      // The page started leaving (sign-out) after this sheet closed: a Back
+      // now cancels that navigation and strands the app on the old page.
+      if (pageUnloading()) return;
       const ids = historySheetIds(window.history.state);
       if (!ids.includes(closing)) return;
       if (ids.at(-1) === closing && window.location.href === closingHref) {

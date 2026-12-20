@@ -15,7 +15,8 @@ import { ok } from 'neverthrow';
 import { createRoot } from 'solid-js';
 import { describe, expect, it, vi } from 'vitest';
 
-const { client, isTauri, soup } = vi.hoisted(() => ({
+const { analytics, client, isTauri, soup } = vi.hoisted(() => ({
+  analytics: { track: vi.fn(), reset: vi.fn() },
   client: { current: undefined as QueryClient | undefined },
   isTauri: vi.fn(() => false),
   soup: { client: {}, host: undefined as CacheHost | undefined },
@@ -38,7 +39,7 @@ vi.mock('@app/observability/reload', () => ({
   reloadApp: () => window.location.reload(),
 }));
 vi.mock('@app/lib/analytics/analytics-context', () => ({
-  useAnalytics: () => ({ track: vi.fn(), reset: vi.fn() }),
+  useAnalytics: () => analytics,
 }));
 vi.mock('@ui', () => ({ confirmDialog: vi.fn(async () => false) }));
 vi.mock('@queries/email/local-drafts', () => ({
@@ -129,8 +130,10 @@ import {
   closeGraphqlSoupWebSockets,
   setGraphqlSoupSessionActive,
 } from '@service-storage/graphql-soup';
+import { useHistorySheet } from '@app/lib/split-router/solid/use-history-sheet';
 import { confirmDialog } from '@ui';
 import { err } from 'neverthrow';
+import { createSignal } from 'solid-js';
 import {
   clearLocalAuthSession,
   endServerSession,
@@ -719,6 +722,39 @@ describe('signing the device out of the server', () => {
       expect(resumeSessionRefresh).toHaveBeenCalledOnce();
     } finally {
       vi.mocked(resumeSessionRefresh).mockClear();
+      client.current.clear();
+    }
+  });
+});
+
+// Live on phones, about one sign-out in three: a sheet the wipe closed (the
+// menu, the account sheet) took its history entry off with a Back on a timer.
+// When that Back ran after sign-out set `location.href`, the browser cancelled
+// the navigation and stayed on Home, signed out locally but showing the app.
+describe('signing out from a phone sheet', () => {
+  it('no sheet steps history Back once sign-out navigates away', async () => {
+    client.current = new QueryClient();
+    const { sheet, logout, dispose } = createRoot((dispose) => {
+      const [open, setOpen] = createSignal(false);
+      useHistorySheet(open, setOpen, { enabled: () => true });
+      return { sheet: { setOpen }, logout: useLogout(), dispose };
+    });
+    sheet.setOpen(true);
+    // The sheet closes in the last moment before the navigation, so its
+    // deferred Back is still waiting when the page starts to leave.
+    analytics.reset.mockImplementationOnce(() => sheet.setOpen(false));
+    const back = vi.spyOn(window.history, 'back');
+    try {
+      await logout();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(analytics.reset).toHaveBeenCalled();
+      expect(back).not.toHaveBeenCalled();
+    } finally {
+      back.mockRestore();
+      dispose();
+      window.dispatchEvent(new Event('pageshow'));
+      vi.mocked(authServiceClient.logout).mockClear();
       client.current.clear();
     }
   });

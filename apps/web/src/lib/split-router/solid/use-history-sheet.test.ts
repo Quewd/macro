@@ -1,3 +1,4 @@
+import { beginPageUnload } from '@core/util/pageUnloading';
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createBrowserHistory } from '../history/browser';
@@ -156,4 +157,23 @@ it("the router reads a sheet's Back as staying on the same entry", async () => {
   expect(window.location.pathname).toBe('/app/tasks');
   expect(changes.map((change) => change.location.path)).toEqual(['/tasks']);
   expect(window.history.state.__splitRouter).toEqual(before);
+});
+
+it('a sheet that closed just before the page leaves never steps Back after it', async () => {
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  const back = vi.spyOn(window.history, 'back');
+  try {
+    // Sign-out: the wipe closes the sheet, whose Back waits for a later task;
+    // the page then starts leaving. A Back now would cancel that navigation
+    // and strand the signed-out app on the page it was on.
+    sheet.setOpen(false);
+    beginPageUnload();
+    await tick();
+    await tick();
+    expect(back).not.toHaveBeenCalled();
+  } finally {
+    back.mockRestore();
+    window.dispatchEvent(new Event('pageshow'));
+  }
 });

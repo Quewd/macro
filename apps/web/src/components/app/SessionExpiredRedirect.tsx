@@ -9,6 +9,7 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { hasLoginCookie } from '@core/util/cookies';
 import { confirmSessionExpired } from '@core/util/fetchWithToken';
 import { hashRoute } from '@core/util/hashRoute';
+import { beginPageUnload } from '@core/util/pageUnloading';
 import { isTauri } from '@core/util/platform';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { signInPathForCurrentPage } from '@core/util/sign-in-path';
@@ -107,7 +108,8 @@ export function SessionExpiredRedirect(props: { onAlive?: () => void }) {
     // End this document, as sign-out does: the cleared email draft session
     // can never reopen in it, so signing back in here would leave email
     // locked. The clear can unmount this component, so this cannot wait for
-    // an effect.
+    // an effect. A phone sheet's deferred Back would cancel the navigation.
+    beginPageUnload();
     if (isTauri()) {
       navigate(destination, { replace: true });
       reloadApp('logout');

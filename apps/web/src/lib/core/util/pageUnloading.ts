@@ -21,3 +21,14 @@ if (typeof window !== 'undefined') {
 export function pageUnloading(): boolean {
   return unloading;
 }
+
+/**
+ * Call right before this page starts a full navigation of its own (sign-out's
+ * `location.href`, a reload). Until the next document commits, the page is
+ * still live, and a `history.back()` made then would cancel that navigation:
+ * the browser keeps the old page, signed out locally but still showing the
+ * app. Code that steps history checks `pageUnloading()` first.
+ */
+export function beginPageUnload(): void {
+  unloading = true;
+}

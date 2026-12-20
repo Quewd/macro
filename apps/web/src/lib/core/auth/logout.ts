@@ -6,6 +6,7 @@ import { SERVER_HOSTS } from '@core/constant/servers';
 import { clearRecentBackgrounds } from '@core/media/recent-background-state';
 import { clearPipedreamCallbacks } from '@core/pipedream/connect-callback';
 import { syncLoginStorage } from '@core/util/cookies';
+import { beginPageUnload } from '@core/util/pageUnloading';
 import { isTauri } from '@core/util/platform';
 import { clearPostLoginRedirect } from '@core/util/postLoginRedirect';
 import { clearRegisteredCaches } from '@graphql-cache/lifecycle';
@@ -329,6 +330,10 @@ export function useLogout() {
     await signOutDevice();
     analytics.track('sign_out');
     analytics.reset();
+    // From here the page only leaves. A phone sheet that closed as the session
+    // was wiped steps history Back on a timer; landing after the navigation
+    // below, that Back cancelled it and left the signed-out app on Home.
+    beginPageUnload();
 
     // The Tauri shell (desktop and mobile alike) can never navigate to the
     // identity provider: its navigation plugin treats any off-origin URL as
