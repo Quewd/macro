@@ -813,9 +813,8 @@ const openEntity = async (
         callsHostedContent(content) ??
         driveHostedContent(content, {
           allowDocuments: !isTouchDevice(),
-          referredFrom: options.referredFrom,
-        })) !==
-        undefined && splitManager.findOpenView(content) !== undefined;
+          referredFrom: options.referredFrom ?? undefined,
+        })) !== undefined && splitManager.findOpenView(content) !== undefined;
     if (fallback && (openInNewSplit || !hostedOpenElsewhere())) {
       location = fallback;
     }

@@ -323,7 +323,8 @@ export function AssetsSearchBar(props: {
         <div
           class={cn(
             'flex h-10 items-center gap-2 rounded-full border border-edge-muted bg-ink/[0.04] px-4 transition-colors focus-within:border-accent focus-within:bg-surface',
-            panelOpen() && 'rounded-b-none rounded-t-[1.25rem] border-b-transparent'
+            panelOpen() &&
+              'rounded-b-none rounded-t-[1.25rem] border-b-transparent'
           )}
         >
           <SearchIcon
@@ -357,12 +358,11 @@ export function AssetsSearchBar(props: {
               // Trash and Starred filter their own lists as you type; Assets
               // only offers suggestions until Enter sends the words.
               if (props.live) props.onCommit(typed);
-              else props.native?.suggest?.(typed);
               // Emptied by hand: back to the folder, as the clear button does.
               else if (!typed.trim() && props.value) {
                 setSearchSubmitted(false);
                 props.onCommit('');
-              }
+              } else props.native?.suggest?.(typed);
             }}
             onKeyDown={onKeyDown}
           />

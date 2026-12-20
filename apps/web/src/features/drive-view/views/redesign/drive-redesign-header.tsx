@@ -318,8 +318,7 @@ export function DriveRedesignHeader(props: {
             </Show>
           </div>
         }
-      >
-      </ListHeader>
+      ></ListHeader>
 
       {/* The one search of Assets, under the path (Trash and Starred filter their own lists live). */}
       <AssetsSearchBar

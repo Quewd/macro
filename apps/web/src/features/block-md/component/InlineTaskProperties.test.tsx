@@ -654,8 +654,11 @@ it('keeps the Project chip mounted when saving assigns its placeholder an ID', a
 it('keeps all task title pins cleared after serialization and reopening', async () => {
   mocks.kind = 'task';
   const editor = setup(taskProperties);
+  // Priority is never shown on a task, so it has no pin to clear.
   for (const name of [
-    ...taskProperties.map((item) => item.displayName),
+    ...taskProperties
+      .map((item) => item.displayName)
+      .filter((name) => name !== 'Priority'),
     'Project',
   ]) {
     await fireEvent.click(
@@ -665,13 +668,16 @@ it('keeps all task title pins cleared after serialization and reopening', async 
       expect(screen.queryByRole('button', { name: `Unpin ${name}` })).toBeNull()
     );
   }
-  expect(editor.getEditorState().read($getStoredPinnedProperties)).toEqual([]);
+  // Only the hidden Priority pin (task-1) is left: it has no button to clear.
+  expect(editor.getEditorState().read($getStoredPinnedProperties)).toEqual([
+    'task-1',
+  ]);
   const saved = editor.getEditorState().toJSON();
   cleanup();
   const reopened = setup(taskProperties, saved);
-  expect(reopened.getEditorState().read($getStoredPinnedProperties)).toEqual(
-    []
-  );
+  expect(reopened.getEditorState().read($getStoredPinnedProperties)).toEqual([
+    'task-1',
+  ]);
   expect(screen.queryByRole('button', { name: /^Unpin / })).toBeNull();
   expect(mocks.properties()).toEqual(taskProperties);
 });

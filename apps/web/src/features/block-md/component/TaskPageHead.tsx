@@ -158,10 +158,7 @@ export function TaskPageHead(props: { title: JSX.Element }) {
             {dueText()}
           </div>
           <Show when={due()}>
-            <div
-              class="task-page-head-countdown"
-              data-tone={countdown().tone}
-            >
+            <div class="task-page-head-countdown" data-tone={countdown().tone}>
               {countdown().text}
             </div>
           </Show>
