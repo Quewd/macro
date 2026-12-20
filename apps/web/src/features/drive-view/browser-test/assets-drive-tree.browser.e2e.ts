@@ -551,22 +551,10 @@ test('search finds folders first, then files, and the folder path opens that fol
   await expect(clip).not.toContainText(/\d+ KB/);
   await shot(page, 'search-desktop');
 
-  // Type filters, from the chips at the top of the search panel: only
-  // folders, then only videos.
+  // No chips in the panel or on the results: filters live in the controls.
   await bar.click();
-  const typeChip = page.locator(
-    '[data-assets-search-panel] [data-assets-search-chip="type"]'
-  );
-  await typeChip.click();
-  await page.getByRole('menuitemradio', { name: 'Folders' }).click();
-  await expect(main.locator('[data-kind="file"]')).toHaveCount(0);
-  await shot(page, 'search-filter-folders');
-  await typeChip.click();
-  await page.getByRole('menuitemradio', { name: 'Videos' }).click();
-  await expect(main.locator('[data-kind="folder"]')).toHaveCount(0);
-  await expect(clip).toBeVisible();
+  await expect(page.locator('[data-assets-search-chip]')).toHaveCount(0);
   await bar.press('Escape');
-  await expect(page.locator('[data-assets-search-panel]')).toHaveCount(0);
 
   // Right-click on a result renames it there, as in a folder.
   await clip.getByRole('button').first().click({ button: 'right' });
