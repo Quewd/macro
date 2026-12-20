@@ -111,6 +111,7 @@ vi.mock('./push-registration-lifecycle', () => ({
   unregisterPushRegistrationsForLogout: vi.fn(async () => {}),
 }));
 
+import { useHistorySheet } from '@app/lib/split-router/solid/use-history-sheet';
 import {
   clearRegisteredCaches,
   recordSessionCacheWrite,
@@ -130,7 +131,6 @@ import {
   closeGraphqlSoupWebSockets,
   setGraphqlSoupSessionActive,
 } from '@service-storage/graphql-soup';
-import { useHistorySheet } from '@app/lib/split-router/solid/use-history-sheet';
 import { confirmDialog } from '@ui';
 import { err } from 'neverthrow';
 import { createSignal } from 'solid-js';
