@@ -495,10 +495,13 @@ it('preserves implicit task defaults when pinning the first additional property'
     property.propertyId,
   ]);
   for (const item of taskProperties) {
+    if (item.displayName === 'Priority') continue;
     expect(
       screen.getByRole('button', { name: `Unpin ${item.displayName}` })
     ).toBeTruthy();
   }
+  // Tasks never show a priority pill.
+  expect(screen.queryByRole('button', { name: 'Unpin Priority' })).toBeNull();
 });
 
 it('keeps consecutive pin changes before the editor commits', async () => {

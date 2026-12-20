@@ -240,15 +240,11 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     });
   };
 
-  // Today's start, for whole-day countdowns in days.
-  const todayStart = () => Date.parse(props.calendar().boundaries.today);
   const dueLine = createMemo(() =>
     taskCardDueLine({
       status: statusKind(),
       deadline: deadline(),
       now: props.now(),
-      todayStart: todayStart(),
-      wholeDay: !dueHasTime(),
     })
   );
   const pill = createMemo(() =>

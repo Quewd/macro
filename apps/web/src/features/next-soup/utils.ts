@@ -811,7 +811,10 @@ const openEntity = async (
     const hostedOpenElsewhere = () =>
       (reviewsHostedContent(content) ??
         callsHostedContent(content) ??
-        driveHostedContent(content, { allowDocuments: !isTouchDevice() })) !==
+        driveHostedContent(content, {
+          allowDocuments: !isTouchDevice(),
+          referredFrom: options.referredFrom,
+        })) !==
         undefined && splitManager.findOpenView(content) !== undefined;
     if (fallback && (openInNewSplit || !hostedOpenElsewhere())) {
       location = fallback;
@@ -867,6 +870,7 @@ const openEntity = async (
     callsHostedContent(content) ??
     driveHostedContent(content, {
       allowDocuments: !isTouchDevice() && !commentParams,
+      referredFrom,
     });
   let splitContent: SplitContent = hostedContent ??
     crmOpen?.content ?? {

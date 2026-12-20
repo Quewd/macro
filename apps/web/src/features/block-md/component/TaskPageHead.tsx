@@ -4,7 +4,10 @@ import {
   type QuewCardStatusKind,
   quewCardProgress,
 } from '@app/features/tasks-view/core/quew-card';
-import { taskCardStatusPill } from '@app/features/tasks-view/core/task-card-face';
+import {
+  taskCardDueLine,
+  taskCardStatusPill,
+} from '@app/features/tasks-view/core/task-card-face';
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName, tryQuewdId } from '@core/user';
 import { getPropertyOptionLabel } from '@entity/utils/task-properties';
@@ -112,6 +115,9 @@ export function TaskPageHead(props: { title: JSX.Element }) {
       deadline: deadline(),
       now: now(),
     });
+  // The same ticking clock as the task's card.
+  const countdown = () =>
+    taskCardDueLine({ status: statusKind(), deadline: deadline(), now: now() });
   const dueText = () => {
     const value = due();
     if (!value) return 'No due date';
@@ -151,6 +157,14 @@ export function TaskPageHead(props: { title: JSX.Element }) {
           >
             {dueText()}
           </div>
+          <Show when={due()}>
+            <div
+              class="task-page-head-countdown"
+              data-tone={countdown().tone}
+            >
+              {countdown().text}
+            </div>
+          </Show>
         </div>
         <div class="text-right">
           <div class="task-page-head-label">Status</div>

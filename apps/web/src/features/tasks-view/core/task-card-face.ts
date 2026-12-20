@@ -164,7 +164,8 @@ export type TaskCardDueLine = {
 };
 
 /**
- * The card's bold bottom line: the countdown, or why there is none. Once the
+ * The card's bold bottom line: a ticking clock to the deadline (a whole-day
+ * task's is the end of its day), or why there is none. Once the
  * deadline passes the task is late (red, OVERDUE) and sits under Overdue
  * (`moveLateTasksToOverdue`). In review stops the clock.
  */
@@ -173,13 +174,6 @@ export function taskCardDueLine(input: {
   /** The instant the task is due by, in milliseconds. */
   deadline: number | null;
   now: number;
-  /** Local midnight today, in milliseconds: where Overdue ends. */
-  todayStart: number;
-  /**
-   * A due date without a time: count in days, as its window does, so a
-   * task due in 5 days never reads "Due in 5d 9h" under 2–5 days.
-   */
-  wholeDay?: boolean;
 }): TaskCardDueLine {
   if (input.status === 'completed') return { text: 'Completed', tone: 'done' };
   if (input.status === 'canceled') return { text: 'Canceled', tone: 'muted' };
@@ -187,26 +181,9 @@ export function taskCardDueLine(input: {
   if (input.deadline === null || !Number.isFinite(input.deadline))
     return { text: 'No due date', tone: 'muted' };
   const left = input.deadline - input.now;
-  if (input.wholeDay) return wholeDayLine(input.deadline, input.todayStart);
   if (left <= 0)
     return { text: `Overdue by ${taskCardDuration(left)}`, tone: 'late' };
   return { text: `Due in ${taskCardDuration(left)}`, tone: 'normal' };
-}
-
-function plural(count: number, word: string) {
-  return `${count} ${word}${count === 1 ? '' : 's'}`;
-}
-
-/** Day words for a task due by the end of a day. */
-function wholeDayLine(deadline: number, todayStart: number): TaskCardDueLine {
-  if (deadline < todayStart) {
-    const late = Math.ceil((todayStart - deadline) / DAY_MS);
-    return { text: `Overdue by ${plural(late, 'day')}`, tone: 'late' };
-  }
-  const days = Math.floor((deadline - todayStart) / DAY_MS);
-  if (days === 0) return { text: 'Due today', tone: 'normal' };
-  if (days === 1) return { text: 'Due tomorrow', tone: 'normal' };
-  return { text: `Due in ${plural(days, 'day')}`, tone: 'normal' };
 }
 
 export type TaskCardPill = {

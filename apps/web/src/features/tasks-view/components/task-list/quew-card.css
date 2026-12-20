@@ -607,6 +607,22 @@
 [data-theme-light='true'] .task-page-head-date[data-late='true'] {
   color: var(--quew-card-late);
 }
+.task-page-head-countdown {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.task-page-head-countdown[data-tone='late'] {
+  color: var(--quew-card-late-soft);
+}
+[data-theme-light='true'] .task-page-head-countdown[data-tone='late'] {
+  color: var(--quew-card-late);
+}
+.task-page-head-countdown[data-tone='muted'] {
+  color: var(--quew-card-muted);
+}
 .task-page-head-status {
   font-size: 16px;
   font-weight: 600;

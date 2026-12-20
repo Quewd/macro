@@ -1,5 +1,6 @@
 import type { SplitRouteMatch } from '@app/lib/split-router';
 import { paneRoute } from '@app/routes/app-route';
+import { navSectionOf } from '@components/app/sidebar-next/nav-map';
 import type { SplitContent } from '@components/app/split-layout/layoutManager';
 import type { DriveLocation } from './core/types';
 import {
@@ -52,16 +53,34 @@ export function driveFolderContent(folderId: string): SplitContent {
   };
 }
 
+/**
+ * A task opened from a Quew list stays a task page, so the sidebar keeps Quew
+ * lit; only Assets hosts it inside Drive.
+ */
+export function opensInQuew(
+  content: { type: string },
+  referredFrom: string | undefined
+): boolean {
+  return (
+    content.type === 'task' &&
+    referredFrom !== undefined &&
+    navSectionOf(referredFrom) === 'quew'
+  );
+}
+
 /** Construct Drive-owned split content before the layout mounts a block. */
 export function driveHostedContent(
   content: { type: string; id: string },
   options: {
     allowDocuments: boolean;
+    /** The list view the open came from, when it came from one. */
+    referredFrom?: string;
   }
 ): SplitContent | undefined {
-  const document = options.allowDocuments
-    ? driveDocumentFromContent(content)
-    : undefined;
+  const document =
+    options.allowDocuments && !opensInQuew(content, options.referredFrom)
+      ? driveDocumentFromContent(content)
+      : undefined;
   if (document)
     return driveDocumentContent({ kind: 'tab', tab: 'owned' }, document);
 }

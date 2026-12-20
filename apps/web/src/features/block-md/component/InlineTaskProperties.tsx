@@ -148,20 +148,26 @@ export function InlineTaskProperties() {
     if (documentKind !== 'task') return visible;
     const order: readonly string[] = [
       SYSTEM_PROPERTY_IDS.STATUS,
-      SYSTEM_PROPERTY_IDS.PRIORITY,
       ...(pairsDates() ? [SYSTEM_PROPERTY_IDS.START_DATE] : []),
       SYSTEM_PROPERTY_IDS.DUE_DATE,
       SYSTEM_PROPERTY_IDS.PROJECT,
       SYSTEM_PROPERTY_IDS.ASSIGNEES,
     ];
-    return [...visible].sort((left, right) => {
-      const leftIndex = order.indexOf(left.propertyDefinitionId);
-      const rightIndex = order.indexOf(right.propertyDefinitionId);
-      return (
-        (leftIndex < 0 ? order.length : leftIndex) -
-        (rightIndex < 0 ? order.length : rightIndex)
-      );
-    });
+    // Tasks show no priority (Eric 2026-12-19: "High Medium Low We don't
+    // need that").
+    return visible
+      .filter(
+        (property) =>
+          property.propertyDefinitionId !== SYSTEM_PROPERTY_IDS.PRIORITY
+      )
+      .sort((left, right) => {
+        const leftIndex = order.indexOf(left.propertyDefinitionId);
+        const rightIndex = order.indexOf(right.propertyDefinitionId);
+        return (
+          (leftIndex < 0 ? order.length : leftIndex) -
+          (rightIndex < 0 ? order.length : rightIndex)
+        );
+      });
   });
   const shouldShowRow = createMemo(
     () =>

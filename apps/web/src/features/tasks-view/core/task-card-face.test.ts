@@ -153,13 +153,11 @@ describe('taskCardDuration', () => {
   });
 });
 
-const TODAY_START = Date.parse(TODAY);
-
 describe('taskCardDueLine', () => {
   const line = (
     status: Parameters<typeof taskCardDueLine>[0]['status'],
     deadline: number | null
-  ) => taskCardDueLine({ status, deadline, now: NOW, todayStart: TODAY_START });
+  ) => taskCardDueLine({ status, deadline, now: NOW });
   it('counts down, counts up in red once late, and stops when closed', () => {
     expect(line('in_progress', NOW + 16 * HOUR + 20 * MINUTE)).toEqual({
       text: 'Due in 16h 20m',
@@ -185,25 +183,6 @@ describe('taskCardDueLine', () => {
       text: 'No due date',
       tone: 'muted',
     });
-  });
-});
-
-describe('taskCardDueLine for whole days', () => {
-  const endOf = (dayOffset: number) => TODAY_START + (dayOffset + 1) * DAY - 1;
-  const line = (dayOffset: number) =>
-    taskCardDueLine({
-      status: 'not_started',
-      deadline: endOf(dayOffset),
-      now: NOW,
-      todayStart: TODAY_START,
-      wholeDay: true,
-    }).text;
-  it('counts in days, matching the due windows', () => {
-    expect(line(-3)).toBe('Overdue by 3 days');
-    expect(line(-1)).toBe('Overdue by 1 day');
-    expect(line(0)).toBe('Due today');
-    expect(line(1)).toBe('Due tomorrow');
-    expect(line(5)).toBe('Due in 5 days');
   });
 });
 

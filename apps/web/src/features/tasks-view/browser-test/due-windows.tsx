@@ -85,7 +85,6 @@ function Fixture() {
                             status: 'not_started',
                             deadline: task.due ?? null,
                             now: NOW,
-                            todayStart: Date.parse(TODAY),
                           }).text
                         }
                       </span>
