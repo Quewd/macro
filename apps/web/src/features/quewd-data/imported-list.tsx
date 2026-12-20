@@ -21,7 +21,7 @@ import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import ShareIcon from '@icon/system/regular/user-plus.svg';
 import CloseIcon from '@icon/system/regular/x.svg';
 import { useQueryClient } from '@tanstack/solid-query';
-import { Button, cn, Dropdown } from '@ui';
+import { Button, cn, Dropdown, ListTable } from '@ui';
 import { For, type JSX, Show } from 'solid-js';
 import {
   askIq,
@@ -178,20 +178,13 @@ export function ImportedRow(props: {
       'quewd-trash'
     );
   return (
-    <div
-      role="row"
+    <ListTable.Row
       tabIndex={0}
       {...{ [props.mark]: props.id }}
       data-selected={selected() ? '' : undefined}
-      aria-selected={selected()}
+      selected={selected()}
       title={props.name}
-      class={cn(
-        'group/row relative flex h-12 w-full min-w-0 cursor-pointer items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
-        'transition-[background-color,transform] duration-100 ease-out',
-        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-        ROW_PRESS_MOTION,
-        selectedLook(props.id)
-      )}
+      class={cn('group/row relative cursor-pointer', ROW_PRESS_MOTION)}
       {...rowActions(props.id, props.open, props.preview)}
     >
       <span
@@ -459,7 +452,7 @@ export function ImportedRow(props: {
           </Dropdown.Content>
         </Dropdown>
       </div>
-    </div>
+    </ListTable.Row>
   );
 }
 
@@ -532,11 +525,7 @@ export function ImportedColumns(props: {
     );
   };
   return (
-    <div
-      role="row"
-      data-imported-columns=""
-      class="sticky top-0 z-[2] flex h-10 min-w-0 items-center gap-3 border-b border-ink/30 bg-list-header px-4"
-    >
+    <ListTable.Header data-imported-columns="" sticky>
       <span class="size-6 shrink-0" />
       {column('name', t('drive.columnName'), 'min-w-0 flex-1')}
       <Show when={columns().kind}>
@@ -588,7 +577,7 @@ export function ImportedColumns(props: {
           </Dropdown>
         </Show>
       </div>
-    </div>
+    </ListTable.Header>
   );
 }
 

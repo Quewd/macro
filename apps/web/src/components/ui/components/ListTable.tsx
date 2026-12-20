@@ -13,8 +13,9 @@ import { cn } from '../utils/classname';
 A file or record list with a column header (Assets, Tasks, search results).
 The header and every row paint the list surface (`bg-list-header`,
 `bg-list-row`), which are one token by definition, so the header can never
-come out a different colour from its rows. Hover, press and the selected
-fill come from the list tokens too.
+come out a different colour from its rows. Hover and the selected fill come
+from the list tokens too (a pressable row adds `active:bg-row-press`).
+Sizes are the Assets list's: a 40px header and 48px rows, 16px in.
 */
 
 export type ListTableHeaderProps = JSX.HTMLAttributes<HTMLDivElement> & {
@@ -29,7 +30,7 @@ function ListTableHeader(props: ListTableHeaderProps) {
       role="row"
       data-list-header=""
       class={cn(
-        'flex h-9 min-w-0 shrink-0 items-center gap-1.5 border-b border-edge-divider bg-list-header px-3 text-xs font-medium text-ink-muted select-none',
+        'flex h-10 min-w-0 shrink-0 items-center gap-3 border-b border-ink/30 bg-list-header px-4 text-xs font-medium text-ink-muted select-none',
         local.sticky && 'sticky top-0 z-2',
         local.class
       )}
@@ -59,12 +60,14 @@ function ListTableRow(props: ListTableRowProps) {
     <div
       role="row"
       data-list-row=""
-      aria-selected={local.selected || undefined}
+      aria-selected={local.selected}
       class={cn(
-        'flex min-w-0 items-center gap-1.5 bg-list-row px-3 transition-colors duration-(--duration-fast)',
+        'flex h-12 w-full min-w-0 items-center gap-3 border-b border-edge-muted/60 bg-list-row px-4 text-left text-sm select-none',
+        'transition-[background-color,transform] duration-(--duration-fast) ease-out',
+        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
         local.selected
           ? 'bg-row-selected outline-2 -outline-offset-2 outline-accent'
-          : 'not-touch:hover:bg-list-row-hover active:bg-row-press',
+          : 'not-touch:hover:bg-list-row-hover',
         local.class
       )}
       {...rest}
