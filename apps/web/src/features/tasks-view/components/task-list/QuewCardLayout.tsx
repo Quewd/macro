@@ -251,6 +251,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       deadline: deadline(),
       now: props.now(),
       todayStart: todayStart(),
+      wholeDay: !dueHasTime(),
     })
   );
   const pill = createMemo(() =>

@@ -133,6 +133,25 @@ describe('taskCardDueLine', () => {
   });
 });
 
+describe('taskCardDueLine for whole days', () => {
+  const endOf = (dayOffset: number) => TODAY_START + (dayOffset + 1) * DAY - 1;
+  const line = (dayOffset: number) =>
+    taskCardDueLine({
+      status: 'not_started',
+      deadline: endOf(dayOffset),
+      now: NOW,
+      todayStart: TODAY_START,
+      wholeDay: true,
+    }).text;
+  it('counts in days, matching the due windows', () => {
+    expect(line(-3)).toBe('Overdue by 3 days');
+    expect(line(-1)).toBe('Overdue by 1 day');
+    expect(line(0)).toBe('Due today');
+    expect(line(1)).toBe('Due tomorrow');
+    expect(line(5)).toBe('Due in 5 days');
+  });
+});
+
 describe('taskCardStatusPill', () => {
   const pill = (
     status: Parameters<typeof taskCardStatusPill>[0]['status'],

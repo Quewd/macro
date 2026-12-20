@@ -497,6 +497,7 @@ describe('saved task presentation', () => {
         ...restored,
         dueDate: taskDueDatePredicate(restored.dueDate, calendar),
         startDate: undefined,
+        calendar,
       }).groupBy
     ).toEqual({
       field: 'PROJECT',
@@ -509,6 +510,7 @@ describe('saved task presentation', () => {
         dueDate: taskDueDatePredicate(restored.dueDate, calendar),
         startDate: undefined,
         groupBy: 'none',
+        calendar,
       }).sort
     ).toMatchObject({ sortMethod: 'CREATED_AT', sortDirection: 'ASC' });
   });
@@ -612,6 +614,7 @@ describe('saved task presentation', () => {
         dueDate: taskDueDatePredicate(restored.dueDate, calendar),
         startDate: undefined,
         groupBy: 'none',
+        calendar,
       }).sort
     ).toMatchObject({ sortMethod: 'VIEWED_AT', sortDirection: 'DESC' });
   });
@@ -655,6 +658,7 @@ describe('saved task presentation', () => {
       dueDate: taskDueDatePredicate(restored.dueDate, calendar),
       startDate: undefined,
       groupBy: 'none',
+      calendar,
     });
     expect(JSON.stringify(query.properties)).toContain(status);
     expect(query.sort).toMatchObject({
@@ -925,6 +929,7 @@ describe('Project task filters', () => {
         ...restored,
         dueDate: undefined,
         startDate: undefined,
+        calendar,
       }).properties
     ).toEqual(
       or(...projectIds.map((id) => entityRef(SYSTEM_PROPERTY_IDS.PROJECT, id)))
