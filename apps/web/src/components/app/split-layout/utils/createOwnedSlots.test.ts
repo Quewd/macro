@@ -97,9 +97,13 @@ describe('createOwnedSlots', () => {
     const released = new WeakRef(viewScope);
     createRoot((unmount) => {
       const scope = viewScope;
-      panel.slots.replace('list:activation', () => ({
-        read: () => scope?.rows.length,
-      }));
+      panel.slots.replace('list:activation', () => {
+        // A real slot holds its view through the computations it owns; the
+        // returned value alone is dropped by the caller (solid-js 1.9.21 no
+        // longer keeps the root's factory, so nothing else would hold it).
+        onCleanup(() => void scope);
+        return { read: () => scope?.rows.length };
+      });
       return unmount;
     })();
     viewScope = undefined;
