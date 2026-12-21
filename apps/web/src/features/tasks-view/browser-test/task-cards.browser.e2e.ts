@@ -160,7 +160,20 @@ for (const mobile of [false, true]) {
             page.locator('[role=dialog]').filter({ hasText: 'Due Date' })
           : page.getByRole('listbox', { name: 'Due times' })
       ).toBeVisible();
-      await page.keyboard.press('Escape');
+      // Close it without a change (Cancel on the phone sheet).
+      if (mobile)
+        await page
+          .locator('[role=dialog]')
+          .getByRole('button', { name: 'Cancel', includeHidden: true })
+          .click();
+      else await page.keyboard.press('Escape');
+      await expect(page.locator('[role=dialog], [role=menu]')).toHaveCount(0);
+      // Pointer off the cards (no hover lift or note in the shots).
+      if (!mobile) await page.mouse.move(5, 5);
+      await page.evaluate(() =>
+        (document.activeElement as HTMLElement)?.blur()
+      );
+      await page.waitForTimeout(400);
 
       // Nothing from the Fiverr card: no thumbnail, no caps pill, no •••.
       await expect(grid.locator('.quew-card-thumb')).toHaveCount(0);
