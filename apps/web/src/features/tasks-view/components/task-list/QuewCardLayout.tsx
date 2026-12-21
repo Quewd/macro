@@ -41,7 +41,13 @@ import { EntityType } from '@service-properties/generated/schemas/entityType';
 import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
 import { ComposerSurface } from '@ui';
 import { cn } from '@ui/utils/classname';
-import { type Accessor, createMemo, Show, Suspense } from 'solid-js';
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  Show,
+  Suspense,
+} from 'solid-js';
 import {
   type QuewCardStatusKind,
   quewCardDeadline,
@@ -103,6 +109,12 @@ type QuewCardLayoutProps = Omit<LayoutProps, 'entity'> & {
   now: Accessor<number>;
   referencePropertyIds?: readonly string[];
   showAssignees?: boolean;
+  /**
+   * The card's picture (legacy `generationThumbnailUrl`): a still of the
+   * task's media. Shown at the right of the first two rows in place of the
+   * clock, only when there is one.
+   */
+  mediaUrl?: string | null;
 };
 
 /**
@@ -230,6 +242,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     other: startProperty,
     saveOther: (property, value) => saveOne(property, value),
   });
+
+  const [failedMedia, setFailedMedia] = createSignal<string | null>(null);
 
   const updatedTitle = () => {
     const updated = props.entity.sortTs ?? props.entity.updatedAt;
@@ -381,17 +395,38 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         {/* Row 2, right: "1d | 4h | 12m" to the due date (red inside 12
             hours, "+" once late). With no due date the task waits on order
             requirements; the clock starts once a due date is set. */}
-        <Entity.Slot placement="timer" class="quew-card-timer">
-          <div class="quew-card-clock">
-            <QuewCardCountdown
-              due={deadline()}
-              now={props.now()}
-              closed={clockStopped()}
-              closedLabel={clockLabel()}
-              complete={statusKind() === 'completed'}
+        <Show
+          when={props.mediaUrl && failedMedia() !== props.mediaUrl}
+          fallback={
+            <Entity.Slot placement="timer" class="quew-card-timer">
+              <div class="quew-card-clock">
+                <QuewCardCountdown
+                  due={deadline()}
+                  now={props.now()}
+                  closed={clockStopped()}
+                  closedLabel={clockLabel()}
+                  complete={statusKind() === 'completed'}
+                />
+              </div>
+            </Entity.Slot>
+          }
+        >
+          {/* Legacy: the media replaces the clock; a link that fails to load
+              falls back to the clock. */}
+          <div class="quew-card-media" data-testid="quew-card-media">
+            <img
+              src={props.mediaUrl ?? ''}
+              alt=""
+              width={68}
+              height={68}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              onError={() => setFailedMedia(props.mediaUrl ?? null)}
+              data-testid="quew-card-thumbnail"
             />
           </div>
-        </Entity.Slot>
+        </Show>
 
         <Entity.Slot placement="bar" class="quew-card-bar">
           <QuewTimeBar progress={progress()} hideWaitingMarker />

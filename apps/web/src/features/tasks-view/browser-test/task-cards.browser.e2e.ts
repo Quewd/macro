@@ -100,8 +100,37 @@ for (const mobile of [false, true]) {
       await expect(
         clock('Fix captions on reel 4').locator('[data-overdue="true"]')
       ).toHaveCount(1);
-      await expect(clock('Thumbnail set for launch')).toHaveText(
-        'Awaiting completion'
+      // Media (legacy generationThumbnailUrl): a 68px rounded picture at the
+      // top right in place of the clock; cards without media keep the clock.
+      const media = card('Thumbnail set for launch').locator(
+        '[data-testid="quew-card-media"]'
+      );
+      await expect(media.locator('img')).toBeVisible();
+      await expect(
+        card('Thumbnail set for launch').locator('.quew-card-clock')
+      ).toHaveCount(0);
+      const mediaBox = await media.evaluate((el) => {
+        // Inside the card's border: the card's 16px padding.
+        const r = el.getBoundingClientRect();
+        const card = el.closest('.quew-card') as HTMLElement;
+        const c = card.getBoundingClientRect();
+        return {
+          w: Math.round(r.width),
+          h: Math.round(r.height),
+          radius: getComputedStyle(el).borderTopLeftRadius,
+          top: Math.round(r.top - c.top - card.clientTop),
+          right: Math.round(c.right - r.right - card.clientLeft),
+        };
+      });
+      expect(mediaBox).toEqual({
+        w: 68,
+        h: 68,
+        radius: '12px',
+        top: 16,
+        right: 16,
+      });
+      await expect(grid.locator('[data-testid="quew-card-media"]')).toHaveCount(
+        1
       );
       // Completed: legacy's "Complete" at the clock's size, green; full bar.
       const complete = clock('Brand intro, final cut').locator(

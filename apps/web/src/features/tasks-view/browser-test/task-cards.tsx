@@ -158,6 +158,19 @@ const GROUPS: {
   },
 ];
 
+// A still of the task's media (legacy generationThumbnailUrl): a small
+// picture made here so the fixture needs no network or binary file.
+const STILL = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="136" height="136" viewBox="0 0 136 136">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="rgb(25,194,255)"/><stop offset="1" stop-color="rgb(7,104,217)"/>' +
+    '</linearGradient></defs><rect width="136" height="136" fill="url(#g)"/>' +
+    '<circle cx="98" cy="40" r="16" fill="rgb(255,236,179)"/>' +
+    '<path d="M0 112 L44 64 L78 98 L100 78 L136 112 L136 136 L0 136 Z" fill="rgb(14,40,72)"/>' +
+    '</svg>'
+)}`;
+const MEDIA: Record<string, string> = { 'Thumbnail set for launch': STILL };
+
 const PAGES = [
   task(7, 'Cut 30s UGC ad, v2', S.IN_PROGRESS, NOW + 47.5 * HOUR),
   task(8, 'How we use tasks at Quewd', S.NOT_STARTED),
@@ -222,6 +235,7 @@ function Fixture() {
                       entity={entity}
                       calendar={() => calendar}
                       now={now}
+                      mediaUrl={MEDIA[entity.name]}
                       unread={false}
                       isShared={false}
                       hasNotifications={false}

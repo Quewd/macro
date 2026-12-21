@@ -326,6 +326,29 @@
   font-size: inherit;
   font-weight: inherit;
 }
+/* The card's picture (legacy .media): the first two rows (24 + 8 + 36 =
+ * 68px) at the right, in place of the clock. 68 square, radius 12. */
+.quew-card:has(> .quew-card-media) {
+  grid-template-areas:
+    'person media'
+    'stat media'
+    'bar bar';
+}
+.quew-card-media {
+  grid-area: media;
+  justify-self: end;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--quew-card-muted-ink) 14%, transparent);
+}
+.quew-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 /* Completed: legacy's "Complete" at the clock's size, green. */
 .quew-card-clock-empty[data-state='complete'] {
   color: var(--quew-card-success);
