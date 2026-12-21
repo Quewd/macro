@@ -45,3 +45,10 @@ it('serves old review links at their quewd.com addresses', async () => {
     [routes.shareRoute, routes.shareNamedRoute].map((route) => route.path)
   ).toEqual(['share/:token', 'share/:token/:title/:shareId']);
 });
+
+// A client's portal (#77): the owner sends quewd.com/portal/<token>; the edge
+// forwards it here like /share, and the client opens it signed out.
+it('serves client portal links at their quewd.com address', async () => {
+  const routes = await import('./routes');
+  expect(routes.portalRoute.path).toBe('portal/:token');
+});

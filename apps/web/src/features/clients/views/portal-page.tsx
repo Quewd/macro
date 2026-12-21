@@ -11,8 +11,10 @@ import {
   createResource,
   createSignal,
   For,
+  Match,
   Show,
   Suspense,
+  Switch,
 } from 'solid-js';
 import {
   filterPortal,
@@ -159,13 +161,25 @@ function PortalContent(props: { view: PortalView; token: string }) {
 
 /** quewd.com/portal/<token>: a client's own projects and files, signed out. */
 export function PortalPage(props: { token: string }) {
-  const [portal] = createResource(
+  // `gone` only when the server says the link does not exist (404); any other
+  // failure is a load error the client can retry.
+  const [portal, { refetch }] = createResource(
     () => props.token,
     async (token) => {
       const result = await readPortal(token);
-      return result.isOk() ? result.value : null;
+      if (result.isOk()) return { view: result.value } as const;
+      const gone = result.error.some((e) => e.code === 'NOT_FOUND');
+      return { failed: gone ? ('gone' as const) : ('error' as const) };
     }
   );
+  const view = () => {
+    const got = portal();
+    return got && 'view' in got ? got.view : undefined;
+  };
+  const failed = () => {
+    const got = portal();
+    return got && 'failed' in got ? got.failed : undefined;
+  };
   return (
     <PublicSitePage testId="public-portal">
       <Suspense
@@ -175,22 +189,33 @@ export function PortalPage(props: { token: string }) {
           </div>
         }
       >
-        <Show
-          when={portal()}
-          fallback={
-            <Show when={!portal.loading}>
-              <div class="px-4 py-20" data-testid="portal-gone">
-                <EmptyStatePanel
-                  centered
-                  title={t('clients.portalGone')}
-                  description={t('clients.portalGoneBody')}
-                />
-              </div>
-            </Show>
-          }
-        >
-          {(view) => <PortalContent view={view()} token={props.token} />}
-        </Show>
+        <Switch>
+          <Match when={view()}>
+            {(shown) => <PortalContent view={shown()} token={props.token} />}
+          </Match>
+          <Match when={failed() === 'gone'}>
+            <div class="px-4 py-20" data-testid="portal-gone">
+              <EmptyStatePanel
+                centered
+                title={t('clients.portalGone')}
+                description={t('clients.portalGoneBody')}
+              />
+            </div>
+          </Match>
+          <Match when={failed() === 'error'}>
+            <div
+              class="flex flex-col items-center gap-3 px-4 py-20"
+              data-testid="portal-error"
+            >
+              <p class="text-ink-muted text-sm">
+                {t('clients.portalLoadFailed')}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                {t('clients.retry')}
+              </Button>
+            </div>
+          </Match>
+        </Switch>
       </Suspense>
     </PublicSitePage>
   );

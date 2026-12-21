@@ -17,15 +17,38 @@ export type ClientCard = Client & { projectCount: number };
 
 export type ClientProject = { id: string; name: string };
 
+/** The row as the person sees it: their own edits (`local`) over the import. */
+function seen(item: QuewdItem): Record<string, unknown> {
+  const { local, ...rest } = item.metadata as Record<string, unknown>;
+  const mine =
+    local && typeof local === 'object'
+      ? Object.fromEntries(
+          Object.entries(local as Record<string, unknown>).filter(
+            ([, v]) => v !== null && v !== undefined
+          )
+        )
+      : {};
+  return { ...rest, ...mine };
+}
+
+const yes = (v: unknown) => v === true || v === 'true';
+
 export function toClient(item: QuewdItem): Client {
-  const m = item.metadata;
+  const m = seen(item);
   return {
     id: item.quewdId,
     name: str(m.name)?.trim() || item.quewdId,
     slug: str(m.slug),
-    archived: m.archived === true,
+    archived: yes(m.archived),
     companyId: str(m.companyId),
   };
+}
+
+/** A live project of a client: not archived, not in Trash. */
+function liveProjectOf(p: QuewdItem): { brand?: string; name: string } | null {
+  const m = seen(p);
+  if (yes(m.archived) || yes(m.hidden)) return null;
+  return { brand: str(m.brandId), name: str(m.name) ?? p.quewdId };
 }
 
 /** The Clients page: every client not archived, by name, with its project count. */
@@ -35,7 +58,7 @@ export function clientCards(
 ): ClientCard[] {
   const counts = new Map<string, number>();
   for (const p of projects) {
-    const brand = str(p.metadata.brandId);
+    const brand = liveProjectOf(p)?.brand;
     if (brand) counts.set(brand, (counts.get(brand) ?? 0) + 1);
   }
   return brands
@@ -60,8 +83,12 @@ export function clientProjects(
   brandId: string
 ): ClientProject[] {
   return projects
-    .filter((p) => p.metadata.brandId === brandId)
-    .map((p) => ({ id: p.quewdId, name: str(p.metadata.name) ?? p.quewdId }))
+    .flatMap((p) => {
+      const live = liveProjectOf(p);
+      return live?.brand === brandId
+        ? [{ id: p.quewdId, name: live.name }]
+        : [];
+    })
     .sort(compareNames);
 }
 
@@ -78,12 +105,13 @@ const hidden = (f: QuewdItem) => {
 };
 
 /**
- * The client's Assets folder: the folder directly inside "Clients" named like
- * the client (its name, else its slug), case and outer spaces ignored. The
- * server's portal uses the same rule (`import_quewd::portal::client_folder`).
+ * The client's Assets folder: the one folder directly inside "Clients" named
+ * like the client, case and outer spaces ignored. Never by slug, never a
+ * guess: two folders of that name is no folder. The server's portal uses the
+ * same rule (`import_quewd::portal::client_folder`).
  */
 export function clientFolderId(
-  client: Pick<Client, 'name' | 'slug'>,
+  client: Pick<Client, 'name'>,
   folders: readonly QuewdItem[]
 ): string | undefined {
   const underClients = (path: string) => {
@@ -94,15 +122,12 @@ export function clientFolderId(
       return undefined;
     return norm(rest);
   };
-  for (const want of [client.name, client.slug]) {
-    if (!want || !norm(want)) continue;
-    const hit = folders
-      .filter((f) => !hidden(f) && underClients(pathOf(f)) === norm(want))
-      .map((f) => f.quewdId)
-      .sort()[0];
-    if (hit) return hit;
-  }
-  return undefined;
+  const want = norm(client.name);
+  if (!want) return undefined;
+  const hits = folders.filter(
+    (f) => !hidden(f) && underClients(pathOf(f)) === want
+  );
+  return hits.length === 1 ? hits[0].quewdId : undefined;
 }
 
 /** The folders directly inside one folder, by name. */

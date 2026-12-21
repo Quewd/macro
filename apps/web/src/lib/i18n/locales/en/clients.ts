@@ -9,10 +9,6 @@ export default {
     one: '{{count}} project',
     other: '{{count}} projects',
   },
-  files: {
-    one: '{{count}} file',
-    other: '{{count}} files',
-  },
   notFound: 'This client isn’t in your list.',
   tabProjects: 'Projects',
   tabFiles: 'Files',
@@ -34,7 +30,16 @@ export default {
   portalCopied: 'Link copied',
   portalFailed: 'The portal link didn’t change. Try again.',
   portalNoFolder:
-    'The link works, but no files show until Clients/{{name}} has some.',
+    'Make the folder Clients/{{name}} in Assets first: the portal shows only that folder.',
+  portalShared:
+    'Another client is also named {{name}}, so Clients/{{name}} isn’t this client’s alone. Rename one first.',
+  portalShows: 'Shows Assets › {{path}}',
+  portalCopyFailed: 'Couldn’t copy. Select the link and copy it.',
+  portalNewTitle: 'Make a new link?',
+  portalOffTitle: 'Turn off the portal?',
+  portalConfirmBody:
+    'The link {{name}} has now stops working, and so do the review links it opened.',
+  portalLoadFailed: 'The portal didn’t load. Try again.',
   portalTitle: 'Your projects',
   portalGone: 'This link isn’t available',
   portalGoneBody: 'Ask for a new link.',

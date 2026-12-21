@@ -108,10 +108,10 @@ const PORTAL = {
 const tab = (page: Page, label: string) =>
   page.getByRole('radiogroup').getByText(label, { exact: true }).click();
 
-type Seen = { portalMade: number; reviewed: string[] };
+type Seen = { portalMade: number; portalOff: number; reviewed: string[] };
 
 async function serve(page: Page): Promise<Seen> {
-  const seen: Seen = { portalMade: 0, reviewed: [] };
+  const seen: Seen = { portalMade: 0, portalOff: 0, reviewed: [] };
   if (process.env.CLIENTS_DEBUG)
     page.on('console', (m) => {
       if (m.type() === 'error') console.log('PAGE', m.text());
@@ -134,14 +134,21 @@ async function serve(page: Page): Promise<Seen> {
     if (method === 'POST') {
       seen.portalMade += 1;
       live = true;
-      return route.fulfill({ json: { token: 'tok-demo', hasFolder: true } });
+      return route.fulfill({
+        json: { token: 'tok-demo', folderPath: 'Clients/acme-studio' },
+      });
     }
     if (method === 'DELETE') {
+      seen.portalOff += 1;
       live = false;
       return route.fulfill({ status: 204, body: '' });
     }
     return route.fulfill({
-      json: { live, createdAt: live ? 1_782_000_000 : null },
+      json: {
+        live,
+        createdAt: live ? 1_782_000_000 : null,
+        folderPath: live ? 'Clients/acme-studio' : null,
+      },
     });
   });
   await page.route('**/quewd/portal/**', async (route) => {
@@ -153,6 +160,8 @@ async function serve(page: Page): Promise<Seen> {
     }
     if (url.pathname.endsWith('/tok-demo'))
       return route.fulfill({ json: PORTAL });
+    if (url.pathname.endsWith('/tok-busy'))
+      return route.fulfill({ status: 502, body: '' });
     return route.fulfill({ status: 404, body: '' });
   });
   return seen;
@@ -193,7 +202,24 @@ test('A2 A4 a client page shows its projects, files, Quew and makes a portal lin
   );
   expect(seen.portalMade).toBe(1);
   await expect(page.getByTestId('portal-make')).toHaveText('New link');
+  // The owner sees which folder the link shows.
+  await expect(page.getByTestId('portal-folder')).toHaveText(
+    'Shows Assets › Clients/acme-studio'
+  );
   await shot(page, info, 'client-page');
+  // New link and Turn off ask first; cancelling changes nothing.
+  await page.getByTestId('portal-make').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toContainText('Make a new link?');
+  await shot(page, info, 'portal-confirm');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(seen.portalMade).toBe(1);
+  await page.getByTestId('portal-off').click();
+  await expect(dialog).toContainText('Turn off the portal?');
+  await dialog.getByRole('button', { name: 'Turn off' }).click();
+  await expect(page.getByTestId('portal-make')).toHaveText('Make portal link');
+  expect(seen.portalOff).toBe(1);
   await tab(page, 'Files');
   await expect(page.getByTestId('client-files')).toContainText(
     'acme-studio - brief.pdf'
@@ -203,6 +229,18 @@ test('A2 A4 a client page shows its projects, files, Quew and makes a portal lin
   await tab(page, 'Quew');
   await expect(page.getByText('Cut the 30s launch ad')).toBeVisible();
   await expect(page.getByText('Holiday spot captions')).toHaveCount(0);
+});
+
+test('A4 a client with no folder of its own gets no portal link', async ({
+  page,
+}) => {
+  const seen = await serve(page);
+  await page.goto('/index.html?client=b-north');
+  await expect(page.getByTestId('portal-no-folder')).toContainText(
+    'Clients/northwind-films'
+  );
+  await expect(page.getByTestId('portal-make')).toBeDisabled();
+  expect(seen.portalMade).toBe(0);
 });
 
 test('A2 an unknown client says so', async ({ page }) => {
@@ -244,4 +282,15 @@ test('A6 an unknown or turned-off portal link is not available', async ({
     'This link isn’t available'
   );
   await shot(page, info, 'portal-gone');
+});
+
+test('A6 a portal that fails to load offers Retry, not "not available"', async ({
+  page,
+}) => {
+  await serve(page);
+  await page.goto('/index.html?portal=tok-busy');
+  await expect(page.getByTestId('portal-error')).toContainText(
+    'The portal didn’t load.'
+  );
+  await expect(page.getByTestId('portal-gone')).toHaveCount(0);
 });

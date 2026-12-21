@@ -28,6 +28,17 @@ const PROJECTS = [
   row('project', 'p1', { name: 'Launch', brandId: 'b1' }),
   row('project', 'p2', { name: 'Ads', brandId: 'b1' }),
   row('project', 'p3', { name: 'Other', brandId: 'b2' }),
+  row('project', 'p4', { name: 'Shelved', brandId: 'b1', archived: true }),
+  row('project', 'p5', {
+    name: 'Trashed',
+    brandId: 'b1',
+    local: { hidden: 'true' },
+  }),
+  row('project', 'p6', {
+    name: 'Moved',
+    brandId: 'b1',
+    local: { brandId: 'b2' },
+  }),
 ];
 const FOLDERS = [
   row('folder', 'f0', { name: 'Clients', path: 'Clients' }),
@@ -50,8 +61,19 @@ describe('clientCards', () => {
       clientCards(BRANDS, PROJECTS).map((c) => [c.name, c.projectCount])
     ).toEqual([
       ['acme', 2],
-      ['zeta', 1],
+      ['zeta', 2],
     ]);
+  });
+
+  it("reads the person's own edits over the import", () => {
+    const renamed = row('brand', 'b9', {
+      name: 'old name',
+      local: { name: 'New name', archived: true },
+    });
+    expect(findClient([renamed], 'b9')).toMatchObject({
+      name: 'New name',
+      archived: true,
+    });
   });
 });
 
@@ -63,13 +85,18 @@ describe('findClient', () => {
 });
 
 describe('clientFolderId', () => {
-  it('picks the exact folder under Clients, never a lookalike', () => {
+  it('picks the exact folder under Clients by name, never a lookalike', () => {
     expect(clientFolderId({ name: 'Acme ' }, FOLDERS)).toBe('f1');
-    expect(clientFolderId({ name: 'x', slug: 'acme-two' }, FOLDERS)).toBe(
-      'f-a0'
-    );
+    expect(clientFolderId({ name: 'Acme Inc' }, FOLDERS)).toBeUndefined();
     expect(clientFolderId({ name: 'Launch' }, FOLDERS)).toBeUndefined();
     expect(clientFolderId({ name: 'gone' }, FOLDERS)).toBeUndefined();
+  });
+
+  it('finds no folder when two folders share the name', () => {
+    const twin = row('folder', 'f7', { name: 'ACME', path: 'Clients/ACME ' });
+    expect(
+      clientFolderId({ name: 'acme' }, [...FOLDERS, twin])
+    ).toBeUndefined();
   });
 });
 

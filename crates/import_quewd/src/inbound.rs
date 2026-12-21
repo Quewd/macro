@@ -183,6 +183,8 @@ pub(crate) enum Error {
     NotFound,
     /// Another folder already has that place; nothing was changed.
     Taken,
+    /// The request clashes with what is there; says what to fix.
+    Conflict(&'static str),
     /// A folder zip over the file or size cap.
     TooBig,
 }
@@ -207,6 +209,7 @@ impl IntoResponse for Error {
                 StatusCode::PAYLOAD_TOO_LARGE,
                 "this folder is over 200 files or 500 MB: download a subfolder instead",
             ),
+            Error::Conflict(why) => (StatusCode::CONFLICT, why),
             Error::Taken => (
                 StatusCode::CONFLICT,
                 "a folder with that name is already there; nothing was changed",
@@ -502,6 +505,13 @@ async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService
     let Some((link_scope, link_title, link_files, link_owner)) = link else {
         return StatusCode::NOT_FOUND.into_response();
     };
+    if let Some(file_id) = link_files.first() {
+        match crate::portal::review_still_open(&state.db, &digest, file_id).await {
+            Ok(true) => {}
+            Ok(false) => return StatusCode::NOT_FOUND.into_response(),
+            Err(error) => return error.into_response(),
+        }
+    }
     let mut files = Vec::new();
     let mut failed = false;
     for file_id in link_files.iter().take(SHARE_FILE_LIMIT) {

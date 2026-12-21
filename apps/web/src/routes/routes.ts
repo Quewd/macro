@@ -981,7 +981,6 @@ export const externalRoute = defineRoute({
   externalSearch: ['whatsappPairing'],
 });
 
-/** Marketplace orders the person bought or sells. */
 /** The owner's clients (quewd.com brands). */
 export const clientsRoute = defineRoute({
   id: 'view-clients',
@@ -996,6 +995,7 @@ export const clientRoute = defineRoute({
   remountKey: ({ brandId }) => brandId,
 });
 
+/** Marketplace orders the person bought or sells. */
 export const ordersRoute = defineRoute({
   id: 'view-orders',
   path: 'orders',

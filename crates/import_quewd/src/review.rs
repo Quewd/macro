@@ -273,6 +273,11 @@ pub(crate) async fn guest_link<S, Auth>(
     .await
     .map_err(|_| Error::Failed)?;
     let (owner_id, file_id, approved_by, approved) = row.ok_or(Error::NotFound)?;
+    // A link a client's portal opened closes once the file leaves that
+    // client's folder, the client is archived, or the portal is turned off.
+    if !crate::portal::review_still_open(&state.db, &Sha256::digest(token.as_bytes()), &file_id).await? {
+        return Err(Error::NotFound);
+    }
     Ok(Guest {
         owner_id,
         file_id,

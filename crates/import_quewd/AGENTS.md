@@ -38,6 +38,10 @@ Same row ids and upsert as the sync; never deletes. Proof: `08_DOCS/proof/quewd-
 `POST /quewd/portal-links {brandId}` (owner) makes one live link per client and
 revokes the old one plus every review link it opened (`quewd_portal_review`).
 `GET /quewd/portal/{token}` and `POST /quewd/portal/{token}/review` are public:
-they show and open only files inside the client's folder (`Clients/<brand name
-or slug>`, exact, one level under Clients) of that owner, never a lookalike
-folder. Checks: `--test portal` (must-not-break test).
+they show and open only files inside the folder pinned on the link when it was
+made (`Clients/<brand name>`, exact name, one level under Clients, never a slug).
+No single folder of that name, another live client of the same name, or another
+live link on that folder: 409, no link. Archiving the client, turning the link
+off, or moving a file out of the folder closes its review links
+(`portal::review_still_open`, checked by `review::guest_link` and the share
+handler). Checks: `--test portal` (must-not-break tests).

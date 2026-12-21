@@ -9,7 +9,12 @@ const OWNER_HOST = SERVER_HOSTS['cognition-service'];
 // The public review page reads through this host too (`public-site/queries/share.ts`).
 const PUBLIC_HOST = SERVER_HOSTS['agent-harness'];
 
-export type PortalLinkStatus = { live: boolean; createdAt: number | null };
+export type PortalLinkStatus = {
+  live: boolean;
+  createdAt: number | null;
+  /** The client's folder the live link shows, e.g. `Clients/acme`. */
+  folderPath: string | null;
+};
 
 /** Whether one of the owner's clients has a live portal link. */
 export function readPortalStatus(brandId: string) {
@@ -21,7 +26,7 @@ export function readPortalStatus(brandId: string) {
 
 /** Makes the client's portal link, turning any older one off. */
 export function makePortalLink(brandId: string) {
-  return fetchWithToken<{ token: string; hasFolder: boolean }>(
+  return fetchWithToken<{ token: string; folderPath: string }>(
     `${OWNER_HOST}/quewd/portal-links`,
     { method: 'POST', body: JSON.stringify({ brandId }) }
   );

@@ -3,7 +3,6 @@
 //! the guest review page.
 //! `QUEWD_TEST_DATABASE_URL=... cargo test -p import_quewd --features "axum mcp-test" --test portal`
 #![cfg(all(feature = "axum", feature = "mcp-test"))]
-#![cfg(all(feature = "axum", feature = "mcp-test"))]
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
@@ -196,7 +195,7 @@ async fn a_portal_shows_only_its_own_clients_files() {
     assert_eq!(make(Some("pt-bob"), "b-beta").await.0, StatusCode::NOT_FOUND);
     let (status, made) = make(Some("pt-ann"), "b-acme").await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(made["hasFolder"], true);
+    assert_eq!(made["folderPath"], "Clients/acme");
     let token = made["token"].as_str().unwrap().to_owned();
 
     // Signed out, the client sees exactly its own files, grouped by project.
@@ -251,14 +250,80 @@ async fn a_portal_shows_only_its_own_clients_files() {
     assert_eq!(call(&router, "GET", &format!("/quewd/portal/{token2}"), None, None).await.0, StatusCode::NOT_FOUND);
     assert_eq!(call(&router, "GET", "/quewd/portal/garbage", None, None).await.0, StatusCode::NOT_FOUND);
 
-    // A client with no folder still gets a portal: its projects, no files.
+    // A client with no folder of its own gets no portal, and is told why.
     link(&db, "pt-ann", "brand", "b-none", json!({"name": "Nobody"})).await;
-    link(&db, "pt-ann", "project", "p3", json!({"name": "Plan", "brandId": "b-none"})).await;
-    let (_, none) = make(Some("pt-ann"), "b-none").await;
-    assert_eq!(none["hasFolder"], false);
-    let (status, view) = call(&router, "GET", &format!("/quewd/portal/{}", none["token"].as_str().unwrap()), None, None).await;
-    assert_eq!(status, StatusCode::OK);
-    assert!(names(&view).is_empty());
-    assert_eq!(view["projects"][0]["name"], "Plan");
+    let (status, why) = make(Some("pt-ann"), "b-none").await;
+    assert_eq!(status, StatusCode::CONFLICT, "{why}");
+    wipe_portals(&db, &people).await;
+}
+
+/// Two clients never share one folder: a client is pinned to its own
+/// `Clients/<name>` folder when its link is made, a slug never borrows another
+/// client's folder, and a second client of the same name is refused.
+#[tokio::test]
+async fn two_clients_never_share_one_folder() {
+    let (router, db) = app().await;
+    let people = ["pt-cat"];
+    wipe_portals(&db, &people).await;
+    link(&db, "pt-cat", "brand", "b-acme", json!({"name": "Acme"})).await;
+    link(&db, "pt-cat", "brand", "b-inc", json!({"name": "Acme Inc", "slug": "acme"})).await;
+    link(&db, "pt-cat", "folder", "f-clients", json!({"name": "Clients", "path": "Clients"})).await;
+    link(&db, "pt-cat", "folder", "f-acme", json!({"name": "acme", "path": "Clients/acme"})).await;
+    link(&db, "pt-cat", "folder", "f-beta", json!({"name": "beta", "path": "Clients/beta"})).await;
+    link(&db, "pt-cat", "file", "a1", json!({"name": "acme-cut.mp4", "folderId": "f-acme"})).await;
+    link(&db, "pt-cat", "file", "a2", json!({"name": "acme-v2.mp4", "folderId": "f-acme"})).await;
+    let make = |brand: &'static str| {
+        let router = router.clone();
+        async move {
+            call(&router, "POST", "/quewd/portal-links", Some("pt-cat"), Some(json!({"brandId": brand}))).await
+        }
+    };
+
+    // Acme Inc has no folder of its own: its slug must not open Acme's.
+    let (status, refused) = make("b-inc").await;
+    assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+    assert_eq!(get(&router, "/quewd/portal-links?brandId=b-inc", "pt-cat").await.1["live"], false);
+
+    // Acme gets its folder, and the owner is told which one.
+    let (status, made) = make("b-acme").await;
+    assert_eq!(status, StatusCode::OK, "{made}");
+    assert_eq!(made["folderPath"], "Clients/acme");
+    let token = made["token"].as_str().unwrap().to_owned();
+    let portal = format!("/quewd/portal/{token}");
+    let (_, view) = call(&router, "GET", &portal, None, None).await;
+    assert_eq!(names(&view), ["acme-cut.mp4", "acme-v2.mp4"]);
+
+    // A second client named like Acme cannot take the same folder, and while
+    // it exists Acme's link cannot be remade onto that folder either.
+    link(&db, "pt-cat", "brand", "b-dup", json!({"name": " ACME"})).await;
+    assert_eq!(make("b-dup").await.0, StatusCode::CONFLICT);
+    assert_eq!(make("b-acme").await.0, StatusCode::CONFLICT);
+    assert_eq!(call(&router, "GET", &portal, None, None).await.0, StatusCode::OK);
+
+    // Approved counts only this portal's own reviews, not other links the
+    // owner sent for the same file.
+    sqlx::query("INSERT INTO quewd_share_link (token_sha256, scope, title, file_ids, owner_id, approved_at, approved_by) VALUES (sha256('pt-cat-elsewhere'::bytea), 'file', 'x', ARRAY['a2'], $1, now(), 'someone')")
+        .bind(uid("pt-cat")).execute(&db).await.unwrap();
+    let (_, view) = call(&router, "GET", &portal, None, None).await;
+    let statuses: Vec<&str> = view["files"].as_array().unwrap().iter().map(|f| f["status"].as_str().unwrap()).collect();
+    assert_eq!(statuses, ["toReview", "toReview"]);
+
+    // A file moved out of the client's folder closes its review link.
+    let (_, opened) = call(&router, "POST", &format!("{portal}/review"), None, Some(json!({"fileId": "a1"}))).await;
+    let review = opened["token"].as_str().unwrap().to_owned();
+    assert_eq!(call(&router, "GET", &format!("/quewd/share/{review}/comments"), None, None).await.0, StatusCode::OK);
+    sqlx::query("UPDATE foreign_entity SET metadata = jsonb_set(metadata, '{local}', '{\"folderId\": \"f-beta\"}') WHERE stored_for_id = $1 AND foreign_entity_id = 'file:a1'")
+        .bind(uid("pt-cat")).execute(&db).await.unwrap();
+    assert_eq!(call(&router, "GET", &format!("/quewd/share/{review}/comments"), None, None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(call(&router, "POST", &format!("/quewd/share/{review}/approve"), None, Some(json!({"name": "C"}))).await.0, StatusCode::NOT_FOUND);
+
+    // Archiving the client closes its portal and the review links it opened.
+    let (_, opened) = call(&router, "POST", &format!("{portal}/review"), None, Some(json!({"fileId": "a2"}))).await;
+    let review2 = opened["token"].as_str().unwrap().to_owned();
+    assert_eq!(call(&router, "GET", &format!("/quewd/share/{review2}/comments"), None, None).await.0, StatusCode::OK);
+    sqlx::query("UPDATE foreign_entity SET metadata = jsonb_set(metadata, '{local}', '{\"archived\": true}') WHERE stored_for_id = $1 AND foreign_entity_id = 'brand:b-acme'")
+        .bind(uid("pt-cat")).execute(&db).await.unwrap();
+    assert_eq!(call(&router, "GET", &portal, None, None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(call(&router, "GET", &format!("/quewd/share/{review2}/comments"), None, None).await.0, StatusCode::NOT_FOUND);
     wipe_portals(&db, &people).await;
 }

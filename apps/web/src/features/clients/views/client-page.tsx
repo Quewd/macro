@@ -13,6 +13,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { getWebOrigin } from '@core/util/webOrigin';
 import { useQuery, useQueryClient } from '@tanstack/solid-query';
 import { Button, Tabs } from '@ui';
+import { ConfirmDialog } from '@ui/components/ConfirmDialog';
 import { EmptyStatePanel } from '@ui/components/EmptyStatePanel';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { assetsFolderContent } from '../client-navigation';
@@ -34,19 +35,33 @@ import {
 type ClientTab = 'projects' | 'files' | 'tasks';
 
 /** The private link a client opens: make, replace, copy, turn off. */
-function PortalPanel(props: { client: Client; hasFolder: boolean }) {
+function PortalPanel(props: {
+  client: Client;
+  /** `undefined` while Assets is still loading. */
+  hasFolder: boolean | undefined;
+}) {
   const client = useQueryClient();
   const status = useQuery(() => portalStatusOptions(props.client.id));
   // The token is shown only right after it is made: the server keeps a hash.
   const [fresh, setFresh] = createSignal<string>();
   const [busy, setBusy] = createSignal(false);
+  const [asking, setAsking] = createSignal<'new' | 'off'>();
   const refresh = () =>
     client.invalidateQueries({ queryKey: ['quewd', 'portal-link'] });
   const make = async () => {
     setBusy(true);
     const made = await makePortalLink(props.client.id);
     setBusy(false);
-    if (made.isErr()) return toast.failure(t('clients.portalFailed'));
+    setAsking(undefined);
+    if (made.isErr()) {
+      const clash = made.error.some((e) => e.code === 'CONFLICT');
+      if (!clash) return toast.failure(t('clients.portalFailed'));
+      return toast.failure(
+        props.hasFolder
+          ? t('clients.portalShared', { name: props.client.name })
+          : t('clients.portalNoFolder', { name: props.client.name })
+      );
+    }
     setFresh(portalUrl(getWebOrigin(), made.value.token));
     await refresh();
   };
@@ -54,13 +69,18 @@ function PortalPanel(props: { client: Client; hasFolder: boolean }) {
     setBusy(true);
     const done = await turnOffPortalLink(props.client.id);
     setBusy(false);
+    setAsking(undefined);
     if (done.isErr()) return toast.failure(t('clients.portalFailed'));
     setFresh(undefined);
     await refresh();
   };
   const copy = async (url: string) => {
-    await navigator.clipboard.writeText(url);
-    toast.success(t('clients.portalCopied'));
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(t('clients.portalCopied'));
+    } catch {
+      toast.failure(t('clients.portalCopyFailed'));
+    }
   };
   const live = () => status.data?.live === true;
   const since = () => {
@@ -78,8 +98,15 @@ function PortalPanel(props: { client: Client; hasFolder: boolean }) {
           ? t('clients.portalOn', { date: since() })
           : t('clients.portalOff')}
       </p>
-      <Show when={!props.hasFolder}>
-        <p class="text-ink-muted text-sm">
+      <Show when={live() && status.data?.folderPath}>
+        {(path) => (
+          <p class="text-ink-muted text-sm" data-testid="portal-folder">
+            {t('clients.portalShows', { path: path() })}
+          </p>
+        )}
+      </Show>
+      <Show when={!live() && props.hasFolder === false}>
+        <p class="text-ink-muted text-sm" data-testid="portal-no-folder">
           {t('clients.portalNoFolder', { name: props.client.name })}
         </p>
       </Show>
@@ -102,18 +129,44 @@ function PortalPanel(props: { client: Client; hasFolder: boolean }) {
         <Button
           variant="primary"
           size="sm"
-          disabled={busy() || status.isPending}
-          onClick={make}
+          disabled={
+            busy() || status.isPending || (!live() && props.hasFolder !== true)
+          }
+          onClick={() => (live() ? setAsking('new') : make())}
           data-testid="portal-make"
         >
           {live() ? t('clients.portalNew') : t('clients.portalMake')}
         </Button>
         <Show when={live()}>
-          <Button variant="ghost" size="sm" disabled={busy()} onClick={off}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy()}
+            onClick={() => setAsking('off')}
+            data-testid="portal-off"
+          >
             {t('clients.portalOffAction')}
           </Button>
         </Show>
       </div>
+      <ConfirmDialog
+        open={asking() !== undefined}
+        onOpenChange={(open) => !open && setAsking(undefined)}
+        title={
+          asking() === 'off'
+            ? t('clients.portalOffTitle')
+            : t('clients.portalNewTitle')
+        }
+        body={t('clients.portalConfirmBody', { name: props.client.name })}
+        confirmLabel={
+          asking() === 'off'
+            ? t('clients.portalOffAction')
+            : t('clients.portalNew')
+        }
+        tone="danger"
+        pending={busy()}
+        onConfirm={() => (asking() === 'off' ? off() : make())}
+      />
     </section>
   );
 }
@@ -253,7 +306,10 @@ function ClientBody(props: { client: Client }) {
           </div>
         </Match>
       </Switch>
-      <PortalPanel client={props.client} hasFolder={folderId() !== undefined} />
+      <PortalPanel
+        client={props.client}
+        hasFolder={folders.ready() ? folderId() !== undefined : undefined}
+      />
     </div>
   );
 }

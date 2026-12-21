@@ -2,8 +2,10 @@
 //! The client opens it with no account and sees only the files in that
 //! client's Assets folder (`Clients/<name>`) and the folders below it, grouped
 //! by project, each opening the guest review page through a file-scope link in
-//! `quewd_share_link`. Making a new link, or turning it off, closes the old
-//! link and every review link it opened.
+//! `quewd_share_link`. The folder is pinned when the link is made: a client
+//! whose name matches no folder, or shares its folder name with another
+//! client, gets no link. Making a new link, turning it off, archiving the
+//! client, or moving a file out of the folder closes what the link opened.
 
 use crate::ids::{SOURCE, effective, foreign_id};
 use crate::inbound::{Error, QuewdRouterState, user_key};
@@ -50,42 +52,41 @@ fn norm(name: &str) -> String {
     name.trim().to_lowercase()
 }
 
-/// The client's Assets folder: a folder directly inside the top folder
-/// "Clients" named like the brand (its name, else its slug), case and outer
-/// spaces ignored. `folders` are `(id, path)` as the person sees them.
-pub fn client_folder<'a>(
-    name: &str,
-    slug: Option<&str>,
-    folders: &'a [(String, String)],
-) -> Option<&'a str> {
-    let under_clients = |path: &str| -> Option<String> {
-        let (top, rest) = path.split_once('/')?;
-        (norm(top) == "clients" && !rest.contains('/')).then(|| norm(rest))
-    };
-    let wanted = [Some(norm(name)), slug.map(norm)];
-    for want in wanted.into_iter().flatten() {
-        if want.is_empty() {
-            continue;
-        }
-        let mut hits: Vec<&(String, String)> = folders
-            .iter()
-            .filter(|(_, path)| under_clients(path).as_deref() == Some(want.as_str()))
-            .collect();
-        // Twins of one name: the lowest id, so the answer never flips.
-        hits.sort_by(|a, b| a.0.cmp(&b.0));
-        if let Some((id, _)) = hits.first() {
-            return Some(id.as_str());
-        }
-    }
-    None
+/// The name of a folder directly inside the top folder "Clients", normalized;
+/// `None` for any other place.
+fn under_clients(path: &str) -> Option<String> {
+    let (top, rest) = path.split_once('/')?;
+    (norm(top) == "clients" && !rest.contains('/') && !norm(rest).is_empty()).then(|| norm(rest))
 }
 
-/// The brand row the owner sees: `(name, slug)`, or `None` when it is not theirs.
-async fn brand_of(
-    db: &sqlx::PgPool,
-    owner: &str,
-    brand_id: &str,
-) -> Result<Option<(String, Option<String>)>, Error> {
+/// The client's Assets folder: the one folder directly inside the top folder
+/// "Clients" named like the client, case and outer spaces ignored. Never by
+/// slug, and never a guess: two folders of that name is no folder.
+/// `folders` are `(id, path)` as the person sees them.
+pub fn client_folder<'a>(name: &str, folders: &'a [(String, String)]) -> Option<&'a (String, String)> {
+    let want = norm(name);
+    if want.is_empty() {
+        return None;
+    }
+    let mut hits = folders
+        .iter()
+        .filter(|(_, path)| under_clients(path).as_deref() == Some(want.as_str()));
+    let first = hits.next()?;
+    hits.next().is_none().then_some(first)
+}
+
+/// A client as the owner sees it.
+struct Brand {
+    name: String,
+    archived: bool,
+}
+
+fn is_true(v: &Value) -> bool {
+    v.as_bool() == Some(true) || v.as_str() == Some("true")
+}
+
+/// The brand row the owner sees, or `None` when it is not theirs.
+async fn brand_of(db: &sqlx::PgPool, owner: &str, brand_id: &str) -> Result<Option<Brand>, Error> {
     let row: Option<(Value,)> = sqlx::query_as(
         "SELECT metadata FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 \
          AND stored_for_auth_entity = 'user' AND foreign_entity_id = $3",
@@ -98,11 +99,33 @@ async fn brand_of(
     .map_err(|_| Error::Failed)?;
     Ok(row.map(|(meta,)| {
         let seen = effective(&meta);
-        (
-            seen["name"].as_str().unwrap_or(brand_id).to_owned(),
-            seen["slug"].as_str().map(str::to_owned),
-        )
+        Brand {
+            name: seen["name"].as_str().unwrap_or(brand_id).to_owned(),
+            archived: is_true(&seen["archived"]),
+        }
     }))
+}
+
+/// The owner's other live clients whose name is this name (case and outer
+/// spaces ignored): they would claim the same folder.
+async fn namesakes(db: &sqlx::PgPool, owner: &str, brand_id: &str, name: &str) -> Result<usize, Error> {
+    let rows: Vec<(String, Value)> = sqlx::query_as(
+        "SELECT foreign_entity_id, metadata FROM foreign_entity WHERE foreign_entity_source = $1 \
+         AND stored_for_id = $2 AND stored_for_auth_entity = 'user' AND foreign_entity_id LIKE 'brand:%' \
+         AND foreign_entity_id <> $3",
+    )
+    .bind(SOURCE)
+    .bind(owner)
+    .bind(foreign_id("brand", brand_id))
+    .fetch_all(db)
+    .await
+    .map_err(|_| Error::Failed)?;
+    let want = norm(name);
+    Ok(rows
+        .iter()
+        .map(|(_, meta)| effective(meta))
+        .filter(|seen| !is_true(&seen["archived"]) && seen["name"].as_str().map(norm).as_deref() == Some(want.as_str()))
+        .count())
 }
 
 /// The owner's folders directly inside "Clients", as `(id, path)`.
@@ -127,7 +150,10 @@ async fn project_names(db: &sqlx::PgPool, owner: &str, brand_id: &str) -> Result
     let rows: Vec<(Option<String>,)> = sqlx::query_as(
         "SELECT COALESCE(metadata->'local'->>'name', metadata->>'name') FROM foreign_entity \
          WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' \
-         AND foreign_entity_id LIKE 'project:%' AND metadata->>'brandId' = $3",
+         AND foreign_entity_id LIKE 'project:%' \
+         AND COALESCE(metadata->'local'->>'brandId', metadata->>'brandId') = $3 \
+         AND COALESCE(metadata->'local'->>'hidden', '') <> 'true' \
+         AND COALESCE(metadata->'local'->>'archived', metadata->>'archived', '') <> 'true'",
     )
     .bind(SOURCE)
     .bind(owner)
@@ -142,37 +168,83 @@ async fn project_names(db: &sqlx::PgPool, owner: &str, brand_id: &str) -> Result
 struct Portal {
     owner_id: String,
     brand_id: String,
+    /// The client's folder, pinned when the link was made.
+    folder_id: String,
 }
 
-async fn live_portal(db: &sqlx::PgPool, token: &str) -> Result<Portal, Error> {
-    let row: Option<(String, String)> = sqlx::query_as(
-        "SELECT owner_id, brand_id FROM quewd_portal_link WHERE token_sha256 = $1 AND revoked_at IS NULL",
+async fn live_portal_by_hash(db: &sqlx::PgPool, hash: &[u8]) -> Result<Portal, Error> {
+    let row: Option<(String, String, String)> = sqlx::query_as(
+        "SELECT owner_id, brand_id, folder_id FROM quewd_portal_link WHERE token_sha256 = $1 AND revoked_at IS NULL",
     )
-    .bind(digest(token))
+    .bind(hash)
     .fetch_optional(db)
     .await
     .map_err(|_| Error::Failed)?;
-    let (owner_id, brand_id) = row.ok_or(Error::NotFound)?;
-    Ok(Portal { owner_id, brand_id })
+    let (owner_id, brand_id, folder_id) = row.ok_or(Error::NotFound)?;
+    Ok(Portal {
+        owner_id,
+        brand_id,
+        folder_id,
+    })
 }
 
-/// The files a portal may show: those inside the client's folder, by name.
+async fn live_portal(db: &sqlx::PgPool, token: &str) -> Result<Portal, Error> {
+    live_portal_by_hash(db, &digest(token)).await
+}
+
+/// The files a portal may show: those in its pinned folder and below, while
+/// the client is not archived and the folder is still directly in "Clients".
+/// Anything else closes the portal (`NotFound`).
 async fn portal_files(
     db: &sqlx::PgPool,
     portal: &Portal,
-) -> Result<(String, Vec<crate::shelf::FolderFile>, bool), Error> {
-    let (name, slug) = brand_of(db, &portal.owner_id, &portal.brand_id)
+) -> Result<(String, Vec<crate::shelf::FolderFile>), Error> {
+    let brand = brand_of(db, &portal.owner_id, &portal.brand_id)
         .await?
         .ok_or(Error::NotFound)?;
+    if brand.archived {
+        return Err(Error::NotFound);
+    }
     let folders = client_folders(db, &portal.owner_id).await?;
-    let Some(folder) = client_folder(&name, slug.as_deref(), &folders) else {
-        return Ok((name, Vec::new(), false));
-    };
-    let files = crate::shelf::folder_files(db, &portal.owner_id, folder)
+    let pinned = folders
+        .iter()
+        .any(|(id, path)| *id == portal.folder_id && under_clients(path).is_some());
+    if !pinned {
+        return Err(Error::NotFound);
+    }
+    let files = crate::shelf::folder_files(db, &portal.owner_id, &portal.folder_id)
         .await?
         .map(|(_, files)| files)
-        .unwrap_or_default();
-    Ok((name, files, true))
+        .ok_or(Error::NotFound)?;
+    Ok((brand.name, files))
+}
+
+/// Whether a review link may still open: links a portal made open only while
+/// that portal is live and the file is still inside the client's folder. Every
+/// other review link is not the portal's to judge.
+pub(crate) async fn review_still_open(db: &sqlx::PgPool, share_hash: &[u8], file_id: &str) -> Result<bool, Error> {
+    let portals: Vec<(Vec<u8>,)> =
+        sqlx::query_as("SELECT portal_sha256 FROM quewd_portal_review WHERE share_sha256 = $1")
+            .bind(share_hash)
+            .fetch_all(db)
+            .await
+            .map_err(|_| Error::Failed)?;
+    if portals.is_empty() {
+        return Ok(true);
+    }
+    for (hash,) in portals {
+        let portal = match live_portal_by_hash(db, &hash).await {
+            Ok(portal) => portal,
+            Err(Error::NotFound) => continue,
+            Err(e) => return Err(e),
+        };
+        match portal_files(db, &portal).await {
+            Ok((_, files)) if files.iter().any(|f| f.id == file_id) => return Ok(true),
+            Ok(_) | Err(Error::NotFound) => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(false)
 }
 
 // ---- The owner ----
@@ -188,9 +260,13 @@ pub struct BrandRequest {
 pub struct CreatedPortal {
     /// Shown once: only its hash is kept.
     pub token: String,
-    /// Whether an Assets folder `Clients/<name>` was found for this client.
-    pub has_folder: bool,
+    /// The client's folder the link shows, as the owner sees its path.
+    pub folder_path: String,
 }
+
+/// Why a client cannot have a portal yet: the owner fixes it in Assets.
+const NO_FOLDER: &str = "this client has no folder of its own in Assets > Clients";
+const SHARED_FOLDER: &str = "another client has the same name, so the folder is not this client's alone";
 
 /// The owner makes (or replaces) the portal link of one of their clients.
 #[tracing::instrument(skip_all)]
@@ -200,25 +276,49 @@ pub(crate) async fn create_handler<S: McpConnectionsService, Auth: QuewdAuthoriz
     Json(request): Json<BrandRequest>,
 ) -> Result<Json<CreatedPortal>, Error> {
     let owner = user_key(&authorization);
-    let (name, slug) = brand_of(&state.db, &owner, &request.brand_id)
+    let brand = brand_of(&state.db, &owner, &request.brand_id)
         .await?
+        .filter(|b| !b.archived)
         .ok_or(Error::NotFound)?;
     let folders = client_folders(&state.db, &owner).await?;
-    let has_folder = client_folder(&name, slug.as_deref(), &folders).is_some();
+    let (folder_id, folder_path) = client_folder(&brand.name, &folders)
+        .cloned()
+        .ok_or(Error::Conflict(NO_FOLDER))?;
+    if namesakes(&state.db, &owner, &request.brand_id, &brand.name).await? > 0 {
+        return Err(Error::Conflict(SHARED_FOLDER));
+    }
     let token = new_token();
     let mut tx = state.db.begin().await.map_err(|_| Error::Failed)?;
+    // Two clicks at once wait here for each other, not on the unique index.
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext('quewd_portal:' || $1))")
+        .bind(&owner)
+        .execute(&mut *tx)
+        .await
+        .map_err(|_| Error::Failed)?;
     revoke(&mut tx, &owner, &request.brand_id).await?;
+    let taken: Option<(String,)> = sqlx::query_as(
+        "SELECT brand_id FROM quewd_portal_link WHERE owner_id = $1 AND folder_id = $2 AND revoked_at IS NULL",
+    )
+    .bind(&owner)
+    .bind(&folder_id)
+    .fetch_optional(&mut *tx)
+    .await
+    .map_err(|_| Error::Failed)?;
+    if taken.is_some() {
+        return Err(Error::Conflict(SHARED_FOLDER));
+    }
     sqlx::query(
-        "INSERT INTO quewd_portal_link (token_sha256, owner_id, brand_id) VALUES ($1, $2, $3)",
+        "INSERT INTO quewd_portal_link (token_sha256, owner_id, brand_id, folder_id) VALUES ($1, $2, $3, $4)",
     )
     .bind(digest(&token))
     .bind(&owner)
     .bind(&request.brand_id)
+    .bind(&folder_id)
     .execute(&mut *tx)
     .await
     .map_err(|_| Error::Failed)?;
     tx.commit().await.map_err(|_| Error::Failed)?;
-    Ok(Json(CreatedPortal { token, has_folder }))
+    Ok(Json(CreatedPortal { token, folder_path }))
 }
 
 /// Closes the live portal of one client and every review link it opened.
@@ -278,6 +378,8 @@ pub struct PortalStatus {
     pub live: bool,
     /// Seconds since 1970 when the live link was made.
     pub created_at: Option<i64>,
+    /// The folder the live link shows.
+    pub folder_path: Option<String>,
 }
 
 /// Whether one of the owner's clients has a live portal link.
@@ -288,8 +390,8 @@ pub(crate) async fn status_handler<S: McpConnectionsService, Auth: QuewdAuthoriz
     Query(q): Query<StatusQuery>,
 ) -> Result<Json<PortalStatus>, Error> {
     let owner = user_key(&authorization);
-    let at: Option<(i64,)> = sqlx::query_as(
-        "SELECT extract(epoch FROM created_at)::bigint FROM quewd_portal_link \
+    let at: Option<(i64, String)> = sqlx::query_as(
+        "SELECT extract(epoch FROM created_at)::bigint, folder_id FROM quewd_portal_link \
          WHERE owner_id = $1 AND brand_id = $2 AND revoked_at IS NULL",
     )
     .bind(&owner)
@@ -297,9 +399,18 @@ pub(crate) async fn status_handler<S: McpConnectionsService, Auth: QuewdAuthoriz
     .fetch_optional(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
+    let folder_path = match &at {
+        Some((_, folder)) => client_folders(&state.db, &owner)
+            .await?
+            .into_iter()
+            .find(|(id, _)| id == folder)
+            .map(|(_, path)| path),
+        None => None,
+    };
     Ok(Json(PortalStatus {
         live: at.is_some(),
-        created_at: at.map(|(t,)| t),
+        created_at: at.map(|(t, _)| t),
+        folder_path,
     }))
 }
 
@@ -376,16 +487,18 @@ pub(crate) async fn view_handler<S: McpConnectionsService, Auth: QuewdAuthorizat
     Path(token): Path<String>,
 ) -> Result<Json<PortalView>, Error> {
     let portal = live_portal(&state.db, &token).await?;
-    let (client, files, _) = portal_files(&state.db, &portal).await?;
+    let (client, files) = portal_files(&state.db, &portal).await?;
     let truncated = files.len() > PORTAL_FILE_LIMIT;
     let files: Vec<_> = files.into_iter().take(PORTAL_FILE_LIMIT).collect();
     tracing::Span::current().record("files", files.len());
     let ids: Vec<String> = files.iter().map(|f| f.id.clone()).collect();
+    // Approved only through this portal's own review links.
     let approved: BTreeSet<String> = sqlx::query_as::<_, (String,)>(
-        "SELECT DISTINCT file_ids[1] FROM quewd_share_link WHERE owner_id = $1 AND scope = 'file' \
-         AND approved_at IS NOT NULL AND file_ids[1] = ANY($2)",
+        "SELECT DISTINCT s.file_ids[1] FROM quewd_portal_review r \
+         JOIN quewd_share_link s ON s.token_sha256 = r.share_sha256 \
+         WHERE r.portal_sha256 = $1 AND s.approved_at IS NOT NULL AND s.file_ids[1] = ANY($2)",
     )
-    .bind(&portal.owner_id)
+    .bind(digest(&token))
     .bind(&ids)
     .fetch_all(&state.db)
     .await
@@ -444,7 +557,7 @@ pub(crate) async fn open_handler<S: McpConnectionsService, Auth: QuewdAuthorizat
     Json(request): Json<OpenRequest>,
 ) -> Result<Json<OpenedReview>, Error> {
     let portal = live_portal(&state.db, &token).await?;
-    let (_, files, _) = portal_files(&state.db, &portal).await?;
+    let (_, files) = portal_files(&state.db, &portal).await?;
     let Some(file) = files.iter().find(|f| f.id == request.file_id) else {
         return Err(Error::NotFound);
     };

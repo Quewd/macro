@@ -12,14 +12,22 @@ fn folders() -> Vec<(String, String)> {
 }
 
 #[test]
-fn finds_only_the_clients_own_folder() {
+fn finds_only_the_clients_own_folder_by_name() {
     let f = folders();
-    assert_eq!(client_folder("Acme", None, &f), Some("2"));
-    assert_eq!(client_folder("acme-two", None, &f), Some("3"));
-    assert_eq!(client_folder("beta co", None, &f), Some("6"));
-    assert_eq!(client_folder("Promo", None, &f), None);
-    assert_eq!(client_folder("Nobody", Some("acme"), &f), Some("2"));
-    assert_eq!(client_folder("", None, &f), None);
+    let id = |name: &str| client_folder(name, &f).map(|(id, _)| id.as_str());
+    assert_eq!(id("Acme"), Some("2"));
+    assert_eq!(id("acme-two"), Some("3"));
+    assert_eq!(id("beta co"), Some("6"));
+    assert_eq!(id("Promo"), None);
+    assert_eq!(id("Nobody"), None);
+    assert_eq!(id(""), None);
+}
+
+#[test]
+fn two_folders_of_one_name_are_no_folder() {
+    let mut f = folders();
+    f.push(("7".into(), "Clients/ACME ".into()));
+    assert_eq!(client_folder("Acme", &f), None);
 }
 
 #[test]
