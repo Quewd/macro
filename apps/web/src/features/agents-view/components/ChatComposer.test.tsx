@@ -355,8 +355,7 @@ describe('Chat session input', () => {
         )
       );
       try {
-        const hint =
-          'Ask anything, or type @ to mention docs, people, or channels';
+        const hint = 'Ask anything, or type @ to mention';
         expect(screen.getByTestId('editor').textContent).toBe(hint);
         vi.advanceTimersByTime(30000);
         expect(screen.getByTestId('editor').textContent).toBe(hint);
@@ -1024,7 +1023,7 @@ it('keeps the paperclip visible while the session is unavailable', () => {
 });
 
 it.each([undefined, 'Describe what you want to build'])(
-  'uses a short mobile placeholder instead of the desktop prompt %s',
+  'shows the same hint on a phone as on a computer %s',
   (placeholder) => {
     vi.mocked(isTouchDevice).mockReturnValue(true);
     render(() => (
@@ -1036,7 +1035,9 @@ it.each([undefined, 'Describe what you want to build'])(
         selector={<button>Model</button>}
       />
     ));
-    expect(screen.getByTestId('editor').textContent).toBe('Ask anything');
+    expect(screen.getByTestId('editor').textContent).toBe(
+      'Ask anything, or type @ to mention'
+    );
   }
 );
 

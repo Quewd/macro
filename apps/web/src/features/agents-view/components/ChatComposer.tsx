@@ -411,8 +411,8 @@ export function ChatComposer(props: {
         }}
         placeholder={
           isTouchDevice()
-            ? // Phones are too narrow for the full mention and skills hint.
-              t('qAssistant.askAnything')
+            ? // The same hint as on a computer; it is short enough for a phone.
+              t('qAssistant.askAnythingMention')
             : (props.placeholder ?? t('qAssistant.askAnythingMention'))
         }
         ariaLabel="Message quewd"

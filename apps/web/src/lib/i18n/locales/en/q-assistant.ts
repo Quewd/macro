@@ -3,8 +3,8 @@ export default {
   messageQ: 'Message iQ',
   // A new chat's composer; "Message iQ" belongs to Q's own thread only.
   askAnything: 'Ask anything',
-  askAnythingMention:
-    'Ask anything, or type @ to mention docs, people, or channels',
+  // Short enough for a phone's composer, so every screen says the same.
+  askAnythingMention: 'Ask anything, or type @ to mention',
   // Q's actions, top right of its thread
   activity: 'Activity',
   settings: 'iQ settings',
