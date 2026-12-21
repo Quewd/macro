@@ -3,7 +3,10 @@ import {
   describeTrigger,
   describeTriggers,
   newScheduleTrigger,
+  routineEvents,
+  routineTriggerSchema,
   triggerKind,
+  validateTriggers,
 } from './routine-triggers';
 import { parseRecurringSchedule } from './schedule-language';
 
@@ -97,4 +100,26 @@ describe('recurring schedule language', () => {
   ])('does not guess unsupported input: %s', (text) =>
     expect(parseRecurringSchedule(text)).toBeUndefined()
   );
+});
+
+describe('a stored Priority changed trigger', () => {
+  // Tasks show no priority (Eric 12-19): the picker never offers it, but a
+  // routine saved with it still loads and names it as unavailable.
+  const stored = routineTriggerSchema.parse({
+    id: 'trigger',
+    kind: 'event',
+    events: ['task.priority_changed'],
+  });
+
+  it('is not offered in the trigger picker', () => {
+    expect(routineEvents.map((event) => event.value)).not.toContain(
+      'task.priority_changed'
+    );
+  });
+
+  it('still loads and reads as unavailable', () => {
+    expect(describeTrigger(stored)).toBe('Priority changed (unavailable)');
+    expect(describeTriggers([stored])).toContain('unavailable');
+    expect(() => validateTriggers([stored])).not.toThrow();
+  });
 });

@@ -675,7 +675,6 @@ describe('routine composer execution selection', () => {
       'Document deleted',
       'Task created',
       'Status changed',
-      'Priority changed',
       'Assignees changed',
       'Due date changed',
       'Project changed',
@@ -692,6 +691,7 @@ describe('routine composer execution selection', () => {
       ).toBeTruthy();
     }
     for (const name of [
+      'Priority changed',
       'Document details changed',
       'Message edited',
       'Attachment added',

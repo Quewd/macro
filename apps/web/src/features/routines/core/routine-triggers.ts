@@ -193,13 +193,6 @@ export const routineEvents: {
       'A task’s status changes. Choose statuses like Completed to run only on those.',
   },
   {
-    value: 'task.priority_changed',
-    label: 'Priority changed',
-    group: 'Tasks',
-    description:
-      'A task’s priority changes. Choose priorities like Urgent to run only on those.',
-  },
-  {
     value: 'task.property_changed',
     label: 'Assignees changed',
     group: 'Tasks',
@@ -379,6 +372,8 @@ const legacyEventLabels: Partial<Record<RoutineEventName, string>> = {
   'document.updated': 'Document details changed',
   'channel.message_patched': 'Message edited',
   'channel.message_attachment_created': 'Attachment added',
+  // Tasks show no priority (Eric 12-19): no longer offered; saved ones say so.
+  'task.priority_changed': 'Priority changed (unavailable)',
 };
 
 /** How a trigger's panel offers the values of a task property. */
