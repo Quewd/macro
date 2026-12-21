@@ -501,6 +501,8 @@ pub struct ShareResponse {
 pub struct GuestInfo {
     pub approved: bool,
     pub approved_by: Option<String>,
+    /// What the client said when approving, if anything.
+    pub approval_note: Option<String>,
     /// The newest request for revisions, while not approved.
     pub revisions: Option<crate::review::RevisionRequest>,
     pub revision_rounds: i64,
@@ -562,7 +564,7 @@ async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService
             continue;
         };
         let url = if let Some(media) = direct(&state, &metadata) {
-            media.sign_row(&metadata).await
+            media.sign_preview(&metadata).await
         } else {
             // Fallback while R2 is not configured: signed through the
             // importer's own Quewd connection.
@@ -610,6 +612,7 @@ async fn share_handler<S: McpConnectionsService, Auth: QuewdAuthorizationService
                 .map(|g| GuestInfo {
                     approved: g.approved,
                     approved_by: g.approved_by,
+                    approval_note: g.approval_note,
                     revisions: g.revisions,
                     revision_rounds: g.revision_rounds,
                 }),

@@ -33,6 +33,10 @@ fn set<T: AsRef<str>>(value: Option<T>) -> Option<String> {
 /// How long a signed link works.
 pub const LINK_LIFETIME: Duration = Duration::from_secs(60 * 60);
 
+/// How long a shared page's playback link works; the page asks again before
+/// it ends, so a copied address is soon dead.
+pub const PREVIEW_LIFETIME: Duration = Duration::from_secs(15 * 60);
+
 /// One R2 (S3-compatible) bucket V2 may sign links for.
 #[derive(Clone, Debug)]
 pub struct MediaSigner {
@@ -75,10 +79,15 @@ impl MediaSigner {
 
     /// A signed GET for `key` in `bucket`; `None` for any other bucket.
     pub async fn sign(&self, bucket: &str, key: &str) -> Option<String> {
+        self.sign_for(bucket, key, LINK_LIFETIME).await
+    }
+
+    /// A signed GET that works for `lifetime`; `None` for any other bucket.
+    pub async fn sign_for(&self, bucket: &str, key: &str, lifetime: Duration) -> Option<String> {
         if bucket != self.bucket || key.is_empty() {
             return None;
         }
-        let config = PresigningConfig::expires_in(LINK_LIFETIME).ok()?;
+        let config = PresigningConfig::expires_in(lifetime).ok()?;
         let signed = self
             .client
             .get_object()
@@ -136,6 +145,16 @@ impl MediaSigner {
     pub async fn sign_row(&self, metadata: &serde_json::Value) -> Option<String> {
         self.sign(metadata["bucket"].as_str()?, metadata["key"].as_str()?)
             .await
+    }
+
+    /// Signs a shared page's playback link for [`PREVIEW_LIFETIME`].
+    pub async fn sign_preview(&self, metadata: &serde_json::Value) -> Option<String> {
+        self.sign_for(
+            metadata["bucket"].as_str()?,
+            metadata["key"].as_str()?,
+            PREVIEW_LIFETIME,
+        )
+        .await
     }
 }
 

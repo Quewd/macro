@@ -142,6 +142,12 @@ async fn wipe(db: &sqlx::PgPool, who: &[&str]) {
         .execute(db)
         .await
         .unwrap();
+    // Decisions outlive their link, so they are cleared by owner.
+    sqlx::query("DELETE FROM quewd_review_decision WHERE owner_id = ANY($1)")
+        .bind(&owners)
+        .execute(db)
+        .await
+        .unwrap();
     clear(db, who).await;
 }
 
@@ -491,6 +497,8 @@ async fn no_download_before_approval_and_decisions_stay_on_their_link() {
         url.contains("u/clip7.mp4") && url.contains("response-content-disposition=attachment"),
         "{url}"
     );
+    assert_eq!(got["attachment"], true);
+    assert_eq!(got["name"], "final cut.mp4");
 
     // Another link to the same video has its own decision: still locked.
     let other_dl = format!("/quewd/share/{other}/download");
@@ -516,6 +524,146 @@ async fn no_download_before_approval_and_decisions_stay_on_their_link() {
         .await
         .unwrap();
     wipe(&db, &who).await;
+}
+
+/// A request for revisions racing an approval never lands after it: the
+/// approval holds the link, the request waits, then sees it and is refused.
+#[tokio::test]
+async fn revisions_racing_an_approval_are_refused() {
+    let (router, db) = app().await;
+    wipe(&db, &["race-ann"]).await;
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1")
+        .bind(uid("race-ann"))
+        .execute(&db)
+        .await
+        .unwrap();
+    link(
+        &db,
+        "race-ann",
+        "file",
+        "race1",
+        json!({"name": "race.mp4"}),
+    )
+    .await;
+    let (_, made) = call(
+        &router,
+        "POST",
+        "/quewd/review-shares",
+        Some("race-ann"),
+        Some(json!({"fileId": "race1"})),
+    )
+    .await;
+    let token = made["token"].as_str().unwrap().to_owned();
+    let digest = {
+        use sha2::{Digest as _, Sha256};
+        Sha256::digest(token.as_bytes()).to_vec()
+    };
+
+    // An approval in flight: written, not yet committed.
+    let mut approving = db.begin().await.unwrap();
+    sqlx::query(
+        "INSERT INTO quewd_review_decision (id, link_sha256, owner_id, file_id, decision, name) \
+         VALUES ($1, $2, $3, 'race1', 'approved', 'Dana')",
+    )
+    .bind(uuid::Uuid::now_v7())
+    .bind(&digest)
+    .bind(uid("race-ann"))
+    .execute(&mut *approving)
+    .await
+    .unwrap();
+    sqlx::query("UPDATE quewd_share_link SET approved_at = now(), approved_by = 'Dana' WHERE token_sha256 = $1")
+        .bind(&digest)
+        .execute(&mut *approving)
+        .await
+        .unwrap();
+
+    let revise = tokio::spawn({
+        let router = router.clone();
+        let path = format!("/quewd/share/{token}/revisions");
+        async move {
+            call(
+                &router,
+                "POST",
+                &path,
+                None,
+                Some(json!({"name": "Eve", "note": "one more change"})),
+            )
+            .await
+            .0
+        }
+    });
+    // Let the request reach the link before the approval commits.
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    approving.commit().await.unwrap();
+
+    assert_eq!(revise.await.unwrap(), StatusCode::CONFLICT);
+    let kinds: Vec<String> = sqlx::query_scalar(
+        "SELECT decision FROM quewd_review_decision WHERE link_sha256 = $1 ORDER BY created_at",
+    )
+    .bind(&digest)
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(kinds, ["approved"]);
+}
+
+/// A link takes at most 50 requests for revisions.
+#[tokio::test]
+async fn a_link_takes_at_most_fifty_revision_requests() {
+    let (router, db) = app().await;
+    wipe(&db, &["cap-ann"]).await;
+    sqlx::query("DELETE FROM quewd_share_link WHERE owner_id = $1")
+        .bind(uid("cap-ann"))
+        .execute(&db)
+        .await
+        .unwrap();
+    link(
+        &db,
+        "cap-ann",
+        "file",
+        "cap1",
+        json!({"name": "cap.mp4", "bucket": "media", "key": "cap/cap.mp4"}),
+    )
+    .await;
+    let (_, made) = call(
+        &router,
+        "POST",
+        "/quewd/review-shares",
+        Some("cap-ann"),
+        Some(json!({"fileId": "cap1"})),
+    )
+    .await;
+    let token = made["token"].as_str().unwrap().to_owned();
+    let path = format!("/quewd/share/{token}/revisions");
+    for round in 0..50 {
+        let note = format!("change {round}");
+        let status = call(
+            &router,
+            "POST",
+            &path,
+            None,
+            Some(json!({"name": "Dana", "note": note})),
+        )
+        .await
+        .0;
+        assert_eq!(status, StatusCode::NO_CONTENT, "round {round}");
+    }
+    let refused = call(
+        &router,
+        "POST",
+        &path,
+        None,
+        Some(json!({"name": "Dana", "note": "one more"})),
+    )
+    .await
+    .0;
+    assert_eq!(refused, StatusCode::BAD_REQUEST);
+    let (_, page) = call(&router, "GET", &format!("/quewd/share/{token}"), None, None).await;
+    assert_eq!(page["guest"]["revisionRounds"], 50);
+    assert_eq!(page["guest"]["revisions"]["note"], "change 49");
+    // The page's playback link works for 15 minutes; the page renews it.
+    let playback = page["files"][0]["url"].as_str().unwrap();
+    assert!(playback.contains("X-Amz-Expires=900"), "{playback}");
 }
 
 /// Not a check: serves the real routes over this test database for the
