@@ -39,15 +39,15 @@ use github_pull_requests::{
 use image_generation::domain::ports::{ImageGenerator, UnconfiguredImageGenerator};
 use image_generation::outbound::gemini::GeminiImageGenerator;
 use lexical_client::LexicalClient;
+use notification::domain::service::{NotificationReaderService, PlatformArnConfig};
+use notification::outbound::queue::SqsQueue;
+use notification::outbound::repository::DbNotificationRepository;
 use quewd_env::Environment;
 use quewd_env_var::{env_var, maybe_env_var};
 use quewd_service_urls::{
     AiEditingWorkerUrl, AppServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
     DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, SyncServiceUrl,
 };
-use notification::domain::service::{NotificationReaderService, PlatformArnConfig};
-use notification::outbound::queue::SqsQueue;
-use notification::outbound::repository::DbNotificationRepository;
 use readonly_pool::ReadOnlyPool;
 use rootcause::compat::anyhow1::IntoAnyhow;
 use search_service_client::SearchServiceClient;
@@ -776,6 +776,7 @@ pub async fn build_tool_service_context_from_env(
         ),
         image_generation_tool_context: crate::build_image_generation_tool_context(
             &document_tool_context,
+            project_tool_context.service.clone(),
             build_image_generator_from_env(),
             recorder.clone(),
             pool.clone(),

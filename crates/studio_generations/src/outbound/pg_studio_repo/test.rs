@@ -25,6 +25,7 @@ fn generation(tool: &str, prompt: &str) -> NewStudioGeneration {
         static_file_id: Some(uuid::Uuid::now_v7()),
         width: Some(768),
         height: Some(1024),
+        document_id: None,
     }
 }
 
@@ -147,4 +148,21 @@ async fn the_assets_folder_is_kept_per_person(pool: Pool<Postgres>) {
         Some("folder-1")
     );
     assert_eq!(repo.assets_folder(&b).await.unwrap(), None);
+}
+
+#[sqlx::test(
+    migrator = "QUEWD_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("studio_users"))
+)]
+async fn a_row_filed_before_it_is_written_is_born_linked(pool: Pool<Postgres>) {
+    let repo = PgStudioRepo::new(pool);
+    let a = user(A);
+    let filed = NewStudioGeneration {
+        document_id: Some("doc-filed".into()),
+        ..generation("image", "filed")
+    };
+    let row = repo.insert(&a, &filed).await.unwrap();
+    assert_eq!(row.document_id.as_deref(), Some("doc-filed"));
+    let rows = repo.list(&a, &all(10)).await.unwrap();
+    assert_eq!(rows[0].document_id.as_deref(), Some("doc-filed"));
 }

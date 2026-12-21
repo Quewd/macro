@@ -6,11 +6,11 @@ use axum::{
     response::Json,
     routing::get,
 };
+use model::citations::DocumentTextPart;
 use quewd_authorization::{
     OptionalQuewdAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
 use quewd_db_client::dcs::get_part_by_id::get_part_by_id;
-use model::citations::DocumentTextPart;
 use sqlx::PgPool;
 
 pub fn router() -> Router<ApiContext> {

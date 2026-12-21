@@ -110,6 +110,9 @@ pub struct NewStudioGeneration {
     pub width: Option<i32>,
     /// Pixel height.
     pub height: Option<i32>,
+    /// The copy in the person's Studio folder in Assets, when it was filed
+    /// before the row was written.
+    pub document_id: Option<String>,
 }
 
 /// Where a History page starts: strictly older than this row.

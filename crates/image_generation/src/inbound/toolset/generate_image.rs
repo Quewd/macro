@@ -122,9 +122,14 @@ pub struct GenerateImageResponse {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
     /// The image's row in the person's Studio History, when it was recorded
-    /// there. The app copies it into the person's Studio folder in Assets.
+    /// there.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub studio_generation_id: Option<String>,
+    /// Whether a copy is in the person's Studio folder in Assets. `false`
+    /// when the copy failed: the image is still in History, where it can be
+    /// saved again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_to_assets: Option<bool>,
 }
 
 impl ToolAnnotated for GenerateImage {
@@ -152,13 +157,14 @@ where
         request_context: RequestContext,
     ) -> ToolResult<Self::Output> {
         let aspect_ratio = self.aspect_ratio.map(Into::into);
+        let principal = CreationPrincipal::BotForUser {
+            bot: service_context.actor,
+            user: request_context.user_id.clone(),
+        };
         let created = service_context
             .service
             .create_generated_image(
-                &CreationPrincipal::BotForUser {
-                    bot: service_context.actor,
-                    user: request_context.user_id.clone(),
-                },
+                &principal,
                 NewGeneratedImage {
                     prompt: self.prompt.clone(),
                     aspect_ratio,
@@ -177,14 +183,9 @@ where
 
         // The image is made and paid for: a History hiccup must not lose it,
         // so a failed record still answers the image, without a History id.
-        let studio_generation_id = match &service_context.history {
+        let recorded = match &service_context.history {
             Some(history) => history
-                .record(
-                    &request_context.user_id,
-                    &self.prompt,
-                    aspect_ratio,
-                    &created,
-                )
+                .record(&principal, &self.prompt, aspect_ratio, &created)
                 .await
                 .inspect_err(|error| {
                     tracing::error!(
@@ -198,7 +199,10 @@ where
         };
 
         let mut response = GenerateImageResponse::from(created);
-        response.studio_generation_id = studio_generation_id.map(|id| id.to_string());
+        if let Some(recorded) = recorded {
+            response.studio_generation_id = Some(recorded.generation_id.to_string());
+            response.saved_to_assets = Some(recorded.document_id.is_some());
+        }
         Ok(response)
     }
 }
@@ -215,6 +219,7 @@ impl From<StoredGeneratedImage> for GenerateImageResponse {
             markdown: Some(created.markdown),
             note: created.note,
             studio_generation_id: None,
+            saved_to_assets: None,
         }
     }
 }

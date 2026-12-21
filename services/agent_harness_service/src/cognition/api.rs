@@ -96,19 +96,42 @@ fn api_router(api_context: ApiContext) -> Router {
             api_context.ai_admission.clone(),
         ),
     );
-    // Studio's History records what the image tool makes, per person.
+    // Studio's History records what the image tool makes, per person, and
+    // files each image into the person's Studio folder in Assets.
+    let studio_service = studio_generations::domain::service::StudioServiceImpl::new(
+        studio_generations::outbound::pg_studio_repo::PgStudioRepo::new(api_context.db.clone()),
+        admitted_images.clone(),
+    );
+    let studio_service = match ai_tools::build_studio_assets_shelf(
+        &api_context.tool_service_context.document_tool_context,
+        api_context
+            .tool_service_context
+            .project_tool_context
+            .service
+            .clone(),
+    ) {
+        Ok(shelf) => studio_service.with_shelf(std::sync::Arc::new(shelf)),
+        Err(error) => {
+            tracing::error!(error = ?error, "studio assets shelf unavailable; images kept in history only");
+            studio_service
+        }
+    };
     let studio_state = studio_generations::inbound::axum_router::StudioRouterState::new(
-        std::sync::Arc::new(studio_generations::domain::service::StudioServiceImpl::new(
-            studio_generations::outbound::pg_studio_repo::PgStudioRepo::new(api_context.db.clone()),
-            admitted_images.clone(),
-        )),
+        std::sync::Arc::new(studio_service),
         authorization_state.clone(),
     );
+    // SDK and MCP image requests (iQ's code mode, any model, outside agents)
+    // keep each image exactly as the image tool does.
     let image_generation_state =
         image_generation::inbound::axum_router::ImageGenerationRouterState {
             service: admitted_images,
             authorization_state: authorization_state.clone(),
             non_user_owners: api_context.non_user_owners,
+            history: api_context
+                .tool_service_context
+                .image_generation_tool_context
+                .history
+                .clone(),
         };
 
     let web_state = web_search::inbound::axum_router::WebRouterState::new(

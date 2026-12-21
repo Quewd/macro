@@ -6,9 +6,9 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use entity_access::inbound::axum_extractors::ChatAccessLevelExtractor;
-use quewd_db_client::chat_history::get_chat_history;
 use model::chat::ChatHistory;
 use models_permissions::share_permission::access_level::ViewAccessLevel;
+use quewd_db_client::chat_history::get_chat_history;
 use sqlx::PgPool;
 
 /// Retrieves chat history for a specific chat ID

@@ -121,3 +121,31 @@ pub trait StudioService: Send + Sync + 'static {
         folder_id: String,
     ) -> impl Future<Output = Result<(), StudioError>> + Send;
 }
+
+/// What filing an image into a folder came to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Filed {
+    /// The image is now this Assets document.
+    Document(String),
+    /// The folder is gone (deleted or in the trash); nothing was filed.
+    FolderGone,
+}
+
+/// The person's Assets, as Studio uses them: one "Studio" folder that every
+/// made image is copied into.
+// `async_trait` because the shelf is held as an object-safe `Arc<dyn AssetsShelf>`.
+#[async_trait::async_trait]
+pub trait AssetsShelf: Send + Sync + 'static {
+    /// Make a new "Studio" folder owned by the person `principal` acts for;
+    /// returns its id.
+    async fn make_folder(&self, principal: &CreationPrincipal) -> anyhow::Result<String>;
+
+    /// Copy `image` into `folder_id` as `file_name`.
+    async fn file_image(
+        &self,
+        principal: &CreationPrincipal,
+        folder_id: &str,
+        file_name: &str,
+        image: &image_generation::domain::models::StoredGeneratedImage,
+    ) -> anyhow::Result<Filed>;
+}

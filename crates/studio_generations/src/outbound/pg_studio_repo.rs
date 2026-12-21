@@ -73,8 +73,8 @@ impl StudioRepo for PgStudioRepo {
             r#"
             INSERT INTO studio_generation
                 (id, user_id, tool, model, media_type, prompt, aspect_ratio, url,
-                 static_file_id, width, height)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                 static_file_id, width, height, document_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
             RETURNING id, tool, model, media_type, prompt, aspect_ratio, url,
                       static_file_id, width, height, document_id, created_at
             "#,
@@ -89,6 +89,7 @@ impl StudioRepo for PgStudioRepo {
             g.static_file_id,
             g.width,
             g.height,
+            g.document_id,
         )
         .fetch_one(&self.pool)
         .await?;

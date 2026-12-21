@@ -97,8 +97,62 @@ fn router(result: Outcome) -> (Router, Arc<StubService>) {
         service: service.clone(),
         authorization_state: QuewdAuthorizationState::new(Arc::new(TestAuthorizationService)),
         non_user_owners: NonUserOwners::Disabled,
+        history: None,
     });
     (router, service)
+}
+
+/// Remembers whose History each image went to and answers it filed.
+#[derive(Default)]
+struct KeptImages {
+    owners: Mutex<Vec<CreationPrincipal>>,
+}
+
+#[async_trait::async_trait]
+impl crate::domain::ports::GeneratedImageHistory for KeptImages {
+    async fn record(
+        &self,
+        principal: &CreationPrincipal,
+        _prompt: &str,
+        _aspect_ratio: Option<ImageAspectRatio>,
+        _image: &StoredGeneratedImage,
+    ) -> anyhow::Result<crate::domain::ports::RecordedImage> {
+        self.owners.lock().unwrap().push(principal.clone());
+        Ok(crate::domain::ports::RecordedImage {
+            generation_id: Uuid::from_u128(0x42),
+            document_id: Some("doc-1".to_string()),
+        })
+    }
+}
+
+#[tokio::test]
+async fn an_sdk_image_is_kept_in_the_callers_studio_history_and_assets() {
+    let service = Arc::new(StubService {
+        result: stored,
+        requests: Mutex::default(),
+    });
+    let kept = Arc::new(KeptImages::default());
+    let router = image_generation_router(ImageGenerationRouterState {
+        service,
+        authorization_state: QuewdAuthorizationState::new(Arc::new(TestAuthorizationService)),
+        non_user_owners: NonUserOwners::Disabled,
+        history: Some(kept.clone()),
+    });
+    let response = router
+        .oneshot(request(Some("valid"), json!({"prompt": "a lighthouse"})))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = json_body(response).await;
+    assert_eq!(body["studioGenerationId"], json!(Uuid::from_u128(0x42)));
+    assert_eq!(body["savedToAssets"], json!(true));
+    assert_eq!(
+        kept.owners.lock().unwrap().as_slice(),
+        [CreationPrincipal::User(
+            USER_ID.to_string().try_into().unwrap()
+        )]
+    );
 }
 
 fn request(token: Option<&str>, body: Value) -> Request<Body> {

@@ -152,6 +152,7 @@ fn response_omits_an_absent_note() {
         markdown: None,
         note: None,
         studio_generation_id: None,
+        saved_to_assets: None,
     })
     .unwrap();
     assert_eq!(
@@ -193,7 +194,7 @@ mod studio_history {
     use super::super::super::ImageGenerationToolContext;
     use super::*;
     use crate::domain::models::StoredImage;
-    use crate::domain::ports::GeneratedImageHistory;
+    use crate::domain::ports::{GeneratedImageHistory, RecordedImage};
     use ai_toolset::{AsyncTool, RequestContext, ServiceContext};
     use quewd_user_id::user_id::QuewdUserIdStr;
     use std::sync::{Arc, Mutex};
@@ -239,21 +240,25 @@ mod studio_history {
     impl GeneratedImageHistory for FakeHistory {
         async fn record(
             &self,
-            user_id: &QuewdUserIdStr<'_>,
+            principal: &CreationPrincipal,
             prompt: &str,
             aspect_ratio: Option<ImageAspectRatio>,
             image: &StoredGeneratedImage,
-        ) -> anyhow::Result<uuid::Uuid> {
+        ) -> anyhow::Result<RecordedImage> {
             if self.fail {
                 anyhow::bail!("history store down");
             }
+            let user = principal.user().expect("the tool acts for a person");
             self.records.lock().unwrap().push((
-                user_id.as_ref().to_string(),
+                user.as_ref().to_string(),
                 prompt.to_string(),
                 aspect_ratio,
                 image.static_file.id,
             ));
-            Ok(uuid::Uuid::from_u128(42))
+            Ok(RecordedImage {
+                generation_id: uuid::Uuid::from_u128(42),
+                document_id: Some("doc-1".to_string()),
+            })
         }
     }
 
@@ -298,6 +303,7 @@ mod studio_history {
             Some(uuid::Uuid::from_u128(42).to_string().as_str())
         );
         assert!(for_alice.studio_generation_id.is_some());
+        assert_eq!(for_bob.saved_to_assets, Some(true));
         let records = history.records.lock().unwrap();
         let owners: Vec<&str> = records.iter().map(|(user, ..)| user.as_str()).collect();
         assert_eq!(
@@ -322,6 +328,7 @@ mod studio_history {
             .unwrap();
         assert_eq!(response.url, "https://static.example/file/7");
         assert!(response.studio_generation_id.is_none());
+        assert!(response.saved_to_assets.is_none());
     }
 
     #[tokio::test]

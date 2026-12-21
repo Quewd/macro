@@ -11,9 +11,9 @@ use import::domain::ports::{
 use initiative::domain::models::{
     CreateInitiativeRequest, InitiativeId, MAX_INITIATIVE_NAME_GRAPHEMES,
 };
-use quewd_user_id::user_id::QuewdUserIdStr;
 use model::document::MAX_DOCUMENT_NAME_GRAPHEMES;
 use models_properties::{EntityReference, EntityType, api::SetPropertyValue};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use system_properties::SystemPropertyKey;
 use unicode_segmentation::UnicodeSegmentation;
 use uuid::Uuid;

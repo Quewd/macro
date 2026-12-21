@@ -60,17 +60,17 @@ use github_pull_requests::{
     outbound::pg_github_pull_request_repo::PgGithubPullRequestRepo,
 };
 use lexical_mention_extractor::LexicalMentionExtractor;
-use quewd_event_broker::{
-    EventBrokerError, KafkaEventPublisher, QuewdEvent, QuewdEventBroker, QuewdEventBrokerService,
-    NoopQuewdEventBroker,
-};
-use quewd_user_id::user_id::QuewdUserIdStr;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use models_properties::service::property_value::PropertyValue;
 use notification::domain::service::SqsNotificationIngress;
 use notification::inbound::ai_tool::NotificationToolContext;
 use projects::inbound::toolset::ProjectToolContext;
 use properties::inbound::toolset::PropertiesToolContext;
+use quewd_event_broker::{
+    EventBrokerError, KafkaEventPublisher, NoopQuewdEventBroker, QuewdEvent, QuewdEventBroker,
+    QuewdEventBrokerService,
+};
+use quewd_user_id::user_id::QuewdUserIdStr;
 use skills::inbound::toolset::SkillToolContext;
 use soup::{domain::service::SoupImpl, inbound::toolset::SoupToolContext};
 use std::sync::Arc;
@@ -96,7 +96,11 @@ pub use coding_agents::{ToolCodingAgentToolContext, build_coding_agent_tool_cont
 mod images;
 #[cfg(any(test, feature = "test-support"))]
 pub use images::build_image_generation_tool_context_test;
-pub use images::{ToolImageGenerationToolContext, build_image_generation_tool_context};
+pub use images::{
+    ToolImageGenerationToolContext, build_image_generation_tool_context, build_studio_assets_shelf,
+};
+mod studio_assets;
+pub use studio_assets::StudioAssetsShelf;
 
 mod forms;
 pub use forms::{FormsToolConfig, ToolFormsToolContext, build_forms_tool_context};

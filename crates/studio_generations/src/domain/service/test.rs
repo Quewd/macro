@@ -11,13 +11,15 @@ use quewd_user_id::user_id::QuewdUserIdStr;
 use crate::domain::models::{
     HistoryQuery, NewStudioGeneration, StudioError, StudioGeneration, StudioImageRequest,
 };
-use crate::domain::ports::{StudioRepo, StudioService};
+use crate::domain::ports::{AssetsShelf, Filed, StudioRepo, StudioService};
 use crate::domain::service::{StudioImageHistory, StudioServiceImpl};
 use image_generation::domain::ports::GeneratedImageHistory;
 
 #[derive(Default)]
 struct MemoryRepo {
     rows: Mutex<Vec<(String, StudioGeneration)>>,
+    /// Each person's saved Studio folder.
+    folders: Mutex<std::collections::HashMap<String, String>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -43,7 +45,7 @@ impl StudioRepo for Arc<MemoryRepo> {
             static_file_id: g.static_file_id,
             width: g.width,
             height: g.height,
-            document_id: None,
+            document_id: g.document_id.clone(),
             created_at: chrono::Utc::now(),
         };
         self.rows
@@ -89,24 +91,35 @@ impl StudioRepo for Arc<MemoryRepo> {
 
     async fn assets_folder(
         &self,
-        _user_id: &QuewdUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
     ) -> Result<Option<String>, MemoryErr> {
-        Ok(None)
+        Ok(self.folders.lock().unwrap().get(user_id.as_ref()).cloned())
     }
 
     async fn set_assets_folder(
         &self,
-        _user_id: &QuewdUserIdStr<'_>,
+        user_id: &QuewdUserIdStr<'_>,
         folder_id: &str,
     ) -> Result<String, MemoryErr> {
-        Ok(folder_id.to_string())
+        // The first folder saved is kept, as in Postgres.
+        Ok(self
+            .folders
+            .lock()
+            .unwrap()
+            .entry(user_id.as_ref().to_string())
+            .or_insert_with(|| folder_id.to_string())
+            .clone())
     }
 
     async fn clear_assets_folder(
         &self,
-        _user_id: &QuewdUserIdStr<'_>,
-        _folder_id: &str,
+        user_id: &QuewdUserIdStr<'_>,
+        folder_id: &str,
     ) -> Result<(), MemoryErr> {
+        let mut folders = self.folders.lock().unwrap();
+        if folders.get(user_id.as_ref()).map(String::as_str) == Some(folder_id) {
+            folders.remove(user_id.as_ref());
+        }
         Ok(())
     }
 }
@@ -268,9 +281,15 @@ async fn an_assistant_image_lands_only_in_its_requesters_history() {
         .await
         .unwrap();
     let id = assistant
-        .record(&b, "a blue whale", Some(ImageAspectRatio::Portrait), &image)
+        .record(
+            &person("studio-b@test.com"),
+            "a blue whale",
+            Some(ImageAspectRatio::Portrait),
+            &image,
+        )
         .await
-        .unwrap();
+        .unwrap()
+        .generation_id;
 
     let a_page = service.history(&a, history_query()).await.unwrap();
     let b_page = service.history(&b, history_query()).await.unwrap();
@@ -286,4 +305,215 @@ async fn an_assistant_image_lands_only_in_its_requesters_history() {
     assert_eq!(row.aspect_ratio.as_deref(), Some("3:4"));
     assert_eq!(row.url, "https://static.example.test/fox.png");
     assert_eq!(row.static_file_id, Some(uuid::Uuid::nil()));
+}
+
+/// Stands in for Assets: folders and filed images, per person.
+#[derive(Default)]
+struct FakeShelf {
+    /// Folders made, with the person each was made for.
+    made: Mutex<Vec<(String, String)>>,
+    /// Images filed: (person, folder, file name).
+    filed: Mutex<Vec<(String, String, String)>>,
+    /// Folders deleted in Assets.
+    gone: Mutex<Vec<String>>,
+    /// Assets is down.
+    down: bool,
+}
+
+fn owner(principal: &CreationPrincipal) -> String {
+    principal.user().unwrap().as_ref().to_string()
+}
+
+#[async_trait::async_trait]
+impl AssetsShelf for FakeShelf {
+    async fn make_folder(&self, principal: &CreationPrincipal) -> anyhow::Result<String> {
+        if self.down {
+            anyhow::bail!("assets down");
+        }
+        let mut made = self.made.lock().unwrap();
+        let folder = format!("folder-{}", made.len() + 1);
+        made.push((owner(principal), folder.clone()));
+        Ok(folder)
+    }
+
+    async fn file_image(
+        &self,
+        principal: &CreationPrincipal,
+        folder_id: &str,
+        file_name: &str,
+        _image: &StoredGeneratedImage,
+    ) -> anyhow::Result<Filed> {
+        if self
+            .gone
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|gone| gone == folder_id)
+        {
+            return Ok(Filed::FolderGone);
+        }
+        let mut filed = self.filed.lock().unwrap();
+        filed.push((
+            owner(principal),
+            folder_id.to_string(),
+            file_name.to_string(),
+        ));
+        Ok(Filed::Document(format!("doc-{}", filed.len())))
+    }
+}
+
+fn person(email: &str) -> CreationPrincipal {
+    CreationPrincipal::User(format!("macro|{email}").try_into().unwrap())
+}
+
+async fn made_image() -> StoredGeneratedImage {
+    FakeImages { refuse: false }
+        .create_generated_image(
+            &principal(),
+            NewGeneratedImage {
+                prompt: "a blue whale".into(),
+                aspect_ratio: Some(ImageAspectRatio::Portrait),
+                reference_images: vec![],
+                agent_session_id: None,
+            },
+        )
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn an_assistant_image_is_born_linked_to_its_copy_in_the_requesters_studio_folder() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+    let b = person("studio-b@test.com");
+
+    let first = assistant
+        .record(&b, "A Blue whale, at dusk!", None, &made_image().await)
+        .await
+        .unwrap();
+    let second = assistant
+        .record(&b, "a second whale", None, &made_image().await)
+        .await
+        .unwrap();
+
+    assert_eq!(first.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(second.document_id.as_deref(), Some("doc-2"));
+    // One Studio folder, made once, for B only; both images filed into it.
+    let made = shelf.made.lock().unwrap().clone();
+    assert_eq!(
+        made,
+        [(
+            "macro|studio-b@test.com".to_string(),
+            "folder-1".to_string()
+        )]
+    );
+    let filed = shelf.filed.lock().unwrap().clone();
+    assert_eq!(filed.len(), 2, "each image is copied exactly once");
+    assert!(
+        filed
+            .iter()
+            .all(|(who, folder, _)| who == "macro|studio-b@test.com" && folder == "folder-1")
+    );
+    let first_id = first.generation_id.simple().to_string();
+    assert_eq!(
+        filed[0].2,
+        format!(
+            "a-blue-whale-at-dusk-{}.png",
+            &first_id[first_id.len() - 6..]
+        )
+    );
+    // The History row already points at its copy: no device has to save it.
+    let rows = repo.rows.lock().unwrap();
+    assert_eq!(rows[0].1.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(rows[0].0, "macro|studio-b@test.com");
+}
+
+#[tokio::test]
+async fn studio_generate_returns_a_row_already_in_assets() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let service = StudioServiceImpl::new(repo, Arc::new(FakeImages { refuse: false }))
+        .with_shelf(shelf.clone());
+    let made = service
+        .generate_image(&principal(), request())
+        .await
+        .unwrap();
+    assert_eq!(made.document_id.as_deref(), Some("doc-1"));
+    assert_eq!(shelf.filed.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_deleted_studio_folder_is_replaced_once_and_the_image_filed_there() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+    let b = person("studio-b@test.com");
+    assistant
+        .record(&b, "one", None, &made_image().await)
+        .await
+        .unwrap();
+    shelf.gone.lock().unwrap().push("folder-1".into());
+
+    let again = assistant
+        .record(&b, "two", None, &made_image().await)
+        .await
+        .unwrap();
+
+    assert_eq!(again.document_id.as_deref(), Some("doc-2"));
+    assert_eq!(shelf.filed.lock().unwrap()[1].1, "folder-2");
+    assert_eq!(
+        repo.folders
+            .lock()
+            .unwrap()
+            .get("macro|studio-b@test.com")
+            .map(String::as_str),
+        Some("folder-2")
+    );
+}
+
+#[tokio::test]
+async fn when_assets_is_down_the_image_is_still_kept_in_history_unsaved() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf {
+        down: true,
+        ..FakeShelf::default()
+    });
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf);
+    let kept = assistant
+        .record(
+            &person("studio-b@test.com"),
+            "one",
+            None,
+            &made_image().await,
+        )
+        .await
+        .unwrap();
+    assert_eq!(kept.document_id, None);
+    assert_eq!(repo.rows.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn two_images_at_once_for_a_new_person_share_one_studio_folder() {
+    let repo = Arc::new(MemoryRepo::default());
+    let shelf = Arc::new(FakeShelf::default());
+    let assistant = StudioImageHistory::new(repo.clone()).with_shelf(shelf.clone());
+    let b = person("studio-b@test.com");
+    let (one, two) = (made_image().await, made_image().await);
+    let (first, second) = tokio::join!(
+        assistant.record(&b, "one", None, &one),
+        assistant.record(&b, "two", None, &two),
+    );
+    assert!(first.unwrap().document_id.is_some());
+    assert!(second.unwrap().document_id.is_some());
+    let filed = shelf.filed.lock().unwrap().clone();
+    assert_eq!(filed.len(), 2, "one copy per image, never two");
+    let kept = repo
+        .folders
+        .lock()
+        .unwrap()
+        .get("macro|studio-b@test.com")
+        .cloned()
+        .unwrap();
+    assert!(filed.iter().all(|(_, folder, _)| *folder == kept));
 }
