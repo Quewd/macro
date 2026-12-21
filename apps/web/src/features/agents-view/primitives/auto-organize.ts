@@ -1,4 +1,7 @@
-import { dcsCompletion } from '@service-cognition/client';
+import {
+  DCS_COMPLETIONS_READY,
+  dcsCompletion,
+} from '@service-cognition/client';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import {
   applyAssignments,
@@ -53,6 +56,7 @@ export function createAutoOrganize(options: {
 
   createEffect(() => {
     retry();
+    if (!DCS_COMPLETIONS_READY) return;
     if (!options.enabled() || !options.sections.loaded()) return;
     const doc = options.sections.doc();
     const batch = organizeCandidates(options.conversations(), doc).slice(

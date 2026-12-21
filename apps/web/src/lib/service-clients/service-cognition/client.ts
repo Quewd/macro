@@ -272,6 +272,8 @@ export const cognitionApiServiceClient = {
 };
 
 export async function generateTitle(text: string): Promise<string | undefined> {
+  // No title rather than a failing call; callers fall back to their own.
+  if (!DCS_COMPLETIONS_READY) return undefined;
   const result = await dcsCompletion({
     model: 'gpt-4o-mini',
     messages: [
@@ -290,6 +292,14 @@ export async function generateTitle(text: string): Promise<string | undefined> {
 
   return result.value.choices[0]?.message?.content?.trim() || undefined;
 }
+
+/**
+ * Whether the completions proxy can answer. On Quewd's server its OpenAI key is
+ * a placeholder, so every call comes back 401 and logs a console error (site
+ * audit #13, 2026-12-21). Background callers (auto-organize) skip it until a
+ * real key is set; set this to true then.
+ */
+export const DCS_COMPLETIONS_READY = false;
 
 type DcsCompletionErrorCode = 'NETWORK_ERROR' | 'OPENAI_ERROR';
 
