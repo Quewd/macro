@@ -116,69 +116,126 @@ test.describe('the resting phone pill', () => {
   });
 });
 
-test('the resting pill shows a long draft as exactly one line', async ({
-  page,
-}) => {
-  await mockServices(page);
-  await page.goto('/?compact');
-  await page.getByRole('textbox').tap();
-  await page.keyboard.type(
-    'This is a long draft to check that the resting pill shows one line only'
-  );
-  await page.touchscreen.tap(195, 24);
-  await expect(page.locator('[data-composer-expanded]')).toHaveCount(0);
-  // Every line box of the draft is either wholly inside the pill's visible
-  // text area or wholly outside it: no sliver of a second line at the edge.
-  const measured = await page.evaluate(() => {
-    const surface = document.querySelector('[data-agent-composer="chat"]');
-    const scroll = surface?.querySelector('[data-composer-scroll]');
-    const editor = surface?.querySelector('[data-lexical-editor]');
-    if (!surface || !scroll || !editor) throw new Error('No resting pill');
-    const a = surface.getBoundingClientRect();
-    const b = scroll.getBoundingClientRect();
-    const top = Math.max(a.top, b.top);
-    const bottom = Math.min(a.bottom, b.bottom);
-    // Line boxes of the text itself, not the paragraphs around it.
-    const lines: DOMRect[] = [];
-    const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const range = document.createRange();
-      range.selectNodeContents(node);
-      lines.push(...range.getClientRects());
-    }
-    const shown = lines.filter((r) => r.height > 0);
-    const cut = shown
-      .filter(
-        (r) =>
-          (r.top < bottom - 0.5 && r.bottom > bottom + 0.5) ||
-          (r.top < top - 0.5 && r.bottom > top + 0.5)
-      )
-      .map(
-        (r) =>
-          `${Math.round(r.top)}-${Math.round(r.bottom)} vs ${Math.round(top)}-${Math.round(bottom)}`
-      );
-    const visibleLines = new Set(
-      shown
-        .filter((r) => r.top >= top - 0.5 && r.bottom <= bottom + 0.5)
-        .map((r) => Math.round(r.top))
-    ).size;
-    return { cut, visibleLines };
-  });
-  expect(measured).toEqual({ cut: [], visibleLines: 1 });
+// Longer than one line even on a tablet's composer.
+const LONG =
+  'This is a long draft to check that the resting pill shows one line only, ' +
+  'however wide the screen is, with an ellipsis where the words run out of ' +
+  'room before the microphone and the send button at the end of the pill';
 
-  // Opened, the whole draft wraps over its lines again.
-  await page.getByRole('textbox').tap();
-  await expect(page.locator('[data-composer-expanded]')).toHaveCount(1);
-  const openLines = await page.evaluate(() => {
-    const editor = document.querySelector('[data-lexical-editor]');
-    if (!editor) throw new Error('No editor');
-    const range = document.createRange();
-    range.selectNodeContents(editor);
-    return new Set(
-      [...range.getClientRects()]
-        .filter((r) => r.height > 0 && r.height < 40)
-        .map((r) => Math.round(r.top))
-    ).size;
+/** Drafts typed as a person would: each must rest as exactly one line. */
+const DRAFTS: [string, (page: Page) => Promise<void>, string[]][] = [
+  ['a long sentence', (page) => page.keyboard.type(LONG), [LONG]],
+  [
+    'two paragraphs',
+    async (page) => {
+      await page.keyboard.type('first paragraph');
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('second paragraph');
+    },
+    ['first paragraph', 'second paragraph'],
+  ],
+  [
+    'a line break',
+    async (page) => {
+      await page.keyboard.type('line one');
+      await page.keyboard.press('Shift+Enter');
+      await page.keyboard.type('line two');
+    },
+    ['line one', 'line two'],
+  ],
+  [
+    'a list',
+    async (page) => {
+      await page.keyboard.type('- apples');
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('pears');
+    },
+    ['apples', 'pears'],
+  ],
+  [
+    'a leading empty paragraph',
+    async (page) => {
+      await page.keyboard.press('Enter');
+      await page.keyboard.type('after a blank line');
+    },
+    ['after a blank line'],
+  ],
+];
+
+for (const [name, type, words] of DRAFTS) {
+  test(`the resting pill shows ${name} as exactly one line`, async ({
+    page,
+  }) => {
+    await mockServices(page);
+    await page.goto('/?compact');
+    const editor = page.getByRole('textbox');
+    await editor.tap();
+    await type(page);
+    await page.touchscreen.tap(195, 24);
+    await expect(page.locator('[data-composer-expanded]')).toHaveCount(0);
+    // Every line box of the draft's text is wholly inside the pill's visible
+    // text area or wholly outside it, exactly one line shows, and the text
+    // stops before the mic.
+    const measured = await page.evaluate(() => {
+      const surface = document.querySelector('[data-agent-composer="chat"]');
+      const scroll = surface?.querySelector('[data-composer-scroll]');
+      const root = surface?.querySelector<HTMLElement>('[data-lexical-editor]');
+      const mic = surface?.querySelector('[aria-label="Start dictation"]');
+      if (!surface || !scroll || !root || !mic)
+        throw new Error('No resting pill');
+      const a = surface.getBoundingClientRect();
+      const b = scroll.getBoundingClientRect();
+      const top = Math.max(a.top, b.top);
+      const bottom = Math.min(a.bottom, b.bottom);
+      const lines: DOMRect[] = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        lines.push(...range.getClientRects());
+      }
+      const shown = lines.filter((r) => r.height > 0 && r.width > 0);
+      const cut = shown
+        .filter(
+          (r) =>
+            (r.top < bottom - 0.5 && r.bottom > bottom + 0.5) ||
+            (r.top < top - 0.5 && r.bottom > top + 0.5)
+        )
+        .map((r) => `${Math.round(r.top)}-${Math.round(r.bottom)}`);
+      const visibleLines = new Set(
+        shown
+          .filter((r) => r.top >= top - 0.5 && r.bottom <= bottom + 0.5)
+          .map((r) => Math.round(r.top))
+      ).size;
+      return {
+        cut,
+        visibleLines,
+        clearOfMic:
+          root.getBoundingClientRect().right <=
+          mic.getBoundingClientRect().left + 0.5,
+        ellipsis: getComputedStyle(root).textOverflow,
+        overflowing: root.scrollWidth > root.clientWidth,
+      };
+    });
+    expect({
+      cut: measured.cut,
+      visibleLines: measured.visibleLines,
+      clearOfMic: measured.clearOfMic,
+      ellipsis: measured.ellipsis,
+    }).toEqual({
+      cut: [],
+      visibleLines: 1,
+      clearOfMic: true,
+      ellipsis: 'ellipsis',
+    });
+    if (name === 'a long sentence') expect(measured.overflowing).toBe(true);
+
+    // Opened, the whole draft is back and still takes typing where tapped.
+    await editor.tap();
+    await expect(page.locator('[data-composer-expanded]')).toHaveCount(1);
+    for (const word of words) await expect(editor).toContainText(word);
+    await page.keyboard.type('X');
+    await expect(editor).toContainText('X');
+    for (const word of words.slice(1)) await expect(editor).toContainText(word);
   });
-  expect(openLines).toBeGreaterThan(1);
-});
+}

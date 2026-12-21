@@ -28,16 +28,35 @@
   padding-right: calc(var(--composer-rest-actions-width, 0px) + 1.25rem);
 }
 
-/* At rest a draft reads as one line, ending in an ellipsis; opening the
-   composer shows all of it again. */
-.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > * {
+/* At rest the whole draft reads as one line ending in an ellipsis: every block
+   (paragraphs, lists, code, headings) flows inline and line breaks hide.
+   Nothing is display:none, so the caret always has somewhere visible to go.
+   Lexical sets the root's white-space inline, hence !important there. */
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] {
   overflow: hidden;
-  white-space: nowrap;
+  white-space: nowrap !important;
   text-overflow: ellipsis;
 }
 
-.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > :not(:first-child) {
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] * {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: inherit;
+}
+
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] [data-lexical-decorator] {
+  display: inline-block;
+}
+
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] br {
   display: none;
+}
+
+.phone-composer-surface:not([data-composer-expanded]) .phone-composer-editor [data-lexical-editor] > :not(:last-child)::after {
+  content: " ";
 }
 
 .phone-composer-surface:not([data-composer-expanded]) .phone-composer-attachments {
