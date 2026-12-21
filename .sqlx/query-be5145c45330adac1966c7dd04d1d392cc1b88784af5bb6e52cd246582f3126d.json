@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                SELECT 1 FROM marketplace_order\n                WHERE id = $1 AND seller_user_id = $2 AND task_id IS NULL\n                    AND status NOT IN ('awaiting_payment', 'canceled', 'refunded')\n            ) AS \"may!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "may!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "be5145c45330adac1966c7dd04d1d392cc1b88784af5bb6e52cd246582f3126d"
+}

@@ -7,6 +7,7 @@ pub mod create;
 pub mod editing;
 pub mod markdown;
 pub mod mentions;
+pub mod order_task;
 pub mod sync;
 #[cfg(test)]
 mod test;

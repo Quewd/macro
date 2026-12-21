@@ -346,7 +346,7 @@ impl OrderStore for PgOrderStore {
     }
 
     async fn for_person(&self, user_id: &str) -> Result<Vec<Order>, OrderStoreError> {
-        sqlx::query_as!(
+        Ok(sqlx::query_as!(
             OrderRow,
             r#"SELECT id AS "id!", store_slug AS "store_slug!", listing_slug AS "listing_slug!",
                 title AS "title!", package_key AS "package_key!", package_title AS "package_title!",
@@ -371,8 +371,17 @@ impl OrderStore for PgOrderStore {
         .fetch_all(&self.pool)
         .await?
         .into_iter()
-        .map(Order::try_from)
-        .collect()
+        // One row this release cannot read (a status from a newer release,
+        // say) leaves the rest of the list readable.
+        .filter_map(|row| {
+            let id = row.id;
+            Order::try_from(row)
+                .inspect_err(|error| {
+                    tracing::warn!(order_id = %id, ?error, "skipping an unreadable order in the list");
+                })
+                .ok()
+        })
+        .collect::<Vec<_>>())
     }
 
     async fn thread(&self, id: Uuid) -> Result<Thread, OrderStoreError> {

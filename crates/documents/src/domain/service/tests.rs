@@ -3093,6 +3093,7 @@ async fn default_task_properties_assign_the_acting_user_and_never_a_team_bot() {
                 property_values: None,
                 pinned_property_definition_ids: None,
                 share_with_team: false,
+                marketplace_order_id: None,
             },
         )
         .await
@@ -3154,6 +3155,7 @@ async fn creation_assigns_empty_pinned_fields_without_clearing_provided_values()
                 empty.to_string(),
             ]),
             share_with_team: false,
+            marketplace_order_id: None,
         },
     )
     .await
@@ -4406,6 +4408,7 @@ async fn strict_task_properties_report_failed_blank_pins_and_invalid_ids() {
         property_values: Some(vec![]),
         pinned_property_definition_ids: Some(vec![empty.to_string()]),
         share_with_team: false,
+        marketplace_order_id: None,
     };
     let result =
         crate::domain::ports::create::DocumentCreationService::apply_task_properties_strict(

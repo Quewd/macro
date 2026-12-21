@@ -10,7 +10,6 @@ import { createTask } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
-import { storageServiceClient } from '@service-storage/client';
 import { Badge } from '@ui/components/Badge';
 import { Button } from '@ui/components/Button';
 import { TextField } from '@ui/components/TextField';
@@ -44,6 +43,7 @@ import {
 } from '../core/orders-model';
 import {
   ordersApi,
+  refreshOrder,
   useOrderQuery,
   useOrderStepMutation,
   usePayMutation,
@@ -337,34 +337,22 @@ function Requirements(props: { order: OrderDetail }) {
  */
 function OrderTaskButton(props: { order: OrderDetail }) {
   const layout = useSplitLayout();
-  const step = useOrderStepMutation();
   const [adding, setAdding] = createSignal(false);
   const openTask = (id: string) => layout.openWithSplit({ type: 'task', id });
+  // One request makes the task and puts the order on it; when the order
+  // cannot take a task, nothing is made.
   const add = async () => {
     setAdding(true);
     const taskId = await catchToResult(() =>
       createTask({
         title: `${props.order.title} — ${props.order.buyerName}`,
         source: 'order',
+        marketplaceOrderId: props.order.id,
       })
     );
-    if (taskId.isErr() || !taskId.value) {
-      setAdding(false);
-      toast.alert(t('orders.actionFailed'));
-      return;
-    }
-    const id = taskId.value;
-    const linked = await catchToResult(() =>
-      step.mutateAsync(() => ordersApi.linkTask(props.order.id, id))
-    );
+    await refreshOrder(props.order.id);
     setAdding(false);
-    if (linked.isOk()) return;
-    // Not linked: take back the task just made, so no stray task is left.
-    fireAndForget(
-      storageServiceClient.deleteDocument({ documentId: id }),
-      'orders.add-to-tasks-undo'
-    );
-    alertFailure(linked.error);
+    if (taskId.isErr() || !taskId.value) toast.alert(t('orders.actionFailed'));
   };
   return (
     <Show
@@ -374,7 +362,7 @@ function OrderTaskButton(props: { order: OrderDetail }) {
           <Button
             variant="outline"
             size="sm"
-            disabled={adding() || step.isPending}
+            disabled={adding()}
             onClick={() => fireAndForget(add(), 'orders.add-to-tasks')}
             data-testid="order-add-to-tasks"
           >

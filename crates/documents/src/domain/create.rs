@@ -735,6 +735,7 @@ where
             property_values,
             pinned_property_definition_ids,
             share_with_team,
+            marketplace_order_id: None,
         };
         let existing = self
             .document_service
@@ -962,6 +963,7 @@ where
                             property_values,
                             pinned_property_definition_ids,
                             share_with_team,
+                            marketplace_order_id: None,
                         },
                     )
                     .await?;

@@ -509,3 +509,30 @@ async fn an_order_goes_on_one_of_the_sellers_own_tasks_only(pool: PgPool) {
     let linked: Vec<_> = listed.iter().filter_map(|o| o.task_id.clone()).collect();
     assert_eq!(linked, vec!["task-seller".to_owned()]);
 }
+
+/// Rollback safety: a status this release cannot read (one a newer release
+/// wrote) leaves the rest of the list readable.
+#[sqlx::test(migrator = "QUEWD_DB_MIGRATIONS")]
+async fn an_unreadable_order_never_fails_the_whole_list(pool: PgPool) {
+    account(&pool, BUYER, 1).await;
+    account(&pool, SELLER, 2).await;
+    let store = PgOrderStore::new(pool.clone());
+    store.insert(&order(50)).await.unwrap();
+    store.insert(&order(51)).await.unwrap();
+    sqlx::query!("ALTER TABLE marketplace_order DROP CONSTRAINT marketplace_order_status_check")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query!(
+        "UPDATE marketplace_order SET status = 'from_a_newer_release', paypal_capture_id = 'CAP51' WHERE id = $1",
+        Uuid::from_u128(51)
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    for person in [BUYER, SELLER] {
+        let listed = store.for_person(person).await.unwrap();
+        let ids: Vec<_> = listed.iter().map(|o| o.id).collect();
+        assert_eq!(ids, vec![Uuid::from_u128(50)]);
+    }
+}

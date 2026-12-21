@@ -6207,6 +6207,12 @@ export type CreateSpreadsheetResponse = {
  */
 export type CreateTaskRequest = {
     /**
+     * The caller's marketplace order to put on the new task (seller only).
+     * The task is made only if the order may take one, and is removed
+     * again if the order cannot be put on it.
+     */
+    marketplaceOrderId?: string | null;
+    /**
      * Markdown source text. Defaults to an empty task document.
      */
     markdown?: string | null;

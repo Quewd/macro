@@ -14,9 +14,11 @@ use models_permissions::share_permission::access_level::{AccessLevel, EditAccess
 use super::DocumentRouterState;
 use crate::domain::create::{MarkdownSubtype, NewDocumentMetadata, NewMarkdownTextDocument};
 use crate::domain::models::{CreateTaskRequest, CreateTaskResponse, DocumentError};
+use crate::domain::order_task::{OrderTaskError, create_for_order};
 use crate::domain::permission_token::encode_principal_permission_token;
 use crate::domain::ports::DocumentService;
 use crate::domain::ports::create::DocumentCreationService;
+use crate::outbound::pg_order_task::PgMarketplaceOrderTasks;
 use task_dedup::{EmbeddingMarkdown, NewTask};
 
 use super::task_duplicates::spawn_task_duplicate_detection;
@@ -65,22 +67,39 @@ pub async fn create_task_handler<
         None
     };
 
-    let created = state
-        .creator
-        .create_markdown_text(
-            &principal,
-            NewMarkdownTextDocument {
-                metadata: metadata.build(),
-                markdown,
-                subtype: MarkdownSubtype::Task {
-                    property_values: req.property_values,
-                    pinned_property_definition_ids: req.pinned_property_definition_ids,
-                    share_with_team: req.share_with_team && team_id.is_some(), // we should only try and share if the user is in a team and they have share_with_team set
-                    team_id,
-                },
+    let create = state.creator.create_markdown_text(
+        &principal,
+        NewMarkdownTextDocument {
+            metadata: metadata.build(),
+            markdown,
+            subtype: MarkdownSubtype::Task {
+                property_values: req.property_values,
+                pinned_property_definition_ids: req.pinned_property_definition_ids,
+                share_with_team: req.share_with_team && team_id.is_some(), // we should only try and share if the user is in a team and they have share_with_team set
+                team_id,
             },
-        )
-        .await?;
+        },
+    );
+
+    // "Add to Tasks": the order is checked first and put on the new task in
+    // this request; a task it cannot go on is removed, never left behind.
+    let seller = principal.owner().principal_id();
+    let created = create_for_order(
+        &PgMarketplaceOrderTasks::new(state.pool.clone()),
+        req.marketplace_order_id
+            .map(|order| (order, seller.as_str())),
+        create,
+        |created| created.document_id().to_string(),
+        async |task_id| state.service.cleanup_created_document(&task_id).await,
+    )
+    .await
+    .map_err(|error| match error {
+        OrderTaskError::Refused => {
+            DocumentError::Conflict("This order can't go on a new task".to_owned())
+        }
+        OrderTaskError::Store(error) => DocumentError::Internal(error),
+        OrderTaskError::Create(error) => error,
+    })?;
 
     let task_metadata = &created.response().document_response.document_metadata;
     let document_id = created.document_id().to_string();

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO marketplace_order (id, store_slug, listing_slug, title, package_key,\n            package_title, amount_cents, currency, buyer_name, seller_user_id, seller_name,\n            status, paypal_capture_id)\n        VALUES ($1, 's', 'l', 'Order', 'tier-1', 'Basic', 100, 'USD', 'Buyer', $2, 'Seller',\n            $3, $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e50aaf15b367923b90d4271ffea55eaac377198ef28ba04f9a6632e4a89a102"
+}

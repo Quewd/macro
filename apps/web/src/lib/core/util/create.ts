@@ -104,6 +104,9 @@ type CreateTaskArgs = {
   pinnedPropertyDefinitionIds?: string[];
   /** UI surface the creation originated from, for analytics. */
   source?: string;
+  /** The seller's marketplace order to put on the new task in the same
+   * request; nothing is made when the order cannot take it. */
+  marketplaceOrderId?: string;
 };
 
 /**
@@ -176,6 +179,7 @@ async function createTaskResponse(
     projectId: args?.projectId,
     propertyValues,
     pinnedPropertyDefinitionIds: args?.pinnedPropertyDefinitionIds,
+    marketplaceOrderId: args?.marketplaceOrderId,
   });
   if (account) assertQueryAccount(account);
 

@@ -1177,7 +1177,7 @@ fn test_state(
         "http://localhost/lexical".to_string(),
     ));
     let task_dedup_service = Arc::new(PgTaskDedupService::new(
-        TextEmbedding3Small::new("unused-openai-key"),
+        embedding::embedding_provider::select::TaskEmbedder::OpenAi(Box::new(TextEmbedding3Small::new("unused-openai-key"))),
         PgTaskVectorDb::new(pool.clone()),
         CohereReranker::new("unused-cohere-key"),
         Arc::new(FakeTaskDuplicateJudge),

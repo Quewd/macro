@@ -75,6 +75,8 @@ pub mod photoshop;
 pub mod illustrator;
 
 #[cfg(feature = "ports")]
+pub mod order_task;
+#[cfg(feature = "ports")]
 pub mod ports;
 
 /// Trashing email attachments whose mail is gone.

@@ -96,11 +96,6 @@ export const ordersApi = {
     post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/requirements`, {
       body,
     }),
-  /** Put the order on one of the seller's tasks. */
-  linkTask: (id: string, taskId: string) =>
-    post<OrderDetail>(`/user/orders/${encodeURIComponent(id)}/task`, {
-      taskId,
-    }),
 };
 
 export const ordersListQueryOptions = () => ({
@@ -150,6 +145,14 @@ export function useQuoteQuery(args: () => QuoteArgs | null) {
 }
 
 /** Store a fresh order view and drop the list so it refetches. */
+/** Reread one order and the list (after a change made elsewhere). */
+export function refreshOrder(id: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: orderKeys.detail(id).queryKey }),
+    queryClient.invalidateQueries({ queryKey: orderKeys.list.queryKey }),
+  ]);
+}
+
 function settle(detail: OrderDetail) {
   queryClient.setQueryData(orderKeys.detail(detail.id).queryKey, detail);
   return queryClient.invalidateQueries({ queryKey: orderKeys.list.queryKey });

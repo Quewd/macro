@@ -611,6 +611,11 @@ pub struct CreateTaskRequest {
     // An agent session that may not share gets a private task by default.
     #[serde(default = "default_share_with_team")]
     pub share_with_team: bool,
+    /// The caller's marketplace order to put on the new task (seller only).
+    /// The task is made only if the order may take one, and is removed
+    /// again if the order cannot be put on it.
+    #[serde(default)]
+    pub marketplace_order_id: Option<uuid::Uuid>,
 }
 
 /// Response for creating a task.

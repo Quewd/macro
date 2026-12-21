@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "ALTER TABLE marketplace_order DROP CONSTRAINT marketplace_order_status_check",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "0143bb259f8575ca84a9aaea4f1a652b2d0e0fcbb95e03503287cda593dd04ab"
+}

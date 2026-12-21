@@ -158,16 +158,23 @@ async function fakeServices(page: Page) {
   await page.route('**/jwt/macro_api_token', (route) =>
     route.fulfill(json({ macro_api_token: TOKEN }))
   );
-  await page.route('**/documents/create_task', (route) =>
-    route.fulfill(
+  // The real endpoint makes the task and puts the order on it in one call.
+  await page.route('**/documents/create_task', (route) => {
+    const orderId = route.request().postDataJSON().marketplaceOrderId;
+    const order = orderId ? state[orderId] : undefined;
+    if (orderId && (!order || order.taskId)) {
+      return route.fulfill({ status: 409, body: '{}' });
+    }
+    if (order) order.taskId = 'task-new';
+    return route.fulfill(
       json({
         documentId: 'task-new',
         documentMetadata: { documentId: 'task-new', documentName: 'task' },
         token: 'x',
         initialSnapshot: null,
       })
-    )
-  );
+    );
+  });
   await page.route('**/user/orders**', async (route) => {
     const url = new URL(route.request().url());
     const parts = url.pathname.split('/').filter(Boolean);
@@ -190,7 +197,6 @@ async function fakeServices(page: Page) {
         actions: ['message', 'cancel'],
       });
     }
-    if (step === 'task') order.taskId = route.request().postDataJSON().taskId;
     return route.fulfill(json(order));
   });
 }
@@ -270,9 +276,22 @@ for (const [device, viewport] of [
       await expect(order.getByTestId('order-deliver')).toHaveCount(0);
       await expect(order.getByTestId('order-requirements-form')).toHaveCount(0);
       await shot(page, `order-seller-waiting-${device}`);
+      // One call makes the task with the order on it; no second link call.
+      const links: string[] = [];
+      page.on('request', (request) => {
+        if (
+          /\/user\/orders\/[^/]+\/task$/.test(new URL(request.url()).pathname)
+        )
+          links.push(request.url());
+      });
+      const created = page.waitForRequest('**/documents/create_task');
       await order.getByTestId('order-add-to-tasks').click();
+      expect((await created).postDataJSON().marketplaceOrderId).toBe(
+        'o-wait-seller'
+      );
       await expect(order.getByTestId('order-open-task')).toBeVisible();
       await expect(order.getByTestId('order-add-to-tasks')).toHaveCount(0);
+      expect(links).toEqual([]);
     });
 
     test('deliveries are versions; revision rounds count to the cap', async ({

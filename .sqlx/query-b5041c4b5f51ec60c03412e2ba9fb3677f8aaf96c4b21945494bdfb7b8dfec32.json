@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE marketplace_order SET task_id = $3, updated_at = now()\n            WHERE id = $1 AND seller_user_id = $2 AND task_id IS NULL\n                AND status NOT IN ('awaiting_payment', 'canceled', 'refunded')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b5041c4b5f51ec60c03412e2ba9fb3677f8aaf96c4b21945494bdfb7b8dfec32"
+}
