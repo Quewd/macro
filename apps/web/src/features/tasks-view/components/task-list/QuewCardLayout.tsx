@@ -124,11 +124,14 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
   // The card leads with the other party. When the owner is someone other than
   // you and is not already one of the assignees, their avatar sits before the
   // assignee stack, so the row reads owner + assignees (minus you where it can).
+  // With no one assigned the row names the creator, as the legacy card did.
+  const noAssignees = () => getTaskAssigneeIds(props.entity).length === 0;
   const showOwnerAvatar = () => {
     const owner = props.entity.ownerId;
     return (
       !!owner &&
       owner !== viewerId() &&
+      !noAssignees() &&
       !getTaskAssigneeIds(props.entity).includes(owner)
     );
   };
@@ -367,6 +370,13 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                   buildStubProperty(TASK_ASSIGNEES_COLUMN)
                 }
                 onFilterByUser={props.onFilterByAssignee}
+                emptyText={
+                  <OwnerLabel
+                    ownerId={props.entity.ownerId}
+                    suppressClick
+                    showTooltip={false}
+                  />
+                }
               />
             </Show>
           </Entity.Slot>
@@ -378,8 +388,8 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         <div class="quew-card-row-due">
           {/* Legacy order: the date on the left (plain text; a click opens the
               due date's picker), the ticking clock on the right. With no due
-              date an order's task reads "Waiting on order
-              requirements" where the clock goes. */}
+              date the clock's place reads "Waiting on order
+              requirements". */}
           <Entity.Slot
             placement="due"
             class="quew-card-due ph-no-capture"
@@ -398,9 +408,7 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
               }
             />
           </Entity.Slot>
-          <Show when={clock().state !== 'none'}>
-            <QuewClock clock={clock()} variant="inline" />
-          </Show>
+          <QuewClock clock={clock()} variant="inline" />
           <Show when={menu}>
             {(opener) => (
               <button

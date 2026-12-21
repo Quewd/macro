@@ -45,7 +45,9 @@ function task(
   name: string,
   status: string,
   due?: number,
-  who = 'mara.lopez'
+  who = 'mara.lopez',
+  // false: no one assigned; the card names the creator (`who`).
+  assigned = true
 ): TaskEntityWithProperties {
   const person = `macro|${who}@example.test`;
   const properties = [
@@ -58,7 +60,7 @@ function task(
       },
       value: {
         type: 'EntityReference',
-        value: [{ entity_type: 'USER', entity_id: person }],
+        value: assigned ? [{ entity_type: 'USER', entity_id: person }] : [],
       },
     },
     {
@@ -142,7 +144,7 @@ const GROUPS: {
     label: 'No due date',
     tasks: [
       task(5, 'How we use tasks at Quewd', S.NOT_STARTED),
-      task(6, 'Intro to tasks', S.NOT_STARTED),
+      task(6, 'Intro to tasks', S.NOT_STARTED, undefined, 'sam.ortiz', false),
     ],
   },
 ];

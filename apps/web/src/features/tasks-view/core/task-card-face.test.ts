@@ -256,34 +256,15 @@ describe('taskClock (legacy Quew clock)', () => {
       tone: 'done',
     });
     expect(clock('canceled', NOW + DAY).text).toBe('Canceled');
-    // No due date: an order's task waits on its requirements; any other task
-    // just has no due date.
+    // No due date: the clock's place says it waits on order requirements.
     expect(clock('in_progress', null)).toEqual({
-      state: 'none',
-      text: 'No due date',
-      tone: 'muted',
-    });
-    expect(
-      taskClock({
-        status: 'not_started',
-        deadline: null,
-        now: NOW,
-        orderTask: true,
-      })
-    ).toEqual({
       state: 'waiting',
       text: TASK_WAITING_ON_REQUIREMENTS,
       tone: 'muted',
     });
-    // An order's task with a due date runs its clock like any other.
-    expect(
-      taskClock({
-        status: 'in_progress',
-        deadline: NOW + DAY,
-        now: NOW,
-        orderTask: true,
-      }).state
-    ).toBe('running');
+    expect(clock('not_started', null).text).toBe(
+      'Waiting on order requirements'
+    );
   });
   it('only owed work can be late (legacy isQuewLate)', () => {
     expect(taskCanBeLate('not_started')).toBe(true);

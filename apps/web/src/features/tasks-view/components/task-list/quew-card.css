@@ -305,9 +305,18 @@
 .quew-card-due .list-property-cell > svg {
   display: none;
 }
-/* The person row reads avatar + name, as on the legacy card: no caret. */
-.quew-card-person .list-property-cell > svg[data-macro-icon='caret-down'] {
+/* The person row reads avatar + name, as on the legacy card: no property
+   icon, no caret; with no one assigned it names the creator. */
+.quew-card-person .list-property-cell > svg {
   display: none;
+}
+/* (the empty value's icon sits just before its text) */
+.quew-card-person .list-property-cell > span[aria-hidden]:has(+ span[aria-hidden]) {
+  display: none;
+}
+.quew-card-person .list-property-cell > span[aria-hidden] {
+  display: flex;
+  opacity: 1;
 }
 /* No due date: the words read in full (not the empty value's 50%); the
  * waiting note gives way first. */

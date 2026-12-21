@@ -181,7 +181,7 @@ export function TaskPageHeadView(props: {
       <div class="quew-card-row task-page-head-bar">
         <QuewTimeBar progress={progress()} />
       </div>
-      {/* An order's task with no due date says what it waits on. */}
+      {/* No due date yet: the clock's place says what it waits on. */}
       <Show when={ticking() || clock().state === 'waiting'}>
         <div class="task-page-head-clock">
           <QuewClock clock={clock()} variant="boxes" />
